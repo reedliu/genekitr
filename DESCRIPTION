@@ -1,7 +1,7 @@
 Package: genekitr
 Type: Package
 Title: Gene Analysis Toolkit
-Version: 1.3.0
+Version: 1.3.0.9000
 Authors@R:
     c(person(given = "Yunze",
              family = "Liu",
@@ -33,6 +33,7 @@ Imports:
     tidyr,
     rlang
 Suggests:
+    testthat (>= 3.0.0),
     AnnotationDbi,
     cowplot,
     ComplexUpset,
@@ -55,3 +56,4 @@ Suggests:
     rrvgo,
     wordcloud
 Config/roxygen2/version: 8.1.0
+Config/testthat/edition: 3

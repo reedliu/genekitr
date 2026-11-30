@@ -2,6 +2,7 @@
 
 export("%>%")
 export(as.enrichdat)
+export(auditId)
 export(expoSheet)
 export(genGSEA)
 export(genInfo)

@@ -1,0 +1,31 @@
+# First-increment validation
+
+Date: 2026-11-30  
+Package version: 1.3.0.9000  
+Environment: R 4.6.1, macOS arm64
+
+## Results
+
+- Isolated auditId regression suite: 43 assertions passed.
+- Package-context devtools::test(): 43 assertions passed.
+- New auditId Rd example: executed successfully offline.
+- R CMD check with --no-manual --no-vignettes --no-examples and
+  _R_CHECK_FORCE_SUGGESTS_=false: 0 errors, 0 warnings, 0 notes.
+- Package installation, namespace loading, syntax, documentation consistency,
+  dependency analysis and package tests passed under that configuration.
+- git diff --check passed before commit.
+
+## Scope
+
+The initial check with forced suggested dependencies stopped because these
+existing optional packages are not installed locally: ComplexUpset, GOplot, tm,
+treemap, rrvgo, wordcloud. The completed check did not require them. Full package
+examples, PDF manual, and vignettes were not checked. The new API example was
+checked separately.
+
+Synthetic fixtures exercise matching semantics and edge cases. They do not
+establish biological mapping accuracy, performance at annotation-database scale,
+or improved single-cell interpretation. Those require subsequent benchmarks.
+
+The GitHub Actions workflow sources only R/auditId.R and runs its offline tests
+with testthat, without installing the package's complete enrichment stack.

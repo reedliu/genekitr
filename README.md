@@ -5,11 +5,15 @@
 **A gene analysis toolkit for R: search, convert, analyze, plot, and export.**
 
 [![CRAN version](https://www.r-pkg.org/badges/version/genekitr)](https://cran.r-project.org/package=genekitr)
-[![Development version](https://img.shields.io/badge/devel%20version-1.3.0-green.svg)](DESCRIPTION)
+[![Development version](https://img.shields.io/badge/devel%20version-1.3.0.9000-green.svg)](DESCRIPTION)
 [![CRAN downloads](https://cranlogs.r-pkg.org/badges/grand-total/genekitr?color=orange)](https://cran.r-project.org/package=genekitr)
 [![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-blue.svg)](https://lifecycle.r-lib.org/articles/stages.html)
 
 [Documentation](https://www.genekitr.fun/) · [Quick start](#quick-start) · [Changelog](ChangeLog) · [Report an issue](https://github.com/GangLiLab/genekitr/issues) · [Citation](#citation)
+
+## Second-version development
+
+An experimental ID mapping audit is available in the [reedliu development fork](https://github.com/reedliu/genekitr/tree/develop/v2). See the [prototype guide and roadmap](docs/v2/README.md) for the offline example, evidence fields, and current limitations. This is an incremental prototype; single-cell comparison and the new web interface are planned.
 
 ## Overview
 
