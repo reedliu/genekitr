@@ -2,18 +2,37 @@
 
 # genekitr
 
-**A gene analysis toolkit for R: search, convert, analyze, plot, and export.**
+**Gene annotation, enrichment analysis, and visualization, with an auditable workflow under development for Genekitr 2.**
 
 [![CRAN version](https://www.r-pkg.org/badges/version/genekitr)](https://cran.r-project.org/package=genekitr)
-[![Development version](https://img.shields.io/badge/devel%20version-1.3.0.9000-green.svg)](DESCRIPTION)
+[![Development version](https://img.shields.io/badge/development-1.3.0.9000-orange.svg)](DESCRIPTION)
+[![ID audit tests](https://github.com/reedliu/genekitr/actions/workflows/id-audit.yaml/badge.svg?branch=develop%2Fv2)](https://github.com/reedliu/genekitr/actions/workflows/id-audit.yaml)
 [![CRAN downloads](https://cranlogs.r-pkg.org/badges/grand-total/genekitr?color=orange)](https://cran.r-project.org/package=genekitr)
-[![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-blue.svg)](https://lifecycle.r-lib.org/articles/stages.html)
 
-[Documentation](https://www.genekitr.fun/) · [Quick start](#quick-start) · [Changelog](ChangeLog) · [Report an issue](https://github.com/GangLiLab/genekitr/issues) · [Citation](#citation)
+[Quick start](#quick-start) · [Development guide](docs/v2/README.md) · [Roadmap / 第二版规划](docs/v2/ROADMAP.zh-CN.md) · [Changelog](ChangeLog) · [Report an issue](https://github.com/reedliu/genekitr/issues) · [Citation](#citation)
 
-## Second-version development
+## Genekitr 2 development status
 
-An experimental ID mapping audit is available in the [reedliu development fork](https://github.com/reedliu/genekitr/tree/develop/v2). See the [prototype guide and roadmap](docs/v2/README.md) for the offline example, evidence fields, and current limitations. This is an incremental prototype; single-cell comparison and the new web interface are planned.
+This is the **develop/v2** branch of [reedliu/genekitr](https://github.com/reedliu/genekitr).
+The current package version is **1.3.0.9000**, an experimental development build
+toward 2.0. The second major version has not been released.
+
+| Capability | Current status |
+| --- | --- |
+| Gene annotation, ID conversion, ORA/GSEA, plotting, and Excel export | Existing functionality retained from the upstream package |
+| Traceable ID mapping with auditId() | Implemented prototype; offline regression tests available |
+| Versioned annotation adapters, enrichment diagnostics, and reproducible task exports | Planned |
+| Single-cell comparison, leading-edge comparison, and pathway evidence cards | Planned |
+| New interactive web workflow | Planned; the published web server has not been updated by this fork |
+
+auditId() preserves input rows and candidate evidence, distinguishes unresolved
+ambiguity, and reports distinct inputs mapping to the same target. It currently
+requires a caller-supplied reference snapshot with canonical gene_id values.
+It does not yet download or validate an annotation database.
+
+Existing transId(), genInfo(), genORA(), and genGSEA() interfaces are unchanged by
+this increment. The [version policy](docs/v2/VERSIONING.md) explains compatibility
+and migration plans. Planned capabilities are not available in this build.
 
 ## Overview
 
@@ -22,6 +41,7 @@ An experimental ID mapping audit is available in the [reedliu development fork](
 | Task | Functions | What you can do |
 | --- | --- | --- |
 | Search | `genInfo()`, `getPubmed()` | Retrieve gene annotations and search literature abstracts through Europe PMC. |
+| Audit (experimental) | auditId() | Inspect exact and alias matches, ambiguity, input rows, and target collisions using an explicit reference. |
 | Convert | `transId()`, `transProbe()` | Convert gene symbols and aliases, Entrez, Ensembl, UniProt, and supported human microarray probe IDs. |
 | Analyze | `genORA()`, `genGSEA()`, `simGO()` | Run over-representation analysis (ORA), compare gene groups, run ranked gene set enrichment analysis (GSEA), and simplify GO terms. |
 | Plot | `plotEnrich()`, `plotEnrichAdv()`, `plotGSEA()`, `plotVenn()`, `plotVolcano()`, `plot_theme()` | Draw enrichment plots, compare up/down enrichment, visualize gene overlaps and differential expression, and customize themes. |
@@ -48,14 +68,14 @@ After installing the Bioconductor dependency above:
 
 ```r
 install.packages("remotes")
-remotes::install_github("GangLiLab/genekitr")
+remotes::install_github("reedliu/genekitr", ref = "develop/v2")
 ```
 
-Alternatively, use the Gitee mirror (for users in mainland China):
-
-```r
-remotes::install_git("https://gitee.com/genekitr/pacakge_genekitr")
-```
+This installs the experimental branch described here. CRAN and the
+[upstream repository](https://github.com/GangLiLab/genekitr) have separate release
+histories; they do not currently include this fork's auditId() prototype.
+Installing another genekitr version into the same R library replaces that
+installation. Use a separate project library when comparing versions.
 
 Check your installed version with `packageVersion("genekitr")`. See the [changelog](ChangeLog) for development changes.
 
@@ -67,6 +87,44 @@ BiocManager::install(c("GOSemSim", "rrvgo", "org.Hs.eg.db"))
 ```
 
 ## Quick start
+
+### Audit identifiers and inspect ambiguity
+
+Available in this development branch. This example runs offline with a
+**synthetic reference**, illustrating behavior rather than biological accuracy.
+For real analyses, provide a curated, single-species snapshot with canonical
+gene identities and record its provenance.
+
+```r
+library(genekitr)
+
+reference <- data.frame(
+  gene_id = c("gene-A", "gene-B"),
+  symbol = c("GENEA", "GENEB"),
+  alias = c("OLD_A; SHARED", "GENEA; SHARED")
+)
+
+audit <- auditId(
+  c("GENEA", "OLD_A", "SHARED", "UNKNOWN", "GENEA"),
+  reference,
+  source = "synthetic example",
+  release = "example-1",
+  organism = "synthetic"
+)
+
+audit$mapping
+audit$candidates
+audit$summary
+```
+
+GENEA resolves to gene-A because its exact symbol match takes precedence over
+the alias pointing to gene-B. SHARED remains ambiguous. UNKNOWN remains
+unmatched, and the repeated GENEA input keeps its own row. The mapping table's
+target_collision column flags distinct input strings resolving to one gene.
+Under the default strict policy, unresolved preferred matches are not selected.
+
+See ?auditId and the [prototype guide](docs/v2/README.md) for reference columns,
+all-candidate policy, provenance labels, and limitations.
 
 ### Run ORA and plot the results
 
@@ -184,9 +242,10 @@ For `genGSEA()` results, `plotEnrich(gsea$gsea_df, plot_type = "dot")` also work
 
 ## Documentation and support
 
-- [User guide and worked examples](https://www.genekitr.fun/)
+- [Development prototype guide](docs/v2/README.md), [validation scope](docs/v2/VALIDATION.md), and [roadmap](docs/v2/ROADMAP.zh-CN.md)
+- [Existing package user guide](https://www.genekitr.fun/): covers the upstream workflow; new fork features are documented here
 - R help: `help(package = "genekitr")`, `?genORA`, `?genGSEA`, and `?plotEnrich`
-- [Bug reports and feature requests](https://github.com/GangLiLab/genekitr/issues): include a minimal reproducible example and `sessionInfo()`.
+- [Bug reports and feature requests](https://github.com/reedliu/genekitr/issues): include a minimal reproducible example and `sessionInfo()`.
 
 ## Why genekitr?
 
