@@ -1,0 +1,2 @@
+"tool_a"	"tool_b"	"stratum"	"n_queries"	"n_clusters"	"correct_yield_difference"	"lower"	"upper"	"conf_level"	"n_boot"	"seed"	"interval_status"
+"genekitr_v2_orgdb"	"genekitr_v2_exact_symbol"	"ALL"	400	400	0.0225	0.01	0.0375	0.95	2000	1	"estimated"

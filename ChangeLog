@@ -1,3 +1,7 @@
+### Development 1.3.0.9004
+- Add optional versioned human OrgDb supplementation for Entrez conversion.
+- Record the fallback status, source metadata, and unresolved candidates.
+
 ### Development 1.3.0.9003
 - Prefer human symbol matches backed by HGNC and a unique Entrez target in unique gene conversion.
 - Extend the human benchmark with DAVID, bioDBnet, Ensembl BioMart, and clusterProfiler bitr.
