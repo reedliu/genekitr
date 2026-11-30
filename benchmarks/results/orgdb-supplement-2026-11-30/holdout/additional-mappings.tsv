@@ -1,0 +1,10 @@
+"query_id"	"input_id"	"task"	"stratum"	"cluster_id"	"input_type"	"tool"	"target_id"	"reference_match"
+"q0049"	"TIFAB-AS1"	"unique"	"official_symbol"	"targets:124901073"	"symbol"	"genekitr_v2_orgdb"	"124901073"	TRUE
+"q0113"	"TRNAQ42P"	"unique"	"previous_symbol"	"targets:100189489"	"symbol"	"genekitr_v2_orgdb"	"100189489"	TRUE
+"q0124"	"TRNAV29"	"unique"	"previous_symbol"	"targets:100189373"	"symbol"	"genekitr_v2_orgdb"	"100189373"	TRUE
+"q0136"	"TRNAS9"	"unique"	"previous_symbol"	"targets:100189070"	"symbol"	"genekitr_v2_orgdb"	"100189070"	TRUE
+"q0142"	"HOX3@"	"unique"	"previous_symbol"	"targets:3220"	"symbol"	"genekitr_v2_orgdb"	"3220"	TRUE
+"q0145"	"TRNAL40P"	"unique"	"previous_symbol"	"targets:100189441"	"symbol"	"genekitr_v2_orgdb"	"100189441"	TRUE
+"q0152"	"PPP2CBP"	"unique"	"previous_symbol"	"targets:5517"	"symbol"	"genekitr_v2_orgdb"	"5517"	TRUE
+"q0193"	"TRNAG10"	"unique"	"previous_symbol"	"targets:100189045"	"symbol"	"genekitr_v2_orgdb"	"100189045"	TRUE
+"q0247"	"U59B"	"unique"	"unique_alias"	"targets:692090"	"symbol"	"genekitr_v2_orgdb"	"692090"	TRUE

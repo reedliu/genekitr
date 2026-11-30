@@ -1,7 +1,7 @@
 Package: genekitr
 Type: Package
 Title: Gene Analysis Toolkit
-Version: 1.3.0.9003
+Version: 1.3.0.9004
 Authors@R:
     c(person(given = "Yunze",
              family = "Liu",
@@ -47,6 +47,7 @@ Suggests:
     GOplot,
     GOSemSim,
     labeling,
+    org.Hs.eg.db,
     pheatmap,
     tm,
     treemap,

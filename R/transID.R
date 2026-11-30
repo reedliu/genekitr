@@ -6,10 +6,19 @@
 #' @param unique Logical. When TRUE, prefer a matching human symbol with HGNC support and a unique Entrez target, then use the existing record selection rules. Default is FALSE.
 #' @param keepNA If some id has no match at all, keep it or not. Default is FALSE.
 #' @param hgVersion Select human genome build version from "v38" (default) and "v19".
+#' @param fallback Set to \code{"orgdb"} to supplement human \code{"v38"}
+#'   conversions to Entrez using the installed \pkg{org.Hs.eg.db} package.
+#'   Supports symbols, aliases, and Ensembl gene IDs. Default is \code{"none"}.
 #' @importFrom dplyr filter pull select distinct arrange all_of if_any
 #' @importFrom rlang .data
 #'
 #' @return data frame, first column is input id and others are converted id.
+#'   With \code{fallback = "orgdb"}, the \code{mapping_audit} attribute contains
+#'   per-input status, candidate evidence, and the supplemental source version.
+#' @details OrgDb checks inputs without a Genekitr Entrez result. It prefers
+#'   current symbols over aliases and uses the Ensembl namespace for Ensembl
+#'   gene IDs. With \code{unique = TRUE}, a supplemental tie remains unresolved.
+#'   Use \code{keepNA = TRUE} to retain unresolved inputs in the main table.
 #' @export
 #'
 #' @examples
@@ -38,11 +47,13 @@ transId <- function(id,
                     org = "hs",
                     unique = FALSE,
                     keepNA = FALSE,
-                    hgVersion = c("v38","v19")) {
+                    hgVersion = c("v38","v19"),
+                    fallback = c("none", "orgdb")) {
 
   #--- args ---#
   org <- mapEnsOrg(organism = tolower(org))
   hgVersion <- match.arg(hgVersion)
+  fallback <- match.arg(fallback)
   # if id has ensembl version, remove them
   # if(all(all %>% stringr::str_detect(.,'ENS'))) id <- stringr::str_split(id, "\\.", simplify = T)[, 1]
 
@@ -58,43 +69,67 @@ transId <- function(id,
     stop("\nChoose 'transTo' argument from: \nsymbol | entrezid | ensembl | uniprot")
   }
 
-  #--- codes ---#
-  tryCatch(
-    {
+  use_orgdb <- fallback == "orgdb"
+  if (use_orgdb) {
+    if (!identical(transTo, "entrezid") || org != "hsapiens" || hgVersion != "v38") {
+      stop("OrgDb fallback currently supports human v38 conversion to Entrez only.",
+           call. = FALSE)
+    }
+    original_id <- as.character(id)
+    id <- trimws(original_id)
+  }
+
+  lookup_primary <- function(keys) {
+    tryCatch({
       all <- ensAnno(org,hgVersion = hgVersion)
-      if(all(id %>% stringr::str_detect(.,'ENS'), na.rm = TRUE)) id <- stringr::str_split(id, "\\.", simplify = T)[, 1]
-      id <- replace_greek(id)
-      keytype <- gentype(id = id, data = all, org = org) %>% tolower()
+      keytype <- gentype(id = keys, data = all, org = org) %>% tolower()
 
       if(keytype != 'symbol'){
-        res <- genInfo(id, org, unique, keepNA,hgVersion) %>%
+        genInfo(keys, org, unique, keepNA,hgVersion) %>%
           dplyr::mutate( !! keytype := input_id) %>%
           dplyr::select(input_id, all_of(transTo)) %>%
           distinct()
       }else{
-        res <- genInfo(id, org, unique, keepNA,hgVersion) %>%
+        genInfo(keys, org, unique, keepNA,hgVersion) %>%
           dplyr::select(input_id, all_of(transTo)) %>%
           distinct()
       }
-
-    },
-    error = function(e) {
+    }, error = function(e) {
+      if (use_orgdb && identical(conditionMessage(e), "Wrong organism or input id has no match!")) {
+        return(data.frame(input_id = character(), entrezid = character()))
+      }
       stop(conditionMessage(e),
            "\nPlease check the input id, 'org' and 'transTo' arguments...", call. = FALSE)
-    }
-  )
-
-
-  if (!keepNA) {
-    res <- res %>%
-      dplyr::filter(dplyr::if_any(-input_id, ~ !is.na(.x)))
+    })
   }
 
-  # replace back greek letter
-  res$input_id = replace_back(res$input_id)
+  if (use_orgdb) {
+    is_ensembl <- grepl("^ENSG[0-9]+(\\.[0-9]+)?$", toupper(id))
+    id[is_ensembl] <- sub("\\.[0-9]+$", "", toupper(id[is_ensembl]))
+    id <- replace_greek(id)
+    valid <- !is.na(id) & nzchar(id)
+    blocks <- split(id[valid], is_ensembl[valid])
+    res <- if (length(blocks)) do.call(rbind, lapply(blocks, lookup_primary)) else
+      data.frame(input_id = character(), entrezid = character())
+    res <- supplementEntrez(original_id, id, res, unique_only = unique, keep_na = keepNA)
+    id <- original_id
+  } else {
+    if (all(id %>% stringr::str_detect(., "ENS"), na.rm = TRUE)) {
+      id <- stringr::str_split(id, "\\.", simplify = TRUE)[, 1]
+    }
+    id <- replace_greek(id)
+    res <- lookup_primary(id)
+    if (!keepNA) {
+      res <- res %>%
+        dplyr::filter(dplyr::if_any(-input_id, ~ !is.na(.x)))
+    }
 
-  # convert factor to character
-  res[] <- lapply(res, as.character)
+    # replace back greek letter
+    res$input_id = replace_back(res$input_id)
+
+    # convert factor to character
+    res[] <- lapply(res, as.character)
+  }
 
   ## calculate percent
   n_new <- sapply(transTo, function(x) {
@@ -106,6 +141,7 @@ transId <- function(id,
       nrow()
   })
 
+  if (use_orgdb && !length(id)) return(res)
   percent <- paste(round(100 * n_new / length(unique(id)), 2), "%", sep = "")
   sapply(seq_along(transTo), function(x) {
     # x = 1

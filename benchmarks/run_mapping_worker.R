@@ -49,6 +49,8 @@ if (!orgdb_profile) {
   }
 }
 start <- proc.time()[["elapsed"]]
+use_orgdb <- profile == "genekitr_v2_orgdb"
+fallback_audit <- list()
 if (profile %in% c("genekitr_audit_strict", "genekitr_audit_candidates")) {
   # Mapping uses the Genekitr backend, NEVER the HGNC gold table.
   annotation <- fst::read.fst(file.path(cache,"hsapiens_anno.fst"))
@@ -89,8 +91,10 @@ if (profile %in% c("genekitr_audit_strict", "genekitr_audit_candidates")) {
           data.frame(input_id=x[[keytype]],entrezid=x$ENTREZID)
         }
       } else {
-        convert(keys,transTo="entrez",org="human",
-                unique=profile != "genekitr_current_all",keepNA=TRUE)
+        args <- list(id=keys, transTo="entrez", org="human",
+                     unique=profile != "genekitr_current_all", keepNA=TRUE)
+        if (use_orgdb) args$fallback <- "orgdb"
+        do.call(convert, args)
       }
     },error=function(e) e)
     if (inherits(result,"error")) {
@@ -102,7 +106,7 @@ if (profile %in% c("genekitr_audit_strict", "genekitr_audit_candidates")) {
       runs$detail[rows] <- if (no_match) "explicit_no_match_rejection" else "mapping_call_error"
     } else if (nrow(result)) {
       response_ids <- as.character(result$input_id)
-      response_keys <- if (orgdb_profile) keys else normalize_id(keys)
+      response_keys <- if (orgdb_profile || use_orgdb) keys else normalize_id(keys)
       # Only assign a normalized response when its original input is unique.
       indices <- lapply(response_ids, function(id) {
         if (is.na(id)) return(integer())
@@ -121,6 +125,12 @@ if (profile %in% c("genekitr_audit_strict", "genekitr_audit_candidates")) {
       matched <- lengths(indices) == 1L
       add(q$query_id[rows[unlist(indices[matched], use.names=FALSE)]],
           result$entrezid[matched])
+      if (use_orgdb) {
+        audit <- attr(result, "mapping_audit")
+        meta$OrgDb <- if (is.null(audit$orgdb)) meta$OrgDb else audit$orgdb
+        audit$status$query_id <- q$query_id[rows[match(audit$status$input_id, keys)]]
+        fallback_audit[[stratum]] <- audit$status
+      }
     }
   }
 }
@@ -130,6 +140,11 @@ if (!orgdb_profile) {
   meta$annotation_md5_after <- as.list(stats::setNames(unname(tools::md5sum(files)),basename(files)))
 }
 meta$n_error_queries <- sum(runs$status=="error")
+if (length(fallback_audit)) {
+  utils::write.table(do.call(rbind, fallback_audit),
+                     file.path(out, paste0(profile, "-audit.tsv")),
+                     sep="\t", quote=TRUE, row.names=FALSE, na="")
+}
 utils::write.table(unique(predictions),file.path(out,paste0(profile,"-predictions.tsv")),
                    sep="\t",quote=TRUE,row.names=FALSE,na="")
 utils::write.table(runs,file.path(out,paste0(profile,"-runs.tsv")),

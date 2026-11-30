@@ -10,7 +10,8 @@ transId(
   org = "hs",
   unique = FALSE,
   keepNA = FALSE,
-  hgVersion = c("v38", "v19")
+  hgVersion = c("v38", "v19"),
+  fallback = c("none", "orgdb")
 )
 }
 \arguments{
@@ -26,12 +27,24 @@ transId(
 \item{keepNA}{If some id has no match at all, keep it or not. Default is FALSE.}
 
 \item{hgVersion}{Select human genome build version from "v38" (default) and "v19".}
+
+\item{fallback}{Set to \code{"orgdb"} to supplement human \code{"v38"}
+conversions to Entrez using the installed \pkg{org.Hs.eg.db} package.
+Supports symbols, aliases, and Ensembl gene IDs. Default is \code{"none"}.}
 }
 \value{
 data frame, first column is input id and others are converted id.
+With \code{fallback = "orgdb"}, the \code{mapping_audit} attribute contains
+per-input status, candidate evidence, and the supplemental source version.
 }
 \description{
 Transform id among symbol, entrezid,  ensembl and uniprot.
+}
+\details{
+OrgDb checks inputs without a Genekitr Entrez result. It prefers
+current symbols over aliases and uses the Ensembl namespace for Ensembl
+gene IDs. With \code{unique = TRUE}, a supplemental tie remains unresolved.
+Use \code{keepNA = TRUE} to retain unresolved inputs in the main table.
 }
 \examples{
 \donttest{

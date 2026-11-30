@@ -1,0 +1,19 @@
+"tool"	"task"	"stratum"	"n_queries"	"n_evaluated"	"n_error"	"n_unsupported"	"n_returned"	"n_accepted_unique"	"n_correct_unique"	"completion_rate"	"return_coverage"	"correct_yield"	"selective_accuracy"	"wrong_unique_yield"	"multivalued_yield"	"exact_set_yield"	"candidate_tp"	"candidate_fp"	"candidate_fn"	"candidate_precision"	"candidate_recall"	"forced_unique_rate"	"false_acceptance_rate"	"correct_rejection_yield"
+"genekitr_v2_exact_symbol"	"unique"	"ALL"	400	400	0	0	385	385	382	1	0.9625	0.955	0.992207792207792	0.0075	0	0.955	382	3	18	0.992207792207792	0.955			
+"genekitr_v2_exact_symbol"	"unique"	"official_symbol"	100	100	0	0	96	96	96	1	0.96	0.96	1	0	0	0.96	96	0	4	1	0.96			
+"genekitr_v2_exact_symbol"	"unique"	"previous_symbol"	100	100	0	0	95	95	94	1	0.95	0.94	0.989473684210526	0.01	0	0.94	94	1	6	0.989473684210526	0.94			
+"genekitr_v2_exact_symbol"	"unique"	"unique_alias"	100	100	0	0	96	96	94	1	0.96	0.94	0.979166666666667	0.02	0	0.94	94	2	6	0.979166666666667	0.94			
+"genekitr_v2_exact_symbol"	"unique"	"ensembl_gene"	100	100	0	0	98	98	98	1	0.98	0.98	1	0	0	0.98	98	0	2	1	0.98			
+"genekitr_v2_exact_symbol"	"ambiguous"	"ALL"	40	40	0	0	40	40		1	1					0	39	1	59	0.975	0.397959183673469	1		
+"genekitr_v2_exact_symbol"	"ambiguous"	"shared_alias"	40	40	0	0	40	40		1	1					0	39	1	59	0.975	0.397959183673469	1		
+"genekitr_v2_exact_symbol"	"negative"	"ALL"	40	40	0	0	0	0		1	0					1	0	0	0				0	1
+"genekitr_v2_exact_symbol"	"negative"	"artificial_negative"	40	40	0	0	0	0		1	0					1	0	0	0				0	1
+"genekitr_v2_orgdb"	"unique"	"ALL"	400	400	0	0	395	395	392	1	0.9875	0.98	0.992405063291139	0.0075	0	0.98	392	3	8	0.992405063291139	0.98			
+"genekitr_v2_orgdb"	"unique"	"official_symbol"	100	100	0	0	99	99	99	1	0.99	0.99	1	0	0	0.99	99	0	1	1	0.99			
+"genekitr_v2_orgdb"	"unique"	"previous_symbol"	100	100	0	0	100	100	99	1	1	0.99	0.99	0.01	0	0.99	99	1	1	0.99	0.99			
+"genekitr_v2_orgdb"	"unique"	"unique_alias"	100	100	0	0	98	98	96	1	0.98	0.96	0.979591836734694	0.02	0	0.96	96	2	4	0.979591836734694	0.96			
+"genekitr_v2_orgdb"	"unique"	"ensembl_gene"	100	100	0	0	98	98	98	1	0.98	0.98	1	0	0	0.98	98	0	2	1	0.98			
+"genekitr_v2_orgdb"	"ambiguous"	"ALL"	40	40	0	0	40	40		1	1					0	39	1	59	0.975	0.397959183673469	1		
+"genekitr_v2_orgdb"	"ambiguous"	"shared_alias"	40	40	0	0	40	40		1	1					0	39	1	59	0.975	0.397959183673469	1		
+"genekitr_v2_orgdb"	"negative"	"ALL"	40	40	0	0	0	0		1	0					1	0	0	0				0	1
+"genekitr_v2_orgdb"	"negative"	"artificial_negative"	40	40	0	0	0	0		1	0					1	0	0	0				0	1

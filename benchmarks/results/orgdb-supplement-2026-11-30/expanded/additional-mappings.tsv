@@ -1,0 +1,11 @@
+"query_id"	"input_id"	"task"	"stratum"	"cluster_id"	"input_type"	"tool"	"target_id"	"reference_match"
+"q0052"	"ARHGEF38-DT"	"unique"	"official_symbol"	"targets:105377352"	"symbol"	"genekitr_v2_orgdb"	"105377352"	TRUE
+"q0062"	"CDH12-AS5"	"unique"	"official_symbol"	"targets:101929617"	"symbol"	"genekitr_v2_orgdb"	"101929617"	TRUE
+"q0077"	"GTF2A2P1"	"unique"	"official_symbol"	"targets:100128441"	"symbol"	"genekitr_v2_orgdb"	"100128441"	TRUE
+"q0160"	"SNORA97"	"unique"	"previous_symbol"	"targets:106633809"	"symbol"	"genekitr_v2_orgdb"	"106633809"	TRUE
+"q0164"	"CXorf50"	"unique"	"previous_symbol"	"targets:203429"	"symbol"	"genekitr_v2_orgdb"	"203429"	TRUE
+"q0167"	"TRNAK32"	"unique"	"previous_symbol"	"targets:100189392"	"symbol"	"genekitr_v2_orgdb"	"100189392"	TRUE
+"q0175"	"TRNAC31P"	"unique"	"previous_symbol"	"targets:100189447"	"symbol"	"genekitr_v2_orgdb"	"100189447"	TRUE
+"q0200"	"TRNAF4"	"unique"	"previous_symbol"	"targets:100189145"	"symbol"	"genekitr_v2_orgdb"	"100189145"	TRUE
+"q0223"	"DNM1DN11-10"	"unique"	"unique_alias"	"targets:100216466"	"symbol"	"genekitr_v2_orgdb"	"100216466"	TRUE
+"q0290"	"uc.196"	"unique"	"unique_alias"	"targets:101927314"	"symbol"	"genekitr_v2_orgdb"	"101927314"	TRUE
