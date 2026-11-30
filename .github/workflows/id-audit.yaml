@@ -28,4 +28,4 @@ jobs:
       - name: Install isolated test dependency
         run: Rscript -e 'install.packages("testthat", repos = "https://cloud.r-project.org"); stopifnot(requireNamespace("testthat", quietly = TRUE))'
       - name: Run offline audit and enrichment diagnostic suites
-        run: Rscript -e 'source("R/auditId.R"); source("R/checkEnrichInput.R"); testthat::test_dir("tests/testthat", reporter = "summary", stop_on_failure = TRUE)'
+        run: Rscript -e 'source("R/auditId.R"); source("R/checkEnrichInput.R"); source("R/scoreIdMappings.R"); testthat::test_dir("tests/testthat", reporter = "summary", stop_on_failure = TRUE)'

@@ -1,0 +1,7 @@
+"tool_a"	"tool_b"	"stratum"	"n_queries"	"n_clusters"	"correct_yield_difference"	"lower"	"upper"	"conf_level"	"n_boot"	"seed"	"interval_status"
+"genekitr_audit_strict"	"AnnotationDbi"	"ALL"	400	398	0.0675	0.0275	0.107769423558897	0.95	2000	20261130	"estimated"
+"genekitr_audit_strict"	"gconvert"	"ALL"	400	398	0.645	0.6	0.688279301745636	0.95	2000	20261130	"estimated"
+"genekitr_audit_strict"	"genekitr_current_all"	"ALL"	400	398	0.0075	0	0.0174563591022444	0.95	2000	20261130	"estimated"
+"genekitr_audit_strict"	"genekitr_current_unique"	"ALL"	400	398	-0.025	-0.042713567839196	-0.00751832706766917	0.95	2000	20261130	"estimated"
+"genekitr_audit_strict"	"genekitr_legacy_unique"	"ALL"	400	398	-0.025	-0.042713567839196	-0.00751832706766917	0.95	2000	20261130	"estimated"
+"genekitr_audit_strict"	"mygene"	"ALL"	400	398	0.0725	0.03477180679517	0.113065326633166	0.95	2000	20261130	"estimated"

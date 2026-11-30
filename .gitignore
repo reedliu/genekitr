@@ -9,3 +9,5 @@
 inst/doc
 .github/ISSUE_TEMPLATE
 .Rbuildignore
+
+/benchmarks/cache/

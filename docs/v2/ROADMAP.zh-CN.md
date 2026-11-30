@@ -198,3 +198,11 @@ Genekitr 2: auditable gene identifier mapping and reproducible comparative enric
 开发版本 1.3.0.9001 新增 checkEnrichInput()，可离线检查 GSEA 排名和 ORA 前景/背景，并展示通路大小及覆盖情况。接口保留输入行，不静默排序、转换或合并，不执行富集检验。GSEA 完整列表范围由用户声明。未被通路库收录与未映射分开解释。
 
 该接口是后续单细胞批量解释的基础；当前尚未实现自动接入旧分析函数、批量细胞类型比较、供体推断或完整复现包。详细行为见 INPUT_DIAGNOSTICS.md。
+
+## 第三轮：ID 转换评测
+
+开发版 1.3.0.9002 提供 scoreIdMappings()、compareIdMappings()，分开评价唯一映射、歧义候选集合和负例。已完成基于 HGNC 的 480 条人类输入探索性试跑，比较多个 Genekitr 配置、AnnotationDbi、g:Convert 和 MyGene.info，并记录版本、逐条结果、调用错误、配对区间和待人工核查的分歧。
+
+当前结果体现严格审计的准确率与覆盖率取舍，不支持“全面优于其他工具”的声明。小鼠、损坏输入、真实用户队列、盲法核查和独立保留测试集仍待完成。
+
+同一真实参考表上的索引访问优化使审计耗时由约 122 秒降至 5 秒，输入及输出逐字节一致；该单次本机验证不是跨工具速度基准。

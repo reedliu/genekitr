@@ -1,0 +1,15 @@
+{
+  "kind": "same-machine engineering check, not a cross-tool speed benchmark",
+  "reference_rows": 205219,
+  "queries": 480,
+  "outputs_byte_identical": {
+    "genekitr_audit_strict-audit.tsv": true,
+    "genekitr_audit_strict-predictions.tsv": true,
+    "genekitr_audit_strict-runs.tsv": true
+  },
+  "before_seconds": 121.744,
+  "after_seconds": 4.969,
+  "annotation_fingerprints_equal": true,
+  "change": "Integer list indexing in lookup construction; matching policy unchanged.",
+  "repetitions": 1
+}

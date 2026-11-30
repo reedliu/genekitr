@@ -1,0 +1,4950 @@
+[
+  {
+    "stratum": "artificial_negative",
+    "response": {
+      "result": [
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GENEKITR_BENCH_NO_MATCH_0000",
+          "n_converted": 1,
+          "n_incoming": 1,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GENEKITR_BENCH_NO_MATCH_0001",
+          "n_converted": 1,
+          "n_incoming": 2,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GENEKITR_BENCH_NO_MATCH_0002",
+          "n_converted": 1,
+          "n_incoming": 3,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GENEKITR_BENCH_NO_MATCH_0003",
+          "n_converted": 1,
+          "n_incoming": 4,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GENEKITR_BENCH_NO_MATCH_0004",
+          "n_converted": 1,
+          "n_incoming": 5,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GENEKITR_BENCH_NO_MATCH_0005",
+          "n_converted": 1,
+          "n_incoming": 6,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GENEKITR_BENCH_NO_MATCH_0006",
+          "n_converted": 1,
+          "n_incoming": 7,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GENEKITR_BENCH_NO_MATCH_0007",
+          "n_converted": 1,
+          "n_incoming": 8,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GENEKITR_BENCH_NO_MATCH_0008",
+          "n_converted": 1,
+          "n_incoming": 9,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GENEKITR_BENCH_NO_MATCH_0009",
+          "n_converted": 1,
+          "n_incoming": 10,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GENEKITR_BENCH_NO_MATCH_0010",
+          "n_converted": 1,
+          "n_incoming": 11,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GENEKITR_BENCH_NO_MATCH_0011",
+          "n_converted": 1,
+          "n_incoming": 12,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GENEKITR_BENCH_NO_MATCH_0012",
+          "n_converted": 1,
+          "n_incoming": 13,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GENEKITR_BENCH_NO_MATCH_0013",
+          "n_converted": 1,
+          "n_incoming": 14,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GENEKITR_BENCH_NO_MATCH_0014",
+          "n_converted": 1,
+          "n_incoming": 15,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GENEKITR_BENCH_NO_MATCH_0015",
+          "n_converted": 1,
+          "n_incoming": 16,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GENEKITR_BENCH_NO_MATCH_0016",
+          "n_converted": 1,
+          "n_incoming": 17,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GENEKITR_BENCH_NO_MATCH_0017",
+          "n_converted": 1,
+          "n_incoming": 18,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GENEKITR_BENCH_NO_MATCH_0018",
+          "n_converted": 1,
+          "n_incoming": 19,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GENEKITR_BENCH_NO_MATCH_0019",
+          "n_converted": 1,
+          "n_incoming": 20,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GENEKITR_BENCH_NO_MATCH_0020",
+          "n_converted": 1,
+          "n_incoming": 21,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GENEKITR_BENCH_NO_MATCH_0021",
+          "n_converted": 1,
+          "n_incoming": 22,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GENEKITR_BENCH_NO_MATCH_0022",
+          "n_converted": 1,
+          "n_incoming": 23,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GENEKITR_BENCH_NO_MATCH_0023",
+          "n_converted": 1,
+          "n_incoming": 24,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GENEKITR_BENCH_NO_MATCH_0024",
+          "n_converted": 1,
+          "n_incoming": 25,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GENEKITR_BENCH_NO_MATCH_0025",
+          "n_converted": 1,
+          "n_incoming": 26,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GENEKITR_BENCH_NO_MATCH_0026",
+          "n_converted": 1,
+          "n_incoming": 27,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GENEKITR_BENCH_NO_MATCH_0027",
+          "n_converted": 1,
+          "n_incoming": 28,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GENEKITR_BENCH_NO_MATCH_0028",
+          "n_converted": 1,
+          "n_incoming": 29,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GENEKITR_BENCH_NO_MATCH_0029",
+          "n_converted": 1,
+          "n_incoming": 30,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GENEKITR_BENCH_NO_MATCH_0030",
+          "n_converted": 1,
+          "n_incoming": 31,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GENEKITR_BENCH_NO_MATCH_0031",
+          "n_converted": 1,
+          "n_incoming": 32,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GENEKITR_BENCH_NO_MATCH_0032",
+          "n_converted": 1,
+          "n_incoming": 33,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GENEKITR_BENCH_NO_MATCH_0033",
+          "n_converted": 1,
+          "n_incoming": 34,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GENEKITR_BENCH_NO_MATCH_0034",
+          "n_converted": 1,
+          "n_incoming": 35,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GENEKITR_BENCH_NO_MATCH_0035",
+          "n_converted": 1,
+          "n_incoming": 36,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GENEKITR_BENCH_NO_MATCH_0036",
+          "n_converted": 1,
+          "n_incoming": 37,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GENEKITR_BENCH_NO_MATCH_0037",
+          "n_converted": 1,
+          "n_incoming": 38,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GENEKITR_BENCH_NO_MATCH_0038",
+          "n_converted": 1,
+          "n_incoming": 39,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GENEKITR_BENCH_NO_MATCH_0039",
+          "n_converted": 1,
+          "n_incoming": 40,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        }
+      ],
+      "meta": {}
+    }
+  },
+  {
+    "stratum": "ensembl_gene",
+    "response": {
+      "result": [
+        {
+          "converted": "10320",
+          "description": "IKAROS family zinc finger 1 [Source:HGNC Symbol;Acc:HGNC:13176]",
+          "incoming": "ENSG00000185811",
+          "n_converted": 1,
+          "n_incoming": 1,
+          "name": "IKZF1",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ENSG00000234060",
+          "n_converted": 1,
+          "n_incoming": 2,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "112935969",
+          "description": "S-phase cancer associated transcript 8 [Source:HGNC Symbol;Acc:HGNC:40967]",
+          "incoming": "ENSG00000236345",
+          "n_converted": 1,
+          "n_incoming": 3,
+          "name": "SCAT8",
+          "namespaces": "ARRAYEXPRESS,ENSG",
+          "query": "query_1"
+        },
+        {
+          "converted": "102465872",
+          "description": "microRNA 8073 [Source:HGNC Symbol;Acc:HGNC:50131]",
+          "incoming": "ENSG00000276765",
+          "n_converted": 1,
+          "n_incoming": 4,
+          "name": "MIR8073",
+          "namespaces": "ARRAYEXPRESS,ENSG",
+          "query": "query_1"
+        },
+        {
+          "converted": "2650",
+          "description": "glucosaminyl (N-acetyl) transferase 1 [Source:HGNC Symbol;Acc:HGNC:4203]",
+          "incoming": "ENSG00000187210",
+          "n_converted": 1,
+          "n_incoming": 5,
+          "name": "GCNT1",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "100287366",
+          "description": "OSTM1 antisense RNA 1 [Source:HGNC Symbol;Acc:HGNC:43666]",
+          "incoming": "ENSG00000225174",
+          "n_converted": 1,
+          "n_incoming": 6,
+          "name": "OSTM1-AS1",
+          "namespaces": "ARRAYEXPRESS,ENSG",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ENSG00000251563",
+          "n_converted": 1,
+          "n_incoming": 7,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "80233",
+          "description": "FA core complex associated protein 100 [Source:HGNC Symbol;Acc:HGNC:26171]",
+          "incoming": "ENSG00000185504",
+          "n_converted": 1,
+          "n_incoming": 8,
+          "name": "FAAP100",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "9933",
+          "description": "pumilio RNA binding family member 3 [Source:HGNC Symbol;Acc:HGNC:29676]",
+          "incoming": "ENSG00000080608",
+          "n_converted": 1,
+          "n_incoming": 9,
+          "name": "PUM3",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "7367",
+          "description": "UDP glucuronosyltransferase family 2 member B17 [Source:HGNC Symbol;Acc:HGNC:12547]",
+          "incoming": "ENSG00000197888",
+          "n_converted": 1,
+          "n_incoming": 10,
+          "name": "UGT2B17",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "22978",
+          "description": "5'-nucleotidase, cytosolic II [Source:HGNC Symbol;Acc:HGNC:8022]",
+          "incoming": "ENSG00000076685",
+          "n_converted": 1,
+          "n_incoming": 11,
+          "name": "NT5C2",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ENSG00000211864",
+          "n_converted": 1,
+          "n_incoming": 12,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ENSG00000207394",
+          "n_converted": 1,
+          "n_incoming": 13,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "4700",
+          "description": "NADH:ubiquinone oxidoreductase subunit A6 [Source:HGNC Symbol;Acc:HGNC:7690]",
+          "incoming": "ENSG00000184983",
+          "n_converted": 1,
+          "n_incoming": 14,
+          "name": "NDUFA6",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ENSG00000236377",
+          "n_converted": 1,
+          "n_incoming": 15,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "101928739",
+          "description": "PIK3CA divergent transcript [Source:HGNC Symbol;Acc:HGNC:52932]",
+          "incoming": "ENSG00000229102",
+          "n_converted": 1,
+          "n_incoming": 16,
+          "name": "PIK3CA-DT",
+          "namespaces": "ARRAYEXPRESS,ENSG",
+          "query": "query_1"
+        },
+        {
+          "converted": "401081",
+          "description": "chromosome 3 open reading frame 85 [Source:HGNC Symbol;Acc:HGNC:53432]",
+          "incoming": "ENSG00000241224",
+          "n_converted": 1,
+          "n_incoming": 17,
+          "name": "C3orf85",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ENSG00000242176",
+          "n_converted": 1,
+          "n_incoming": 18,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ENSG00000226729",
+          "n_converted": 1,
+          "n_incoming": 19,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ENSG00000239932",
+          "n_converted": 1,
+          "n_incoming": 20,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "81839",
+          "description": "VANGL planar cell polarity protein 1 [Source:HGNC Symbol;Acc:HGNC:15512]",
+          "incoming": "ENSG00000173218",
+          "n_converted": 1,
+          "n_incoming": 21,
+          "name": "VANGL1",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ENSG00000223488",
+          "n_converted": 1,
+          "n_incoming": 22,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ENSG00000227740",
+          "n_converted": 1,
+          "n_incoming": 23,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "100128164",
+          "description": "FHL1 pseudogene 1 [Source:HGNC Symbol;Acc:HGNC:56632]",
+          "incoming": "ENSG00000239219",
+          "n_converted": 1,
+          "n_incoming": 24,
+          "name": "FHL1P1",
+          "namespaces": "ARRAYEXPRESS,ENSG",
+          "query": "query_1"
+        },
+        {
+          "converted": "60484",
+          "description": "hyaluronan and proteoglycan link protein 2 [Source:HGNC Symbol;Acc:HGNC:17410]",
+          "incoming": "ENSG00000132702",
+          "n_converted": 1,
+          "n_incoming": 25,
+          "name": "HAPLN2",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "102466719",
+          "description": "microRNA 6716 [Source:HGNC Symbol;Acc:HGNC:50048]",
+          "incoming": "ENSG00000284246",
+          "n_converted": 1,
+          "n_incoming": 26,
+          "name": "MIR6716",
+          "namespaces": "ARRAYEXPRESS,ENSG",
+          "query": "query_1"
+        },
+        {
+          "converted": "554313",
+          "description": "H4 clustered histone 15 [Source:HGNC Symbol;Acc:HGNC:29607]",
+          "incoming": "ENSG00000270276",
+          "n_converted": 1,
+          "n_incoming": 27,
+          "name": "H4C15",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ENSG00000213013",
+          "n_converted": 1,
+          "n_incoming": 28,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "23017",
+          "description": "Fas apoptotic inhibitory molecule 2 [Source:HGNC Symbol;Acc:HGNC:17067]",
+          "incoming": "ENSG00000135472",
+          "n_converted": 1,
+          "n_incoming": 29,
+          "name": "FAIM2",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "79441",
+          "description": "HAUS augmin like complex subunit 3 [Source:HGNC Symbol;Acc:HGNC:28719]",
+          "incoming": "ENSG00000214367",
+          "n_converted": 1,
+          "n_incoming": 30,
+          "name": "HAUS3",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ENSG00000146556",
+          "n_converted": 1,
+          "n_incoming": 31,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "132160",
+          "description": "protein phosphatase, Mg2+/Mn2+ dependent 1M [Source:HGNC Symbol;Acc:HGNC:26506]",
+          "incoming": "ENSG00000164088",
+          "n_converted": 1,
+          "n_incoming": 32,
+          "name": "PPM1M",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "105379006",
+          "description": "long intergenic non-protein coding RNA 2242 [Source:HGNC Symbol;Acc:HGNC:53127]",
+          "incoming": "ENSG00000249736",
+          "n_converted": 1,
+          "n_incoming": 33,
+          "name": "LINC02242",
+          "namespaces": "ARRAYEXPRESS,ENSG",
+          "query": "query_1"
+        },
+        {
+          "converted": "162968",
+          "description": "zinc finger protein 497 [Source:HGNC Symbol;Acc:HGNC:23714]",
+          "incoming": "ENSG00000174586",
+          "n_converted": 1,
+          "n_incoming": 34,
+          "name": "ZNF497",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ENSG00000226065",
+          "n_converted": 1,
+          "n_incoming": 35,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "51805",
+          "description": "coenzyme Q3, methyltransferase [Source:HGNC Symbol;Acc:HGNC:18175]",
+          "incoming": "ENSG00000132423",
+          "n_converted": 1,
+          "n_incoming": 36,
+          "name": "COQ3",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "100616325",
+          "description": "microRNA 4460 [Source:HGNC Symbol;Acc:HGNC:41795]",
+          "incoming": "ENSG00000265691",
+          "n_converted": 1,
+          "n_incoming": 37,
+          "name": "MIR4460",
+          "namespaces": "ARRAYEXPRESS,ENSG",
+          "query": "query_1"
+        },
+        {
+          "converted": "727677",
+          "description": "cancer susceptibility 8 [Source:HGNC Symbol;Acc:HGNC:45129]",
+          "incoming": "ENSG00000246228",
+          "n_converted": 1,
+          "n_incoming": 38,
+          "name": "CASC8",
+          "namespaces": "ARRAYEXPRESS,ENSG",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ENSG00000226131",
+          "n_converted": 1,
+          "n_incoming": 39,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ENSG00000213871",
+          "n_converted": 1,
+          "n_incoming": 40,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ENSG00000251107",
+          "n_converted": 1,
+          "n_incoming": 41,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ENSG00000233843",
+          "n_converted": 1,
+          "n_incoming": 42,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ENSG00000203690",
+          "n_converted": 1,
+          "n_incoming": 43,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ENSG00000226840",
+          "n_converted": 1,
+          "n_incoming": 44,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ENSG00000232982",
+          "n_converted": 1,
+          "n_incoming": 45,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "10058",
+          "description": "ATP binding cassette subfamily B member 6 (LAN blood group) [Source:HGNC Symbol;Acc:HGNC:47]",
+          "incoming": "ENSG00000115657",
+          "n_converted": 1,
+          "n_incoming": 46,
+          "name": "ABCB6",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "100033799",
+          "description": "small nucleolar RNA, C/D box 115-22 [Source:HGNC Symbol;Acc:HGNC:33041]",
+          "incoming": "ENSG00000201326",
+          "n_converted": 1,
+          "n_incoming": 47,
+          "name": "SNORD115-22",
+          "namespaces": "ARRAYEXPRESS,ENSG",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ENSG00000276840",
+          "n_converted": 1,
+          "n_incoming": 48,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "3360",
+          "description": "5-hydroxytryptamine receptor 4 [Source:HGNC Symbol;Acc:HGNC:5299]",
+          "incoming": "ENSG00000164270",
+          "n_converted": 1,
+          "n_incoming": 49,
+          "name": "HTR4",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "55791",
+          "description": "ligand dependent nuclear receptor interacting factor 1 [Source:HGNC Symbol;Acc:HGNC:30299]",
+          "incoming": "ENSG00000121931",
+          "n_converted": 1,
+          "n_incoming": 50,
+          "name": "LRIF1",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ENSG00000231072",
+          "n_converted": 1,
+          "n_incoming": 51,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "574477",
+          "description": "microRNA 518c [Source:HGNC Symbol;Acc:HGNC:32109]",
+          "incoming": "ENSG00000283490",
+          "n_converted": 1,
+          "n_incoming": 52,
+          "name": "MIR518C",
+          "namespaces": "ARRAYEXPRESS,ENSG",
+          "query": "query_1"
+        },
+        {
+          "converted": "101929651",
+          "description": "long intergenic non-protein coding RNA 1398 [Source:HGNC Symbol;Acc:HGNC:50678]",
+          "incoming": "ENSG00000224863",
+          "n_converted": 1,
+          "n_incoming": 53,
+          "name": "LINC01398",
+          "namespaces": "ARRAYEXPRESS,ENSG",
+          "query": "query_1"
+        },
+        {
+          "converted": "102465251",
+          "description": "microRNA 6504 [Source:HGNC Symbol;Acc:HGNC:49976]",
+          "incoming": "ENSG00000275109",
+          "n_converted": 1,
+          "n_incoming": 54,
+          "name": "MIR6504",
+          "namespaces": "ARRAYEXPRESS,ENSG",
+          "query": "query_1"
+        },
+        {
+          "converted": "4222",
+          "description": "mesenchyme homeobox 1 [Source:HGNC Symbol;Acc:HGNC:7013]",
+          "incoming": "ENSG00000005102",
+          "n_converted": 1,
+          "n_incoming": 55,
+          "name": "MEOX1",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ENSG00000272160",
+          "n_converted": 1,
+          "n_incoming": 56,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "359",
+          "description": "aquaporin 2 [Source:HGNC Symbol;Acc:HGNC:634]",
+          "incoming": "ENSG00000167580",
+          "n_converted": 1,
+          "n_incoming": 57,
+          "name": "AQP2",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "84181",
+          "description": "chromodomain helicase DNA binding protein 6 [Source:HGNC Symbol;Acc:HGNC:19057]",
+          "incoming": "ENSG00000124177",
+          "n_converted": 1,
+          "n_incoming": 58,
+          "name": "CHD6",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "130340",
+          "description": "adaptor related protein complex 1 subunit sigma 3 [Source:HGNC Symbol;Acc:HGNC:18971]",
+          "incoming": "ENSG00000152056",
+          "n_converted": 1,
+          "n_incoming": 59,
+          "name": "AP1S3",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "29922",
+          "description": "NME/NM23 family member 7 [Source:HGNC Symbol;Acc:HGNC:20461]",
+          "incoming": "ENSG00000143156",
+          "n_converted": 1,
+          "n_incoming": 60,
+          "name": "NME7",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ENSG00000252207",
+          "n_converted": 1,
+          "n_incoming": 61,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "55092",
+          "description": "transmembrane protein 51 [Source:HGNC Symbol;Acc:HGNC:25488]",
+          "incoming": "ENSG00000171729",
+          "n_converted": 1,
+          "n_incoming": 62,
+          "name": "TMEM51",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "153",
+          "description": "adrenoceptor beta 1 [Source:HGNC Symbol;Acc:HGNC:285]",
+          "incoming": "ENSG00000043591",
+          "n_converted": 1,
+          "n_incoming": 63,
+          "name": "ADRB1",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ENSG00000301884",
+          "n_converted": 1,
+          "n_incoming": 64,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ENSG00000199248",
+          "n_converted": 1,
+          "n_incoming": 65,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "90665",
+          "description": "transducin beta like 1 Y-linked [Source:HGNC Symbol;Acc:HGNC:18502]",
+          "incoming": "ENSG00000092377",
+          "n_converted": 1,
+          "n_incoming": 66,
+          "name": "TBL1Y",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ENSG00000251035",
+          "n_converted": 1,
+          "n_incoming": 67,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ENSG00000243438",
+          "n_converted": 1,
+          "n_incoming": 68,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ENSG00000263733",
+          "n_converted": 1,
+          "n_incoming": 69,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ENSG00000259056",
+          "n_converted": 1,
+          "n_incoming": 70,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ENSG00000264423",
+          "n_converted": 1,
+          "n_incoming": 71,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ENSG00000200718",
+          "n_converted": 1,
+          "n_incoming": 72,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ENSG00000287630",
+          "n_converted": 1,
+          "n_incoming": 73,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "399821",
+          "description": "EDRF1 divergent transcript [Source:HGNC Symbol;Acc:HGNC:54128]",
+          "incoming": "ENSG00000224023",
+          "n_converted": 1,
+          "n_incoming": 74,
+          "name": "EDRF1-DT",
+          "namespaces": "ARRAYEXPRESS,ENSG",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ENSG00000252469",
+          "n_converted": 1,
+          "n_incoming": 75,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "1727",
+          "description": "cytochrome b5 reductase 3 [Source:HGNC Symbol;Acc:HGNC:2873]",
+          "incoming": "ENSG00000100243",
+          "n_converted": 1,
+          "n_incoming": 76,
+          "name": "CYB5R3",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "28958",
+          "description": "cytochrome c oxidase assembly factor 3 [Source:HGNC Symbol;Acc:HGNC:24990]",
+          "incoming": "ENSG00000183978",
+          "n_converted": 1,
+          "n_incoming": 77,
+          "name": "COA3",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "25914",
+          "description": "rotatin [Source:HGNC Symbol;Acc:HGNC:18654]",
+          "incoming": "ENSG00000176225",
+          "n_converted": 1,
+          "n_incoming": 78,
+          "name": "RTTN",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "8351",
+          "description": "H3 clustered histone 4 [Source:HGNC Symbol;Acc:HGNC:4767]",
+          "incoming": "ENSG00000197409",
+          "n_converted": 1,
+          "n_incoming": 79,
+          "name": "H3C4",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "101928809",
+          "description": "SDAD1 antisense RNA 1 [Source:HGNC Symbol;Acc:HGNC:41106]",
+          "incoming": "ENSG00000245928",
+          "n_converted": 1,
+          "n_incoming": 80,
+          "name": "SDAD1-AS1",
+          "namespaces": "ARRAYEXPRESS,ENSG",
+          "query": "query_1"
+        },
+        {
+          "converted": "5277",
+          "description": "phosphatidylinositol glycan anchor biosynthesis class A [Source:HGNC Symbol;Acc:HGNC:8957]",
+          "incoming": "ENSG00000165195",
+          "n_converted": 1,
+          "n_incoming": 81,
+          "name": "PIGA",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "9099",
+          "description": "ubiquitin specific peptidase 2 [Source:HGNC Symbol;Acc:HGNC:12618]",
+          "incoming": "ENSG00000036672",
+          "n_converted": 1,
+          "n_incoming": 82,
+          "name": "USP2",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ENSG00000229276",
+          "n_converted": 1,
+          "n_incoming": 83,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "518",
+          "description": "ATP synthase membrane subunit c locus 3 [Source:HGNC Symbol;Acc:HGNC:843]",
+          "incoming": "ENSG00000154518",
+          "n_converted": 1,
+          "n_incoming": 84,
+          "name": "ATP5MC3",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ENSG00000213295",
+          "n_converted": 1,
+          "n_incoming": 85,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "4065",
+          "description": "lymphocyte antigen 75 [Source:HGNC Symbol;Acc:HGNC:6729]",
+          "incoming": "ENSG00000054219",
+          "n_converted": 1,
+          "n_incoming": 86,
+          "name": "LY75",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "91683",
+          "description": "synaptotagmin 12 [Source:HGNC Symbol;Acc:HGNC:18381]",
+          "incoming": "ENSG00000173227",
+          "n_converted": 1,
+          "n_incoming": 87,
+          "name": "SYT12",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "693168",
+          "description": "microRNA 583 [Source:HGNC Symbol;Acc:HGNC:32839]",
+          "incoming": "ENSG00000207578",
+          "n_converted": 1,
+          "n_incoming": 88,
+          "name": "MIR583",
+          "namespaces": "ARRAYEXPRESS,ENSG",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ENSG00000243374",
+          "n_converted": 1,
+          "n_incoming": 89,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "57412",
+          "description": "arsenite methyltransferase [Source:HGNC Symbol;Acc:HGNC:17452]",
+          "incoming": "ENSG00000214435",
+          "n_converted": 1,
+          "n_incoming": 90,
+          "name": "AS3MT",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "100507331",
+          "description": "ZSWIM8 antisense RNA 1 [Source:HGNC Symbol;Acc:HGNC:45103]",
+          "incoming": "ENSG00000272589",
+          "n_converted": 1,
+          "n_incoming": 91,
+          "name": "ZSWIM8-AS1",
+          "namespaces": "ARRAYEXPRESS,ENSG",
+          "query": "query_1"
+        },
+        {
+          "converted": "80328",
+          "description": "UL16 binding protein 2 [Source:HGNC Symbol;Acc:HGNC:14894]",
+          "incoming": "ENSG00000131015",
+          "n_converted": 1,
+          "n_incoming": 92,
+          "name": "ULBP2",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ENSG00000207149",
+          "n_converted": 1,
+          "n_incoming": 93,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ENSG00000214331",
+          "n_converted": 1,
+          "n_incoming": 94,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "85481",
+          "description": "protein serine kinase H2 [Source:HGNC Symbol;Acc:HGNC:18997]",
+          "incoming": "ENSG00000147613",
+          "n_converted": 1,
+          "n_incoming": 95,
+          "name": "PSKH2",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "84140",
+          "description": "FAM161 centrosomal protein A [Source:HGNC Symbol;Acc:HGNC:25808]",
+          "incoming": "ENSG00000170264",
+          "n_converted": 1,
+          "n_incoming": 96,
+          "name": "FAM161A",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ENSG00000213432",
+          "n_converted": 1,
+          "n_incoming": 97,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "284370",
+          "description": "zinc finger protein 615 [Source:HGNC Symbol;Acc:HGNC:24740]",
+          "incoming": "ENSG00000197619",
+          "n_converted": 1,
+          "n_incoming": 98,
+          "name": "ZNF615",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "374882",
+          "description": "transmembrane protein 205 [Source:HGNC Symbol;Acc:HGNC:29631]",
+          "incoming": "ENSG00000105518",
+          "n_converted": 1,
+          "n_incoming": 99,
+          "name": "TMEM205",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        },
+        {
+          "converted": "57556",
+          "description": "semaphorin 6A [Source:HGNC Symbol;Acc:HGNC:10738]",
+          "incoming": "ENSG00000092421",
+          "n_converted": 1,
+          "n_incoming": 100,
+          "name": "SEMA6A",
+          "namespaces": "ARRAYEXPRESS,ENSG,HPA,HPA_ACC",
+          "query": "query_1"
+        }
+      ],
+      "meta": {}
+    }
+  },
+  {
+    "stratum": "official_symbol",
+    "response": {
+      "result": [
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "IGKV2D-24",
+          "n_converted": 1,
+          "n_incoming": 1,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "RN7SL20P",
+          "n_converted": 1,
+          "n_incoming": 2,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "SCAND2P",
+          "n_converted": 1,
+          "n_incoming": 3,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "C1GALT1P3",
+          "n_converted": 1,
+          "n_incoming": 4,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "HSP90AB3P",
+          "n_converted": 1,
+          "n_incoming": 5,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "WDR5-DT",
+          "n_converted": 1,
+          "n_incoming": 6,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "NBPF22P",
+          "n_converted": 1,
+          "n_incoming": 7,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "IGHD5-18",
+          "n_converted": 1,
+          "n_incoming": 8,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "H2AL1Q",
+          "n_converted": 1,
+          "n_incoming": 9,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "221960",
+          "description": "CCZ1 homolog B, vacuolar protein trafficking and biogenesis associated [Source:HGNC Symbol;Acc:HGNC:21717]",
+          "incoming": "CCZ1B",
+          "n_converted": 1,
+          "n_incoming": 10,
+          "name": "CCZ1B",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,UNIPROT_GN,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "RPL35P8",
+          "n_converted": 1,
+          "n_incoming": 11,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "4248",
+          "description": "beta-1,4-mannosyl-glycoprotein 4-beta-N-acetylglucosaminyltransferase [Source:HGNC Symbol;Acc:HGNC:7046]",
+          "incoming": "MGAT3",
+          "n_converted": 1,
+          "n_incoming": 12,
+          "name": "MGAT3",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,UNIPROT_GN,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "127435",
+          "description": "podocan [Source:HGNC Symbol;Acc:HGNC:23174]",
+          "incoming": "PODN",
+          "n_converted": 1,
+          "n_incoming": 13,
+          "name": "PODN",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,UNIPROT_GN,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "9140",
+          "description": "autophagy related 12 [Source:HGNC Symbol;Acc:HGNC:588]",
+          "incoming": "ATG12",
+          "n_converted": 1,
+          "n_incoming": 14,
+          "name": "ATG12",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,UNIPROT_GN,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "1088",
+          "description": "CEA cell adhesion molecule 8 [Source:HGNC Symbol;Acc:HGNC:1820]",
+          "incoming": "CEACAM8",
+          "n_converted": 1,
+          "n_incoming": 15,
+          "name": "CEACAM8",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,UNIPROT_GN,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "677828",
+          "description": "small nucleolar RNA, H/ACA box 47 [Source:HGNC Symbol;Acc:HGNC:32640]",
+          "incoming": "SNORA47",
+          "n_converted": 1,
+          "n_incoming": 16,
+          "name": "SNORA47",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "RN7SL624P",
+          "n_converted": 1,
+          "n_incoming": 17,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "TRBV11-1",
+          "n_converted": 1,
+          "n_incoming": 18,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "RPL31P8",
+          "n_converted": 1,
+          "n_incoming": 19,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "100616162",
+          "description": "microRNA 4483 [Source:HGNC Symbol;Acc:HGNC:41761]",
+          "incoming": "MIR4483",
+          "n_converted": 1,
+          "n_incoming": 20,
+          "name": "MIR4483",
+          "namespaces": "ENTREZGENE,HGNC,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "51399",
+          "description": "trafficking protein particle complex subunit 4 [Source:HGNC Symbol;Acc:HGNC:19943]",
+          "incoming": "TRAPPC4",
+          "n_converted": 1,
+          "n_incoming": 21,
+          "name": "TRAPPC4",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,UNIPROT_GN,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "57084",
+          "description": "solute carrier family 17 member 6 [Source:HGNC Symbol;Acc:HGNC:16703]",
+          "incoming": "SLC17A6",
+          "n_converted": 1,
+          "n_incoming": 22,
+          "name": "SLC17A6",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,UNIPROT_GN,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ZNF286A-TBC1D26",
+          "n_converted": 1,
+          "n_incoming": 23,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "10975",
+          "description": "ubiquinol-cytochrome c reductase, complex III subunit XI [Source:HGNC Symbol;Acc:HGNC:30862]",
+          "incoming": "UQCR11",
+          "n_converted": 1,
+          "n_incoming": 24,
+          "name": "UQCR11",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,UNIPROT_GN,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "105374648",
+          "description": "long intergenic non-protein coding RNA 2221 [Source:HGNC Symbol;Acc:HGNC:53090]",
+          "incoming": "LINC02221",
+          "n_converted": 1,
+          "n_incoming": 25,
+          "name": "LINC02221",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "105180390",
+          "description": "speedy/RINGO cell cycle regulator family member E10 [Source:HGNC Symbol;Acc:HGNC:51506]",
+          "incoming": "SPDYE13",
+          "n_converted": 1,
+          "n_incoming": 26,
+          "name": "SPDYE10",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,UNIPROT_GN,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "124906603",
+          "description": "speedy/RINGO cell cycle regulator family member E10 [Source:HGNC Symbol;Acc:HGNC:51506]",
+          "incoming": "SPDYE13",
+          "n_converted": 2,
+          "n_incoming": 26,
+          "name": "SPDYE10",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,UNIPROT_GN,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "643862",
+          "description": "speedy/RINGO cell cycle regulator family member E10 [Source:HGNC Symbol;Acc:HGNC:51506]",
+          "incoming": "SPDYE13",
+          "n_converted": 3,
+          "n_incoming": 26,
+          "name": "SPDYE10",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,UNIPROT_GN,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "105180390",
+          "description": "speedy/RINGO cell cycle regulator family member E13 [Source:HGNC Symbol;Acc:HGNC:51509]",
+          "incoming": "SPDYE13",
+          "n_converted": 4,
+          "n_incoming": 26,
+          "name": "SPDYE13",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,UNIPROT_GN,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "TRV-TAC1-1",
+          "n_converted": 1,
+          "n_incoming": 27,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "26595",
+          "description": "olfactory receptor family 8 subfamily B member 2 [Source:HGNC Symbol;Acc:HGNC:8471]",
+          "incoming": "OR8B2",
+          "n_converted": 1,
+          "n_incoming": 28,
+          "name": "OR8B2",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,UNIPROT_GN,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "57592",
+          "description": "zinc finger protein 687 [Source:HGNC Symbol;Acc:HGNC:29277]",
+          "incoming": "ZNF687",
+          "n_converted": 1,
+          "n_incoming": 29,
+          "name": "ZNF687",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,UNIPROT_GN,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "RPL36AP10",
+          "n_converted": 1,
+          "n_incoming": 30,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "NUP50P1",
+          "n_converted": 1,
+          "n_incoming": 31,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "55031",
+          "description": "ubiquitin specific peptidase 47 [Source:HGNC Symbol;Acc:HGNC:20076]",
+          "incoming": "USP47",
+          "n_converted": 1,
+          "n_incoming": 32,
+          "name": "USP47",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,UNIPROT_GN,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "LINC01037",
+          "n_converted": 1,
+          "n_incoming": 33,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "TRGJP",
+          "n_converted": 1,
+          "n_incoming": 34,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "286059",
+          "description": "TNFRSF10B antisense RNA 1 [Source:HGNC Symbol;Acc:HGNC:27809]",
+          "incoming": "TNFRSF10B-AS1",
+          "n_converted": 1,
+          "n_incoming": 35,
+          "name": "TNFRSF10B-AS1",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "64097",
+          "description": "erythrocyte membrane protein band 4.1 like 4A [Source:HGNC Symbol;Acc:HGNC:13278]",
+          "incoming": "EPB41L4A",
+          "n_converted": 1,
+          "n_incoming": 36,
+          "name": "EPB41L4A",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,UNIPROT_GN,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "CAMSAP1-DT",
+          "n_converted": 1,
+          "n_incoming": 37,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "9306",
+          "description": "suppressor of cytokine signaling 6 [Source:HGNC Symbol;Acc:HGNC:16833]",
+          "incoming": "SOCS6",
+          "n_converted": 1,
+          "n_incoming": 38,
+          "name": "SOCS6",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,UNIPROT_GN,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ICE2P2",
+          "n_converted": 1,
+          "n_incoming": 39,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "120237",
+          "description": "developing brain homeobox 1 [Source:HGNC Symbol;Acc:HGNC:33185]",
+          "incoming": "DBX1",
+          "n_converted": 1,
+          "n_incoming": 40,
+          "name": "DBX1",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,UNIPROT_GN,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "375337",
+          "description": "testis and ovary specific TOPAZ 1 [Source:HGNC Symbol;Acc:HGNC:24746]",
+          "incoming": "TOPAZ1",
+          "n_converted": 1,
+          "n_incoming": 41,
+          "name": "TOPAZ1",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,UNIPROT_GN,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GUSBP18",
+          "n_converted": 1,
+          "n_incoming": 42,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ZKSCAN7P1",
+          "n_converted": 1,
+          "n_incoming": 43,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "9278",
+          "description": "zinc finger and BTB domain containing 22 [Source:HGNC Symbol;Acc:HGNC:13085]",
+          "incoming": "ZBTB22",
+          "n_converted": 1,
+          "n_incoming": 44,
+          "name": "ZBTB22",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,UNIPROT_GN,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "RNU6-1074P",
+          "n_converted": 1,
+          "n_incoming": 45,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "IGLVI-56",
+          "n_converted": 1,
+          "n_incoming": 46,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "100616379",
+          "description": "microRNA 4511 [Source:HGNC Symbol;Acc:HGNC:41589]",
+          "incoming": "MIR4511",
+          "n_converted": 1,
+          "n_incoming": 47,
+          "name": "MIR4511",
+          "namespaces": "ENTREZGENE,HGNC,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "RPL7AP53",
+          "n_converted": 1,
+          "n_incoming": 48,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "4052",
+          "description": "latent transforming growth factor beta binding protein 1 [Source:HGNC Symbol;Acc:HGNC:6714]",
+          "incoming": "LTBP1",
+          "n_converted": 1,
+          "n_incoming": 49,
+          "name": "LTBP1",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,UNIPROT_GN,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "MTND3P20",
+          "n_converted": 1,
+          "n_incoming": 50,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "BMS1P9",
+          "n_converted": 1,
+          "n_incoming": 51,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ARHGEF38-DT",
+          "n_converted": 1,
+          "n_incoming": 52,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "101929549",
+          "description": "GALNT8 antisense upstream 1 [Source:HGNC Symbol;Acc:HGNC:53880]",
+          "incoming": "GAU1",
+          "n_converted": 1,
+          "n_incoming": 53,
+          "name": "GAU1",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "105375517",
+          "description": "long intergenic non-protein coding RNA 3060 [Source:HGNC Symbol;Acc:HGNC:56367]",
+          "incoming": "LINC03060",
+          "n_converted": 1,
+          "n_incoming": 54,
+          "name": "LINC03060",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "105375519",
+          "description": "long intergenic non-protein coding RNA 3060 [Source:HGNC Symbol;Acc:HGNC:56367]",
+          "incoming": "LINC03060",
+          "n_converted": 2,
+          "n_incoming": 54,
+          "name": "LINC03060",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "RPL22P21",
+          "n_converted": 1,
+          "n_incoming": 55,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "102724163",
+          "description": "CDH13 antisense RNA 2 [Source:HGNC Symbol;Acc:HGNC:56243]",
+          "incoming": "CDH13-AS2",
+          "n_converted": 1,
+          "n_incoming": 56,
+          "name": "CDH13-AS2",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "23300",
+          "description": "ATM interactor [Source:HGNC Symbol;Acc:HGNC:29034]",
+          "incoming": "ATMIN",
+          "n_converted": 1,
+          "n_incoming": 57,
+          "name": "ATMIN",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,UNIPROT_GN,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "100289462",
+          "description": "defensin beta 4A [Source:HGNC Symbol;Acc:HGNC:2767]",
+          "incoming": "DEFB4B",
+          "n_converted": 1,
+          "n_incoming": 58,
+          "name": "DEFB4A",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "1673",
+          "description": "defensin beta 4A [Source:HGNC Symbol;Acc:HGNC:2767]",
+          "incoming": "DEFB4B",
+          "n_converted": 2,
+          "n_incoming": 58,
+          "name": "DEFB4A",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "100289462",
+          "description": "defensin beta 4B [Source:HGNC Symbol;Acc:HGNC:30193]",
+          "incoming": "DEFB4B",
+          "n_converted": 3,
+          "n_incoming": 58,
+          "name": "DEFB4B",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "124906748",
+          "description": "defensin beta 4B [Source:HGNC Symbol;Acc:HGNC:30193]",
+          "incoming": "DEFB4B",
+          "n_converted": 4,
+          "n_incoming": 58,
+          "name": "DEFB4B",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "1673",
+          "description": "defensin beta 4B [Source:HGNC Symbol;Acc:HGNC:30193]",
+          "incoming": "DEFB4B",
+          "n_converted": 5,
+          "n_incoming": 58,
+          "name": "DEFB4B",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "100233209",
+          "description": "PCED1B antisense RNA 1 [Source:HGNC Symbol;Acc:HGNC:44166]",
+          "incoming": "PCED1B-AS1",
+          "n_converted": 1,
+          "n_incoming": 59,
+          "name": "PCED1B-AS1",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "5791",
+          "description": "protein tyrosine phosphatase receptor type E [Source:HGNC Symbol;Acc:HGNC:9669]",
+          "incoming": "PTPRE",
+          "n_converted": 1,
+          "n_incoming": 60,
+          "name": "PTPRE",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,UNIPROT_GN,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "PPIAP33",
+          "n_converted": 1,
+          "n_incoming": 61,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "CDH12-AS5",
+          "n_converted": 1,
+          "n_incoming": 62,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "100616249",
+          "description": "microRNA 4768 [Source:HGNC Symbol;Acc:HGNC:41592]",
+          "incoming": "MIR4768",
+          "n_converted": 1,
+          "n_incoming": 63,
+          "name": "MIR4768",
+          "namespaces": "ENTREZGENE,HGNC,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "RNA28SN1",
+          "n_converted": 1,
+          "n_incoming": 64,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "KRT18P17",
+          "n_converted": 1,
+          "n_incoming": 65,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "RNA5SP149",
+          "n_converted": 1,
+          "n_incoming": 66,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "84229",
+          "description": "dynein regulatory complex subunit 7 [Source:HGNC Symbol;Acc:HGNC:25289]",
+          "incoming": "DRC7",
+          "n_converted": 1,
+          "n_incoming": 67,
+          "name": "DRC7",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,UNIPROT_GN,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "TARDBPP4",
+          "n_converted": 1,
+          "n_incoming": 68,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "IGHV3-66",
+          "n_converted": 1,
+          "n_incoming": 69,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "DUTP8",
+          "n_converted": 1,
+          "n_incoming": 70,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "SNAR-A9",
+          "n_converted": 1,
+          "n_incoming": 71,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "4062",
+          "description": "lymphocyte antigen 6 family member H [Source:HGNC Symbol;Acc:HGNC:6728]",
+          "incoming": "LY6H",
+          "n_converted": 1,
+          "n_incoming": 72,
+          "name": "LY6H",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,UNIPROT_GN,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "RPL27P2",
+          "n_converted": 1,
+          "n_incoming": 73,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "RNU6-712P",
+          "n_converted": 1,
+          "n_incoming": 74,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "5216",
+          "description": "profilin 1 [Source:HGNC Symbol;Acc:HGNC:8881]",
+          "incoming": "PFN1",
+          "n_converted": 1,
+          "n_incoming": 75,
+          "name": "PFN1",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,UNIPROT_GN,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ELOCP33",
+          "n_converted": 1,
+          "n_incoming": 76,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GTF2A2P1",
+          "n_converted": 1,
+          "n_incoming": 77,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "RPL17P29",
+          "n_converted": 1,
+          "n_incoming": 78,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "23636",
+          "description": "nucleoporin 62 [Source:HGNC Symbol;Acc:HGNC:8066]",
+          "incoming": "NUP62",
+          "n_converted": 1,
+          "n_incoming": 79,
+          "name": "NUP62",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,UNIPROT_GN,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "METTL24-AS1",
+          "n_converted": 1,
+          "n_incoming": 80,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "440590",
+          "description": "zyg-11 family member A, cell cycle regulator [Source:HGNC Symbol;Acc:HGNC:32058]",
+          "incoming": "ZYG11A",
+          "n_converted": 1,
+          "n_incoming": 81,
+          "name": "ZYG11A",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,UNIPROT_GN,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "57104",
+          "description": "patatin like phospholipase domain containing 2 [Source:HGNC Symbol;Acc:HGNC:30802]",
+          "incoming": "PNPLA2",
+          "n_converted": 1,
+          "n_incoming": 82,
+          "name": "PNPLA2",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,UNIPROT_GN,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "84911",
+          "description": "zinc finger protein 382 [Source:HGNC Symbol;Acc:HGNC:17409]",
+          "incoming": "ZNF382",
+          "n_converted": 1,
+          "n_incoming": 83,
+          "name": "ZNF382",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,UNIPROT_GN,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "26797",
+          "description": "small nucleolar RNA, C/D box 52 [Source:HGNC Symbol;Acc:HGNC:10202]",
+          "incoming": "SNORD52",
+          "n_converted": 1,
+          "n_incoming": 84,
+          "name": "SNORD52",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "TRBJ2-3",
+          "n_converted": 1,
+          "n_incoming": 85,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "TIMM9P3",
+          "n_converted": 1,
+          "n_incoming": 86,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "166379",
+          "description": "Bardet-Biedl syndrome 12 [Source:HGNC Symbol;Acc:HGNC:26648]",
+          "incoming": "BBS12",
+          "n_converted": 1,
+          "n_incoming": 87,
+          "name": "BBS12",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,UNIPROT_GN,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "RNU6-1010P",
+          "n_converted": 1,
+          "n_incoming": 88,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "RPL23AP65",
+          "n_converted": 1,
+          "n_incoming": 89,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "677809",
+          "description": "small nucleolar RNA, H/ACA box 24 [Source:HGNC Symbol;Acc:HGNC:32614]",
+          "incoming": "SNORA24",
+          "n_converted": 1,
+          "n_incoming": 90,
+          "name": "SNORA24",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "LINC02144",
+          "n_converted": 1,
+          "n_incoming": 91,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "101928555",
+          "description": "long intergenic non-protein coding RNA 1537 [Source:HGNC Symbol;Acc:HGNC:51301]",
+          "incoming": "LINC01537",
+          "n_converted": 1,
+          "n_incoming": 92,
+          "name": "LINC01537",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "3987",
+          "description": "LIM zinc finger domain containing 1 [Source:HGNC Symbol;Acc:HGNC:6616]",
+          "incoming": "LIMS1",
+          "n_converted": 1,
+          "n_incoming": 93,
+          "name": "LIMS1",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,UNIPROT_GN,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "124900661",
+          "description": "defensin beta 109D (pseudogene) [Source:HGNC Symbol;Acc:HGNC:30838]",
+          "incoming": "DEFB109D",
+          "n_converted": 1,
+          "n_incoming": 94,
+          "name": "DEFB109D",
+          "namespaces": "GENECARDS,HGNC,UNIPROT_GN",
+          "query": "query_1"
+        },
+        {
+          "converted": "124905442",
+          "description": "defensin beta 109D (pseudogene) [Source:HGNC Symbol;Acc:HGNC:30838]",
+          "incoming": "DEFB109D",
+          "n_converted": 2,
+          "n_incoming": 94,
+          "name": "DEFB109D",
+          "namespaces": "GENECARDS,HGNC,UNIPROT_GN",
+          "query": "query_1"
+        },
+        {
+          "converted": "253143",
+          "description": "proline rich 14 like [Source:HGNC Symbol;Acc:HGNC:28738]",
+          "incoming": "PRR14L",
+          "n_converted": 1,
+          "n_incoming": 95,
+          "name": "PRR14L",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,UNIPROT_GN,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "54205",
+          "description": "cytochrome c, somatic [Source:HGNC Symbol;Acc:HGNC:19986]",
+          "incoming": "CYCS",
+          "n_converted": 1,
+          "n_incoming": 96,
+          "name": "CYCS",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,UNIPROT_GN,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "54979",
+          "description": "phospholipase A and acyltransferase 2 [Source:HGNC Symbol;Acc:HGNC:17824]",
+          "incoming": "PLAAT2",
+          "n_converted": 1,
+          "n_incoming": 97,
+          "name": "PLAAT2",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,UNIPROT_GN,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "83740",
+          "description": "H2A.B variant histone 3 [Source:HGNC Symbol;Acc:HGNC:14455]",
+          "incoming": "H2AB2",
+          "n_converted": 1,
+          "n_incoming": 98,
+          "name": "H2AB3",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,UNIPROT_GN,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "474381",
+          "description": "H2A.B variant histone 2 [Source:HGNC Symbol;Acc:HGNC:18298]",
+          "incoming": "H2AB2",
+          "n_converted": 2,
+          "n_incoming": 98,
+          "name": "H2AB2",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,UNIPROT_GN,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "KRT19P6",
+          "n_converted": 1,
+          "n_incoming": 99,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "LINC02258",
+          "n_converted": 1,
+          "n_incoming": 100,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        }
+      ],
+      "meta": {}
+    }
+  },
+  {
+    "stratum": "previous_symbol",
+    "response": {
+      "result": [
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "CDKN1",
+          "n_converted": 1,
+          "n_incoming": 1,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "SIGLECP15",
+          "n_converted": 1,
+          "n_incoming": 2,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "C17orf47",
+          "n_converted": 1,
+          "n_incoming": 3,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "MIRN613",
+          "n_converted": 1,
+          "n_incoming": 4,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "FAM83A-AS2",
+          "n_converted": 1,
+          "n_incoming": 5,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "RN5S73",
+          "n_converted": 1,
+          "n_incoming": 6,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "RN5S220",
+          "n_converted": 1,
+          "n_incoming": 7,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "HOX1C",
+          "n_converted": 1,
+          "n_incoming": 8,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "MRX92",
+          "n_converted": 1,
+          "n_incoming": 9,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "USH2",
+          "n_converted": 1,
+          "n_incoming": 10,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "LINC01245",
+          "n_converted": 1,
+          "n_incoming": 11,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "UBE3A-AS1",
+          "n_converted": 1,
+          "n_incoming": 12,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "LINC02062",
+          "n_converted": 1,
+          "n_incoming": 13,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "LINC00866",
+          "n_converted": 1,
+          "n_incoming": 14,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "PPP2R4",
+          "n_converted": 1,
+          "n_incoming": 15,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "NTRKR1",
+          "n_converted": 1,
+          "n_incoming": 16,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "MIRN1279",
+          "n_converted": 1,
+          "n_incoming": 17,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "UNC84A",
+          "n_converted": 1,
+          "n_incoming": 18,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "PTDSR",
+          "n_converted": 1,
+          "n_incoming": 19,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "PRPF19P",
+          "n_converted": 1,
+          "n_incoming": 20,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "RNU32",
+          "n_converted": 1,
+          "n_incoming": 21,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "SIATL1",
+          "n_converted": 1,
+          "n_incoming": 22,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "C14orf33",
+          "n_converted": 1,
+          "n_incoming": 23,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "H",
+          "n_converted": 1,
+          "n_incoming": 24,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "TCEB1P18",
+          "n_converted": 1,
+          "n_incoming": 25,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "RPA2P",
+          "n_converted": 1,
+          "n_incoming": 26,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "MIRN1289-1",
+          "n_converted": 1,
+          "n_incoming": 27,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "CEPTRL2",
+          "n_converted": 1,
+          "n_incoming": 28,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "C17orf83",
+          "n_converted": 1,
+          "n_incoming": 29,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "C12orf46",
+          "n_converted": 1,
+          "n_incoming": 30,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "C20orf149",
+          "n_converted": 1,
+          "n_incoming": 31,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "FREQ",
+          "n_converted": 1,
+          "n_incoming": 32,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "FAM25D",
+          "n_converted": 1,
+          "n_incoming": 33,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "WFS2",
+          "n_converted": 1,
+          "n_incoming": 34,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "FAM105A",
+          "n_converted": 1,
+          "n_incoming": 35,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "PACS1L",
+          "n_converted": 1,
+          "n_incoming": 36,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "OR51P2P",
+          "n_converted": 1,
+          "n_incoming": 37,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "DDH2",
+          "n_converted": 1,
+          "n_incoming": 38,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GFPT",
+          "n_converted": 1,
+          "n_incoming": 39,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "RNPC7",
+          "n_converted": 1,
+          "n_incoming": 40,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "TCEB1P6",
+          "n_converted": 1,
+          "n_incoming": 41,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "C9orf150",
+          "n_converted": 1,
+          "n_incoming": 42,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "FAM75D3",
+          "n_converted": 1,
+          "n_incoming": 43,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "FAM31C",
+          "n_converted": 1,
+          "n_incoming": 44,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "HHC2",
+          "n_converted": 1,
+          "n_incoming": 45,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "SEPT14P2",
+          "n_converted": 1,
+          "n_incoming": 46,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "C6orf138",
+          "n_converted": 1,
+          "n_incoming": 47,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "PDZK5A",
+          "n_converted": 1,
+          "n_incoming": 48,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "C1orf96",
+          "n_converted": 1,
+          "n_incoming": 49,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "SCYA21",
+          "n_converted": 1,
+          "n_incoming": 50,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "FSP",
+          "n_converted": 1,
+          "n_incoming": 51,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "C9orf28",
+          "n_converted": 1,
+          "n_incoming": 52,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ASTN",
+          "n_converted": 1,
+          "n_incoming": 53,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "PMX1",
+          "n_converted": 1,
+          "n_incoming": 54,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "DEFB3",
+          "n_converted": 1,
+          "n_incoming": 55,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "SEPT7P6",
+          "n_converted": 1,
+          "n_incoming": 56,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "FACL2",
+          "n_converted": 1,
+          "n_incoming": 57,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "CD57",
+          "n_converted": 1,
+          "n_incoming": 58,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "DFNB28",
+          "n_converted": 1,
+          "n_incoming": 59,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "SNORA97",
+          "n_converted": 1,
+          "n_incoming": 60,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "AXLLG",
+          "n_converted": 1,
+          "n_incoming": 61,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "OR4H12",
+          "n_converted": 1,
+          "n_incoming": 62,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GPR89C",
+          "n_converted": 1,
+          "n_incoming": 63,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "CXorf50",
+          "n_converted": 1,
+          "n_incoming": 64,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "C10orf10",
+          "n_converted": 1,
+          "n_incoming": 65,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "PIH1D3",
+          "n_converted": 1,
+          "n_incoming": 66,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "TRNAK32",
+          "n_converted": 1,
+          "n_incoming": 67,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "C9orf52",
+          "n_converted": 1,
+          "n_incoming": 68,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "55245",
+          "description": "ubiquinol-cytochrome c reductase complex assembly factor 1 [Source:HGNC Symbol;Acc:HGNC:15891]",
+          "incoming": "UQCC",
+          "n_converted": 1,
+          "n_incoming": 69,
+          "name": "UQCC1",
+          "namespaces": "UNIPROT_GN",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "PRKRIRP7",
+          "n_converted": 1,
+          "n_incoming": 70,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "MKI67IPP6",
+          "n_converted": 1,
+          "n_incoming": 71,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "CLECSF1",
+          "n_converted": 1,
+          "n_incoming": 72,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "FAM239A",
+          "n_converted": 1,
+          "n_incoming": 73,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "CABYRP",
+          "n_converted": 1,
+          "n_incoming": 74,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "TRNAC31P",
+          "n_converted": 1,
+          "n_incoming": 75,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "FAM44C",
+          "n_converted": 1,
+          "n_incoming": 76,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "OR2AE2",
+          "n_converted": 1,
+          "n_incoming": 77,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "C1orf9",
+          "n_converted": 1,
+          "n_incoming": 78,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "CDY2",
+          "n_converted": 1,
+          "n_incoming": 79,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "MIRN578",
+          "n_converted": 1,
+          "n_incoming": 80,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "METTL21CP1",
+          "n_converted": 1,
+          "n_incoming": 81,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "RBP1L1",
+          "n_converted": 1,
+          "n_incoming": 82,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "LINC00176",
+          "n_converted": 1,
+          "n_incoming": 83,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "CXorf28",
+          "n_converted": 1,
+          "n_incoming": 84,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "FAM62C",
+          "n_converted": 1,
+          "n_incoming": 85,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "84975",
+          "description": "major facilitator superfamily domain containing 5 [Source:HGNC Symbol;Acc:HGNC:28156]",
+          "incoming": "MFSD5",
+          "n_converted": 1,
+          "n_incoming": 86,
+          "name": "MFSD5",
+          "namespaces": "ENTREZGENE,GENECARDS,HGNC,UNIPROT_GN,WIKIGENE",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "LINC01969",
+          "n_converted": 1,
+          "n_incoming": 87,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "RNASELI",
+          "n_converted": 1,
+          "n_incoming": 88,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ANKRD20A",
+          "n_converted": 1,
+          "n_incoming": 89,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "CCT6AP1",
+          "n_converted": 1,
+          "n_incoming": 90,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "CDC46",
+          "n_converted": 1,
+          "n_incoming": 91,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "C20orf188",
+          "n_converted": 1,
+          "n_incoming": 92,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "CCDC90AP1",
+          "n_converted": 1,
+          "n_incoming": 93,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "C2orf9",
+          "n_converted": 1,
+          "n_incoming": 94,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ADC",
+          "n_converted": 1,
+          "n_incoming": 95,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "LAMNB1",
+          "n_converted": 1,
+          "n_incoming": 96,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "MIC2L1",
+          "n_converted": 1,
+          "n_incoming": 97,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "CACNLB3",
+          "n_converted": 1,
+          "n_incoming": 98,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "KIAA1212",
+          "n_converted": 1,
+          "n_incoming": 99,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "TRNAF4",
+          "n_converted": 1,
+          "n_incoming": 100,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        }
+      ],
+      "meta": {}
+    }
+  },
+  {
+    "stratum": "shared_alias",
+    "response": {
+      "result": [
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "PSP",
+          "n_converted": 1,
+          "n_incoming": 1,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "IMP2",
+          "n_converted": 1,
+          "n_incoming": 2,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "MCT4",
+          "n_converted": 1,
+          "n_incoming": 3,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "MCAF",
+          "n_converted": 1,
+          "n_incoming": 4,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "CKR-1",
+          "n_converted": 1,
+          "n_incoming": 5,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "HOKPP",
+          "n_converted": 1,
+          "n_incoming": 6,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "OCT2",
+          "n_converted": 1,
+          "n_incoming": 7,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "FBL3",
+          "n_converted": 1,
+          "n_incoming": 8,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "284593",
+          "description": "family with sequence similarity 41 member C [Source:HGNC Symbol;Acc:HGNC:27635]",
+          "incoming": "P18",
+          "n_converted": 1,
+          "n_incoming": 9,
+          "name": "FAM41C",
+          "namespaces": "AGILENT_GPL19072",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "MUC5",
+          "n_converted": 1,
+          "n_incoming": 10,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "MADA",
+          "n_converted": 1,
+          "n_incoming": 11,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "LRP",
+          "n_converted": 1,
+          "n_incoming": 12,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "HGL",
+          "n_converted": 1,
+          "n_incoming": 13,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "KLIP1",
+          "n_converted": 1,
+          "n_incoming": 14,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "p56",
+          "n_converted": 1,
+          "n_incoming": 15,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "GDH",
+          "n_converted": 1,
+          "n_incoming": 16,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "NR1",
+          "n_converted": 1,
+          "n_incoming": 17,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "PEPP1",
+          "n_converted": 1,
+          "n_incoming": 18,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "CFD1",
+          "n_converted": 1,
+          "n_incoming": 19,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "NRP",
+          "n_converted": 1,
+          "n_incoming": 20,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "HOX1D",
+          "n_converted": 1,
+          "n_incoming": 21,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "CMT2",
+          "n_converted": 1,
+          "n_incoming": 22,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "K13",
+          "n_converted": 1,
+          "n_incoming": 23,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "DFNA2",
+          "n_converted": 1,
+          "n_incoming": 24,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ALK1",
+          "n_converted": 1,
+          "n_incoming": 25,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "CRP2",
+          "n_converted": 1,
+          "n_incoming": 26,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "TRF2",
+          "n_converted": 1,
+          "n_incoming": 27,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "CD1",
+          "n_converted": 1,
+          "n_incoming": 28,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "AMY2",
+          "n_converted": 1,
+          "n_incoming": 29,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "CDK11-p58",
+          "n_converted": 1,
+          "n_incoming": 30,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "NAP2",
+          "n_converted": 1,
+          "n_incoming": 31,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "NRK2",
+          "n_converted": 1,
+          "n_incoming": 32,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "RIP5",
+          "n_converted": 1,
+          "n_incoming": 33,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "BCAP",
+          "n_converted": 1,
+          "n_incoming": 34,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "391013",
+          "description": "phospholipase A2 group IIC [Source:HGNC Symbol;Acc:HGNC:9032]",
+          "incoming": "p97",
+          "n_converted": 1,
+          "n_incoming": 35,
+          "name": "PLA2G2C",
+          "namespaces": "AGILENT_GPL19072",
+          "query": "query_1"
+        },
+        {
+          "converted": "81488",
+          "description": "RNA polymerase II subunit M [Source:HGNC Symbol;Acc:HGNC:14862]",
+          "incoming": "GRINL1A",
+          "n_converted": 1,
+          "n_incoming": 36,
+          "name": "POLR2M",
+          "namespaces": "UNIPROT_GN",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "PC2",
+          "n_converted": 1,
+          "n_incoming": 37,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "CRL",
+          "n_converted": 1,
+          "n_incoming": 38,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "RNU1-5",
+          "n_converted": 1,
+          "n_incoming": 39,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "p13",
+          "n_converted": 1,
+          "n_incoming": 40,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        }
+      ],
+      "meta": {}
+    }
+  },
+  {
+    "stratum": "unique_alias",
+    "response": {
+      "result": [
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "EUROIMAGE686608",
+          "n_converted": 1,
+          "n_incoming": 1,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "FLJ40869",
+          "n_converted": 1,
+          "n_incoming": 2,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "HsT33912",
+          "n_converted": 1,
+          "n_incoming": 3,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "hUNC18",
+          "n_converted": 1,
+          "n_incoming": 4,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "asc-1",
+          "n_converted": 1,
+          "n_incoming": 5,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ARTC4",
+          "n_converted": 1,
+          "n_incoming": 6,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "STLK5",
+          "n_converted": 1,
+          "n_incoming": 7,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "DEPP",
+          "n_converted": 1,
+          "n_incoming": 8,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "PPP1R66",
+          "n_converted": 1,
+          "n_incoming": 9,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "TRAPB",
+          "n_converted": 1,
+          "n_incoming": 10,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "SPACA8",
+          "n_converted": 1,
+          "n_incoming": 11,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "FLJ46688",
+          "n_converted": 1,
+          "n_incoming": 12,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "hsa-mir-1269",
+          "n_converted": 1,
+          "n_incoming": 13,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "PAPAS",
+          "n_converted": 1,
+          "n_incoming": 14,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "PBG1",
+          "n_converted": 1,
+          "n_incoming": 15,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "mtMetRS",
+          "n_converted": 1,
+          "n_incoming": 16,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "N27C7-4",
+          "n_converted": 1,
+          "n_incoming": 17,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "JTK1",
+          "n_converted": 1,
+          "n_incoming": 18,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "KIAA1681",
+          "n_converted": 1,
+          "n_incoming": 19,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "Mic10",
+          "n_converted": 1,
+          "n_incoming": 20,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "PCDH-GAMMA-A5",
+          "n_converted": 1,
+          "n_incoming": 21,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "FLJ22589",
+          "n_converted": 1,
+          "n_incoming": 22,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "DNM1DN11-10",
+          "n_converted": 1,
+          "n_incoming": 23,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "FLJ20343",
+          "n_converted": 1,
+          "n_incoming": 24,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "TLAP",
+          "n_converted": 1,
+          "n_incoming": 25,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "FLJ20555",
+          "n_converted": 1,
+          "n_incoming": 26,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "RETL1",
+          "n_converted": 1,
+          "n_incoming": 27,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "CT104.7",
+          "n_converted": 1,
+          "n_incoming": 28,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "p/CIP",
+          "n_converted": 1,
+          "n_incoming": 29,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "Sm-E",
+          "n_converted": 1,
+          "n_incoming": 30,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "FLJ10659",
+          "n_converted": 1,
+          "n_incoming": 31,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "BI-1",
+          "n_converted": 1,
+          "n_incoming": 32,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "102465477",
+          "description": "microRNA 6796 [Source:HGNC Symbol;Acc:HGNC:50186]",
+          "incoming": "hsa-mir-6796",
+          "n_converted": 1,
+          "n_incoming": 33,
+          "name": "MIR6796",
+          "namespaces": "MIRBASE",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "PIP7S",
+          "n_converted": 1,
+          "n_incoming": 34,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "KIAA1972",
+          "n_converted": 1,
+          "n_incoming": 35,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "FLJ44809",
+          "n_converted": 1,
+          "n_incoming": 36,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "YYLNCT",
+          "n_converted": 1,
+          "n_incoming": 37,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "Seh1",
+          "n_converted": 1,
+          "n_incoming": 38,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "PRO1474",
+          "n_converted": 1,
+          "n_incoming": 39,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "TXBP151",
+          "n_converted": 1,
+          "n_incoming": 40,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "TP53LC17",
+          "n_converted": 1,
+          "n_incoming": 41,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "Cool2",
+          "n_converted": 1,
+          "n_incoming": 42,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "RRP20",
+          "n_converted": 1,
+          "n_incoming": 43,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "HBII-52-4",
+          "n_converted": 1,
+          "n_incoming": 44,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "PFD1",
+          "n_converted": 1,
+          "n_incoming": 45,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "OAT4L",
+          "n_converted": 1,
+          "n_incoming": 46,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "LULU",
+          "n_converted": 1,
+          "n_incoming": 47,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "100423040",
+          "description": "microRNA 3166 [Source:HGNC Symbol;Acc:HGNC:38386]",
+          "incoming": "hsa-mir-3166",
+          "n_converted": 1,
+          "n_incoming": 48,
+          "name": "MIR3166",
+          "namespaces": "MIRBASE",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "KIAA1833",
+          "n_converted": 1,
+          "n_incoming": 49,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "VIP1",
+          "n_converted": 1,
+          "n_incoming": 50,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "100616268",
+          "description": "microRNA 4472-1 [Source:HGNC Symbol;Acc:HGNC:41644]",
+          "incoming": "hsa-mir-4472-1",
+          "n_converted": 1,
+          "n_incoming": 51,
+          "name": "MIR4472-1",
+          "namespaces": "MIRBASE",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "HFK3",
+          "n_converted": 1,
+          "n_incoming": 52,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "CGI-05",
+          "n_converted": 1,
+          "n_incoming": 53,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ZIP1",
+          "n_converted": 1,
+          "n_incoming": 54,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "CXCL4L1",
+          "n_converted": 1,
+          "n_incoming": 55,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "RIC4",
+          "n_converted": 1,
+          "n_incoming": 56,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "FLJ35564",
+          "n_converted": 1,
+          "n_incoming": 57,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ADRA1L1",
+          "n_converted": 1,
+          "n_incoming": 58,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ZNF797",
+          "n_converted": 1,
+          "n_incoming": 59,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "dJ45H2.2",
+          "n_converted": 1,
+          "n_incoming": 60,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "FLJ10201",
+          "n_converted": 1,
+          "n_incoming": 61,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "FLJ30012",
+          "n_converted": 1,
+          "n_incoming": 62,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "100302149",
+          "description": "microRNA 1249 [Source:HGNC Symbol;Acc:HGNC:35315]",
+          "incoming": "hsa-mir-1249",
+          "n_converted": 1,
+          "n_incoming": 63,
+          "name": "MIR1249",
+          "namespaces": "MIRBASE",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "RFC36",
+          "n_converted": 1,
+          "n_incoming": 64,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "E1a",
+          "n_converted": 1,
+          "n_incoming": 65,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "100422930",
+          "description": "microRNA 4330 [Source:HGNC Symbol;Acc:HGNC:38273]",
+          "incoming": "hsa-mir-4330",
+          "n_converted": 1,
+          "n_incoming": 66,
+          "name": "MIR4330",
+          "namespaces": "MIRBASE",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "EST20237",
+          "n_converted": 1,
+          "n_incoming": 67,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "HTS1",
+          "n_converted": 1,
+          "n_incoming": 68,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "DLP3",
+          "n_converted": 1,
+          "n_incoming": 69,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "FLJ35382",
+          "n_converted": 1,
+          "n_incoming": 70,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "KIAA1201",
+          "n_converted": 1,
+          "n_incoming": 71,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "442920",
+          "description": "microRNA 196b [Source:HGNC Symbol;Acc:HGNC:31790]",
+          "incoming": "hsa-mir-196b",
+          "n_converted": 1,
+          "n_incoming": 72,
+          "name": "MIR196B",
+          "namespaces": "MIRBASE",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "MGC13251",
+          "n_converted": 1,
+          "n_incoming": 73,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "CFFM4",
+          "n_converted": 1,
+          "n_incoming": 74,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "ZRANB5",
+          "n_converted": 1,
+          "n_incoming": 75,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "POM121-L",
+          "n_converted": 1,
+          "n_incoming": 76,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "100616421",
+          "description": "microRNA 4689 [Source:HGNC Symbol;Acc:HGNC:41895]",
+          "incoming": "hsa-mir-4689",
+          "n_converted": 1,
+          "n_incoming": 77,
+          "name": "MIR4689",
+          "namespaces": "MIRBASE",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "CKR5",
+          "n_converted": 1,
+          "n_incoming": 78,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "FAM1A",
+          "n_converted": 1,
+          "n_incoming": 79,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "RP11-838N2.4",
+          "n_converted": 1,
+          "n_incoming": 80,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "bA371L19.1",
+          "n_converted": 1,
+          "n_incoming": 81,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "RP11-308N19.1",
+          "n_converted": 1,
+          "n_incoming": 82,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "TAK",
+          "n_converted": 1,
+          "n_incoming": 83,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "CHRMQ1",
+          "n_converted": 1,
+          "n_incoming": 84,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "PGMRP",
+          "n_converted": 1,
+          "n_incoming": 85,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "IL-17",
+          "n_converted": 1,
+          "n_incoming": 86,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "MGC35130",
+          "n_converted": 1,
+          "n_incoming": 87,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "KCC2",
+          "n_converted": 1,
+          "n_incoming": 88,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "Lso2",
+          "n_converted": 1,
+          "n_incoming": 89,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "uc.196",
+          "n_converted": 1,
+          "n_incoming": 90,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "DHHC2",
+          "n_converted": 1,
+          "n_incoming": 91,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "DDK1",
+          "n_converted": 1,
+          "n_incoming": 92,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "LPLAT9",
+          "n_converted": 1,
+          "n_incoming": 93,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "FLJ38771",
+          "n_converted": 1,
+          "n_incoming": 94,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "FASN2A",
+          "n_converted": 1,
+          "n_incoming": 95,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "LIR-3",
+          "n_converted": 1,
+          "n_incoming": 96,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "PDZD1",
+          "n_converted": 1,
+          "n_incoming": 97,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "DKFZp434P0531",
+          "n_converted": 1,
+          "n_incoming": 98,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "tRNA-Gly-GCC-5-1",
+          "n_converted": 1,
+          "n_incoming": 99,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        },
+        {
+          "converted": "None",
+          "description": "None",
+          "incoming": "OPHN2",
+          "n_converted": 1,
+          "n_incoming": 100,
+          "name": "None",
+          "namespaces": "",
+          "query": "query_1"
+        }
+      ],
+      "meta": {}
+    }
+  }
+]

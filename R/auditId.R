@@ -138,9 +138,11 @@ auditId <- function(id, reference,
     offsets <- seq_len(nrow(block)) + nrow(evidence)
     evidence <- rbind(evidence, block)
     groups <- split(offsets, keys)
-    for (key in names(groups)) {
+    group_names <- names(groups)
+    for (j in seq_along(groups)) {
+      key <- group_names[j]
       old <- get0(key, envir = lookup, inherits = FALSE, ifnotfound = integer())
-      assign(key, c(old, groups[[key]]), envir = lookup)
+      assign(key, c(old, groups[[j]]), envir = lookup)
     }
   }
 

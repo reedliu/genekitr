@@ -1,3 +1,9 @@
+### Development 1.3.0.9002
+- Add scoreIdMappings() and compareIdMappings() for reference-defined unique, ambiguous and negative mapping tasks, with explicit completion statuses and paired cluster-bootstrap differences.
+- Add a frozen 480-query human HGNC pilot across Genekitr configurations, AnnotationDbi, g:Convert and MyGene.info; archive predictions, statuses, source metadata and task-level metrics.
+- Optimize auditId() index construction using positional list access. The same 480-query output is byte-identical before and after optimization.
+- Keep pilot limitations and accuracy/coverage trade-offs visible; do not claim universal superiority or compute AUC from hard mappings.
+
 ### Development 1.3.0.9001
 - Add opt-in checkEnrichInput() to diagnose GSEA rankings, ORA foreground/background relationships, and exact gene-set coverage without altering inputs or running statistics.
 - Distinguish missing identifiers, nonfinite/duplicate/unsorted ranks, unannotated genes, missing backgrounds, and foreground outside the supplied universe.

@@ -86,3 +86,5 @@ Full Chinese product plan: [ROADMAP.zh-CN.md](ROADMAP.zh-CN.md).
 Version strategy and competitor findings: [VERSIONING.md](VERSIONING.md).
 
 Enrichment input diagnostic examples: [INPUT_DIAGNOSTICS.md](INPUT_DIAGNOSTICS.md).
+
+ID conversion evaluation: [protocol](ID_BENCHMARK.md), with frozen human pilot outputs under benchmarks/results in the repository.
