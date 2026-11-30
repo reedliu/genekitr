@@ -2,6 +2,13 @@
 
 # genekitr
 
+> **Looking for Genekitr 2 development?** This branch retains the existing
+> package baseline. The next major version is being developed on
+> [develop/v2](https://github.com/reedliu/genekitr/tree/develop/v2).
+> See its [README](https://github.com/reedliu/genekitr/blob/develop/v2/README.md)
+> for implemented features, installation instructions, and planned capabilities.
+> Genekitr 2 has not been released.
+
 **A gene analysis toolkit for R: search, convert, analyze, plot, and export.**
 
 [![CRAN version](https://www.r-pkg.org/badges/version/genekitr)](https://cran.r-project.org/package=genekitr)
