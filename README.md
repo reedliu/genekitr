@@ -5,7 +5,7 @@
 **Gene annotation, enrichment analysis, and visualization, with an auditable workflow under development for Genekitr 2.**
 
 [![CRAN version](https://www.r-pkg.org/badges/version/genekitr)](https://cran.r-project.org/package=genekitr)
-[![Development version](https://img.shields.io/badge/development-1.3.0.9002-orange.svg)](DESCRIPTION)
+[![Development version](https://img.shields.io/badge/development-1.3.0.9003-orange.svg)](DESCRIPTION)
 [![V2 offline tests](https://github.com/reedliu/genekitr/actions/workflows/id-audit.yaml/badge.svg?branch=develop%2Fv2)](https://github.com/reedliu/genekitr/actions/workflows/id-audit.yaml)
 [![CRAN downloads](https://cranlogs.r-pkg.org/badges/grand-total/genekitr?color=orange)](https://cran.r-project.org/package=genekitr)
 
@@ -14,7 +14,7 @@
 ## Genekitr 2 development status
 
 This is the **develop/v2** branch of [reedliu/genekitr](https://github.com/reedliu/genekitr).
-The current package version is **1.3.0.9002**, an experimental development build
+The current package version is **1.3.0.9003**, an experimental development build
 toward 2.0. The second major version has not been released.
 
 | Capability | Current status |
@@ -22,7 +22,7 @@ toward 2.0. The second major version has not been released.
 | Gene annotation, ID conversion, ORA/GSEA, plotting, and Excel export | Existing functionality retained from the upstream package |
 | Traceable ID mapping with auditId() | Implemented prototype; offline regression tests available |
 | ORA/GSEA input diagnostics with checkEnrichInput() | Implemented prototype; offline checks and coverage tables |
-| ID mapping benchmark scoring and paired comparisons | Implemented; exploratory 480-query human pilot archived |
+| ID mapping benchmark scoring and paired comparisons | Implemented. Development and target-disjoint human benchmarks archived |
 | Versioned annotation adapters and reproducible task exports | Planned |
 | Single-cell comparison, leading-edge comparison, and pathway evidence cards | Planned |
 | New interactive web workflow | Planned; the published web server has not been updated by this fork |
@@ -43,12 +43,12 @@ unique-target, ambiguous and negative-input tasks. Metrics separate correct
 coverage from selective accuracy, retain service failures, and use paired
 gene-cluster resampling for correct-yield differences.
 
-A [480-query human HGNC pilot](benchmarks/results/hgnc-pilot-2026-11-30/REPORT.md)
-compares Genekitr configurations, AnnotationDbi, g:Convert and MyGene.info.
-It is an exploratory reference-defined comparison, not a universal superiority
-claim. Strict auditing increases selective accuracy relative to the existing
-unique policy in this pilot while reducing correct conversion yield; candidate
-retrieval and unique assignment are different tasks.
+The comparison covers DAVID, bioDBnet, Ensembl BioMart (the backend used by
+biomaRt), clusterProfiler's bitr, AnnotationDbi, g:Convert, and MyGene.info.
+The updated unique mapping policy improved correct yield and selective accuracy
+over the preceding policy on both human datasets.
+[Expanded development pilot](benchmarks/results/hgnc-expanded-2026-11-30/REPORT.md) ·
+[Target-disjoint evaluation](benchmarks/results/hgnc-holdout-2026-11-30/REPORT.md).
 
 See the [benchmark protocol](docs/v2/ID_BENCHMARK.md), archived per-query outputs,
 source metadata and pending discordance review. No AUC is computed without
@@ -256,7 +256,7 @@ converted <- transId(
 )
 ```
 
-`genInfo()` and `transId()` recognize gene symbols and aliases without regard to case and accept versioned Ensembl IDs. `unique = FALSE` preserves one-to-many mappings; `unique = TRUE` keeps one record per input ID, preferring records with fewer missing fields. `keepNA = TRUE` retains unmatched IDs. For human annotations, select `hgVersion = "v38"` (default) or `"v19"`.
+`genInfo()` and `transId()` recognize gene symbols and aliases without regard to case and accept versioned Ensembl IDs. `unique = FALSE` preserves one-to-many mappings; `unique = TRUE` keeps one record per input ID. For human symbols it prioritizes matching symbols backed by HGNC and a unique Entrez target before applying the existing record selection rules. `keepNA = TRUE` retains unmatched IDs. For human annotations, select `hgVersion = "v38"` (default) or `"v19"`.
 
 Annotation and gene set retrieval need an internet connection on first use. Gene annotations are cached under `tools::R_user_dir("genekitr", which = "data")`; `geneset` manages its own cache. Annotation files are reused when the server cannot be reached and local files are available.
 

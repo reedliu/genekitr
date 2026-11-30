@@ -1,0 +1,3512 @@
+{
+  "official_symbol": {
+    "Input": "Gene Symbol",
+    "TaxonId": "9606",
+    "0": {
+      "InputValue": "LY6G6F",
+      "outputs": {
+        "Gene ID": [
+          "259215"
+        ]
+      }
+    },
+    "1": {
+      "InputValue": "DRICH1",
+      "outputs": {
+        "Gene ID": [
+          "51233"
+        ]
+      }
+    },
+    "2": {
+      "InputValue": "AQP6",
+      "outputs": {
+        "Gene ID": [
+          "363"
+        ]
+      }
+    },
+    "3": {
+      "InputValue": "RPL10P7",
+      "outputs": {
+        "Gene ID": [
+          "442086"
+        ]
+      }
+    },
+    "4": {
+      "InputValue": "LINC02222",
+      "outputs": {
+        "Gene ID": [
+          "105377765"
+        ]
+      }
+    },
+    "5": {
+      "InputValue": "TRW-CCA3-3",
+      "outputs": {
+        "Gene ID": [
+          "100189112"
+        ]
+      }
+    },
+    "6": {
+      "InputValue": "KCNJ13",
+      "outputs": {
+        "Gene ID": [
+          "3769"
+        ]
+      }
+    },
+    "7": {
+      "InputValue": "SLC20A2",
+      "outputs": {
+        "Gene ID": [
+          "6575"
+        ]
+      }
+    },
+    "8": {
+      "InputValue": "EGFR-AS1",
+      "outputs": {
+        "Gene ID": [
+          "100507500"
+        ]
+      }
+    },
+    "9": {
+      "InputValue": "RNU6-876P",
+      "outputs": {
+        "Gene ID": [
+          "106481455"
+        ]
+      }
+    },
+    "10": {
+      "InputValue": "OR5M8",
+      "outputs": {
+        "Gene ID": [
+          "219484"
+        ]
+      }
+    },
+    "11": {
+      "InputValue": "CD37",
+      "outputs": {
+        "Gene ID": [
+          "951"
+        ]
+      }
+    },
+    "12": {
+      "InputValue": "RNU6-374P",
+      "outputs": {
+        "Gene ID": [
+          "106481296"
+        ]
+      }
+    },
+    "13": {
+      "InputValue": "RNU7-11P",
+      "outputs": {
+        "Gene ID": [
+          "100147759"
+        ]
+      }
+    },
+    "14": {
+      "InputValue": "ELL3",
+      "outputs": {
+        "Gene ID": [
+          "80237"
+        ]
+      }
+    },
+    "15": {
+      "InputValue": "RNU7-134P",
+      "outputs": {
+        "Gene ID": [
+          "106480820"
+        ]
+      }
+    },
+    "16": {
+      "InputValue": "ATP2B4",
+      "outputs": {
+        "Gene ID": [
+          "493"
+        ]
+      }
+    },
+    "17": {
+      "InputValue": "LINC02531",
+      "outputs": {
+        "Gene ID": [
+          "105377896"
+        ]
+      }
+    },
+    "18": {
+      "InputValue": "BARD1",
+      "outputs": {
+        "Gene ID": [
+          "580"
+        ]
+      }
+    },
+    "19": {
+      "InputValue": "IGHVIV-44-1",
+      "outputs": {
+        "Gene ID": [
+          "28337"
+        ]
+      }
+    },
+    "20": {
+      "InputValue": "PALLD-AS1",
+      "outputs": {
+        "Gene ID": [
+          "107986199"
+        ]
+      }
+    },
+    "21": {
+      "InputValue": "SERTAD2",
+      "outputs": {
+        "Gene ID": [
+          "9792"
+        ]
+      }
+    },
+    "22": {
+      "InputValue": "DYRK2",
+      "outputs": {
+        "Gene ID": [
+          "8445"
+        ]
+      }
+    },
+    "23": {
+      "InputValue": "ZNF26",
+      "outputs": {
+        "Gene ID": [
+          "7574"
+        ]
+      }
+    },
+    "24": {
+      "InputValue": "HCG4P9",
+      "outputs": {
+        "Gene ID": [
+          "353014"
+        ]
+      }
+    },
+    "25": {
+      "InputValue": "SNHG5",
+      "outputs": {
+        "Gene ID": [
+          "387066"
+        ]
+      }
+    },
+    "26": {
+      "InputValue": "TMEM203",
+      "outputs": {
+        "Gene ID": [
+          "94107"
+        ]
+      }
+    },
+    "27": {
+      "InputValue": "RXRB",
+      "outputs": {
+        "Gene ID": [
+          "6257"
+        ]
+      }
+    },
+    "28": {
+      "InputValue": "HEATR5B",
+      "outputs": {
+        "Gene ID": [
+          "54497"
+        ]
+      }
+    },
+    "29": {
+      "InputValue": "C5",
+      "outputs": {
+        "Gene ID": [
+          "727"
+        ]
+      }
+    },
+    "30": {
+      "InputValue": "ZDHHC12-DT",
+      "outputs": {
+        "Gene ID": [
+          "100506100"
+        ]
+      }
+    },
+    "31": {
+      "InputValue": "CDH18",
+      "outputs": {
+        "Gene ID": [
+          "1016"
+        ]
+      }
+    },
+    "32": {
+      "InputValue": "TRE-CTC12-1",
+      "outputs": {
+        "Gene ID": [
+          "100189440"
+        ]
+      }
+    },
+    "33": {
+      "InputValue": "TIMM9P2",
+      "outputs": {
+        "Gene ID": [
+          "100862727"
+        ]
+      }
+    },
+    "34": {
+      "InputValue": "KIF23",
+      "outputs": {
+        "Gene ID": [
+          "9493"
+        ]
+      }
+    },
+    "35": {
+      "InputValue": "LINC02865",
+      "outputs": {
+        "Gene ID": [
+          "116435283"
+        ]
+      }
+    },
+    "36": {
+      "InputValue": "ASTN2",
+      "outputs": {
+        "Gene ID": [
+          "23245"
+        ]
+      }
+    },
+    "37": {
+      "InputValue": "TRA-AGC10-1",
+      "outputs": {
+        "Gene ID": [
+          "100189128"
+        ]
+      }
+    },
+    "38": {
+      "InputValue": "VPS33B-DT",
+      "outputs": {
+        "Gene ID": [
+          "101926911"
+        ]
+      }
+    },
+    "39": {
+      "InputValue": "LINC01142",
+      "outputs": {
+        "Gene ID": [
+          "284688"
+        ]
+      }
+    },
+    "40": {
+      "InputValue": "OR7E159P",
+      "outputs": {
+        "Gene ID": [
+          "403299"
+        ]
+      }
+    },
+    "41": {
+      "InputValue": "SEMA3G",
+      "outputs": {
+        "Gene ID": [
+          "56920"
+        ]
+      }
+    },
+    "42": {
+      "InputValue": "TRL-CAG1-3",
+      "outputs": {
+        "Gene ID": [
+          "100189316"
+        ]
+      }
+    },
+    "43": {
+      "InputValue": "RNF14",
+      "outputs": {
+        "Gene ID": [
+          "9604"
+        ]
+      }
+    },
+    "44": {
+      "InputValue": "BPIFB9P",
+      "outputs": {
+        "Gene ID": [
+          "402016"
+        ]
+      }
+    },
+    "45": {
+      "InputValue": "RHOH",
+      "outputs": {
+        "Gene ID": [
+          "399"
+        ]
+      }
+    },
+    "46": {
+      "InputValue": "NPAP1P2",
+      "outputs": {
+        "Gene ID": [
+          "100420829"
+        ]
+      }
+    },
+    "47": {
+      "InputValue": "MIR549A",
+      "outputs": {
+        "Gene ID": [
+          "693132"
+        ]
+      }
+    },
+    "48": {
+      "InputValue": "TIFAB-AS1",
+      "outputs": {
+        "Gene ID": [
+          "124901073"
+        ]
+      }
+    },
+    "49": {
+      "InputValue": "DNAJC15",
+      "outputs": {
+        "Gene ID": [
+          "29103"
+        ]
+      }
+    },
+    "50": {
+      "InputValue": "COX20P1",
+      "outputs": {
+        "Gene ID": [
+          "100507102"
+        ]
+      }
+    },
+    "51": {
+      "InputValue": "GAR1-DT",
+      "outputs": {
+        "Gene ID": [
+          "124900758"
+        ]
+      }
+    },
+    "52": {
+      "InputValue": "FAM86B2-DT",
+      "outputs": {
+        "Gene ID": [
+          "100506990"
+        ]
+      }
+    },
+    "53": {
+      "InputValue": "RPS25P7",
+      "outputs": {
+        "Gene ID": [
+          "100271103"
+        ]
+      }
+    },
+    "54": {
+      "InputValue": "WASH5P",
+      "outputs": {
+        "Gene ID": [
+          "375690"
+        ]
+      }
+    },
+    "55": {
+      "InputValue": "RNF150",
+      "outputs": {
+        "Gene ID": [
+          "57484"
+        ]
+      }
+    },
+    "56": {
+      "InputValue": "VN1R62P",
+      "outputs": {
+        "Gene ID": [
+          "100312814"
+        ]
+      }
+    },
+    "57": {
+      "InputValue": "CD84",
+      "outputs": {
+        "Gene ID": [
+          "8832"
+        ]
+      }
+    },
+    "58": {
+      "InputValue": "NIPA2P4",
+      "outputs": {
+        "Gene ID": [
+          "100421776"
+        ]
+      }
+    },
+    "59": {
+      "InputValue": "OR56A4",
+      "outputs": {
+        "Gene ID": [
+          "120793"
+        ]
+      }
+    },
+    "60": {
+      "InputValue": "RSRC1",
+      "outputs": {
+        "Gene ID": [
+          "51319"
+        ]
+      }
+    },
+    "61": {
+      "InputValue": "PGS1",
+      "outputs": {
+        "Gene ID": [
+          "9489"
+        ]
+      }
+    },
+    "62": {
+      "InputValue": "ARHGEF28P1",
+      "outputs": {
+        "Gene ID": [
+          "127379713"
+        ]
+      }
+    },
+    "63": {
+      "InputValue": "HSPB3",
+      "outputs": {
+        "Gene ID": [
+          "8988"
+        ]
+      }
+    },
+    "64": {
+      "InputValue": "KRT8P48",
+      "outputs": {
+        "Gene ID": [
+          "100887067"
+        ]
+      }
+    },
+    "65": {
+      "InputValue": "MECP2",
+      "outputs": {
+        "Gene ID": [
+          "4204"
+        ]
+      }
+    },
+    "66": {
+      "InputValue": "CLRN2",
+      "outputs": {
+        "Gene ID": [
+          "645104"
+        ]
+      }
+    },
+    "67": {
+      "InputValue": "NXNL2",
+      "outputs": {
+        "Gene ID": [
+          "158046"
+        ]
+      }
+    },
+    "68": {
+      "InputValue": "PIR",
+      "outputs": {
+        "Gene ID": [
+          "8544"
+        ]
+      }
+    },
+    "69": {
+      "InputValue": "RNA5SP35",
+      "outputs": {
+        "Gene ID": [
+          "100873367"
+        ]
+      }
+    },
+    "70": {
+      "InputValue": "SLC7A6",
+      "outputs": {
+        "Gene ID": [
+          "9057"
+        ]
+      }
+    },
+    "71": {
+      "InputValue": "LINC02779",
+      "outputs": {
+        "Gene ID": [
+          "105372929"
+        ]
+      }
+    },
+    "72": {
+      "InputValue": "FRG2",
+      "outputs": {
+        "Gene ID": [
+          "448831"
+        ]
+      }
+    },
+    "73": {
+      "InputValue": "RBFA",
+      "outputs": {
+        "Gene ID": [
+          "79863"
+        ]
+      }
+    },
+    "74": {
+      "InputValue": "RN7SL288P",
+      "outputs": {
+        "Gene ID": [
+          "106481000"
+        ]
+      }
+    },
+    "75": {
+      "InputValue": "RNU4ATAC17P",
+      "outputs": {
+        "Gene ID": [
+          "106480696"
+        ]
+      }
+    },
+    "76": {
+      "InputValue": "BHLHE40-AS1",
+      "outputs": {
+        "Gene ID": [
+          "100507582"
+        ]
+      }
+    },
+    "77": {
+      "InputValue": "RBBP4P4",
+      "outputs": {
+        "Gene ID": [
+          "727842"
+        ]
+      }
+    },
+    "78": {
+      "InputValue": "MIR6763",
+      "outputs": {
+        "Gene ID": [
+          "102465975"
+        ]
+      }
+    },
+    "79": {
+      "InputValue": "UGGT2",
+      "outputs": {
+        "Gene ID": [
+          "55757"
+        ]
+      }
+    },
+    "80": {
+      "InputValue": "RAET1G",
+      "outputs": {
+        "Gene ID": [
+          "353091"
+        ]
+      }
+    },
+    "81": {
+      "InputValue": "PKMYT1AR",
+      "outputs": {
+        "Gene ID": [
+          "130572098"
+        ]
+      }
+    },
+    "82": {
+      "InputValue": "NANOGP11",
+      "outputs": {
+        "Gene ID": [
+          "414135"
+        ]
+      }
+    },
+    "83": {
+      "InputValue": "PCBP1-AS1",
+      "outputs": {
+        "Gene ID": [
+          "400960"
+        ]
+      }
+    },
+    "84": {
+      "InputValue": "SMAD2",
+      "outputs": {
+        "Gene ID": [
+          "4087"
+        ]
+      }
+    },
+    "85": {
+      "InputValue": "WDR89",
+      "outputs": {
+        "Gene ID": [
+          "112840"
+        ]
+      }
+    },
+    "86": {
+      "InputValue": "POLR3F",
+      "outputs": {
+        "Gene ID": [
+          "10621"
+        ]
+      }
+    },
+    "87": {
+      "InputValue": "MIR663A",
+      "outputs": {
+        "Gene ID": [
+          "724033"
+        ]
+      }
+    },
+    "88": {
+      "InputValue": "MRPS2",
+      "outputs": {
+        "Gene ID": [
+          "51116"
+        ]
+      }
+    },
+    "89": {
+      "InputValue": "RNA5SP296",
+      "outputs": {
+        "Gene ID": [
+          "100873549"
+        ]
+      }
+    },
+    "90": {
+      "InputValue": "RNU6-520P",
+      "outputs": {
+        "Gene ID": [
+          "106481345"
+        ]
+      }
+    },
+    "91": {
+      "InputValue": "CLIP1",
+      "outputs": {
+        "Gene ID": [
+          "6249"
+        ]
+      }
+    },
+    "92": {
+      "InputValue": "TRY-GTA7-1",
+      "outputs": {
+        "Gene ID": [
+          "100009601"
+        ]
+      }
+    },
+    "93": {
+      "InputValue": "ZFP69B",
+      "outputs": {
+        "Gene ID": [
+          "65243"
+        ]
+      }
+    },
+    "94": {
+      "InputValue": "BCORP1",
+      "outputs": {
+        "Gene ID": [
+          "286554"
+        ]
+      }
+    },
+    "95": {
+      "InputValue": "RNU6-223P",
+      "outputs": {
+        "Gene ID": [
+          "106481248"
+        ]
+      }
+    },
+    "96": {
+      "InputValue": "CCDC38",
+      "outputs": {
+        "Gene ID": [
+          "120935"
+        ]
+      }
+    },
+    "97": {
+      "InputValue": "FAM53C",
+      "outputs": {
+        "Gene ID": [
+          "51307"
+        ]
+      }
+    },
+    "98": {
+      "InputValue": "ECT2L",
+      "outputs": {
+        "Gene ID": [
+          "345930"
+        ]
+      }
+    },
+    "99": {
+      "InputValue": "ASH2LP3",
+      "outputs": {
+        "Gene ID": [
+          "100736411"
+        ]
+      }
+    }
+  },
+  "previous_symbol": {
+    "Input": "Gene Symbol and Synonyms",
+    "TaxonId": "9606",
+    "0": {
+      "InputValue": "EIF3S4",
+      "outputs": {
+        "Gene ID": [
+          "8666"
+        ]
+      }
+    },
+    "1": {
+      "InputValue": "DGCR14",
+      "outputs": {
+        "Gene ID": [
+          "8220"
+        ]
+      }
+    },
+    "2": {
+      "InputValue": "LASS1",
+      "outputs": {
+        "Gene ID": [
+          "10715"
+        ]
+      }
+    },
+    "3": {
+      "InputValue": "OR10X1P",
+      "outputs": {
+        "Gene ID": [
+          "128367"
+        ]
+      }
+    },
+    "4": {
+      "InputValue": "DPDE1",
+      "outputs": {
+        "Gene ID": [
+          "5143"
+        ]
+      }
+    },
+    "5": {
+      "InputValue": "C13orf43",
+      "outputs": {
+        "Gene ID": [
+          "100507135"
+        ]
+      }
+    },
+    "6": {
+      "InputValue": "RNU53",
+      "outputs": {
+        "Gene ID": [
+          "26796"
+        ]
+      }
+    },
+    "7": {
+      "InputValue": "HIST1H4PS1",
+      "outputs": {
+        "Gene ID": [
+          "10337"
+        ]
+      }
+    },
+    "8": {
+      "InputValue": "MIRN1307",
+      "outputs": {
+        "Gene ID": [
+          "100302174"
+        ]
+      }
+    },
+    "9": {
+      "InputValue": "GNPTA",
+      "outputs": {
+        "Gene ID": [
+          "79158"
+        ]
+      }
+    },
+    "10": {
+      "InputValue": "RN5S473",
+      "outputs": {
+        "Gene ID": [
+          "106479017"
+        ]
+      }
+    },
+    "11": {
+      "InputValue": "SEC11L2",
+      "outputs": {
+        "Gene ID": [
+          "157708"
+        ]
+      }
+    },
+    "12": {
+      "InputValue": "TRNAQ42P",
+      "outputs": {
+        "Gene ID": [
+          "100189489"
+        ]
+      }
+    },
+    "13": {
+      "InputValue": "C6orf216",
+      "outputs": {
+        "Gene ID": [
+          "375513"
+        ]
+      }
+    },
+    "14": {
+      "InputValue": "CCDC132",
+      "outputs": {
+        "Gene ID": [
+          "55610"
+        ]
+      }
+    },
+    "15": {
+      "InputValue": "ZNF31",
+      "outputs": {
+        "Gene ID": [
+          "7579"
+        ]
+      }
+    },
+    "16": {
+      "InputValue": "ZNF144",
+      "outputs": {
+        "Gene ID": [
+          "7703"
+        ]
+      }
+    },
+    "17": {
+      "InputValue": "RN5S47",
+      "outputs": {
+        "Gene ID": [
+          "100873286"
+        ]
+      }
+    },
+    "18": {
+      "InputValue": "IL17R",
+      "outputs": {
+        "Gene ID": [
+          "23765"
+        ]
+      }
+    },
+    "19": {
+      "InputValue": "LINC01481",
+      "outputs": {
+        "Gene ID": [
+          "101928062"
+        ]
+      }
+    },
+    "20": {
+      "InputValue": "KIAA1509",
+      "outputs": {
+        "Gene ID": [
+          "440193"
+        ]
+      }
+    },
+    "21": {
+      "InputValue": "TCL3",
+      "outputs": {
+        "Gene ID": [
+          "3195"
+        ]
+      }
+    },
+    "22": {
+      "InputValue": "CYP24",
+      "outputs": {
+        "Gene ID": [
+          "1591"
+        ]
+      }
+    },
+    "23": {
+      "InputValue": "TRNAV29",
+      "outputs": {
+        "Gene ID": [
+          "100189373"
+        ]
+      }
+    },
+    "24": {
+      "InputValue": "RN5S46",
+      "outputs": {
+        "Gene ID": [
+          "100873285"
+        ]
+      }
+    },
+    "25": {
+      "InputValue": "MIRN552",
+      "outputs": {
+        "Gene ID": [
+          "693137"
+        ]
+      }
+    },
+    "26": {
+      "InputValue": "PLANH2",
+      "outputs": {
+        "Gene ID": [
+          "5055"
+        ]
+      }
+    },
+    "27": {
+      "InputValue": "HIST1H2BK",
+      "outputs": {
+        "Gene ID": [
+          "85236"
+        ]
+      }
+    },
+    "28": {
+      "InputValue": "TMSL4",
+      "outputs": {
+        "Gene ID": [
+          "7118"
+        ]
+      }
+    },
+    "29": {
+      "InputValue": "ACTGP2",
+      "outputs": {
+        "Gene ID": [
+          "74"
+        ]
+      }
+    },
+    "30": {
+      "InputValue": "TCEB1P31",
+      "outputs": {
+        "Gene ID": [
+          "100422582"
+        ]
+      }
+    },
+    "31": {
+      "InputValue": "C4orf30",
+      "outputs": {
+        "Gene ID": [
+          "54876"
+        ]
+      }
+    },
+    "32": {
+      "InputValue": "STK14A",
+      "outputs": {
+        "Gene ID": [
+          "6198"
+        ]
+      }
+    },
+    "33": {
+      "InputValue": "C5orf64-AS1",
+      "outputs": {
+        "Gene ID": [
+          "100506526"
+        ]
+      }
+    },
+    "34": {
+      "InputValue": "SCYB9B",
+      "outputs": {
+        "Gene ID": [
+          "6373"
+        ]
+      }
+    },
+    "35": {
+      "InputValue": "TRNAS9",
+      "outputs": {
+        "Gene ID": [
+          "100189070"
+        ]
+      }
+    },
+    "36": {
+      "InputValue": "GGTL4",
+      "outputs": {
+        "Gene ID": [
+          "91227"
+        ]
+      }
+    },
+    "37": {
+      "InputValue": "WARSP1",
+      "outputs": {
+        "Gene ID": [
+          "341112"
+        ]
+      }
+    },
+    "38": {
+      "InputValue": "RG9MTD3",
+      "outputs": {
+        "Gene ID": [
+          "158234"
+        ]
+      }
+    },
+    "39": {
+      "InputValue": "ANO1-AS2",
+      "outputs": {
+        "Gene ID": [
+          "100009613"
+        ]
+      }
+    },
+    "40": {
+      "InputValue": "C21orf128",
+      "outputs": {
+        "Gene ID": [
+          "150147"
+        ]
+      }
+    },
+    "41": {
+      "InputValue": "HOX3@",
+      "outputs": {
+        "Gene ID": [
+          "3220"
+        ]
+      }
+    },
+    "42": {
+      "InputValue": "OR7E138P",
+      "outputs": {
+        "Gene ID": [
+          "253933"
+        ]
+      }
+    },
+    "43": {
+      "InputValue": "BOD1L",
+      "outputs": {
+        "Gene ID": [
+          "259282"
+        ]
+      }
+    },
+    "44": {
+      "InputValue": "TRNAL40P",
+      "outputs": {
+        "Gene ID": [
+          "100189441"
+        ]
+      }
+    },
+    "45": {
+      "InputValue": "TFDP1P",
+      "outputs": {
+        "Gene ID": [
+          "391158"
+        ]
+      }
+    },
+    "46": {
+      "InputValue": "SCIDX1",
+      "outputs": {
+        "Gene ID": [
+          "3561"
+        ]
+      }
+    },
+    "47": {
+      "InputValue": "FAM86A",
+      "outputs": {
+        "Gene ID": [
+          "196483"
+        ]
+      }
+    },
+    "48": {
+      "InputValue": "ATPBD4-AS1",
+      "outputs": {
+        "Gene ID": [
+          "100507466"
+        ]
+      }
+    },
+    "49": {
+      "InputValue": "RN5S368",
+      "outputs": {
+        "Gene ID": [
+          "100873627"
+        ]
+      }
+    },
+    "50": {
+      "InputValue": "KRTHA5",
+      "outputs": {
+        "Gene ID": [
+          "3886"
+        ]
+      }
+    },
+    "51": {
+      "InputValue": "PPP2CBP",
+      "outputs": {
+        "Gene ID": [
+          "5517"
+        ]
+      }
+    },
+    "52": {
+      "InputValue": "TCEB1P32",
+      "outputs": {
+        "Gene ID": [
+          "106481964"
+        ]
+      }
+    },
+    "53": {
+      "InputValue": "SLIL2",
+      "outputs": {
+        "Gene ID": [
+          "6586"
+        ]
+      }
+    },
+    "54": {
+      "InputValue": "CECR8",
+      "outputs": {
+        "Gene ID": [
+          "27437"
+        ]
+      }
+    },
+    "55": {
+      "InputValue": "LY86-AS",
+      "outputs": {
+        "Gene ID": [
+          "285780"
+        ]
+      }
+    },
+    "56": {
+      "InputValue": "C19orf83",
+      "outputs": {
+        "Gene ID": [
+          "100287177"
+        ]
+      }
+    },
+    "57": {
+      "InputValue": "TSSC1-IT1",
+      "outputs": {
+        "Gene ID": [
+          "100874301"
+        ]
+      }
+    },
+    "58": {
+      "InputValue": "TMEM75",
+      "outputs": {
+        "Gene ID": [
+          "641384"
+        ]
+      }
+    },
+    "59": {
+      "InputValue": "GAGE12A",
+      "outputs": {
+        "Gene ID": [
+          "645051"
+        ]
+      }
+    },
+    "60": {
+      "InputValue": "CRYGEP1",
+      "outputs": {
+        "Gene ID": [
+          "200575"
+        ]
+      }
+    },
+    "61": {
+      "InputValue": "PQBP2",
+      "outputs": {
+        "Gene ID": [
+          "137492"
+        ]
+      }
+    },
+    "62": {
+      "InputValue": "C5orf10",
+      "outputs": {
+        "Gene ID": [
+          "202333"
+        ]
+      }
+    },
+    "63": {
+      "InputValue": "OR1E5",
+      "outputs": {
+        "Gene ID": [
+          "8387"
+        ]
+      }
+    },
+    "64": {
+      "InputValue": "CGM18",
+      "outputs": {
+        "Gene ID": [
+          "1086"
+        ]
+      }
+    },
+    "65": {
+      "InputValue": "C19orf43",
+      "outputs": {
+        "Gene ID": [
+          "79002"
+        ]
+      }
+    },
+    "66": {
+      "InputValue": "CXorf23",
+      "outputs": {
+        "Gene ID": [
+          "256643"
+        ]
+      }
+    },
+    "67": {
+      "InputValue": "PRSS25",
+      "outputs": {
+        "Gene ID": [
+          "27429"
+        ]
+      }
+    },
+    "68": {
+      "InputValue": "KRTHA4",
+      "outputs": {
+        "Gene ID": [
+          "3885"
+        ]
+      }
+    },
+    "69": {
+      "InputValue": "FAM212A",
+      "outputs": {
+        "Gene ID": [
+          "389119"
+        ]
+      }
+    },
+    "70": {
+      "InputValue": "C14orf25",
+      "outputs": {
+        "Gene ID": [
+          "319089"
+        ]
+      }
+    },
+    "71": {
+      "InputValue": "MIRN1282",
+      "outputs": {
+        "Gene ID": [
+          "100302254"
+        ]
+      }
+    },
+    "72": {
+      "InputValue": "BWSCR1B",
+      "outputs": {
+        "Gene ID": [
+          "5003"
+        ]
+      }
+    },
+    "73": {
+      "InputValue": "H3FD",
+      "outputs": {
+        "Gene ID": [
+          "8353"
+        ]
+      }
+    },
+    "74": {
+      "InputValue": "CRAC1",
+      "outputs": {
+        "Gene ID": [
+          "26585"
+        ]
+      }
+    },
+    "75": {
+      "InputValue": "C17orf79",
+      "outputs": {
+        "Gene ID": [
+          "55352"
+        ]
+      }
+    },
+    "76": {
+      "InputValue": "CCDC11P1",
+      "outputs": {
+        "Gene ID": [
+          "100129040"
+        ]
+      }
+    },
+    "77": {
+      "InputValue": "NCRNA00335",
+      "outputs": {
+        "Gene ID": [
+          "253868"
+        ]
+      }
+    },
+    "78": {
+      "InputValue": "C6orf8",
+      "outputs": {
+        "Gene ID": [
+          "80864",
+          "9374"
+        ]
+      }
+    },
+    "79": {
+      "InputValue": "HNRPA3P2",
+      "outputs": {
+        "Gene ID": [
+          "170526"
+        ]
+      }
+    },
+    "80": {
+      "InputValue": "C11orf80",
+      "outputs": {
+        "Gene ID": [
+          "79703"
+        ]
+      }
+    },
+    "81": {
+      "InputValue": "C19orf7",
+      "outputs": {
+        "Gene ID": [
+          "23211"
+        ]
+      }
+    },
+    "82": {
+      "InputValue": "FBXW1BP",
+      "outputs": {
+        "Gene ID": [
+          "54099"
+        ]
+      }
+    },
+    "83": {
+      "InputValue": "C16orf17",
+      "outputs": {
+        "Gene ID": [
+          "197335"
+        ]
+      }
+    },
+    "84": {
+      "InputValue": "C9orf41-AS1",
+      "outputs": {
+        "Gene ID": [
+          "101927380"
+        ]
+      }
+    },
+    "85": {
+      "InputValue": "C8orf51",
+      "outputs": {
+        "Gene ID": [
+          "78998"
+        ]
+      }
+    },
+    "86": {
+      "InputValue": "STRCP",
+      "outputs": {
+        "Gene ID": [
+          "554225"
+        ]
+      }
+    },
+    "87": {
+      "InputValue": "CXorf34",
+      "outputs": {
+        "Gene ID": [
+          "79979"
+        ]
+      }
+    },
+    "88": {
+      "InputValue": "FERP",
+      "outputs": {
+        "Gene ID": [
+          "553112"
+        ]
+      }
+    },
+    "89": {
+      "InputValue": "C1orf123",
+      "outputs": {
+        "Gene ID": [
+          "54987"
+        ]
+      }
+    },
+    "90": {
+      "InputValue": "RN5S507",
+      "outputs": {
+        "Gene ID": [
+          "100873558"
+        ]
+      }
+    },
+    "91": {
+      "InputValue": "ATP5G1",
+      "outputs": {
+        "Gene ID": [
+          "516"
+        ]
+      }
+    },
+    "92": {
+      "InputValue": "TRNAG10",
+      "outputs": {
+        "Gene ID": [
+          "100189045"
+        ]
+      }
+    },
+    "93": {
+      "InputValue": "CGM7",
+      "outputs": {
+        "Gene ID": [
+          "1089"
+        ]
+      }
+    },
+    "94": {
+      "InputValue": "ZNF55",
+      "outputs": {
+        "Gene ID": [
+          "51710"
+        ]
+      }
+    },
+    "95": {
+      "InputValue": "ARIH2P",
+      "outputs": {
+        "Gene ID": [
+          "390844"
+        ]
+      }
+    },
+    "96": {
+      "InputValue": "ZC3HDC7",
+      "outputs": {
+        "Gene ID": [
+          "29066"
+        ]
+      }
+    },
+    "97": {
+      "InputValue": "MANA2",
+      "outputs": {
+        "Gene ID": [
+          "4124"
+        ]
+      }
+    },
+    "98": {
+      "InputValue": "DHRS6",
+      "outputs": {
+        "Gene ID": [
+          "56898"
+        ]
+      }
+    },
+    "99": {
+      "InputValue": "OR7E51P",
+      "outputs": {
+        "Gene ID": [
+          "8587"
+        ]
+      }
+    }
+  },
+  "unique_alias": {
+    "Input": "Gene Symbol and Synonyms",
+    "TaxonId": "9606",
+    "0": {
+      "InputValue": "FAYV2820",
+      "outputs": {
+        "Gene ID": [
+          "91584"
+        ]
+      }
+    },
+    "1": {
+      "InputValue": "OTTHUMG00000067390",
+      "outputs": []
+    },
+    "2": {
+      "InputValue": "Kv1.6",
+      "outputs": []
+    },
+    "3": {
+      "InputValue": "PCDGF",
+      "outputs": {
+        "Gene ID": [
+          "2896"
+        ]
+      }
+    },
+    "4": {
+      "InputValue": "CAT1647",
+      "outputs": {
+        "Gene ID": [
+          "105370431"
+        ]
+      }
+    },
+    "5": {
+      "InputValue": "OR912-109",
+      "outputs": {
+        "Gene ID": [
+          "81354",
+          "401637"
+        ]
+      }
+    },
+    "6": {
+      "InputValue": "Cav2.3",
+      "outputs": {
+        "Gene ID": [
+          "777"
+        ]
+      }
+    },
+    "7": {
+      "InputValue": "MGC14613",
+      "outputs": []
+    },
+    "8": {
+      "InputValue": "AP000842.3",
+      "outputs": []
+    },
+    "9": {
+      "InputValue": "FLJ26957",
+      "outputs": []
+    },
+    "10": {
+      "InputValue": "CT53",
+      "outputs": {
+        "Gene ID": [
+          "7718"
+        ]
+      }
+    },
+    "11": {
+      "InputValue": "CD263",
+      "outputs": {
+        "Gene ID": [
+          "8794"
+        ]
+      }
+    },
+    "12": {
+      "InputValue": "KIAA1760",
+      "outputs": []
+    },
+    "13": {
+      "InputValue": "Nesp2",
+      "outputs": {
+        "Gene ID": [
+          "23224"
+        ]
+      }
+    },
+    "14": {
+      "InputValue": "DKFZp762H1311",
+      "outputs": []
+    },
+    "15": {
+      "InputValue": "nSMase-3",
+      "outputs": []
+    },
+    "16": {
+      "InputValue": "CDC20C",
+      "outputs": {
+        "Gene ID": [
+          "51343"
+        ]
+      }
+    },
+    "17": {
+      "InputValue": "tRNA-Gly-GCC-1-1",
+      "outputs": []
+    },
+    "18": {
+      "InputValue": "ACDCR1",
+      "outputs": {
+        "Gene ID": [
+          "51094"
+        ]
+      }
+    },
+    "19": {
+      "InputValue": "DOA1",
+      "outputs": {
+        "Gene ID": [
+          "9373"
+        ]
+      }
+    },
+    "20": {
+      "InputValue": "USA-CYP",
+      "outputs": {
+        "Gene ID": [
+          "10465"
+        ]
+      }
+    },
+    "21": {
+      "InputValue": "FLJ20449",
+      "outputs": []
+    },
+    "22": {
+      "InputValue": "MGC14381",
+      "outputs": []
+    },
+    "23": {
+      "InputValue": "FLJ23349",
+      "outputs": []
+    },
+    "24": {
+      "InputValue": "DEPDC1A",
+      "outputs": {
+        "Gene ID": [
+          "55635"
+        ]
+      }
+    },
+    "25": {
+      "InputValue": "hsa-mir-4771-2",
+      "outputs": []
+    },
+    "26": {
+      "InputValue": "E1k",
+      "outputs": {
+        "Gene ID": [
+          "4967"
+        ]
+      }
+    },
+    "27": {
+      "InputValue": "AB-DIP",
+      "outputs": {
+        "Gene ID": [
+          "54870"
+        ]
+      }
+    },
+    "28": {
+      "InputValue": "Unc51.2",
+      "outputs": {
+        "Gene ID": [
+          "9706"
+        ]
+      }
+    },
+    "29": {
+      "InputValue": "MST107",
+      "outputs": {
+        "Gene ID": [
+          "80335"
+        ]
+      }
+    },
+    "30": {
+      "InputValue": "DKFZp434L121",
+      "outputs": []
+    },
+    "31": {
+      "InputValue": "FLJ13646",
+      "outputs": []
+    },
+    "32": {
+      "InputValue": "GS1-251I9.4",
+      "outputs": {
+        "Gene ID": [
+          "100506365"
+        ]
+      }
+    },
+    "33": {
+      "InputValue": "ZET",
+      "outputs": {
+        "Gene ID": [
+          "643836"
+        ]
+      }
+    },
+    "34": {
+      "InputValue": "HOMER-2A",
+      "outputs": []
+    },
+    "35": {
+      "InputValue": "EDM3",
+      "outputs": {
+        "Gene ID": [
+          "1299"
+        ]
+      }
+    },
+    "36": {
+      "InputValue": "tRNA-Val-AAC-2-1",
+      "outputs": []
+    },
+    "37": {
+      "InputValue": "L38",
+      "outputs": {
+        "Gene ID": [
+          "6169"
+        ]
+      }
+    },
+    "38": {
+      "InputValue": "TECT1",
+      "outputs": {
+        "Gene ID": [
+          "79600"
+        ]
+      }
+    },
+    "39": {
+      "InputValue": "hsa-mir-887",
+      "outputs": {
+        "Gene ID": [
+          "100126347"
+        ]
+      }
+    },
+    "40": {
+      "InputValue": "LP-A3",
+      "outputs": {
+        "Gene ID": [
+          "23566"
+        ]
+      }
+    },
+    "41": {
+      "InputValue": "SeP",
+      "outputs": {
+        "Gene ID": [
+          "6414"
+        ]
+      }
+    },
+    "42": {
+      "InputValue": "RPB8",
+      "outputs": {
+        "Gene ID": [
+          "5437"
+        ]
+      }
+    },
+    "43": {
+      "InputValue": "HTF6",
+      "outputs": {
+        "Gene ID": [
+          "7594"
+        ]
+      }
+    },
+    "44": {
+      "InputValue": "FLJ11316",
+      "outputs": []
+    },
+    "45": {
+      "InputValue": "hsa-mir-29b-1",
+      "outputs": []
+    },
+    "46": {
+      "InputValue": "U59B",
+      "outputs": {
+        "Gene ID": [
+          "692090"
+        ]
+      }
+    },
+    "47": {
+      "InputValue": "DRADA",
+      "outputs": {
+        "Gene ID": [
+          "103"
+        ]
+      }
+    },
+    "48": {
+      "InputValue": "HYAL5",
+      "outputs": {
+        "Gene ID": [
+          "6677"
+        ]
+      }
+    },
+    "49": {
+      "InputValue": "IQ-ArfGEF",
+      "outputs": {
+        "Gene ID": [
+          "23096"
+        ]
+      }
+    },
+    "50": {
+      "InputValue": "LIN-10",
+      "outputs": {
+        "Gene ID": [
+          "321"
+        ]
+      }
+    },
+    "51": {
+      "InputValue": "SOCS-5",
+      "outputs": {
+        "Gene ID": [
+          "9655"
+        ]
+      }
+    },
+    "52": {
+      "InputValue": "K60",
+      "outputs": []
+    },
+    "53": {
+      "InputValue": "Aki-1",
+      "outputs": {
+        "Gene ID": [
+          "54862"
+        ]
+      }
+    },
+    "54": {
+      "InputValue": "HNA2A",
+      "outputs": {
+        "Gene ID": [
+          "57126"
+        ]
+      }
+    },
+    "55": {
+      "InputValue": "CG008",
+      "outputs": {
+        "Gene ID": [
+          "23047"
+        ]
+      }
+    },
+    "56": {
+      "InputValue": "ILBP",
+      "outputs": {
+        "Gene ID": [
+          "2172"
+        ]
+      }
+    },
+    "57": {
+      "InputValue": "Cardif",
+      "outputs": []
+    },
+    "58": {
+      "InputValue": "CDYL1",
+      "outputs": {
+        "Gene ID": [
+          "9425"
+        ]
+      }
+    },
+    "59": {
+      "InputValue": "p19A",
+      "outputs": {
+        "Gene ID": [
+          "6500"
+        ]
+      }
+    },
+    "60": {
+      "InputValue": "IGFBP9",
+      "outputs": {
+        "Gene ID": [
+          "4856"
+        ]
+      }
+    },
+    "61": {
+      "InputValue": "IGDCC5",
+      "outputs": {
+        "Gene ID": [
+          "283659"
+        ]
+      }
+    },
+    "62": {
+      "InputValue": "FLJ37818",
+      "outputs": []
+    },
+    "63": {
+      "InputValue": "KVLQT1",
+      "outputs": {
+        "Gene ID": [
+          "3784"
+        ]
+      }
+    },
+    "64": {
+      "InputValue": "IRAK",
+      "outputs": {
+        "Gene ID": [
+          "3654"
+        ]
+      }
+    },
+    "65": {
+      "InputValue": "ZFOC1",
+      "outputs": {
+        "Gene ID": [
+          "144348"
+        ]
+      }
+    },
+    "66": {
+      "InputValue": "TAPA-1",
+      "outputs": []
+    },
+    "67": {
+      "InputValue": "FLJ20737",
+      "outputs": []
+    },
+    "68": {
+      "InputValue": "DKFZp564K2464",
+      "outputs": []
+    },
+    "69": {
+      "InputValue": "KIAA1089",
+      "outputs": []
+    },
+    "70": {
+      "InputValue": "BPES1",
+      "outputs": {
+        "Gene ID": [
+          "668"
+        ]
+      }
+    },
+    "71": {
+      "InputValue": "FLJ40906",
+      "outputs": []
+    },
+    "72": {
+      "InputValue": "SLRR3A",
+      "outputs": {
+        "Gene ID": [
+          "4969"
+        ]
+      }
+    },
+    "73": {
+      "InputValue": "hsa-mir-1286",
+      "outputs": {
+        "Gene ID": [
+          "100302118"
+        ]
+      }
+    },
+    "74": {
+      "InputValue": "PD-1",
+      "outputs": {
+        "Gene ID": [
+          "100526842",
+          "5133",
+          "6139"
+        ]
+      }
+    },
+    "75": {
+      "InputValue": "hsa-mir-7-1",
+      "outputs": {
+        "Gene ID": [
+          "407043"
+        ]
+      }
+    },
+    "76": {
+      "InputValue": "HSPC122",
+      "outputs": {
+        "Gene ID": [
+          "11278"
+        ]
+      }
+    },
+    "77": {
+      "InputValue": "CLR17.1",
+      "outputs": {
+        "Gene ID": [
+          "22861"
+        ]
+      }
+    },
+    "78": {
+      "InputValue": "MD-1",
+      "outputs": {
+        "Gene ID": [
+          "9450"
+        ]
+      }
+    },
+    "79": {
+      "InputValue": "PR130",
+      "outputs": {
+        "Gene ID": [
+          "5523"
+        ]
+      }
+    },
+    "80": {
+      "InputValue": "KRTAP5.8",
+      "outputs": {
+        "Gene ID": [
+          "57830"
+        ]
+      }
+    },
+    "81": {
+      "InputValue": "iPLA1alpha",
+      "outputs": {
+        "Gene ID": [
+          "80821"
+        ]
+      }
+    },
+    "82": {
+      "InputValue": "PKC2",
+      "outputs": {
+        "Gene ID": [
+          "5590"
+        ]
+      }
+    },
+    "83": {
+      "InputValue": "MyoIC",
+      "outputs": {
+        "Gene ID": [
+          "4641"
+        ]
+      }
+    },
+    "84": {
+      "InputValue": "CSGalNAcT-1",
+      "outputs": {
+        "Gene ID": [
+          "55790"
+        ]
+      }
+    },
+    "85": {
+      "InputValue": "cPLA2-beta",
+      "outputs": {
+        "Gene ID": [
+          "100137049",
+          "8681"
+        ]
+      }
+    },
+    "86": {
+      "InputValue": "HsT19371",
+      "outputs": {
+        "Gene ID": [
+          "6457"
+        ]
+      }
+    },
+    "87": {
+      "InputValue": "KAP29.2",
+      "outputs": {
+        "Gene ID": [
+          "100533177"
+        ]
+      }
+    },
+    "88": {
+      "InputValue": "hsa-mir-6762",
+      "outputs": {
+        "Gene ID": [
+          "102465457"
+        ]
+      }
+    },
+    "89": {
+      "InputValue": "KIAA1463",
+      "outputs": []
+    },
+    "90": {
+      "InputValue": "Lnc-EGFR",
+      "outputs": {
+        "Gene ID": [
+          "116435281"
+        ]
+      }
+    },
+    "91": {
+      "InputValue": "dJ221C16.1",
+      "outputs": {
+        "Gene ID": [
+          "8364"
+        ]
+      }
+    },
+    "92": {
+      "InputValue": "DKFZp434E0519",
+      "outputs": []
+    },
+    "93": {
+      "InputValue": "APC15",
+      "outputs": {
+        "Gene ID": [
+          "25906"
+        ]
+      }
+    },
+    "94": {
+      "InputValue": "Em:AB023049.6",
+      "outputs": []
+    },
+    "95": {
+      "InputValue": "dJ271M21",
+      "outputs": {
+        "Gene ID": [
+          "285829"
+        ]
+      }
+    },
+    "96": {
+      "InputValue": "SDF-5",
+      "outputs": {
+        "Gene ID": [
+          "6423"
+        ]
+      }
+    },
+    "97": {
+      "InputValue": "hsa-mir-1915",
+      "outputs": {
+        "Gene ID": [
+          "100302129"
+        ]
+      }
+    },
+    "98": {
+      "InputValue": "hsa-mir-4281",
+      "outputs": []
+    },
+    "99": {
+      "InputValue": "FLJ20783",
+      "outputs": []
+    }
+  },
+  "shared_alias": {
+    "Input": "Gene Symbol and Synonyms",
+    "TaxonId": "9606",
+    "0": {
+      "InputValue": "J2",
+      "outputs": {
+        "Gene ID": [
+          "6969",
+          "28832",
+          "28949"
+        ]
+      }
+    },
+    "1": {
+      "InputValue": "Sno",
+      "outputs": {
+        "Gene ID": [
+          "55206"
+        ]
+      }
+    },
+    "2": {
+      "InputValue": "OP-2",
+      "outputs": {
+        "Gene ID": [
+          "353500"
+        ]
+      }
+    },
+    "3": {
+      "InputValue": "ASF",
+      "outputs": {
+        "Gene ID": [
+          "416",
+          "6426",
+          "5710"
+        ]
+      }
+    },
+    "4": {
+      "InputValue": "ARIP1",
+      "outputs": {
+        "Gene ID": [
+          "9863",
+          "139741"
+        ]
+      }
+    },
+    "5": {
+      "InputValue": "NEP",
+      "outputs": {
+        "Gene ID": [
+          "4311",
+          "780"
+        ]
+      }
+    },
+    "6": {
+      "InputValue": "G17",
+      "outputs": {
+        "Gene ID": [
+          "10991",
+          "5089"
+        ]
+      }
+    },
+    "7": {
+      "InputValue": "p31",
+      "outputs": {
+        "Gene ID": [
+          "5714"
+        ]
+      }
+    },
+    "8": {
+      "InputValue": "KOX21",
+      "outputs": {
+        "Gene ID": [
+          "100129482",
+          "7587"
+        ]
+      }
+    },
+    "9": {
+      "InputValue": "GGT",
+      "outputs": {
+        "Gene ID": [
+          "729838",
+          "728226",
+          "2678",
+          "653590",
+          "728441"
+        ]
+      }
+    },
+    "10": {
+      "InputValue": "REF1",
+      "outputs": {
+        "Gene ID": [
+          "7980",
+          "328",
+          "7003"
+        ]
+      }
+    },
+    "11": {
+      "InputValue": "DAGK6",
+      "outputs": {
+        "Gene ID": [
+          "8526",
+          "8525"
+        ]
+      }
+    },
+    "12": {
+      "InputValue": "RMD1",
+      "outputs": {
+        "Gene ID": [
+          "6022",
+          "51115",
+          "55005"
+        ]
+      }
+    },
+    "13": {
+      "InputValue": "SAST",
+      "outputs": {
+        "Gene ID": [
+          "55301",
+          "22983"
+        ]
+      }
+    },
+    "14": {
+      "InputValue": "p32",
+      "outputs": {
+        "Gene ID": [
+          "925",
+          "708"
+        ]
+      }
+    },
+    "15": {
+      "InputValue": "DP3",
+      "outputs": {
+        "Gene ID": [
+          "324",
+          "3728"
+        ]
+      }
+    },
+    "16": {
+      "InputValue": "PCN",
+      "outputs": {
+        "Gene ID": [
+          "5339",
+          "5116"
+        ]
+      }
+    },
+    "17": {
+      "InputValue": "RAMP",
+      "outputs": {
+        "Gene ID": [
+          "51514",
+          "7750",
+          "25891"
+        ]
+      }
+    },
+    "18": {
+      "InputValue": "p49",
+      "outputs": {
+        "Gene ID": [
+          "115482707",
+          "5557"
+        ]
+      }
+    },
+    "19": {
+      "InputValue": "H2B.1",
+      "outputs": {
+        "Gene ID": [
+          "8347",
+          "3018",
+          "8349"
+        ]
+      }
+    },
+    "20": {
+      "InputValue": "GLUC",
+      "outputs": {
+        "Gene ID": [
+          "57733",
+          "2629"
+        ]
+      }
+    },
+    "21": {
+      "InputValue": "STK1",
+      "outputs": {
+        "Gene ID": [
+          "1022",
+          "2322"
+        ]
+      }
+    },
+    "22": {
+      "InputValue": "AMCD2B",
+      "outputs": {
+        "Gene ID": [
+          "7136"
+        ]
+      }
+    },
+    "23": {
+      "InputValue": "SES1",
+      "outputs": {
+        "Gene ID": [
+          "1066",
+          "9805",
+          "144717"
+        ]
+      }
+    },
+    "24": {
+      "InputValue": "CD25",
+      "outputs": {
+        "Gene ID": [
+          "3669",
+          "3559"
+        ]
+      }
+    },
+    "25": {
+      "InputValue": "MT2",
+      "outputs": {
+        "Gene ID": [
+          "4544",
+          "164656",
+          "4502"
+        ]
+      }
+    },
+    "26": {
+      "InputValue": "CTB",
+      "outputs": {
+        "Gene ID": [
+          "1486",
+          "9468"
+        ]
+      }
+    },
+    "27": {
+      "InputValue": "BTF2",
+      "outputs": {
+        "Gene ID": [
+          "2071",
+          "2966",
+          "10385",
+          "2965",
+          "2967"
+        ]
+      }
+    },
+    "28": {
+      "InputValue": "ALIEN",
+      "outputs": {
+        "Gene ID": [
+          "9318",
+          "140828"
+        ]
+      }
+    },
+    "29": {
+      "InputValue": "POD1",
+      "outputs": {
+        "Gene ID": [
+          "79585",
+          "6943"
+        ]
+      }
+    },
+    "30": {
+      "InputValue": "ABC1",
+      "outputs": {
+        "Gene ID": [
+          "63897",
+          "19"
+        ]
+      }
+    },
+    "31": {
+      "InputValue": "RAM",
+      "outputs": {
+        "Gene ID": [
+          "137196",
+          "5873",
+          "83640"
+        ]
+      }
+    },
+    "32": {
+      "InputValue": "FRP",
+      "outputs": {
+        "Gene ID": [
+          "3624",
+          "6422",
+          "11167"
+        ]
+      }
+    },
+    "33": {
+      "InputValue": "IL-27",
+      "outputs": {
+        "Gene ID": [
+          "246778"
+        ]
+      }
+    },
+    "34": {
+      "InputValue": "CD98",
+      "outputs": {
+        "Gene ID": [
+          "6520",
+          "8140"
+        ]
+      }
+    },
+    "35": {
+      "InputValue": "PRL3",
+      "outputs": {
+        "Gene ID": [
+          "11156",
+          "10879"
+        ]
+      }
+    },
+    "36": {
+      "InputValue": "AT2",
+      "outputs": {
+        "Gene ID": [
+          "186",
+          "101054525"
+        ]
+      }
+    },
+    "37": {
+      "InputValue": "CANP",
+      "outputs": {
+        "Gene ID": [
+          "823",
+          "826",
+          "374393"
+        ]
+      }
+    },
+    "38": {
+      "InputValue": "AZ1",
+      "outputs": {
+        "Gene ID": [
+          "22994",
+          "4946"
+        ]
+      }
+    },
+    "39": {
+      "InputValue": "KIR2DL5",
+      "outputs": {
+        "Gene ID": [
+          "57292",
+          "553128"
+        ]
+      }
+    }
+  },
+  "ensembl_gene": {
+    "Input": "Ensembl Gene ID",
+    "TaxonId": "9606",
+    "0": {
+      "InputValue": "ENSG00000122642",
+      "outputs": {
+        "Gene ID": [
+          "11328"
+        ]
+      }
+    },
+    "1": {
+      "InputValue": "ENSG00000251439",
+      "outputs": []
+    },
+    "2": {
+      "InputValue": "ENSG00000218109",
+      "outputs": {
+        "Gene ID": [
+          "283165"
+        ]
+      }
+    },
+    "3": {
+      "InputValue": "ENSG00000238046",
+      "outputs": []
+    },
+    "4": {
+      "InputValue": "ENSG00000233876",
+      "outputs": []
+    },
+    "5": {
+      "InputValue": "ENSG00000067992",
+      "outputs": {
+        "Gene ID": [
+          "5165"
+        ]
+      }
+    },
+    "6": {
+      "InputValue": "ENSG00000249386",
+      "outputs": []
+    },
+    "7": {
+      "InputValue": "ENSG00000232845",
+      "outputs": []
+    },
+    "8": {
+      "InputValue": "ENSG00000136367",
+      "outputs": {
+        "Gene ID": [
+          "85446"
+        ]
+      }
+    },
+    "9": {
+      "InputValue": "ENSG00000151229",
+      "outputs": {
+        "Gene ID": [
+          "114134"
+        ]
+      }
+    },
+    "10": {
+      "InputValue": "ENSG00000259023",
+      "outputs": []
+    },
+    "11": {
+      "InputValue": "ENSG00000134183",
+      "outputs": {
+        "Gene ID": [
+          "2780"
+        ]
+      }
+    },
+    "12": {
+      "InputValue": "ENSG00000232699",
+      "outputs": []
+    },
+    "13": {
+      "InputValue": "ENSG00000231131",
+      "outputs": {
+        "Gene ID": [
+          "105378305"
+        ]
+      }
+    },
+    "14": {
+      "InputValue": "ENSG00000233153",
+      "outputs": {
+        "Gene ID": [
+          "100505877"
+        ]
+      }
+    },
+    "15": {
+      "InputValue": "ENSG00000104611",
+      "outputs": {
+        "Gene ID": [
+          "63898"
+        ]
+      }
+    },
+    "16": {
+      "InputValue": "ENSG00000242482",
+      "outputs": []
+    },
+    "17": {
+      "InputValue": "ENSG00000186660",
+      "outputs": {
+        "Gene ID": [
+          "80829"
+        ]
+      }
+    },
+    "18": {
+      "InputValue": "ENSG00000255183",
+      "outputs": {
+        "Gene ID": [
+          "105369423"
+        ]
+      }
+    },
+    "19": {
+      "InputValue": "ENSG00000102100",
+      "outputs": {
+        "Gene ID": [
+          "7355"
+        ]
+      }
+    },
+    "20": {
+      "InputValue": "ENSG00000229232",
+      "outputs": []
+    },
+    "21": {
+      "InputValue": "ENSG00000275128",
+      "outputs": []
+    },
+    "22": {
+      "InputValue": "ENSG00000145703",
+      "outputs": {
+        "Gene ID": [
+          "10788"
+        ]
+      }
+    },
+    "23": {
+      "InputValue": "ENSG00000189002",
+      "outputs": []
+    },
+    "24": {
+      "InputValue": "ENSG00000272296",
+      "outputs": {
+        "Gene ID": [
+          "619571"
+        ]
+      }
+    },
+    "25": {
+      "InputValue": "ENSG00000256356",
+      "outputs": []
+    },
+    "26": {
+      "InputValue": "ENSG00000285711",
+      "outputs": []
+    },
+    "27": {
+      "InputValue": "ENSG00000256589",
+      "outputs": []
+    },
+    "28": {
+      "InputValue": "ENSG00000162775",
+      "outputs": {
+        "Gene ID": [
+          "64783"
+        ]
+      }
+    },
+    "29": {
+      "InputValue": "ENSG00000254772",
+      "outputs": {
+        "Gene ID": [
+          "1937"
+        ]
+      }
+    },
+    "30": {
+      "InputValue": "ENSG00000069399",
+      "outputs": {
+        "Gene ID": [
+          "602"
+        ]
+      }
+    },
+    "31": {
+      "InputValue": "ENSG00000124194",
+      "outputs": {
+        "Gene ID": [
+          "78997"
+        ]
+      }
+    },
+    "32": {
+      "InputValue": "ENSG00000267281",
+      "outputs": {
+        "Gene ID": [
+          "114108587"
+        ]
+      }
+    },
+    "33": {
+      "InputValue": "ENSG00000230304",
+      "outputs": []
+    },
+    "34": {
+      "InputValue": "ENSG00000230360",
+      "outputs": []
+    },
+    "35": {
+      "InputValue": "ENSG00000111642",
+      "outputs": {
+        "Gene ID": [
+          "1108"
+        ]
+      }
+    },
+    "36": {
+      "InputValue": "ENSG00000168268",
+      "outputs": {
+        "Gene ID": [
+          "64943"
+        ]
+      }
+    },
+    "37": {
+      "InputValue": "ENSG00000154783",
+      "outputs": {
+        "Gene ID": [
+          "152273"
+        ]
+      }
+    },
+    "38": {
+      "InputValue": "ENSG00000160182",
+      "outputs": {
+        "Gene ID": [
+          "7031"
+        ]
+      }
+    },
+    "39": {
+      "InputValue": "ENSG00000221333",
+      "outputs": {
+        "Gene ID": [
+          "100313770"
+        ]
+      }
+    },
+    "40": {
+      "InputValue": "ENSG00000114248",
+      "outputs": {
+        "Gene ID": [
+          "79782"
+        ]
+      }
+    },
+    "41": {
+      "InputValue": "ENSG00000197364",
+      "outputs": []
+    },
+    "42": {
+      "InputValue": "ENSG00000145041",
+      "outputs": {
+        "Gene ID": [
+          "9730"
+        ]
+      }
+    },
+    "43": {
+      "InputValue": "ENSG00000129354",
+      "outputs": {
+        "Gene ID": [
+          "10053"
+        ]
+      }
+    },
+    "44": {
+      "InputValue": "ENSG00000087269",
+      "outputs": {
+        "Gene ID": [
+          "8602"
+        ]
+      }
+    },
+    "45": {
+      "InputValue": "ENSG00000215939",
+      "outputs": {
+        "Gene ID": [
+          "100126316"
+        ]
+      }
+    },
+    "46": {
+      "InputValue": "ENSG00000152778",
+      "outputs": {
+        "Gene ID": [
+          "24138"
+        ]
+      }
+    },
+    "47": {
+      "InputValue": "ENSG00000265599",
+      "outputs": {
+        "Gene ID": [
+          "100616451"
+        ]
+      }
+    },
+    "48": {
+      "InputValue": "ENSG00000258289",
+      "outputs": {
+        "Gene ID": [
+          "91612"
+        ]
+      }
+    },
+    "49": {
+      "InputValue": "ENSG00000271047",
+      "outputs": []
+    },
+    "50": {
+      "InputValue": "ENSG00000171155",
+      "outputs": {
+        "Gene ID": [
+          "29071"
+        ]
+      }
+    },
+    "51": {
+      "InputValue": "ENSG00000213376",
+      "outputs": []
+    },
+    "52": {
+      "InputValue": "ENSG00000264792",
+      "outputs": {
+        "Gene ID": [
+          "100616271"
+        ]
+      }
+    },
+    "53": {
+      "InputValue": "ENSG00000264359",
+      "outputs": []
+    },
+    "54": {
+      "InputValue": "ENSG00000140521",
+      "outputs": {
+        "Gene ID": [
+          "5428"
+        ]
+      }
+    },
+    "55": {
+      "InputValue": "ENSG00000196924",
+      "outputs": {
+        "Gene ID": [
+          "2316"
+        ]
+      }
+    },
+    "56": {
+      "InputValue": "ENSG00000102871",
+      "outputs": {
+        "Gene ID": [
+          "8717"
+        ]
+      }
+    },
+    "57": {
+      "InputValue": "ENSG00000213988",
+      "outputs": {
+        "Gene ID": [
+          "7643"
+        ]
+      }
+    },
+    "58": {
+      "InputValue": "ENSG00000264707",
+      "outputs": {
+        "Gene ID": [
+          "101927150"
+        ]
+      }
+    },
+    "59": {
+      "InputValue": "ENSG00000122484",
+      "outputs": {
+        "Gene ID": [
+          "79871"
+        ]
+      }
+    },
+    "60": {
+      "InputValue": "ENSG00000283923",
+      "outputs": {
+        "Gene ID": [
+          "102466616"
+        ]
+      }
+    },
+    "61": {
+      "InputValue": "ENSG00000230865",
+      "outputs": []
+    },
+    "62": {
+      "InputValue": "ENSG00000222635",
+      "outputs": []
+    },
+    "63": {
+      "InputValue": "ENSG00000068912",
+      "outputs": {
+        "Gene ID": [
+          "27248"
+        ]
+      }
+    },
+    "64": {
+      "InputValue": "ENSG00000112874",
+      "outputs": {
+        "Gene ID": [
+          "83594"
+        ]
+      }
+    },
+    "65": {
+      "InputValue": "ENSG00000182083",
+      "outputs": {
+        "Gene ID": [
+          "389090"
+        ]
+      }
+    },
+    "66": {
+      "InputValue": "ENSG00000199568",
+      "outputs": {
+        "Gene ID": [
+          "26831"
+        ]
+      }
+    },
+    "67": {
+      "InputValue": "ENSG00000112038",
+      "outputs": {
+        "Gene ID": [
+          "4988"
+        ]
+      }
+    },
+    "68": {
+      "InputValue": "ENSG00000229876",
+      "outputs": {
+        "Gene ID": [
+          "101929244"
+        ]
+      }
+    },
+    "69": {
+      "InputValue": "ENSG00000185716",
+      "outputs": {
+        "Gene ID": [
+          "730094"
+        ]
+      }
+    },
+    "70": {
+      "InputValue": "ENSG00000204849",
+      "outputs": {
+        "Gene ID": [
+          "647060"
+        ]
+      }
+    },
+    "71": {
+      "InputValue": "ENSG00000283329",
+      "outputs": {
+        "Gene ID": [
+          "110806297"
+        ]
+      }
+    },
+    "72": {
+      "InputValue": "ENSG00000257307",
+      "outputs": []
+    },
+    "73": {
+      "InputValue": "ENSG00000234756",
+      "outputs": []
+    },
+    "74": {
+      "InputValue": "ENSG00000109758",
+      "outputs": {
+        "Gene ID": [
+          "3083"
+        ]
+      }
+    },
+    "75": {
+      "InputValue": "ENSG00000100150",
+      "outputs": {
+        "Gene ID": [
+          "9681"
+        ]
+      }
+    },
+    "76": {
+      "InputValue": "ENSG00000198265",
+      "outputs": {
+        "Gene ID": [
+          "9931"
+        ]
+      }
+    },
+    "77": {
+      "InputValue": "ENSG00000228121",
+      "outputs": []
+    },
+    "78": {
+      "InputValue": "ENSG00000255714",
+      "outputs": []
+    },
+    "79": {
+      "InputValue": "ENSG00000253434",
+      "outputs": {
+        "Gene ID": [
+          "105375706",
+          "105375707"
+        ]
+      }
+    },
+    "80": {
+      "InputValue": "ENSG00000239354",
+      "outputs": []
+    },
+    "81": {
+      "InputValue": "ENSG00000178965",
+      "outputs": {
+        "Gene ID": [
+          "127254"
+        ]
+      }
+    },
+    "82": {
+      "InputValue": "ENSG00000070759",
+      "outputs": {
+        "Gene ID": [
+          "10420"
+        ]
+      }
+    },
+    "83": {
+      "InputValue": "ENSG00000266006",
+      "outputs": {
+        "Gene ID": [
+          "100616470"
+        ]
+      }
+    },
+    "84": {
+      "InputValue": "ENSG00000233254",
+      "outputs": []
+    },
+    "85": {
+      "InputValue": "ENSG00000120370",
+      "outputs": {
+        "Gene ID": [
+          "92344"
+        ]
+      }
+    },
+    "86": {
+      "InputValue": "ENSG00000163960",
+      "outputs": {
+        "Gene ID": [
+          "26043"
+        ]
+      }
+    },
+    "87": {
+      "InputValue": "ENSG00000219881",
+      "outputs": []
+    },
+    "88": {
+      "InputValue": "ENSG00000223398",
+      "outputs": []
+    },
+    "89": {
+      "InputValue": "ENSG00000164332",
+      "outputs": {
+        "Gene ID": [
+          "134510"
+        ]
+      }
+    },
+    "90": {
+      "InputValue": "ENSG00000236267",
+      "outputs": {
+        "Gene ID": [
+          "124902762"
+        ]
+      }
+    },
+    "91": {
+      "InputValue": "ENSG00000264961",
+      "outputs": {
+        "Gene ID": [
+          "100616359"
+        ]
+      }
+    },
+    "92": {
+      "InputValue": "ENSG00000170262",
+      "outputs": {
+        "Gene ID": [
+          "56246"
+        ]
+      }
+    },
+    "93": {
+      "InputValue": "ENSG00000157240",
+      "outputs": {
+        "Gene ID": [
+          "8321"
+        ]
+      }
+    },
+    "94": {
+      "InputValue": "ENSG00000169393",
+      "outputs": {
+        "Gene ID": [
+          "64100"
+        ]
+      }
+    },
+    "95": {
+      "InputValue": "ENSG00000226223",
+      "outputs": []
+    },
+    "96": {
+      "InputValue": "ENSG00000180011",
+      "outputs": {
+        "Gene ID": [
+          "284273"
+        ]
+      }
+    },
+    "97": {
+      "InputValue": "ENSG00000107957",
+      "outputs": {
+        "Gene ID": [
+          "9644"
+        ]
+      }
+    },
+    "98": {
+      "InputValue": "ENSG00000165655",
+      "outputs": {
+        "Gene ID": [
+          "84858"
+        ]
+      }
+    },
+    "99": {
+      "InputValue": "ENSG00000018510",
+      "outputs": {
+        "Gene ID": [
+          "8540"
+        ]
+      }
+    }
+  },
+  "artificial_negative": {
+    "Input": "Gene Symbol and Synonyms",
+    "TaxonId": "9606",
+    "0": {
+      "InputValue": "GENEKITR_HOLDOUT_NO_MATCH_0000",
+      "outputs": []
+    },
+    "1": {
+      "InputValue": "GENEKITR_HOLDOUT_NO_MATCH_0001",
+      "outputs": []
+    },
+    "2": {
+      "InputValue": "GENEKITR_HOLDOUT_NO_MATCH_0002",
+      "outputs": []
+    },
+    "3": {
+      "InputValue": "GENEKITR_HOLDOUT_NO_MATCH_0003",
+      "outputs": []
+    },
+    "4": {
+      "InputValue": "GENEKITR_HOLDOUT_NO_MATCH_0004",
+      "outputs": []
+    },
+    "5": {
+      "InputValue": "GENEKITR_HOLDOUT_NO_MATCH_0005",
+      "outputs": []
+    },
+    "6": {
+      "InputValue": "GENEKITR_HOLDOUT_NO_MATCH_0006",
+      "outputs": []
+    },
+    "7": {
+      "InputValue": "GENEKITR_HOLDOUT_NO_MATCH_0007",
+      "outputs": []
+    },
+    "8": {
+      "InputValue": "GENEKITR_HOLDOUT_NO_MATCH_0008",
+      "outputs": []
+    },
+    "9": {
+      "InputValue": "GENEKITR_HOLDOUT_NO_MATCH_0009",
+      "outputs": []
+    },
+    "10": {
+      "InputValue": "GENEKITR_HOLDOUT_NO_MATCH_0010",
+      "outputs": []
+    },
+    "11": {
+      "InputValue": "GENEKITR_HOLDOUT_NO_MATCH_0011",
+      "outputs": []
+    },
+    "12": {
+      "InputValue": "GENEKITR_HOLDOUT_NO_MATCH_0012",
+      "outputs": []
+    },
+    "13": {
+      "InputValue": "GENEKITR_HOLDOUT_NO_MATCH_0013",
+      "outputs": []
+    },
+    "14": {
+      "InputValue": "GENEKITR_HOLDOUT_NO_MATCH_0014",
+      "outputs": []
+    },
+    "15": {
+      "InputValue": "GENEKITR_HOLDOUT_NO_MATCH_0015",
+      "outputs": []
+    },
+    "16": {
+      "InputValue": "GENEKITR_HOLDOUT_NO_MATCH_0016",
+      "outputs": []
+    },
+    "17": {
+      "InputValue": "GENEKITR_HOLDOUT_NO_MATCH_0017",
+      "outputs": []
+    },
+    "18": {
+      "InputValue": "GENEKITR_HOLDOUT_NO_MATCH_0018",
+      "outputs": []
+    },
+    "19": {
+      "InputValue": "GENEKITR_HOLDOUT_NO_MATCH_0019",
+      "outputs": []
+    },
+    "20": {
+      "InputValue": "GENEKITR_HOLDOUT_NO_MATCH_0020",
+      "outputs": []
+    },
+    "21": {
+      "InputValue": "GENEKITR_HOLDOUT_NO_MATCH_0021",
+      "outputs": []
+    },
+    "22": {
+      "InputValue": "GENEKITR_HOLDOUT_NO_MATCH_0022",
+      "outputs": []
+    },
+    "23": {
+      "InputValue": "GENEKITR_HOLDOUT_NO_MATCH_0023",
+      "outputs": []
+    },
+    "24": {
+      "InputValue": "GENEKITR_HOLDOUT_NO_MATCH_0024",
+      "outputs": []
+    },
+    "25": {
+      "InputValue": "GENEKITR_HOLDOUT_NO_MATCH_0025",
+      "outputs": []
+    },
+    "26": {
+      "InputValue": "GENEKITR_HOLDOUT_NO_MATCH_0026",
+      "outputs": []
+    },
+    "27": {
+      "InputValue": "GENEKITR_HOLDOUT_NO_MATCH_0027",
+      "outputs": []
+    },
+    "28": {
+      "InputValue": "GENEKITR_HOLDOUT_NO_MATCH_0028",
+      "outputs": []
+    },
+    "29": {
+      "InputValue": "GENEKITR_HOLDOUT_NO_MATCH_0029",
+      "outputs": []
+    },
+    "30": {
+      "InputValue": "GENEKITR_HOLDOUT_NO_MATCH_0030",
+      "outputs": []
+    },
+    "31": {
+      "InputValue": "GENEKITR_HOLDOUT_NO_MATCH_0031",
+      "outputs": []
+    },
+    "32": {
+      "InputValue": "GENEKITR_HOLDOUT_NO_MATCH_0032",
+      "outputs": []
+    },
+    "33": {
+      "InputValue": "GENEKITR_HOLDOUT_NO_MATCH_0033",
+      "outputs": []
+    },
+    "34": {
+      "InputValue": "GENEKITR_HOLDOUT_NO_MATCH_0034",
+      "outputs": []
+    },
+    "35": {
+      "InputValue": "GENEKITR_HOLDOUT_NO_MATCH_0035",
+      "outputs": []
+    },
+    "36": {
+      "InputValue": "GENEKITR_HOLDOUT_NO_MATCH_0036",
+      "outputs": []
+    },
+    "37": {
+      "InputValue": "GENEKITR_HOLDOUT_NO_MATCH_0037",
+      "outputs": []
+    },
+    "38": {
+      "InputValue": "GENEKITR_HOLDOUT_NO_MATCH_0038",
+      "outputs": []
+    },
+    "39": {
+      "InputValue": "GENEKITR_HOLDOUT_NO_MATCH_0039",
+      "outputs": []
+    }
+  }
+}

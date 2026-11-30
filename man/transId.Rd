@@ -21,7 +21,7 @@ transId(
 
 \item{org}{Latin organism shortname from `ensOrg_name`. Default is human.}
 
-\item{unique}{Logical, if one-to-many mapping occurs, only keep one record with fewest NA. Default is FALSE.}
+\item{unique}{Logical. When TRUE, prefer a matching human symbol with HGNC support and a unique Entrez target, then use the existing record selection rules. Default is FALSE.}
 
 \item{keepNA}{If some id has no match at all, keep it or not. Default is FALSE.}
 

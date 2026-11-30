@@ -1,0 +1,481 @@
+"input_row_id"	"input_id"	"normalized_input"	"gene_id"	"status"	"candidate_count"	"preferred_candidate_count"	"selection_reason"	"duplicated_input"	"target_collision"
+1	"LY6G6F"	"LY6G6F"	"259215"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+2	"DRICH1"	"DRICH1"	"51233"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+3	"AQP6"	"AQP6"	"363"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+4	"RPL10P7"	"RPL10P7"	"442086"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+5	"LINC02222"	"LINC02222"	"105377765"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+6	"TRW-CCA3-3"	"TRW-CCA3-3"	"100189112"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+7	"KCNJ13"	"KCNJ13"	"3769"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+8	"SLC20A2"	"SLC20A2"	"6575"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+9	"EGFR-AS1"	"EGFR-AS1"	"100507500"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+10	"RNU6-876P"	"RNU6-876P"	"106481455"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+11	"OR5M8"	"OR5M8"	"219484"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+12	"CD37"	"CD37"	"951"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+13	"RNU6-374P"	"RNU6-374P"	"106481296"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+14	"RNU7-11P"	"RNU7-11P"	"100147759"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+15	"ELL3"	"ELL3"	"80237"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+16	"RNU7-134P"	"RNU7-134P"	"106480820"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+17	"ATP2B4"	"ATP2B4"	"493"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+18	"LINC02531"	"LINC02531"	"105377896"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+19	"BARD1"	"BARD1"	"580"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+20	"IGHVIV-44-1"	"IGHVIV-44-1"	"28337"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+21	"PALLD-AS1"	"PALLD-AS1"	"107986199"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+22	"SERTAD2"	"SERTAD2"	"9792"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+23	"DYRK2"	"DYRK2"	"8445"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+24	"ZNF26"	"ZNF26"	"7574"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+25	"HCG4P9"	"HCG4P9"	"353014"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+26	"SNHG5"	"SNHG5"	"387066"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+27	"TMEM203"	"TMEM203"	"94107"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+28	"RXRB"	"RXRB"	"6257"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+29	"HEATR5B"	"HEATR5B"	"54497"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+30	"C5"	"C5"	"727"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+31	"ZDHHC12-DT"	"ZDHHC12-DT"	"100506100"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+32	"CDH18"	"CDH18"	"1016"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+33	"TRE-CTC12-1"	"TRE-CTC12-1"	"100189440"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+34	"TIMM9P2"	"TIMM9P2"	"100862727"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+35	"KIF23"	"KIF23"	"9493"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+36	"LINC02865"	"LINC02865"	"116435283"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+37	"ASTN2"	"ASTN2"	"23245"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+38	"TRA-AGC10-1"	"TRA-AGC10-1"	"100189128"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+39	"VPS33B-DT"	"VPS33B-DT"	"101926911"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+40	"LINC01142"	"LINC01142"	"284688"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+41	"OR7E159P"	"OR7E159P"	"403299"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+42	"SEMA3G"	"SEMA3G"	"56920"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+43	"TRL-CAG1-3"	"TRL-CAG1-3"	"100189316"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+44	"RNF14"	"RNF14"	"9604"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+45	"BPIFB9P"	"BPIFB9P"	"402016"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+46	"RHOH"	"RHOH"	"399"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+47	"NPAP1P2"	"NPAP1P2"	"100420829"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+48	"MIR549A"	"MIR549A"	"693132"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+49	"TIFAB-AS1"	"TIFAB-AS1"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+50	"DNAJC15"	"DNAJC15"	"29103"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+51	"COX20P1"	"COX20P1"	"100507102"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+52	"GAR1-DT"	"GAR1-DT"	"124900758"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+53	"FAM86B2-DT"	"FAM86B2-DT"	"100506990"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+54	"RPS25P7"	"RPS25P7"	"100271103"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+55	"WASH5P"	"WASH5P"	"375690"	"matched"	2	1	"Unique exact identifier match."	FALSE	FALSE
+56	"RNF150"	"RNF150"	"57484"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+57	"VN1R62P"	"VN1R62P"	"100312814"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+58	"CD84"	"CD84"	"8832"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+59	"NIPA2P4"	"NIPA2P4"	"100421776"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+60	"OR56A4"	"OR56A4"	"120793"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+61	"RSRC1"	"RSRC1"	"51319"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+62	"PGS1"	"PGS1"	"9489"	"matched"	2	1	"Unique exact identifier match."	FALSE	FALSE
+63	"ARHGEF28P1"	"ARHGEF28P1"	"127379713"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+64	"HSPB3"	"HSPB3"	"8988"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+65	"KRT8P48"	"KRT8P48"	"100887067"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+66	"MECP2"	"MECP2"	"4204"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+67	"CLRN2"	"CLRN2"	"645104"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+68	"NXNL2"	"NXNL2"	"158046"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+69	"PIR"	"PIR"	"8544"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+70	"RNA5SP35"	"RNA5SP35"	"100873367"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+71	"SLC7A6"	"SLC7A6"	"9057"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+72	"LINC02779"	"LINC02779"	"105372929"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+73	"FRG2"	"FRG2"	"448831"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+74	"RBFA"	"RBFA"	"79863"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+75	"RN7SL288P"	"RN7SL288P"	"106481000"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+76	"RNU4ATAC17P"	"RNU4ATAC17P"	"106480696"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+77	"BHLHE40-AS1"	"BHLHE40-AS1"	"100507582"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+78	"RBBP4P4"	"RBBP4P4"	"727842"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+79	"MIR6763"	"MIR6763"	"102465975"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+80	"UGGT2"	"UGGT2"	"55757"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+81	"RAET1G"	"RAET1G"	"353091"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+82	"PKMYT1AR"	"PKMYT1AR"	"130572098"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+83	"NANOGP11"	"NANOGP11"	"414135"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+84	"PCBP1-AS1"	"PCBP1-AS1"	"400960"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+85	"SMAD2"	"SMAD2"	"4087"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+86	"WDR89"	"WDR89"	"112840"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+87	"POLR3F"	"POLR3F"	"10621"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+88	"MIR663A"	"MIR663A"	"724033"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+89	"MRPS2"	"MRPS2"	"51116"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+90	"RNA5SP296"	"RNA5SP296"	"100873549"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+91	"RNU6-520P"	"RNU6-520P"	"106481345"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+92	"CLIP1"	"CLIP1"	"6249"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+93	"TRY-GTA7-1"	"TRY-GTA7-1"	"100009601"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+94	"ZFP69B"	"ZFP69B"	"65243"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+95	"BCORP1"	"BCORP1"		"ambiguous"	2	2	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+96	"RNU6-223P"	"RNU6-223P"	"106481248"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+97	"CCDC38"	"CCDC38"	"120935"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+98	"FAM53C"	"FAM53C"	"51307"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+99	"ECT2L"	"ECT2L"	"345930"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+100	"ASH2LP3"	"ASH2LP3"	"100736411"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+101	"EIF3S4"	"EIF3S4"	"8666"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+102	"DGCR14"	"DGCR14"	"8220"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+103	"LASS1"	"LASS1"		"ambiguous"	2	2	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+104	"OR10X1P"	"OR10X1P"	"128367"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+105	"DPDE1"	"DPDE1"	"5143"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+106	"C13orf43"	"C13orf43"	"100507135"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+107	"RNU53"	"RNU53"	"26796"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+108	"HIST1H4PS1"	"HIST1H4PS1"	"10337"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+109	"MIRN1307"	"MIRN1307"	"100302174"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+110	"GNPTA"	"GNPTA"	"79158"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+111	"RN5S473"	"RN5S473"	"106479017"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+112	"SEC11L2"	"SEC11L2"	"157708"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+113	"TRNAQ42P"	"TRNAQ42P"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+114	"C6orf216"	"C6orf216"	"375513"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+115	"CCDC132"	"CCDC132"	"55610"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+116	"ZNF31"	"ZNF31"	"7579"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+117	"ZNF144"	"ZNF144"	"7703"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+118	"RN5S47"	"RN5S47"	"100873286"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+119	"IL17R"	"IL17R"	"23765"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+120	"LINC01481"	"LINC01481"	"101928062"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+121	"KIAA1509"	"KIAA1509"	"440193"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+122	"TCL3"	"TCL3"	"3195"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+123	"CYP24"	"CYP24"	"1591"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+124	"TRNAV29"	"TRNAV29"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+125	"RN5S46"	"RN5S46"	"100873285"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+126	"MIRN552"	"MIRN552"	"693137"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+127	"PLANH2"	"PLANH2"	"5055"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+128	"HIST1H2BK"	"HIST1H2BK"	"85236"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+129	"TMSL4"	"TMSL4"	"7118"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+130	"ACTGP2"	"ACTGP2"	"74"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+131	"TCEB1P31"	"TCEB1P31"	"100422582"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+132	"C4orf30"	"C4orf30"	"54876"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+133	"STK14A"	"STK14A"	"6198"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+134	"C5orf64-AS1"	"C5orf64-AS1"	"100506526"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+135	"SCYB9B"	"SCYB9B"	"6373"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+136	"TRNAS9"	"TRNAS9"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+137	"GGTL4"	"GGTL4"	"91227"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+138	"WARSP1"	"WARSP1"	"341112"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+139	"RG9MTD3"	"RG9MTD3"	"158234"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+140	"ANO1-AS2"	"ANO1-AS2"	"100009613"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+141	"C21orf128"	"C21orf128"	"150147"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+142	"HOX3@"	"HOX3@"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+143	"OR7E138P"	"OR7E138P"	"253933"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+144	"BOD1L"	"BOD1L"	"259282"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+145	"TRNAL40P"	"TRNAL40P"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+146	"TFDP1P"	"TFDP1P"	"391158"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+147	"SCIDX1"	"SCIDX1"	"3561"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+148	"FAM86A"	"FAM86A"	"196483"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+149	"ATPBD4-AS1"	"ATPBD4-AS1"	"100507466"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+150	"RN5S368"	"RN5S368"	"100873627"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+151	"KRTHA5"	"KRTHA5"	"3886"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+152	"PPP2CBP"	"PPP2CBP"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+153	"TCEB1P32"	"TCEB1P32"	"106481964"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+154	"SLIL2"	"SLIL2"	"6586"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+155	"CECR8"	"CECR8"	"27437"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+156	"LY86-AS"	"LY86-AS"	"285780"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+157	"C19orf83"	"C19orf83"	"100287177"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+158	"TSSC1-IT1"	"TSSC1-IT1"	"100874301"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+159	"TMEM75"	"TMEM75"	"641384"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+160	"GAGE12A"	"GAGE12A"	"645051"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+161	"CRYGEP1"	"CRYGEP1"	"200575"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+162	"PQBP2"	"PQBP2"	"137492"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+163	"C5orf10"	"C5orf10"	"202333"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+164	"OR1E5"	"OR1E5"	"8387"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+165	"CGM18"	"CGM18"	"1086"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+166	"C19orf43"	"C19orf43"	"79002"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+167	"CXorf23"	"CXorf23"	"256643"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+168	"PRSS25"	"PRSS25"	"27429"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+169	"KRTHA4"	"KRTHA4"	"3885"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+170	"FAM212A"	"FAM212A"	"389119"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+171	"C14orf25"	"C14orf25"	"319089"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+172	"MIRN1282"	"MIRN1282"	"100302254"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+173	"BWSCR1B"	"BWSCR1B"	"5003"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+174	"H3FD"	"H3FD"	"8353"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+175	"CRAC1"	"CRAC1"	"26585"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+176	"C17orf79"	"C17orf79"	"55352"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+177	"CCDC11P1"	"CCDC11P1"	"100129040"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+178	"NCRNA00335"	"NCRNA00335"	"253868"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+179	"C6orf8"	"C6orf8"		"ambiguous"	2	2	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+180	"HNRPA3P2"	"HNRPA3P2"	"170526"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+181	"C11orf80"	"C11orf80"	"79703"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+182	"C19orf7"	"C19orf7"	"23211"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+183	"FBXW1BP"	"FBXW1BP"	"54099"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+184	"C16orf17"	"C16orf17"	"197335"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+185	"C9orf41-AS1"	"C9orf41-AS1"	"101927380"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+186	"C8orf51"	"C8orf51"	"78998"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+187	"STRCP"	"STRCP"	"554225"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+188	"CXorf34"	"CXorf34"	"79979"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+189	"FERP"	"FERP"	"553112"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+190	"C1orf123"	"C1orf123"	"54987"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+191	"RN5S507"	"RN5S507"	"100873558"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+192	"ATP5G1"	"ATP5G1"	"516"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+193	"TRNAG10"	"TRNAG10"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+194	"CGM7"	"CGM7"	"1089"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+195	"ZNF55"	"ZNF55"	"51710"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+196	"ARIH2P"	"ARIH2P"	"390844"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+197	"ZC3HDC7"	"ZC3HDC7"	"29066"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+198	"MANA2"	"MANA2"	"4124"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+199	"DHRS6"	"DHRS6"	"56898"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+200	"OR7E51P"	"OR7E51P"	"8587"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+201	"FAYV2820"	"FAYV2820"	"91584"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+202	"OTTHUMG00000067390"	"OTTHUMG00000067390"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+203	"Kv1.6"	"Kv1.6"	"3742"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+204	"PCDGF"	"PCDGF"	"2896"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+205	"CAT1647"	"CAT1647"	"105370431"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+206	"OR912-109"	"OR912-109"		"ambiguous"	2	2	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+207	"Cav2.3"	"Cav2.3"	"777"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+208	"MGC14613"	"MGC14613"	"4102"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+209	"AP000842.3"	"AP000842.3"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+210	"FLJ26957"	"FLJ26957"	"112441434"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+211	"CT53"	"CT53"	"7718"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+212	"CD263"	"CD263"	"8794"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+213	"KIAA1760"	"KIAA1760"	"65268"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+214	"Nesp2"	"Nesp2"	"23224"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+215	"DKFZp762H1311"	"DKFZp762H1311"	"95681"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+216	"nSMase-3"	"nSMase-3"	"55627"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+217	"CDC20C"	"CDC20C"	"51343"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+218	"tRNA-Gly-GCC-1-1"	"tRNA-Gly-GCC-1-1"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+219	"ACDCR1"	"ACDCR1"	"51094"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+220	"DOA1"	"DOA1"	"9373"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+221	"USA-CYP"	"USA-CYP"	"10465"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+222	"FLJ20449"	"FLJ20449"	"54937"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+223	"MGC14381"	"MGC14381"	"115992"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+224	"FLJ23349"	"FLJ23349"	"64794"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+225	"DEPDC1A"	"DEPDC1A"	"55635"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+226	"hsa-mir-4771-2"	"hsa-mir-4771-2"	"100616165"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+227	"E1k"	"E1k"	"4967"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+228	"AB-DIP"	"AB-DIP"	"54870"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+229	"Unc51.2"	"Unc51.2"	"9706"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+230	"MST107"	"MST107"	"80335"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+231	"DKFZp434L121"	"DKFZp434L121"	"84465"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+232	"FLJ13646"	"FLJ13646"	"79635"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+233	"GS1-251I9.4"	"GS1-251I9.4"	"100506365"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+234	"ZET"	"ZET"	"643836"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+235	"HOMER-2A"	"HOMER-2A"	"9455"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+236	"EDM3"	"EDM3"	"1299"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+237	"tRNA-Val-AAC-2-1"	"tRNA-Val-AAC-2-1"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+238	"L38"	"L38"	"6169"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+239	"TECT1"	"TECT1"	"79600"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+240	"hsa-mir-887"	"hsa-mir-887"	"100126347"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+241	"LP-A3"	"LP-A3"	"23566"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+242	"SeP"	"SeP"		"ambiguous"	3	3	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+243	"RPB8"	"RPB8"	"5437"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+244	"HTF6"	"HTF6"	"7594"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+245	"FLJ11316"	"FLJ11316"	"55796"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+246	"hsa-mir-29b-1"	"hsa-mir-29b-1"	"407024"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+247	"U59B"	"U59B"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+248	"DRADA"	"DRADA"	"103"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+249	"HYAL5"	"HYAL5"	"6677"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+250	"IQ-ArfGEF"	"IQ-ArfGEF"	"23096"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+251	"LIN-10"	"LIN-10"		"ambiguous"	2	2	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+252	"SOCS-5"	"SOCS-5"	"9655"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+253	"K60"	"K60"	"3576"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+254	"Aki-1"	"Aki-1"	"54862"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+255	"HNA2A"	"HNA2A"	"57126"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+256	"CG008"	"CG008"	"23047"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+257	"ILBP"	"ILBP"	"2172"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+258	"Cardif"	"Cardif"	"57506"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+259	"CDYL1"	"CDYL1"	"9425"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+260	"p19A"	"p19A"	"6500"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+261	"IGFBP9"	"IGFBP9"	"4856"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+262	"IGDCC5"	"IGDCC5"	"283659"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+263	"FLJ37818"	"FLJ37818"	"130535"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+264	"KVLQT1"	"KVLQT1"	"3784"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+265	"IRAK"	"IRAK"	"3654"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+266	"ZFOC1"	"ZFOC1"	"144348"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+267	"TAPA-1"	"TAPA-1"	"975"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+268	"FLJ20737"	"FLJ20737"	"94134"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+269	"DKFZp564K2464"	"DKFZp564K2464"	"80723"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+270	"KIAA1089"	"KIAA1089"	"23381"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+271	"BPES1"	"BPES1"	"668"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+272	"FLJ40906"	"FLJ40906"	"284654"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+273	"SLRR3A"	"SLRR3A"	"4969"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+274	"hsa-mir-1286"	"hsa-mir-1286"	"100302118"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+275	"PD-1"	"PD-1"		"ambiguous"	3	3	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+276	"hsa-mir-7-1"	"hsa-mir-7-1"	"407043"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+277	"HSPC122"	"HSPC122"	"11278"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+278	"CLR17.1"	"CLR17.1"	"22861"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+279	"MD-1"	"MD-1"	"9450"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+280	"PR130"	"PR130"	"5523"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+281	"KRTAP5.8"	"KRTAP5.8"	"57830"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+282	"iPLA1alpha"	"iPLA1alpha"	"80821"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+283	"PKC2"	"PKC2"	"5590"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+284	"MyoIC"	"MyoIC"	"4641"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+285	"CSGalNAcT-1"	"CSGalNAcT-1"	"55790"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+286	"cPLA2-beta"	"cPLA2-beta"		"ambiguous"	2	2	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+287	"HsT19371"	"HsT19371"	"6457"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+288	"KAP29.2"	"KAP29.2"	"100533177"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+289	"hsa-mir-6762"	"hsa-mir-6762"	"102465457"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+290	"KIAA1463"	"KIAA1463"	"57609"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+291	"Lnc-EGFR"	"Lnc-EGFR"	"116435281"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+292	"dJ221C16.1"	"dJ221C16.1"	"8364"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+293	"DKFZp434E0519"	"DKFZp434E0519"	"132001"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+294	"APC15"	"APC15"	"25906"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+295	"Em:AB023049.6"	"Em:AB023049.6"	"5758"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+296	"dJ271M21"	"dJ271M21"	"285829"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+297	"SDF-5"	"SDF-5"	"6423"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+298	"hsa-mir-1915"	"hsa-mir-1915"	"100302129"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+299	"hsa-mir-4281"	"hsa-mir-4281"	"100422962"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+300	"FLJ20783"	"FLJ20783"	"55041"	"matched"	1	1	"Unique alias match."	FALSE	FALSE
+301	"J2"	"J2"		"ambiguous"	3	3	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+302	"Sno"	"Sno"		"ambiguous"	3	3	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+303	"OP-2"	"OP-2"		"ambiguous"	2	2	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+304	"ASF"	"ASF"		"ambiguous"	3	3	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+305	"ARIP1"	"ARIP1"		"ambiguous"	2	2	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+306	"NEP"	"NEP"		"ambiguous"	2	2	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+307	"G17"	"G17"		"ambiguous"	2	2	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+308	"p31"	"p31"		"ambiguous"	3	3	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+309	"KOX21"	"KOX21"		"ambiguous"	2	2	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+310	"GGT"	"GGT"		"ambiguous"	5	5	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+311	"REF1"	"REF1"		"ambiguous"	3	3	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+312	"DAGK6"	"DAGK6"		"ambiguous"	2	2	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+313	"RMD1"	"RMD1"	"6022"	"matched"	3	1	"Unique exact identifier match."	FALSE	FALSE
+314	"SAST"	"SAST"		"ambiguous"	2	2	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+315	"p32"	"p32"		"ambiguous"	2	2	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+316	"DP3"	"DP3"		"ambiguous"	2	2	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+317	"PCN"	"PCN"		"ambiguous"	2	2	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+318	"RAMP"	"RAMP"		"ambiguous"	3	3	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+319	"p49"	"p49"		"ambiguous"	3	3	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+320	"H2B.1"	"H2B.1"		"ambiguous"	3	3	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+321	"GLUC"	"GLUC"		"ambiguous"	3	3	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+322	"STK1"	"STK1"		"ambiguous"	2	2	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+323	"AMCD2B"	"AMCD2B"		"ambiguous"	2	2	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+324	"SES1"	"SES1"		"ambiguous"	3	3	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+325	"CD25"	"CD25"		"ambiguous"	2	2	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+326	"MT2"	"MT2"		"ambiguous"	3	3	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+327	"CTB"	"CTB"		"ambiguous"	2	2	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+328	"BTF2"	"BTF2"		"ambiguous"	6	6	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+329	"ALIEN"	"ALIEN"		"ambiguous"	2	2	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+330	"POD1"	"POD1"		"ambiguous"	2	2	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+331	"ABC1"	"ABC1"		"ambiguous"	2	2	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+332	"RAM"	"RAM"		"ambiguous"	5	5	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+333	"FRP"	"FRP"		"ambiguous"	3	3	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+334	"IL-27"	"IL-27"		"ambiguous"	3	3	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+335	"CD98"	"CD98"		"ambiguous"	2	2	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+336	"PRL3"	"PRL3"		"ambiguous"	2	2	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+337	"AT2"	"AT2"		"ambiguous"	2	2	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+338	"CANP"	"CANP"		"ambiguous"	3	3	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+339	"AZ1"	"AZ1"		"ambiguous"	2	2	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+340	"KIR2DL5"	"KIR2DL5"		"ambiguous"	4	4	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+341	"ENSG00000122642"	"ENSG00000122642"	"11328"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+342	"ENSG00000251439"	"ENSG00000251439"	"112296190"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+343	"ENSG00000218109"	"ENSG00000218109"	"283165"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+344	"ENSG00000238046"	"ENSG00000238046"	"100873260"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+345	"ENSG00000233876"	"ENSG00000233876"	"100132601"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+346	"ENSG00000067992"	"ENSG00000067992"	"5165"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+347	"ENSG00000249386"	"ENSG00000249386"	"107075267"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+348	"ENSG00000232845"	"ENSG00000232845"	"414753"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+349	"ENSG00000136367"	"ENSG00000136367"	"85446"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+350	"ENSG00000151229"	"ENSG00000151229"	"114134"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+351	"ENSG00000259023"	"ENSG00000259023"	"338002"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+352	"ENSG00000134183"	"ENSG00000134183"	"2780"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+353	"ENSG00000232699"	"ENSG00000232699"	"389416"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+354	"ENSG00000231131"	"ENSG00000231131"		"ambiguous"	2	2	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+355	"ENSG00000233153"	"ENSG00000233153"	"100505877"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+356	"ENSG00000104611"	"ENSG00000104611"	"63898"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+357	"ENSG00000242482"	"ENSG00000242482"	"106480506"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+358	"ENSG00000186660"	"ENSG00000186660"	"80829"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+359	"ENSG00000255183"	"ENSG00000255183"	"105369423"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+360	"ENSG00000102100"	"ENSG00000102100"	"7355"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+361	"ENSG00000229232"	"ENSG00000229232"	"106478925"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+362	"ENSG00000275128"	"ENSG00000275128"	"106479296"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+363	"ENSG00000145703"	"ENSG00000145703"	"10788"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+364	"ENSG00000189002"	"ENSG00000189002"	"5628"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+365	"ENSG00000272296"	"ENSG00000272296"	"619571"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+366	"ENSG00000256356"	"ENSG00000256356"	"399988"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+367	"ENSG00000285711"	"ENSG00000285711"	"105377256"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+368	"ENSG00000256589"	"ENSG00000256589"	"106480674"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+369	"ENSG00000162775"	"ENSG00000162775"	"64783"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+370	"ENSG00000254772"	"ENSG00000254772"	"1937"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+371	"ENSG00000069399"	"ENSG00000069399"	"602"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+372	"ENSG00000124194"	"ENSG00000124194"	"78997"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+373	"ENSG00000267281"	"ENSG00000267281"	"114108587"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+374	"ENSG00000230304"	"ENSG00000230304"	"100507251"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+375	"ENSG00000230360"	"ENSG00000230360"	"401533"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+376	"ENSG00000111642"	"ENSG00000111642"	"1108"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+377	"ENSG00000168268"	"ENSG00000168268"	"64943"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+378	"ENSG00000154783"	"ENSG00000154783"	"152273"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+379	"ENSG00000160182"	"ENSG00000160182"	"7031"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+380	"ENSG00000221333"	"ENSG00000221333"	"100313770"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+381	"ENSG00000114248"	"ENSG00000114248"	"79782"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+382	"ENSG00000197364"	"ENSG00000197364"	"645922"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+383	"ENSG00000145041"	"ENSG00000145041"	"9730"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+384	"ENSG00000129354"	"ENSG00000129354"	"10053"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+385	"ENSG00000087269"	"ENSG00000087269"	"8602"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+386	"ENSG00000215939"	"ENSG00000215939"	"100126316"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+387	"ENSG00000152778"	"ENSG00000152778"	"24138"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+388	"ENSG00000265599"	"ENSG00000265599"	"100616451"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+389	"ENSG00000258289"	"ENSG00000258289"	"91612"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+390	"ENSG00000271047"	"ENSG00000271047"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+391	"ENSG00000171155"	"ENSG00000171155"	"29071"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+392	"ENSG00000213376"	"ENSG00000213376"	"2613"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+393	"ENSG00000264792"	"ENSG00000264792"	"100616271"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+394	"ENSG00000264359"	"ENSG00000264359"	"100421734"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+395	"ENSG00000140521"	"ENSG00000140521"	"5428"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+396	"ENSG00000196924"	"ENSG00000196924"	"2316"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+397	"ENSG00000102871"	"ENSG00000102871"	"8717"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+398	"ENSG00000213988"	"ENSG00000213988"	"7643"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+399	"ENSG00000264707"	"ENSG00000264707"	"101927150"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+400	"ENSG00000122484"	"ENSG00000122484"	"79871"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+401	"ENSG00000283923"	"ENSG00000283923"	"102466616"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+402	"ENSG00000230865"	"ENSG00000230865"	"100288179"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+403	"ENSG00000222635"	"ENSG00000222635"	"106480092"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+404	"ENSG00000068912"	"ENSG00000068912"	"27248"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+405	"ENSG00000112874"	"ENSG00000112874"	"83594"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+406	"ENSG00000182083"	"ENSG00000182083"	"389090"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+407	"ENSG00000199568"	"ENSG00000199568"	"26831"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+408	"ENSG00000112038"	"ENSG00000112038"	"4988"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+409	"ENSG00000229876"	"ENSG00000229876"	"101929244"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+410	"ENSG00000185716"	"ENSG00000185716"	"730094"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+411	"ENSG00000204849"	"ENSG00000204849"	"647060"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+412	"ENSG00000283329"	"ENSG00000283329"	"110806297"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+413	"ENSG00000257307"	"ENSG00000257307"	"644584"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+414	"ENSG00000234756"	"ENSG00000234756"	"105378325"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+415	"ENSG00000109758"	"ENSG00000109758"	"3083"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+416	"ENSG00000100150"	"ENSG00000100150"	"9681"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+417	"ENSG00000198265"	"ENSG00000198265"	"9931"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+418	"ENSG00000228121"	"ENSG00000228121"	"391044"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+419	"ENSG00000255714"	"ENSG00000255714"	"105370013"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+420	"ENSG00000253434"	"ENSG00000253434"		"ambiguous"	2	2	"Multiple preferred genes; no automatic selection."	FALSE	FALSE
+421	"ENSG00000239354"	"ENSG00000239354"	"100271363"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+422	"ENSG00000178965"	"ENSG00000178965"	"127254"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+423	"ENSG00000070759"	"ENSG00000070759"	"10420"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+424	"ENSG00000266006"	"ENSG00000266006"	"100616470"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+425	"ENSG00000233254"	"ENSG00000233254"	"728782"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+426	"ENSG00000120370"	"ENSG00000120370"	"92344"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+427	"ENSG00000163960"	"ENSG00000163960"	"26043"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+428	"ENSG00000219881"	"ENSG00000219881"	"100240707"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+429	"ENSG00000223398"	"ENSG00000223398"	"100128772"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+430	"ENSG00000164332"	"ENSG00000164332"	"134510"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+431	"ENSG00000236267"	"ENSG00000236267"	"124902762"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+432	"ENSG00000264961"	"ENSG00000264961"	"100616359"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+433	"ENSG00000170262"	"ENSG00000170262"	"56246"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+434	"ENSG00000157240"	"ENSG00000157240"	"8321"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+435	"ENSG00000169393"	"ENSG00000169393"	"64100"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+436	"ENSG00000226223"	"ENSG00000226223"	"727969"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+437	"ENSG00000180011"	"ENSG00000180011"	"284273"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+438	"ENSG00000107957"	"ENSG00000107957"	"9644"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+439	"ENSG00000165655"	"ENSG00000165655"	"84858"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+440	"ENSG00000018510"	"ENSG00000018510"	"8540"	"matched"	1	1	"Unique exact identifier match."	FALSE	FALSE
+441	"GENEKITR_HOLDOUT_NO_MATCH_0000"	"GENEKITR_HOLDOUT_NO_MATCH_0000"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+442	"GENEKITR_HOLDOUT_NO_MATCH_0001"	"GENEKITR_HOLDOUT_NO_MATCH_0001"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+443	"GENEKITR_HOLDOUT_NO_MATCH_0002"	"GENEKITR_HOLDOUT_NO_MATCH_0002"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+444	"GENEKITR_HOLDOUT_NO_MATCH_0003"	"GENEKITR_HOLDOUT_NO_MATCH_0003"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+445	"GENEKITR_HOLDOUT_NO_MATCH_0004"	"GENEKITR_HOLDOUT_NO_MATCH_0004"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+446	"GENEKITR_HOLDOUT_NO_MATCH_0005"	"GENEKITR_HOLDOUT_NO_MATCH_0005"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+447	"GENEKITR_HOLDOUT_NO_MATCH_0006"	"GENEKITR_HOLDOUT_NO_MATCH_0006"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+448	"GENEKITR_HOLDOUT_NO_MATCH_0007"	"GENEKITR_HOLDOUT_NO_MATCH_0007"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+449	"GENEKITR_HOLDOUT_NO_MATCH_0008"	"GENEKITR_HOLDOUT_NO_MATCH_0008"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+450	"GENEKITR_HOLDOUT_NO_MATCH_0009"	"GENEKITR_HOLDOUT_NO_MATCH_0009"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+451	"GENEKITR_HOLDOUT_NO_MATCH_0010"	"GENEKITR_HOLDOUT_NO_MATCH_0010"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+452	"GENEKITR_HOLDOUT_NO_MATCH_0011"	"GENEKITR_HOLDOUT_NO_MATCH_0011"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+453	"GENEKITR_HOLDOUT_NO_MATCH_0012"	"GENEKITR_HOLDOUT_NO_MATCH_0012"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+454	"GENEKITR_HOLDOUT_NO_MATCH_0013"	"GENEKITR_HOLDOUT_NO_MATCH_0013"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+455	"GENEKITR_HOLDOUT_NO_MATCH_0014"	"GENEKITR_HOLDOUT_NO_MATCH_0014"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+456	"GENEKITR_HOLDOUT_NO_MATCH_0015"	"GENEKITR_HOLDOUT_NO_MATCH_0015"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+457	"GENEKITR_HOLDOUT_NO_MATCH_0016"	"GENEKITR_HOLDOUT_NO_MATCH_0016"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+458	"GENEKITR_HOLDOUT_NO_MATCH_0017"	"GENEKITR_HOLDOUT_NO_MATCH_0017"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+459	"GENEKITR_HOLDOUT_NO_MATCH_0018"	"GENEKITR_HOLDOUT_NO_MATCH_0018"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+460	"GENEKITR_HOLDOUT_NO_MATCH_0019"	"GENEKITR_HOLDOUT_NO_MATCH_0019"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+461	"GENEKITR_HOLDOUT_NO_MATCH_0020"	"GENEKITR_HOLDOUT_NO_MATCH_0020"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+462	"GENEKITR_HOLDOUT_NO_MATCH_0021"	"GENEKITR_HOLDOUT_NO_MATCH_0021"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+463	"GENEKITR_HOLDOUT_NO_MATCH_0022"	"GENEKITR_HOLDOUT_NO_MATCH_0022"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+464	"GENEKITR_HOLDOUT_NO_MATCH_0023"	"GENEKITR_HOLDOUT_NO_MATCH_0023"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+465	"GENEKITR_HOLDOUT_NO_MATCH_0024"	"GENEKITR_HOLDOUT_NO_MATCH_0024"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+466	"GENEKITR_HOLDOUT_NO_MATCH_0025"	"GENEKITR_HOLDOUT_NO_MATCH_0025"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+467	"GENEKITR_HOLDOUT_NO_MATCH_0026"	"GENEKITR_HOLDOUT_NO_MATCH_0026"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+468	"GENEKITR_HOLDOUT_NO_MATCH_0027"	"GENEKITR_HOLDOUT_NO_MATCH_0027"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+469	"GENEKITR_HOLDOUT_NO_MATCH_0028"	"GENEKITR_HOLDOUT_NO_MATCH_0028"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+470	"GENEKITR_HOLDOUT_NO_MATCH_0029"	"GENEKITR_HOLDOUT_NO_MATCH_0029"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+471	"GENEKITR_HOLDOUT_NO_MATCH_0030"	"GENEKITR_HOLDOUT_NO_MATCH_0030"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+472	"GENEKITR_HOLDOUT_NO_MATCH_0031"	"GENEKITR_HOLDOUT_NO_MATCH_0031"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+473	"GENEKITR_HOLDOUT_NO_MATCH_0032"	"GENEKITR_HOLDOUT_NO_MATCH_0032"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+474	"GENEKITR_HOLDOUT_NO_MATCH_0033"	"GENEKITR_HOLDOUT_NO_MATCH_0033"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+475	"GENEKITR_HOLDOUT_NO_MATCH_0034"	"GENEKITR_HOLDOUT_NO_MATCH_0034"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+476	"GENEKITR_HOLDOUT_NO_MATCH_0035"	"GENEKITR_HOLDOUT_NO_MATCH_0035"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+477	"GENEKITR_HOLDOUT_NO_MATCH_0036"	"GENEKITR_HOLDOUT_NO_MATCH_0036"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+478	"GENEKITR_HOLDOUT_NO_MATCH_0037"	"GENEKITR_HOLDOUT_NO_MATCH_0037"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+479	"GENEKITR_HOLDOUT_NO_MATCH_0038"	"GENEKITR_HOLDOUT_NO_MATCH_0038"		"unmatched"	0	0	"No reference match."	FALSE	FALSE
+480	"GENEKITR_HOLDOUT_NO_MATCH_0039"	"GENEKITR_HOLDOUT_NO_MATCH_0039"		"unmatched"	0	0	"No reference match."	FALSE	FALSE

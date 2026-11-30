@@ -31,10 +31,10 @@ def read_table(path):
     with open(path, encoding="utf-8", newline="") as f:
         return list(csv.DictReader(f, delimiter="\t"))
 
-def sample(values, count):
-    return sorted(values, key=lambda s: hashlib.sha256((SEED + "\0" + s).encode()).hexdigest())[:count]
+def sample(values, count, seed=SEED):
+    return sorted(values, key=lambda s: hashlib.sha256((seed + "\0" + s).encode()).hexdigest())[:count]
 
-def build(cache, out):
+def build(cache, out, exclude=None):
     raw = cache / "hgnc_complete_set.txt"
     headers_path = cache / "hgnc_headers.json"
     if not raw.exists():
@@ -74,9 +74,21 @@ def build(cache, out):
         ("shared_alias", "symbol", {x: gold[x] for x in alias if x not in formal and gold[x] and len(gold[x]) > 1}, 40),
         ("ensembl_gene", "ensembl", {x: targets(h) for x,h in ensembl.items() if targets(h) and len(targets(h)) == 1}, 100),
     ]
+    seed = SEED
+    if exclude is not None:
+        used_targets = {row["target_id"] for row in read_table(exclude / "truth.tsv")}
+        used_inputs = {row["input_id"].casefold() for row in read_table(exclude / "queries.tsv")}
+        seed += "-holdout"
+        pools = [
+            (stratum, kind, {key: ids for key, ids in pool.items()
+                             if key.casefold() not in used_inputs and not used_targets.intersection(ids)}, n)
+            for stratum, kind, pool, n in pools
+        ]
     queries, truth = [], []
     for stratum, kind, pool, n in pools:
-        for value in sample(pool, n):
+        if len(pool) < n:
+            raise ValueError(f'Insufficient eligible inputs for {stratum}: {len(pool)}')
+        for value in sample(pool, n, seed):
             ts = pool[value]
             qid = "q%04d" % (len(queries) + 1)
             queries.append(dict(query_id=qid, input_id=value,
@@ -88,7 +100,8 @@ def build(cache, out):
     # not a claim that a real-world clinical identifier is biologically invalid.
     known = set(formal) | set(alias) | set(ensembl)
     for i in range(40):
-        value = "GENEKITR_BENCH_NO_MATCH_%04d" % i
+        prefix = "GENEKITR_HOLDOUT" if exclude is not None else "GENEKITR_BENCH"
+        value = "%s_NO_MATCH_%04d" % (prefix, i)
         assert value not in known
         qid = "q%04d" % (len(queries) + 1)
         queries.append(dict(query_id=qid, input_id=value, task="negative",
@@ -96,7 +109,8 @@ def build(cache, out):
                             input_type="symbol"))
     write_table(out / "queries.tsv", queries, FIELDS)
     write_table(out / "truth.tsv", truth, ("query_id", "target_id"))
-    manifest = dict(protocol_version="hgnc-pilot-v1", seed=SEED,
+    manifest = dict(protocol_version="hgnc-pilot-v1", seed=seed,
+                    excluded_truth_sha256=sha(exclude / "truth.tsv") if exclude is not None else None,
                     target_namespace="NCBI Entrez Gene ID", species="Homo sapiens",
                     reference_source=URL, reference_sha256=sha(raw),
                     reference_headers=json.loads(headers_path.read_text()),

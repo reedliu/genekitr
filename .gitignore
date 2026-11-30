@@ -11,3 +11,5 @@ inst/doc
 .Rbuildignore
 
 /benchmarks/cache/
+
+/benchmarks/__pycache__/

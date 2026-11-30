@@ -157,3 +157,50 @@ Rscript benchmarks/summarise_mapping_pilot.R benchmarks/results/my-new-pilot .
 
 See the generated REPORT.md, metrics.tsv, per-query.tsv,
 paired-yield-differences.tsv, discordance-review.tsv and manifest.json. No best-tool label is generated.
+
+
+## Expanded human comparison and target-disjoint evaluation
+
+The expanded benchmark runs the development set and a second set of 480 inputs.
+The second set excludes all case-folded input strings and reference Entrez targets
+used by the development set. Both use the same HGNC snapshot and the same sampling
+quotas. This evaluates transfer to other genes within that reference source.
+
+The comparison includes the following additional profiles.
+
+- Ensembl BioMart release 116, queried directly through the archive used by
+  biomaRt. The filters are HGNC symbol, external synonym and Ensembl gene ID.
+  The synonym filter selects genes, so the adapter retains only requested synonym
+  values in the resulting annotations.
+- bioDBnet uses Gene Symbol, Gene Symbol and Synonyms, and Ensembl Gene ID, with
+  taxon 9606 and Gene ID as the output.
+- DAVID uses its public web workspace to resolve input identifiers for taxon 9606
+  and converts the resulting internal DAVID IDs to Entrez in a second request.
+- clusterProfiler bitr and AnnotationDbi use the same human OrgDb. Their
+  per-query predictions agreed in both datasets.
+- The updated Genekitr unique policy prefers a matching symbol supported by
+  HGNC and a unique Entrez target in the existing annotation cache. The rule was
+  developed using the first dataset. The previous unique policy shares the
+  cache and is replayed with the archived genInfo implementation in the second
+  dataset.
+- The audit candidate profile outputs all preferred candidates, retaining sets
+  for unresolved ties. The strict profile outputs unique assignments only.
+
+On the 400 unique-target inputs in the second set, the updated unique mapping
+returned 386 single targets, of which 383 agreed with the reference. The
+previous policy agreed on 382 of 386. The paired difference in correct yield
+was +0.25 percentage points with a pointwise 95% bootstrap interval of 0.00 to
++0.75 percentage points. This is a one-query gain. The strict audit profile
+correctly resolved all 376 of its accepted inputs. The two policies expose
+different operating points for the user.
+
+On 40 shared aliases in the second set, the audit candidate profile achieved
+97.7% candidate recall, 81.0% candidate precision and 60.0% exact-set yield.
+BioMart achieved 72.5% exact-set yield on those inputs. Different annotation
+sources and date ranges require source-level adjudication when results disagree.
+Selective accuracy is conditional on a single returned target, and the unique
+task aggregate equally weights four reference-defined strata.
+
+The archived reports and per-profile responses are available for the
+[expanded development set](../../benchmarks/results/hgnc-expanded-2026-11-30/REPORT.md)
+and the [target-disjoint set](../../benchmarks/results/hgnc-holdout-2026-11-30/REPORT.md).

@@ -3,7 +3,7 @@
 #' @param transTo Transform to what type. User could select one or more from
 #' "symbol", "entrez", "ensembl" or "uniprot."
 #' @param org Latin organism shortname from `ensOrg_name`. Default is human.
-#' @param unique Logical, if one-to-many mapping occurs, only keep one record with fewest NA. Default is FALSE.
+#' @param unique Logical. When TRUE, prefer a matching human symbol with HGNC support and a unique Entrez target, then use the existing record selection rules. Default is FALSE.
 #' @param keepNA If some id has no match at all, keep it or not. Default is FALSE.
 #' @param hgVersion Select human genome build version from "v38" (default) and "v19".
 #' @importFrom dplyr filter pull select distinct arrange all_of if_any

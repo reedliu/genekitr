@@ -1,0 +1,3248 @@
+[
+  {
+    "stratum": "artificial_negative",
+    "response": [
+      {
+        "query": "GENEKITR_HOLDOUT_NO_MATCH_0000",
+        "notfound": true
+      },
+      {
+        "query": "GENEKITR_HOLDOUT_NO_MATCH_0001",
+        "notfound": true
+      },
+      {
+        "query": "GENEKITR_HOLDOUT_NO_MATCH_0002",
+        "notfound": true
+      },
+      {
+        "query": "GENEKITR_HOLDOUT_NO_MATCH_0003",
+        "notfound": true
+      },
+      {
+        "query": "GENEKITR_HOLDOUT_NO_MATCH_0004",
+        "notfound": true
+      },
+      {
+        "query": "GENEKITR_HOLDOUT_NO_MATCH_0005",
+        "notfound": true
+      },
+      {
+        "query": "GENEKITR_HOLDOUT_NO_MATCH_0006",
+        "notfound": true
+      },
+      {
+        "query": "GENEKITR_HOLDOUT_NO_MATCH_0007",
+        "notfound": true
+      },
+      {
+        "query": "GENEKITR_HOLDOUT_NO_MATCH_0008",
+        "notfound": true
+      },
+      {
+        "query": "GENEKITR_HOLDOUT_NO_MATCH_0009",
+        "notfound": true
+      },
+      {
+        "query": "GENEKITR_HOLDOUT_NO_MATCH_0010",
+        "notfound": true
+      },
+      {
+        "query": "GENEKITR_HOLDOUT_NO_MATCH_0011",
+        "notfound": true
+      },
+      {
+        "query": "GENEKITR_HOLDOUT_NO_MATCH_0012",
+        "notfound": true
+      },
+      {
+        "query": "GENEKITR_HOLDOUT_NO_MATCH_0013",
+        "notfound": true
+      },
+      {
+        "query": "GENEKITR_HOLDOUT_NO_MATCH_0014",
+        "notfound": true
+      },
+      {
+        "query": "GENEKITR_HOLDOUT_NO_MATCH_0015",
+        "notfound": true
+      },
+      {
+        "query": "GENEKITR_HOLDOUT_NO_MATCH_0016",
+        "notfound": true
+      },
+      {
+        "query": "GENEKITR_HOLDOUT_NO_MATCH_0017",
+        "notfound": true
+      },
+      {
+        "query": "GENEKITR_HOLDOUT_NO_MATCH_0018",
+        "notfound": true
+      },
+      {
+        "query": "GENEKITR_HOLDOUT_NO_MATCH_0019",
+        "notfound": true
+      },
+      {
+        "query": "GENEKITR_HOLDOUT_NO_MATCH_0020",
+        "notfound": true
+      },
+      {
+        "query": "GENEKITR_HOLDOUT_NO_MATCH_0021",
+        "notfound": true
+      },
+      {
+        "query": "GENEKITR_HOLDOUT_NO_MATCH_0022",
+        "notfound": true
+      },
+      {
+        "query": "GENEKITR_HOLDOUT_NO_MATCH_0023",
+        "notfound": true
+      },
+      {
+        "query": "GENEKITR_HOLDOUT_NO_MATCH_0024",
+        "notfound": true
+      },
+      {
+        "query": "GENEKITR_HOLDOUT_NO_MATCH_0025",
+        "notfound": true
+      },
+      {
+        "query": "GENEKITR_HOLDOUT_NO_MATCH_0026",
+        "notfound": true
+      },
+      {
+        "query": "GENEKITR_HOLDOUT_NO_MATCH_0027",
+        "notfound": true
+      },
+      {
+        "query": "GENEKITR_HOLDOUT_NO_MATCH_0028",
+        "notfound": true
+      },
+      {
+        "query": "GENEKITR_HOLDOUT_NO_MATCH_0029",
+        "notfound": true
+      },
+      {
+        "query": "GENEKITR_HOLDOUT_NO_MATCH_0030",
+        "notfound": true
+      },
+      {
+        "query": "GENEKITR_HOLDOUT_NO_MATCH_0031",
+        "notfound": true
+      },
+      {
+        "query": "GENEKITR_HOLDOUT_NO_MATCH_0032",
+        "notfound": true
+      },
+      {
+        "query": "GENEKITR_HOLDOUT_NO_MATCH_0033",
+        "notfound": true
+      },
+      {
+        "query": "GENEKITR_HOLDOUT_NO_MATCH_0034",
+        "notfound": true
+      },
+      {
+        "query": "GENEKITR_HOLDOUT_NO_MATCH_0035",
+        "notfound": true
+      },
+      {
+        "query": "GENEKITR_HOLDOUT_NO_MATCH_0036",
+        "notfound": true
+      },
+      {
+        "query": "GENEKITR_HOLDOUT_NO_MATCH_0037",
+        "notfound": true
+      },
+      {
+        "query": "GENEKITR_HOLDOUT_NO_MATCH_0038",
+        "notfound": true
+      },
+      {
+        "query": "GENEKITR_HOLDOUT_NO_MATCH_0039",
+        "notfound": true
+      }
+    ]
+  },
+  {
+    "stratum": "ensembl_gene",
+    "response": [
+      {
+        "query": "ENSG00000122642",
+        "_id": "11328",
+        "_score": 15.5,
+        "entrezgene": "11328"
+      },
+      {
+        "query": "ENSG00000251439",
+        "_id": "ENSG00000251439",
+        "_score": 5.0
+      },
+      {
+        "query": "ENSG00000218109",
+        "_id": "283165",
+        "_score": 15.5,
+        "entrezgene": "283165"
+      },
+      {
+        "query": "ENSG00000238046",
+        "_id": "100873260",
+        "_score": 5.0,
+        "entrezgene": "100873260"
+      },
+      {
+        "query": "ENSG00000233876",
+        "_id": "ENSG00000233876",
+        "_score": 5.0
+      },
+      {
+        "query": "ENSG00000067992",
+        "_id": "5165",
+        "_score": 15.5,
+        "entrezgene": "5165"
+      },
+      {
+        "query": "ENSG00000249386",
+        "_id": "107075267",
+        "_score": 5.0,
+        "entrezgene": "107075267"
+      },
+      {
+        "query": "ENSG00000232845",
+        "_id": "ENSG00000232845",
+        "_score": 5.0
+      },
+      {
+        "query": "ENSG00000136367",
+        "_id": "85446",
+        "_score": 15.5,
+        "entrezgene": "85446"
+      },
+      {
+        "query": "ENSG00000151229",
+        "_id": "114134",
+        "_score": 15.5,
+        "entrezgene": "114134"
+      },
+      {
+        "query": "ENSG00000259023",
+        "_id": "ENSG00000259023",
+        "_score": 15.5
+      },
+      {
+        "query": "ENSG00000134183",
+        "_id": "2780",
+        "_score": 15.5,
+        "entrezgene": "2780"
+      },
+      {
+        "query": "ENSG00000232699",
+        "_id": "ENSG00000232699",
+        "_score": 5.0
+      },
+      {
+        "query": "ENSG00000231131",
+        "_id": "105378305",
+        "_score": 15.5,
+        "entrezgene": "105378305"
+      },
+      {
+        "query": "ENSG00000233153",
+        "_id": "100505877",
+        "_score": 15.5,
+        "entrezgene": "100505877"
+      },
+      {
+        "query": "ENSG00000104611",
+        "_id": "63898",
+        "_score": 15.5,
+        "entrezgene": "63898"
+      },
+      {
+        "query": "ENSG00000242482",
+        "_id": "106480506",
+        "_score": 5.0,
+        "entrezgene": "106480506"
+      },
+      {
+        "query": "ENSG00000186660",
+        "_id": "80829",
+        "_score": 15.5,
+        "entrezgene": "80829"
+      },
+      {
+        "query": "ENSG00000255183",
+        "_id": "105369423",
+        "_score": 15.5,
+        "entrezgene": "105369423"
+      },
+      {
+        "query": "ENSG00000102100",
+        "_id": "7355",
+        "_score": 15.5,
+        "entrezgene": "7355"
+      },
+      {
+        "query": "ENSG00000229232",
+        "_id": "106478925",
+        "_score": 5.0,
+        "entrezgene": "106478925"
+      },
+      {
+        "query": "ENSG00000275128",
+        "_id": "106479296",
+        "_score": 5.0,
+        "entrezgene": "106479296"
+      },
+      {
+        "query": "ENSG00000145703",
+        "_id": "10788",
+        "_score": 15.5,
+        "entrezgene": "10788"
+      },
+      {
+        "query": "ENSG00000189002",
+        "_id": "ENSG00000189002",
+        "_score": 5.0
+      },
+      {
+        "query": "ENSG00000272296",
+        "_id": "619571",
+        "_score": 15.5,
+        "entrezgene": "619571"
+      },
+      {
+        "query": "ENSG00000256356",
+        "_id": "ENSG00000256356",
+        "_score": 5.0
+      },
+      {
+        "query": "ENSG00000285711",
+        "_id": "ENSG00000285711",
+        "_score": 15.5
+      },
+      {
+        "query": "ENSG00000256589",
+        "_id": "ENSG00000256589",
+        "_score": 5.0
+      },
+      {
+        "query": "ENSG00000162775",
+        "_id": "64783",
+        "_score": 15.5,
+        "entrezgene": "64783"
+      },
+      {
+        "query": "ENSG00000254772",
+        "_id": "1937",
+        "_score": 15.5,
+        "entrezgene": "1937"
+      },
+      {
+        "query": "ENSG00000069399",
+        "_id": "602",
+        "_score": 15.5,
+        "entrezgene": "602"
+      },
+      {
+        "query": "ENSG00000124194",
+        "_id": "78997",
+        "_score": 15.5,
+        "entrezgene": "78997"
+      },
+      {
+        "query": "ENSG00000267281",
+        "_id": "114108587",
+        "_score": 15.5,
+        "entrezgene": "114108587"
+      },
+      {
+        "query": "ENSG00000230304",
+        "_id": "ENSG00000230304",
+        "_score": 5.0
+      },
+      {
+        "query": "ENSG00000230360",
+        "_id": "401533",
+        "_score": 5.0,
+        "entrezgene": "401533"
+      },
+      {
+        "query": "ENSG00000111642",
+        "_id": "1108",
+        "_score": 15.5,
+        "entrezgene": "1108"
+      },
+      {
+        "query": "ENSG00000168268",
+        "_id": "64943",
+        "_score": 15.5,
+        "entrezgene": "64943"
+      },
+      {
+        "query": "ENSG00000154783",
+        "_id": "152273",
+        "_score": 15.5,
+        "entrezgene": "152273"
+      },
+      {
+        "query": "ENSG00000160182",
+        "_id": "7031",
+        "_score": 15.5,
+        "entrezgene": "7031"
+      },
+      {
+        "query": "ENSG00000221333",
+        "_id": "100313770",
+        "_score": 15.5,
+        "entrezgene": "100313770"
+      },
+      {
+        "query": "ENSG00000114248",
+        "_id": "79782",
+        "_score": 15.5,
+        "entrezgene": "79782"
+      },
+      {
+        "query": "ENSG00000197364",
+        "_id": "ENSG00000197364",
+        "_score": 15.5
+      },
+      {
+        "query": "ENSG00000145041",
+        "_id": "9730",
+        "_score": 15.5,
+        "entrezgene": "9730"
+      },
+      {
+        "query": "ENSG00000129354",
+        "_id": "10053",
+        "_score": 15.5,
+        "entrezgene": "10053"
+      },
+      {
+        "query": "ENSG00000087269",
+        "_id": "8602",
+        "_score": 15.5,
+        "entrezgene": "8602"
+      },
+      {
+        "query": "ENSG00000215939",
+        "_id": "100126316",
+        "_score": 15.5,
+        "entrezgene": "100126316"
+      },
+      {
+        "query": "ENSG00000152778",
+        "_id": "24138",
+        "_score": 15.5,
+        "entrezgene": "24138"
+      },
+      {
+        "query": "ENSG00000265599",
+        "_id": "100616451",
+        "_score": 15.5,
+        "entrezgene": "100616451"
+      },
+      {
+        "query": "ENSG00000258289",
+        "_id": "91612",
+        "_score": 15.5,
+        "entrezgene": "91612"
+      },
+      {
+        "query": "ENSG00000271047",
+        "_id": "ENSG00000271047",
+        "_score": 5.0
+      },
+      {
+        "query": "ENSG00000171155",
+        "_id": "29071",
+        "_score": 15.5,
+        "entrezgene": "29071"
+      },
+      {
+        "query": "ENSG00000213376",
+        "_id": "ENSG00000213376",
+        "_score": 5.0
+      },
+      {
+        "query": "ENSG00000264792",
+        "_id": "100616271",
+        "_score": 15.5,
+        "entrezgene": "100616271"
+      },
+      {
+        "query": "ENSG00000264359",
+        "_id": "100421734",
+        "_score": 5.0,
+        "entrezgene": "100421734"
+      },
+      {
+        "query": "ENSG00000140521",
+        "_id": "5428",
+        "_score": 15.5,
+        "entrezgene": "5428"
+      },
+      {
+        "query": "ENSG00000196924",
+        "_id": "2316",
+        "_score": 15.5,
+        "entrezgene": "2316"
+      },
+      {
+        "query": "ENSG00000102871",
+        "_id": "8717",
+        "_score": 15.5,
+        "entrezgene": "8717"
+      },
+      {
+        "query": "ENSG00000213988",
+        "_id": "7643",
+        "_score": 15.5,
+        "entrezgene": "7643"
+      },
+      {
+        "query": "ENSG00000264707",
+        "_id": "101927150",
+        "_score": 15.5,
+        "entrezgene": "101927150"
+      },
+      {
+        "query": "ENSG00000122484",
+        "_id": "79871",
+        "_score": 15.5,
+        "entrezgene": "79871"
+      },
+      {
+        "query": "ENSG00000283923",
+        "_id": "102466616",
+        "_score": 15.5,
+        "entrezgene": "102466616"
+      },
+      {
+        "query": "ENSG00000230865",
+        "_id": "ENSG00000230865",
+        "_score": 5.0
+      },
+      {
+        "query": "ENSG00000222635",
+        "_id": "106480092",
+        "_score": 5.0,
+        "entrezgene": "106480092"
+      },
+      {
+        "query": "ENSG00000068912",
+        "_id": "27248",
+        "_score": 15.5,
+        "entrezgene": "27248"
+      },
+      {
+        "query": "ENSG00000112874",
+        "_id": "83594",
+        "_score": 15.5,
+        "entrezgene": "83594"
+      },
+      {
+        "query": "ENSG00000182083",
+        "_id": "389090",
+        "_score": 15.5,
+        "entrezgene": "389090"
+      },
+      {
+        "query": "ENSG00000199568",
+        "_id": "26831",
+        "_score": 15.5,
+        "entrezgene": "26831"
+      },
+      {
+        "query": "ENSG00000112038",
+        "_id": "4988",
+        "_score": 15.5,
+        "entrezgene": "4988"
+      },
+      {
+        "query": "ENSG00000229876",
+        "_id": "101929244",
+        "_score": 15.5,
+        "entrezgene": "101929244"
+      },
+      {
+        "query": "ENSG00000185716",
+        "_id": "730094",
+        "_score": 15.5,
+        "entrezgene": "730094"
+      },
+      {
+        "query": "ENSG00000204849",
+        "_id": "647060",
+        "_score": 15.5,
+        "entrezgene": "647060"
+      },
+      {
+        "query": "ENSG00000283329",
+        "_id": "110806297",
+        "_score": 15.5,
+        "entrezgene": "110806297"
+      },
+      {
+        "query": "ENSG00000257307",
+        "_id": "644584",
+        "_score": 5.0,
+        "entrezgene": "644584"
+      },
+      {
+        "query": "ENSG00000234756",
+        "_id": "105378325",
+        "_score": 15.5,
+        "entrezgene": "105378325"
+      },
+      {
+        "query": "ENSG00000109758",
+        "_id": "3083",
+        "_score": 15.5,
+        "entrezgene": "3083"
+      },
+      {
+        "query": "ENSG00000100150",
+        "_id": "9681",
+        "_score": 15.5,
+        "entrezgene": "9681"
+      },
+      {
+        "query": "ENSG00000198265",
+        "_id": "9931",
+        "_score": 15.5,
+        "entrezgene": "9931"
+      },
+      {
+        "query": "ENSG00000228121",
+        "_id": "ENSG00000228121",
+        "_score": 5.0
+      },
+      {
+        "query": "ENSG00000255714",
+        "_id": "ENSG00000255714",
+        "_score": 15.5
+      },
+      {
+        "query": "ENSG00000253434",
+        "_id": "105375706",
+        "_score": 15.5,
+        "entrezgene": "105375706"
+      },
+      {
+        "query": "ENSG00000239354",
+        "_id": "100271363",
+        "_score": 5.0,
+        "entrezgene": "100271363"
+      },
+      {
+        "query": "ENSG00000178965",
+        "_id": "127254",
+        "_score": 15.5,
+        "entrezgene": "127254"
+      },
+      {
+        "query": "ENSG00000070759",
+        "_id": "10420",
+        "_score": 15.5,
+        "entrezgene": "10420"
+      },
+      {
+        "query": "ENSG00000266006",
+        "_id": "100616470",
+        "_score": 15.5,
+        "entrezgene": "100616470"
+      },
+      {
+        "query": "ENSG00000233254",
+        "_id": "728782",
+        "_score": 5.0,
+        "entrezgene": "728782"
+      },
+      {
+        "query": "ENSG00000120370",
+        "_id": "92344",
+        "_score": 15.5,
+        "entrezgene": "92344"
+      },
+      {
+        "query": "ENSG00000163960",
+        "_id": "26043",
+        "_score": 15.5,
+        "entrezgene": "26043"
+      },
+      {
+        "query": "ENSG00000219881",
+        "_id": "ENSG00000219881",
+        "_score": 5.0
+      },
+      {
+        "query": "ENSG00000223398",
+        "_id": "ENSG00000223398",
+        "_score": 5.0
+      },
+      {
+        "query": "ENSG00000164332",
+        "_id": "134510",
+        "_score": 15.5,
+        "entrezgene": "134510"
+      },
+      {
+        "query": "ENSG00000236267",
+        "_id": "124902762",
+        "_score": 15.5,
+        "entrezgene": "124902762"
+      },
+      {
+        "query": "ENSG00000264961",
+        "_id": "100616359",
+        "_score": 15.5,
+        "entrezgene": "100616359"
+      },
+      {
+        "query": "ENSG00000170262",
+        "_id": "56246",
+        "_score": 15.5,
+        "entrezgene": "56246"
+      },
+      {
+        "query": "ENSG00000157240",
+        "_id": "8321",
+        "_score": 15.5,
+        "entrezgene": "8321"
+      },
+      {
+        "query": "ENSG00000169393",
+        "_id": "64100",
+        "_score": 15.5,
+        "entrezgene": "64100"
+      },
+      {
+        "query": "ENSG00000226223",
+        "_id": "727969",
+        "_score": 5.0,
+        "entrezgene": "727969"
+      },
+      {
+        "query": "ENSG00000180011",
+        "_id": "284273",
+        "_score": 15.5,
+        "entrezgene": "284273"
+      },
+      {
+        "query": "ENSG00000107957",
+        "_id": "9644",
+        "_score": 15.5,
+        "entrezgene": "9644"
+      },
+      {
+        "query": "ENSG00000165655",
+        "_id": "84858",
+        "_score": 15.5,
+        "entrezgene": "84858"
+      },
+      {
+        "query": "ENSG00000018510",
+        "_id": "8540",
+        "_score": 15.5,
+        "entrezgene": "8540"
+      }
+    ]
+  },
+  {
+    "stratum": "official_symbol",
+    "response": [
+      {
+        "query": "LY6G6F",
+        "_id": "259215",
+        "_score": 148.79999,
+        "entrezgene": "259215"
+      },
+      {
+        "query": "DRICH1",
+        "_id": "51233",
+        "_score": 148.79999,
+        "entrezgene": "51233"
+      },
+      {
+        "query": "AQP6",
+        "_id": "363",
+        "_score": 148.79999,
+        "entrezgene": "363"
+      },
+      {
+        "query": "RPL10P7",
+        "_id": "442086",
+        "_score": 48.0,
+        "entrezgene": "442086"
+      },
+      {
+        "query": "LINC02222",
+        "_id": "ENSG00000248717",
+        "_score": 148.79999
+      },
+      {
+        "query": "LINC02222",
+        "_id": "105377765",
+        "_score": 148.79999,
+        "entrezgene": "105377765"
+      },
+      {
+        "query": "TRW-CCA3-3",
+        "_id": "100189112",
+        "_score": 148.79999,
+        "entrezgene": "100189112"
+      },
+      {
+        "query": "TRW-CCA3-3",
+        "_id": "100189048",
+        "_score": 101.184,
+        "entrezgene": "100189048"
+      },
+      {
+        "query": "KCNJ13",
+        "_id": "3769",
+        "_score": 148.79999,
+        "entrezgene": "3769"
+      },
+      {
+        "query": "SLC20A2",
+        "_id": "6575",
+        "_score": 148.79999,
+        "entrezgene": "6575"
+      },
+      {
+        "query": "EGFR-AS1",
+        "_id": "100507500",
+        "_score": 148.79999,
+        "entrezgene": "100507500"
+      },
+      {
+        "query": "RNU6-876P",
+        "_id": "106481455",
+        "_score": 48.0,
+        "entrezgene": "106481455"
+      },
+      {
+        "query": "OR5M8",
+        "_id": "219484",
+        "_score": 148.79999,
+        "entrezgene": "219484"
+      },
+      {
+        "query": "CD37",
+        "_id": "951",
+        "_score": 148.79999,
+        "entrezgene": "951"
+      },
+      {
+        "query": "RNU6-374P",
+        "_id": "106481296",
+        "_score": 48.0,
+        "entrezgene": "106481296"
+      },
+      {
+        "query": "RNU7-11P",
+        "_id": "100147759",
+        "_score": 48.0,
+        "entrezgene": "100147759"
+      },
+      {
+        "query": "ELL3",
+        "_id": "80237",
+        "_score": 148.79999,
+        "entrezgene": "80237"
+      },
+      {
+        "query": "RNU7-134P",
+        "_id": "106480820",
+        "_score": 48.0,
+        "entrezgene": "106480820"
+      },
+      {
+        "query": "ATP2B4",
+        "_id": "493",
+        "_score": 148.79999,
+        "entrezgene": "493"
+      },
+      {
+        "query": "LINC02531",
+        "_id": "ENSG00000220908",
+        "_score": 148.79999
+      },
+      {
+        "query": "LINC02531",
+        "_id": "105377896",
+        "_score": 148.79999,
+        "entrezgene": "105377896"
+      },
+      {
+        "query": "BARD1",
+        "_id": "580",
+        "_score": 148.79999,
+        "entrezgene": "580"
+      },
+      {
+        "query": "IGHVIV-44-1",
+        "_id": "ENSG00000253465",
+        "_score": 48.0
+      },
+      {
+        "query": "IGHVIV-44-1",
+        "_id": "ENSG00000282553",
+        "_score": 48.0
+      },
+      {
+        "query": "IGHVIV-44-1",
+        "_id": "28337",
+        "_score": 48.0,
+        "entrezgene": "28337"
+      },
+      {
+        "query": "PALLD-AS1",
+        "_id": "ENSG00000249623",
+        "_score": 148.79999
+      },
+      {
+        "query": "PALLD-AS1",
+        "_id": "107986199",
+        "_score": 148.79999,
+        "entrezgene": "107986199"
+      },
+      {
+        "query": "SERTAD2",
+        "_id": "9792",
+        "_score": 148.79999,
+        "entrezgene": "9792"
+      },
+      {
+        "query": "DYRK2",
+        "_id": "8445",
+        "_score": 148.79999,
+        "entrezgene": "8445"
+      },
+      {
+        "query": "ZNF26",
+        "_id": "7574",
+        "_score": 148.79999,
+        "entrezgene": "7574"
+      },
+      {
+        "query": "HCG4P9",
+        "_id": "353014",
+        "_score": 48.0,
+        "entrezgene": "353014"
+      },
+      {
+        "query": "SNHG5",
+        "_id": "387066",
+        "_score": 148.79999,
+        "entrezgene": "387066"
+      },
+      {
+        "query": "TMEM203",
+        "_id": "94107",
+        "_score": 148.79999,
+        "entrezgene": "94107"
+      },
+      {
+        "query": "RXRB",
+        "_id": "6257",
+        "_score": 148.79999,
+        "entrezgene": "6257"
+      },
+      {
+        "query": "HEATR5B",
+        "_id": "54497",
+        "_score": 148.79999,
+        "entrezgene": "54497"
+      },
+      {
+        "query": "C5",
+        "_id": "727",
+        "_score": 148.79999,
+        "entrezgene": "727"
+      },
+      {
+        "query": "ZDHHC12-DT",
+        "_id": "ENSG00000223478",
+        "_score": 148.79999
+      },
+      {
+        "query": "ZDHHC12-DT",
+        "_id": "100506100",
+        "_score": 148.79999,
+        "entrezgene": "100506100"
+      },
+      {
+        "query": "CDH18",
+        "_id": "1016",
+        "_score": 148.79999,
+        "entrezgene": "1016"
+      },
+      {
+        "query": "TRE-CTC12-1",
+        "_id": "100189440",
+        "_score": 148.79999,
+        "entrezgene": "100189440"
+      },
+      {
+        "query": "TIMM9P2",
+        "_id": "ENSG00000232608",
+        "_score": 48.0
+      },
+      {
+        "query": "TIMM9P2",
+        "_id": "100862727",
+        "_score": 48.0,
+        "entrezgene": "100862727"
+      },
+      {
+        "query": "KIF23",
+        "_id": "9493",
+        "_score": 148.79999,
+        "entrezgene": "9493"
+      },
+      {
+        "query": "LINC02865",
+        "_id": "ENSG00000229922",
+        "_score": 148.79999
+      },
+      {
+        "query": "LINC02865",
+        "_id": "116435283",
+        "_score": 148.79999,
+        "entrezgene": "116435283"
+      },
+      {
+        "query": "ASTN2",
+        "_id": "23245",
+        "_score": 148.79999,
+        "entrezgene": "23245"
+      },
+      {
+        "query": "TRA-AGC10-1",
+        "_id": "100189128",
+        "_score": 148.79999,
+        "entrezgene": "100189128"
+      },
+      {
+        "query": "VPS33B-DT",
+        "_id": "101926911",
+        "_score": 148.79999,
+        "entrezgene": "101926911"
+      },
+      {
+        "query": "LINC01142",
+        "_id": "284688",
+        "_score": 148.79999,
+        "entrezgene": "284688"
+      },
+      {
+        "query": "OR7E159P",
+        "_id": "403299",
+        "_score": 48.0,
+        "entrezgene": "403299"
+      },
+      {
+        "query": "SEMA3G",
+        "_id": "56920",
+        "_score": 148.79999,
+        "entrezgene": "56920"
+      },
+      {
+        "query": "TRL-CAG1-3",
+        "_id": "100189316",
+        "_score": 148.79999,
+        "entrezgene": "100189316"
+      },
+      {
+        "query": "RNF14",
+        "_id": "9604",
+        "_score": 148.79999,
+        "entrezgene": "9604"
+      },
+      {
+        "query": "BPIFB9P",
+        "_id": "402016",
+        "_score": 48.0,
+        "entrezgene": "402016"
+      },
+      {
+        "query": "RHOH",
+        "_id": "399",
+        "_score": 148.79999,
+        "entrezgene": "399"
+      },
+      {
+        "query": "NPAP1P2",
+        "_id": "ENSG00000214695",
+        "_score": 48.0
+      },
+      {
+        "query": "NPAP1P2",
+        "_id": "100420829",
+        "_score": 48.0,
+        "entrezgene": "100420829"
+      },
+      {
+        "query": "MIR549A",
+        "_id": "693132",
+        "_score": 148.79999,
+        "entrezgene": "693132"
+      },
+      {
+        "query": "TIFAB-AS1",
+        "_id": "124901073",
+        "_score": 148.79999,
+        "entrezgene": "124901073"
+      },
+      {
+        "query": "DNAJC15",
+        "_id": "29103",
+        "_score": 148.79999,
+        "entrezgene": "29103"
+      },
+      {
+        "query": "COX20P1",
+        "_id": "ENSG00000213025",
+        "_score": 48.0
+      },
+      {
+        "query": "COX20P1",
+        "_id": "100507102",
+        "_score": 48.0,
+        "entrezgene": "100507102"
+      },
+      {
+        "query": "GAR1-DT",
+        "_id": "124900758",
+        "_score": 148.79999,
+        "entrezgene": "124900758"
+      },
+      {
+        "query": "FAM86B2-DT",
+        "_id": "100506990",
+        "_score": 148.79999,
+        "entrezgene": "100506990"
+      },
+      {
+        "query": "RPS25P7",
+        "_id": "100271103",
+        "_score": 48.0,
+        "entrezgene": "100271103"
+      },
+      {
+        "query": "WASH5P",
+        "_id": "375690",
+        "_score": 48.0,
+        "entrezgene": "375690"
+      },
+      {
+        "query": "WASH5P",
+        "_id": "ENSG00000282458",
+        "_score": 48.0
+      },
+      {
+        "query": "RNF150",
+        "_id": "57484",
+        "_score": 148.79999,
+        "entrezgene": "57484"
+      },
+      {
+        "query": "VN1R62P",
+        "_id": "100312814",
+        "_score": 48.0,
+        "entrezgene": "100312814"
+      },
+      {
+        "query": "CD84",
+        "_id": "8832",
+        "_score": 148.79999,
+        "entrezgene": "8832"
+      },
+      {
+        "query": "NIPA2P4",
+        "_id": "ENSG00000254151",
+        "_score": 48.0
+      },
+      {
+        "query": "NIPA2P4",
+        "_id": "100421776",
+        "_score": 48.0,
+        "entrezgene": "100421776"
+      },
+      {
+        "query": "OR56A4",
+        "_id": "120793",
+        "_score": 148.79999,
+        "entrezgene": "120793"
+      },
+      {
+        "query": "RSRC1",
+        "_id": "51319",
+        "_score": 148.79999,
+        "entrezgene": "51319"
+      },
+      {
+        "query": "PGS1",
+        "_id": "9489",
+        "_score": 148.79999,
+        "entrezgene": "9489"
+      },
+      {
+        "query": "PGS1",
+        "_id": "91978",
+        "_score": 20.104485,
+        "entrezgene": "91978"
+      },
+      {
+        "query": "ARHGEF28P1",
+        "_id": "127379713",
+        "_score": 48.0,
+        "entrezgene": "127379713"
+      },
+      {
+        "query": "HSPB3",
+        "_id": "8988",
+        "_score": 148.79999,
+        "entrezgene": "8988"
+      },
+      {
+        "query": "KRT8P48",
+        "_id": "ENSG00000248568",
+        "_score": 48.0
+      },
+      {
+        "query": "KRT8P48",
+        "_id": "100887067",
+        "_score": 48.0,
+        "entrezgene": "100887067"
+      },
+      {
+        "query": "MECP2",
+        "_id": "4204",
+        "_score": 148.79999,
+        "entrezgene": "4204"
+      },
+      {
+        "query": "CLRN2",
+        "_id": "645104",
+        "_score": 148.79999,
+        "entrezgene": "645104"
+      },
+      {
+        "query": "NXNL2",
+        "_id": "158046",
+        "_score": 148.79999,
+        "entrezgene": "158046"
+      },
+      {
+        "query": "PIR",
+        "_id": "8544",
+        "_score": 148.79999,
+        "entrezgene": "8544"
+      },
+      {
+        "query": "RNA5SP35",
+        "_id": "100873367",
+        "_score": 48.0,
+        "entrezgene": "100873367"
+      },
+      {
+        "query": "SLC7A6",
+        "_id": "9057",
+        "_score": 148.79999,
+        "entrezgene": "9057"
+      },
+      {
+        "query": "LINC02779",
+        "_id": "ENSG00000231529",
+        "_score": 148.79999
+      },
+      {
+        "query": "LINC02779",
+        "_id": "105372929",
+        "_score": 148.79999,
+        "entrezgene": "105372929"
+      },
+      {
+        "query": "FRG2",
+        "_id": "448831",
+        "_score": 148.79999,
+        "entrezgene": "448831"
+      },
+      {
+        "query": "RBFA",
+        "_id": "79863",
+        "_score": 148.79999,
+        "entrezgene": "79863"
+      },
+      {
+        "query": "RN7SL288P",
+        "_id": "106481000",
+        "_score": 48.0,
+        "entrezgene": "106481000"
+      },
+      {
+        "query": "RNU4ATAC17P",
+        "_id": "106480696",
+        "_score": 48.0,
+        "entrezgene": "106480696"
+      },
+      {
+        "query": "BHLHE40-AS1",
+        "_id": "100507582",
+        "_score": 148.79999,
+        "entrezgene": "100507582"
+      },
+      {
+        "query": "RBBP4P4",
+        "_id": "727842",
+        "_score": 48.0,
+        "entrezgene": "727842"
+      },
+      {
+        "query": "MIR6763",
+        "_id": "102465975",
+        "_score": 148.79999,
+        "entrezgene": "102465975"
+      },
+      {
+        "query": "UGGT2",
+        "_id": "55757",
+        "_score": 148.79999,
+        "entrezgene": "55757"
+      },
+      {
+        "query": "RAET1G",
+        "_id": "353091",
+        "_score": 148.79999,
+        "entrezgene": "353091"
+      },
+      {
+        "query": "PKMYT1AR",
+        "_id": "ENSG00000268266",
+        "_score": 148.79999
+      },
+      {
+        "query": "PKMYT1AR",
+        "_id": "130572098",
+        "_score": 148.79999,
+        "entrezgene": "130572098"
+      },
+      {
+        "query": "NANOGP11",
+        "_id": "ENSG00000233464",
+        "_score": 48.0
+      },
+      {
+        "query": "NANOGP11",
+        "_id": "414135",
+        "_score": 48.0,
+        "entrezgene": "414135"
+      },
+      {
+        "query": "PCBP1-AS1",
+        "_id": "400960",
+        "_score": 148.79999,
+        "entrezgene": "400960"
+      },
+      {
+        "query": "PCBP1-AS1",
+        "_id": "ENSG00000179818",
+        "_score": 148.79999
+      },
+      {
+        "query": "SMAD2",
+        "_id": "4087",
+        "_score": 148.79999,
+        "entrezgene": "4087"
+      },
+      {
+        "query": "WDR89",
+        "_id": "112840",
+        "_score": 148.79999,
+        "entrezgene": "112840"
+      },
+      {
+        "query": "POLR3F",
+        "_id": "10621",
+        "_score": 148.79999,
+        "entrezgene": "10621"
+      },
+      {
+        "query": "MIR663A",
+        "_id": "724033",
+        "_score": 148.79999,
+        "entrezgene": "724033"
+      },
+      {
+        "query": "MRPS2",
+        "_id": "51116",
+        "_score": 148.79999,
+        "entrezgene": "51116"
+      },
+      {
+        "query": "RNA5SP296",
+        "_id": "100873549",
+        "_score": 48.0,
+        "entrezgene": "100873549"
+      },
+      {
+        "query": "RNU6-520P",
+        "_id": "106481345",
+        "_score": 48.0,
+        "entrezgene": "106481345"
+      },
+      {
+        "query": "CLIP1",
+        "_id": "6249",
+        "_score": 148.79999,
+        "entrezgene": "6249"
+      },
+      {
+        "query": "TRY-GTA7-1",
+        "_id": "100009601",
+        "_score": 148.79999,
+        "entrezgene": "100009601"
+      },
+      {
+        "query": "ZFP69B",
+        "_id": "65243",
+        "_score": 148.79999,
+        "entrezgene": "65243"
+      },
+      {
+        "query": "BCORP1",
+        "_id": "286554",
+        "_score": 48.0,
+        "entrezgene": "286554"
+      },
+      {
+        "query": "BCORP1",
+        "_id": "ENSG00000215580",
+        "_score": 48.0
+      },
+      {
+        "query": "RNU6-223P",
+        "_id": "106481248",
+        "_score": 48.0,
+        "entrezgene": "106481248"
+      },
+      {
+        "query": "CCDC38",
+        "_id": "120935",
+        "_score": 148.79999,
+        "entrezgene": "120935"
+      },
+      {
+        "query": "FAM53C",
+        "_id": "51307",
+        "_score": 148.79999,
+        "entrezgene": "51307"
+      },
+      {
+        "query": "ECT2L",
+        "_id": "345930",
+        "_score": 148.79999,
+        "entrezgene": "345930"
+      },
+      {
+        "query": "ASH2LP3",
+        "_id": "100736411",
+        "_score": 48.0,
+        "entrezgene": "100736411"
+      }
+    ]
+  },
+  {
+    "stratum": "previous_symbol",
+    "response": [
+      {
+        "query": "EIF3S4",
+        "_id": "8666",
+        "_score": 101.184,
+        "entrezgene": "8666"
+      },
+      {
+        "query": "DGCR14",
+        "_id": "8220",
+        "_score": 101.184,
+        "entrezgene": "8220"
+      },
+      {
+        "query": "LASS1",
+        "_id": "10715",
+        "_score": 101.184,
+        "entrezgene": "10715"
+      },
+      {
+        "query": "OR10X1P",
+        "_id": "128367",
+        "_score": 101.184,
+        "entrezgene": "128367"
+      },
+      {
+        "query": "DPDE1",
+        "_id": "5143",
+        "_score": 101.184,
+        "entrezgene": "5143"
+      },
+      {
+        "query": "C13orf43",
+        "_id": "100507135",
+        "_score": 101.184,
+        "entrezgene": "100507135"
+      },
+      {
+        "query": "RNU53",
+        "_id": "26796",
+        "_score": 101.184,
+        "entrezgene": "26796"
+      },
+      {
+        "query": "HIST1H4PS1",
+        "_id": "10337",
+        "_score": 32.64,
+        "entrezgene": "10337"
+      },
+      {
+        "query": "MIRN1307",
+        "_id": "100302174",
+        "_score": 101.184,
+        "entrezgene": "100302174"
+      },
+      {
+        "query": "GNPTA",
+        "_id": "79158",
+        "_score": 101.184,
+        "entrezgene": "79158"
+      },
+      {
+        "query": "RN5S473",
+        "_id": "106479017",
+        "_score": 32.64,
+        "entrezgene": "106479017"
+      },
+      {
+        "query": "SEC11L2",
+        "_id": "157708",
+        "_score": 32.64,
+        "entrezgene": "157708"
+      },
+      {
+        "query": "TRNAQ42P",
+        "_id": "100189489",
+        "_score": 101.184,
+        "entrezgene": "100189489"
+      },
+      {
+        "query": "C6orf216",
+        "_id": "375513",
+        "_score": 32.64,
+        "entrezgene": "375513"
+      },
+      {
+        "query": "CCDC132",
+        "_id": "55610",
+        "_score": 101.184,
+        "entrezgene": "55610"
+      },
+      {
+        "query": "ZNF31",
+        "_id": "7579",
+        "_score": 101.184,
+        "entrezgene": "7579"
+      },
+      {
+        "query": "ZNF144",
+        "_id": "7703",
+        "_score": 101.184,
+        "entrezgene": "7703"
+      },
+      {
+        "query": "RN5S47",
+        "_id": "100873286",
+        "_score": 32.64,
+        "entrezgene": "100873286"
+      },
+      {
+        "query": "IL17R",
+        "_id": "23765",
+        "_score": 101.184,
+        "entrezgene": "23765"
+      },
+      {
+        "query": "LINC01481",
+        "_id": "101928062",
+        "_score": 101.184,
+        "entrezgene": "101928062"
+      },
+      {
+        "query": "KIAA1509",
+        "_id": "440193",
+        "_score": 101.184,
+        "entrezgene": "440193"
+      },
+      {
+        "query": "TCL3",
+        "_id": "3195",
+        "_score": 101.184,
+        "entrezgene": "3195"
+      },
+      {
+        "query": "CYP24",
+        "_id": "1591",
+        "_score": 101.184,
+        "entrezgene": "1591"
+      },
+      {
+        "query": "TRNAV29",
+        "_id": "100189373",
+        "_score": 101.184,
+        "entrezgene": "100189373"
+      },
+      {
+        "query": "RN5S46",
+        "_id": "100873285",
+        "_score": 32.64,
+        "entrezgene": "100873285"
+      },
+      {
+        "query": "MIRN552",
+        "_id": "693137",
+        "_score": 101.184,
+        "entrezgene": "693137"
+      },
+      {
+        "query": "PLANH2",
+        "_id": "5055",
+        "_score": 101.184,
+        "entrezgene": "5055"
+      },
+      {
+        "query": "HIST1H2BK",
+        "_id": "85236",
+        "_score": 101.184,
+        "entrezgene": "85236"
+      },
+      {
+        "query": "TMSL4",
+        "_id": "7118",
+        "_score": 32.64,
+        "entrezgene": "7118"
+      },
+      {
+        "query": "ACTGP2",
+        "_id": "74",
+        "_score": 32.64,
+        "entrezgene": "74"
+      },
+      {
+        "query": "TCEB1P31",
+        "_id": "100422582",
+        "_score": 32.64,
+        "entrezgene": "100422582"
+      },
+      {
+        "query": "C4orf30",
+        "_id": "54876",
+        "_score": 101.184,
+        "entrezgene": "54876"
+      },
+      {
+        "query": "STK14A",
+        "_id": "6198",
+        "_score": 101.184,
+        "entrezgene": "6198"
+      },
+      {
+        "query": "C5orf64-AS1",
+        "_id": "100506526",
+        "_score": 101.184,
+        "entrezgene": "100506526"
+      },
+      {
+        "query": "SCYB9B",
+        "_id": "6373",
+        "_score": 101.184,
+        "entrezgene": "6373"
+      },
+      {
+        "query": "TRNAS9",
+        "_id": "100189070",
+        "_score": 101.184,
+        "entrezgene": "100189070"
+      },
+      {
+        "query": "GGTL4",
+        "_id": "91227",
+        "_score": 101.184,
+        "entrezgene": "91227"
+      },
+      {
+        "query": "WARSP1",
+        "_id": "341112",
+        "_score": 32.64,
+        "entrezgene": "341112"
+      },
+      {
+        "query": "RG9MTD3",
+        "_id": "158234",
+        "_score": 101.184,
+        "entrezgene": "158234"
+      },
+      {
+        "query": "ANO1-AS2",
+        "_id": "100009613",
+        "_score": 101.184,
+        "entrezgene": "100009613"
+      },
+      {
+        "query": "C21orf128",
+        "_id": "150147",
+        "_score": 101.184,
+        "entrezgene": "150147"
+      },
+      {
+        "query": "HOX3@",
+        "_id": "3220",
+        "_score": 101.184,
+        "entrezgene": "3220"
+      },
+      {
+        "query": "OR7E138P",
+        "_id": "253933",
+        "_score": 32.64,
+        "entrezgene": "253933"
+      },
+      {
+        "query": "BOD1L",
+        "_id": "259282",
+        "_score": 101.184,
+        "entrezgene": "259282"
+      },
+      {
+        "query": "TRNAL40P",
+        "_id": "100189441",
+        "_score": 101.184,
+        "entrezgene": "100189441"
+      },
+      {
+        "query": "TFDP1P",
+        "_id": "391158",
+        "_score": 32.64,
+        "entrezgene": "391158"
+      },
+      {
+        "query": "SCIDX1",
+        "_id": "3561",
+        "_score": 101.184,
+        "entrezgene": "3561"
+      },
+      {
+        "query": "FAM86A",
+        "_id": "196483",
+        "_score": 101.184,
+        "entrezgene": "196483"
+      },
+      {
+        "query": "ATPBD4-AS1",
+        "_id": "100507466",
+        "_score": 101.184,
+        "entrezgene": "100507466"
+      },
+      {
+        "query": "RN5S368",
+        "_id": "100873627",
+        "_score": 32.64,
+        "entrezgene": "100873627"
+      },
+      {
+        "query": "KRTHA5",
+        "_id": "3886",
+        "_score": 101.184,
+        "entrezgene": "3886"
+      },
+      {
+        "query": "PPP2CBP",
+        "_id": "5517",
+        "_score": 32.64,
+        "entrezgene": "5517"
+      },
+      {
+        "query": "TCEB1P32",
+        "_id": "106481964",
+        "_score": 32.64,
+        "entrezgene": "106481964"
+      },
+      {
+        "query": "SLIL2",
+        "_id": "6586",
+        "_score": 101.184,
+        "entrezgene": "6586"
+      },
+      {
+        "query": "CECR8",
+        "_id": "27437",
+        "_score": 32.64,
+        "entrezgene": "27437"
+      },
+      {
+        "query": "LY86-AS",
+        "_id": "285780",
+        "_score": 101.184,
+        "entrezgene": "285780"
+      },
+      {
+        "query": "C19orf83",
+        "_id": "100287177",
+        "_score": 101.184,
+        "entrezgene": "100287177"
+      },
+      {
+        "query": "TSSC1-IT1",
+        "_id": "100874301",
+        "_score": 101.184,
+        "entrezgene": "100874301"
+      },
+      {
+        "query": "TMEM75",
+        "_id": "641384",
+        "_score": 101.184,
+        "entrezgene": "641384"
+      },
+      {
+        "query": "GAGE12A",
+        "_id": "645051",
+        "_score": 101.184,
+        "entrezgene": "645051"
+      },
+      {
+        "query": "CRYGEP1",
+        "_id": "200575",
+        "_score": 32.64,
+        "entrezgene": "200575"
+      },
+      {
+        "query": "PQBP2",
+        "_id": "137492",
+        "_score": 101.184,
+        "entrezgene": "137492"
+      },
+      {
+        "query": "C5orf10",
+        "_id": "202333",
+        "_score": 101.184,
+        "entrezgene": "202333"
+      },
+      {
+        "query": "OR1E5",
+        "_id": "8387",
+        "_score": 101.184,
+        "entrezgene": "8387"
+      },
+      {
+        "query": "CGM18",
+        "_id": "1086",
+        "_score": 32.64,
+        "entrezgene": "1086"
+      },
+      {
+        "query": "C19orf43",
+        "_id": "79002",
+        "_score": 101.184,
+        "entrezgene": "79002"
+      },
+      {
+        "query": "CXorf23",
+        "_id": "256643",
+        "_score": 101.184,
+        "entrezgene": "256643"
+      },
+      {
+        "query": "PRSS25",
+        "_id": "27429",
+        "_score": 101.184,
+        "entrezgene": "27429"
+      },
+      {
+        "query": "KRTHA4",
+        "_id": "3885",
+        "_score": 101.184,
+        "entrezgene": "3885"
+      },
+      {
+        "query": "FAM212A",
+        "_id": "389119",
+        "_score": 101.184,
+        "entrezgene": "389119"
+      },
+      {
+        "query": "C14orf25",
+        "_id": "319089",
+        "_score": 101.184,
+        "entrezgene": "319089"
+      },
+      {
+        "query": "MIRN1282",
+        "_id": "100302254",
+        "_score": 101.184,
+        "entrezgene": "100302254"
+      },
+      {
+        "query": "BWSCR1B",
+        "_id": "5003",
+        "_score": 101.184,
+        "entrezgene": "5003"
+      },
+      {
+        "query": "H3FD",
+        "_id": "8353",
+        "_score": 101.184,
+        "entrezgene": "8353"
+      },
+      {
+        "query": "CRAC1",
+        "_id": "26585",
+        "_score": 101.184,
+        "entrezgene": "26585"
+      },
+      {
+        "query": "C17orf79",
+        "_id": "55352",
+        "_score": 101.184,
+        "entrezgene": "55352"
+      },
+      {
+        "query": "CCDC11P1",
+        "_id": "100129040",
+        "_score": 32.64,
+        "entrezgene": "100129040"
+      },
+      {
+        "query": "NCRNA00335",
+        "_id": "253868",
+        "_score": 101.184,
+        "entrezgene": "253868"
+      },
+      {
+        "query": "C6orf8",
+        "_id": "80864",
+        "_score": 101.184,
+        "entrezgene": "80864"
+      },
+      {
+        "query": "C6orf8",
+        "_id": "9374",
+        "_score": 24.566013,
+        "entrezgene": "9374"
+      },
+      {
+        "query": "HNRPA3P2",
+        "_id": "170526",
+        "_score": 32.64,
+        "entrezgene": "170526"
+      },
+      {
+        "query": "C11orf80",
+        "_id": "79703",
+        "_score": 101.184,
+        "entrezgene": "79703"
+      },
+      {
+        "query": "C19orf7",
+        "_id": "23211",
+        "_score": 101.184,
+        "entrezgene": "23211"
+      },
+      {
+        "query": "FBXW1BP",
+        "_id": "54099",
+        "_score": 32.64,
+        "entrezgene": "54099"
+      },
+      {
+        "query": "C16orf17",
+        "_id": "197335",
+        "_score": 101.184,
+        "entrezgene": "197335"
+      },
+      {
+        "query": "C9orf41-AS1",
+        "_id": "101927380",
+        "_score": 101.184,
+        "entrezgene": "101927380"
+      },
+      {
+        "query": "C8orf51",
+        "_id": "78998",
+        "_score": 101.184,
+        "entrezgene": "78998"
+      },
+      {
+        "query": "STRCP",
+        "_id": "554225",
+        "_score": 32.64,
+        "entrezgene": "554225"
+      },
+      {
+        "query": "CXorf34",
+        "_id": "79979",
+        "_score": 101.184,
+        "entrezgene": "79979"
+      },
+      {
+        "query": "FERP",
+        "_id": "553112",
+        "_score": 32.64,
+        "entrezgene": "553112"
+      },
+      {
+        "query": "C1orf123",
+        "_id": "54987",
+        "_score": 101.184,
+        "entrezgene": "54987"
+      },
+      {
+        "query": "RN5S507",
+        "_id": "100873558",
+        "_score": 32.64,
+        "entrezgene": "100873558"
+      },
+      {
+        "query": "ATP5G1",
+        "_id": "516",
+        "_score": 101.184,
+        "entrezgene": "516"
+      },
+      {
+        "query": "TRNAG10",
+        "_id": "100189045",
+        "_score": 101.184,
+        "entrezgene": "100189045"
+      },
+      {
+        "query": "CGM7",
+        "_id": "1089",
+        "_score": 101.184,
+        "entrezgene": "1089"
+      },
+      {
+        "query": "ZNF55",
+        "_id": "51710",
+        "_score": 101.184,
+        "entrezgene": "51710"
+      },
+      {
+        "query": "ARIH2P",
+        "_id": "390844",
+        "_score": 32.64,
+        "entrezgene": "390844"
+      },
+      {
+        "query": "ZC3HDC7",
+        "_id": "29066",
+        "_score": 101.184,
+        "entrezgene": "29066"
+      },
+      {
+        "query": "MANA2",
+        "_id": "4124",
+        "_score": 101.184,
+        "entrezgene": "4124"
+      },
+      {
+        "query": "DHRS6",
+        "_id": "56898",
+        "_score": 101.184,
+        "entrezgene": "56898"
+      },
+      {
+        "query": "OR7E51P",
+        "_id": "8587",
+        "_score": 32.64,
+        "entrezgene": "8587"
+      }
+    ]
+  },
+  {
+    "stratum": "shared_alias",
+    "response": [
+      {
+        "query": "J2",
+        "_id": "28949",
+        "_score": 23.632565,
+        "entrezgene": "28949"
+      },
+      {
+        "query": "J2",
+        "_id": "6969",
+        "_score": 23.632565,
+        "entrezgene": "6969"
+      },
+      {
+        "query": "J2",
+        "_id": "28832",
+        "_score": 23.632565,
+        "entrezgene": "28832"
+      },
+      {
+        "query": "Sno",
+        "_id": "55206",
+        "_score": 21.569214,
+        "entrezgene": "55206"
+      },
+      {
+        "query": "Sno",
+        "_id": "6498",
+        "_score": 21.569214,
+        "entrezgene": "6498"
+      },
+      {
+        "query": "Sno",
+        "_id": "22904",
+        "_score": 21.569214,
+        "entrezgene": "22904"
+      },
+      {
+        "query": "OP-2",
+        "_id": "353500",
+        "_score": 24.566013,
+        "entrezgene": "353500"
+      },
+      {
+        "query": "ASF",
+        "_id": "416",
+        "_score": 22.62257,
+        "entrezgene": "416"
+      },
+      {
+        "query": "ASF",
+        "_id": "5710",
+        "_score": 22.62257,
+        "entrezgene": "5710"
+      },
+      {
+        "query": "ASF",
+        "_id": "6426",
+        "_score": 22.62257,
+        "entrezgene": "6426"
+      },
+      {
+        "query": "ARIP1",
+        "_id": "9863",
+        "_score": 23.31389,
+        "entrezgene": "9863"
+      },
+      {
+        "query": "ARIP1",
+        "_id": "139741",
+        "_score": 23.31389,
+        "entrezgene": "139741"
+      },
+      {
+        "query": "NEP",
+        "_id": "780",
+        "_score": 101.184,
+        "entrezgene": "780"
+      },
+      {
+        "query": "NEP",
+        "_id": "4311",
+        "_score": 21.887892,
+        "entrezgene": "4311"
+      },
+      {
+        "query": "G17",
+        "_id": "10991",
+        "_score": 23.632565,
+        "entrezgene": "10991"
+      },
+      {
+        "query": "G17",
+        "_id": "5089",
+        "_score": 23.632565,
+        "entrezgene": "5089"
+      },
+      {
+        "query": "p31",
+        "_id": "529",
+        "_score": 22.445938,
+        "entrezgene": "529"
+      },
+      {
+        "query": "p31",
+        "_id": "55850",
+        "_score": 22.445938,
+        "entrezgene": "55850"
+      },
+      {
+        "query": "p31",
+        "_id": "5714",
+        "_score": 22.445938,
+        "entrezgene": "5714"
+      },
+      {
+        "query": "KOX21",
+        "_id": "7587",
+        "_score": 24.031672,
+        "entrezgene": "7587"
+      },
+      {
+        "query": "KOX21",
+        "_id": "100129482",
+        "_score": 7.7521524,
+        "entrezgene": "100129482"
+      },
+      {
+        "query": "GGT",
+        "_id": "2678",
+        "_score": 101.184,
+        "entrezgene": "2678"
+      },
+      {
+        "query": "GGT",
+        "_id": "728441",
+        "_score": 32.64,
+        "entrezgene": "728441"
+      },
+      {
+        "query": "GGT",
+        "_id": "728226",
+        "_score": 21.569214,
+        "entrezgene": "728226"
+      },
+      {
+        "query": "GGT",
+        "_id": "653590",
+        "_score": 6.957811,
+        "entrezgene": "653590"
+      },
+      {
+        "query": "GGT",
+        "_id": "729838",
+        "_score": 6.957811,
+        "entrezgene": "729838"
+      },
+      {
+        "query": "REF1",
+        "_id": "7003",
+        "_score": 22.445938,
+        "entrezgene": "7003"
+      },
+      {
+        "query": "REF1",
+        "_id": "7980",
+        "_score": 22.445938,
+        "entrezgene": "7980"
+      },
+      {
+        "query": "REF1",
+        "_id": "328",
+        "_score": 22.445938,
+        "entrezgene": "328"
+      },
+      {
+        "query": "DAGK6",
+        "_id": "8525",
+        "_score": 24.031672,
+        "entrezgene": "8525"
+      },
+      {
+        "query": "DAGK6",
+        "_id": "8526",
+        "_score": 24.031672,
+        "entrezgene": "8526"
+      },
+      {
+        "query": "RMD1",
+        "_id": "6022",
+        "_score": 148.79999,
+        "entrezgene": "6022"
+      },
+      {
+        "query": "RMD1",
+        "_id": "51115",
+        "_score": 22.82134,
+        "entrezgene": "51115"
+      },
+      {
+        "query": "RMD1",
+        "_id": "55005",
+        "_score": 22.82134,
+        "entrezgene": "55005"
+      },
+      {
+        "query": "SAST",
+        "_id": "55301",
+        "_score": 22.142527,
+        "entrezgene": "55301"
+      },
+      {
+        "query": "SAST",
+        "_id": "22983",
+        "_score": 22.142527,
+        "entrezgene": "22983"
+      },
+      {
+        "query": "p32",
+        "_id": "708",
+        "_score": 22.82134,
+        "entrezgene": "708"
+      },
+      {
+        "query": "p32",
+        "_id": "925",
+        "_score": 22.82134,
+        "entrezgene": "925"
+      },
+      {
+        "query": "DP3",
+        "_id": "324",
+        "_score": 22.82134,
+        "entrezgene": "324"
+      },
+      {
+        "query": "DP3",
+        "_id": "3728",
+        "_score": 22.82134,
+        "entrezgene": "3728"
+      },
+      {
+        "query": "PCN",
+        "_id": "5339",
+        "_score": 21.668499,
+        "entrezgene": "5339"
+      },
+      {
+        "query": "PCN",
+        "_id": "5116",
+        "_score": 21.668499,
+        "entrezgene": "5116"
+      },
+      {
+        "query": "RAMP",
+        "_id": "25891",
+        "_score": 21.774412,
+        "entrezgene": "25891"
+      },
+      {
+        "query": "RAMP",
+        "_id": "51514",
+        "_score": 21.774412,
+        "entrezgene": "51514"
+      },
+      {
+        "query": "RAMP",
+        "_id": "7750",
+        "_score": 21.774412,
+        "entrezgene": "7750"
+      },
+      {
+        "query": "p49",
+        "_id": "5557",
+        "_score": 22.62257,
+        "entrezgene": "5557"
+      },
+      {
+        "query": "p49",
+        "_id": "153443",
+        "_score": 22.62257,
+        "entrezgene": "153443"
+      },
+      {
+        "query": "p49",
+        "_id": "115482707",
+        "_score": 7.2976036,
+        "entrezgene": "115482707"
+      },
+      {
+        "query": "H2B.1",
+        "_id": "3018",
+        "_score": 23.632565,
+        "entrezgene": "3018"
+      },
+      {
+        "query": "H2B.1",
+        "_id": "8347",
+        "_score": 23.632565,
+        "entrezgene": "8347"
+      },
+      {
+        "query": "H2B.1",
+        "_id": "8349",
+        "_score": 23.632565,
+        "entrezgene": "8349"
+      },
+      {
+        "query": "GLUC",
+        "_id": "2629",
+        "_score": 101.184,
+        "entrezgene": "2629"
+      },
+      {
+        "query": "GLUC",
+        "_id": "57733",
+        "_score": 7.43503,
+        "entrezgene": "57733"
+      },
+      {
+        "query": "STK1",
+        "_id": "1022",
+        "_score": 22.010113,
+        "entrezgene": "1022"
+      },
+      {
+        "query": "STK1",
+        "_id": "2322",
+        "_score": 22.010113,
+        "entrezgene": "2322"
+      },
+      {
+        "query": "AMCD2B",
+        "_id": "7136",
+        "_score": 101.184,
+        "entrezgene": "7136"
+      },
+      {
+        "query": "SES1",
+        "_id": "9805",
+        "_score": 22.62257,
+        "entrezgene": "9805"
+      },
+      {
+        "query": "SES1",
+        "_id": "144717",
+        "_score": 22.62257,
+        "entrezgene": "144717"
+      },
+      {
+        "query": "SES1",
+        "_id": "1066",
+        "_score": 22.62257,
+        "entrezgene": "1066"
+      },
+      {
+        "query": "CD25",
+        "_id": "3559",
+        "_score": 22.142527,
+        "entrezgene": "3559"
+      },
+      {
+        "query": "CD25",
+        "_id": "3669",
+        "_score": 22.142527,
+        "entrezgene": "3669"
+      },
+      {
+        "query": "MT2",
+        "_id": "4502",
+        "_score": 101.184,
+        "entrezgene": "4502"
+      },
+      {
+        "query": "MT2",
+        "_id": "164656",
+        "_score": 20.265438,
+        "entrezgene": "164656"
+      },
+      {
+        "query": "MT2",
+        "_id": "4544",
+        "_score": 20.265438,
+        "entrezgene": "4544"
+      },
+      {
+        "query": "CTB",
+        "_id": "1486",
+        "_score": 101.184,
+        "entrezgene": "1486"
+      },
+      {
+        "query": "CTB",
+        "_id": "9468",
+        "_score": 22.286997,
+        "entrezgene": "9468"
+      },
+      {
+        "query": "BTF2",
+        "_id": "2967",
+        "_score": 21.774412,
+        "entrezgene": "2967"
+      },
+      {
+        "query": "BTF2",
+        "_id": "2965",
+        "_score": 21.774412,
+        "entrezgene": "2965"
+      },
+      {
+        "query": "BTF2",
+        "_id": "2966",
+        "_score": 21.774412,
+        "entrezgene": "2966"
+      },
+      {
+        "query": "BTF2",
+        "_id": "10385",
+        "_score": 21.774412,
+        "entrezgene": "10385"
+      },
+      {
+        "query": "BTF2",
+        "_id": "2071",
+        "_score": 21.774412,
+        "entrezgene": "2071"
+      },
+      {
+        "query": "ALIEN",
+        "_id": "9318",
+        "_score": 23.048592,
+        "entrezgene": "9318"
+      },
+      {
+        "query": "ALIEN",
+        "_id": "140828",
+        "_score": 23.048592,
+        "entrezgene": "140828"
+      },
+      {
+        "query": "POD1",
+        "_id": "6943",
+        "_score": 21.38752,
+        "entrezgene": "6943"
+      },
+      {
+        "query": "POD1",
+        "_id": "79585",
+        "_score": 21.38752,
+        "entrezgene": "79585"
+      },
+      {
+        "query": "ABC1",
+        "_id": "19",
+        "_score": 101.184,
+        "entrezgene": "19"
+      },
+      {
+        "query": "ABC1",
+        "_id": "63897",
+        "_score": 21.569214,
+        "entrezgene": "63897"
+      },
+      {
+        "query": "RAM",
+        "_id": "83640",
+        "_score": 21.887892,
+        "entrezgene": "83640"
+      },
+      {
+        "query": "RAM",
+        "_id": "5873",
+        "_score": 21.887892,
+        "entrezgene": "5873"
+      },
+      {
+        "query": "RAM",
+        "_id": "137196",
+        "_score": 21.887892,
+        "entrezgene": "137196"
+      },
+      {
+        "query": "FRP",
+        "_id": "3624",
+        "_score": 21.668499,
+        "entrezgene": "3624"
+      },
+      {
+        "query": "FRP",
+        "_id": "6422",
+        "_score": 21.668499,
+        "entrezgene": "6422"
+      },
+      {
+        "query": "FRP",
+        "_id": "11167",
+        "_score": 21.668499,
+        "entrezgene": "11167"
+      },
+      {
+        "query": "IL-27",
+        "_id": "246778",
+        "_score": 24.031672,
+        "entrezgene": "246778"
+      },
+      {
+        "query": "CD98",
+        "_id": "6520",
+        "_score": 22.82134,
+        "entrezgene": "6520"
+      },
+      {
+        "query": "CD98",
+        "_id": "8140",
+        "_score": 22.82134,
+        "entrezgene": "8140"
+      },
+      {
+        "query": "PRL3",
+        "_id": "10879",
+        "_score": 23.048592,
+        "entrezgene": "10879"
+      },
+      {
+        "query": "PRL3",
+        "_id": "11156",
+        "_score": 23.048592,
+        "entrezgene": "11156"
+      },
+      {
+        "query": "AT2",
+        "_id": "186",
+        "_score": 22.010113,
+        "entrezgene": "186"
+      },
+      {
+        "query": "AT2",
+        "_id": "101054525",
+        "_score": 22.010113,
+        "entrezgene": "101054525"
+      },
+      {
+        "query": "CANP",
+        "_id": "823",
+        "_score": 22.62257,
+        "entrezgene": "823"
+      },
+      {
+        "query": "CANP",
+        "_id": "374393",
+        "_score": 22.62257,
+        "entrezgene": "374393"
+      },
+      {
+        "query": "CANP",
+        "_id": "826",
+        "_score": 22.62257,
+        "entrezgene": "826"
+      },
+      {
+        "query": "AZ1",
+        "_id": "22994",
+        "_score": 23.048592,
+        "entrezgene": "22994"
+      },
+      {
+        "query": "AZ1",
+        "_id": "4946",
+        "_score": 23.048592,
+        "entrezgene": "4946"
+      },
+      {
+        "query": "KIR2DL5",
+        "_id": "553128",
+        "_score": 23.632565,
+        "entrezgene": "553128"
+      },
+      {
+        "query": "KIR2DL5",
+        "_id": "57292",
+        "_score": 23.632565,
+        "entrezgene": "57292"
+      }
+    ]
+  },
+  {
+    "stratum": "unique_alias",
+    "response": [
+      {
+        "query": "FAYV2820",
+        "_id": "91584",
+        "_score": 25.377237,
+        "entrezgene": "91584"
+      },
+      {
+        "query": "OTTHUMG00000067390",
+        "notfound": true
+      },
+      {
+        "query": "Kv1.6",
+        "_id": "3742",
+        "_score": 23.048592,
+        "entrezgene": "3742"
+      },
+      {
+        "query": "PCDGF",
+        "_id": "2896",
+        "_score": 23.632565,
+        "entrezgene": "2896"
+      },
+      {
+        "query": "CAT1647",
+        "_id": "105370431",
+        "_score": 25.377237,
+        "entrezgene": "105370431"
+      },
+      {
+        "query": "OR912-109",
+        "_id": "81354",
+        "_score": 7.9245205,
+        "entrezgene": "81354"
+      },
+      {
+        "query": "OR912-109",
+        "_id": "401637",
+        "_score": 7.9245205,
+        "entrezgene": "401637"
+      },
+      {
+        "query": "Cav2.3",
+        "_id": "777",
+        "_score": 22.62257,
+        "entrezgene": "777"
+      },
+      {
+        "query": "MGC14613",
+        "notfound": true
+      },
+      {
+        "query": "AP000842.3",
+        "notfound": true
+      },
+      {
+        "query": "FLJ26957",
+        "notfound": true
+      },
+      {
+        "query": "CT53",
+        "_id": "7718",
+        "_score": 25.377237,
+        "entrezgene": "7718"
+      },
+      {
+        "query": "CD263",
+        "_id": "8794",
+        "_score": 25.377237,
+        "entrezgene": "8794"
+      },
+      {
+        "query": "KIAA1760",
+        "notfound": true
+      },
+      {
+        "query": "Nesp2",
+        "_id": "23224",
+        "_score": 25.377237,
+        "entrezgene": "23224"
+      },
+      {
+        "query": "DKFZp762H1311",
+        "notfound": true
+      },
+      {
+        "query": "nSMase-3",
+        "_id": "55627",
+        "_score": 25.377237,
+        "entrezgene": "55627"
+      },
+      {
+        "query": "CDC20C",
+        "_id": "51343",
+        "_score": 24.566013,
+        "entrezgene": "51343"
+      },
+      {
+        "query": "tRNA-Gly-GCC-1-1",
+        "notfound": true
+      },
+      {
+        "query": "ACDCR1",
+        "_id": "51094",
+        "_score": 24.031672,
+        "entrezgene": "51094"
+      },
+      {
+        "query": "DOA1",
+        "_id": "9373",
+        "_score": 23.632565,
+        "entrezgene": "9373"
+      },
+      {
+        "query": "USA-CYP",
+        "_id": "10465",
+        "_score": 24.566013,
+        "entrezgene": "10465"
+      },
+      {
+        "query": "FLJ20449",
+        "notfound": true
+      },
+      {
+        "query": "MGC14381",
+        "notfound": true
+      },
+      {
+        "query": "FLJ23349",
+        "notfound": true
+      },
+      {
+        "query": "DEPDC1A",
+        "_id": "55635",
+        "_score": 17.374773,
+        "entrezgene": "55635"
+      },
+      {
+        "query": "hsa-mir-4771-2",
+        "notfound": true
+      },
+      {
+        "query": "E1k",
+        "_id": "4967",
+        "_score": 23.632565,
+        "entrezgene": "4967"
+      },
+      {
+        "query": "AB-DIP",
+        "_id": "54870",
+        "_score": 25.377237,
+        "entrezgene": "54870"
+      },
+      {
+        "query": "Unc51.2",
+        "_id": "9706",
+        "_score": 24.566013,
+        "entrezgene": "9706"
+      },
+      {
+        "query": "MST107",
+        "_id": "80335",
+        "_score": 23.632565,
+        "entrezgene": "80335"
+      },
+      {
+        "query": "DKFZp434L121",
+        "notfound": true
+      },
+      {
+        "query": "FLJ13646",
+        "notfound": true
+      },
+      {
+        "query": "GS1-251I9.4",
+        "_id": "100506365",
+        "_score": 25.377237,
+        "entrezgene": "100506365"
+      },
+      {
+        "query": "ZET",
+        "_id": "643836",
+        "_score": 25.377237,
+        "entrezgene": "643836"
+      },
+      {
+        "query": "HOMER-2A",
+        "notfound": true
+      },
+      {
+        "query": "EDM3",
+        "_id": "1299",
+        "_score": 25.377237,
+        "entrezgene": "1299"
+      },
+      {
+        "query": "tRNA-Val-AAC-2-1",
+        "notfound": true
+      },
+      {
+        "query": "L38",
+        "_id": "6169",
+        "_score": 25.377237,
+        "entrezgene": "6169"
+      },
+      {
+        "query": "TECT1",
+        "_id": "79600",
+        "_score": 23.31389,
+        "entrezgene": "79600"
+      },
+      {
+        "query": "hsa-mir-887",
+        "_id": "100126347",
+        "_score": 25.377237,
+        "entrezgene": "100126347"
+      },
+      {
+        "query": "LP-A3",
+        "_id": "23566",
+        "_score": 25.377237,
+        "entrezgene": "23566"
+      },
+      {
+        "query": "SeP",
+        "_id": "5364",
+        "_score": 22.286997,
+        "entrezgene": "5364"
+      },
+      {
+        "query": "SeP",
+        "_id": "6414",
+        "_score": 22.286997,
+        "entrezgene": "6414"
+      },
+      {
+        "query": "SeP",
+        "_id": "79258",
+        "_score": 22.286997,
+        "entrezgene": "79258"
+      },
+      {
+        "query": "RPB8",
+        "_id": "5437",
+        "_score": 20.143219,
+        "entrezgene": "5437"
+      },
+      {
+        "query": "HTF6",
+        "_id": "7594",
+        "_score": 25.377237,
+        "entrezgene": "7594"
+      },
+      {
+        "query": "FLJ11316",
+        "notfound": true
+      },
+      {
+        "query": "hsa-mir-29b-1",
+        "notfound": true
+      },
+      {
+        "query": "U59B",
+        "_id": "692090",
+        "_score": 25.377237,
+        "entrezgene": "692090"
+      },
+      {
+        "query": "DRADA",
+        "_id": "103",
+        "_score": 24.031672,
+        "entrezgene": "103"
+      },
+      {
+        "query": "HYAL5",
+        "_id": "6677",
+        "_score": 24.566013,
+        "entrezgene": "6677"
+      },
+      {
+        "query": "IQ-ArfGEF",
+        "_id": "23096",
+        "_score": 25.377237,
+        "entrezgene": "23096"
+      },
+      {
+        "query": "LIN-10",
+        "_id": "80262",
+        "_score": 22.286997,
+        "entrezgene": "80262"
+      },
+      {
+        "query": "LIN-10",
+        "_id": "321",
+        "_score": 22.286997,
+        "entrezgene": "321"
+      },
+      {
+        "query": "SOCS-5",
+        "_id": "9655",
+        "_score": 24.031672,
+        "entrezgene": "9655"
+      },
+      {
+        "query": "K60",
+        "notfound": true
+      },
+      {
+        "query": "Aki-1",
+        "_id": "54862",
+        "_score": 25.377237,
+        "entrezgene": "54862"
+      },
+      {
+        "query": "HNA2A",
+        "_id": "57126",
+        "_score": 25.377237,
+        "entrezgene": "57126"
+      },
+      {
+        "query": "CG008",
+        "_id": "23047",
+        "_score": 24.566013,
+        "entrezgene": "23047"
+      },
+      {
+        "query": "ILBP",
+        "_id": "2172",
+        "_score": 23.632565,
+        "entrezgene": "2172"
+      },
+      {
+        "query": "Cardif",
+        "_id": "57506",
+        "_score": 23.632565,
+        "entrezgene": "57506"
+      },
+      {
+        "query": "CDYL1",
+        "_id": "9425",
+        "_score": 23.31389,
+        "entrezgene": "9425"
+      },
+      {
+        "query": "p19A",
+        "_id": "6500",
+        "_score": 23.632565,
+        "entrezgene": "6500"
+      },
+      {
+        "query": "IGFBP9",
+        "_id": "4856",
+        "_score": 25.377237,
+        "entrezgene": "4856"
+      },
+      {
+        "query": "IGDCC5",
+        "_id": "283659",
+        "_score": 23.31389,
+        "entrezgene": "283659"
+      },
+      {
+        "query": "FLJ37818",
+        "notfound": true
+      },
+      {
+        "query": "KVLQT1",
+        "_id": "3784",
+        "_score": 22.142527,
+        "entrezgene": "3784"
+      },
+      {
+        "query": "IRAK",
+        "_id": "3654",
+        "_score": 23.31389,
+        "entrezgene": "3654"
+      },
+      {
+        "query": "ZFOC1",
+        "_id": "144348",
+        "_score": 23.632565,
+        "entrezgene": "144348"
+      },
+      {
+        "query": "TAPA-1",
+        "notfound": true
+      },
+      {
+        "query": "FLJ20737",
+        "notfound": true
+      },
+      {
+        "query": "DKFZp564K2464",
+        "notfound": true
+      },
+      {
+        "query": "KIAA1089",
+        "notfound": true
+      },
+      {
+        "query": "BPES1",
+        "_id": "668",
+        "_score": 25.377237,
+        "entrezgene": "668"
+      },
+      {
+        "query": "FLJ40906",
+        "notfound": true
+      },
+      {
+        "query": "SLRR3A",
+        "_id": "4969",
+        "_score": 23.31389,
+        "entrezgene": "4969"
+      },
+      {
+        "query": "hsa-mir-1286",
+        "_id": "100302118",
+        "_score": 25.377237,
+        "entrezgene": "100302118"
+      },
+      {
+        "query": "PD-1",
+        "_id": "5133",
+        "_score": 21.569214,
+        "entrezgene": "5133"
+      },
+      {
+        "query": "PD-1",
+        "_id": "100526842",
+        "_score": 21.569214,
+        "entrezgene": "100526842"
+      },
+      {
+        "query": "PD-1",
+        "_id": "6139",
+        "_score": 21.569214,
+        "entrezgene": "6139"
+      },
+      {
+        "query": "hsa-mir-7-1",
+        "_id": "407043",
+        "_score": 25.377237,
+        "entrezgene": "407043"
+      },
+      {
+        "query": "HSPC122",
+        "_id": "11278",
+        "_score": 25.377237,
+        "entrezgene": "11278"
+      },
+      {
+        "query": "CLR17.1",
+        "_id": "22861",
+        "_score": 24.031672,
+        "entrezgene": "22861"
+      },
+      {
+        "query": "MD-1",
+        "_id": "9450",
+        "_score": 23.632565,
+        "entrezgene": "9450"
+      },
+      {
+        "query": "PR130",
+        "_id": "5523",
+        "_score": 24.031672,
+        "entrezgene": "5523"
+      },
+      {
+        "query": "KRTAP5.8",
+        "_id": "57830",
+        "_score": 25.377237,
+        "entrezgene": "57830"
+      },
+      {
+        "query": "iPLA1alpha",
+        "_id": "80821",
+        "_score": 25.377237,
+        "entrezgene": "80821"
+      },
+      {
+        "query": "PKC2",
+        "_id": "5590",
+        "_score": 24.031672,
+        "entrezgene": "5590"
+      },
+      {
+        "query": "MyoIC",
+        "_id": "4641",
+        "_score": 24.566013,
+        "entrezgene": "4641"
+      },
+      {
+        "query": "CSGalNAcT-1",
+        "_id": "55790",
+        "_score": 24.566013,
+        "entrezgene": "55790"
+      },
+      {
+        "query": "cPLA2-beta",
+        "_id": "8681",
+        "_score": 24.031672,
+        "entrezgene": "8681"
+      },
+      {
+        "query": "cPLA2-beta",
+        "_id": "100137049",
+        "_score": 24.031672,
+        "entrezgene": "100137049"
+      },
+      {
+        "query": "HsT19371",
+        "_id": "6457",
+        "_score": 25.377237,
+        "entrezgene": "6457"
+      },
+      {
+        "query": "KAP29.2",
+        "_id": "100533177",
+        "_score": 25.377237,
+        "entrezgene": "100533177"
+      },
+      {
+        "query": "hsa-mir-6762",
+        "_id": "102465457",
+        "_score": 25.377237,
+        "entrezgene": "102465457"
+      },
+      {
+        "query": "KIAA1463",
+        "notfound": true
+      },
+      {
+        "query": "Lnc-EGFR",
+        "_id": "116435281",
+        "_score": 25.377237,
+        "entrezgene": "116435281"
+      },
+      {
+        "query": "dJ221C16.1",
+        "_id": "8364",
+        "_score": 25.377237,
+        "entrezgene": "8364"
+      },
+      {
+        "query": "DKFZp434E0519",
+        "notfound": true
+      },
+      {
+        "query": "APC15",
+        "_id": "25906",
+        "_score": 22.82134,
+        "entrezgene": "25906"
+      },
+      {
+        "query": "Em:AB023049.6",
+        "notfound": true
+      },
+      {
+        "query": "dJ271M21",
+        "_id": "285829",
+        "_score": 8.186206,
+        "entrezgene": "285829"
+      },
+      {
+        "query": "SDF-5",
+        "_id": "6423",
+        "_score": 24.566013,
+        "entrezgene": "6423"
+      },
+      {
+        "query": "hsa-mir-1915",
+        "_id": "100302129",
+        "_score": 25.377237,
+        "entrezgene": "100302129"
+      },
+      {
+        "query": "hsa-mir-4281",
+        "notfound": true
+      },
+      {
+        "query": "FLJ20783",
+        "notfound": true
+      }
+    ]
+  }
+]
