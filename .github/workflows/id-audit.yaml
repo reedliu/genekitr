@@ -12,12 +12,14 @@ permissions:
 jobs:
   offline-mapping:
     runs-on: ubuntu-latest
+    env:
+      USE_BUNDLED_LIBUV: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: r-lib/actions/setup-r@v2
         with:
           use-public-rspm: true
       - name: Install isolated test dependency
-        run: Rscript -e 'install.packages("testthat", repos = "https://cloud.r-project.org")'
+        run: Rscript -e 'install.packages("testthat", repos = "https://cloud.r-project.org"); stopifnot(requireNamespace("testthat", quietly = TRUE))'
       - name: Run offline mapping regression suite
         run: Rscript -e 'source("R/auditId.R"); testthat::test_file("tests/testthat/test-auditId.R", stop_on_failure = TRUE)'

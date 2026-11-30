@@ -29,3 +29,7 @@ or improved single-cell interpretation. Those require subsequent benchmarks.
 
 The GitHub Actions workflow sources only R/auditId.R and runs its offline tests
 with testthat, without installing the package's complete enrichment stack.
+
+## CI dependency repair
+
+The initial Linux CI runs failed before tests: fs 2.1.0 required libuv headers, so testthat was not installed. The workflow now selects the bundled libuv build and fails immediately if testthat cannot load. This is an environment fix; mapping code is unchanged.

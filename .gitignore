@@ -2,7 +2,10 @@
 .Rhistory
 .RData
 .Ruserdata
-docs
+/docs/*
+!/docs/v2/
+/docs/v2/*
+!/docs/v2/*.md
 inst/doc
 .github/ISSUE_TEMPLATE
 .Rbuildignore

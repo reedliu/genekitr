@@ -80,3 +80,5 @@ Existing transId(), genInfo(), genORA(), and genGSEA() behavior is preserved.
 The first increment does not implement a web interface or single-cell inference.
 
 Full Chinese product plan: [ROADMAP.zh-CN.md](ROADMAP.zh-CN.md).
+
+Version strategy and competitor findings: [VERSIONING.md](VERSIONING.md).
