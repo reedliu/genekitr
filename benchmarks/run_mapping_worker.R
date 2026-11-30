@@ -6,15 +6,19 @@ q <- utils::read.delim(file.path(out, "queries.tsv"), colClasses = "character",
 predictions <- data.frame(tool=character(), query_id=character(), target_id=character())
 runs <- data.frame(tool=profile, query_id=q$query_id, status="ok", detail="completed")
 meta <- list(profile=profile, species="Homo sapiens", target="NCBI Entrez Gene ID")
+orgdb_profile <- profile %in% c("AnnotationDbi", "clusterProfiler_bitr")
 if (profile == "genekitr_legacy_unique") {
   library(genekitr)
-} else if (profile != "AnnotationDbi") {
+} else if (!orgdb_profile) {
   devtools::load_all(root, quiet=TRUE)
 }
-if (profile == "AnnotationDbi") {
+if (orgdb_profile) {
   library(AnnotationDbi)
   db <- org.Hs.eg.db::org.Hs.eg.db
   meta$AnnotationDbi_version <- as.character(utils::packageVersion("AnnotationDbi"))
+  if (profile == "clusterProfiler_bitr") {
+    meta$clusterProfiler_version <- as.character(utils::packageVersion("clusterProfiler"))
+  }
   meta$OrgDb_version <- as.character(utils::packageVersion("org.Hs.eg.db"))
   meta$OrgDb_metadata <- AnnotationDbi::metadata(db)
 } else {
@@ -28,8 +32,24 @@ add <- function(ids, values) {
   if (any(good)) predictions <<- rbind(predictions,
     data.frame(tool=profile,query_id=ids[good],target_id=as.character(values[good])))
 }
+if (!orgdb_profile) {
+  convert <- genekitr::transId
+  normalize_id <- function(id) {
+    ns <- asNamespace("genekitr")
+    get("replace_back", ns)(get("replace_greek", ns)(id))
+  }
+  if (profile == "genekitr_current_unique") {
+    # Reuse the pre-change implementation in the same mapping environment.
+    baseline <- file.path(root, "benchmarks", "results", "hgnc-pilot-2026-11-30",
+                          "implementation", "genInfo.R")
+    functions <- new.env(parent=environment(convert))
+    sys.source(baseline, envir=functions)
+    environment(convert) <- functions
+    meta$baseline_file_md5 <- unname(tools::md5sum(baseline))
+  }
+}
 start <- proc.time()[["elapsed"]]
-if (profile == "genekitr_audit_strict") {
+if (profile %in% c("genekitr_audit_strict", "genekitr_audit_candidates")) {
   # Mapping uses the Genekitr backend, NEVER the HGNC gold table.
   annotation <- fst::read.fst(file.path(cache,"hsapiens_anno.fst"))
   reference <- unique(annotation[c("entrezid","symbol","ensembl","ncbi_alias","ensembl_alias")])
@@ -41,7 +61,13 @@ if (profile == "genekitr_audit_strict") {
                     organism="Homo sapiens")
   meta$reference_rows <- nrow(reference)
   meta$release <- "unknown; backend cache fingerprints recorded"
-  add(q$query_id,audit$mapping$gene_id)
+  if (profile == "genekitr_audit_candidates") {
+    preferred <- audit$candidates[audit$candidates$preferred, , drop=FALSE]
+    add(q$query_id[preferred$input_row_id], preferred$candidate_gene_id)
+    meta$prediction_policy <- "all preferred candidates, including unresolved ties"
+  } else {
+    add(q$query_id,audit$mapping$gene_id)
+  }
   utils::write.table(audit$mapping,file.path(out,paste0(profile,"-audit.tsv")),
                      sep="\t",quote=TRUE,row.names=FALSE,na="")
 } else {
@@ -49,16 +75,21 @@ if (profile == "genekitr_audit_strict") {
     rows <- which(q$stratum == stratum)
     keys <- q$input_id[rows]
     result <- tryCatch({
-      if (profile == "AnnotationDbi") {
+      if (orgdb_profile) {
         keytype <- if (q$input_type[rows[1]] == "ensembl") "ENSEMBL" else
           if (stratum == "official_symbol") "SYMBOL" else "ALIAS"
         usable <- intersect(keys,AnnotationDbi::keys(db,keytype=keytype))
         if (!length(usable)) data.frame(input_id=character(),entrezid=character()) else {
-          x <- AnnotationDbi::select(db,keys=usable,columns="ENTREZID",keytype=keytype)
+          x <- if (profile == "clusterProfiler_bitr") {
+            clusterProfiler::bitr(usable, fromType=keytype, toType="ENTREZID",
+                                  OrgDb=db, drop=FALSE)
+          } else {
+            AnnotationDbi::select(db,keys=usable,columns="ENTREZID",keytype=keytype)
+          }
           data.frame(input_id=x[[keytype]],entrezid=x$ENTREZID)
         }
       } else {
-        transId(keys,transTo="entrez",org="human",
+        convert(keys,transTo="entrez",org="human",
                 unique=profile != "genekitr_current_all",keepNA=TRUE)
       }
     },error=function(e) e)
@@ -70,16 +101,31 @@ if (profile == "genekitr_audit_strict") {
       runs$status[rows] <- if (no_match) "ok" else "error"
       runs$detail[rows] <- if (no_match) "explicit_no_match_rejection" else "mapping_call_error"
     } else if (nrow(result)) {
-      for (i in seq_len(nrow(result))) {
-        ix <- rows[keys == as.character(result$input_id[i])]
-        if (!length(ix)) stop("Mapping response contains an unknown input.")
-        add(q$query_id[ix], rep(result$entrezid[i],length(ix)))
+      response_ids <- as.character(result$input_id)
+      response_keys <- if (orgdb_profile) keys else normalize_id(keys)
+      # Only assign a normalized response when its original input is unique.
+      indices <- lapply(response_ids, function(id) {
+        if (is.na(id)) return(integer())
+        which(response_keys == id)
+      })
+      if (any(lengths(indices) == 0L)) {
+        runs$status[rows] <- "error"
+        runs$detail[rows] <- "unexpected_response_identifier"
+        next
       }
+      collided <- unique(unlist(indices[lengths(indices) > 1L], use.names=FALSE))
+      if (length(collided)) {
+        runs$status[rows[collided]] <- "error"
+        runs$detail[rows[collided]] <- "nonunique_normalized_response_identifier"
+      }
+      matched <- lengths(indices) == 1L
+      add(q$query_id[rows[unlist(indices[matched], use.names=FALSE)]],
+          result$entrezid[matched])
     }
   }
 }
 meta$mapping_elapsed_seconds <- proc.time()[["elapsed"]] - start
-if (profile != "AnnotationDbi") {
+if (!orgdb_profile) {
   files <- list.files(cache,pattern="^hsapiens_.*\\.fst$",full.names=TRUE)
   meta$annotation_md5_after <- as.list(stats::setNames(unname(tools::md5sum(files)),basename(files)))
 }

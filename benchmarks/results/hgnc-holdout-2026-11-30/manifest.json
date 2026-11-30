@@ -1,0 +1,469 @@
+{
+  "protocol_version": "hgnc-pilot-v1",
+  "seed": "genekitr-hgnc-pilot-v1-holdout",
+  "excluded_truth_sha256": "d668220c78fbcd96229aa47680ebbf93b5db94b35cc77ee4b8c1f49d375620a7",
+  "target_namespace": "NCBI Entrez Gene ID",
+  "species": "Homo sapiens",
+  "reference_source": "https://storage.googleapis.com/public-download-files/hgnc/tsv/tsv/hgnc_complete_set.txt",
+  "reference_sha256": "46b83736ec351f15e22331575dce2f08416c5233765b26a08c65e6b42e56b651",
+  "reference_headers": {
+    "Content-Type": "text/plain;charset=utf-8",
+    "X-GUploader-UploadID": "AFy3sg1_0mNX0Tb-MRhoi_rI0LLSYCuZvMJpH9QsLzJ7nUOfFVR2o1Pj1dXxG56VlCake0HqmN9ljw",
+    "Date": "Mon, 30 Nov 2026 08:26:32 GMT",
+    "Cache-Control": "no-store",
+    "Expires": "Tue, 30 Nov 2027 08:26:32 GMT",
+    "Last-Modified": "Mon, 23 Nov 2026 17:19:30 GMT",
+    "ETag": "\"503e0fb117366fb16b4a7cd8f12403ea\"",
+    "x-goog-generation": "1795454370152629",
+    "x-goog-metageneration": "1",
+    "x-goog-stored-content-encoding": "identity",
+    "x-goog-stored-content-length": "17037207",
+    "x-goog-hash": "crc32c=hwRipA==",
+    "x-goog-storage-class": "STANDARD",
+    "Accept-Ranges": "bytes",
+    "Content-Length": "17037207",
+    "Server": "UploadServer",
+    "Alt-Svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+    "Connection": "close"
+  },
+  "reference_approved_records": 45470,
+  "n_queries": 480,
+  "query_sha256": "f5619b68fe2603ba9e7b1e3e83f752431e4ed6b4b09aa66e3d9afc52b0750a47",
+  "truth_sha256": "1b0f6454657f4b6e05fe99653a70cc90b6b9e1b88ba57471948f1f7a247d8e52",
+  "task_scope": "Reference associations, not inferred user intent.",
+  "negative_scope": "Easy artificial strings absent from the HGNC snapshot.",
+  "reference_missing_target_rule": "Exclude queries if any implicated approved HGNC identity lacks one numeric Entrez cross-reference.",
+  "selection": "Deterministic hash order; no performance-based case selection.",
+  "preparation_utc": "2026-11-30T08:54:51.684747+00:00",
+  "profiles": {
+    "gconvert": {
+      "api_version": "convert API",
+      "database_release": "unknown; response archived",
+      "elapsed_seconds": 5.740339875221252,
+      "raw_sha256": "0538f1d653b457adbfe8c6ecfd22686f114781939db2eca52215c77fff46423c",
+      "n_errors": 0
+    },
+    "mygene": {
+      "api_version": "v3",
+      "database_release": "unknown; response archived",
+      "elapsed_seconds": 5.204850375186652,
+      "raw_sha256": "37e4ec7f510e298d2881ba5214cd72cb0f5a5414fec4f28ab2550790904ed884",
+      "n_errors": 0
+    },
+    "clusterProfiler_bitr": {
+      "profile": "clusterProfiler_bitr",
+      "species": "Homo sapiens",
+      "target": "NCBI Entrez Gene ID",
+      "AnnotationDbi_version": "1.74.0",
+      "clusterProfiler_version": "4.20.0",
+      "OrgDb_version": "3.23.1",
+      "OrgDb_metadata": [
+        {
+          "name": "DBSCHEMAVERSION",
+          "value": "2.1"
+        },
+        {
+          "name": "Db type",
+          "value": "OrgDb"
+        },
+        {
+          "name": "Supporting package",
+          "value": "AnnotationDbi"
+        },
+        {
+          "name": "DBSCHEMA",
+          "value": "HUMAN_DB"
+        },
+        {
+          "name": "ORGANISM",
+          "value": "Homo sapiens"
+        },
+        {
+          "name": "SPECIES",
+          "value": "Human"
+        },
+        {
+          "name": "EGSOURCEDATE",
+          "value": "2026-Mar18"
+        },
+        {
+          "name": "EGSOURCENAME",
+          "value": "Entrez Gene"
+        },
+        {
+          "name": "EGSOURCEURL",
+          "value": "ftp://ftp.ncbi.nlm.nih.gov/gene/DATA"
+        },
+        {
+          "name": "CENTRALID",
+          "value": "EG"
+        },
+        {
+          "name": "TAXID",
+          "value": "9606"
+        },
+        {
+          "name": "GOSOURCENAME",
+          "value": "Gene Ontology"
+        },
+        {
+          "name": "GOSOURCEURL",
+          "value": "https://current.geneontology.org/ontology/go-basic.obo"
+        },
+        {
+          "name": "GOSOURCEDATE",
+          "value": "2026-01-23"
+        },
+        {
+          "name": "GOEGSOURCEDATE",
+          "value": "2026-Mar18"
+        },
+        {
+          "name": "GOEGSOURCENAME",
+          "value": "Entrez Gene"
+        },
+        {
+          "name": "GOEGSOURCEURL",
+          "value": "ftp://ftp.ncbi.nlm.nih.gov/gene/DATA"
+        },
+        {
+          "name": "KEGGSOURCENAME",
+          "value": "KEGG GENOME"
+        },
+        {
+          "name": "KEGGSOURCEURL",
+          "value": "ftp://ftp.genome.jp/pub/kegg/genomes"
+        },
+        {
+          "name": "KEGGSOURCEDATE",
+          "value": "2011-Mar15"
+        },
+        {
+          "name": "GPSOURCENAME",
+          "value": "UCSC Genome Bioinformatics (Homo sapiens)"
+        },
+        {
+          "name": "GPSOURCEURL",
+          "value": "ftp://hgdownload.cse.ucsc.edu/goldenPath/hg38/database"
+        },
+        {
+          "name": "GPSOURCEDATE",
+          "value": "UTC-Mar19"
+        },
+        {
+          "name": "ENSOURCEDATE",
+          "value": "2025-Sep03"
+        },
+        {
+          "name": "ENSOURCENAME",
+          "value": "Ensembl"
+        },
+        {
+          "name": "ENSOURCEURL",
+          "value": "ftp://ftp.ensembl.org/pub/current_fasta"
+        },
+        {
+          "name": "UPSOURCENAME",
+          "value": "Uniprot"
+        },
+        {
+          "name": "UPSOURCEURL",
+          "value": "http://www.UniProt.org/"
+        },
+        {
+          "name": "UPSOURCEDATE",
+          "value": "Fri Mar 20 10:22:53 2026"
+        }
+      ],
+      "mapping_elapsed_seconds": 4.552,
+      "n_error_queries": 0
+    },
+    "genekitr_v2_exact_symbol": {
+      "profile": "genekitr_v2_exact_symbol",
+      "species": "Homo sapiens",
+      "target": "NCBI Entrez Gene ID",
+      "package_version": "1.3.0.9003",
+      "annotation_md5_before": {
+        "hsapiens_anno.fst": "c9c0b4f1da68ff629b3631a73075520d",
+        "hsapiens_ensembl_order.fst": "d84c465d3d6af3108b76dee76b2fe468",
+        "hsapiens_entrezid_order.fst": "18cc439f4ea8c246719ba0b382c96c91",
+        "hsapiens_symbol_order.fst": "1748fb9d27d8aae19b7fa7ead9b972de",
+        "hsapiens_v19_anno.fst": "ff279018838f2b8144f71da1c6c3c384",
+        "hsapiens_v19_symbol_order.fst": "d62b3566efcc6ee26ec8a539336259f4"
+      },
+      "mapping_elapsed_seconds": 15.072,
+      "annotation_md5_after": {
+        "hsapiens_anno.fst": "c9c0b4f1da68ff629b3631a73075520d",
+        "hsapiens_ensembl_order.fst": "d84c465d3d6af3108b76dee76b2fe468",
+        "hsapiens_entrezid_order.fst": "18cc439f4ea8c246719ba0b382c96c91",
+        "hsapiens_symbol_order.fst": "1748fb9d27d8aae19b7fa7ead9b972de",
+        "hsapiens_v19_anno.fst": "ff279018838f2b8144f71da1c6c3c384",
+        "hsapiens_v19_symbol_order.fst": "d62b3566efcc6ee26ec8a539336259f4"
+      },
+      "n_error_queries": 0
+    },
+    "genekitr_legacy_unique": {
+      "profile": "genekitr_legacy_unique",
+      "species": "Homo sapiens",
+      "target": "NCBI Entrez Gene ID",
+      "package_version": "1.2.8",
+      "annotation_md5_before": {
+        "hsapiens_anno.fst": "c9c0b4f1da68ff629b3631a73075520d",
+        "hsapiens_ensembl_order.fst": "d84c465d3d6af3108b76dee76b2fe468",
+        "hsapiens_entrezid_order.fst": "18cc439f4ea8c246719ba0b382c96c91",
+        "hsapiens_symbol_order.fst": "1748fb9d27d8aae19b7fa7ead9b972de",
+        "hsapiens_v19_anno.fst": "ff279018838f2b8144f71da1c6c3c384",
+        "hsapiens_v19_symbol_order.fst": "d62b3566efcc6ee26ec8a539336259f4"
+      },
+      "mapping_elapsed_seconds": 15.366,
+      "annotation_md5_after": {
+        "hsapiens_anno.fst": "c9c0b4f1da68ff629b3631a73075520d",
+        "hsapiens_ensembl_order.fst": "d84c465d3d6af3108b76dee76b2fe468",
+        "hsapiens_entrezid_order.fst": "18cc439f4ea8c246719ba0b382c96c91",
+        "hsapiens_symbol_order.fst": "1748fb9d27d8aae19b7fa7ead9b972de",
+        "hsapiens_v19_anno.fst": "ff279018838f2b8144f71da1c6c3c384",
+        "hsapiens_v19_symbol_order.fst": "d62b3566efcc6ee26ec8a539336259f4"
+      },
+      "n_error_queries": 40
+    },
+    "genekitr_current_unique": {
+      "profile": "genekitr_current_unique",
+      "species": "Homo sapiens",
+      "target": "NCBI Entrez Gene ID",
+      "package_version": "1.3.0.9003",
+      "annotation_md5_before": {
+        "hsapiens_anno.fst": "c9c0b4f1da68ff629b3631a73075520d",
+        "hsapiens_ensembl_order.fst": "d84c465d3d6af3108b76dee76b2fe468",
+        "hsapiens_entrezid_order.fst": "18cc439f4ea8c246719ba0b382c96c91",
+        "hsapiens_symbol_order.fst": "1748fb9d27d8aae19b7fa7ead9b972de",
+        "hsapiens_v19_anno.fst": "ff279018838f2b8144f71da1c6c3c384",
+        "hsapiens_v19_symbol_order.fst": "d62b3566efcc6ee26ec8a539336259f4"
+      },
+      "baseline_file_md5": "47ebfae77a95589619e0a11e8c7841e8",
+      "mapping_elapsed_seconds": 15.077,
+      "annotation_md5_after": {
+        "hsapiens_anno.fst": "c9c0b4f1da68ff629b3631a73075520d",
+        "hsapiens_ensembl_order.fst": "d84c465d3d6af3108b76dee76b2fe468",
+        "hsapiens_entrezid_order.fst": "18cc439f4ea8c246719ba0b382c96c91",
+        "hsapiens_symbol_order.fst": "1748fb9d27d8aae19b7fa7ead9b972de",
+        "hsapiens_v19_anno.fst": "ff279018838f2b8144f71da1c6c3c384",
+        "hsapiens_v19_symbol_order.fst": "d62b3566efcc6ee26ec8a539336259f4"
+      },
+      "n_error_queries": 0
+    },
+    "genekitr_audit_strict": {
+      "profile": "genekitr_audit_strict",
+      "species": "Homo sapiens",
+      "target": "NCBI Entrez Gene ID",
+      "package_version": "1.3.0.9003",
+      "annotation_md5_before": {
+        "hsapiens_anno.fst": "c9c0b4f1da68ff629b3631a73075520d",
+        "hsapiens_ensembl_order.fst": "d84c465d3d6af3108b76dee76b2fe468",
+        "hsapiens_entrezid_order.fst": "18cc439f4ea8c246719ba0b382c96c91",
+        "hsapiens_symbol_order.fst": "1748fb9d27d8aae19b7fa7ead9b972de",
+        "hsapiens_v19_anno.fst": "ff279018838f2b8144f71da1c6c3c384",
+        "hsapiens_v19_symbol_order.fst": "d62b3566efcc6ee26ec8a539336259f4"
+      },
+      "reference_rows": 205219,
+      "release": "unknown; backend cache fingerprints recorded",
+      "mapping_elapsed_seconds": 8.483,
+      "annotation_md5_after": {
+        "hsapiens_anno.fst": "c9c0b4f1da68ff629b3631a73075520d",
+        "hsapiens_ensembl_order.fst": "d84c465d3d6af3108b76dee76b2fe468",
+        "hsapiens_entrezid_order.fst": "18cc439f4ea8c246719ba0b382c96c91",
+        "hsapiens_symbol_order.fst": "1748fb9d27d8aae19b7fa7ead9b972de",
+        "hsapiens_v19_anno.fst": "ff279018838f2b8144f71da1c6c3c384",
+        "hsapiens_v19_symbol_order.fst": "d62b3566efcc6ee26ec8a539336259f4"
+      },
+      "n_error_queries": 0
+    },
+    "AnnotationDbi": {
+      "profile": "AnnotationDbi",
+      "species": "Homo sapiens",
+      "target": "NCBI Entrez Gene ID",
+      "AnnotationDbi_version": "1.74.0",
+      "OrgDb_version": "3.23.1",
+      "OrgDb_metadata": [
+        {
+          "name": "DBSCHEMAVERSION",
+          "value": "2.1"
+        },
+        {
+          "name": "Db type",
+          "value": "OrgDb"
+        },
+        {
+          "name": "Supporting package",
+          "value": "AnnotationDbi"
+        },
+        {
+          "name": "DBSCHEMA",
+          "value": "HUMAN_DB"
+        },
+        {
+          "name": "ORGANISM",
+          "value": "Homo sapiens"
+        },
+        {
+          "name": "SPECIES",
+          "value": "Human"
+        },
+        {
+          "name": "EGSOURCEDATE",
+          "value": "2026-Mar18"
+        },
+        {
+          "name": "EGSOURCENAME",
+          "value": "Entrez Gene"
+        },
+        {
+          "name": "EGSOURCEURL",
+          "value": "ftp://ftp.ncbi.nlm.nih.gov/gene/DATA"
+        },
+        {
+          "name": "CENTRALID",
+          "value": "EG"
+        },
+        {
+          "name": "TAXID",
+          "value": "9606"
+        },
+        {
+          "name": "GOSOURCENAME",
+          "value": "Gene Ontology"
+        },
+        {
+          "name": "GOSOURCEURL",
+          "value": "https://current.geneontology.org/ontology/go-basic.obo"
+        },
+        {
+          "name": "GOSOURCEDATE",
+          "value": "2026-01-23"
+        },
+        {
+          "name": "GOEGSOURCEDATE",
+          "value": "2026-Mar18"
+        },
+        {
+          "name": "GOEGSOURCENAME",
+          "value": "Entrez Gene"
+        },
+        {
+          "name": "GOEGSOURCEURL",
+          "value": "ftp://ftp.ncbi.nlm.nih.gov/gene/DATA"
+        },
+        {
+          "name": "KEGGSOURCENAME",
+          "value": "KEGG GENOME"
+        },
+        {
+          "name": "KEGGSOURCEURL",
+          "value": "ftp://ftp.genome.jp/pub/kegg/genomes"
+        },
+        {
+          "name": "KEGGSOURCEDATE",
+          "value": "2011-Mar15"
+        },
+        {
+          "name": "GPSOURCENAME",
+          "value": "UCSC Genome Bioinformatics (Homo sapiens)"
+        },
+        {
+          "name": "GPSOURCEURL",
+          "value": "ftp://hgdownload.cse.ucsc.edu/goldenPath/hg38/database"
+        },
+        {
+          "name": "GPSOURCEDATE",
+          "value": "UTC-Mar19"
+        },
+        {
+          "name": "ENSOURCEDATE",
+          "value": "2025-Sep03"
+        },
+        {
+          "name": "ENSOURCENAME",
+          "value": "Ensembl"
+        },
+        {
+          "name": "ENSOURCEURL",
+          "value": "ftp://ftp.ensembl.org/pub/current_fasta"
+        },
+        {
+          "name": "UPSOURCENAME",
+          "value": "Uniprot"
+        },
+        {
+          "name": "UPSOURCEURL",
+          "value": "http://www.UniProt.org/"
+        },
+        {
+          "name": "UPSOURCEDATE",
+          "value": "Fri Mar 20 10:22:53 2026"
+        }
+      ],
+      "mapping_elapsed_seconds": 2.804,
+      "n_error_queries": 0
+    },
+    "genekitr_audit_candidates": {
+      "profile": "genekitr_audit_candidates",
+      "species": "Homo sapiens",
+      "target": "NCBI Entrez Gene ID",
+      "package_version": "1.3.0.9003",
+      "annotation_md5_before": {
+        "hsapiens_anno.fst": "c9c0b4f1da68ff629b3631a73075520d",
+        "hsapiens_ensembl_order.fst": "d84c465d3d6af3108b76dee76b2fe468",
+        "hsapiens_entrezid_order.fst": "18cc439f4ea8c246719ba0b382c96c91",
+        "hsapiens_symbol_order.fst": "1748fb9d27d8aae19b7fa7ead9b972de",
+        "hsapiens_v19_anno.fst": "ff279018838f2b8144f71da1c6c3c384",
+        "hsapiens_v19_symbol_order.fst": "d62b3566efcc6ee26ec8a539336259f4"
+      },
+      "reference_rows": 205219,
+      "release": "unknown; backend cache fingerprints recorded",
+      "prediction_policy": "all preferred candidates, including unresolved ties",
+      "mapping_elapsed_seconds": 4.95,
+      "annotation_md5_after": {
+        "hsapiens_anno.fst": "c9c0b4f1da68ff629b3631a73075520d",
+        "hsapiens_ensembl_order.fst": "d84c465d3d6af3108b76dee76b2fe468",
+        "hsapiens_entrezid_order.fst": "18cc439f4ea8c246719ba0b382c96c91",
+        "hsapiens_symbol_order.fst": "1748fb9d27d8aae19b7fa7ead9b972de",
+        "hsapiens_v19_anno.fst": "ff279018838f2b8144f71da1c6c3c384",
+        "hsapiens_v19_symbol_order.fst": "d62b3566efcc6ee26ec8a539336259f4"
+      },
+      "n_error_queries": 0
+    }
+  },
+  "status": "pilot; not a validated superiority claim",
+  "source_fingerprints": {
+    "R/auditId.R": "935fb2dd1b582bc0c2320efa68bc5133ac71635363ba0f4b72c8ad697e626adf",
+    "R/transID.R": "310407635a33ce5ede4a6ba49182dd03953f937acf21ea969331abbf74652887",
+    "R/genInfo.R": "f7078de0f24c947a429d2ccd488099ba1e2f80bd35fe920d2f2b4568a0bb09d8",
+    "R/scoreIdMappings.R": "772873522f49bfc0955533f4a7ad455f6492f0d2985f4453666af61c0cff9364",
+    "benchmarks/run_mapping_worker.R": "294de7d9748163785f7f25c3c755be2884dd98166735d021a94155e7ff703f2b"
+  },
+  "protocol": "new HGNC inputs and target IDs disjoint from development pilot",
+  "original_manifest_sha256": "4ba421bc98839868ef85cea2c2d03101d45c2a522f20b17a5aa28348fe83786b",
+  "execution_utc": "2026-11-30T08:55:25.439574+00:00",
+  "Ensembl_BioMart": {
+    "release": 116,
+    "endpoint": "https://jun2026.archive.ensembl.org/biomart/martservice",
+    "filters": [
+      "hgnc_symbol",
+      "external_synonym",
+      "ensembl_gene_id"
+    ]
+  },
+  "bioDBnet": {
+    "endpoint": "https://biodbnet-abcc.ncifcrf.gov/webServices/rest.php/biodbnetRestApi.json",
+    "database_release": "not reported by the endpoint",
+    "taxon": 9606,
+    "typed_symbol_synonym_and_ensembl": true
+  },
+  "DAVID": {
+    "endpoint": "https://davidbioinformatics.nih.gov/REST",
+    "database_release": "not reported by the endpoint",
+    "workflow": "web workspace ID resolution, followed by Entrez conversion"
+  },
+  "new_mapping_source_sha256": "f7078de0f24c947a429d2ccd488099ba1e2f80bd35fe920d2f2b4568a0bb09d8",
+  "genekitr_annotation_cache_consistent": true,
+  "disjoint_input_and_reference_targets_verified": true
+}

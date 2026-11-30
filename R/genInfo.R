@@ -2,7 +2,7 @@
 #'
 #' @param id Gene id (symbol, ensembl or entrez id) or uniprot id. If this argument is NULL, return all gene info.
 #' @param org Latin organism shortname from `ensOrg_name`. Default is human.
-#' @param unique Logical, if one-to-many mapping occurs, only keep one record with fewest NA. Default is FALSE.
+#' @param unique Logical. When TRUE, prefer a matching human symbol with HGNC support and a unique Entrez target, then use the existing record selection rules. Default is FALSE.
 #' @param keepNA If some id has no match at all, keep it or not. Default is TRUE.
 #' @param hgVersion Select human genome build version from "v38" (default) and "v19".
 #' @importFrom dplyr filter mutate arrange relocate select all_of if_any everything
@@ -109,6 +109,21 @@ genInfo <- function(id = NULL,
     if (unique & length(tomany_id) != 0) {
       sub <- gene_info %>% dplyr::filter(input_id %in% tomany_id)
       other <- gene_info %>% dplyr::filter(!input_id %in% tomany_id)
+
+      # Prefer a human symbol supported by HGNC and an Entrez cross-reference.
+      # Annotation-only rows without a target or nomenclature evidence can
+      # represent historical names, so they must not displace existing matches.
+      if (keytype == "symbol" &&
+          all(c("symbol", "hgnc_id", "entrezid") %in% names(sub))) {
+        supported_symbol <- !is.na(sub$symbol) &
+          tolower(sub$symbol) == tolower(sub$input_id) &
+          grepl("^HGNC:[0-9]+$", sub$hgnc_id) &
+          grepl("^[0-9]+$", sub$entrezid)
+        supported_targets <- unique(sub[supported_symbol, c("input_id", "entrezid"), drop = FALSE])
+        target_counts <- table(supported_targets$input_id)
+        resolved_symbols <- names(target_counts)[target_counts == 1L]
+        sub <- sub[supported_symbol | !sub$input_id %in% resolved_symbols, , drop = FALSE]
+      }
 
       # if has entrezid and ensembl column: with exact symbol > minimal entrezid > assembled chr
       if (all(c("entrezid", "chr") %in% colnames(gene_info))) {

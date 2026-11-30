@@ -32,8 +32,10 @@ for (tool in unique(runs$tool)) {
 review$review_status <- "pending_source_adjudication"
 write_tsv(review[discordant,,drop=FALSE],"discordance-review.tsv")
 tools <- unique(runs$tool)
-comparisons <- do.call(rbind,lapply(setdiff(tools,"genekitr_audit_strict"),function(t) {
-  compareIdMappings(scored,"genekitr_audit_strict",t,n_boot=2000,seed=20261130)
+lead <- if ("genekitr_v2_exact_symbol" %in% tools) "genekitr_v2_exact_symbol" else
+  "genekitr_audit_strict"
+comparisons <- do.call(rbind,lapply(setdiff(tools, lead),function(t) {
+  compareIdMappings(scored,lead,t,n_boot=2000,seed=20261130)
 }))
 write_tsv(comparisons,"paired-yield-differences.tsv")
 m <- scored$metrics[scored$metrics$stratum=="ALL",]

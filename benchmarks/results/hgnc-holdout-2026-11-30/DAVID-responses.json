@@ -1,0 +1,2152 @@
+{
+  "official_symbol": {
+    "resolution": {
+      "list_name": "public-id-benchmark",
+      "list_type": 1,
+      "taxon_id": 9606,
+      "unmapped_user_ids": [],
+      "percent_mapped": 100.0,
+      "columns": [
+        "ID Type",
+        "User ID",
+        "User Value",
+        "DAVID ID",
+        "DAVID Gene Name"
+      ],
+      "data": [
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "LY6G6F",
+          259215,
+          "lymphocyte antigen 6 family member G6F(LY6G6F)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "DRICH1",
+          51233,
+          "aspartate rich 1(DRICH1)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "AQP6",
+          363,
+          "aquaporin 6(AQP6)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "RPL10P7",
+          442086,
+          "ribosomal protein L10 pseudogene 7(RPL10P7)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "LINC02222",
+          105377765,
+          "long independently transcribed non-coding RNA 2222(LINC02222)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "TRW-CCA3-3",
+          100189112,
+          "tRNA-Trp (anticodon CCA) 3-3(TRW-CCA3-3)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "KCNJ13",
+          3769,
+          "potassium inwardly rectifying channel subfamily J member 13(KCNJ13)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "SLC20A2",
+          6575,
+          "solute carrier family 20 member 2(SLC20A2)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "EGFR-AS1",
+          100507500,
+          "EGFR antisense RNA 1(EGFR-AS1)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "RNU6-876P",
+          106481455,
+          "RNA, U6 small nuclear 876, pseudogene(RNU6-876P)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "OR5M8",
+          219484,
+          "olfactory receptor family 5 subfamily M member 8(OR5M8)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "CD37",
+          951,
+          "CD37 molecule(CD37)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "RNU6-374P",
+          106481296,
+          "RNA, U6 small nuclear 374, pseudogene(RNU6-374P)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "RNU7-11P",
+          100147759,
+          "RNA, U7 small nuclear 11 pseudogene(RNU7-11P)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "ELL3",
+          80237,
+          "elongation factor for RNA polymerase II 3(ELL3)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "RNU7-134P",
+          106480820,
+          "RNA, U7 small nuclear 134 pseudogene(RNU7-134P)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "ATP2B4",
+          493,
+          "ATPase plasma membrane Ca2+ transporting 4(ATP2B4)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "LINC02531",
+          105377896,
+          "long independently transcribed non-coding RNA 2531(LINC02531)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "BARD1",
+          580,
+          "BRCA1 associated RING domain 1(BARD1)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "IGHVIV-44-1",
+          28337,
+          "immunoglobulin heavy variable (IV)-44-1 (pseudogene)(IGHVIV-44-1)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "PALLD-AS1",
+          107986199,
+          "PALLD antisense RNA 1(PALLD-AS1)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "SERTAD2",
+          9792,
+          "SERTA domain containing 2(SERTAD2)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "DYRK2",
+          8445,
+          "dual specificity tyrosine phosphorylation regulated kinase 2(DYRK2)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "ZNF26",
+          7574,
+          "zinc finger protein 26(ZNF26)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "HCG4P9",
+          353014,
+          "HLA complex group 4 pseudogene 9(HCG4P9)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "SNHG5",
+          387066,
+          "small nucleolar RNA host gene 5(SNHG5)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "TMEM203",
+          94107,
+          "transmembrane protein 203(TMEM203)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "RXRB",
+          6257,
+          "retinoid X receptor beta(RXRB)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "HEATR5B",
+          54497,
+          "HEAT repeat containing 5B(HEATR5B)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "C5",
+          727,
+          "complement C5(C5)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "ZDHHC12-DT",
+          100506100,
+          "ZDHHC12 divergent transcript(ZDHHC12-DT)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "CDH18",
+          1016,
+          "cadherin 18(CDH18)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "TRE-CTC12-1",
+          100189440,
+          "tRNA-Glu (CTC) 12-1(TRE-CTC12-1)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "TIMM9P2",
+          100862727,
+          "TIMM9 pseudogene 2(TIMM9P2)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "KIF23",
+          9493,
+          "kinesin family member 23(KIF23)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "LINC02865",
+          116435283,
+          "long independently transcribed non-coding RNA 2865(LINC02865)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "ASTN2",
+          23245,
+          "astrotactin 2(ASTN2)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "TRA-AGC10-1",
+          100189128,
+          "tRNA-Ala (anticodon AGC) 10-1(TRA-AGC10-1)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "VPS33B-DT",
+          101926911,
+          "VPS33B divergent transcript(VPS33B-DT)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "LINC01142",
+          284688,
+          "long independently transcribed non-coding RNA 1142(LINC01142)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "OR7E159P",
+          403299,
+          "olfactory receptor family 7 subfamily E member 159 pseudogene(OR7E159P)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "SEMA3G",
+          56920,
+          "semaphorin 3G(SEMA3G)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "TRL-CAG1-3",
+          100189316,
+          "tRNA-Leu (anticodon CAG) 1-3(TRL-CAG1-3)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "RNF14",
+          9604,
+          "ring finger protein 14(RNF14)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "BPIFB9P",
+          402016,
+          "BPI fold containing family B member 9, pseudogene(BPIFB9P)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "RHOH",
+          399,
+          "ras homolog family member H(RHOH)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "NPAP1P2",
+          100420829,
+          "nuclear pore associated protein 1 pseudogene 2(NPAP1P2)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "MIR549A",
+          693132,
+          "microRNA 549a(MIR549A)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "TIFAB-AS1",
+          124901073,
+          "TIFAB antisense RNA 1(TIFAB-AS1)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "DNAJC15",
+          29103,
+          "DnaJ heat shock protein family (Hsp40) member C15(DNAJC15)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "COX20P1",
+          100507102,
+          "COX20 pseudogene 1(COX20P1)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "GAR1-DT",
+          124900758,
+          "GAR1 divergent transcript(GAR1-DT)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "FAM86B2-DT",
+          100506990,
+          "FAM86B2 divergent transcript(FAM86B2-DT)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "RPS25P7",
+          100271103,
+          "ribosomal protein S25 pseudogene 7(RPS25P7)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "WASH5P",
+          375690,
+          "WASP family homolog 5, pseudogene(WASH5P)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "RNF150",
+          57484,
+          "ring finger protein 150(RNF150)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "VN1R62P",
+          100312814,
+          "vomeronasal 1 receptor 62 pseudogene(VN1R62P)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "CD84",
+          8832,
+          "CD84 molecule(CD84)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "NIPA2P4",
+          100421776,
+          "NIPA2 pseudogene 4(NIPA2P4)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "OR56A4",
+          120793,
+          "olfactory receptor family 56 subfamily A member 4(OR56A4)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "RSRC1",
+          51319,
+          "arginine and serine rich coiled-coil 1(RSRC1)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "PGS1",
+          9489,
+          "phosphatidylglycerophosphate synthase 1(PGS1)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "ARHGEF28P1",
+          127379713,
+          "ARHGEF28 pseudogene 1(ARHGEF28P1)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "HSPB3",
+          8988,
+          "heat shock protein family B (small) member 3(HSPB3)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "KRT8P48",
+          100887067,
+          "keratin 8 pseudogene 48(KRT8P48)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "MECP2",
+          4204,
+          "methyl-CpG binding protein 2(MECP2)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "CLRN2",
+          645104,
+          "clarin 2(CLRN2)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "NXNL2",
+          158046,
+          "nucleoredoxin like 2(NXNL2)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "PIR",
+          8544,
+          "pirin(PIR)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "RNA5SP35",
+          100873367,
+          "RNA, 5S ribosomal pseudogene 35(RNA5SP35)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "SLC7A6",
+          9057,
+          "solute carrier family 7 member 6(SLC7A6)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "LINC02779",
+          105372929,
+          "long independently transcribed non-coding RNA 2779(LINC02779)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "FRG2",
+          448831,
+          "FSHD region gene 2(FRG2)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "RBFA",
+          79863,
+          "ribosome binding factor A(RBFA)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "RN7SL288P",
+          106481000,
+          "RNA, 7SL, cytoplasmic 288, pseudogene(RN7SL288P)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "RNU4ATAC17P",
+          106480696,
+          "RNA, U4atac small nuclear 17, pseudogene(RNU4ATAC17P)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "BHLHE40-AS1",
+          100507582,
+          "BHLHE40 antisense RNA 1(BHLHE40-AS1)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "RBBP4P4",
+          727842,
+          "RBBP4 pseudogene 4(RBBP4P4)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "MIR6763",
+          102465975,
+          "microRNA 6763(MIR6763)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "UGGT2",
+          55757,
+          "UDP-glucose glycoprotein glucosyltransferase 2(UGGT2)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "RAET1G",
+          353091,
+          "retinoic acid early transcript 1G(RAET1G)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "PKMYT1AR",
+          130572098,
+          "PKMYT1 associated lncRNA(PKMYT1AR)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "NANOGP11",
+          414135,
+          "Nanog homeobox pseudogene 11(NANOGP11)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "PCBP1-AS1",
+          400960,
+          "PCBP1 antisense RNA 1(PCBP1-AS1)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "SMAD2",
+          4087,
+          "SMAD family member 2(SMAD2)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "WDR89",
+          112840,
+          "WD repeat domain 89(WDR89)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "POLR3F",
+          10621,
+          "RNA polymerase III subunit F(POLR3F)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "MIR663A",
+          724033,
+          "microRNA 663a(MIR663A)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "MRPS2",
+          51116,
+          "mitochondrial ribosomal protein S2(MRPS2)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "RNA5SP296",
+          100873549,
+          "RNA, 5S ribosomal pseudogene 296(RNA5SP296)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "RNU6-520P",
+          106481345,
+          "RNA, U6 small nuclear 520, pseudogene(RNU6-520P)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "CLIP1",
+          6249,
+          "CAP-Gly domain containing linker protein 1(CLIP1)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "TRY-GTA7-1",
+          100009601,
+          "tRNA-Tyr (anticodon GTA) 7-1(TRY-GTA7-1)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "ZFP69B",
+          65243,
+          "ZFP69 zinc finger protein B(ZFP69B)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "BCORP1",
+          286554,
+          "BCL6 corepressor pseudogene 1(BCORP1)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "RNU6-223P",
+          106481248,
+          "RNA, U6 small nuclear 223, pseudogene(RNU6-223P)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "CCDC38",
+          120935,
+          "coiled-coil domain containing 38(CCDC38)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "FAM53C",
+          51307,
+          "family with sequence similarity 53 member C(FAM53C)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "ECT2L",
+          345930,
+          "epithelial cell transforming 2 like(ECT2L)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "ASH2LP3",
+          100736411,
+          "ASH2L pseudogene 3(ASH2LP3)",
+          ""
+        ]
+      ]
+    },
+    "conversion": {
+      "message": "convertDIDsTo operation successful",
+      "data": [
+        [
+          259215,
+          "259215"
+        ],
+        [
+          51233,
+          "51233"
+        ],
+        [
+          363,
+          "363"
+        ],
+        [
+          442086,
+          "442086"
+        ],
+        [
+          105377765,
+          "105377765"
+        ],
+        [
+          100189112,
+          "100189112"
+        ],
+        [
+          3769,
+          "3769"
+        ],
+        [
+          6575,
+          "6575"
+        ],
+        [
+          100507500,
+          "100507500"
+        ],
+        [
+          106481455,
+          "106481455"
+        ],
+        [
+          219484,
+          "219484"
+        ],
+        [
+          951,
+          "951"
+        ],
+        [
+          106481296,
+          "106481296"
+        ],
+        [
+          100147759,
+          "100147759"
+        ],
+        [
+          80237,
+          "80237"
+        ],
+        [
+          106480820,
+          "106480820"
+        ],
+        [
+          493,
+          "493"
+        ],
+        [
+          105377896,
+          "105377896"
+        ],
+        [
+          580,
+          "580"
+        ],
+        [
+          28337,
+          "28337"
+        ],
+        [
+          107986199,
+          "107986199"
+        ],
+        [
+          9792,
+          "9792"
+        ],
+        [
+          8445,
+          "8445"
+        ],
+        [
+          7574,
+          "7574"
+        ],
+        [
+          353014,
+          "353014"
+        ],
+        [
+          387066,
+          "387066"
+        ],
+        [
+          94107,
+          "94107"
+        ],
+        [
+          6257,
+          "6257"
+        ],
+        [
+          54497,
+          "54497"
+        ],
+        [
+          727,
+          "727"
+        ],
+        [
+          100506100,
+          "100506100"
+        ],
+        [
+          1016,
+          "1016"
+        ],
+        [
+          100189440,
+          "100189440"
+        ],
+        [
+          100862727,
+          "100862727"
+        ],
+        [
+          9493,
+          "9493"
+        ],
+        [
+          116435283,
+          "116435283"
+        ],
+        [
+          23245,
+          "23245"
+        ],
+        [
+          100189128,
+          "100189128"
+        ],
+        [
+          101926911,
+          "101926911"
+        ],
+        [
+          284688,
+          "284688"
+        ],
+        [
+          403299,
+          "403299"
+        ],
+        [
+          56920,
+          "56920"
+        ],
+        [
+          100189316,
+          "100189316"
+        ],
+        [
+          9604,
+          "9604"
+        ],
+        [
+          402016,
+          "402016"
+        ],
+        [
+          399,
+          "399"
+        ],
+        [
+          100420829,
+          "100420829"
+        ],
+        [
+          693132,
+          "693132"
+        ],
+        [
+          124901073,
+          "124901073"
+        ],
+        [
+          29103,
+          "29103"
+        ],
+        [
+          100507102,
+          "100507102"
+        ],
+        [
+          124900758,
+          "124900758"
+        ],
+        [
+          100506990,
+          "100506990"
+        ],
+        [
+          100271103,
+          "100271103"
+        ],
+        [
+          375690,
+          "375690"
+        ],
+        [
+          57484,
+          "57484"
+        ],
+        [
+          100312814,
+          "100312814"
+        ],
+        [
+          8832,
+          "8832"
+        ],
+        [
+          100421776,
+          "100421776"
+        ],
+        [
+          120793,
+          "120793"
+        ],
+        [
+          51319,
+          "51319"
+        ],
+        [
+          9489,
+          "9489"
+        ],
+        [
+          127379713,
+          "127379713"
+        ],
+        [
+          8988,
+          "8988"
+        ],
+        [
+          100887067,
+          "100887067"
+        ],
+        [
+          4204,
+          "4204"
+        ],
+        [
+          645104,
+          "645104"
+        ],
+        [
+          158046,
+          "158046"
+        ],
+        [
+          8544,
+          "8544"
+        ],
+        [
+          100873367,
+          "100873367"
+        ],
+        [
+          9057,
+          "9057"
+        ],
+        [
+          105372929,
+          "105372929"
+        ],
+        [
+          448831,
+          "448831"
+        ],
+        [
+          79863,
+          "79863"
+        ],
+        [
+          106481000,
+          "106481000"
+        ],
+        [
+          106480696,
+          "106480696"
+        ],
+        [
+          100507582,
+          "100507582"
+        ],
+        [
+          727842,
+          "727842"
+        ],
+        [
+          102465975,
+          "102465975"
+        ],
+        [
+          55757,
+          "55757"
+        ],
+        [
+          353091,
+          "353091"
+        ],
+        [
+          130572098,
+          "130572098"
+        ],
+        [
+          414135,
+          "414135"
+        ],
+        [
+          400960,
+          "400960"
+        ],
+        [
+          4087,
+          "4087"
+        ],
+        [
+          112840,
+          "112840"
+        ],
+        [
+          10621,
+          "10621"
+        ],
+        [
+          724033,
+          "724033"
+        ],
+        [
+          51116,
+          "51116"
+        ],
+        [
+          100873549,
+          "100873549"
+        ],
+        [
+          106481345,
+          "106481345"
+        ],
+        [
+          6249,
+          "6249"
+        ],
+        [
+          100009601,
+          "100009601"
+        ],
+        [
+          65243,
+          "65243"
+        ],
+        [
+          286554,
+          "286554"
+        ],
+        [
+          106481248,
+          "106481248"
+        ],
+        [
+          120935,
+          "120935"
+        ],
+        [
+          51307,
+          "51307"
+        ],
+        [
+          345930,
+          "345930"
+        ],
+        [
+          100736411,
+          "100736411"
+        ]
+      ]
+    }
+  },
+  "previous_symbol": {
+    "detail": "No data found"
+  },
+  "unique_alias": {
+    "detail": "No data found"
+  },
+  "shared_alias": {
+    "resolution": {
+      "list_name": "public-id-benchmark",
+      "list_type": 1,
+      "taxon_id": 9606,
+      "unmapped_user_ids": [
+        "STK1",
+        "KOX21",
+        "ARIP1",
+        "p31",
+        "NEP",
+        "REF1",
+        "MT2",
+        "ABC1",
+        "RAMP",
+        "DP3",
+        "PCN",
+        "KIR2DL5",
+        "OP-2",
+        "RAM",
+        "SAST",
+        "DAGK6",
+        "Sno",
+        "p32",
+        "AT2",
+        "SES1",
+        "G17",
+        "CTB",
+        "CANP",
+        "FRP",
+        "POD1",
+        "ASF",
+        "CD98",
+        "p49",
+        "GLUC",
+        "AMCD2B",
+        "BTF2",
+        "AZ1",
+        "J2",
+        "ALIEN",
+        "GGT",
+        "IL-27",
+        "PRL3",
+        "CD25",
+        "H2B.1"
+      ],
+      "percent_mapped": 2.5,
+      "columns": [
+        "ID Type",
+        "User ID",
+        "User Value",
+        "DAVID ID",
+        "DAVID Gene Name"
+      ],
+      "data": [
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "RMD1",
+          6022,
+          "rippling muscle disease 1(RMD1)",
+          ""
+        ]
+      ]
+    },
+    "conversion": {
+      "message": "convertDIDsTo operation successful",
+      "data": [
+        [
+          6022,
+          "6022"
+        ]
+      ]
+    }
+  },
+  "ensembl_gene": {
+    "resolution": {
+      "list_name": "public-id-benchmark",
+      "list_type": 1,
+      "taxon_id": 9606,
+      "unmapped_user_ids": [
+        "ENSG00000189002",
+        "ENSG00000256356",
+        "ENSG00000232845",
+        "ENSG00000223398",
+        "ENSG00000230304",
+        "ENSG00000232699",
+        "ENSG00000251439",
+        "ENSG00000213376",
+        "ENSG00000197364",
+        "ENSG00000219881",
+        "ENSG00000255714",
+        "ENSG00000228121",
+        "ENSG00000285711",
+        "ENSG00000259023",
+        "ENSG00000230865",
+        "ENSG00000233876",
+        "ENSG00000271047",
+        "ENSG00000256589"
+      ],
+      "percent_mapped": 82.0,
+      "columns": [
+        "ID Type",
+        "User ID",
+        "User Value",
+        "DAVID ID",
+        "DAVID Gene Name"
+      ],
+      "data": [
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000122642",
+          11328,
+          "FKBP prolyl isomerase 9(FKBP9)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000218109",
+          283165,
+          "KIRREL3 antisense RNA 3(KIRREL3-AS3)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000238046",
+          100873260,
+          "MT-ND5 pseudogene 22(MTND5P22)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000067992",
+          5165,
+          "pyruvate dehydrogenase kinase 3(PDK3)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000249386",
+          107075267,
+          "MT-CO2 pseudogene 9(MTCO2P9)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000136367",
+          85446,
+          "zinc finger homeobox 2(ZFHX2)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000151229",
+          114134,
+          "solute carrier family 2 member 13(SLC2A13)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000134183",
+          2780,
+          "G protein subunit alpha transducin 2(GNAT2)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000231131",
+          105378305,
+          "uncharacterized LOC105378305(LOC105378305)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000233153",
+          100505877,
+          "UBE2E2 divergent transcript(UBE2E2-DT)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000104611",
+          63898,
+          "SH2 domain containing 4A(SH2D4A)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000242482",
+          106480506,
+          "RNA, 7SL, cytoplasmic 392, pseudogene(RN7SL392P)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000186660",
+          80829,
+          "ZFP91 zinc finger protein, atypical E3 ubiquitin ligase(ZFP91)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000255183",
+          105369423,
+          "long independently transcribed non-coding RNA 2711(LINC02711)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000102100",
+          7355,
+          "solute carrier family 35 member A2(SLC35A2)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000229232",
+          106478925,
+          "keratin 18 pseudogene 53(KRT18P53)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000275128",
+          106479296,
+          "RNA, 7SL, cytoplasmic 203, pseudogene(RN7SL203P)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000145703",
+          10788,
+          "IQ motif containing GTPase activating protein 2(IQGAP2)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000272296",
+          619571,
+          "small nucleolar RNA, C/D box 96A(SNORD96A)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000162775",
+          64783,
+          "RNA binding motif protein 15(RBM15)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000254772",
+          1937,
+          "eukaryotic translation elongation factor 1 gamma(EEF1G)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000069399",
+          602,
+          "BCL3 transcription coactivator(BCL3)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000124194",
+          78997,
+          "ganglioside induced differentiation associated protein 1 like 1(GDAP1L1)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000267281",
+          114108587,
+          "ATF7-NPFF readthrough(ATF7-NPFF)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000230360",
+          401533,
+          "DEAD-box helicase 10 pseudogene 2(DDX10P2)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000111642",
+          1108,
+          "chromodomain helicase DNA binding protein 4(CHD4)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000168268",
+          64943,
+          "5'-nucleotidase domain containing 2(NT5DC2)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000154783",
+          152273,
+          "FYVE, RhoGEF and PH domain containing 5(FGD5)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000160182",
+          7031,
+          "trefoil factor 1(TFF1)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000221333",
+          100313770,
+          "microRNA 548k(MIR548K)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000114248",
+          79782,
+          "leucine rich repeat containing 31(LRRC31)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000145041",
+          9730,
+          "DDB1 and CUL4 associated factor 1(DCAF1)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000129354",
+          10053,
+          "adaptor related protein complex 1 subunit mu 2(AP1M2)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000087269",
+          8602,
+          "NOP14 nucleolar protein(NOP14)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000215939",
+          100126316,
+          "microRNA 873(MIR873)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000152778",
+          24138,
+          "interferon induced protein with tetratricopeptide repeats 5(IFIT5)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000265599",
+          100616451,
+          "microRNA 4471(MIR4471)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000258289",
+          91612,
+          "churchill domain containing 1(CHURC1)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000171155",
+          29071,
+          "C1GALT1 specific chaperone 1(C1GALT1C1)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000264792",
+          100616271,
+          "microRNA 4637(MIR4637)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000264359",
+          100421734,
+          "NIMA-related kinase 4 pseudogene 2(NEK4P2)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000140521",
+          5428,
+          "DNA polymerase gamma, catalytic subunit(POLG)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000196924",
+          2316,
+          "filamin A(FLNA)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000102871",
+          8717,
+          "TNFRSF1A associated via death domain(TRADD)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000213988",
+          7643,
+          "zinc finger protein 90(ZNF90)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000264707",
+          101927150,
+          "L3MBTL4 antisense RNA 1(L3MBTL4-AS1)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000122484",
+          79871,
+          "RNA polymerase II associated protein 2(RPAP2)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000283923",
+          102466616,
+          "microRNA 6132(MIR6132)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000222635",
+          106480092,
+          "RNA, U6 small nuclear 1203, pseudogene(RNU6-1203P)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000068912",
+          27248,
+          "endoplasmic reticulum lectin 1(ERLEC1)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000112874",
+          83594,
+          "nudix hydrolase 12(NUDT12)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000182083",
+          389090,
+          "olfactory receptor family 6 subfamily B member 2(OR6B2)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000199568",
+          26831,
+          "RNA, U5A small nuclear 1(RNU5A-1)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000112038",
+          4988,
+          "opioid receptor mu 1(OPRM1)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000229876",
+          101929244,
+          "cancer susceptibility 20(CASC20)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000185716",
+          730094,
+          "modulator of smoothened(MOSMO)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000204849",
+          647060,
+          "SPATA31 subfamily A member 1(SPATA31A1)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000283329",
+          110806297,
+          "family with sequence similarity 240 member B(FAM240B)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000257307",
+          644584,
+          "EWSR1 pseudogene 2(EWSR1P2)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000234756",
+          105378325,
+          "long independently transcribed non-coding RNA 2621(LINC02621)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000109758",
+          3083,
+          "HGF activator(HGFAC)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000100150",
+          9681,
+          "DEP domain containing 5, GATOR1 subcomplex subunit(DEPDC5)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000198265",
+          9931,
+          "helicase with zinc finger(HELZ)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000253434",
+          105375706,
+          "long independently transcribed non-coding RNA 2237(LINC02237)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000239354",
+          100271363,
+          "ribosomal protein S17 pseudogene 15(RPS17P15)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000178965",
+          127254,
+          "glutamate rich 3(ERICH3)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000070759",
+          10420,
+          "testis associated actin remodelling kinase 2(TESK2)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000266006",
+          100616470,
+          "microRNA 4488(MIR4488)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000233254",
+          728782,
+          "ribosomal protein L21 pseudogene 134(RPL21P134)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000120370",
+          92344,
+          "golgin, RAB6 interacting(GORAB)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000163960",
+          26043,
+          "UBX domain protein 7(UBXN7)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000164332",
+          134510,
+          "ubiquitin like domain containing CTD phosphatase 1(UBLCP1)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000236267",
+          124902762,
+          "lncRNA regulator of hepatic lineages 1(LNC-RHL1)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000264961",
+          100616359,
+          "microRNA 4730(MIR4730)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000170262",
+          56246,
+          "melanocortin 2 receptor accessory protein(MRAP)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000157240",
+          8321,
+          "frizzled class receptor 1(FZD1)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000169393",
+          64100,
+          "epididymal sperm binding protein 1(ELSPBP1)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000226223",
+          727969,
+          "testis specific protein Y-linked 16, pseudogene(TSPY16P)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000180011",
+          284273,
+          "prostaglandin reductase 3(PTGR3)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000107957",
+          9644,
+          "SH3 and PX domains 2A(SH3PXD2A)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000165655",
+          84858,
+          "zinc finger protein 503(ZNF503)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSG00000018510",
+          8540,
+          "alkylglycerone phosphate synthase(AGPS)",
+          ""
+        ]
+      ]
+    },
+    "conversion": {
+      "message": "convertDIDsTo operation successful",
+      "data": [
+        [
+          11328,
+          "11328"
+        ],
+        [
+          283165,
+          "283165"
+        ],
+        [
+          100873260,
+          "100873260"
+        ],
+        [
+          5165,
+          "5165"
+        ],
+        [
+          107075267,
+          "107075267"
+        ],
+        [
+          85446,
+          "85446"
+        ],
+        [
+          114134,
+          "114134"
+        ],
+        [
+          2780,
+          "2780"
+        ],
+        [
+          105378305,
+          "105378305"
+        ],
+        [
+          100505877,
+          "100505877"
+        ],
+        [
+          63898,
+          "63898"
+        ],
+        [
+          106480506,
+          "106480506"
+        ],
+        [
+          80829,
+          "80829"
+        ],
+        [
+          105369423,
+          "105369423"
+        ],
+        [
+          7355,
+          "7355"
+        ],
+        [
+          106478925,
+          "106478925"
+        ],
+        [
+          106479296,
+          "106479296"
+        ],
+        [
+          10788,
+          "10788"
+        ],
+        [
+          619571,
+          "619571"
+        ],
+        [
+          64783,
+          "64783"
+        ],
+        [
+          1937,
+          "1937"
+        ],
+        [
+          602,
+          "602"
+        ],
+        [
+          78997,
+          "78997"
+        ],
+        [
+          114108587,
+          "114108587"
+        ],
+        [
+          401533,
+          "401533"
+        ],
+        [
+          1108,
+          "1108"
+        ],
+        [
+          64943,
+          "64943"
+        ],
+        [
+          152273,
+          "152273"
+        ],
+        [
+          7031,
+          "7031"
+        ],
+        [
+          100313770,
+          "100313770"
+        ],
+        [
+          79782,
+          "79782"
+        ],
+        [
+          9730,
+          "9730"
+        ],
+        [
+          10053,
+          "10053"
+        ],
+        [
+          8602,
+          "8602"
+        ],
+        [
+          100126316,
+          "100126316"
+        ],
+        [
+          24138,
+          "24138"
+        ],
+        [
+          100616451,
+          "100616451"
+        ],
+        [
+          91612,
+          "91612"
+        ],
+        [
+          29071,
+          "29071"
+        ],
+        [
+          100616271,
+          "100616271"
+        ],
+        [
+          100421734,
+          "100421734"
+        ],
+        [
+          5428,
+          "5428"
+        ],
+        [
+          2316,
+          "2316"
+        ],
+        [
+          8717,
+          "8717"
+        ],
+        [
+          7643,
+          "7643"
+        ],
+        [
+          101927150,
+          "101927150"
+        ],
+        [
+          79871,
+          "79871"
+        ],
+        [
+          102466616,
+          "102466616"
+        ],
+        [
+          106480092,
+          "106480092"
+        ],
+        [
+          27248,
+          "27248"
+        ],
+        [
+          83594,
+          "83594"
+        ],
+        [
+          389090,
+          "389090"
+        ],
+        [
+          26831,
+          "26831"
+        ],
+        [
+          4988,
+          "4988"
+        ],
+        [
+          101929244,
+          "101929244"
+        ],
+        [
+          730094,
+          "730094"
+        ],
+        [
+          647060,
+          "647060"
+        ],
+        [
+          110806297,
+          "110806297"
+        ],
+        [
+          644584,
+          "644584"
+        ],
+        [
+          105378325,
+          "105378325"
+        ],
+        [
+          3083,
+          "3083"
+        ],
+        [
+          9681,
+          "9681"
+        ],
+        [
+          9931,
+          "9931"
+        ],
+        [
+          105375706,
+          "105375706"
+        ],
+        [
+          100271363,
+          "100271363"
+        ],
+        [
+          127254,
+          "127254"
+        ],
+        [
+          10420,
+          "10420"
+        ],
+        [
+          100616470,
+          "100616470"
+        ],
+        [
+          728782,
+          "728782"
+        ],
+        [
+          92344,
+          "92344"
+        ],
+        [
+          26043,
+          "26043"
+        ],
+        [
+          134510,
+          "134510"
+        ],
+        [
+          124902762,
+          "124902762"
+        ],
+        [
+          100616359,
+          "100616359"
+        ],
+        [
+          56246,
+          "56246"
+        ],
+        [
+          8321,
+          "8321"
+        ],
+        [
+          64100,
+          "64100"
+        ],
+        [
+          727969,
+          "727969"
+        ],
+        [
+          284273,
+          "284273"
+        ],
+        [
+          9644,
+          "9644"
+        ],
+        [
+          84858,
+          "84858"
+        ],
+        [
+          8540,
+          "8540"
+        ]
+      ]
+    }
+  },
+  "artificial_negative": {
+    "detail": "No data found"
+  }
+}

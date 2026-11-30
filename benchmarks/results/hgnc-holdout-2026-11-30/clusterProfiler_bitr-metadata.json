@@ -1,0 +1,128 @@
+{
+  "profile": "clusterProfiler_bitr",
+  "species": "Homo sapiens",
+  "target": "NCBI Entrez Gene ID",
+  "AnnotationDbi_version": "1.74.0",
+  "clusterProfiler_version": "4.20.0",
+  "OrgDb_version": "3.23.1",
+  "OrgDb_metadata": [
+    {
+      "name": "DBSCHEMAVERSION",
+      "value": "2.1"
+    },
+    {
+      "name": "Db type",
+      "value": "OrgDb"
+    },
+    {
+      "name": "Supporting package",
+      "value": "AnnotationDbi"
+    },
+    {
+      "name": "DBSCHEMA",
+      "value": "HUMAN_DB"
+    },
+    {
+      "name": "ORGANISM",
+      "value": "Homo sapiens"
+    },
+    {
+      "name": "SPECIES",
+      "value": "Human"
+    },
+    {
+      "name": "EGSOURCEDATE",
+      "value": "2026-Mar18"
+    },
+    {
+      "name": "EGSOURCENAME",
+      "value": "Entrez Gene"
+    },
+    {
+      "name": "EGSOURCEURL",
+      "value": "ftp://ftp.ncbi.nlm.nih.gov/gene/DATA"
+    },
+    {
+      "name": "CENTRALID",
+      "value": "EG"
+    },
+    {
+      "name": "TAXID",
+      "value": "9606"
+    },
+    {
+      "name": "GOSOURCENAME",
+      "value": "Gene Ontology"
+    },
+    {
+      "name": "GOSOURCEURL",
+      "value": "https://current.geneontology.org/ontology/go-basic.obo"
+    },
+    {
+      "name": "GOSOURCEDATE",
+      "value": "2026-01-23"
+    },
+    {
+      "name": "GOEGSOURCEDATE",
+      "value": "2026-Mar18"
+    },
+    {
+      "name": "GOEGSOURCENAME",
+      "value": "Entrez Gene"
+    },
+    {
+      "name": "GOEGSOURCEURL",
+      "value": "ftp://ftp.ncbi.nlm.nih.gov/gene/DATA"
+    },
+    {
+      "name": "KEGGSOURCENAME",
+      "value": "KEGG GENOME"
+    },
+    {
+      "name": "KEGGSOURCEURL",
+      "value": "ftp://ftp.genome.jp/pub/kegg/genomes"
+    },
+    {
+      "name": "KEGGSOURCEDATE",
+      "value": "2011-Mar15"
+    },
+    {
+      "name": "GPSOURCENAME",
+      "value": "UCSC Genome Bioinformatics (Homo sapiens)"
+    },
+    {
+      "name": "GPSOURCEURL",
+      "value": "ftp://hgdownload.cse.ucsc.edu/goldenPath/hg38/database"
+    },
+    {
+      "name": "GPSOURCEDATE",
+      "value": "UTC-Mar19"
+    },
+    {
+      "name": "ENSOURCEDATE",
+      "value": "2025-Sep03"
+    },
+    {
+      "name": "ENSOURCENAME",
+      "value": "Ensembl"
+    },
+    {
+      "name": "ENSOURCEURL",
+      "value": "ftp://ftp.ensembl.org/pub/current_fasta"
+    },
+    {
+      "name": "UPSOURCENAME",
+      "value": "Uniprot"
+    },
+    {
+      "name": "UPSOURCEURL",
+      "value": "http://www.UniProt.org/"
+    },
+    {
+      "name": "UPSOURCEDATE",
+      "value": "Fri Mar 20 10:22:53 2026"
+    }
+  ],
+  "mapping_elapsed_seconds": 4.552,
+  "n_error_queries": 0
+}
