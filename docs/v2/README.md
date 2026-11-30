@@ -6,9 +6,11 @@ Active branch: develop/v2
 This fork is an incremental development workspace. Its new functions are
 experimental; the upstream package and published web server remain separate.
 
-## Delivered in the first increment
+## Implemented development capabilities
 
 - An opt-in offline ID audit API, auditId().
+- An opt-in enrichment input diagnostic API, checkEnrichInput(), with ranking,
+  foreground/background and gene-set coverage checks.
 - One mapping row for every original input, including repeats and missing values.
 - Candidate evidence with reference row numbers, exact/alias match types,
   ambiguity, selection decisions, and explicit provenance labels.
@@ -62,14 +64,14 @@ more than one. selected is a policy outcome, not a confidence score.
 Run the isolated regression suite:
 
 ~~~sh
-Rscript -e 'source("R/auditId.R"); testthat::test_file("tests/testthat/test-auditId.R", stop_on_failure = TRUE)'
+Rscript -e 'source("R/auditId.R"); source("R/checkEnrichInput.R"); testthat::test_dir("tests/testthat", reporter = "summary", stop_on_failure = TRUE)'
 ~~~
 
 ## Next increments
 
 1. Adapt versioned annotation snapshots to the explicit reference schema,
    recording their source, release, species, build and checksum.
-2. Add ORA/GSEA input diagnostics and reproducible analysis manifests.
+2. Extend the delivered ORA/GSEA input diagnostics with explicit mapped-ID hand-off and reproducible analysis manifests.
 3. Accept complete differential analysis tables by cell type and contrast;
    compare enrichment and leading-edge genes.
 4. Build pathway evidence cards and interactive result exploration.
@@ -82,3 +84,5 @@ The first increment does not implement a web interface or single-cell inference.
 Full Chinese product plan: [ROADMAP.zh-CN.md](ROADMAP.zh-CN.md).
 
 Version strategy and competitor findings: [VERSIONING.md](VERSIONING.md).
+
+Enrichment input diagnostic examples: [INPUT_DIAGNOSTICS.md](INPUT_DIAGNOSTICS.md).

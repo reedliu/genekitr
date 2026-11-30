@@ -1,3 +1,9 @@
+### Development 1.3.0.9001
+- Add opt-in checkEnrichInput() to diagnose GSEA rankings, ORA foreground/background relationships, and exact gene-set coverage without altering inputs or running statistics.
+- Distinguish missing identifiers, nonfinite/duplicate/unsorted ranks, unannotated genes, missing backgrounds, and foreground outside the supplied universe.
+- Report term eligibility after intersection with the tested population; rank-list selection scope is caller-declared, never inferred.
+- Extend offline CI to both development APIs. Keep existing enrichment interfaces unchanged.
+
 ### Development 1.3.0.9000
 - Add experimental `auditId()` for row-preserving, evidence-based mapping against explicit annotation snapshots.
 - Retain ambiguous candidates, prioritize exact IDs, and report target collisions without changing existing conversion behavior.

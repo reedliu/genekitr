@@ -5,8 +5,8 @@
 **Gene annotation, enrichment analysis, and visualization, with an auditable workflow under development for Genekitr 2.**
 
 [![CRAN version](https://www.r-pkg.org/badges/version/genekitr)](https://cran.r-project.org/package=genekitr)
-[![Development version](https://img.shields.io/badge/development-1.3.0.9000-orange.svg)](DESCRIPTION)
-[![ID audit tests](https://github.com/reedliu/genekitr/actions/workflows/id-audit.yaml/badge.svg?branch=develop%2Fv2)](https://github.com/reedliu/genekitr/actions/workflows/id-audit.yaml)
+[![Development version](https://img.shields.io/badge/development-1.3.0.9001-orange.svg)](DESCRIPTION)
+[![V2 offline tests](https://github.com/reedliu/genekitr/actions/workflows/id-audit.yaml/badge.svg?branch=develop%2Fv2)](https://github.com/reedliu/genekitr/actions/workflows/id-audit.yaml)
 [![CRAN downloads](https://cranlogs.r-pkg.org/badges/grand-total/genekitr?color=orange)](https://cran.r-project.org/package=genekitr)
 
 [Quick start](#quick-start) · [Development guide](docs/v2/README.md) · [Roadmap / 第二版规划](docs/v2/ROADMAP.zh-CN.md) · [Changelog](ChangeLog) · [Report an issue](https://github.com/reedliu/genekitr/issues) · [Citation](#citation)
@@ -14,14 +14,15 @@
 ## Genekitr 2 development status
 
 This is the **develop/v2** branch of [reedliu/genekitr](https://github.com/reedliu/genekitr).
-The current package version is **1.3.0.9000**, an experimental development build
+The current package version is **1.3.0.9001**, an experimental development build
 toward 2.0. The second major version has not been released.
 
 | Capability | Current status |
 | --- | --- |
 | Gene annotation, ID conversion, ORA/GSEA, plotting, and Excel export | Existing functionality retained from the upstream package |
 | Traceable ID mapping with auditId() | Implemented prototype; offline regression tests available |
-| Versioned annotation adapters, enrichment diagnostics, and reproducible task exports | Planned |
+| ORA/GSEA input diagnostics with checkEnrichInput() | Implemented prototype; offline checks and coverage tables |
+| Versioned annotation adapters and reproducible task exports | Planned |
 | Single-cell comparison, leading-edge comparison, and pathway evidence cards | Planned |
 | New interactive web workflow | Planned; the published web server has not been updated by this fork |
 
@@ -41,6 +42,7 @@ and migration plans. Planned capabilities are not available in this build.
 | Task | Functions | What you can do |
 | --- | --- | --- |
 | Search | `genInfo()`, `getPubmed()` | Retrieve gene annotations and search literature abstracts through Europe PMC. |
+| Diagnose (experimental) | checkEnrichInput() | Inspect ranks, ORA backgrounds, and exact gene-set coverage before analysis. |
 | Audit (experimental) | auditId() | Inspect exact and alias matches, ambiguity, input rows, and target collisions using an explicit reference. |
 | Convert | `transId()`, `transProbe()` | Convert gene symbols and aliases, Entrez, Ensembl, UniProt, and supported human microarray probe IDs. |
 | Analyze | `genORA()`, `genGSEA()`, `simGO()` | Run over-representation analysis (ORA), compare gene groups, run ranked gene set enrichment analysis (GSEA), and simplify GO terms. |
@@ -125,6 +127,42 @@ Under the default strict policy, unresolved preferred matches are not selected.
 
 See ?auditId and the [prototype guide](docs/v2/README.md) for reference columns,
 all-candidate policy, provenance labels, and limitations.
+
+### Check enrichment inputs before analysis
+
+Available in this development branch. The example uses a synthetic gene-set
+table and runs offline.
+
+```r
+ranks <- c(A = 3, B = 1, C = -1, D = -2)
+gs_example <- data.frame(
+  term = c("T1", "T1", "T2", "T2"),
+  gene = c("A", "B", "C", "D")
+)
+
+qc <- checkEnrichInput(
+  ranks, method = "GSEA", geneset = gs_example,
+  ranked_scope = "all_tested", min_gset_size = 1
+)
+qc$issues
+qc$term_coverage
+
+ora_qc <- checkEnrichInput(
+  c("A", "C"), method = "ORA",
+  universe = c("A", "B", "C", "D", "UNANNOTATED"),
+  geneset = gs_example, min_gset_size = 1
+)
+ora_qc$summary
+```
+
+The supplied ORA background contains five unique genes; four are annotated in
+these gene sets. This distinction is recorded separately from ID mapping.
+
+The function reports input problems without changing your data or running an
+enrichment test. It does not automatically connect to the legacy analysis
+functions. Match species and ID namespaces explicitly. A ready result means no
+detected error-level findings; warnings and unassessed design still need review.
+See the [input diagnostic guide](docs/v2/INPUT_DIAGNOSTICS.md) for details.
 
 ### Run ORA and plot the results
 

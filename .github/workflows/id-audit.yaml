@@ -1,8 +1,14 @@
-name: ID audit regression tests
+name: V2 offline regression tests
 
 on:
   push:
     branches: [master, develop/v2]
+    paths:
+      - "R/**"
+      - "tests/**"
+      - "DESCRIPTION"
+      - "NAMESPACE"
+      - ".github/workflows/id-audit.yaml"
   pull_request:
   workflow_dispatch:
 
@@ -21,5 +27,5 @@ jobs:
           use-public-rspm: true
       - name: Install isolated test dependency
         run: Rscript -e 'install.packages("testthat", repos = "https://cloud.r-project.org"); stopifnot(requireNamespace("testthat", quietly = TRUE))'
-      - name: Run offline mapping regression suite
-        run: Rscript -e 'source("R/auditId.R"); testthat::test_file("tests/testthat/test-auditId.R", stop_on_failure = TRUE)'
+      - name: Run offline audit and enrichment diagnostic suites
+        run: Rscript -e 'source("R/auditId.R"); source("R/checkEnrichInput.R"); testthat::test_dir("tests/testthat", reporter = "summary", stop_on_failure = TRUE)'
