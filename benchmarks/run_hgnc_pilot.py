@@ -129,15 +129,19 @@ def build(cache, out, exclude=None):
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False))
     return queries, manifest
 
-def web_profile(name, queries, out, cache):
+def web_profile(name, queries, out, cache, organism="hsapiens", taxon=9606, batch_size=None):
     predictions, runs, raw_responses = [], [], []
     started = time.monotonic()
+    batches = []
     for stratum in sorted(set(q["stratum"] for q in queries)):
-        block = [q for q in queries if q["stratum"] == stratum]
+        rows = [q for q in queries if q["stratum"] == stratum]
+        size = batch_size or len(rows)
+        batches.extend((stratum, rows[start:start + size]) for start in range(0, len(rows), size))
+    for stratum, block in batches:
         lookup = {q["input_id"]: q["query_id"] for q in block}
         try:
             if name == "gconvert":
-                payload = dict(organism="hsapiens", target="ENTREZGENE_ACC",
+                payload = dict(organism=organism, target="ENTREZGENE_ACC",
                                query=[q["input_id"] for q in block])
                 req = urllib.request.Request(
                     "https://biit.cs.ut.ee/gprofiler/api/convert/convert/",
@@ -146,7 +150,7 @@ def web_profile(name, queries, out, cache):
             else:
                 scope = "ensembl.gene" if block[0]["input_type"] == "ensembl" else "symbol,alias"
                 payload = dict(q=",".join(q["input_id"] for q in block),
-                               scopes=scope, species="9606", fields="entrezgene", size="1000")
+                               scopes=scope, species=str(taxon), fields="entrezgene", size="1000")
                 req = urllib.request.Request("https://mygene.info/v3/query",
                     data=urllib.parse.urlencode(payload).encode(),
                     headers={"User-Agent":"genekitr-benchmark/1"})

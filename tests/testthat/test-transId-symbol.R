@@ -41,12 +41,12 @@ test_that("OrgDb supplements only missing targets and exposes unresolved ties", 
       targets <- c(CURRENT = "11", "GENE-beta" = "13", ENSG000001 = "12")
       data.frame(input_id = response_id, entrezid = unname(targets[id]))
     },
-    orgDbEntrez = function(ids) {
+    orgDbEntrez = function(ids, org) {
       calls[[length(calls) + 1L]] <<- ids
       pairs <- data.frame(input_id = c("OLD", "TIE", "TIE"),
                           entrezid = c("20", "21", "22"), keytype = "ALIAS")
       list(candidates = pairs[pairs$input_id %in% ids, ],
-           provenance = list(version = "test"))
+           provenance = list(package = "org.Hs.eg.db", version = "test"))
     },
     .package = "genekitr"
   )

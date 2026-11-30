@@ -6,8 +6,9 @@
 #' @param unique Logical. When TRUE, prefer a matching human symbol with HGNC support and a unique Entrez target, then use the existing record selection rules. Default is FALSE.
 #' @param keepNA If some id has no match at all, keep it or not. Default is FALSE.
 #' @param hgVersion Select human genome build version from "v38" (default) and "v19".
-#' @param fallback Set to \code{"orgdb"} to supplement human \code{"v38"}
-#'   conversions to Entrez using the installed \pkg{org.Hs.eg.db} package.
+#' @param fallback Set to \code{"orgdb"} to supplement human or mouse
+#'   conversions to Entrez using \pkg{org.Hs.eg.db} or \pkg{org.Mm.eg.db}.
+#'   Use the default \code{hgVersion = "v38"} setting.
 #'   Supports symbols, aliases, and Ensembl gene IDs. Default is \code{"none"}.
 #' @importFrom dplyr filter pull select distinct arrange all_of if_any
 #' @importFrom rlang .data
@@ -71,8 +72,8 @@ transId <- function(id,
 
   use_orgdb <- fallback == "orgdb"
   if (use_orgdb) {
-    if (!identical(transTo, "entrezid") || org != "hsapiens" || hgVersion != "v38") {
-      stop("OrgDb fallback currently supports human v38 conversion to Entrez only.",
+    if (!identical(transTo, "entrezid") || !org %in% c("hsapiens", "mmusculus") || hgVersion != "v38") {
+      stop("OrgDb fallback currently supports human and mouse conversion to Entrez only, with the default hgVersion.",
            call. = FALSE)
     }
     original_id <- as.character(id)
@@ -104,14 +105,15 @@ transId <- function(id,
   }
 
   if (use_orgdb) {
-    is_ensembl <- grepl("^ENSG[0-9]+(\\.[0-9]+)?$", toupper(id))
+    is_ensembl <- isOrgDbEnsemblGene(id, org)
     id[is_ensembl] <- sub("\\.[0-9]+$", "", toupper(id[is_ensembl]))
     id <- replace_greek(id)
     valid <- !is.na(id) & nzchar(id)
     blocks <- split(id[valid], is_ensembl[valid])
     res <- if (length(blocks)) do.call(rbind, lapply(blocks, lookup_primary)) else
       data.frame(input_id = character(), entrezid = character())
-    res <- supplementEntrez(original_id, id, res, unique_only = unique, keep_na = keepNA)
+    res <- supplementEntrez(original_id, id, res, unique_only = unique,
+                            keep_na = keepNA, org = org)
     id <- original_id
   } else {
     if (all(id %>% stringr::str_detect(., "ENS"), na.rm = TRUE)) {

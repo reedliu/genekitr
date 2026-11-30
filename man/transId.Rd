@@ -28,8 +28,9 @@ transId(
 
 \item{hgVersion}{Select human genome build version from "v38" (default) and "v19".}
 
-\item{fallback}{Set to \code{"orgdb"} to supplement human \code{"v38"}
-conversions to Entrez using the installed \pkg{org.Hs.eg.db} package.
+\item{fallback}{Set to \code{"orgdb"} to supplement human or mouse conversions to Entrez
+using \pkg{org.Hs.eg.db} or \pkg{org.Mm.eg.db}. Use the default
+\code{hgVersion = "v38"} setting.
 Supports symbols, aliases, and Ensembl gene IDs. Default is \code{"none"}.}
 }
 \value{

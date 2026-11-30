@@ -16,13 +16,14 @@ MART = "https://jun2026.archive.ensembl.org/biomart/martservice"
 DAVID = "https://davidbioinformatics.nih.gov/REST"
 
 
-def biomart(keys, stratum):
-    field = {"official_symbol": "hgnc_symbol", "ensembl_gene": "ensembl_gene_id"}.get(
+def biomart(keys, stratum, organism="hsapiens"):
+    symbol = "mgi_symbol" if organism == "mmusculus" else "hgnc_symbol"
+    field = {"official_symbol": symbol, "ensembl_gene": "ensembl_gene_id"}.get(
         stratum, "external_synonym"
     )
     query = Element("Query", virtualSchemaName="default", formatter="TSV",
                     header="0", completionStamp="1")
-    dataset = SubElement(query, "Dataset", name="hsapiens_gene_ensembl", interface="default")
+    dataset = SubElement(query, "Dataset", name=f"{organism}_gene_ensembl", interface="default")
     SubElement(dataset, "Filter", name=field, value=",".join(keys))
     SubElement(dataset, "Attribute", name=field)
     SubElement(dataset, "Attribute", name="entrezgene_id")
@@ -38,16 +39,16 @@ def biomart(keys, stratum):
     return [(key, target) for key, target in pairs if target and key in requested], response.text
 
 
-def biodbnet(keys, stratum):
+def biodbnet(keys, stratum, taxon=9606):
     kind = {"official_symbol": "Gene Symbol", "ensembl_gene": "Ensembl Gene ID"}.get(
         stratum, "Gene Symbol and Synonyms"
     )
     response = requests.get(BIO, params={"method": "db2db", "input": kind,
                             "inputValues": ",".join(keys), "outputs": "Gene ID",
-                            "taxonId": 9606}, timeout=40)
+                            "taxonId": taxon}, timeout=40)
     response.raise_for_status()
     result = response.json()
-    if result.get("Input") != kind or str(result.get("TaxonId")) != "9606":
+    if result.get("Input") != kind or str(result.get("TaxonId")) != str(taxon):
         raise ValueError("bioDBnet did not acknowledge the requested input type and taxon")
     records = [row for key, row in result.items() if key.isdigit()]
     if {row["InputValue"] for row in records} != set(keys):
@@ -61,9 +62,9 @@ def biodbnet(keys, stratum):
 
 
 
-def david(keys, stratum):
+def david(keys, stratum, taxon=9606):
     response = requests.put(DAVID + "/convertToDAVIDListJSONLower",
-                            json={"taxonid": 9606, "identifiers": "\n".join(keys),
+                            json={"taxonid": taxon, "identifiers": "\n".join(keys),
                                   "list_type": 1, "list_name": "public-id-benchmark",
                                   "expression": None, "numeric_namespace": "ENTREZ_GENE_ID"},
                             timeout=40)
@@ -72,7 +73,7 @@ def david(keys, stratum):
     response.raise_for_status()
     resolved = response.json()
     reported = {row[1] for row in resolved["data"]} | set(resolved["unmapped_user_ids"])
-    if (resolved["taxon_id"] != 9606 or resolved["columns"][:2] != ["ID Type", "User ID"]
+    if (str(resolved["taxon_id"]) != str(taxon) or resolved["columns"][:2] != ["ID Type", "User ID"]
             or reported != set(keys)):
         raise ValueError("Incomplete DAVID response")
     # The upload endpoint places the internal DAVID ID in column three.
@@ -96,10 +97,15 @@ def david(keys, stratum):
     return pairs, {"resolution": resolved, "conversion": converted}
 
 
-def collect(name, operation, queries, out):
+def collect(name, operation, queries, out, batch_size=None):
     predictions, runs, responses = [], [], {}
+    batches = []
     for stratum in dict.fromkeys(q["stratum"] for q in queries):
-        block = [q for q in queries if q["stratum"] == stratum]
+        rows = [q for q in queries if q["stratum"] == stratum]
+        size = batch_size or len(rows)
+        batches.extend((stratum, f"{stratum}:{start + 1}" if batch_size else stratum,
+                        rows[start:start + size]) for start in range(0, len(rows), size))
+    for stratum, batch, block in batches:
         lookup = {q["input_id"]: q["query_id"] for q in block}
         try:
             pairs, response = operation(list(lookup), stratum)
@@ -107,11 +113,11 @@ def collect(name, operation, queries, out):
                 raise ValueError("Unexpected response identifier")
             predictions.extend(dict(tool=name, query_id=lookup[key], target_id=target)
                                for key, target in pairs)
-            responses[stratum] = response
+            responses[batch] = response
             status, detail = "ok", "complete_response"
         except (requests.RequestException, ValueError, KeyError, TypeError) as error:
             status, detail = "error", type(error).__name__
-            responses[stratum] = {"error": str(error)}
+            responses[batch] = {"error": str(error)}
         runs.extend(dict(tool=name, query_id=q["query_id"], status=status, detail=detail)
                     for q in block)
     write_table(out / (name + "-predictions.tsv"), predictions, ("tool", "query_id", "target_id"))

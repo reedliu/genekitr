@@ -211,3 +211,14 @@ python3 benchmarks/extend_hgnc_pilot.py --holdout benchmarks/results/my-holdout
 The archived reports and per-profile responses are available for the
 [expanded development set](../../benchmarks/results/hgnc-expanded-2026-11-30/REPORT.md)
 and the [target-disjoint set](../../benchmarks/results/hgnc-holdout-2026-11-30/REPORT.md).
+
+## Mouse reference and replay
+
+Prepare the mouse input with `benchmarks/prepare_mgi_pilot.py` and the frozen
+MGI Gene Model Coordinate and Marker List 1 reports. Their URLs and checksums
+are recorded in the result manifest. The parser uses GRCm39 mouse gene models
+and MGI's explicit successor for withdrawn gene symbols. Run
+`benchmarks/run_mapping_worker.R` with `mmusculus` as the fourth argument for
+each local profile, and `benchmarks/run_mgi_web_profiles.py` for the web tools.
+The local fallback uses `org.Mm.eg.db`. The mouse [data and results](../../benchmarks/results/mgi-pilot-2026-11-30/REPORT.md)
+include source fingerprints and the completion status of each tool call.

@@ -1,12 +1,18 @@
+isOrgDbEnsemblGene <- function(ids, org) {
+  prefix <- if (org == "mmusculus") "ENSMUSG" else "ENSG"
+  grepl(paste0("^", prefix, "[0-9]+(\\.[0-9]+)?$"), toupper(trimws(ids)))
+}
+
 # Build a local OrgDb lookup for the requested namespace, expanding all targets
 # before applying the caller's uniqueness policy.
-orgDbEntrez <- function(ids) {
+orgDbEntrez <- function(ids, org) {
+  package <- if (org == "mmusculus") "org.Mm.eg.db" else "org.Hs.eg.db"
   if (!requireNamespace("AnnotationDbi", quietly = TRUE) ||
-      !requireNamespace("org.Hs.eg.db", quietly = TRUE)) {
-    stop("Install AnnotationDbi and org.Hs.eg.db with BiocManager to use OrgDb fallback.",
+      !requireNamespace(package, quietly = TRUE)) {
+    stop("Install AnnotationDbi and ", package, " with BiocManager to use OrgDb fallback.",
          call. = FALSE)
   }
-  db <- org.Hs.eg.db::org.Hs.eg.db
+  db <- getExportedValue(package, package)
   normalize <- function(x, type) {
     x <- toupper(trimws(x))
     if (type == "ENSEMBL") x <- sub("\\.[0-9]+$", "", x)
@@ -33,17 +39,17 @@ orgDbEntrez <- function(ids) {
     result[c("input_id", "entrezid", "keytype")]
   }
 
-  ensembl <- grepl("^ENSG[0-9]+(\\.[0-9]+)?$", toupper(trimws(ids)))
+  ensembl <- isOrgDbEnsemblGene(ids, org)
   gene_ids <- lookup(ids[ensembl], "ENSEMBL")
   symbols <- lookup(ids[!ensembl], "SYMBOL")
   aliases <- lookup(setdiff(ids[!ensembl], symbols$input_id), "ALIAS")
   list(candidates = rbind(gene_ids, symbols, aliases),
-       provenance = list(package = "org.Hs.eg.db",
-                         version = as.character(utils::packageVersion("org.Hs.eg.db")),
+       provenance = list(package = package,
+                         version = as.character(utils::packageVersion(package)),
                          metadata = AnnotationDbi::metadata(db)))
 }
 
-supplementEntrez <- function(original_id, primary_keys, primary, unique_only, keep_na) {
+supplementEntrez <- function(original_id, primary_keys, primary, unique_only, keep_na, org) {
   inputs <- unique(data.frame(input_id = original_id, primary_key = primary_keys,
                               stringsAsFactors = FALSE))
   valid <- !is.na(inputs$input_id) & nzchar(trimws(inputs$input_id))
@@ -65,13 +71,13 @@ supplementEntrez <- function(original_id, primary_keys, primary, unique_only, ke
 
   orgdb <- NULL
   if (length(unresolved)) {
-    supplemental <- orgDbEntrez(unresolved)
+    supplemental <- orgDbEntrez(unresolved, org)
     orgdb <- supplemental$provenance
     candidates <- unique(supplemental$candidates)
     # One namespace is selected per input. Count distinct Entrez targets.
     counts <- table(candidates$input_id)
     tied <- names(counts)[counts > 1L]
-    candidates$source <- rep("org.Hs.eg.db", nrow(candidates))
+    candidates$source <- rep(orgdb$package, nrow(candidates))
     candidates$selected <- !unique_only | !candidates$input_id %in% tied
     status$status[status$input_id %in% candidates$input_id] <- "orgdb"
     status$status[status$input_id %in% tied] <- "ambiguous_orgdb"

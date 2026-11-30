@@ -1,5 +1,12 @@
 args <- commandArgs(trailingOnly=TRUE)
 out <- args[1]; root <- args[2]
+mouse <- length(args) >= 3L && args[3] == "mmusculus"
+reference_name <- if (mouse) "MGI" else "HGNC"
+reference_scope <- if (mouse) {
+  "Mouse Gene records with usable Entrez cross-references and GRCm39 model annotations."
+} else {
+  "HGNC-approved human records with usable Entrez cross-references."
+}
 source(file.path(root,"R","scoreIdMappings.R"))
 read_tsv <- function(path) utils::read.delim(path,colClasses="character",check.names=FALSE)
 queries <- read_tsv(file.path(out,"queries.tsv"))
@@ -40,7 +47,7 @@ comparisons <- do.call(rbind,lapply(setdiff(tools, lead),function(t) {
 write_tsv(comparisons,"paired-yield-differences.tsv")
 m <- scored$metrics[scored$metrics$stratum=="ALL",]
 pct <- function(x) ifelse(is.na(x),"NA",sprintf("%.1f%%",100*x))
-lines <- c("# HGNC reference-defined mapping pilot",
+lines <- c(paste("#", reference_name, "reference-defined mapping pilot"),
            "",
            "This is an exploratory pipeline run, not a validated superiority claim.",
            "The frozen reference, tool data ages, profiles and error handling are described in manifest.json and the benchmark protocol.",
@@ -71,13 +78,13 @@ for (i in which(m$task=="negative")) {
     pct(m$correct_rejection_yield[i])))
 }
 lines <- c(lines,"","## Interpretation limits","",
-           "- HGNC-approved human records with usable Entrez cross-references only; no mouse, damaged-input or protein benchmark yet.",
+           paste("-", reference_scope, "The pilot excludes damaged inputs and protein IDs."),
            "- Data releases differ across tools; historical aliases may legitimately differ. Disagreements need source-level adjudication.",
            "- Audit strict output is a unique-assignment policy, not an all-candidate retrieval policy; its selected outputs will abstain on ambiguity.",
            "- The current-all profile retrieves candidates and is not expected to optimize unique-assignment metrics.",
            "- Error and unsupported statuses stay visible. They never count as correct negative rejection.",
            "- Artificial negatives are an easy sanity check, not real-world specificity evidence.",
-           "- Shared-alias truth is the HGNC candidate association set, not a claim about the user's intended gene.",
+           paste("- Shared-alias truth is the", reference_name, "candidate association set."),
            "- Candidate precision/recall use completed calls only; consult completion counts.",
            "- Cluster bootstrap intervals apply to this selected corpus, not all future inputs; they are pointwise exploratory intervals, without multiplicity adjustment.",
            "- The unique-task aggregate equally weights four selected strata, not an observed user-input distribution.",

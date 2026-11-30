@@ -1,0 +1,100 @@
+"tool"	"task"	"stratum"	"n_queries"	"n_evaluated"	"n_error"	"n_unsupported"	"n_returned"	"n_accepted_unique"	"n_correct_unique"	"completion_rate"	"return_coverage"	"correct_yield"	"selective_accuracy"	"wrong_unique_yield"	"multivalued_yield"	"exact_set_yield"	"candidate_tp"	"candidate_fp"	"candidate_fn"	"candidate_precision"	"candidate_recall"	"forced_unique_rate"	"false_acceptance_rate"	"correct_rejection_yield"
+"AnnotationDbi"	"unique"	"ALL"	400	400	0	0	317	313	313	1	0.7925	0.7825	1	0	0.01	0.7825	317	4	83	0.987538940809969	0.7925			
+"AnnotationDbi"	"unique"	"official_symbol"	100	100	0	0	99	99	99	1	0.99	0.99	1	0	0	0.99	99	0	1	1	0.99			
+"AnnotationDbi"	"unique"	"previous_symbol"	100	100	0	0	68	67	67	1	0.68	0.67	1	0	0.01	0.67	68	1	32	0.985507246376812	0.68			
+"AnnotationDbi"	"unique"	"unique_alias"	100	100	0	0	70	68	68	1	0.7	0.68	1	0	0.02	0.68	70	2	30	0.972222222222222	0.7			
+"AnnotationDbi"	"unique"	"ensembl_gene"	100	100	0	0	80	79	79	1	0.8	0.79	1	0	0.01	0.79	80	1	20	0.987654320987654	0.8			
+"AnnotationDbi"	"ambiguous"	"ALL"	40	40	0	0	37	1		1	0.925					0.8	73	6	15	0.924050632911392	0.829545454545455	0.025		
+"AnnotationDbi"	"ambiguous"	"shared_alias"	40	40	0	0	37	1		1	0.925					0.8	73	6	15	0.924050632911392	0.829545454545455	0.025		
+"AnnotationDbi"	"negative"	"ALL"	40	40	0	0	0	0		1	0					1	0	0	0				0	1
+"AnnotationDbi"	"negative"	"artificial_negative"	40	40	0	0	0	0		1	0					1	0	0	0				0	1
+"bioDBnet"	"unique"	"ALL"	400	375	25	0	291	287	287	0.9375	0.7275	0.7175	1	0	0.01	0.7175	291	4	84	0.986440677966102	0.776			
+"bioDBnet"	"unique"	"official_symbol"	100	100	0	0	99	99	99	1	0.99	0.99	1	0	0	0.99	99	0	1	1	0.99			
+"bioDBnet"	"unique"	"previous_symbol"	100	100	0	0	68	67	67	1	0.68	0.67	1	0	0.01	0.67	68	1	32	0.985507246376812	0.68			
+"bioDBnet"	"unique"	"unique_alias"	100	75	25	0	51	49	49	0.75	0.51	0.49	1	0	0.02	0.49	51	2	24	0.962264150943396	0.68			
+"bioDBnet"	"unique"	"ensembl_gene"	100	100	0	0	73	72	72	1	0.73	0.72	1	0	0.01	0.72	73	1	27	0.986486486486487	0.73			
+"bioDBnet"	"ambiguous"	"ALL"	40	40	0	0	37	1		1	0.925					0.8	73	6	15	0.924050632911392	0.829545454545455	0.025		
+"bioDBnet"	"ambiguous"	"shared_alias"	40	40	0	0	37	1		1	0.925					0.8	73	6	15	0.924050632911392	0.829545454545455	0.025		
+"bioDBnet"	"negative"	"ALL"	40	40	0	0	0	0		1	0					1	0	0	0				0	1
+"bioDBnet"	"negative"	"artificial_negative"	40	40	0	0	0	0		1	0					1	0	0	0				0	1
+"clusterProfiler_bitr"	"unique"	"ALL"	400	400	0	0	317	313	313	1	0.7925	0.7825	1	0	0.01	0.7825	317	4	83	0.987538940809969	0.7925			
+"clusterProfiler_bitr"	"unique"	"official_symbol"	100	100	0	0	99	99	99	1	0.99	0.99	1	0	0	0.99	99	0	1	1	0.99			
+"clusterProfiler_bitr"	"unique"	"previous_symbol"	100	100	0	0	68	67	67	1	0.68	0.67	1	0	0.01	0.67	68	1	32	0.985507246376812	0.68			
+"clusterProfiler_bitr"	"unique"	"unique_alias"	100	100	0	0	70	68	68	1	0.7	0.68	1	0	0.02	0.68	70	2	30	0.972222222222222	0.7			
+"clusterProfiler_bitr"	"unique"	"ensembl_gene"	100	100	0	0	80	79	79	1	0.8	0.79	1	0	0.01	0.79	80	1	20	0.987654320987654	0.8			
+"clusterProfiler_bitr"	"ambiguous"	"ALL"	40	40	0	0	37	1		1	0.925					0.8	73	6	15	0.924050632911392	0.829545454545455	0.025		
+"clusterProfiler_bitr"	"ambiguous"	"shared_alias"	40	40	0	0	37	1		1	0.925					0.8	73	6	15	0.924050632911392	0.829545454545455	0.025		
+"clusterProfiler_bitr"	"negative"	"ALL"	40	40	0	0	0	0		1	0					1	0	0	0				0	1
+"clusterProfiler_bitr"	"negative"	"artificial_negative"	40	40	0	0	0	0		1	0					1	0	0	0				0	1
+"DAVID"	"unique"	"ALL"	400	350	50	0	188	188	187	0.875	0.47	0.4675	0.99468085106383	0.0025	0	0.4675	187	1	163	0.99468085106383	0.534285714285714			
+"DAVID"	"unique"	"official_symbol"	100	100	0	0	99	99	99	1	0.99	0.99	1	0	0	0.99	99	0	1	1	0.99			
+"DAVID"	"unique"	"previous_symbol"	100	100	0	0	8	8	7	1	0.08	0.07	0.875	0.01	0	0.07	7	1	93	0.875	0.07			
+"DAVID"	"unique"	"unique_alias"	100	50	50	0	0	0	0	0.5	0	0		0	0	0	0	0	50		0			
+"DAVID"	"unique"	"ensembl_gene"	100	100	0	0	81	81	81	1	0.81	0.81	1	0	0	0.81	81	0	19	1	0.81			
+"DAVID"	"ambiguous"	"ALL"	40	25	15	0	0	0		0.625	0					0	0	0	53		0	0		
+"DAVID"	"ambiguous"	"shared_alias"	40	25	15	0	0	0		0.625	0					0	0	0	53		0	0		
+"DAVID"	"negative"	"ALL"	40	40	0	0	0	0		1	0					1	0	0	0				0	1
+"DAVID"	"negative"	"artificial_negative"	40	40	0	0	0	0		1	0					1	0	0	0				0	1
+"Ensembl_BioMart"	"unique"	"ALL"	400	400	0	0	300	297	297	1	0.75	0.7425	1	0	0.0075	0.7425	300	4	100	0.986842105263158	0.75			
+"Ensembl_BioMart"	"unique"	"official_symbol"	100	100	0	0	71	70	70	1	0.71	0.7	1	0	0.01	0.7	71	2	29	0.972602739726027	0.71			
+"Ensembl_BioMart"	"unique"	"previous_symbol"	100	100	0	0	61	61	61	1	0.61	0.61	1	0	0	0.61	61	0	39	1	0.61			
+"Ensembl_BioMart"	"unique"	"unique_alias"	100	100	0	0	95	94	94	1	0.95	0.94	1	0	0.01	0.94	95	1	5	0.989583333333333	0.95			
+"Ensembl_BioMart"	"unique"	"ensembl_gene"	100	100	0	0	73	72	72	1	0.73	0.72	1	0	0.01	0.72	73	1	27	0.986486486486487	0.73			
+"Ensembl_BioMart"	"ambiguous"	"ALL"	40	40	0	0	40	3		1	1					0.925	85	0	3	1	0.965909090909091	0.075		
+"Ensembl_BioMart"	"ambiguous"	"shared_alias"	40	40	0	0	40	3		1	1					0.925	85	0	3	1	0.965909090909091	0.075		
+"Ensembl_BioMart"	"negative"	"ALL"	40	40	0	0	0	0		1	0					1	0	0	0				0	1
+"Ensembl_BioMart"	"negative"	"artificial_negative"	40	40	0	0	0	0		1	0					1	0	0	0				0	1
+"gconvert"	"unique"	"ALL"	400	400	0	0	152	148	147	1	0.38	0.3675	0.993243243243243	0.0025	0.01	0.3675	151	13	249	0.920731707317073	0.3775			
+"gconvert"	"unique"	"official_symbol"	100	100	0	0	71	69	69	1	0.71	0.69	1	0	0.02	0.69	71	3	29	0.959459459459459	0.71			
+"gconvert"	"unique"	"previous_symbol"	100	100	0	0	4	4	4	1	0.04	0.04	1	0	0	0.04	4	0	96	1	0.04			
+"gconvert"	"unique"	"unique_alias"	100	100	0	0	4	3	2	1	0.04	0.02	0.666666666666667	0.01	0.01	0.02	3	9	97	0.25	0.03			
+"gconvert"	"unique"	"ensembl_gene"	100	100	0	0	73	72	72	1	0.73	0.72	1	0	0.01	0.72	73	1	27	0.986486486486487	0.73			
+"gconvert"	"ambiguous"	"ALL"	40	40	0	0	2	2		1	0.05					0	0	2	88	0	0	0.05		
+"gconvert"	"ambiguous"	"shared_alias"	40	40	0	0	2	2		1	0.05					0	0	2	88	0	0	0.05		
+"gconvert"	"negative"	"ALL"	40	40	0	0	0	0		1	0					1	0	0	0				0	1
+"gconvert"	"negative"	"artificial_negative"	40	40	0	0	0	0		1	0					1	0	0	0				0	1
+"genekitr_audit_candidates"	"unique"	"ALL"	400	400	0	0	352	343	342	1	0.88	0.855	0.997084548104956	0.0025	0.0225	0.855	351	11	49	0.969613259668508	0.8775			
+"genekitr_audit_candidates"	"unique"	"official_symbol"	100	100	0	0	100	99	99	1	1	0.99	1	0	0.01	0.99	100	1	0	0.99009900990099	1			
+"genekitr_audit_candidates"	"unique"	"previous_symbol"	100	100	0	0	69	68	68	1	0.69	0.68	1	0	0.01	0.68	69	1	31	0.985714285714286	0.69			
+"genekitr_audit_candidates"	"unique"	"unique_alias"	100	100	0	0	97	91	90	1	0.97	0.9	0.989010989010989	0.01	0.06	0.9	96	8	4	0.923076923076923	0.96			
+"genekitr_audit_candidates"	"unique"	"ensembl_gene"	100	100	0	0	86	85	85	1	0.86	0.85	1	0	0.01	0.85	86	1	14	0.988505747126437	0.86			
+"genekitr_audit_candidates"	"ambiguous"	"ALL"	40	40	0	0	40	1		1	1					0.75	86	18	2	0.826923076923077	0.977272727272727	0.025		
+"genekitr_audit_candidates"	"ambiguous"	"shared_alias"	40	40	0	0	40	1		1	1					0.75	86	18	2	0.826923076923077	0.977272727272727	0.025		
+"genekitr_audit_candidates"	"negative"	"ALL"	40	40	0	0	0	0		1	0					1	0	0	0				0	1
+"genekitr_audit_candidates"	"negative"	"artificial_negative"	40	40	0	0	0	0		1	0					1	0	0	0				0	1
+"genekitr_audit_strict"	"unique"	"ALL"	400	400	0	0	343	343	342	1	0.8575	0.855	0.997084548104956	0.0025	0	0.855	342	1	58	0.997084548104956	0.855			
+"genekitr_audit_strict"	"unique"	"official_symbol"	100	100	0	0	99	99	99	1	0.99	0.99	1	0	0	0.99	99	0	1	1	0.99			
+"genekitr_audit_strict"	"unique"	"previous_symbol"	100	100	0	0	68	68	68	1	0.68	0.68	1	0	0	0.68	68	0	32	1	0.68			
+"genekitr_audit_strict"	"unique"	"unique_alias"	100	100	0	0	91	91	90	1	0.91	0.9	0.989010989010989	0.01	0	0.9	90	1	10	0.989010989010989	0.9			
+"genekitr_audit_strict"	"unique"	"ensembl_gene"	100	100	0	0	85	85	85	1	0.85	0.85	1	0	0	0.85	85	0	15	1	0.85			
+"genekitr_audit_strict"	"ambiguous"	"ALL"	40	40	0	0	1	1		1	0.025					0	0	1	88	0	0	0.025		
+"genekitr_audit_strict"	"ambiguous"	"shared_alias"	40	40	0	0	1	1		1	0.025					0	0	1	88	0	0	0.025		
+"genekitr_audit_strict"	"negative"	"ALL"	40	40	0	0	0	0		1	0					1	0	0	0				0	1
+"genekitr_audit_strict"	"negative"	"artificial_negative"	40	40	0	0	0	0		1	0					1	0	0	0				0	1
+"genekitr_v2_exact_symbol"	"unique"	"ALL"	400	400	0	0	352	352	348	1	0.88	0.87	0.988636363636364	0.01	0	0.87	348	4	52	0.988636363636364	0.87			
+"genekitr_v2_exact_symbol"	"unique"	"official_symbol"	100	100	0	0	100	100	99	1	1	0.99	0.99	0.01	0	0.99	99	1	1	0.99	0.99			
+"genekitr_v2_exact_symbol"	"unique"	"previous_symbol"	100	100	0	0	69	69	68	1	0.69	0.68	0.985507246376812	0.01	0	0.68	68	1	32	0.985507246376812	0.68			
+"genekitr_v2_exact_symbol"	"unique"	"unique_alias"	100	100	0	0	97	97	95	1	0.97	0.95	0.979381443298969	0.02	0	0.95	95	2	5	0.979381443298969	0.95			
+"genekitr_v2_exact_symbol"	"unique"	"ensembl_gene"	100	100	0	0	86	86	86	1	0.86	0.86	1	0	0	0.86	86	0	14	1	0.86			
+"genekitr_v2_exact_symbol"	"ambiguous"	"ALL"	40	40	0	0	40	40		1	1					0	38	2	50	0.95	0.431818181818182	1		
+"genekitr_v2_exact_symbol"	"ambiguous"	"shared_alias"	40	40	0	0	40	40		1	1					0	38	2	50	0.95	0.431818181818182	1		
+"genekitr_v2_exact_symbol"	"negative"	"ALL"	40	40	0	0	0	0		1	0					1	0	0	0				0	1
+"genekitr_v2_exact_symbol"	"negative"	"artificial_negative"	40	40	0	0	0	0		1	0					1	0	0	0				0	1
+"genekitr_v2_orgdb"	"unique"	"ALL"	400	400	0	0	354	354	350	1	0.885	0.875	0.988700564971751	0.01	0	0.875	350	4	50	0.988700564971751	0.875			
+"genekitr_v2_orgdb"	"unique"	"official_symbol"	100	100	0	0	100	100	99	1	1	0.99	0.99	0.01	0	0.99	99	1	1	0.99	0.99			
+"genekitr_v2_orgdb"	"unique"	"previous_symbol"	100	100	0	0	69	69	68	1	0.69	0.68	0.985507246376812	0.01	0	0.68	68	1	32	0.985507246376812	0.68			
+"genekitr_v2_orgdb"	"unique"	"unique_alias"	100	100	0	0	98	98	96	1	0.98	0.96	0.979591836734694	0.02	0	0.96	96	2	4	0.979591836734694	0.96			
+"genekitr_v2_orgdb"	"unique"	"ensembl_gene"	100	100	0	0	87	87	87	1	0.87	0.87	1	0	0	0.87	87	0	13	1	0.87			
+"genekitr_v2_orgdb"	"ambiguous"	"ALL"	40	40	0	0	40	40		1	1					0	38	2	50	0.95	0.431818181818182	1		
+"genekitr_v2_orgdb"	"ambiguous"	"shared_alias"	40	40	0	0	40	40		1	1					0	38	2	50	0.95	0.431818181818182	1		
+"genekitr_v2_orgdb"	"negative"	"ALL"	40	40	0	0	0	0		1	0					1	0	0	0				0	1
+"genekitr_v2_orgdb"	"negative"	"artificial_negative"	40	40	0	0	0	0		1	0					1	0	0	0				0	1
+"mygene"	"unique"	"ALL"	400	300	100	0	247	243	243	0.75	0.6175	0.6075	1	0	0.01	0.6075	247	4	53	0.98406374501992	0.823333333333333			
+"mygene"	"unique"	"official_symbol"	100	100	0	0	100	97	97	1	1	0.97	1	0	0.03	0.97	100	3	0	0.970873786407767	1			
+"mygene"	"unique"	"previous_symbol"	100	100	0	0	68	67	67	1	0.68	0.67	1	0	0.01	0.67	68	1	32	0.985507246376812	0.68			
+"mygene"	"unique"	"unique_alias"	100	0	100	0	0	0	0	0	0	0		0	0	0	0	0	0					
+"mygene"	"unique"	"ensembl_gene"	100	100	0	0	79	79	79	1	0.79	0.79	1	0	0	0.79	79	0	21	1	0.79			
+"mygene"	"ambiguous"	"ALL"	40	0	40	0	0	0		0	0					0	0	0	0					
+"mygene"	"ambiguous"	"shared_alias"	40	0	40	0	0	0		0	0					0	0	0	0					
+"mygene"	"negative"	"ALL"	40	40	0	0	0	0		1	0					1	0	0	0				0	1
+"mygene"	"negative"	"artificial_negative"	40	40	0	0	0	0		1	0					1	0	0	0				0	1

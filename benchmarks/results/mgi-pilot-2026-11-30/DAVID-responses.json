@@ -1,0 +1,2445 @@
+{
+  "official_symbol:1": {
+    "resolution": {
+      "list_name": "public-id-benchmark",
+      "list_type": 1,
+      "taxon_id": 10090,
+      "unmapped_user_ids": [],
+      "percent_mapped": 100.0,
+      "columns": [
+        "ID Type",
+        "User ID",
+        "User Value",
+        "DAVID ID",
+        "DAVID Gene Name"
+      ],
+      "data": [
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Bhlha9",
+          320522,
+          "basic helix-loop-helix family, member a9(Bhlha9)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Rps28",
+          54127,
+          "ribosomal protein S28(Rps28)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Bod1",
+          69556,
+          "biorientation of chromosomes in cell division 1(Bod1)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Opa3",
+          403187,
+          "optic atrophy 3(Opa3)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Gm7592",
+          101055758,
+          "predicted gene 7592(Gm7592)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Cux2",
+          13048,
+          "cut-like homeobox 2(Cux2)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Serf1",
+          20365,
+          "small EDRK-rich factor 1(Serf1)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Mrgprf",
+          211577,
+          "MAS-related GPR, member F(Mrgprf)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Gm11958",
+          102638371,
+          "predicted gene 11958(Gm11958)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Gng7",
+          14708,
+          "guanine nucleotide binding protein (G protein), gamma 7(Gng7)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Gm53577",
+          118567772,
+          "predicted gene, 53577(Gm53577)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Dnase1l2",
+          66705,
+          "deoxyribonuclease 1-like 2(Dnase1l2)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Gm23275",
+          115487238,
+          "predicted gene, 23275(Gm23275)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Gm46036",
+          108167527,
+          "predicted gene, 46036(Gm46036)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Gm20670",
+          102635542,
+          "predicted gene 20670(Gm20670)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "n-TSaga5",
+          108168134,
+          "nuclear encoded tRNA serine 5 (anticodon AGA)(n-TSaga5)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Jchain",
+          16069,
+          "immunoglobulin joining chain(Jchain)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Gm34661",
+          102637983,
+          "predicted gene, 34661(Gm34661)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Pinc",
+          723792,
+          "pregnancy induced noncoding RNA(Pinc)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Snord49b",
+          100217426,
+          "small nucleolar RNA, C/D box 49B(Snord49b)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Gm25396",
+          115486050,
+          "predicted gene, 25396(Gm25396)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Gm25008",
+          115488875,
+          "predicted gene, 25008(Gm25008)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Gm39912",
+          105244271,
+          "predicted gene, 39912(Gm39912)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Rab26os",
+          75614,
+          "RAB26, member RAS oncogene family, opposite strand(Rab26os)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Ppp1r18",
+          76448,
+          "protein phosphatase 1, regulatory subunit 18(Ppp1r18)",
+          ""
+        ]
+      ]
+    },
+    "conversion": {
+      "message": "convertDIDsTo operation successful",
+      "data": [
+        [
+          320522,
+          "320522"
+        ],
+        [
+          54127,
+          "54127"
+        ],
+        [
+          69556,
+          "69556"
+        ],
+        [
+          403187,
+          "403187"
+        ],
+        [
+          101055758,
+          "101055758"
+        ],
+        [
+          13048,
+          "13048"
+        ],
+        [
+          20365,
+          "20365"
+        ],
+        [
+          211577,
+          "211577"
+        ],
+        [
+          102638371,
+          "102638371"
+        ],
+        [
+          14708,
+          "14708"
+        ],
+        [
+          118567772,
+          "118567772"
+        ],
+        [
+          66705,
+          "66705"
+        ],
+        [
+          115487238,
+          "115487238"
+        ],
+        [
+          108167527,
+          "108167527"
+        ],
+        [
+          102635542,
+          "102635542"
+        ],
+        [
+          108168134,
+          "108168134"
+        ],
+        [
+          16069,
+          "16069"
+        ],
+        [
+          102637983,
+          "102637983"
+        ],
+        [
+          723792,
+          "723792"
+        ],
+        [
+          100217426,
+          "100217426"
+        ],
+        [
+          115486050,
+          "115486050"
+        ],
+        [
+          115488875,
+          "115488875"
+        ],
+        [
+          105244271,
+          "105244271"
+        ],
+        [
+          75614,
+          "75614"
+        ],
+        [
+          76448,
+          "76448"
+        ]
+      ]
+    }
+  },
+  "official_symbol:26": {
+    "resolution": {
+      "list_name": "public-id-benchmark",
+      "list_type": 1,
+      "taxon_id": 10090,
+      "unmapped_user_ids": [],
+      "percent_mapped": 100.0,
+      "columns": [
+        "ID Type",
+        "User ID",
+        "User Value",
+        "DAVID ID",
+        "DAVID Gene Name"
+      ],
+      "data": [
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Sult2a7",
+          638251,
+          "sulfotransferase family 2A, dehydroepiandrosterone (DHEA)-preferring, member 7(Sult2a7)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Mir8103",
+          102465893,
+          "microRNA 8103(Mir8103)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Kdelr2",
+          66913,
+          "KDEL (Lys-Asp-Glu-Leu) endoplasmic reticulum protein retention receptor 2(Kdelr2)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Gkn3",
+          68888,
+          "gastrokine 3(Gkn3)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Zfp182",
+          319535,
+          "zinc finger protein 182(Zfp182)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Dpy30",
+          66310,
+          "dpy-30, histone methyltransferase complex regulatory subunit(Dpy30)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Calm4",
+          80796,
+          "calmodulin 4(Calm4)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "4930563H07Rik",
+          75347,
+          "RIKEN cDNA 4930563H07 gene(4930563H07Rik)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Ik",
+          24010,
+          "IK cytokine(Ik)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Gm24375",
+          115485651,
+          "predicted gene, 24375(Gm24375)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Olfml2a",
+          241327,
+          "olfactomedin-like 2A(Olfml2a)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Nacc1",
+          66830,
+          "nucleus accumbens associated 1, BEN and BTB (POZ) domain containing(Nacc1)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "4930555A03Rik",
+          100504653,
+          "RIKEN cDNA 4930555A03 gene(4930555A03Rik)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Gm57856",
+          77740,
+          "predicted gene, 57856(Gm57856)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "AA545190",
+          57866,
+          "EST AA545190(AA545190)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Cst3",
+          13010,
+          "cystatin C(Cst3)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Gm41121",
+          105245713,
+          "predicted gene, 41121(Gm41121)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Prss56",
+          69453,
+          "serine protease 56(Prss56)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Or5bb10",
+          257961,
+          "olfactory receptor family 5 subfamily BB member 10(Or5bb10)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Myo18a",
+          360013,
+          "myosin XVIIIA(Myo18a)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Gm36123",
+          115487392,
+          "predicted gene, 36123(Gm36123)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Hba-a1",
+          15122,
+          "hemoglobin alpha, adult chain 1(Hba-a1)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Mir7019",
+          102466788,
+          "microRNA 7019(Mir7019)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Zfp457",
+          431706,
+          "zinc finger protein 457(Zfp457)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Gm34482",
+          102637751,
+          "predicted gene, 34482(Gm34482)",
+          ""
+        ]
+      ]
+    },
+    "conversion": {
+      "message": "convertDIDsTo operation successful",
+      "data": [
+        [
+          638251,
+          "638251"
+        ],
+        [
+          102465893,
+          "102465893"
+        ],
+        [
+          66913,
+          "66913"
+        ],
+        [
+          68888,
+          "68888"
+        ],
+        [
+          319535,
+          "319535"
+        ],
+        [
+          66310,
+          "66310"
+        ],
+        [
+          80796,
+          "80796"
+        ],
+        [
+          75347,
+          "75347"
+        ],
+        [
+          24010,
+          "24010"
+        ],
+        [
+          115485651,
+          "115485651"
+        ],
+        [
+          241327,
+          "241327"
+        ],
+        [
+          66830,
+          "66830"
+        ],
+        [
+          100504653,
+          "100504653"
+        ],
+        [
+          77740,
+          "77740"
+        ],
+        [
+          57866,
+          "57866"
+        ],
+        [
+          13010,
+          "13010"
+        ],
+        [
+          105245713,
+          "105245713"
+        ],
+        [
+          69453,
+          "69453"
+        ],
+        [
+          257961,
+          "257961"
+        ],
+        [
+          360013,
+          "360013"
+        ],
+        [
+          115487392,
+          "115487392"
+        ],
+        [
+          15122,
+          "15122"
+        ],
+        [
+          102466788,
+          "102466788"
+        ],
+        [
+          431706,
+          "431706"
+        ],
+        [
+          102637751,
+          "102637751"
+        ]
+      ]
+    }
+  },
+  "official_symbol:51": {
+    "resolution": {
+      "list_name": "public-id-benchmark",
+      "list_type": 1,
+      "taxon_id": 10090,
+      "unmapped_user_ids": [
+        "H2-T9"
+      ],
+      "percent_mapped": 96.0,
+      "columns": [
+        "ID Type",
+        "User ID",
+        "User Value",
+        "DAVID ID",
+        "DAVID Gene Name"
+      ],
+      "data": [
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Vxn",
+          76982,
+          "vexin(Vxn)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Tas2r117",
+          353166,
+          "taste receptor, type 2, member 117(Tas2r117)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Brap",
+          72399,
+          "BRCA1 associated protein(Brap)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Spg21",
+          27965,
+          "SPG21, maspardin(Spg21)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Tmem132a",
+          98170,
+          "transmembrane protein 132A(Tmem132a)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Clp1",
+          98985,
+          "CLP1, cleavage and polyadenylation factor I subunit(Clp1)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Tecpr2",
+          104859,
+          "tectonin beta-propeller repeat containing 2(Tecpr2)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Abcc4",
+          239273,
+          "ATP-binding cassette, sub-family C member 4(Abcc4)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Myh8",
+          17885,
+          "myosin, heavy polypeptide 8, skeletal muscle, perinatal(Myh8)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Gm53408",
+          118567554,
+          "predicted gene, 53408(Gm53408)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Gm16251",
+          118567474,
+          "predicted gene 16251(Gm16251)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Gm31678",
+          102633985,
+          "predicted gene, 31678(Gm31678)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Mir697",
+          735277,
+          "microRNA 697(Mir697)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Ighv1-12",
+          629860,
+          "immunoglobulin heavy variable 1-12(Ighv1-12)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Gm20823",
+          100040031,
+          "predicted gene, 20823(Gm20823)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Mir6943",
+          102466770,
+          "microRNA 6943(Mir6943)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Zfp735",
+          76390,
+          "zinc finger protein 735(Zfp735)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Smarca5",
+          93762,
+          "SNF2 related chromatin remodeling ATPase 5(Smarca5)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Spopfm3",
+          383977,
+          "speckle-type BTB/POZ protein family member 3(Spopfm3)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Adam6a",
+          238406,
+          "a disintegrin and metallopeptidase domain 6A(Adam6a)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Rims2",
+          116838,
+          "regulating synaptic membrane exocytosis 2(Rims2)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Gm36333",
+          102640210,
+          "predicted gene, 36333(Gm36333)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "2310010J17Rik",
+          78329,
+          "RIKEN cDNA 2310010J17 gene(2310010J17Rik)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Nlrp1a",
+          195046,
+          "NLR family, pyrin domain containing 1A(Nlrp1a)",
+          ""
+        ]
+      ]
+    },
+    "conversion": {
+      "message": "convertDIDsTo operation successful",
+      "data": [
+        [
+          76982,
+          "76982"
+        ],
+        [
+          353166,
+          "353166"
+        ],
+        [
+          72399,
+          "72399"
+        ],
+        [
+          27965,
+          "27965"
+        ],
+        [
+          98170,
+          "98170"
+        ],
+        [
+          98985,
+          "98985"
+        ],
+        [
+          104859,
+          "104859"
+        ],
+        [
+          239273,
+          "239273"
+        ],
+        [
+          17885,
+          "17885"
+        ],
+        [
+          118567554,
+          "118567554"
+        ],
+        [
+          118567474,
+          "118567474"
+        ],
+        [
+          102633985,
+          "102633985"
+        ],
+        [
+          735277,
+          "735277"
+        ],
+        [
+          629860,
+          "629860"
+        ],
+        [
+          100040031,
+          "100040031"
+        ],
+        [
+          102466770,
+          "102466770"
+        ],
+        [
+          76390,
+          "76390"
+        ],
+        [
+          93762,
+          "93762"
+        ],
+        [
+          383977,
+          "383977"
+        ],
+        [
+          238406,
+          "238406"
+        ],
+        [
+          116838,
+          "116838"
+        ],
+        [
+          102640210,
+          "102640210"
+        ],
+        [
+          78329,
+          "78329"
+        ],
+        [
+          195046,
+          "195046"
+        ]
+      ]
+    }
+  },
+  "official_symbol:76": {
+    "resolution": {
+      "list_name": "public-id-benchmark",
+      "list_type": 1,
+      "taxon_id": 10090,
+      "unmapped_user_ids": [],
+      "percent_mapped": 100.0,
+      "columns": [
+        "ID Type",
+        "User ID",
+        "User Value",
+        "DAVID ID",
+        "DAVID Gene Name"
+      ],
+      "data": [
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Unc5cl",
+          76589,
+          "unc-5 family C-terminal like(Unc5cl)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Agrp",
+          11604,
+          "agouti related neuropeptide(Agrp)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Akr1c20",
+          116852,
+          "aldo-keto reductase family 1, member C20(Akr1c20)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Sis",
+          69983,
+          "sucrase isomaltase(Sis)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Oxsm",
+          71147,
+          "3-oxoacyl-ACP synthase, mitochondrial(Oxsm)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Or4f61",
+          258442,
+          "olfactory receptor family 4 subfamily F member 61(Or4f61)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Reg3d",
+          30053,
+          "regenerating islet-derived 3 delta(Reg3d)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Dcbld2",
+          73379,
+          "discoidin, CUB and LCCL domain containing 2(Dcbld2)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Gm34484",
+          102637753,
+          "predicted gene, 34484(Gm34484)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Kpna1",
+          16646,
+          "karyopherin subunit alpha 1(Kpna1)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Gm41960",
+          105246717,
+          "predicted gene, 41960(Gm41960)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Gm47903",
+          118567807,
+          "predicted gene, 47903(Gm47903)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Or5an6",
+          258679,
+          "olfactory receptor family 5 subfamily AN member 6(Or5an6)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Mtmr3",
+          74302,
+          "myotubularin related protein 3(Mtmr3)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Nup205",
+          70699,
+          "nucleoporin 205(Nup205)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Scaper",
+          244891,
+          "S phase cyclin A-associated protein in the ER(Scaper)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Tanc2",
+          77097,
+          "tetratricopeptide repeat, ankyrin repeat and coiled-coil containing 2(Tanc2)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Crisp2",
+          22024,
+          "cysteine-rich secretory protein 2(Crisp2)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Gm32574",
+          102635170,
+          "predicted gene, 32574(Gm32574)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Or4k2",
+          258486,
+          "olfactory receptor family 4 subfamily K member 2(Or4k2)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Gm32529",
+          102635109,
+          "predicted gene, 32529(Gm32529)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Gm22592",
+          115486100,
+          "predicted gene, 22592(Gm22592)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Gm12348",
+          102635937,
+          "predicted gene 12348(Gm12348)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Gm40309",
+          105244756,
+          "predicted gene, 40309(Gm40309)",
+          ""
+        ],
+        [
+          "OFFICIAL_GENE_SYMBOL",
+          "Gm22791",
+          115486065,
+          "predicted gene, 22791(Gm22791)",
+          ""
+        ]
+      ]
+    },
+    "conversion": {
+      "message": "convertDIDsTo operation successful",
+      "data": [
+        [
+          76589,
+          "76589"
+        ],
+        [
+          11604,
+          "11604"
+        ],
+        [
+          116852,
+          "116852"
+        ],
+        [
+          69983,
+          "69983"
+        ],
+        [
+          71147,
+          "71147"
+        ],
+        [
+          258442,
+          "258442"
+        ],
+        [
+          30053,
+          "30053"
+        ],
+        [
+          73379,
+          "73379"
+        ],
+        [
+          102637753,
+          "102637753"
+        ],
+        [
+          16646,
+          "16646"
+        ],
+        [
+          105246717,
+          "105246717"
+        ],
+        [
+          118567807,
+          "118567807"
+        ],
+        [
+          258679,
+          "258679"
+        ],
+        [
+          74302,
+          "74302"
+        ],
+        [
+          70699,
+          "70699"
+        ],
+        [
+          244891,
+          "244891"
+        ],
+        [
+          77097,
+          "77097"
+        ],
+        [
+          22024,
+          "22024"
+        ],
+        [
+          102635170,
+          "102635170"
+        ],
+        [
+          258486,
+          "258486"
+        ],
+        [
+          102635109,
+          "102635109"
+        ],
+        [
+          115486100,
+          "115486100"
+        ],
+        [
+          102635937,
+          "102635937"
+        ],
+        [
+          105244756,
+          "105244756"
+        ],
+        [
+          115486065,
+          "115486065"
+        ]
+      ]
+    }
+  },
+  "previous_symbol:1": {
+    "resolution": {
+      "list_name": "public-id-benchmark",
+      "list_type": 1,
+      "taxon_id": 10090,
+      "unmapped_user_ids": [
+        "1190008H24Rik",
+        "AW550622",
+        "AI480997",
+        "4933400D22Rik",
+        "AA408384",
+        "Gm27344",
+        "D130011D22Rik",
+        "AI325098",
+        "2310015K15Rik",
+        "Hyk",
+        "Vpp-3",
+        "OTTMUSG00000025583",
+        "4933401P06Rik",
+        "9330147J08Rik",
+        "AA589624",
+        "AA408040",
+        "Olfr610",
+        "Kcnf2",
+        "Prkm8ip",
+        "Gm27455",
+        "Gm17580",
+        "4631429H07Rik"
+      ],
+      "percent_mapped": 12.0,
+      "columns": [
+        "ID Type",
+        "User ID",
+        "User Value",
+        "DAVID ID",
+        "DAVID Gene Name"
+      ],
+      "data": [
+        [
+          "GENBANK_ACCESSION",
+          "BC021513",
+          229007,
+          "zinc finger, CCCH-type with G patch domain(Zgpat)",
+          ""
+        ],
+        [
+          "GENBANK_ACCESSION",
+          "BC020175",
+          246738,
+          "DnaJ heat shock protein family (Hsp40) member C28(Dnajc28)",
+          ""
+        ],
+        [
+          "GENBANK_ACCESSION",
+          "BC024868",
+          232947,
+          "protein phosphatase 1, regulatory subunit 37(Ppp1r37)",
+          ""
+        ]
+      ]
+    },
+    "conversion": {
+      "message": "convertDIDsTo operation successful",
+      "data": [
+        [
+          229007,
+          "229007"
+        ],
+        [
+          246738,
+          "246738"
+        ],
+        [
+          232947,
+          "232947"
+        ]
+      ]
+    }
+  },
+  "previous_symbol:26": {
+    "resolution": {
+      "list_name": "public-id-benchmark",
+      "list_type": 1,
+      "taxon_id": 10090,
+      "unmapped_user_ids": [
+        "Stch",
+        "ENSMUSG00000074638",
+        "Fam164b",
+        "AI131757",
+        "1110017E11Rik",
+        "Olfr520",
+        "Tmem16j",
+        "1300014I06Rik",
+        "C79851",
+        "Olfr1289",
+        "AI194874",
+        "AI451924",
+        "4931429L16Rik",
+        "4732477C12Rik",
+        "4632432E04Rik",
+        "AW045245",
+        "Bzrp",
+        "D16Wsu83e",
+        "AA536954",
+        "D930028F11Rik",
+        "2810455A09Rik",
+        "D6Ertd32e",
+        "1110055N21Rik"
+      ],
+      "percent_mapped": 8.0,
+      "columns": [
+        "ID Type",
+        "User ID",
+        "User Value",
+        "DAVID ID",
+        "DAVID Gene Name"
+      ],
+      "data": [
+        [
+          "GENBANK_ACCESSION",
+          "AK122525",
+          331623,
+          "BEN domain containing 3(Bend3)",
+          ""
+        ],
+        [
+          "ENTREZ_GENE_ID",
+          "628133",
+          628133,
+          "pluripotency associated transcript 6(Platr6)",
+          ""
+        ]
+      ]
+    },
+    "conversion": {
+      "message": "convertDIDsTo operation successful",
+      "data": [
+        [
+          331623,
+          "331623"
+        ],
+        [
+          628133,
+          "628133"
+        ]
+      ]
+    }
+  },
+  "previous_symbol:51": {
+    "detail": "No data found"
+  },
+  "previous_symbol:76": {
+    "resolution": {
+      "list_name": "public-id-benchmark",
+      "list_type": 1,
+      "taxon_id": 10090,
+      "unmapped_user_ids": [
+        "6720426B09Rik",
+        "1110006M24Rik",
+        "AU020209",
+        "A930021C24Rik",
+        "Mirlet7bhg",
+        "AI480941",
+        "Gas-5",
+        "Pnmal1",
+        "5730427B17Rik",
+        "l11Jus13",
+        "C81438",
+        "Hox-3.1",
+        "Gm15623",
+        "6030401D18Rik",
+        "Rbtn-2",
+        "A330032P03Rik",
+        "AL022942",
+        "C130027E04Rik",
+        "Zfp-41",
+        "Gm5728",
+        "4833446K15Rik",
+        "Lnap1"
+      ],
+      "percent_mapped": 12.0,
+      "columns": [
+        "ID Type",
+        "User ID",
+        "User Value",
+        "DAVID ID",
+        "DAVID Gene Name"
+      ],
+      "data": [
+        [
+          "GENBANK_ACCESSION",
+          "AU043597",
+          73336,
+          "serine protease 44(Prss44)",
+          ""
+        ],
+        [
+          "GENBANK_ACCESSION",
+          "AI586068",
+          100009614,
+          "keratin associated protein 12-22(Krtap12-22)",
+          ""
+        ],
+        [
+          "GENBANK_ACCESSION",
+          "BC031140",
+          233799,
+          "acyl-CoA synthetase medium-chain family member 2(Acsm2)",
+          ""
+        ]
+      ]
+    },
+    "conversion": {
+      "message": "convertDIDsTo operation successful",
+      "data": [
+        [
+          73336,
+          "73336"
+        ],
+        [
+          100009614,
+          "100009614"
+        ],
+        [
+          233799,
+          "233799"
+        ]
+      ]
+    }
+  },
+  "unique_alias:1": {
+    "detail": "No data found"
+  },
+  "unique_alias:26": {
+    "error": "Incomplete DAVID response"
+  },
+  "unique_alias:51": {
+    "error": "Incomplete DAVID response"
+  },
+  "unique_alias:76": {
+    "detail": "No data found"
+  },
+  "shared_alias:1": {
+    "detail": "No data found"
+  },
+  "shared_alias:26": {
+    "error": "Incomplete DAVID response"
+  },
+  "ensembl_gene:1": {
+    "resolution": {
+      "list_name": "public-id-benchmark",
+      "list_type": 1,
+      "taxon_id": 10090,
+      "unmapped_user_ids": [
+        "ENSMUSG00000138744",
+        "ENSMUSG00000117009",
+        "ENSMUSG00000133545",
+        "ENSMUSG00000077597",
+        "ENSMUSG00000133054",
+        "ENSMUSG00000127813",
+        "ENSMUSG00000137311",
+        "ENSMUSG00000140589",
+        "ENSMUSG00000110130",
+        "ENSMUSG00000124385"
+      ],
+      "percent_mapped": 60.0,
+      "columns": [
+        "ID Type",
+        "User ID",
+        "User Value",
+        "DAVID ID",
+        "DAVID Gene Name"
+      ],
+      "data": [
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000040525",
+          80794,
+          "Cbl proto-oncogene c(Cblc)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000096685",
+          102634532,
+          "predicted gene 3642(Gm3642)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000114284",
+          78569,
+          "RIKEN cDNA 9630015K15 gene(9630015K15Rik)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000084747",
+          100316772,
+          "microRNA 1899(Mir1899)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000039671",
+          228880,
+          "zinc finger, MYND-type containing 8(Zmynd8)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000026615",
+          107508,
+          "glutamyl-prolyl-tRNA synthetase 1(Eprs1)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000035572",
+          242418,
+          "DDB1 and CUL4 associated factor 10(Dcaf10)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000057425",
+          112417,
+          "UDP glucuronosyltransferase 2 family, polypeptide B37(Ugt2b37)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000031394",
+          14539,
+          "opsin 1 (cone pigments), medium-wave-sensitive (color blindness, deutan)(Opn1mw)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000099169",
+          102465198,
+          "microRNA 7j(Mir7j)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000060742",
+          258401,
+          "olfactory receptor family 8 subfamily K member 30(Or8k30)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000007653",
+          14401,
+          "gamma-aminobutyric acid type A receptor subunit beta 2(Gabrb2)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000030016",
+          18139,
+          "zinc finger protein 638(Zfp638)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000099222",
+          102465699,
+          "microRNA 7213(Mir7213)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000128988",
+          115488908,
+          "predicted gene, 52336(Gm52336)",
+          ""
+        ]
+      ]
+    },
+    "conversion": {
+      "message": "convertDIDsTo operation successful",
+      "data": [
+        [
+          80794,
+          "80794"
+        ],
+        [
+          102634532,
+          "102634532"
+        ],
+        [
+          78569,
+          "78569"
+        ],
+        [
+          100316772,
+          "100316772"
+        ],
+        [
+          228880,
+          "228880"
+        ],
+        [
+          107508,
+          "107508"
+        ],
+        [
+          242418,
+          "242418"
+        ],
+        [
+          112417,
+          "112417"
+        ],
+        [
+          14539,
+          "14539"
+        ],
+        [
+          102465198,
+          "102465198"
+        ],
+        [
+          258401,
+          "258401"
+        ],
+        [
+          14401,
+          "14401"
+        ],
+        [
+          18139,
+          "18139"
+        ],
+        [
+          102465699,
+          "102465699"
+        ],
+        [
+          115488908,
+          "115488908"
+        ]
+      ]
+    }
+  },
+  "ensembl_gene:26": {
+    "resolution": {
+      "list_name": "public-id-benchmark",
+      "list_type": 1,
+      "taxon_id": 10090,
+      "unmapped_user_ids": [
+        "ENSMUSG00000140662",
+        "ENSMUSG00000118013"
+      ],
+      "percent_mapped": 92.0,
+      "columns": [
+        "ID Type",
+        "User ID",
+        "User Value",
+        "DAVID ID",
+        "DAVID Gene Name"
+      ],
+      "data": [
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000076878",
+          100124335,
+          "T cell receptor alpha joining 53(Traj53)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000017718",
+          71562,
+          "arylformamidase(Afmid)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000024210",
+          271424,
+          "inositol hexaphosphate kinase 3(Ip6k3)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000028573",
+          75578,
+          "FGGY carbohydrate kinase domain containing(Fggy)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000025269",
+          77622,
+          "apurinic/apyrimidinic endonuclease 2(Apex2)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000053550",
+          232813,
+          "shisa family member 7(Shisa7)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000069601",
+          11735,
+          "ankyrin 3, epithelial(Ank3)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000022518",
+          78809,
+          "RIKEN cDNA 4930562C15 gene(4930562C15Rik)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000026999",
+          69482,
+          "nucleoporin 35(Nup35)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000062006",
+          68436,
+          "ribosomal protein L34(Rpl34)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000112213",
+          115487469,
+          "RIKEN cDNA 4930555G07 gene(4930555G07Rik)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000032221",
+          17427,
+          "meiosis-specific nuclear structural protein 1(Mns1)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000026398",
+          26424,
+          "nuclear receptor subfamily 5, group A, member 2(Nr5a2)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000119542",
+          115488269,
+          "predicted gene, 25804(Gm25804)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000026149",
+          66261,
+          "transmembrane 4 L six family member 20(Tm4sf20)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000077469",
+          115485622,
+          "predicted gene, 25922(Gm25922)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000062470",
+          66662,
+          "F-box and leucine-rich repeat protein 12, opposite strand(Fbxl12os)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000099605",
+          73471,
+          "RIKEN cDNA 1700066N21 gene(1700066N21Rik)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000029501",
+          71782,
+          "ankyrin repeat and LEM domain containing 2(Ankle2)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000087044",
+          73349,
+          "RIKEN cDNA 1700042G15 gene(1700042G15Rik)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000062546",
+          113850,
+          "vomeronasal 1 receptor, A8(V1ra8)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000119433",
+          115486562,
+          "predicted gene, 22638(Gm22638)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000031604",
+          66234,
+          "methylsterol monoxygenase 1(Msmo1)",
+          ""
+        ]
+      ]
+    },
+    "conversion": {
+      "message": "convertDIDsTo operation successful",
+      "data": [
+        [
+          100124335,
+          "100124335"
+        ],
+        [
+          71562,
+          "71562"
+        ],
+        [
+          271424,
+          "271424"
+        ],
+        [
+          75578,
+          "75578"
+        ],
+        [
+          77622,
+          "77622"
+        ],
+        [
+          232813,
+          "232813"
+        ],
+        [
+          11735,
+          "11735"
+        ],
+        [
+          78809,
+          "78809"
+        ],
+        [
+          69482,
+          "69482"
+        ],
+        [
+          68436,
+          "68436"
+        ],
+        [
+          115487469,
+          "115487469"
+        ],
+        [
+          17427,
+          "17427"
+        ],
+        [
+          26424,
+          "26424"
+        ],
+        [
+          115488269,
+          "115488269"
+        ],
+        [
+          66261,
+          "66261"
+        ],
+        [
+          115485622,
+          "115485622"
+        ],
+        [
+          66662,
+          "66662"
+        ],
+        [
+          73471,
+          "73471"
+        ],
+        [
+          71782,
+          "71782"
+        ],
+        [
+          73349,
+          "73349"
+        ],
+        [
+          113850,
+          "113850"
+        ],
+        [
+          115486562,
+          "115486562"
+        ],
+        [
+          66234,
+          "66234"
+        ]
+      ]
+    }
+  },
+  "ensembl_gene:51": {
+    "resolution": {
+      "list_name": "public-id-benchmark",
+      "list_type": 1,
+      "taxon_id": 10090,
+      "unmapped_user_ids": [
+        "ENSMUSG00000131140",
+        "ENSMUSG00000133569",
+        "ENSMUSG00000140493",
+        "ENSMUSG00000108360"
+      ],
+      "percent_mapped": 84.0,
+      "columns": [
+        "ID Type",
+        "User ID",
+        "User Value",
+        "DAVID ID",
+        "DAVID Gene Name"
+      ],
+      "data": [
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000038523",
+          75480,
+          "RIKEN cDNA 1700003F12 gene(1700003F12Rik)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000011958",
+          12175,
+          "BCL2/adenovirus E1B interacting protein 2(Bnip2)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000118223",
+          78328,
+          "RIKEN cDNA 1810035K13 gene(1810035K13Rik)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000009900",
+          22416,
+          "wingless-type MMTV integration site family, member 3A(Wnt3a)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000112774",
+          102639819,
+          "predicted gene, 36041(Gm36041)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000113977",
+          102637478,
+          "predicted gene, 34276(Gm34276)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000084866",
+          100503120,
+          "RIKEN cDNA A930006K02 gene(A930006K02Rik)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000028187",
+          70285,
+          "ribosome production factor 1 homolog(Rpf1)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000102122",
+          108168553,
+          "predicted gene, 20883(Gm20883)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000112792",
+          328061,
+          "predicted gene, 38407(Gm38407)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000093293",
+          100526502,
+          "microRNA 3095(Mir3095)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000098401",
+          102465197,
+          "microRNA 6377(Mir6377)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000043673",
+          238076,
+          "potassium voltage-gated channel, delayed-rectifier, subfamily S, member 3(Kcns3)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000114073",
+          102632152,
+          "spermatogenesis associated 31 subfamily E member 1(Spata31e1)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000068323",
+          232156,
+          "solute carrier family 4, sodium bicarbonate cotransporter, member 5(Slc4a5)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000088047",
+          115486113,
+          "predicted gene, 23325(Gm23325)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000118346",
+          67706,
+          "transmembrane protein 179B(Tmem179b)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000119463",
+          115486686,
+          "predicted gene, 25017(Gm25017)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000047143",
+          242620,
+          "doublesex and mab-3 related transcription factor like family A2(Dmrta2)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000028718",
+          20460,
+          "Scl/Tal1 interrupting locus(Stil)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000063821",
+          435391,
+          "dual specificity phosphatase 29(Dusp29)",
+          ""
+        ]
+      ]
+    },
+    "conversion": {
+      "message": "convertDIDsTo operation successful",
+      "data": [
+        [
+          75480,
+          "75480"
+        ],
+        [
+          12175,
+          "12175"
+        ],
+        [
+          78328,
+          "78328"
+        ],
+        [
+          22416,
+          "22416"
+        ],
+        [
+          102639819,
+          "102639819"
+        ],
+        [
+          102637478,
+          "102637478"
+        ],
+        [
+          100503120,
+          "100503120"
+        ],
+        [
+          70285,
+          "70285"
+        ],
+        [
+          108168553,
+          "108168553"
+        ],
+        [
+          328061,
+          "328061"
+        ],
+        [
+          100526502,
+          "100526502"
+        ],
+        [
+          102465197,
+          "102465197"
+        ],
+        [
+          238076,
+          "238076"
+        ],
+        [
+          102632152,
+          "102632152"
+        ],
+        [
+          232156,
+          "232156"
+        ],
+        [
+          115486113,
+          "115486113"
+        ],
+        [
+          67706,
+          "67706"
+        ],
+        [
+          115486686,
+          "115486686"
+        ],
+        [
+          242620,
+          "242620"
+        ],
+        [
+          20460,
+          "20460"
+        ],
+        [
+          435391,
+          "435391"
+        ]
+      ]
+    }
+  },
+  "ensembl_gene:76": {
+    "resolution": {
+      "list_name": "public-id-benchmark",
+      "list_type": 1,
+      "taxon_id": 10090,
+      "unmapped_user_ids": [
+        "ENSMUSG00000140979",
+        "ENSMUSG00000077563",
+        "ENSMUSG00000143141"
+      ],
+      "percent_mapped": 88.0,
+      "columns": [
+        "ID Type",
+        "User ID",
+        "User Value",
+        "DAVID ID",
+        "DAVID Gene Name"
+      ],
+      "data": [
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000031378",
+          11666,
+          "ATP-binding cassette, sub-family D member 1(Abcd1)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000051618",
+          244178,
+          "ubiquilin 3(Ubqln3)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000009145",
+          93838,
+          "DEAQ RNA-dependent ATPase(Dqx1)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000064717",
+          115485860,
+          "predicted gene, 24208(Gm24208)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000029829",
+          77522,
+          "transmembrane protein 213(Tmem213)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000033885",
+          218699,
+          "PX domain containing serine/threonine kinase(Pxk)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000095210",
+          641178,
+          "immunoglobulin heavy variable 5-9-1(Ighv5-9-1)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000056131",
+          109785,
+          "phosphoglucomutase 3(Pgm3)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000078513",
+          277668,
+          "PRAME like 22(Pramel22)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000027356",
+          241639,
+          "fermitin family member 1(Fermt1)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000039982",
+          207521,
+          "deltex 4, E3 ubiquitin ligase(Dtx4)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000050439",
+          383075,
+          "ENTH domain containing 1(Enthd1)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000019969",
+          19164,
+          "presenilin 1(Psen1)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000035062",
+          245522,
+          "zinc finger, C4H2 domain containing(Zc4h2)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000043939",
+          328830,
+          "triggering receptor expressed on myeloid cells 4(Trem4)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000026317",
+          26889,
+          "CLN8 transmembrane ER and ERGIC protein(Cln8)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000052271",
+          17341,
+          "basic helix-loop-helix family, member a15(Bhlha15)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000088984",
+          115486291,
+          "predicted gene, 25604(Gm25604)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000073786",
+          105243090,
+          "keratin associated protein 5-21(Krtap5-21)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000032405",
+          56469,
+          "protein inhibitor of activated STAT 1(Pias1)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000027438",
+          17957,
+          "N-ethylmaleimide sensitive fusion protein attachment protein beta(Napb)",
+          ""
+        ],
+        [
+          "ENSEMBL_GENE_ID",
+          "ENSMUSG00000031787",
+          74187,
+          "katanin p80 (WD40-containing) subunit B 1(Katnb1)",
+          ""
+        ]
+      ]
+    },
+    "conversion": {
+      "message": "convertDIDsTo operation successful",
+      "data": [
+        [
+          11666,
+          "11666"
+        ],
+        [
+          244178,
+          "244178"
+        ],
+        [
+          93838,
+          "93838"
+        ],
+        [
+          115485860,
+          "115485860"
+        ],
+        [
+          77522,
+          "77522"
+        ],
+        [
+          218699,
+          "218699"
+        ],
+        [
+          641178,
+          "641178"
+        ],
+        [
+          109785,
+          "109785"
+        ],
+        [
+          277668,
+          "277668"
+        ],
+        [
+          241639,
+          "241639"
+        ],
+        [
+          207521,
+          "207521"
+        ],
+        [
+          383075,
+          "383075"
+        ],
+        [
+          19164,
+          "19164"
+        ],
+        [
+          245522,
+          "245522"
+        ],
+        [
+          328830,
+          "328830"
+        ],
+        [
+          26889,
+          "26889"
+        ],
+        [
+          17341,
+          "17341"
+        ],
+        [
+          115486291,
+          "115486291"
+        ],
+        [
+          105243090,
+          "105243090"
+        ],
+        [
+          56469,
+          "56469"
+        ],
+        [
+          17957,
+          "17957"
+        ],
+        [
+          74187,
+          "74187"
+        ]
+      ]
+    }
+  },
+  "artificial_negative:1": {
+    "detail": "No data found"
+  },
+  "artificial_negative:26": {
+    "detail": "No data found"
+  }
+}
