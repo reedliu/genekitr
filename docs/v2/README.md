@@ -1,6 +1,6 @@
 # Genekitr 2 development
 
-Development fork: https://github.com/reedliu/genekitr  
+Development fork: https://github.com/reedliu/genekitr
 Active branch: develop/v2
 
 This fork is an incremental development workspace. Its new functions are

@@ -1,7 +1,7 @@
 # First-increment validation
 
-Date: 2026-11-30  
-Package version: 1.3.0.9000  
+Date: 2026-11-30
+Package version: 1.3.0.9000
 Environment: R 4.6.1, macOS arm64
 
 ## Results
