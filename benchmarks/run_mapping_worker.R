@@ -1,11 +1,14 @@
 args <- commandArgs(trailingOnly = TRUE)
 profile <- args[1]; out <- args[2]; root <- args[3]
+org <- if (length(args) >= 4L) match.arg(args[4], c("hsapiens", "mmusculus")) else "hsapiens"
+db_package <- if (org == "mmusculus") "org.Mm.eg.db" else "org.Hs.eg.db"
+species <- if (org == "mmusculus") "Mus musculus" else "Homo sapiens"
 options(timeout = 30)
 q <- utils::read.delim(file.path(out, "queries.tsv"), colClasses = "character",
                        check.names = FALSE, comment.char = "")
 predictions <- data.frame(tool=character(), query_id=character(), target_id=character())
 runs <- data.frame(tool=profile, query_id=q$query_id, status="ok", detail="completed")
-meta <- list(profile=profile, species="Homo sapiens", target="NCBI Entrez Gene ID")
+meta <- list(profile=profile, species=species, target="NCBI Entrez Gene ID")
 orgdb_profile <- profile %in% c("AnnotationDbi", "clusterProfiler_bitr")
 if (profile == "genekitr_legacy_unique") {
   library(genekitr)
@@ -14,17 +17,17 @@ if (profile == "genekitr_legacy_unique") {
 }
 if (orgdb_profile) {
   library(AnnotationDbi)
-  db <- org.Hs.eg.db::org.Hs.eg.db
+  db <- getExportedValue(db_package, db_package)
   meta$AnnotationDbi_version <- as.character(utils::packageVersion("AnnotationDbi"))
   if (profile == "clusterProfiler_bitr") {
     meta$clusterProfiler_version <- as.character(utils::packageVersion("clusterProfiler"))
   }
-  meta$OrgDb_version <- as.character(utils::packageVersion("org.Hs.eg.db"))
+  meta$OrgDb_version <- as.character(utils::packageVersion(db_package))
   meta$OrgDb_metadata <- AnnotationDbi::metadata(db)
 } else {
   meta$package_version <- as.character(utils::packageVersion("genekitr"))
   cache <- file.path(tools::R_user_dir("genekitr",which="data"),"info","gene")
-  files <- list.files(cache,pattern="^hsapiens_.*\\.fst$",full.names=TRUE)
+  files <- list.files(cache,pattern=paste0("^", org, "_.*\\.fst$"),full.names=TRUE)
   meta$annotation_md5_before <- as.list(stats::setNames(unname(tools::md5sum(files)),basename(files)))
 }
 add <- function(ids, values) {
@@ -53,14 +56,14 @@ use_orgdb <- profile == "genekitr_v2_orgdb"
 fallback_audit <- list()
 if (profile %in% c("genekitr_audit_strict", "genekitr_audit_candidates")) {
   # Mapping uses the Genekitr backend, NEVER the HGNC gold table.
-  annotation <- fst::read.fst(file.path(cache,"hsapiens_anno.fst"))
+  annotation <- fst::read.fst(file.path(cache, paste0(org, "_anno.fst")))
   reference <- unique(annotation[c("entrezid","symbol","ensembl","ncbi_alias","ensembl_alias")])
   reference <- reference[!is.na(reference$entrezid) &
                           grepl("^[0-9]+$",reference$entrezid),,drop=FALSE]
   reference$gene_id <- as.character(reference$entrezid)
   reference$entrezid <- NULL
   audit <- auditId(q$input_id, reference, source="Genekitr annotation cache",
-                    organism="Homo sapiens")
+                    organism=species)
   meta$reference_rows <- nrow(reference)
   meta$release <- "unknown; backend cache fingerprints recorded"
   if (profile == "genekitr_audit_candidates") {
@@ -91,7 +94,7 @@ if (profile %in% c("genekitr_audit_strict", "genekitr_audit_candidates")) {
           data.frame(input_id=x[[keytype]],entrezid=x$ENTREZID)
         }
       } else {
-        args <- list(id=keys, transTo="entrez", org="human",
+        args <- list(id=keys, transTo="entrez", org=org,
                      unique=profile != "genekitr_current_all", keepNA=TRUE)
         if (use_orgdb) args$fallback <- "orgdb"
         do.call(convert, args)
@@ -136,7 +139,7 @@ if (profile %in% c("genekitr_audit_strict", "genekitr_audit_candidates")) {
 }
 meta$mapping_elapsed_seconds <- proc.time()[["elapsed"]] - start
 if (!orgdb_profile) {
-  files <- list.files(cache,pattern="^hsapiens_.*\\.fst$",full.names=TRUE)
+  files <- list.files(cache,pattern=paste0("^", org, "_.*\\.fst$"),full.names=TRUE)
   meta$annotation_md5_after <- as.list(stats::setNames(unname(tools::md5sum(files)),basename(files)))
 }
 meta$n_error_queries <- sum(runs$status=="error")

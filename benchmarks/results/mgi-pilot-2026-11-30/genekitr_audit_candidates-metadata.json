@@ -1,0 +1,25 @@
+{
+  "profile": "genekitr_audit_candidates",
+  "species": "Mus musculus",
+  "target": "NCBI Entrez Gene ID",
+  "package_version": "1.3.0.9005",
+  "annotation_md5_before": {
+    "mmusculus_anno.fst": "1b01dfad1263f0b69aedac3df38d715d",
+    "mmusculus_ensembl_order.fst": "341a345af208906c1c581f8726eb862b",
+    "mmusculus_entrezid_order.fst": "822b7c4189d5ee00549879e1deca04a9",
+    "mmusculus_symbol_order.fst": "4a6332d80f520b7cb337502dca8d0f95",
+    "mmusculus_uniprot_order.fst": "9a3e2e0b54634ac6b320bfb59f8d296d"
+  },
+  "reference_rows": 112658,
+  "release": "unknown; backend cache fingerprints recorded",
+  "prediction_policy": "all preferred candidates, including unresolved ties",
+  "mapping_elapsed_seconds": 3.745,
+  "annotation_md5_after": {
+    "mmusculus_anno.fst": "1b01dfad1263f0b69aedac3df38d715d",
+    "mmusculus_ensembl_order.fst": "341a345af208906c1c581f8726eb862b",
+    "mmusculus_entrezid_order.fst": "822b7c4189d5ee00549879e1deca04a9",
+    "mmusculus_symbol_order.fst": "4a6332d80f520b7cb337502dca8d0f95",
+    "mmusculus_uniprot_order.fst": "9a3e2e0b54634ac6b320bfb59f8d296d"
+  },
+  "n_error_queries": 0
+}

@@ -204,3 +204,11 @@ task aggregate equally weights four reference-defined strata.
 The archived reports and per-profile responses are available for the
 [expanded development set](../../benchmarks/results/hgnc-expanded-2026-11-30/REPORT.md)
 and the [target-disjoint set](../../benchmarks/results/hgnc-holdout-2026-11-30/REPORT.md).
+
+## Mouse reference and replay
+
+Use the archived mouse input to replay the comparisons. Run
+`benchmarks/run_mapping_worker.R` with `mmusculus` as the fourth argument for
+each local profile, and `benchmarks/run_mgi_web_profiles.py` for the web tools.
+The local fallback uses `org.Mm.eg.db`. The mouse [data and results](../../benchmarks/results/mgi-pilot-2026-11-30/REPORT.md)
+include source fingerprints and the completion status of each tool call.

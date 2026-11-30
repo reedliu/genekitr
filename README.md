@@ -5,7 +5,7 @@
 **Gene annotation, enrichment analysis, and visualization, with an auditable workflow under development for Genekitr 2.**
 
 [![CRAN version](https://www.r-pkg.org/badges/version/genekitr)](https://cran.r-project.org/package=genekitr)
-[![Development version](https://img.shields.io/badge/development-1.3.0.9004-orange.svg)](DESCRIPTION)
+[![Development version](https://img.shields.io/badge/development-1.3.0.9005-orange.svg)](DESCRIPTION)
 [![V2 offline tests](https://github.com/reedliu/genekitr/actions/workflows/id-audit.yaml/badge.svg?branch=develop%2Fv2)](https://github.com/reedliu/genekitr/actions/workflows/id-audit.yaml)
 [![CRAN downloads](https://cranlogs.r-pkg.org/badges/grand-total/genekitr?color=orange)](https://cran.r-project.org/package=genekitr)
 
@@ -14,7 +14,7 @@
 ## Genekitr 2 development status
 
 This is the **develop/v2** branch of [reedliu/genekitr](https://github.com/reedliu/genekitr).
-The current package version is **1.3.0.9004**, an experimental development build
+The current package version is **1.3.0.9005**, an experimental development build
 toward 2.0. The second major version has not been released.
 
 | Capability | Current status |
@@ -37,7 +37,8 @@ plans.
 
 ## ID conversion benchmark
 
-For human Entrez conversion, install `org.Hs.eg.db` with BiocManager and use
+For human or mouse Entrez conversion, install the matching OrgDb package
+(`org.Hs.eg.db` or `org.Mm.eg.db`) with BiocManager and use
 the optional local annotation supplement. The audit records the annotation
 package version and any unresolved supplemental candidates.
 
@@ -49,7 +50,8 @@ attr(converted, "mapping_audit")
 
 The supplement recovered nine additional correct results among 400
 unique-target human queries in a retrospective evaluation.
-[OrgDb evaluation](benchmarks/results/orgdb-supplement-2026-11-30/REPORT.md).
+[Human OrgDb evaluation](benchmarks/results/orgdb-supplement-2026-11-30/REPORT.md) ·
+[Mouse MGI evaluation](benchmarks/results/mgi-pilot-2026-11-30/REPORT.md).
 
 The development branch includes scoreIdMappings() and compareIdMappings() for
 unique-target, ambiguous and negative-input tasks. Metrics separate correct
