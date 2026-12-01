@@ -72,7 +72,10 @@ genInfo <- function(id = NULL,
       if (any(!variants & !is.na(tokens) & nzchar(tokens))) {
         stop("Supply gene IDs and lowercase rsIDs in separate genInfo() calls.", call. = FALSE)
       }
-      if (isTRUE(getOption("genekitr.snp_pilot"))) {
+      gateway <- getOption("genekitr.snp_gateway_url")
+      if (!is.null(gateway)) {
+        info <- queryStagedSnp(id, snpAssembly(org, hgVersion), gateway)
+      } else if (isTRUE(getOption("genekitr.snp_pilot"))) {
         info <- querySnpPilot(id, snpAssembly(org, hgVersion))
       } else {
         info <- annotateSnp(id, org = org, hgVersion = hgVersion)

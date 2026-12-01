@@ -80,15 +80,19 @@ loadSnpPilot <- local({
 
 querySnpPilot <- function(id, assembly) {
   entry <- loadSnpPilot(assembly)
+  selectSnpRows(entry$table, entry$rows, id, assembly, entry$version$ensembl_release)
+}
+
+selectSnpRows <- function(table, index, id, assembly, version) {
   keys <- trimws(id)
-  rows <- unname(entry$rows[keys])
+  rows <- unname(index[keys])
   counts <- lengths(rows)
   rows[counts == 0L] <- list(NA_integer_)
-  tab <- entry$table[unlist(rows, use.names = FALSE), , drop = FALSE]
+  tab <- table[unlist(rows, use.names = FALSE), , drop = FALSE]
   input_row <- rep(seq_along(id), lengths(rows))
   tab$input_rsid <- id[input_row]
   tab$assembly <- rep(assembly, nrow(tab))
-  tab$ensembl_release <- rep(as.integer(entry$version$ensembl_release), nrow(tab))
+  tab$ensembl_release <- rep(as.integer(version), nrow(tab))
   missing <- is.na(tab$status)
   tab$status[missing] <- ifelse(isSnpId(keys[input_row[missing]]), "not_covered", "invalid_id")
   data.frame(input_row = input_row, tab, row.names = NULL)

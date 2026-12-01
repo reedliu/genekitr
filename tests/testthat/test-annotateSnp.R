@@ -105,3 +105,26 @@ test_that("the pilot preserves rsID rows and labels valid IDs outside its scope"
   expect_identical(result$status, c("annotated", "not_covered", "annotated", "invalid_id"))
   expect_identical(genekitr::genInfo(ids, keepNA = FALSE)$input_row, c(1L, 3L))
 })
+
+test_that("the private gateway is queried only for misses when the public pilot is enabled", {
+  skip_if_not(exists("local_mocked_bindings", asNamespace("testthat"), inherits = FALSE))
+  skip_if_not(requireNamespace("genekitr", quietly = TRUE))
+  withr::local_options(genekitr.snp_pilot = TRUE,
+                      genekitr.snp_gateway_url = "https://gateway.example")
+  fixture <- genekitr:::snpResultRow
+  testthat::local_mocked_bindings(
+    querySnpPilot = function(id, assembly) rbind(
+      fixture(1L, id[1L], assembly, "rs1", release = 116L),
+      fixture(2L, id[2L], assembly, release = 116L, status = "not_covered"),
+      fixture(3L, id[3L], assembly, "rs1", release = 116L)
+    ),
+    querySnpGateway = function(id, assembly, url) {
+      expect_identical(id, "rs2")
+      fixture(1L, id, assembly, "rs2", release = 116L)
+    },
+    .package = "genekitr"
+  )
+  result <- genekitr::genInfo(c("rs1", "rs2", "rs1"))
+  expect_identical(result$input_row, 1:3)
+  expect_identical(result$rsid, c("rs1", "rs2", "rs1"))
+})
