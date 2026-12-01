@@ -78,7 +78,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("snapshot", type=Path)
     parser.add_argument("prefix", choices=[
-        "info/gene/v2/staging", "info/gene/v2", "info/gene/v2/staging/additional-species"
+        "info/gene/v2/staging", "info/gene/v2", "info/gene/v2/staging/additional-species",
+        "info/gene/v2/staging/uniprot"
     ])
     args = parser.parse_args()
     credentials = oss2.StsAuth(
