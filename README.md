@@ -13,6 +13,10 @@
 
 ## Genekitr 2 development status
 
+Results from `genORA()` and `genGSEA()` retain the geneset annotation used.
+Use `attr(result, "enrichment_provenance")` to inspect the gene-set checksum,
+ID type, analysis settings, and background. `saveRDS()` preserves this record.
+
 This is the **develop/v2** branch of [reedliu/genekitr](https://github.com/reedliu/genekitr).
 The current package version is **1.3.0.9005**, an experimental development build
 toward 2.0. The second major version has not been released.

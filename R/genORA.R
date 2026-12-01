@@ -20,7 +20,8 @@
 #' @importFrom clusterProfiler enricher
 #' @importFrom rlang .data
 #'
-#' @return A `data.frame`.
+#' @return A `data.frame` with `annotation` and `enrichment_provenance`
+#'   attributes describing the gene set, parameters, and effective background.
 #' @export
 #'
 #' @examples
@@ -55,6 +56,8 @@ genORA <- function(id,
   id <- as.character(id)
   if (missing(universe)) universe <- NULL
   if(missing(geneset)) stop('Please provide gene set...\nWe recommend to use package `geneset` to select available gene set or make new one.')
+  background_type <- if (is.null(universe)) "geneset" else "user"
+  enrichment_ids <- "unspecified"
 
   # some gene sets are made of gene symbol, so input genes should be converted to symbol
   genesetType <- geneset$type
@@ -96,6 +99,7 @@ genORA <- function(id,
             universe <- suppressMessages(transId(universe, transTo = "entrezid", ens_org, unique = T)) %>% dplyr::pull(entrezid)
         }
       }
+      enrichment_ids <- if (transToSym) "SYMBOL" else "ENTREZID"
     },
     error = function(e) {
       ens_org <- org
@@ -107,11 +111,9 @@ genORA <- function(id,
 
 
   #--- analyse ---#
-  if (is.null(group_list)) {
-    ## NO GROUP INFO
-    ora <- suppressMessages(
-      enricher(
-        gene = id,
+  run_ora <- function(genes) {
+    suppressMessages(enricher(
+        gene = genes,
         pvalueCutoff = p_cutoff,
         qvalueCutoff = q_cutoff,
         pAdjustMethod = padj_method,
@@ -121,6 +123,10 @@ genORA <- function(id,
         TERM2GENE = geneset$geneset,
         TERM2NAME = geneset$geneset_name
       ))
+  }
+  if (is.null(group_list)) {
+    ora <- run_ora(id)
+    effective_background <- if (!is.null(ora)) ora@universe
   }else {
     ## WITH GROUP INFO
     df <- as.data.frame(group_list)
@@ -135,24 +141,13 @@ genORA <- function(id,
         dplyr::mutate(Cluster = .[[1]])
     }
 
-    ora <- df %>%
+    groups <- df %>%
       dplyr::select(id, Cluster) %>%
       split(.$Cluster) %>%
-      lapply(function(x) x %>% dplyr::pull(id)) %>%
-      lapply(function(x)
-        suppressMessages(
-          clusterProfiler::enricher(
-            gene = x,
-            pvalueCutoff = p_cutoff,
-            qvalueCutoff = q_cutoff,
-            pAdjustMethod = padj_method,
-            universe = universe,
-            minGSSize = min_gset_size,
-            maxGSSize = max_gset_size,
-            TERM2GENE = geneset$geneset,
-            TERM2NAME = geneset$geneset_name
-          )) %>%
-          as.data.frame()) %>%
+      lapply(function(x) run_ora(x$id))
+    tested <- Filter(Negate(is.null), groups)
+    effective_background <- if (length(tested)) tested[[1L]]@universe
+    ora <- lapply(groups, as.data.frame) %>%
       do.call(rbind,.) %>%
       dplyr::mutate(Cluster = gsub("\\.[^\\.]*$", "", rownames(.), perl=TRUE)) %>%
       dplyr::relocate(Cluster,.after = ID) %>%
@@ -243,7 +238,12 @@ genORA <- function(id,
     colnames(new_ora)[1] = paste0(org,'_',toupper(genesetType),'_ID')
   }
 
-  return(new_ora)
+  enrichmentProvenance(
+    new_ora, "ORA", geneset, enrichment_ids, list(id = id, group = group_list),
+    parameters = list(padj_method = padj_method, p_cutoff = p_cutoff, q_cutoff = q_cutoff,
+                      min_gset_size = min_gset_size, max_gset_size = max_gset_size),
+    background = list(type = background_type, supplied = universe, effective = effective_background)
+  )
 
 }
 
