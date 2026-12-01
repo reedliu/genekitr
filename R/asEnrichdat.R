@@ -13,8 +13,7 @@
 as.enrichdat <- function(enrich_df) {
 
   ## get lower case colnames
-  remove <- c("\\(", "\\)", " ", "-", "_")
-  to_check <- stringr::str_remove_all(tolower(colnames(enrich_df)), paste(remove, collapse = "|"))
+  to_check <- gsub("[() _-]", "", tolower(colnames(enrich_df)))
 
   ## find description col
   if (!any(grepl("description", to_check))) {
