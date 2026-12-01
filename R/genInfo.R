@@ -50,6 +50,8 @@ genInfo <- function(id = NULL,
   if (!is.null(manifest_url)) {
     return(sharedGenInfo(id, org, unique, keepNA, manifest_url))
   }
+  snapshot <- speciesAnnotation(org, hgVersion)
+  if (!is.null(snapshot)) return(querySpeciesAnnotation(snapshot, id, unique, keepNA))
   legacyGenInfo(id, org, unique, keepNA, hgVersion, version_note = TRUE)
 }
 

@@ -22,7 +22,11 @@ verified copy is reused. The English message identifies the date and version
 actually used. `annotation_version` also records the full checksums.
 
 The shared staging schema contains gene names, aliases, coordinates, and cross-references.
-Human hg19 and other species use legacy annotation.
+The additional catalog covers the other 313 organisms and strains listed in
+`ensOrg_name`. The package downloads one file per requested organism and uses
+it in both functions. The initial files preserve their 2024-10-16 source
+snapshot date. ID types and fields depend on the organism's annotations.
+Human hg19 uses its dedicated legacy annotation.
 
 ## Human SNP annotation
 
