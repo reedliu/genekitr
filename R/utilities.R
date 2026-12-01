@@ -170,7 +170,7 @@ web.url <- "https://genekitr-china.oss-accelerate.aliyuncs.com"
 
 #--- ensembl anno data ---#
 # options(geneset.download.method = "wininet")
-ensAnno <- function(org, download.method = NULL, hgVersion) {
+ensAnno <- function(org, download.method = NULL, hgVersion, version_note = FALSE) {
   if(hgVersion == 'v38'){
     org <- mapEnsOrg(tolower(org))
   }else{
@@ -185,6 +185,9 @@ ensAnno <- function(org, download.method = NULL, hgVersion) {
 
   url <- paste0(web.url, sub_dir, org, "_anno.fst")
   destfile <- paste0(data_dir, org, "_anno.fst")
+  if (version_note && !file.exists(destfile)) {
+    message("Downloading the Genekitr gene annotation for first use. This may take some time.")
+  }
   web_f_size <- check_web_size(url)
   local_f_size <- file.size(destfile)
   if(is.na(local_f_size)) local_f_size = 0
@@ -193,6 +196,10 @@ ensAnno <- function(org, download.method = NULL, hgVersion) {
                     data_dir, web_f_size, local_f_size)
 
   dat <- suppressMessages(fst::read.fst(destfile))
+  if (version_note) {
+    reportAnnotationVersion(paste0("legacy gene annotation (", org, ")"),
+                            legacyAnnotationVersion(destfile, web_f_size))
+  }
   invisible(dat)
 
 }
@@ -275,12 +282,21 @@ make_dir <- function(data_dir){
 # use base R curlGetHeaders() instead of RCurl;
 # return NA if the server is not accessible (e.g. offline), then local data will be used directly
 check_web_size <- function(url){
+  metadata <- NULL
   web_f_size <- tryCatch(
     {
       h <- curlGetHeaders(url, redirect = TRUE, timeout = 30L)
       if (attr(h, "status") != 200) {
         NA_real_
       } else {
+        etag <- sub("(?i)^etag:\\s*", "", grep("^etag:", h, ignore.case = TRUE, value = TRUE),
+                    perl = TRUE)
+        modified <- sub("(?i)^last-modified:\\s*", "",
+                        grep("^last-modified:", h, ignore.case = TRUE, value = TRUE), perl = TRUE)
+        if (length(etag) && length(modified)) {
+          metadata <- list(etag = tolower(gsub('"', "", trimws(utils::tail(etag, 1L)), fixed = TRUE)),
+                           last_modified = trimws(utils::tail(modified, 1L)))
+        }
         h %>%
           stringr::str_extract("(?i)^Content-Length:\\s*[0-9]+") %>%
           stringi::stri_remove_empty_na() %>%
@@ -291,6 +307,7 @@ check_web_size <- function(url){
     error = function(e) NA_real_
   )
   if (length(web_f_size) != 1) web_f_size <- NA_real_
+  attr(web_f_size, "annotation_metadata") <- metadata
   return(web_f_size)
 }
 
@@ -326,7 +343,7 @@ genekitr_download <- function(url, destfile,data_dir,
       )
     }
   } else if (!is.na(web_f_size) && web_f_size != local_f_size) {
-    message("Detected new version data, updating...")
+    message("Downloading updated Genekitr annotation. This may take some time.")
     if (!is.null(method) && method != "auto") {
       tryCatch(utils::download.file(url, destfile, quiet = TRUE, method = method, mode = "wb"),
                error = function(e) {

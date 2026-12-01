@@ -1,3 +1,6 @@
+### Development 1.3.0.9024
+- Share a verified, versioned gene annotation across genInfo() and transId() for human, mouse, rat, and zebrafish.
+
 ### Development 1.3.0.9005
 - Support mouse Entrez fallback using org.Mm.eg.db and recognize versioned mouse Ensembl gene IDs.
 - Evaluate human and mouse separately with frozen HGNC and MGI reference inputs.
