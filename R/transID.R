@@ -125,6 +125,13 @@ transId <- function(id,
       return(sharedTransId(id, transTo, org, unique, keepNA, manifest_url,
                            fallback == "orgdb", ensembl_id, symbol_conflicts, alias_policy))
     }
+    if (is.null(manifest_url) && fallback == "none" && is.null(ensembl_id) &&
+        symbol_conflicts == "prioritize" && alias_policy == "prioritize") {
+      snapshot <- speciesAnnotation(org, hgVersion)
+      if (!is.null(snapshot)) {
+        return(querySpeciesAnnotation(snapshot, id, unique, keepNA, transTo))
+      }
+    }
   }
 
   if (missing(entrez_reference) && is.null(mouse_reference) &&
