@@ -1,4 +1,5 @@
 ### Development 1.3.0.9024
+- Let genInfo() detect dbSNP rsIDs and return variant annotations for human GRCh38, human GRCh37, or mouse GRCm39.
 - Share a verified, versioned gene annotation across genInfo() and transId() for human, mouse, rat, and zebrafish.
 
 ### Development 1.3.0.9005

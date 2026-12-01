@@ -1,7 +1,8 @@
-#' Get gene related information
+#' Get gene or variant information
 #'
-#' @param id Gene symbol, Ensembl gene ID, Entrez Gene ID, or UniProt accession.
-#'   Use NULL to return records for the entire organism.
+#' @param id Gene symbol, Ensembl gene ID, Entrez Gene ID, UniProt accession,
+#'   or dbSNP rsID (for example, `"rs429358"`, with a lowercase `rs` prefix).
+#'   Use NULL to return gene records for the entire organism.
 #' @param org Latin organism shortname from `ensOrg_name`. Default is human.
 #' @param unique Logical. When TRUE, prefer a matching human symbol with HGNC support and a unique Entrez target, then use the existing record selection rules. Default is FALSE.
 #' @param keepNA If some id has no match at all, keep it or not. Default is TRUE.
@@ -14,13 +15,20 @@
 #' @return A `data.frame`.
 #' @details With \code{options(genekitr.annotation_manifest_url = ...)}, the
 #'   default genome build for human, mouse, rat, and zebrafish uses the same
-#'   published annotation as \code{transId()}. Mixed input types are accepted,
+#'   published annotation as \code{transId()}. Mixed gene ID types are accepted,
 #'   and \code{unique = TRUE} leaves ambiguous gene assignments unresolved.
 #'   Multiple annotation rows can describe a resolved gene. The result has
 #'   an \code{annotation_version} attribute.
 #'   The default columns include the gene identifiers, name, type, and coordinates.
 #'   Missing annotations are returned as NA. Use `fields = "all"` to see fields
 #'   such as the functional summary when the selected reference provides them.
+#'
+#'   For an rsID query, the default columns include the input, resolved rsID,
+#'   assembly, coordinates, alleles, genes, consequences, Ensembl release, and
+#'   lookup status. `fields = "all"` adds transcript and feature information.
+#'   Run separate queries for gene IDs and rsIDs. The `unique` argument applies
+#'   to gene lookups. See \code{annotateSnp()} for annotation sources and statuses.
+#'
 #' @export
 #'
 #' @examples
@@ -42,6 +50,10 @@
 #'
 #' # example4: search genes with case-insensitive
 #' x <- genInfo(id = c("tp53","nc886","FAke","EZh2"), org = "hs", unique = TRUE)
+#' # example5: look up variants on GRCh38, GRCh37, and GRCm39
+#' genInfo(c("rs429358", "rs630496"))
+#' genInfo("rs429358", hgVersion = "v19")
+#' genInfo("rs13475749", org = "mouse", fields = "all")
 #' }
 #'
 genInfo <- function(id = NULL,
@@ -51,9 +63,26 @@ genInfo <- function(id = NULL,
                     hgVersion = c("v38", "v19"),
                     fields = c("default", "all")) {
   #--- args ---#
-  org <- mapEnsOrg(tolower(org))
   hgVersion <- match.arg(hgVersion)
   fields <- match.arg(fields)
+  if (is.character(id) && is.null(dim(id))) {
+    tokens <- trimws(id)
+    variants <- isSnpId(tokens)
+    if (any(variants)) {
+      if (any(!variants & !is.na(tokens) & nzchar(tokens))) {
+        stop("Supply gene IDs and lowercase rsIDs in separate genInfo() calls.", call. = FALSE)
+      }
+      info <- annotateSnp(id, org = org, hgVersion = hgVersion)
+      if (!keepNA) info <- info[info$status == "annotated", , drop = FALSE]
+      if (fields == "default") {
+        columns <- setdiff(names(info), c("transcript", "feature_type"))
+        info <- base::unique(info[columns])
+      }
+      rownames(info) <- NULL
+      return(info)
+    }
+  }
+  org <- mapEnsOrg(tolower(org))
   manifest_url <- sharedAnnotationURL(org, hgVersion)
   if (!is.null(manifest_url)) {
     info <- sharedGenInfo(id, org, unique, keepNA, manifest_url, all_fields = fields == "all")
