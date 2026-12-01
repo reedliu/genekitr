@@ -51,8 +51,35 @@ jobs:
         with:
           name: entrez-reference-${{ github.run_id }}-${{ github.run_attempt }}
           path: entrez-snapshot/
+      - name: Verify GitHub OIDC claims
+        run: |
+          python - <<'PYCODE'
+          import base64
+          import json
+          import os
+          from urllib.request import Request, urlopen
+
+          audience = "sts.aliyuncs.com"
+          token_url = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=" + audience
+          request = Request(token_url, headers={
+              "Authorization": "Bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]
+          })
+          with urlopen(request, timeout=30) as response:
+              encoded = json.load(response)["value"].split(".")[1]
+          claims = json.loads(base64.urlsafe_b64decode(encoded + "=" * (-len(encoded) % 4)))
+          expected = {
+              "iss": "https://token.actions.githubusercontent.com",
+              "aud": audience,
+              "sub": "repo:reedliu/genekitr:ref:refs/heads/master",
+          }
+          actual = {key: claims.get(key) for key in expected}
+          print(json.dumps(actual))
+          if actual != expected:
+              raise SystemExit("The GitHub OIDC claims did not match the staging publisher.")
+          PYCODE
       - uses: aliyun/configure-aliyun-credentials-action@1e5248c8d5d93a8781ac344a68e19a43341e79e6
         with:
+          audience: sts.aliyuncs.com
           role-to-assume: ${{ vars.GENEKITR_OSS_ROLE_ARN }}
           oidc-provider-arn: ${{ vars.GENEKITR_OSS_OIDC_PROVIDER_ARN }}
       - name: Publish and verify Entrez snapshot
