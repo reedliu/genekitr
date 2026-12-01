@@ -70,7 +70,7 @@ jobs:
           expected = {
               "iss": "https://token.actions.githubusercontent.com",
               "aud": audience,
-              "sub": "repo:reedliu/genekitr:ref:refs/heads/master",
+              "sub": "repo:reedliu@34302878/genekitr@1477519287:ref:refs/heads/master",
           }
           actual = {key: claims.get(key) for key in expected}
           print(json.dumps(actual))
