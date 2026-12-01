@@ -58,6 +58,12 @@ test_that("shared gene annotation preserves input rows and binds coordinates by 
   expect_identical(converted$entrezid, c("7157", "7157", NA_character_, "7157"))
   genes <- suppressMessages(genInfo(ids))
   expect_identical(attr(genes, "annotation_version"), attr(converted, "annotation_version"))
+  expect_identical(attr(genes, "mapping_audit"), attr(converted, "mapping_audit"))
+  expect_named(genes, c("input_id", "symbol", "ensembl", "entrezid", "gene_name",
+                        "gene_biotype", "chr", "start", "end", "strand"))
+  full <- suppressMessages(genInfo("P04637", fields = "all"))
+  expect_identical(unique(full$uniprot), "P04637")
+  expect_true(all(c("ncbi_alias", "width") %in% names(full)))
   exact <- genes[genes$input_id == ids[1L], ]
   expect_identical(exact$ensembl, rep("ENSG00000141511", 2L))
   expect_true(all(is.na(exact$start)))
@@ -65,6 +71,28 @@ test_that("shared gene annotation preserves input rows and binds coordinates by 
   expect_identical(all$entrezid, rep("7157", 2L))
   expect_setequal(all$ensembl, c("ENSG00000141510", "ENSG00000141511"))
   expect_equal(nrow(suppressMessages(transId("TP53", "ensembl", unique = TRUE))), 0L)
+})
+
+test_that("genInfo standardizes legacy fields and retains summaries on request", {
+  skip_if_not("package:genekitr" %in% search())
+  skip_if_not(exists("local_mocked_bindings", asNamespace("testthat"), inherits = FALSE))
+  annotation <- data.frame(ensembl = "ENSG00000141510", symbol = "TP53", entrezid = "7157",
+                           gc_content = "52", summary = "Functional summary from the reference")
+  testthat::local_mocked_bindings(
+    mapEnsOrg = function(...) "hsapiens",
+    ensAnno = function(...) annotation,
+    gentype = function(...) "ENSEMBL",
+    getOrder = function(...) data.frame(ensembl = annotation$ensembl, rnum = 1L),
+    .package = "genekitr"
+  )
+
+  queried <- genInfo(annotation$ensembl, hgVersion = "v19")
+  expect_identical(queried$ensembl, annotation$ensembl)
+  expect_identical(queried$gene_name, NA_character_)
+  expect_identical(names(genInfo(hgVersion = "v19")), names(queried)[-1L])
+  full <- genInfo(annotation$ensembl, hgVersion = "v19", fields = "all")
+  expect_identical(full$summary, annotation$summary)
+  expect_identical(full$gc_content, annotation$gc_content)
 })
 
 test_that("OrgDb supplements only missing targets and exposes unresolved ties", {

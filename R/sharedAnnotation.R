@@ -114,7 +114,7 @@ loadSharedGeneInfo <- local({
   }
 })
 
-sharedGenInfo <- function(id, org, unique_only, keep_na, url) {
+sharedGenInfo <- function(id, org, unique_only, keep_na, url, all_fields = TRUE) {
   bundle <- sharedAnnotation(url)
   info <- loadSharedGeneInfo(bundle, org)
   reference <- loadEntrezReference(bundle$path)
@@ -128,14 +128,20 @@ sharedGenInfo <- function(id, org, unique_only, keep_na, url) {
     audit <- attr(converted, "mapping_audit")
     genes <- selectedAnnotationGenes(audit)
   }
-  links <- annotationLinks(reference, org, c("symbol", "ensembl", "uniprot"))
+  targets <- c("symbol", "ensembl")
+  if (all_fields) targets <- c(targets, "uniprot")
+  links <- annotationLinks(reference, org, targets)
   genes <- joinAnnotationLinks(genes, links, audit$candidates)
 
   # Attach coordinates only for the same Entrez and Ensembl pair.
-  details <- c("entrezid", "gene_name", "ncbi_alias", "omim", "hgnc_id")
+  details <- c("gene_name", "ncbi_alias", "omim", "hgnc_id")
   pair <- c("entrezid", "ensembl")
   coords <- c("chr", "start", "end", "width", "strand", "gene_biotype")
-  genes <- merge(genes, unique(info[details]), by = "entrezid", all.x = TRUE, sort = FALSE)
+  if (!all_fields) {
+    details <- "gene_name"
+    coords <- setdiff(coords, "width")
+  }
+  genes <- merge(genes, unique(info[c("entrezid", details)]), by = "entrezid", all.x = TRUE, sort = FALSE)
   genes <- merge(genes, unique(info[c(pair, coords)]), by = pair, all.x = TRUE, sort = FALSE)
   if (!is.null(id)) {
     if (keep_na) {
@@ -148,8 +154,8 @@ sharedGenInfo <- function(id, org, unique_only, keep_na, url) {
   } else {
     genes <- genes[order(as.numeric(genes$entrezid)), , drop = FALSE]
   }
-  result <- genes[c("symbol", "entrezid", "ensembl", "uniprot", "gene_name", coords,
-                    "ncbi_alias", "omim", "hgnc_id")]
+  columns <- c("symbol", "entrezid", setdiff(targets, "symbol"), details[1L], coords, details[-1L])
+  result <- genes[columns]
   if (!is.null(id)) {
     result <- data.frame(input_id = as.character(id)[genes$row], result, row.names = NULL)
     attr(result, "mapping_audit") <- audit
