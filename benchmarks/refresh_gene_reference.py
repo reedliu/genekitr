@@ -12,7 +12,7 @@ import tempfile
 from urllib.parse import urlencode
 from urllib.request import urlopen
 
-from build_entrez_reference import table
+from build_entrez_reference import table, write_snapshot_version
 from refresh_entrez_reference import acquire
 from run_hgnc_pilot import sha
 
@@ -71,6 +71,33 @@ def gene_rows(path, org, coordinates):
                    strand, biotype, aliases, omim, hgnc)
 
 
+def supplement_ensembl_links(snapshot, pairs, release, manifest):
+    ref = snapshot / "entrez-reference.tsv.gz"
+    names = ("organism", "key", "entrezid", "kind", "source", "record")
+    linked = set()
+    for row in table(ref):
+        if row["kind"] == "ensembl" and row["entrezid"]:
+            linked.add((row["organism"], row["key"]))
+    new_links = sorted(
+        (org, key, next(iter(genes)), "ensembl", "Ensembl", str(release))
+        for (org, key), genes in pairs.items() if len(genes) == 1 and (org, key) not in linked
+    )
+    manifest["biomart_only_ensembl_links"] = len(new_links)
+    if not new_links:
+        return
+    updated = ref.with_name(".updated.tsv.gz")
+    with updated.open("xb") as raw, gzip.GzipFile(filename="", fileobj=raw, mode="wb", mtime=0) as stream:
+        with io.TextIOWrapper(stream, encoding="utf-8", newline="") as handle:
+            writer = csv.writer(handle, delimiter="\t", lineterminator="\n")
+            writer.writerow(names)
+            writer.writerows(tuple(row[name] for name in names) for row in table(ref))
+            writer.writerows(new_links)
+    updated.replace(ref)
+    manifest["reference_sha256"] = sha(ref)
+    manifest.update(write_snapshot_version(ref, manifest["snapshot_date"], manifest["reference_sha256"]))
+    manifest["reference_rows"] += len(new_links)
+
+
 def refresh(output, uniprot, primary, additional):
     if output.exists():
         raise FileExistsError(f"Choose a new snapshot directory: {output}")
@@ -92,6 +119,7 @@ def refresh(output, uniprot, primary, additional):
         shutil.copytree(uniprot, snapshot)
         info = snapshot / "gene-info.tsv.gz"
         ensembl = {}
+        pairs = defaultdict(set)
         with info.open("xb") as raw, gzip.GzipFile(filename="", fileobj=raw, mode="wb", mtime=0) as stream:
             with io.TextIOWrapper(stream, encoding="utf-8", newline="") as handle:
                 writer = csv.writer(handle, delimiter="\t", lineterminator="\n")
@@ -102,12 +130,16 @@ def refresh(output, uniprot, primary, additional):
                     if not rows or not any(row[2] for row in rows):
                         raise ValueError(f"Missing gene annotations for {org}.")
                     writer.writerows(sorted(rows))
+                    for _, gene, stable, *_ in rows:
+                        if stable:
+                            pairs[(org, stable)].add(gene)
                     ensembl[org] = {**provenance, "records": len(rows)}
         if ensembl_release() != release:
             raise ValueError("Ensembl changed releases during the snapshot build.")
         manifest["gene_info_sha256"] = sha(info)
         manifest["gene_info_sources"] = {"ncbi_gene": inputs, "ensembl_release": release,
                                          "biomart": ensembl}
+        supplement_ensembl_links(snapshot, pairs, release, manifest)
         (snapshot / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
         snapshot.rename(output)
     print(output / info.name)
