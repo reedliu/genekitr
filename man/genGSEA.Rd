@@ -42,7 +42,8 @@ If user want to get same result every time for same input,
 please set `set_seed = TRUE` or `set.seed()` prior to running.}
 }
 \value{
-A `data.frame`.
+A list of GSEA results and inputs. Its \code{annotation} and
+\code{enrichment_provenance} attributes record the gene set and analysis settings.
 }
 \description{
 Gene Set Enrichment Analysis
