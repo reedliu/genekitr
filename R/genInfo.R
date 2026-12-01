@@ -9,6 +9,12 @@
 #' @importFrom rlang .data
 #'
 #' @return A `data.frame`.
+#' @details With \code{options(genekitr.annotation_manifest_url = ...)}, the
+#'   default genome build for human, mouse, rat, and zebrafish uses the same
+#'   published annotation as \code{transId()}. Mixed input types are accepted,
+#'   and \code{unique = TRUE} leaves ambiguous gene assignments unresolved.
+#'   Multiple annotation rows can describe a resolved gene. The result has
+#'   an \code{annotation_version} attribute.
 #' @export
 #'
 #' @examples
@@ -38,14 +44,21 @@ genInfo <- function(id = NULL,
                     keepNA = TRUE,
                     hgVersion = c("v38","v19")) {
   #--- args ---#
-  org <- mapEnsOrg(org)
+  org <- mapEnsOrg(tolower(org))
   hgVersion <- match.arg(hgVersion)
+  manifest_url <- sharedAnnotationURL(org, hgVersion)
+  if (!is.null(manifest_url)) {
+    return(sharedGenInfo(id, org, unique, keepNA, manifest_url))
+  }
+  legacyGenInfo(id, org, unique, keepNA, hgVersion, version_note = TRUE)
+}
 
+legacyGenInfo <- function(id, org, unique, keepNA, hgVersion, version_note = FALSE) {
+  all <- ensAnno(org, hgVersion = hgVersion, version_note = version_note)
   #--- code ---#
   if (is.null(id)) {
-    gene_info <- ensAnno(org,hgVersion = hgVersion)
+    gene_info <- all
   } else {
-    all <- ensAnno(org,hgVersion = hgVersion)
     # if id has ensembl version, remove them
     if(all(id %>% stringr::str_detect(.,'ENS'), na.rm = TRUE)) id <- stringr::str_split(id, "\\.", simplify = T)[, 1]
     id <- replace_greek(id)
