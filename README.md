@@ -281,6 +281,12 @@ genInfo("rs429358", hgVersion = "v19") # human GRCh37
 genInfo("rs13475749", org = "mouse", fields = "all") # mouse GRCm39 with transcripts
 ```
 
+V2 developers can test precomputed SNP annotation from Genekitr's Shenzhen OSS
+staging endpoint with `options(genekitr.snp_pilot = TRUE)`. It covers a sample
+of human and mouse rsIDs on the assemblies above. The first lookup downloads
+only the selected assembly's pilot file. A valid ID outside the pilot is
+returned as `not_covered` when `keepNA = TRUE`.
+
 Annotation and gene set retrieval need an internet connection on first use. Gene annotations are cached under `tools::R_user_dir("genekitr", which = "data")`; `geneset` manages its own cache. Annotation files are reused when the server cannot be reached and local files are available.
 
 ## Gene sets and supported organisms

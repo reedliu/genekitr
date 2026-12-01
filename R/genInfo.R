@@ -72,7 +72,11 @@ genInfo <- function(id = NULL,
       if (any(!variants & !is.na(tokens) & nzchar(tokens))) {
         stop("Supply gene IDs and lowercase rsIDs in separate genInfo() calls.", call. = FALSE)
       }
-      info <- annotateSnp(id, org = org, hgVersion = hgVersion)
+      if (isTRUE(getOption("genekitr.snp_pilot"))) {
+        info <- querySnpPilot(id, snpAssembly(org, hgVersion))
+      } else {
+        info <- annotateSnp(id, org = org, hgVersion = hgVersion)
+      }
       if (!keepNA) info <- info[info$status == "annotated", , drop = FALSE]
       if (fields == "default") {
         columns <- setdiff(names(info), c("transcript", "feature_type"))
