@@ -34,7 +34,7 @@ jobs:
       vars.GENEKITR_OSS_PUBLISH_PREFIX != ''
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     concurrency:
       group: entrez-reference-oss
       cancel-in-progress: false
@@ -100,3 +100,11 @@ jobs:
       - name: Publish and verify the UniProtKB staging reference
         if: vars.GENEKITR_OSS_PUBLISH_PREFIX == 'info/gene/v2/staging'
         run: python -B benchmarks/publish_entrez_reference.py entrez-uniprot info/gene/v2/staging/uniprot
+      - name: Build the shared gene annotation staging bundle
+        if: vars.GENEKITR_OSS_PUBLISH_PREFIX == 'info/gene/v2/staging'
+        run: >-
+          python -B benchmarks/refresh_gene_reference.py gene-snapshot
+          entrez-uniprot entrez-snapshot entrez-additional
+      - name: Publish and verify the shared gene annotation staging bundle
+        if: vars.GENEKITR_OSS_PUBLISH_PREFIX == 'info/gene/v2/staging'
+        run: python -B benchmarks/publish_entrez_reference.py gene-snapshot info/gene/v2/staging/genes
