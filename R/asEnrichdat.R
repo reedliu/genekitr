@@ -13,8 +13,7 @@
 as.enrichdat <- function(enrich_df) {
 
   ## get lower case colnames
-  remove <- c("\\(", "\\)", " ", "-", "_")
-  to_check <- stringr::str_remove_all(tolower(colnames(enrich_df)), paste(remove, collapse = "|"))
+  to_check <- gsub("[() _-]", "", tolower(colnames(enrich_df)))
 
   ## find description col
   if (!any(grepl("description", to_check))) {
@@ -51,7 +50,6 @@ as.enrichdat <- function(enrich_df) {
       # message("Cannot auto-select count column...","\n","Please specify the column number which includes gene count...")
       # answer <- scan(what = "character", n =1,quiet =T)
       # message('Choose the No. ',answer,' column as gene count...')
-      # enrich_df = enrich_df %>% dplyr::rename(Count = eval(parse(text = answer)))
     }
   } else {
     colnames(enrich_df)[grepl("count", to_check)] <- "Count"
@@ -69,7 +67,6 @@ as.enrichdat <- function(enrich_df) {
       #         "Please specify the column number which includes fold enrichment...")
       # answer <- scan(what = "character", n =1,quiet =T)
       # message('Choose the No. ',answer,' column as fold enrichment...')
-      # enrich_df = enrich_df %>% dplyr::rename(FoldEnrich = eval(parse(text = answer)))
     }
   }
 
@@ -77,7 +74,7 @@ as.enrichdat <- function(enrich_df) {
   ## find GeneRatio col
   if (any(grepl("generatio", to_check))) {
     colnames(enrich_df)[grepl("generatio", to_check)] <- "GeneRatio"
-    enrich_df <- enrich_df %>% dplyr::mutate(GeneRatio = sapply(.$GeneRatio, function(x) eval(parse(text = x))))
+    enrich_df$GeneRatio <- parseGeneRatio(enrich_df$GeneRatio)
   } else {
     # gsea
     if (any(grepl("setsize", to_check))) {
@@ -125,3 +122,25 @@ as.enrichdat <- function(enrich_df) {
 }
 
 utils::globalVariables(c("Count", "setSize"))
+
+parseGeneRatio <- function(value) {
+  value <- trimws(as.character(value))
+  missing <- is.na(value) | value %in% c("", "NA")
+  value[missing] <- ""
+  number <- "[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?"
+  scalar <- grepl(paste0("^", number, "$"), value, perl = TRUE)
+  fraction <- grepl(paste0("^", number, "[[:space:]]*/[[:space:]]*", number, "$"),
+                    value, perl = TRUE)
+  result <- rep(NA_real_, length(value))
+  result[scalar] <- as.numeric(value[scalar])
+  numerator <- as.numeric(sub("/.*$", "", value[fraction]))
+  denominator <- as.numeric(sub("^.*/", "", value[fraction]))
+  result[fraction] <- numerator / denominator
+  bad <- !missing & (!is.finite(result) | result < 0)
+  bad[fraction] <- bad[fraction] | !is.finite(denominator) | denominator <= 0
+  if (any(bad)) {
+    stop("Invalid GeneRatio in row ", which(bad)[1L],
+         ". Use a number or a fraction with a positive denominator.", call. = FALSE)
+  }
+  result
+}

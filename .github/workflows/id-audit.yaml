@@ -26,6 +26,6 @@ jobs:
         with:
           use-public-rspm: true
       - name: Install isolated test dependency
-        run: Rscript -e 'install.packages(c("testthat", "digest", "jsonlite"), repos = "https://cloud.r-project.org"); stopifnot(requireNamespace("testthat", quietly = TRUE))'
+        run: Rscript -e 'install.packages(c("testthat", "digest", "jsonlite", "openxlsx"), repos = "https://cloud.r-project.org"); stopifnot(requireNamespace("testthat", quietly = TRUE), requireNamespace("openxlsx", quietly = TRUE))'
       - name: Run offline audit and enrichment diagnostic suites
-        run: Rscript -e 'source("R/annotationVersion.R"); source("R/entrezDownload.R"); source("R/auditId.R"); source("R/checkEnrichInput.R"); source("R/scoreIdMappings.R"); testthat::test_dir("tests/testthat", reporter = "summary", stop_on_failure = TRUE)'
+        run: Rscript -e 'source("R/annotationVersion.R"); source("R/entrezDownload.R"); source("R/auditId.R"); source("R/checkEnrichInput.R"); source("R/scoreIdMappings.R"); source("R/asEnrichdat.R"); source("R/compareAnnotationVersions.R"); source("R/expoSheet.R"); testthat::test_dir("tests/testthat", reporter = "summary", stop_on_failure = TRUE)'
