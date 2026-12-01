@@ -9,11 +9,13 @@ genInfo(
   org = "hs",
   unique = FALSE,
   keepNA = TRUE,
-  hgVersion = c("v38", "v19")
+  hgVersion = c("v38", "v19"),
+  fields = c("default", "all")
 )
 }
 \arguments{
-\item{id}{Gene id (symbol, ensembl or entrez id) or uniprot id. If this argument is NULL, return all gene info.}
+\item{id}{Gene symbol, Ensembl gene ID, Entrez Gene ID, or UniProt accession.
+Use NULL to return records for the entire organism.}
 
 \item{org}{Latin organism shortname from `ensOrg_name`. Default is human.}
 
@@ -22,6 +24,9 @@ genInfo(
 \item{keepNA}{If some id has no match at all, keep it or not. Default is TRUE.}
 
 \item{hgVersion}{Select human genome build version from "v38" (default) and "v19".}
+
+\item{fields}{Use `"default"` for the same core columns across organisms,
+or `"all"` for all fields supplied by the selected reference.}
 }
 \value{
 A `data.frame`.
@@ -36,6 +41,9 @@ annotation as \code{transId()}. Mixed input types are accepted, and
 \code{unique = TRUE} leaves ambiguous gene assignments unresolved. Multiple
 annotation rows can describe a resolved gene. The result has an
 \code{annotation_version} attribute.
+The default columns include the gene identifiers, name, type, and coordinates.
+Missing annotations are returned as NA. Use `fields = "all"` to see fields
+such as the functional summary when the selected reference provides them.
 }
 \examples{
 \donttest{

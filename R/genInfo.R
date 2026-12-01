@@ -1,10 +1,13 @@
 #' Get gene related information
 #'
-#' @param id Gene id (symbol, ensembl or entrez id) or uniprot id. If this argument is NULL, return all gene info.
+#' @param id Gene symbol, Ensembl gene ID, Entrez Gene ID, or UniProt accession.
+#'   Use NULL to return records for the entire organism.
 #' @param org Latin organism shortname from `ensOrg_name`. Default is human.
 #' @param unique Logical. When TRUE, prefer a matching human symbol with HGNC support and a unique Entrez target, then use the existing record selection rules. Default is FALSE.
 #' @param keepNA If some id has no match at all, keep it or not. Default is TRUE.
 #' @param hgVersion Select human genome build version from "v38" (default) and "v19".
+#' @param fields Use `"default"` for the same core columns across organisms,
+#'   or `"all"` for all fields supplied by the selected reference.
 #' @importFrom dplyr filter mutate arrange relocate select all_of if_any everything
 #' @importFrom rlang .data
 #'
@@ -15,6 +18,9 @@
 #'   and \code{unique = TRUE} leaves ambiguous gene assignments unresolved.
 #'   Multiple annotation rows can describe a resolved gene. The result has
 #'   an \code{annotation_version} attribute.
+#'   The default columns include the gene identifiers, name, type, and coordinates.
+#'   Missing annotations are returned as NA. Use `fields = "all"` to see fields
+#'   such as the functional summary when the selected reference provides them.
 #' @export
 #'
 #' @examples
@@ -42,20 +48,40 @@ genInfo <- function(id = NULL,
                     org = "hs",
                     unique = FALSE,
                     keepNA = TRUE,
-                    hgVersion = c("v38","v19")) {
+                    hgVersion = c("v38", "v19"),
+                    fields = c("default", "all")) {
   #--- args ---#
   org <- mapEnsOrg(tolower(org))
   hgVersion <- match.arg(hgVersion)
+  fields <- match.arg(fields)
   manifest_url <- sharedAnnotationURL(org, hgVersion)
   if (!is.null(manifest_url)) {
-    return(sharedGenInfo(id, org, unique, keepNA, manifest_url))
+    info <- sharedGenInfo(id, org, unique, keepNA, manifest_url, all_fields = fields == "all")
+  } else {
+    snapshot <- speciesAnnotation(org, hgVersion)
+    if (is.null(snapshot)) {
+      info <- legacyGenInfo(id, org, unique, keepNA, hgVersion, version_note = TRUE,
+                            keep_input_type = fields == "default")
+    } else {
+      info <- querySpeciesAnnotation(snapshot, id, unique, keepNA)
+    }
   }
-  snapshot <- speciesAnnotation(org, hgVersion)
-  if (!is.null(snapshot)) return(querySpeciesAnnotation(snapshot, id, unique, keepNA))
-  legacyGenInfo(id, org, unique, keepNA, hgVersion, version_note = TRUE)
+
+  if (fields == "all") return(info)
+  columns <- c("symbol", "ensembl", "entrezid", "gene_name", "gene_biotype",
+               "chr", "start", "end", "strand")
+  if (!is.null(id)) columns <- c("input_id", columns)
+  for (column in setdiff(columns, names(info))) {
+    info[[column]] <- rep(NA_character_, nrow(info))
+  }
+  result <- info[columns]
+  attr(result, "annotation_version") <- attr(info, "annotation_version")
+  attr(result, "mapping_audit") <- attr(info, "mapping_audit")
+  result
 }
 
-legacyGenInfo <- function(id, org, unique, keepNA, hgVersion, version_note = FALSE) {
+legacyGenInfo <- function(id, org, unique, keepNA, hgVersion, version_note = FALSE,
+                          keep_input_type = FALSE) {
   all <- ensAnno(org, hgVersion = hgVersion, version_note = version_note)
   #--- code ---#
   if (is.null(id)) {
@@ -257,10 +283,10 @@ legacyGenInfo <- function(id, org, unique, keepNA, hgVersion, version_note = FAL
 
   # reorder column
   if (!is.null(id)) {
-    if (keytype %in% c("ensembl", "entrezid", "uniprot")) {
-      gene_info <- gene_info %>% dplyr::select(!all_of(keytype))
-    } else {
+    if (keytype == "symbol") {
       gene_info <- gene_info %>% dplyr::relocate(symbol, .after = input_id)
+    } else if (!keep_input_type) {
+      gene_info <- gene_info %>% dplyr::select(!all_of(keytype))
     }
   }
 
