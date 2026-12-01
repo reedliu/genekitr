@@ -22,6 +22,11 @@ def release_index(snapshot):
             or version != {"date": index["date"], "version": index["version"],
                            "md5": hashlib.md5(ref).hexdigest()}):
         raise ValueError("Reference and version records do not match.")
+    if "gene_info_sha256" in manifest:
+        checksum = hashlib.sha256((snapshot / "gene-info.tsv.gz").read_bytes()).hexdigest()
+        if checksum != manifest["gene_info_sha256"]:
+            raise ValueError("Gene annotation checksum failed.")
+        index["gene_info_sha256"] = checksum
     return index
 
 
@@ -34,11 +39,18 @@ def public_read(domain, key):
 def publish(snapshot, prefix, bucket, read_public):
     index = release_index(snapshot)
     release = f"{prefix}/releases/{index['date']}-{index['version']}"
-    for name, content_type in (
+    files = [
         ("entrez-reference.tsv.gz", "application/gzip"),
         ("entrez-reference.tsv.gz.version.tsv", "text/tab-separated-values"),
         ("manifest.json", "application/json"),
-    ):
+    ]
+    shared = index.get("gene_info_sha256")
+    if prefix.endswith("/genes") != bool(shared):
+        raise ValueError("The shared genes prefix requires a complete gene annotation bundle.")
+    if shared:
+        release += "-" + shared[:12]
+        files.append(("gene-info.tsv.gz", "application/gzip"))
+    for name, content_type in files:
         key = f"{release}/{name}"
         data = (snapshot / name).read_bytes()
         try:
@@ -55,7 +67,8 @@ def publish(snapshot, prefix, bucket, read_public):
             stored_metadata = json.loads(stored)
             valid = (stored_metadata["snapshot_date"] == index["date"]
                      and stored_metadata["reference_version"] == index["version"]
-                     and stored_metadata["reference_sha256"] == index["sha256"])
+                     and stored_metadata["reference_sha256"] == index["sha256"]
+                     and stored_metadata.get("gene_info_sha256") == shared)
         else:
             valid = stored == data
         if not valid:
@@ -79,7 +92,7 @@ if __name__ == "__main__":
     parser.add_argument("snapshot", type=Path)
     parser.add_argument("prefix", choices=[
         "info/gene/v2/staging", "info/gene/v2", "info/gene/v2/staging/additional-species",
-        "info/gene/v2/staging/uniprot"
+        "info/gene/v2/staging/uniprot", "info/gene/v2/staging/genes", "info/gene/v2/genes"
     ])
     args = parser.parse_args()
     credentials = oss2.StsAuth(
