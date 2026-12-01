@@ -25,3 +25,37 @@ jobs:
           name: entrez-reference-${{ github.run_id }}-${{ github.run_attempt }}
           path: entrez-snapshot/
           if-no-files-found: error
+
+  publish:
+    if: >-
+      github.ref == 'refs/heads/master' &&
+      vars.GENEKITR_OSS_ROLE_ARN != '' &&
+      vars.GENEKITR_OSS_OIDC_PROVIDER_ARN != '' &&
+      vars.GENEKITR_OSS_PUBLISH_PREFIX != ''
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: entrez-reference-oss
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install oss2==2.19.1
+      - uses: actions/download-artifact@v4
+        with:
+          name: entrez-reference-${{ github.run_id }}-${{ github.run_attempt }}
+          path: entrez-snapshot/
+      - uses: aliyun/configure-aliyun-credentials-action@1e5248c8d5d93a8781ac344a68e19a43341e79e6
+        with:
+          role-to-assume: ${{ vars.GENEKITR_OSS_ROLE_ARN }}
+          oidc-provider-arn: ${{ vars.GENEKITR_OSS_OIDC_PROVIDER_ARN }}
+      - name: Publish and verify Entrez snapshot
+        env:
+          GENEKITR_OSS_PUBLISH_PREFIX: ${{ vars.GENEKITR_OSS_PUBLISH_PREFIX }}
+        run: python -B benchmarks/publish_entrez_reference.py entrez-snapshot "$GENEKITR_OSS_PUBLISH_PREFIX"
