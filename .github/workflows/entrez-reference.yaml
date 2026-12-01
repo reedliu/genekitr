@@ -3,7 +3,8 @@ name: Build Entrez reference candidate
 on:
   workflow_dispatch:
   schedule:
-    - cron: '25 2 5 * *'
+    # 02:25 Beijing time on the fifth day of each month.
+    - cron: '25 18 4 * *'
 
 permissions:
   contents: read
