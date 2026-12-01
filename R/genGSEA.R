@@ -23,7 +23,8 @@
 #' @importFrom clusterProfiler GSEA
 #' @importFrom rlang .data
 #'
-#' @return A `data.frame`.
+#' @return A list of GSEA results and inputs. Its `annotation` and
+#'   `enrichment_provenance` attributes record the gene set and analysis settings.
 #' @export
 #'
 #' @examples
@@ -48,6 +49,7 @@ genGSEA <- function(genelist,
   #--- args ---#
   id <- as.character(names(genelist))
   if(missing(geneset)) stop('Please provide gene set...\nWe recommend to use package `geneset` to select available gene set or make new one.')
+  enrichment_ids <- "unspecified"
 
   genesetType <- geneset$type
   transToSym <- ifelse(genesetType %in% c("enrichrdb","bp",'mf','cc',"covid19"), TRUE, FALSE)
@@ -79,6 +81,7 @@ genGSEA <- function(genelist,
         # id <- id_dat$input_id
       }
 
+      enrichment_ids <- if (transToSym) "SYMBOL" else "ENTREZID"
     },
     error = function(e) {
       ens_org <- org
@@ -181,7 +184,13 @@ genGSEA <- function(genelist,
   res <- list(gsea_df = new_fcs, genelist = genelist_df, geneset = new_geneset,  exponent = exponent, org = org)
 
 
-  return(res)
+  enrichmentProvenance(
+    res, "GSEA", geneset, enrichment_ids, genelist,
+    parameters = list(padj_method = padj_method, p_cutoff = p_cutoff, q_cutoff = q_cutoff,
+                      min_gset_size = min_gset_size, max_gset_size = max_gset_size,
+                      set_seed = set_seed),
+    background = list(type = "ranked_list", size = length(genelist))
+  )
 
 }
 

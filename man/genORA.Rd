@@ -41,7 +41,8 @@ default is 500.}
 geneset will be used as background.}
 }
 \value{
-A `data.frame`.
+A data frame. The \code{annotation} and \code{enrichment_provenance}
+attributes record the gene set, parameters, and effective background.
 }
 \description{
 Gene Over-Representation Enrichment Analysis
