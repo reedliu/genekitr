@@ -1,0 +1,146 @@
+# Published references carry a date and a content-based version.
+readPublishedEntrez <- function(path) {
+  index <- jsonlite::read_json(path)
+  fields <- c("date", "version", "sha256")
+  patterns <- c("^\\d{4}-\\d{2}-\\d{2}$", "^[0-9a-f]{12}$", "^[0-9a-f]{64}$")
+  if ("gene_info_sha256" %in% names(index)) {
+    fields <- c(fields, "gene_info_sha256")
+    patterns <- c(patterns, patterns[3L])
+  }
+  valid <- vapply(seq_along(fields), function(i) {
+    value <- index[[fields[i]]]
+    is.character(value) && length(value) == 1L && !is.na(value) &&
+      grepl(patterns[i], value)
+  }, logical(1))
+  if (!all(valid) || index$version != substr(index$sha256, 1L, 12L)) {
+    stop("Invalid published Entrez reference index.", call. = FALSE)
+  }
+  index
+}
+
+checkPublishedEntrez <- function(directory, expected = NULL, require_info = FALSE) {
+  ref <- file.path(directory, "entrez-reference.tsv.gz")
+  index <- readPublishedEntrez(file.path(directory, "latest.json"))
+  fields <- c("date", "version", "sha256", "gene_info_sha256")
+  if (!is.null(expected) && !identical(index[fields], expected[fields])) {
+    stop("Cached Entrez reference does not match the published index.", call. = FALSE)
+  }
+  if (!file.exists(ref) || digest::digest(file = ref, algo = "sha256") != index$sha256) {
+    stop("Published Entrez reference checksum failed.", call. = FALSE)
+  }
+  version <- annotationReferenceVersion(ref, unname(tools::md5sum(ref)))
+  if (!identical(version, list(date = index$date, version = index$version))) {
+    stop("Published Entrez reference version record does not match.", call. = FALSE)
+  }
+  if (require_info && is.null(index$gene_info_sha256)) {
+    stop("The published reference lacks gene information.", call. = FALSE)
+  }
+  if (!is.null(index$gene_info_sha256)) {
+    info <- file.path(directory, "gene-info.tsv.gz")
+    if (!file.exists(info) || digest::digest(file = info, algo = "sha256") != index$gene_info_sha256) {
+      stop("Published gene information checksum failed.", call. = FALSE)
+    }
+  }
+  ref
+}
+
+# Include replacement directories while preserving older paths used by other sessions.
+entrezCacheDirectories <- function(cache) {
+  directories <- list.dirs(cache, full.names = TRUE, recursive = FALSE)
+  directories <- directories[grepl(
+    "^\\d{4}-\\d{2}-\\d{2}-[0-9a-f]{12}(-[0-9a-f]+){0,2}$", basename(directories)
+  )]
+  directories[order(substr(basename(directories), 1L, 10L), file.mtime(directories),
+                    decreasing = TRUE)]
+}
+
+findCachedEntrez <- function(directories, expected = NULL, require_info = FALSE) {
+  for (directory in directories) {
+    ref <- tryCatch(checkPublishedEntrez(directory, expected, require_info), error = function(e) NULL)
+    if (!is.null(ref)) return(ref)
+  }
+  NULL
+}
+
+downloadEntrezFile <- function(url, path) {
+  old <- options(timeout = min(getOption("timeout", 60), 30))
+  on.exit(options(old))
+  status <- suppressWarnings(utils::download.file(url, path, quiet = TRUE, mode = "wb",
+                                                   method = "libcurl"))
+  if (!identical(status, 0L)) stop("Entrez reference download failed.", call. = FALSE)
+}
+
+# Check for updates once per R session and reuse a verified local file offline.
+publishedEntrezReference <- local({
+  active <- NULL
+  fileState <- function(ref) {
+    file.info(c(ref, paste0(ref, ".version.tsv"), file.path(dirname(ref), "latest.json"),
+                file.path(dirname(ref), "gene-info.tsv.gz")))[c("size", "mtime", "ctime")]
+  }
+  function(manifest_url, require_info = FALSE) {
+    if (!is.character(manifest_url) || length(manifest_url) != 1L || is.na(manifest_url) ||
+        !grepl("^https://[^?#[:space:]]+/latest\\.json$", manifest_url)) {
+      stop("Set the annotation manifest option to a published HTTPS latest.json URL.",
+           call. = FALSE)
+    }
+    entry <- active[[manifest_url]]
+    if (!is.null(entry) && (!require_info || entry$has_info) &&
+        identical(fileState(entry$ref), entry$state)) {
+      return(entry$ref)
+    }
+
+    cache <- file.path(tools::R_user_dir("genekitr", "cache"), "entrez",
+                       digest::digest(manifest_url, algo = "sha256", serialize = FALSE))
+    dir.create(cache, recursive = TRUE, showWarnings = FALSE)
+    staging <- tempfile(".download-", tmpdir = cache)
+    dir.create(staging)
+    on.exit(unlink(staging, recursive = TRUE), add = TRUE)
+
+    result <- tryCatch({
+      downloadEntrezFile(manifest_url, file.path(staging, "latest.json"))
+      index <- readPublishedEntrez(file.path(staging, "latest.json"))
+      release <- paste(index$date, index$version, sep = "-")
+      has_info <- !is.null(index$gene_info_sha256)
+      if (require_info && !has_info) stop("The published reference lacks gene information.")
+      if (has_info) release <- paste(release, substr(index$gene_info_sha256, 1L, 12L), sep = "-")
+      directories <- entrezCacheDirectories(cache)
+      release_names <- basename(directories)
+      candidates <- directories[release_names == release |
+                                startsWith(release_names, paste0(release, "-"))]
+      cached <- findCachedEntrez(candidates, index, require_info)
+      if (!is.null(cached)) {
+        cached
+      } else {
+        message("Downloading the Genekitr annotation reference. This may take a moment.")
+        prefix <- paste0(sub("latest\\.json$", "", manifest_url), "releases/", release, "/")
+        files <- c("entrez-reference.tsv.gz", "entrez-reference.tsv.gz.version.tsv")
+        if (has_info) files <- c(files, "gene-info.tsv.gz")
+        for (filename in files) {
+          downloadEntrezFile(paste0(prefix, filename), file.path(staging, filename))
+        }
+        checkPublishedEntrez(staging, index, require_info)
+        directory <- file.path(cache, release)
+        if (dir.exists(directory) || !suppressWarnings(file.rename(staging, directory))) {
+          directory <- tempfile(paste0(release, "-"), tmpdir = cache)
+          if (!suppressWarnings(file.rename(staging, directory))) {
+            stop("Could not save the Entrez reference to the cache.", call. = FALSE)
+          }
+        }
+        file.path(directory, "entrez-reference.tsv.gz")
+      }
+    }, error = identity)
+
+    if (inherits(result, "error")) {
+      cached <- findCachedEntrez(entrezCacheDirectories(cache), require_info = require_info)
+      if (is.null(cached)) {
+        stop("Could not load the published Entrez reference. ", conditionMessage(result),
+             call. = FALSE)
+      }
+      message("Could not refresh the Entrez reference. Using a verified cached version.")
+      result <- cached
+    }
+    active[[manifest_url]] <<- list(ref = result, state = fileState(result),
+                                   has_info = file.exists(file.path(dirname(result), "gene-info.tsv.gz")))
+    result
+  }
+})

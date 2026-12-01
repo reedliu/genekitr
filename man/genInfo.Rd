@@ -29,6 +29,14 @@ A `data.frame`.
 \description{
 Get gene related information
 }
+\details{
+With \code{options(genekitr.annotation_manifest_url = ...)}, the default
+genome build for human, mouse, rat, and zebrafish uses the same published
+annotation as \code{transId()}. Mixed input types are accepted, and
+\code{unique = TRUE} leaves ambiguous gene assignments unresolved. Multiple
+annotation rows can describe a resolved gene. The result has an
+\code{annotation_version} attribute.
+}
 \examples{
 \donttest{
 # example1: input list with fake id and one-to-many mapping id

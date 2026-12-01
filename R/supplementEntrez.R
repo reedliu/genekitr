@@ -1,11 +1,14 @@
+entrezEnsemblPrefixes <- c(hsapiens = "ENSG", mmusculus = "ENSMUSG",
+                           rnorvegicus = "ENSRNOG", drerio = "ENSDARG")
+
 isOrgDbEnsemblGene <- function(ids, org) {
-  prefix <- if (org == "mmusculus") "ENSMUSG" else "ENSG"
+  prefix <- entrezEnsemblPrefixes[[org]]
   grepl(paste0("^", prefix, "[0-9]+(\\.[0-9]+)?$"), toupper(trimws(ids)))
 }
 
 # Build a local OrgDb lookup for the requested namespace, expanding all targets
 # before applying the caller's uniqueness policy.
-orgDbEntrez <- function(ids, org) {
+orgDbEntrez <- function(ids, org, ignore_case = TRUE) {
   package <- if (org == "mmusculus") "org.Mm.eg.db" else "org.Hs.eg.db"
   if (!requireNamespace("AnnotationDbi", quietly = TRUE) ||
       !requireNamespace(package, quietly = TRUE)) {
@@ -14,7 +17,8 @@ orgDbEntrez <- function(ids, org) {
   }
   db <- getExportedValue(package, package)
   normalize <- function(x, type) {
-    x <- toupper(trimws(x))
+    x <- trimws(x)
+    if (ignore_case || type == "ENSEMBL") x <- toupper(x)
     if (type == "ENSEMBL") x <- sub("\\.[0-9]+$", "", x)
     x
   }
