@@ -75,7 +75,7 @@ comparable validated confidence scores.
 
 | Task | Functions | What you can do |
 | --- | --- | --- |
-| Search | `genInfo()`, `getPubmed()` | Retrieve gene annotations and search literature abstracts through Europe PMC. |
+| Search | `genInfo()`, `getPubmed()` | Retrieve gene and variant annotations and search literature abstracts through Europe PMC. |
 | Diagnose (experimental) | checkEnrichInput() | Inspect ranks, ORA backgrounds, and exact gene-set coverage before analysis. |
 | Audit (experimental) | auditId() | Inspect exact and alias matches, ambiguity, input rows, and target collisions using an explicit reference. |
 | Convert | `transId()`, `transProbe()` | Convert gene symbols and aliases, Entrez, Ensembl, UniProt, and supported human microarray probe IDs. |
@@ -272,6 +272,14 @@ converted <- transId(
 ```
 
 `genInfo()` and `transId()` recognize gene symbols and aliases without regard to case and accept versioned Ensembl IDs. `unique = FALSE` preserves one-to-many mappings; `unique = TRUE` keeps one record per input ID. For human symbols it prioritizes matching symbols backed by HGNC and a unique Entrez target before applying the existing record selection rules. `keepNA = TRUE` retains unmatched IDs. For human annotations, select `hgVersion = "v38"` (default) or `"v19"`.
+
+Pass lowercase dbSNP rsIDs to `genInfo()` to retrieve the original and resolved rsIDs, assembly, coordinates, alleles, and allele-specific consequences. Variant queries use Ensembl VEP and check dbSNP for historical human rsIDs when needed. Submit gene IDs and rsIDs in separate calls.
+
+```r
+genInfo(c("rs429358", "rs630496")) # human GRCh38
+genInfo("rs429358", hgVersion = "v19") # human GRCh37
+genInfo("rs13475749", org = "mouse", fields = "all") # mouse GRCm39 with transcripts
+```
 
 Annotation and gene set retrieval need an internet connection on first use. Gene annotations are cached under `tools::R_user_dir("genekitr", which = "data")`; `geneset` manages its own cache. Annotation files are reused when the server cannot be reached and local files are available.
 
