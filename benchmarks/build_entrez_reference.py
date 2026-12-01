@@ -26,16 +26,44 @@ def write_snapshot_version(output, snapshot_date, sha256):
     return {"snapshot_date": snapshot_date, "reference_version": version}
 
 
+def reference_row(org, key, target, kind, source, record):
+    if key and key != "-" and key == key.strip() and not any(c in key for c in "\t\n\r"):
+        return (org, key, target if re.fullmatch(r"[0-9]+", target) else "",
+                kind, source, record)
+    return None
+
+
+def ncbi_rows(org, taxon, path, prefix):
+    for row in table(path):
+        if row["#tax_id"] != taxon:
+            continue
+        target = row["GeneID"]
+        terms = [(target, "entrezid"), (row["Symbol"], "symbol")]
+        terms.extend((alias, "alias") for alias in row["Synonyms"].split("|"))
+        terms.extend((xref.removeprefix("Ensembl:"), "ensembl")
+                     for xref in row["dbXrefs"].split("|")
+                     if re.fullmatch(rf"Ensembl:{prefix}[0-9]+", xref))
+        for key, kind in terms:
+            record = reference_row(org, key, target, kind, "NCBI", target)
+            if record is not None:
+                yield record
+
+
+def write_reference(rows, output):
+    with output.open("xb") as raw, gzip.GzipFile(filename="", fileobj=raw, mode="wb", mtime=0) as stream:
+        with io.TextIOWrapper(stream, encoding="utf-8", newline="") as handle:
+            writer = csv.writer(handle, delimiter="\t", lineterminator="\n")
+            writer.writerow(("organism", "key", "entrezid", "kind", "source", "record"))
+            writer.writerows(sorted(rows))
+
+
 def build(hgnc, mgi, human, mouse, output):
     rows = set()
 
     def add(org, key, target, kind, source, record):
-        if not key or key == "-" or key != key.strip():
-            return
-        if any(c in key for c in "\t\n\r"):
-            return
-        rows.add((org, key, target if re.fullmatch(r"[0-9]+", target) else "",
-                  kind, source, record))
+        row = reference_row(org, key, target, kind, source, record)
+        if row is not None:
+            rows.add(row)
 
     for row in table(hgnc):
         if row["status"] != "Approved":
@@ -50,23 +78,9 @@ def build(hgnc, mgi, human, mouse, output):
     for org, taxon, path, prefix in (
         ("hsapiens", "9606", human, "ENSG"), ("mmusculus", "10090", mouse, "ENSMUSG"),
     ):
-        for row in table(path):
-            if row["#tax_id"] != taxon:
-                continue
-            target = row["GeneID"]
-            add(org, target, target, "entrezid", "NCBI", target)
-            add(org, row["Symbol"], target, "symbol", "NCBI", target)
-            for alias in row["Synonyms"].split("|"):
-                add(org, alias, target, "alias", "NCBI", target)
-            for cross_reference in row["dbXrefs"].split("|"):
-                if re.fullmatch(rf"Ensembl:{prefix}[0-9]+", cross_reference):
-                    add(org, cross_reference.split(":")[1], target, "ensembl", "NCBI", target)
+        rows.update(ncbi_rows(org, taxon, path, prefix))
 
-    with output.open("xb") as raw, gzip.GzipFile(filename="", fileobj=raw, mode="wb", mtime=0) as stream:
-        with io.TextIOWrapper(stream, encoding="utf-8", newline="") as handle:
-            writer = csv.writer(handle, delimiter="\t", lineterminator="\n")
-            writer.writerow(("organism", "key", "entrezid", "kind", "source", "record"))
-            writer.writerows(sorted(rows))
+    write_reference(rows, output)
     payload = {path.name: hashlib.sha256(path.read_bytes()).hexdigest()
                for path in (hgnc, mgi, human, mouse, output)}
     output.with_suffix(output.suffix + ".json").write_text(json.dumps(payload, indent=2) + "\n")

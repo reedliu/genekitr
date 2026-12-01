@@ -21,9 +21,9 @@ INPUTS = {HGNC: URL, MODEL: SOURCE + MODEL, MARKERS: SOURCE + MARKERS,
           HUMAN: NCBI + HUMAN, MOUSE: NCBI + MOUSE}
 
 
-def acquire(directory, source_dir):
+def acquire(directory, source_dir, inputs=INPUTS):
     metadata = {}
-    for name, url in INPUTS.items():
+    for name, url in inputs.items():
         path = directory / name
         headers = {}
         if source_dir is None:

@@ -86,3 +86,9 @@ jobs:
         env:
           GENEKITR_OSS_PUBLISH_PREFIX: ${{ vars.GENEKITR_OSS_PUBLISH_PREFIX }}
         run: python -B benchmarks/publish_entrez_reference.py entrez-snapshot "$GENEKITR_OSS_PUBLISH_PREFIX"
+      - name: Build and verify the rat and zebrafish staging reference
+        if: vars.GENEKITR_OSS_PUBLISH_PREFIX == 'info/gene/v2/staging'
+        run: python -B benchmarks/refresh_additional_entrez_reference.py entrez-additional
+      - name: Publish and verify the rat and zebrafish staging reference
+        if: vars.GENEKITR_OSS_PUBLISH_PREFIX == 'info/gene/v2/staging'
+        run: python -B benchmarks/publish_entrez_reference.py entrez-additional info/gene/v2/staging/additional-species

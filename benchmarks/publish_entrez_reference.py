@@ -77,7 +77,9 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("snapshot", type=Path)
-    parser.add_argument("prefix", choices=["info/gene/v2/staging", "info/gene/v2"])
+    parser.add_argument("prefix", choices=[
+        "info/gene/v2/staging", "info/gene/v2", "info/gene/v2/staging/additional-species"
+    ])
     args = parser.parse_args()
     credentials = oss2.StsAuth(
         os.environ["ALIBABA_CLOUD_ACCESS_KEY_ID"],
