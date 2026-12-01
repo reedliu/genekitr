@@ -244,13 +244,13 @@ head(gsea$gsea_df)
 plotGSEA(gsea, plot_type = "bar", label_by = "description")
 ```
 
-`genGSEA()` returns a **list** containing `gsea_df`, `genelist`, `geneset`, `exponent`, and `org`. Pass the complete list to `plotGSEA()` and use `gsea$gsea_df` for tables and Excel export. The results distinguish leading-edge genes (`core_enriched_geneID`, `core_enriched_count`) from all ranked genes overlapping each set (`all_enriched_geneID`, `all_enriched_count`). If ID conversion maps several entries to the same gene, only the first entry in the ranked list is kept.
+`genGSEA()` returns a **list** containing `gsea_df`, `genelist`, `geneset`, `exponent`, and `org`. Pass the complete list to `plotGSEA()` and `expoSheet()`. Use `gsea$gsea_df` to inspect the term table. The results distinguish leading-edge genes (`core_enriched_geneID`, `core_enriched_count`) from all ranked genes overlapping each set (`all_enriched_geneID`, `all_enriched_count`). If ID conversion maps several entries to the same gene, only the first entry in the ranked list is kept.
 
 ### Export analysis tables to Excel
 
 ```r
 expoSheet(
-  data_list = list(ora, gsea$gsea_df),
+  data_list = list(ora, gsea),
   data_name = c("ORA", "GSEA"),
   filename = "genekitr_results.xlsx",
   dir = tempdir(),
@@ -258,7 +258,24 @@ expoSheet(
 )
 ```
 
-The workbook is saved to `file.path(tempdir(), "genekitr_results.xlsx")`. Change `dir` to your output folder. Supply one sheet name per table; `expoSheet()` creates the directory if needed.
+The workbook is saved to `file.path(tempdir(), "genekitr_results.xlsx")`. Change
+`dir` to your output folder. `expoSheet()` adds an `analysis_info` worksheet
+with the available annotation version, checksum, settings and background size.
+
+### Compare annotation releases
+
+```r
+old <- geneset::getMsigdb("human", "C2-CP-REACTOME", version = "2023.2.Hs")
+new <- geneset::getMsigdb("human", "C2-CP-REACTOME", version = "2026.2.Hs")
+delta <- compareAnnotationVersions(id, universe, reference = old, comparison = new)
+delta$summary
+delta$membership_changes
+```
+
+The function runs ORA with a shared foreground and background. The term table
+contains BH-adjusted P values from both full releases and from their common
+eligible terms. It matches terms by exact ID and flags changed memberships
+that overlap the foreground.
 
 ### Look up genes and convert IDs
 

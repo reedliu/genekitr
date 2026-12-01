@@ -13,7 +13,8 @@ expoSheet(
 )
 }
 \arguments{
-\item{data_list}{List of datasets.}
+\item{data_list}{List of datasets, including results from \code{genORA()}
+and \code{genGSEA()}.}
 
 \item{data_name}{Character of data names.}
 
@@ -24,7 +25,8 @@ expoSheet(
 \item{overwrite}{If TRUE, overwrite any existing file.}
 }
 \value{
-An Excel file.
+An Excel file. Enrichment results with provenance have an
+  additional analysis information worksheet.
 }
 \description{
 Export list of data sets into different 'Excel' sheets

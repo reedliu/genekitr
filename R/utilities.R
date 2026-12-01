@@ -451,21 +451,16 @@ gentype <- function(id, data = NULL, org, hgVersion='v38') {
 #############################
 
 calcFoldEnrich <- function(df) {
-  if (any(grepl("[gene|bg]ratio", tolower(colnames(df))))) {
-    check_gr <- which(grepl(".*gene.*ratio", tolower(colnames(df))))
-    check_bg <- which(grepl(".*bg*ratio", tolower(colnames(df))))
-    to_calc <- paste0("(", df[, check_gr], ")/(", df[, check_bg], ")")
-
-    if(any(grepl("foldenrich", colnames(df),ignore.case = T))){
-      colnames(df)[grepl("foldenrich", colnames(df),ignore.case = T)] = 'FoldEnrich'
-    }else{
-      df <- df %>%
-        dplyr::mutate(FoldEnrich = sapply(to_calc, function(x) eval(parse(text = x))))
-    }
-
-
+  columns <- tolower(names(df))
+  gene_ratio <- which(grepl("gene.*ratio", columns))
+  background_ratio <- which(grepl("bg.*ratio", columns))
+  fold <- grepl("foldenrich", columns)
+  if (any(fold)) {
+    names(df)[fold] <- "FoldEnrich"
+  } else if (length(gene_ratio) == 1L && length(background_ratio) == 1L) {
+    df$FoldEnrich <- parseGeneRatio(df[[gene_ratio]]) / parseGeneRatio(df[[background_ratio]])
   }
-  return(df)
+  df
 }
 
 get_symbol <- function(id,org){
