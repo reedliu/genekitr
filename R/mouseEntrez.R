@@ -16,7 +16,7 @@ mouseEntrez <- function(id, reference_path, annotation, unique_only, keep_na,
       any(!grepl("^MGI:[0-9]+$", reference$mgi_id)) ||
       any(!is.na(reference$entrezid) & !grepl("^[0-9]+$", reference$entrezid)) ||
       any(reference$kind == "ensembl" & !grepl("^ENSMUSG[0-9]+$", reference$key))) {
-    stop("Invalid mouse reference. Use benchmarks/build_mouse_reference.py.", call. = FALSE)
+    stop("Invalid Genekitr mouse reference schema.", call. = FALSE)
   }
   checksum <- unname(tools::md5sum(reference_path))
   version <- annotationReferenceVersion(reference_path, checksum)
