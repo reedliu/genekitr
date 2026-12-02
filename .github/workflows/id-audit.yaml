@@ -34,7 +34,8 @@ jobs:
                            "checkEnrichInput", "scoreIdMappings", "asEnrichdat",
                            "compareAnnotationVersions", "expoSheet", "prepareORA",
                            "prepareGSEA", "compareORA", "compareGSEA", "cellEnrichment",
-                           "geneContext", "exportEnrichment")) {
+                           "geneContext", "geneContextSources", "getPubmed",
+                           "pubmedEvidence", "exportEnrichment")) {
               source(file.path("R", paste0(file, ".R")))
             }
             testthat::test_dir("tests/testthat", reporter = "summary", stop_on_failure = TRUE)

@@ -4,21 +4,52 @@
 \alias{getPubmed}
 \title{Get 'PubMed' paper records by searching abstract}
 \usage{
-getPubmed(term, add_term = NULL, num = 100)
+getPubmed(
+  term,
+  add_term = NULL,
+  num = 100,
+  evidence = FALSE,
+  aliases = NULL,
+  publication_type = NULL,
+  journal_issn = NULL,
+  sort = c("relevance", "cited", "date")
+)
 }
 \arguments{
 \item{term}{query terms e.g. gene id, GO/KEGG pathway}
 
 \item{add_term}{other searching terms Default is NULL}
 
-\item{num}{limit the number of records . Default is 100.}
+\item{num}{Maximum records to return per query. Default is 100.}
+
+\item{evidence}{Return a summary of search hits with article-level evidence.}
+
+\item{aliases}{Optional verified aliases for a single gene in evidence mode.}
+
+\item{publication_type}{Optional Europe PMC publication types to include
+in evidence mode, for example `"review"` or `"clinical trial"`.}
+
+\item{journal_issn}{Optional journal ISSNs for a user-defined journal set.}
+
+\item{sort}{Article ordering in evidence mode. Use relevance, citation
+count, or date.}
 }
 \value{
-A list of `tibble` for pubmed records
+A named list of PubMed record tables. With `evidence = TRUE`,
+  each gene has a summary of hits, the returned papers, exact queries
+  and retrieval provenance.
 }
 \description{
 PubMed<https://pubmed.ncbi.nlm.nih.gov/> is a free search engine accessing primarily the database of references
 and abstracts on life ciences and biomedical topics.
+}
+\details{
+Evidence mode searches PubMed-indexed records via Europe PMC.
+  Quoted gene and alias phrases are searched in titles and abstracts
+  together with every supplied context phrase. The summary records the gene
+  query total, the context query total and the total after the optional
+  publication type and journal filters. Search hits measure mentions. Article metadata,
+  abstracts and links support review of relevance and study design.
 }
 \examples{
 \donttest{

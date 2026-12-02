@@ -18,6 +18,7 @@ Depends:
     R (>= 4.0.0)
 Imports:
     clusterProfiler,
+    curl,
     digest,
     dplyr (>= 1.1.0),
     europepmc,
