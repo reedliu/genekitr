@@ -81,8 +81,10 @@ preferred targets leave the query unresolved.}
 or a data frame with term and member identifiers in its first two columns.
 When supplied, all inputs are looked up in this collection.}
 
-\item{addinfo}{Set to \code{TRUE} to append the available RefSeq
-functional summary as \code{summary}. Missing summaries are NA.}
+\item{addinfo}{Set to \code{TRUE} to append the available gene
+functional summary as \code{summary}. The versioned model-organism
+annotations also provide a \code{summary_source} column. Missing
+summaries are NA.}
 }
 \value{
 data frame, first column is input id and others are converted id.

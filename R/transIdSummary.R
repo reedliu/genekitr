@@ -27,9 +27,9 @@ legacySummaryTable <- function(org, hgVersion) {
   })
 }
 
-collapseMappedSummary <- function(mapped, keys) {
-  mapped <- unique(mapped[c(keys, "summary")])
+collapseMappedSummary <- function(mapped, keys, summary_columns = "summary") {
+  mapped <- unique(mapped[c(keys, summary_columns)])
   shared <- duplicated(mapped[keys]) | duplicated(mapped[keys], fromLast = TRUE)
-  mapped$summary[shared] <- NA_character_
+  mapped[shared, summary_columns] <- NA_character_
   unique(mapped)
 }

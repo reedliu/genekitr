@@ -108,7 +108,19 @@ transGeneSets <- function(id, terms, org, collection, convert, targets, keep_na,
     keys <- unique(member_ids[types == type])
     conversion[[type]] <- convert(keys, TRUE, if (type != "auto") type, allow_unmatched = TRUE)
   }
-  converted <- do.call(rbind, lapply(conversion, function(x) x[c("input_id", values)]))
+  genes <- terms[terms$source == "gene", ]
+  if (nrow(genes)) {
+    conversion$direct <- convert(unique(as.character(id)[genes$row]), keep_na, allow_unmatched = TRUE)
+  }
+  if (addinfo && any(vapply(conversion, function(x) "summary_source" %in% names(x), logical(1)))) {
+    values <- c(values, "summary_source")
+    conversion <- lapply(conversion, function(x) {
+      if (!"summary_source" %in% names(x)) x$summary_source <- rep(NA_character_, nrow(x))
+      x
+    })
+  }
+  members_only <- conversion[setdiff(names(conversion), "direct")]
+  converted <- do.call(rbind, lapply(members_only, function(x) x[c("input_id", values)]))
   if (is.null(converted)) {
     converted <- as.data.frame(stats::setNames(rep(list(character()), length(values) + 1L), c("input_id", values)))
   }
@@ -116,12 +128,9 @@ transGeneSets <- function(id, terms, org, collection, convert, targets, keep_na,
   expanded <- merge(members, converted, by.x = "member", by.y = "input_id", all.x = TRUE, sort = FALSE)
   expanded <- expanded[order(expanded$member_order), c("row", "term_name", "gene_id", values)]
 
-  genes <- terms[terms$source == "gene", ]
   if (nrow(genes)) {
-    converted <- convert(unique(as.character(id)[genes$row]), keep_na, allow_unmatched = TRUE)
-    conversion$direct <- converted
     genes <- merge(data.frame(row = genes$row, input_id = as.character(id)[genes$row]),
-                   converted[c("input_id", values)], by = "input_id", sort = FALSE)
+                   conversion$direct[c("input_id", values)], by = "input_id", sort = FALSE)
     genes$term_name <- genes$gene_id <- rep(NA_character_, nrow(genes))
     expanded <- rbind(expanded, genes[names(expanded)])
   }

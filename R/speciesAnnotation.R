@@ -100,10 +100,14 @@ querySpeciesAnnotation <- function(snapshot, id, unique_only, keep_na, targets =
     return(data)
   }
 
+  summary_columns <- character()
   if (!is.null(targets)) {
     for (column in setdiff(targets, names(data))) data[[column]] <- rep(NA_character_, nrow(data))
-    if (addinfo) data$summary <- refseqSummary(data)
-    data <- data[c(targets, if (addinfo) "summary")]
+    if (addinfo) {
+      summary_columns <- c("summary", intersect("summary_source", names(data)))
+      if (!"summary_source" %in% summary_columns) data$summary <- refseqSummary(data)
+    }
+    data <- data[c(targets, summary_columns)]
   }
   id <- as.character(id)
   tokens <- tolower(replace_greek(trimws(id)))
@@ -128,7 +132,11 @@ querySpeciesAnnotation <- function(snapshot, id, unique_only, keep_na, targets =
 
   matched <- data[hits$record, , drop = FALSE]
   result <- data.frame(row = hits$row, matched, row.names = NULL)
-  result <- if (addinfo) collapseMappedSummary(result, c("row", targets)) else unique(result)
+  result <- if (length(summary_columns)) {
+    collapseMappedSummary(result, c("row", targets), summary_columns)
+  } else {
+    unique(result)
+  }
   if (!is.null(targets)) {
     present <- !is.na(result[targets]) & result[targets] != ""
     result <- result[rowSums(present, na.rm = TRUE) > 0L, , drop = FALSE]
