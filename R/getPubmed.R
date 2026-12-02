@@ -9,29 +9,28 @@
 #' @param num Maximum records to return per query. Default is 100.
 #' @param evidence Return a summary of search hits with article-level evidence.
 #' @param aliases Optional verified aliases for a single gene in evidence mode.
-#' @param publication_type Optional Europe PMC publication types to include
+#' @param publication_type Optional PubMed publication types to include
 #'   in evidence mode, for example `"review"` or `"clinical trial"`.
 #' @param journal_issn Optional journal ISSNs for a user-defined journal set.
-#' @param sort Article ordering in evidence mode. Use relevance, citation
-#'   count, or date.
+#' @param sort Article ordering. Use relevance, PubMed Central citation counts
+#'   (`"cited"`), or date. For queries exceeding PubMed's retrieval limit,
+#'   relevance and date keep the order of the leading 9,999 matching records.
 #' @param trend Return annual counts and a ggplot trend in evidence mode.
 #' @param progress Show search progress messages in evidence mode. Defaults to
 #'   TRUE in interactive R sessions.
 #' @param excel Optional path to a new XLSX file containing all matching
 #'   records. Unfinished downloads resume when rerun with the same arguments
 #'   and path.
-#' @importFrom europepmc epmc_search
 #' @return A named list of PubMed record tables. With `evidence = TRUE`,
 #'   each gene has a summary of hits, the returned papers, exact queries
 #'   and retrieval provenance. With `trend = TRUE`, each gene also has
 #'   `trend` and `plot` entries. With `excel`, each gene includes the
 #'   workbook path. A named list in `add_term` returns evidence for each field
 #'   under `contexts`.
-#' @details Evidence mode searches PubMed-indexed records. Annual trends with
-#'   relevance or date sorting use NCBI PubMed E-utilities when available.
-#'   Europe PMC serves citation sorting, full Excel exports and fallback
-#'   searches. Each result records its provider and exact query. NCBI records
-#'   report citation counts as missing.
+#' @details NCBI PubMed E-utilities supplies all search, trend and export results.
+#'   Annual counts and the Excel publication-year column use the PubMed
+#'   publication date, with the electronic date as a fallback. Citation counts
+#'   measure citations from PubMed Central and may be missing.
 #'   Quoted gene and alias phrases are searched in titles and abstracts
 #'   together with every supplied context phrase. The summary records the gene
 #'   query total, the context query total and the total after the optional
@@ -59,46 +58,24 @@ getPubmed <- function(term, add_term = NULL, num = 100, evidence = FALSE,
   if (!is.logical(trend) || length(trend) != 1L || is.na(trend)) {
     stop("'trend' must be TRUE or FALSE.", call. = FALSE)
   }
-  if (evidence || trend || !is.null(excel) || is.list(add_term)) {
-    if (!is.logical(progress) || length(progress) != 1L || is.na(progress)) {
-      stop("'progress' must be TRUE or FALSE.", call. = FALSE)
-    }
-    return(pubmedEvidence(term, add_term, num, aliases, publication_type,
-                          journal_issn, match.arg(sort), trend, excel, progress))
+  if (!is.logical(progress) || length(progress) != 1L || is.na(progress)) {
+    stop("'progress' must be TRUE or FALSE.", call. = FALSE)
   }
-  if (!is.null(add_term)) {
-    supp <- paste0("AND ABSTRACT:", add_term) %>% paste(collapse = " ")
-  } else {
-    supp <- NULL
-  }
+  result <- pubmedEvidence(term, add_term, num, aliases, publication_type,
+                           journal_issn, match.arg(sort), trend, excel, progress)
+  if (evidence || trend || !is.null(excel) || is.list(add_term)) return(result)
 
-  res <- lapply(term, function(i) {
-    europepmc::epmc_search(
-      query = paste0("ABSTRACT:", i, " ", supp),
-      limit = num
-    )
+  # Preserve the familiar column names for callers using the original table mode.
+  lapply(result, function(entry) {
+    papers <- entry$papers
+    fields <- c(authors = "authorString", journal = "journalTitle", year = "pubYear",
+                publication_type = "pubType", cited_by = "citedByCount",
+                abstract = "abstractText")
+    names(papers)[match(names(fields), names(papers))] <- unname(fields)
+    attr(papers, "hit_count") <- entry$summary$filtered_hits
+    attr(papers, "provenance") <- entry$provenance
+    papers
   })
-  names(res) <- term
-
-  return(res)
-}
-
-
-
-#--- sub function for plotting ---#
-getPubmedTrend <- function(term, add_term = NULL, period) {
-  if (!is.null(add_term)) {
-    supp <- paste0("AND ABSTRACT:", add_term) %>% paste(collapse = " ")
-  } else {
-    supp <- NULL
-  }
-
-  res <- lapply(term, function(i) {
-    europepmc::epmc_hits_trend(paste0("ABSTRACT:", i, " ", supp), period = period, synonym = FALSE)
-  })
-  names(res) <- term
-
-  return(res)
 }
 
 

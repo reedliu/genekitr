@@ -76,14 +76,14 @@ year. A missing publication year is recorded in the trend table. The latest
 year may still be incomplete.
 
 Use `trend = TRUE` for annual counts with a preview of `num` articles.
-For relevance or date sorting, the preview and annual counts use NCBI PubMed
-E-utilities. They share the same PMID search. Annual counts use the
-publication date, with the electronic date as a fallback. Europe PMC handles
-citation sorting and full Excel exports. It also serves as a fallback if NCBI
-cannot complete a trend. The providers can return different results for the
-same search phrases. Check `provenance` and `query` when comparing them.
-NCBI records leave citation counts missing. Interactive sessions show stage
-changes. Set `progress = FALSE` for quiet execution. Supplying
+NCBI PubMed E-utilities supplies the preview, annual counts, and full Excel
+export. They use the same search and publication dates. An electronic date
+is used when the publication date is missing. Citation ordering uses
+PubMed Central citations reported by NCBI. Records without a citation
+count are placed last. For searches above 9,999 matches, the export keeps
+the server order for the first 9,999 records and includes the remaining
+PMIDs from disjoint ranges. Interactive sessions show stage changes.
+Set `progress = FALSE` for quiet execution. Supplying
 `excel` retrieves all matching article records and returns the saved file
 path. The workbook includes search counts, exact query strings, annual
 counts when requested, and articles with PMID links, journals and available
