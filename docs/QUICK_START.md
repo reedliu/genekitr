@@ -232,6 +232,24 @@ head(transId(cell_cycle, c("symbol", "entrez"), addinfo = TRUE))
 
 Read RefSeq summaries with `transId(..., addinfo = TRUE)` or `genInfo(..., fields = "all")`. The shared annotation refreshes summaries monthly for human, mouse, rat and zebrafish. Older snapshots without this field can use legacy human and mouse summaries in `transId()`. Missing summaries from the selected reference appear as `NA`. Pass a different gene-set collection through `geneset =`.
 
+#### Read functional summaries in Chinese
+
+With Ollama running, use the model configured with `setupPubmedModel()`.
+`translate = TRUE` includes the source summary and adds `summary_zh`.
+The local model explains what the source says about each gene's function.
+
+```r
+members <- transId("hsa04110", c("symbol", "entrez"))
+preview_ids <- head(members$entrezid)
+preview <- transId(preview_ids, c("symbol", "entrez"), translate = TRUE)
+preview[c("symbol", "summary_zh")]
+```
+
+Translate the full pathway with
+`transId("hsa04110", c("symbol", "entrez"), translate = TRUE)`.
+The first run translates all available summaries in the result and can take
+several minutes. The example above selects six genes before translating.
+
 ### Annotate dbSNP variants
 
 In V2, send rsIDs in a separate query. The default assemblies are human GRCh38 and mouse GRCm39. For human GRCh37, set `hgVersion = "v19"`.
