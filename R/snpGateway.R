@@ -1,11 +1,21 @@
 fetchSnpGateway <- function(url, assembly, request = NULL) {
   action <- if (is.null(request)) "manifest" else "shards"
   endpoint <- paste(url, "v1", action, assembly, sep = "/")
-  handle <- curl::new_handle(timeout = 20, connecttimeout = 5)
+  handle <- curl::new_handle(timeout = 20, connecttimeout = 5, followlocation = FALSE)
+  headers <- list(Accept = "application/json")
+  token <- Sys.getenv("GENEKITR_SNP_GATEWAY_TOKEN")
+  if (nzchar(token)) {
+    if (!startsWith(url, "https://") || !grepl("^[A-Za-z0-9+/=~.-]{32,128}$", token)) {
+      stop("The Genekitr SNP gateway token requires HTTPS and a valid Bearer token.",
+           call. = FALSE)
+    }
+    headers$Authorization <- paste("Bearer", token)
+  }
   if (!is.null(request)) {
-    curl::handle_setheaders(handle, "Content-Type" = "application/json")
+    headers[["Content-Type"]] <- "application/json"
     curl::handle_setopt(handle, postfields = as.character(request))
   }
+  curl::handle_setheaders(handle, .list = headers)
   response <- curl::curl_fetch_memory(endpoint, handle = handle)
   if (response$status_code == 429L) {
     stop("Genekitr's SNP download allowance is exhausted. Previously cached variants can still be queried.",
