@@ -252,23 +252,34 @@ options(genekitr.annotation_manifest_url = paste0(
 mixed <- c("ENSG00000141510.18", "672", "HER2")
 transId(mixed, "symbol", keepNA = TRUE)
 genInfo(mixed)
-head(transId(cell_cycle, c("symbol", "entrez"), addinfo = TRUE))
+head(transId(cell_cycle, c("symbol", "entrez")))
 ```
 
-Read RefSeq summaries with `transId(..., addinfo = TRUE)` or `genInfo(..., fields = "all")`. The shared annotation refreshes summaries monthly for human, mouse, rat and zebrafish. Older snapshots without this field can use legacy human and mouse summaries in `transId()`. Missing summaries from the selected reference appear as `NA`. Pass a different gene-set collection through `geneset =`.
+Pass a different gene-set collection through `geneset =`.
+
+#### Add gene function summaries
+
+`transId()` returns the requested IDs by default. Set `addinfo = TRUE` to read the English functional summaries when available.
+
+```r
+ids <- c("TP53", "BRCA1")
+transId(ids, c("symbol", "entrez"), addinfo = TRUE)
+```
+
+`genInfo(..., fields = "all")` also shows summaries when the selected reference provides them. The shared annotation refreshes summaries monthly for human, mouse, rat and zebrafish. Older snapshots without this field can use legacy human and mouse summaries in `transId()`.
 
 #### Read functional summaries in Chinese
 
 With Ollama running, use the model configured with `setupPubmedModel()`.
 If setup fails, follow the [manual download and import steps](#if-the-model-download-fails).
-`genInfo()` and `transId()` both accept `translate = TRUE` to add a Chinese
-name in `gene_name_zh` and a Chinese functional explanation in `summary_zh`.
-In `transId()`, use `addinfo = TRUE` to include the English annotations
-alongside the Chinese columns. Missing source annotations and failed
-translations appear as `NA` in the corresponding columns.
+`translate = TRUE` adds the Chinese name and functional explanation.
+Combine it with `addinfo = TRUE` in `transId()` to read both languages.
+Use `translate = TRUE` on its own to add only the Chinese columns.
+Missing source annotations and failed translations appear as `NA`.
 
 ```r
-ids <- c("TP53", "BRCA1")
+transId(ids, c("symbol", "entrez"), addinfo = TRUE, translate = TRUE)
+
 info <- genInfo(ids, translate = TRUE)
 info[c("symbol", "gene_name_zh", "summary_zh")]
 
