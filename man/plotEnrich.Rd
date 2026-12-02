@@ -27,7 +27,8 @@ plotEnrich(
 )
 }
 \arguments{
-\item{enrich_df}{Enrichment analysis `data.frame` result.}
+\item{enrich_df}{Enrichment analysis `data.frame` result, including an ORA table
+from `importEnrich()`.}
 
 \item{fold_change}{Fold change or logFC values with gene IDs as names. Used in "heat" and "chord"
 plot.}

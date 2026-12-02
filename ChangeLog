@@ -1,4 +1,7 @@
 ### Development 1.3.0.9024
+- Import common external enrichment results with importEnrich().
+- Plot grouped pathway scores and test availability with plotPathway().
+- Use term-level background membership for PANTHER rich factors.
 - Compare grouped ORA and GSEA from complete differential expression tables with cellEnrichment().
 - Inspect ID decisions, group-specific backgrounds and pathway contributors with geneContext() and exportEnrichment().
 - Let genInfo() detect dbSNP rsIDs and return variant annotations for human GRCh38, human GRCh37, or mouse GRCm39.

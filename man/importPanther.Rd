@@ -7,10 +7,10 @@
 importPanther(panther_file)
 }
 \arguments{
-\item{panther_file}{Panther result file.}
+\item{panther_file}{PANTHER overrepresentation report file.}
 }
 \value{
-`data.frame`
+A data frame with the reported statistics and plot columns.
 }
 \description{
 Import 'Panther' web result

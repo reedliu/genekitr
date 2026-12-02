@@ -85,7 +85,7 @@ comparable validated confidence scores.
 | Convert | `transId()`, `transProbe()` | Convert gene symbols and aliases, Entrez, Ensembl, UniProt, and supported human microarray probe IDs. |
 | Analyze | `genORA()`, `genGSEA()`, `simGO()` | Run over-representation analysis (ORA), compare gene groups, run ranked gene set enrichment analysis (GSEA), and simplify GO terms. |
 | Plot | `plotEnrich()`, `plotEnrichAdv()`, `plotGSEA()`, `plotVenn()`, `plotVolcano()`, `plot_theme()` | Draw enrichment plots, compare up/down enrichment, visualize gene overlaps and differential expression, and customize themes. |
-| Import | `importCP()`, `importPanther()`, `importShinygo()`, `as.enrichdat()` | Adapt enrichment results from other tools for plotting. |
+| Import | `importEnrich()`, `importCP()`, `importPanther()`, `importShinygo()`, `as.enrichdat()` | Adapt enrichment results from other tools for plotting. |
 | Export | `expoSheet()` | Save multiple tables as separate worksheets in one Excel workbook. |
 
 <img width="1328" alt="Overview of the Genekitr workflow" src="https://github.com/GangLiLab/genekitr/assets/34302878/c60a5fb0-d2da-4a56-8c58-8204b6769adb">
@@ -337,7 +337,10 @@ head(hsapiens_probe_platform)
 - `plotVenn()` draws Venn diagrams; set `use_venn = FALSE` for an UpSet plot when comparing more gene sets.
 - `plotVolcano()` visualizes differential expression results. Use `plot_theme()` or plotting function arguments to adjust text, colors, borders, and legends.
 
-For external enrichment results, use `importCP()`, `importPanther()`, or `importShinygo()` before plotting. Select a statistic column present in your table: PANTHER and ShinyGO imports use `qvalue`, so set `stats_metric = "qvalue"`. For other data frames, `as.enrichdat()` can normalize column names; the selected plot still needs its required term, count, statistic, and gene columns. See the [documentation](https://www.genekitr.fun/) and `?plotEnrich` for plot-specific requirements.
+Use `importEnrich()` to read external ORA and GSEA results. Plot imported
+ORA tables with `plotEnrich()` or use `plotPathway()` to compare pathway scores
+across groups. The [import and plotting guide](docs/v2/IMPORT_AND_PLOTS.md)
+lists supported formats and contains PDF, TIFF and source-data export examples.
 
 For `genGSEA()` results, `plotEnrich(gsea$gsea_df, plot_type = "dot")` also works; it uses the leading-edge gene counts for the term metric.
 

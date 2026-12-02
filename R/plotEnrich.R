@@ -4,7 +4,8 @@
 #' known or suspected biological relevance, such as a gene set or pathway, is more prevalent in a set of variables
 #' of interest than we expect by chance.
 #'
-#' @param enrich_df Enrichment analysis `data.frame` result.
+#' @param enrich_df Enrichment analysis `data.frame` result, including an ORA table
+#' from `importEnrich()`.
 #' @param fold_change Fold change or logFC values with gene IDs as names. Used in "heat" and "chord"
 #' plot.
 #' @param plot_type Choose from "bar", "wego","bubble","dot", "lollipop","geneheat", "genechord",
@@ -92,8 +93,18 @@ plotEnrich <- function(enrich_df,
   #--- args ---#
   lst <- list(...) # store outside arguments in list
   plot_type <- match.arg(plot_type)
+  default_term <- missing(term_metric)
+  default_stats <- missing(stats_metric)
   term_metric <- match.arg(term_metric)
   stats_metric <- match.arg(stats_metric)
+  imported <- !is.null(attr(enrich_df, "enrichment_source", exact = TRUE))
+  if (imported) {
+    available_term <- intersect(c("FoldEnrich", "RichFactor", "GeneRatio", "Count"),
+                                 names(enrich_df))
+    available_stats <- intersect(c("p.adjust", "qvalue", "pvalue"), names(enrich_df))
+    if (default_term && length(available_term)) term_metric <- available_term[1L]
+    if (default_stats && length(available_stats)) stats_metric <- available_stats[1L]
+  }
   sim_method <- match.arg(sim_method)
   if (missing(layout)) layout <- "nicely"
 
@@ -116,7 +127,7 @@ plotEnrich <- function(enrich_df,
   if (!"geneID_symbol" %in% colnames(enrich_df) && "geneID" %in% colnames(enrich_df)) {
     enrich_df <- enrich_df %>% dplyr::mutate(geneID_symbol = geneID)
   }
-  if(any(grepl("nes",colnames(enrich_df),ignore.case = T))) term_metric <- "Count"
+  if ("nes" %in% tolower(names(enrich_df))) term_metric <- "Count"
 
   # if (all_go & !plot_type %in% c("bar", "wego")) {
   #   warning(paste0(
@@ -211,7 +222,7 @@ plotEnrich <- function(enrich_df,
       ## compare groups
       if(missing(n_term)) n_term = 5
       enrich_df <- enrich_df %>%
-        dplyr::arrange(desc(FoldEnrich)) %>%
+        dplyr::arrange(desc(.data[[term_metric]])) %>%
         dplyr::group_by(Cluster) %>%
         dplyr::slice_head(n=n_term)
 
@@ -220,7 +231,8 @@ plotEnrich <- function(enrich_df,
         dplyr::summarise(sum_count = sum(Count)) %>%
         as.data.frame()
 
-      xtick_lab <- paste0(as.character(calc[,1]), "\n(", calc[,2], ")")
+      xtick_lab <- if (imported) ggplot2::waiver() else
+        paste0(as.character(calc[,1]), "\n(", calc[,2], ")")
       p <- ggplot(enrich_df, aes(x = .data$Cluster, y = .data$Description)) +
         geom_point(aes(
           color = .data[[stats_metric]],
