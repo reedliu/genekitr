@@ -236,12 +236,23 @@ In the current Xena release, LUAD has 58 donors with both sample types. EPCAM ha
 **Does the conclusion depend on which normal samples you use?** Select `atlas = "toil"` for three comparisons on the same Xena Toil RSEM matrix. `paired_delta` uses each patient's own normal sample, `delta` uses all TCGA solid tissue normals in the same cancer, and `gtex_delta` uses GTEx donors from the listed tissue. `direction` summarizes the signs of the available differences, and `comparisons` counts how many could be estimated. Read the magnitudes and donor counts alongside the direction. [Xena Toil data](https://xenabrowser.net/datapages/?dataset=TcgaTargetGtex_rsem_gene_tpm&host=https%3A%2F%2Ftoil.xenahubs.net)
 
 ```r
-x <- geneExpr(c("EPCAM", "EGFR"), atlas = "toil", study = c("LUAD", "THYM", "UVM"))
-x$contrast[c("gene", "cancer", "paired_delta", "delta", "gtex_delta",
-             "gtex_tissue", "comparisons", "direction")]
+x <- geneExpr(c("SFTPC", "MKI67"), atlas = "toil", study = "LUAD")
+subset(x$data,
+       sample_type %in% c("Primary Tumor", "Solid Tissue Normal", "Normal Tissue"),
+       select = c(gene, cohort, sample_type, expression, q25, q75, n, donors))
+x$contrast[c("gene", "paired_delta", "delta", "gtex_delta", "direction")]
 ```
 
-For EGFR in LUAD, the paired and overall TCGA differences are about −0.081 and −0.378, while the difference against GTEx lung is +0.028 on the published `log2(TPM + 0.001)` scale. The first two use TCGA tissues, while GTEx is an external cohort. The default mapping assigns 16 of 33 cancers a GTEx tissue reference. Some are organ-level proxies, such as cortex for glioma. THYM and UVM have no mapped GTEx tissue. Toil fetches selected genes and caches the phenotype and annotation tables.
+For LUAD, use the group medians and the middle 50% of sample values (`q25` to `q75`) to see how the groups differ. The published scale is `log2(TPM + 0.001)`.
+
+| Gene | TCGA tumor (513 donors) | TCGA normal lung (59 donors) | GTEx normal lung (266 donors) |
+| --- | ---: | ---: | ---: |
+| SFTPC | 8.41 [3.37, 10.93] | 16.06 [15.57, 16.25] | 12.42 [9.51, 14.53] |
+| MKI67 | 3.12 [2.04, 4.12] | 0.18 [−0.27, 0.98] | 0.49 [−0.41, 1.30] |
+
+Among 58 paired TCGA donors, the median tumor-minus-normal difference is −6.97 for SFTPC and +2.88 for MKI67. GTEx contributes 288 lung samples from 266 donors. The group table summarizes samples, and `contrast` uses donor-level medians.
+
+Query EGFR in LUAD to see how a small difference can change sign with the reference. The paired and overall TCGA differences are about −0.081 and −0.378, and the difference against GTEx lung is +0.028. The default mapping assigns 16 of 33 cancers a GTEx tissue reference. Some are organ-level proxies, such as cortex for glioma. THYM and UVM have no mapped GTEx tissue. Toil fetches selected genes and caches the phenotype and annotation tables.
 
 #### Look up expression in mouse models
 
