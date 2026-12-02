@@ -37,7 +37,7 @@ Genekitr 2 is in development. The Quick Start includes installation and examples
 | --- | --- |
 | [Resolve mixed IDs and expand GO or KEGG terms](docs/QUICK_START.md#resolve-mixed-ids-and-expand-gene-sets) | Convert Ensembl IDs, Entrez IDs and aliases in one batch with V2 shared annotation. Get term-to-gene membership. |
 | [Explain genes and pathways](docs/QUICK_START.md#explain-genes-and-pathways-in-chinese) | Use `explainBio()` for a short Chinese explanation beside source annotations, enrichment statistics and contributing genes. |
-| [Look up expression for a gene list](docs/QUICK_START.md#look-up-expression-for-a-gene-list) | Use `geneExpr()` to query GTEx, the UCSC Xena TCGA Pan-Cancer Atlas, HPA immune cells and BrainSpan. |
+| [Find where a gene is expressed and compare tumor with normal](docs/QUICK_START.md#look-up-expression-for-a-gene-list) | Use `geneExpr()` to find expression peaks in GTEx and HPA, check donor-paired comparisons in the UCSC Xena TCGA Pan-Cancer Atlas, and explore developing brain in BrainSpan. |
 | [Look up variants](docs/QUICK_START.md#annotate-dbsnp-variants) | Get genomic positions, alleles and consequence terms for human or mouse dbSNP rsIDs. |
 | [Check inputs and compare enrichment by cell type](docs/QUICK_START.md#check-inputs-and-trace-cell-type-enrichment) | Inspect gene-set coverage, compare group-specific ORA or GSEA and trace contributing genes to the original DE rows. |
 | [Look up a gene in public expression atlases](docs/QUICK_START.md#look-up-gene-context) | Retrieve human tissue, cancer cohort or immune-cell expression data from GTEx, TCGA or the Human Protein Atlas. |

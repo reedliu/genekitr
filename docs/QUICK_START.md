@@ -195,26 +195,28 @@ Use `geneContext("FOXP3", atlas = "immune")` to query the Human Protein Atlas Bl
 
 #### Look up expression for a gene list
 
-Use `geneExpr()` with human genes to get a long-format table ready for plotting.
+**Where is the gene most strongly expressed?** Paste human gene symbols or Ensembl IDs. Use GTEx for normal tissues, HPA Immune Cell for blood immune populations, and HPA Single Cell Type for a wider set of cell types.
 
 ```r
-x <- geneExpr(c("TP53", "FOXP3", "MBP"), atlas = c("gtex", "tcga", "immune", "dev"))
-x$status
-x$sources
-subset(x$data, atlas == "immune" & gene == "FOXP3")
+x <- geneExpr("FOXP3, EPCAM", atlas = c("gtex", "immune", "cell"))
+x$top
+subset(x$data, gene == "FOXP3" & atlas == "immune")
 ```
 
-Use one atlas and its own expression scale per plot. `group` contains the tissue, Xena cancer code, immune cell or brain region. Xena also returns `sample_type`, and BrainSpan returns `stage`. `statistic` distinguishes medians from the published HPA values. Quartiles and counts are present where the source permits their calculation.
+`top` shows the first three ranks with positive expression for each gene and atlas. Compare `groups_at_half_peak` with `groups_measured` to see how broadly high expression occurs in that reference. For example, FOXP3 peaks in testis in GTEx bulk tissues, T cells in HPA Single Cell Type, and regulatory T cells in the HPA Immune Cell reference. Read each ranking on its own scale. Use `geneExpr("MBP", atlas = "dev")$data` for BrainSpan brain regions and developmental stages. [HPA Single Cell Type data](https://www.proteinatlas.org/humanproteome/single+cell/single+cell+type/data)
 
-`atlas = "tcga"` queries the UCSC Xena TCGA Pan-Cancer Atlas cohort across 33 cancer types. The expression unit is Xena's published `log2(norm_value + 1)`. Use `study` to limit the query to specific cancers.
+**Is the gene higher in tumor within the same cancer type?** The UCSC Xena TCGA Pan-Cancer Atlas covers 33 cancer types. Use `study` to focus on the cancers you are studying.
 
 ```r
-pan <- geneExpr(c("TP53", "FOXP3"), atlas = "tcga")
-unique(pan$data$group)
-geneExpr("TP53", atlas = "tcga", study = c("BRCA", "LUAD"))
+pan <- geneExpr("EPCAM", atlas = "tcga", study = c("LUAD", "LUSC", "THYM", "UVM"))
+pan$contrast
 ```
 
-The first GTEx, HPA or BrainSpan query downloads the provider's archive into the Genekitr cache, approximately 7, 3 or 62 MB respectively. Later queries reuse it. Xena retrieves only the requested genes. To select the earlier cBioPortal profile, pass its full study ID, such as `"brca_tcga_pan_can_atlas_2018"`.
+In the current Xena release, LUAD has 58 donors with both sample types. EPCAM has a median within-donor difference of +1.44 on the published `log2(norm_value + 1)` scale. THYM has only two pairs, and `opposite_direction` flags that its paired and overall differences point in different directions. UVM has no solid tissue normal donors in this dataset, so its difference is missing.
+
+`delta` subtracts the median of normal donors from the median of tumor donors. `paired_delta` is the median difference among donors with both sample types. Counts below ten flag sparse data. These are descriptive differences in bulk RNA expression. Use the HPA references to identify cell populations worth checking in your samples.
+
+`data` contains the full lookup with units, `status` records gene-by-source availability, and `sources` provides the reference links. Xena fetches only the requested genes. GTEx v8, HPA Immune Cell, HPA Single Cell Type and BrainSpan first download approximately 7, 3, 16 and 62 MB, respectively, then reuse the local archives. To use a cBioPortal expression profile, pass its full study ID, such as `"brca_tcga_pan_can_atlas_2018"`. Those profiles provide expression summaries in `data`. [UCSC Xena TCGA Pan-Cancer Atlas](https://xenabrowser.net/datapages/?hub=https%3A%2F%2Fpancanatlas.xenahubs.net)
 
 ### Count and export PubMed papers
 
