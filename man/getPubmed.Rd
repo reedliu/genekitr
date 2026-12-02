@@ -60,7 +60,11 @@ PubMed<https://pubmed.ncbi.nlm.nih.gov/> is a free search engine accessing prima
 and abstracts on life ciences and biomedical topics.
 }
 \details{
-Evidence mode searches PubMed-indexed records via Europe PMC.
+Evidence mode searches PubMed-indexed records. Annual trends with
+  relevance or date sorting use NCBI PubMed E-utilities when available.
+  Europe PMC serves citation sorting, full Excel exports and fallback
+  searches. Each result records its provider and exact query. NCBI records
+  report citation counts as missing.
   Quoted gene and alias phrases are searched in titles and abstracts
   together with every supplied context phrase. The summary records the gene
   query total, the context query total and the total after the optional

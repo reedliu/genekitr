@@ -27,7 +27,11 @@
 #'   `trend` and `plot` entries. With `excel`, each gene includes the
 #'   workbook path. A named list in `add_term` returns evidence for each field
 #'   under `contexts`.
-#' @details Evidence mode searches PubMed-indexed records via Europe PMC.
+#' @details Evidence mode searches PubMed-indexed records. Annual trends with
+#'   relevance or date sorting use NCBI PubMed E-utilities when available.
+#'   Europe PMC serves citation sorting, full Excel exports and fallback
+#'   searches. Each result records its provider and exact query. NCBI records
+#'   report citation counts as missing.
 #'   Quoted gene and alias phrases are searched in titles and abstracts
 #'   together with every supplied context phrase. The summary records the gene
 #'   query total, the context query total and the total after the optional

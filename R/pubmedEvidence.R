@@ -48,6 +48,7 @@ pubmedEvidence <- function(term, add_term, num, aliases, publication_type,
     file.path(dirname(excel), paste0(".genekitr-pubmed-", key))
   }
   count_cache <- new.env(parent = emptyenv())
+  ncbi_counts <- new.env(parent = emptyenv())
   analyze <- function(gene, context, label) {
     gene_query <- paste("SRC:MED AND", group_filter("TITLE_ABS", unique(c(gene, aliases))))
     context_query <- paste(c(gene_query, if (length(context)) quoted("TITLE_ABS", context)),
@@ -57,9 +58,20 @@ pubmedEvidence <- function(term, add_term, num, aliases, publication_type,
     report <- function(...) {
       if (progress) message("PubMed [", gene, " / ", label, "] ", ...)
     }
+    if (is.null(excel) && trend && sort != "cited") {
+      report("Searching NCBI PubMed.")
+      fast <- tryCatch(pubmedNcbiTrend(gene, aliases, context, label, publication_type,
+                                       journal_issn, sort, num, ncbi_counts), error = identity)
+      if (!inherits(fast, "error")) {
+        if (length(fast$count_errors)) report("Some supplementary results are unavailable. See 'count_errors'.")
+        report("Finished in ", round(proc.time()[["elapsed"]] - started, 1), " s.")
+        return(fast)
+      }
+      report("NCBI PubMed could not complete the trend. Using Europe PMC.")
+    }
     initial <- list()
     if (is.null(excel) && trend) {
-      report("Fetching article preview, annual counts and search totals.")
+      if (sort == "cited") report("Fetching the article preview and annual counts from Europe PMC.")
       requests <- list(
         preview = list(query = filtered_query, size = num, type = "core", sort = sort),
         annual = list(query = filtered_query, size = 1000L, cursor = "*")
@@ -69,7 +81,7 @@ pubmedEvidence <- function(term, add_term, num, aliases, publication_type,
           requests[[query]] <- list(query = query)
         }
       }
-      initial <- pubmedInitialPages(requests, report)
+      initial <- pubmedInitialPages(requests)
       matched <- initial$preview
       if (inherits(matched, "error")) stop(matched)
       papers <- pubmedRecords(matched$resultList$result)
@@ -144,7 +156,14 @@ pubmedEvidence <- function(term, add_term, num, aliases, publication_type,
     result <- if (is.list(add_term)) list(contexts = analyses) else analyses[[1L]]
     if (!is.list(add_term)) result$context <- names(analyses)[1L]
     if (trend && is.list(add_term)) {
-      result$trend <- do.call(rbind, lapply(analyses, "[[", "trend"))
+      providers <- lapply(analyses, function(entry) entry$provenance$source)
+      result$trend <- do.call(rbind, lapply(names(analyses), function(name) {
+        annual <- analyses[[name]][["trend"]]
+        if (!is.null(annual) && nrow(annual) && length(unique(providers)) > 1L) {
+          annual$source <- rep(providers[[name]], nrow(annual))
+        }
+        annual
+      }))
     }
     if (trend) result["plot"] <- list(pubmedTrendPlot(result[["trend"]], gene))
     result

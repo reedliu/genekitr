@@ -24,36 +24,23 @@ pubmedCheckPage <- function(response) {
   response
 }
 
-pubmedInitialPages <- function(requests, progress) {
+pubmedInitialPages <- function(requests) {
   pool <- curl::new_pool(total_con = length(requests), host_con = length(requests))
   pages <- vector("list", length(requests))
   names(pages) <- names(requests)
-  completed <- 0L
   handles <- lapply(seq_along(requests), function(i) {
     parameters <- do.call(pubmedSearchParameters, requests[[i]])
     timeout <- if (names(requests)[i] == "annual") 30 else 20
     handle <- curl::new_handle(url = contextQueryURL(pubmedSearchURL(), parameters),
                                connecttimeout = 5, timeout = timeout)
-    record <- function(page) {
-      pages[[i]] <<- page
-      completed <<- completed + 1L
-    }
+    record <- function(page) pages[[i]] <<- page
     curl::multi_add(handle, pool = pool, done = function(response) {
       record(tryCatch(pubmedCheckPage(contextJsonResponse(response)), error = identity))
     }, fail = function(reason) record(simpleError(as.character(reason))))
     handle
   })
   on.exit(lapply(handles, curl::multi_cancel))
-  last_update <- proc.time()[["elapsed"]]
-  while (completed < length(requests)) {
-    running <- curl::multi_run(timeout = 1, pool = pool)
-    now <- proc.time()[["elapsed"]]
-    if (running$pending && now - last_update >= 5) {
-      progress(completed, " / ", length(requests), " requests finished. Waiting for Europe PMC.")
-      last_update <- now
-    }
-    if (!running$pending) break
-  }
+  curl::multi_run(pool = pool)
   pages
 }
 
@@ -170,6 +157,7 @@ pubmedTrendPlot <- function(trend, gene) {
   if (is.null(trend)) return(NULL)
   data <- trend[!is.na(trend$year), , drop = FALSE]
   if (!nrow(data)) return(NULL)
+  if ("source" %in% names(data)) data$context <- paste(data$context, data$source, sep = "\n")
   p <- ggplot2::ggplot(data, ggplot2::aes(x = .data$year, y = .data$papers)) +
     ggplot2::geom_line(colour = "#1F5D84", linewidth = 0.6) +
     ggplot2::geom_point(colour = "#1F5D84", size = 1.6) +
