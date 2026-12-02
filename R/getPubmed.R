@@ -25,7 +25,8 @@
 #' @param expand Expand selected gene names and context phrases with
 #'   reviewed synonyms and MeSH terms. Set to FALSE for literal matching.
 #' @param question Optional Chinese or English literature question with one or more
-#'   gene symbols and supported topics. The question is parsed locally in R.
+#'   gene symbols and search topics. Set up the local model with
+#'   \code{setupPubmedModel()} before using natural language.
 #' @param previous Optional `interpretation` from an earlier result to refine
 #'   with `question`.
 #' @return A named list of PubMed record tables. With `evidence = TRUE`,
@@ -81,9 +82,12 @@ getPubmed <- function(term = NULL, add_term = NULL, num = 100, evidence = FALSE,
     if (!is.null(term) || !is.null(add_term)) {
       stop("Use 'question' or 'term' and 'add_term' to specify the search.", call. = FALSE)
     }
-    interpretation <- pubmedQuestionPlan(question, previous)
+    interpretation <- pubmedQuestionPlan(question, previous, progress)
     if (is.null(interpretation)) return(invisible(NULL))
     term <- interpretation$gene
+    if (length(interpretation$notes)) {
+      message("Review interpretation$notes for conditions the local model could not express.")
+    }
   } else if (!is.null(previous)) {
     stop("'previous' requires a new 'question'.", call. = FALSE)
   }

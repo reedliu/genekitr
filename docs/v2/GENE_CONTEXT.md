@@ -100,10 +100,19 @@ search and Excel path to resume completed pages.
 
 ## Natural-language literature questions
 
-Genekitr parses Chinese and English questions locally in R using a set of
-biomedical terms. A question can name one or more gene symbols and supported topics
-such as species, tissue, disease, a cell type or an experimental model. Start
-with a short question. Use a label such as `gene: wg` for a lowercase symbol.
+Install and open the Ollama app on macOS or Windows. Then run
+`setupPubmedModel()` once in RStudio. It downloads the default model
+`qwen2.5:1.5b` (about 1 GB) if needed. [Ollama installers](https://ollama.com/download)
+
+```r
+setupPubmedModel()
+```
+
+Your question and follow-up context are processed on your device without an
+API key. Genekitr sends the resulting search query to NCBI PubMed.
+The model can extract new English or Chinese topics from your question.
+Inspect `query` and `interpretation$notes` for the resulting terms and any
+conditions the model could not express.
 
 ```r
 x <- getPubmed(
@@ -147,8 +156,7 @@ The general disease topic searches for disease mentions and relevant PubMed
 index terms. A named disease narrows the search. Use the abstracts to check
 the experimental model and the relationship studied.
 
-For a topic outside the local rules, supply the intended search phrases
-directly. Keywords combine with AND.
+Keyword searches work without model setup. Keywords combine with AND.
 
 ```r
 getPubmed("Spp1", c("mouse", "brain", "myelin"), num = 10)

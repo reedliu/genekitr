@@ -71,59 +71,63 @@ test_that("Spp1 literature requires all context concepts and can search literal 
                                 'AND "mouse"[Title/Abstract] AND "myelin"[Title/Abstract]'))
 })
 
-test_that("local PubMed questions use explicit topics and refine an earlier search", {
-  queries <- character()
-  ncbi <- function(endpoint, query, xml = FALSE) {
-    queries <<- c(queries, query[["term"]])
-    list(esearchresult = list(count = "0"))
+test_that("question searches use an installed local model and preserve the requested genes", {
+  present <- FALSE
+  calls <- character()
+  make_response <- function(body) {
+    list(status_code = 200L, content = charToRaw(jsonlite::toJSON(body, auto_unbox = TRUE)))
   }
+  request <- function(path, payload = NULL, timeout = 5) {
+    calls <<- c(calls, path)
+    if (path == "/api/tags") {
+      models <- if (present) list(list(name = "qwen2.5:1.5b")) else list()
+      return(make_response(list(models = models)))
+    }
+    if (path == "/api/pull") {
+      expect_identical(payload$model, "qwen2.5:1.5b")
+      present <<- TRUE
+      return(make_response(list(status = "success")))
+    }
+    expect_identical(path, "/api/chat")
+    question <- utils::tail(payload$messages, 1L)[[1L]]$content
+    plan <- if (grepl("只看多发性硬化", question, fixed = TRUE)) {
+      '{"gene":["Spp1","Mbp"],"concepts":[["multiple sclerosis"]],"replace":[3],"exclude_reviews":false,"notes":[]}'
+    } else if (question == "Find CFTR in ferret airway organoids") {
+      '{"gene":["CFTR"],"concepts":[["ferret"],["airway organoids"]],"exclude_reviews":false,"notes":[]}'
+    } else {
+      '{"gene":["spp1","Mbp"],"concepts":[["mouse"],["myelin"],["disease"]],"exclude_reviews":false,"notes":[]}'
+    }
+    make_response(list(message = list(content = plan)))
+  }
+  ncbi <- function(endpoint, query, xml = FALSE) list(esearchresult = list(count = "0"))
   if ("package:genekitr" %in% search()) {
-    testthat::local_mocked_bindings(pubmedNcbiRequest = ncbi, .package = "genekitr")
+    testthat::local_mocked_bindings(pubmedOllamaRequest = request, pubmedNcbiRequest = ncbi,
+                                    .package = "genekitr")
   } else {
-    rlang::local_bindings(pubmedNcbiRequest = ncbi, .env = .GlobalEnv)
+    rlang::local_bindings(pubmedOllamaRequest = request, pubmedNcbiRequest = ncbi,
+                         .env = .GlobalEnv)
   }
+  old <- options(genekitr.pubmed_model = NULL)
+  on.exit(options(old))
+  question <- "Spp1 和 Mbp 在小鼠髓鞘疾病中的研究"
+  expect_message(empty <- getPubmed(question = question, progress = FALSE), "setupPubmedModel")
+  expect_null(empty)
+  expect_identical(calls, "/api/tags")
+  expect_message(ready <- setupPubmedModel(), "Local PubMed model is ready")
+  expect_true(ready)
+  expect_error(setupPubmedModel("qwen:cloud"), "Choose a local")
 
-  x <- getPubmed(question = "找小鼠脑中 Spp1 与髓鞘的原始研究", progress = FALSE)$Spp1
-  expect_identical(x$interpretation$concepts, list("mouse", "brain", "myelin"))
-  expect_match(x$query[["filtered"]], '"Mice"[MeSH Terms]', fixed = TRUE)
-  expect_match(x$query[["filtered"]], 'NOT ("Review"[Publication Type]', fixed = TRUE)
-
-  y <- getPubmed(question = "只看再髓鞘化", previous = x$interpretation, progress = FALSE)$Spp1
-  expect_identical(y$interpretation$concepts, list("mouse", "brain", "remyelination"))
-  expect_true(y$interpretation$exclude_reviews)
-  expect_match(y$query[["filtered"]], '"remyelination"[Title/Abstract]', fixed = TRUE)
-  expect_false(grepl('"Myelin Sheath"[MeSH Terms]', y$query[["filtered"]], fixed = TRUE))
-
-  z <- getPubmed(question = "EGFR in human lung cancer or glioblastoma", progress = FALSE)$EGFR
-  expect_identical(z$interpretation$concepts, list("human", c("lung cancer", "glioblastoma")))
-  expect_match(z$query[["filtered"]],
-               '("lung cancer"[Title/Abstract] OR "glioblastoma"[Title/Abstract])', fixed = TRUE)
-
-  batch <- getPubmed(question = "Spp1、Mbp 和 Plp1 在小鼠髓鞘中是否和疾病相关",
-                     progress = FALSE)
-  expect_identical(names(batch), c("Spp1", "Mbp", "Plp1"))
-  for (gene in names(batch)) {
-    entry <- batch[[gene]]
-    expect_identical(entry$interpretation$concepts, list("mouse", "myelin", "disease"))
-    expect_match(entry$query[["gene"]], paste0('"', gene, '"[Title/Abstract]'), fixed = TRUE)
-    expect_match(entry$query[["filtered"]], '"Disease Models, Animal"[MeSH Terms]', fixed = TRUE)
-  }
-  narrowed <- getPubmed(question = "只看多发性硬化", previous = batch$Spp1$interpretation,
-                        progress = FALSE)
-  expect_identical(names(narrowed), names(batch))
-  expect_identical(narrowed$Mbp$interpretation$concepts, list("mouse", "myelin", "multiple sclerosis"))
-  expect_identical(pubmedQuestionPlan("Spp1, Mbp, and Plp1 in mouse myelin and disease", NULL)$gene,
-                   names(batch))
-  expect_identical(pubmedQuestionPlan("gene: wg in brain", NULL)$gene, "wg")
-  requests <- length(queries)
-  expect_message(result <- getPubmed(question = "Spp1 brain but not spinal cord", progress = FALSE),
-                 "Could not interpret the full question locally")
-  expect_null(result)
-  expect_message(result <- getPubmed(question = "TP53 BRCA1", progress = FALSE),
-                 "Could not interpret the full question locally")
-  expect_null(result)
-  expect_message(result <- getPubmed(question = "Find studies about myelin", progress = FALSE),
-                 "Include at least one gene symbol")
-  expect_null(result)
-  expect_length(queries, requests)
+  result <- getPubmed(question = question, progress = FALSE)
+  expect_identical(names(result), c("Spp1", "Mbp"))
+  expect_match(result$Mbp$query[["filtered"]], '"Disease Models, Animal"[MeSH Terms]', fixed = TRUE)
+  refined <- getPubmed(question = "只看多发性硬化", previous = result$Spp1$interpretation,
+                       progress = FALSE)
+  expect_identical(names(refined), names(result))
+  expect_identical(refined$Mbp$interpretation$concepts, list("mouse", "myelin", "multiple sclerosis"))
+  expect_match(refined$Mbp$query[["filtered"]], '"multiple sclerosis"[Title/Abstract]', fixed = TRUE)
+  novel <- getPubmed(question = "Find CFTR in ferret airway organoids", progress = FALSE)$CFTR
+  expect_match(novel$query[["filtered"]], '"airway organoids"[Title/Abstract]', fixed = TRUE)
+  expect_message(unverified <- getPubmed(question = "Find TP53 in liver", progress = FALSE),
+                 "could not verify all gene symbols")
+  expect_null(unverified)
 })
