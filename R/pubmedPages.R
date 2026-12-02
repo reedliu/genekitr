@@ -31,9 +31,18 @@ pubmedTrendPlot <- function(trend, gene) {
   if (is.null(trend)) return(NULL)
   data <- trend[!is.na(trend$year), , drop = FALSE]
   if (!nrow(data)) return(NULL)
+  current_year <- as.integer(format(Sys.Date(), "%Y"))
+  year_breaks <- function(limits) {
+    years <- pretty(limits, n = 4L)
+    spacing <- max(1, diff(years)[1L] / 2)
+    years <- years[years == trunc(years) & abs(years - current_year) >= spacing]
+    sort(c(years, current_year))
+  }
   p <- ggplot2::ggplot(data, ggplot2::aes(x = .data$year, y = .data$papers)) +
     ggplot2::geom_line(colour = "#1F5D84", linewidth = 0.6) +
     ggplot2::geom_point(colour = "#1F5D84", size = 1.6) +
+    ggplot2::expand_limits(x = current_year) +
+    ggplot2::scale_x_continuous(breaks = year_breaks) +
     ggplot2::labs(title = gene,
                   subtitle = if (length(unique(data$context)) == 1L) data$context[1L],
                   x = "Publication year", y = "PubMed matches",

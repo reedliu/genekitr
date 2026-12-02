@@ -34,6 +34,9 @@ test_that("PubMed preview, annual trend and Excel share the same search", {
   expect_equal(trend$trend$papers[match(2020:2022, trend$trend$year)], c(1, 0, 1))
   expect_equal(trend$trend$papers[is.na(trend$trend$year)], 1)
   expect_s3_class(trend$plot, "ggplot")
+  current_year <- format(Sys.Date(), "%Y")
+  x_axis <- ggplot2::ggplot_build(trend$plot)$layout$panel_params[[1L]]$x
+  expect_true(current_year %in% x_axis$get_labels())
   expect_identical(full$papers$year, c(2020L, 2022L, NA_integer_))
   expect_identical(full$papers$cited_by, c(7L, NA_integer_, 11L))
   expect_equal(nrow(openxlsx::read.xlsx(export, sheet = "Papers")), 3)
