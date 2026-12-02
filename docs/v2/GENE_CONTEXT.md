@@ -82,7 +82,7 @@ is used when the publication date is missing. Citation ordering uses
 PubMed Central citations reported by NCBI. Records without a citation
 count are placed last. For searches above 9,999 matches, the export keeps
 the server order for the first 9,999 records and includes the remaining
-PMIDs from disjoint ranges. Interactive sessions show stage changes.
+PMIDs from disjoint ranges. Interactive sessions update a single progress bar as batches arrive.
 Set `progress = FALSE` for quiet execution. Supplying
 `excel` retrieves all matching article records and returns the saved file
 path. The workbook includes search counts, exact query strings, annual

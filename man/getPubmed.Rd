@@ -45,7 +45,7 @@ relevance and date keep the order of the leading 9,999 matching records.}
 records. Unfinished downloads resume when rerun with the same arguments
 and path.}
 
-\item{progress}{Show search progress messages in evidence mode. Defaults to
+\item{progress}{Show a search progress bar and status messages. Defaults to
 TRUE in interactive R sessions.}
 }
 \value{

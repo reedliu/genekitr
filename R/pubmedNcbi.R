@@ -58,9 +58,8 @@ pubmedNcbiComplete <- function(query, sort, search, report) {
   search
 }
 
-pubmedNcbiBatches <- function(ids, size, cache, endpoint, fetch, report) {
+pubmedNcbiBatches <- function(ids, size, cache, endpoint, fetch, advance) {
   batches <- split(ids, (seq_along(ids) - 1L) %/% size)
-  done <- 0L
   result <- lapply(batches, function(batch) {
     data <- pubmedCache(cache, list(endpoint, batch), function() {
       block <- tryCatch(fetch(batch), error = function(error) {
@@ -74,14 +73,13 @@ pubmedNcbiBatches <- function(ids, size, cache, endpoint, fetch, report) {
       }
       block[match(batch, block$pmid), , drop = FALSE]
     })
-    done <<- done + length(batch)
-    if (length(batches) > 1L) report(done, " / ", length(ids), " ", endpoint, " records.")
+    advance(length(batch))
     data
   })
   dplyr::bind_rows(result)
 }
 
-pubmedNcbiSummaries <- function(ids, cache, report) {
+pubmedNcbiSummaries <- function(ids, cache, advance) {
   if (!length(ids)) {
     return(data.frame(pmid = character(), year = integer(), cited_by = integer()))
   }
@@ -99,10 +97,10 @@ pubmedNcbiSummaries <- function(ids, cache, report) {
                  )))
     })
     dplyr::bind_rows(rows)
-  }, report)
+  }, advance)
 }
 
-pubmedNcbiPapers <- function(ids, cache, report) {
+pubmedNcbiPapers <- function(ids, cache, advance) {
   if (!length(ids)) {
     return(data.frame(pmid = character(), title = character(), authors = character(),
                       journal = character(), year = integer(), doi = character(),
@@ -133,5 +131,5 @@ pubmedNcbiPapers <- function(ids, cache, report) {
     response <- pubmedNcbiRequest("efetch", c(id = paste(batch, collapse = ",")), xml = TRUE)
     records <- xml2::xml_find_all(response, "/PubmedArticleSet/*[self::PubmedArticle or self::PubmedBookArticle]")
     dplyr::bind_rows(lapply(records, article_row))
-  }, report)
+  }, advance)
 }
