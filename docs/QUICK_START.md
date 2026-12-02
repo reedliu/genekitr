@@ -300,6 +300,18 @@ path$evidence[c("NES", "p.adjust", "rank_direction")]
 head(path$genes)
 ```
 
+To explain a term from another `geneset` collection, pass the collection you used.
+
+```r
+hallmark <- geneset::getMsigdb(org = "human", category = "H")
+explainBio("HALLMARK_GLYCOLYSIS", geneset = hallmark)
+```
+
+This also works with Reactome, WikiPathways, Enrichr and custom collections.
+The `basis` column records whether the model used a public definition, a
+description supplied with the collection, or the term title and available
+gene symbols. The `context` column records the text for the last case.
+
 You can also pass selected rows from `genInfo()` or `transId()` to `explainBio()`. For genes from other organisms, supply `org`. Definitions and functional summaries remain available for checking the model's explanation. Missing source text or model output appears as `NA`.
 
 Earlier V2 previews used `translate = TRUE` in `genInfo()` or `transId()`. Use `explainBio()` for those calls.
