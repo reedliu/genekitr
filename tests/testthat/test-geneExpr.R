@@ -177,3 +177,43 @@ test_that("fetal cell profiles align detection by gene and organ-specific group"
   expect_match(geneExpr("A", atlas = "fetal", tissue = "brain")$status$message,
                "Available fetal organs", fixed = TRUE)
 })
+
+test_that("mouse tumor and immune lookups keep the sample groups and units", {
+  tumor <- tempfile()
+  immune <- tempfile()
+  on.exit(unlink(c(tumor, immune)))
+  writeLines(c("GeneID\tgene_short_name\tA-Base-1\tB-Base-1\tA-LEN-1\tA-NT-1",
+               "ENSMUSG00000000001\tSpp1\t4\t8\t90\t3"), tumor)
+  writeLines(c("GeneSymbol,X#1,X#2,Y#1", "Spp1,2,4,5", "Other,8,6,45"), immune)
+  testthat::local_mocked_bindings(exprArchive = function(atlas) {
+    switch(atlas, mouse_tumor = tumor, mouse_immune = immune)
+  })
+  x <- geneExpr("SPP1", atlas = c("tumor", "immune"), org = "mouse")
+  expect_true(all(x$status$status == "available"))
+  expect_true(all(x$sources$organism == "mouse"))
+  expect_equal(subset(x$top, atlas == "tumor")$expression, c(8, 4))
+  expect_equal(subset(x$data, sample_type == "Day 8 lenvatinib")$expression, 90)
+  expect_equal(subset(x$data, atlas == "immune" & group == "X")$expression, 300000)
+  expect_identical(subset(x$data, atlas == "immune" & group == "X")$n, 2L)
+  expect_identical(geneExpr("ENSMUSG00000000001.3", "tumor", org = "mouse")$status$status,
+                   "available")
+  expect_error(geneExpr("Spp1", "tcga", org = "mouse"))
+})
+
+test_that("Allen developmental summaries preserve brain structure IDs and age", {
+  testthat::local_mocked_bindings(exprAllenQuery = function(criteria) {
+    if (startsWith(criteria, "model::SectionDataSet")) {
+      age <- data.frame(name = c("P4", "E18.5"), days = c(4, 18.5), embryonic = c(FALSE, TRUE))
+      return(list(id = c(1L, 2L), genes = rep(list(data.frame(acronym = "Mbp", entrez_id = 17196)), 2),
+                  reference_space = list(age = age)))
+    }
+    list(section_data_set_id = c(1L, 2L, 2L), structure_id = c(101L, 101L, 102L),
+         structure = data.frame(name = rep("Region", 3), acronym = c("A", "A", "B")),
+         expression_energy = c(6, 4, 8))
+  })
+  x <- geneExpr("Mbp", atlas = "dev", org = "mouse")
+  expect_identical(x$data$stage, c("E18.5", "E18.5", "P4"))
+  expect_identical(x$data$region_id, c(101L, 102L, 101L))
+  expect_equal(x$data$expression, c(4, 8, 6))
+  expect_true(all(x$data$unit == "ISH expression energy"))
+})

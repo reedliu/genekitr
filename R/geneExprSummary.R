@@ -1,12 +1,15 @@
-exprTop <- function(data) {
+exprTop <- function(data, org = "human") {
   if (is.null(data$tissue)) data$tissue <- rep(NA_character_, nrow(data))
   if (is.null(data$detected_fraction)) data$detected_fraction <- rep(NA_real_, nrow(data))
   columns <- c("input_row", "input_id", "gene", "atlas", "group", "unit", "expression",
                "tissue", "detected_fraction")
   empty <- data[FALSE, columns, drop = FALSE]
   empty$rank <- empty$groups_measured <- empty$groups_at_half_peak <- integer()
-  data <- data[data$atlas %in% c("gtex", "immune", "cell", "dice", "fetal") &
-                 is.finite(data$expression), columns]
+  include <- data$atlas %in% c("gtex", "immune", "cell", "dice", "fetal")
+  if (org == "mouse" && "sample_type" %in% names(data)) {
+    include <- include | (data$atlas == "tumor" & data$sample_type %in% "Untreated baseline")
+  }
+  data <- data[include & is.finite(data$expression), columns]
   by_tissue <- ifelse(is.na(data$tissue), "", data$tissue)
   groups <- split(seq_len(nrow(data)), list(data$atlas, data$input_row, by_tissue), drop = TRUE)
   result <- lapply(groups, function(rows) {
@@ -37,9 +40,12 @@ exprTop <- function(data) {
 
 #' @export
 print.genekitr_expr <- function(x, ...) {
-  cat("Human gene expression | ", toString(x$sources$release), "\n", sep = "")
+  organism <- if (identical(x$sources$organism[1L], "mouse")) "Mouse" else "Human"
+  cat(organism, " gene expression | ", toString(x$sources$release), "\n", sep = "")
   if (nrow(x$top)) {
-    cat("\nHighest expression within each source (within each organ for the fetal atlas)\n")
+    cat("\nHighest expression within each source\n")
+    if (any(x$top$atlas == "fetal")) cat("Fetal cell types are ranked within each organ.\n")
+    if (any(x$top$atlas == "tumor")) cat("Mouse tumor models are ranked at untreated baseline.\n")
     top <- x$top[c("gene", "atlas", "group", "expression", "unit")]
     top$group[is.na(top$group)] <- "(no positive values)"
     fetal <- which(!is.na(x$top$tissue))

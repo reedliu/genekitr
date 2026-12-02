@@ -1,16 +1,18 @@
-#' Look up gene expression in public human datasets
+#' Look up gene expression in human and mouse datasets
 #'
-#' @param id One or more human gene symbols or Ensembl gene IDs. A single
+#' @param id One or more gene symbols or source-supported gene IDs. A single
 #'   string can contain a list separated by spaces, commas or newlines.
 #'   TCGA and BrainSpan also accept Entrez Gene IDs.
-#' @param atlas One or more of `"gtex"`, `"tcga"`, `"immune"`, `"dev"`,
+#' @param atlas For human, one or more of `"gtex"`, `"tcga"` (or `"tumor"`), `"immune"`, `"dev"`,
 #'   `"cell"` (HPA Single Cell Type), `"dice"` (DICE immune cells), or
-#'   `"fetal"` (Human Fetal Cell Atlas).
+#'   `"fetal"` (Human Fetal Cell Atlas). For mouse, use `"tumor"`,
+#'   `"dev"`, or `"immune"`.
 #' @param study One or more TCGA cancer codes for UCSC Xena, such as
 #'   `"BRCA"` or `c("BRCA", "LUAD")`. The default uses all available
 #'   cancer types. A cBioPortal PanCancer Atlas study ID selects that profile.
 #' @param tissue For `atlas = "fetal"`, optionally focus on fetal organs
 #'   such as `"Cerebrum"` or `c("Heart", "Lung")`. Names ignore case.
+#' @param org Species, `"human"` or `"mouse"`.
 #' @return A list with long-format expression values in `data`, lookup
 #'   status in `status`, source metadata in `sources`, expression peaks in
 #'   `top`, TCGA tumor and normal comparisons in `contrast`, and DICE
@@ -32,18 +34,30 @@
 #'   flag limited group or paired evidence. `opposite_direction` flags
 #'   disagreement between the paired and overall directions. Differences
 #'   are descriptive.
+#'   Mouse tumor profiles summarize bulk TPM for 12 syngeneic models by
+#'   experimental condition. Mouse developmental profiles report sagittal
+#'   in situ hybridization expression energy by brain structure and age.
+#'   Mouse immune profiles report median CPM by ImmGen population.
 #' @export
-geneExpr <- function(id, atlas = "gtex", study = NULL, tissue = NULL) {
+geneExpr <- function(id, atlas = "gtex", study = NULL, tissue = NULL, org = "human") {
   if ((!is.character(id) && !is.numeric(id)) || !is.null(dim(id)) || !length(id)) {
-    stop("Supply one or more human gene IDs.", call. = FALSE)
+    stop("Supply one or more gene IDs.", call. = FALSE)
   }
-  atlas <- unique(match.arg(atlas, c("gtex", "tcga", "immune", "dev", "cell", "dice", "fetal"),
-                            several.ok = TRUE))
+  org <- match.arg(org, c("human", "mouse"))
+  choices <- if (org == "mouse") c("tumor", "dev", "immune") else
+    c("gtex", "tcga", "immune", "dev", "cell", "dice", "fetal", "tumor")
+  atlas <- unique(match.arg(atlas, choices, several.ok = TRUE))
+  mouse_sources <- c(tumor = "mouse_tumor", dev = "mouse_dev", immune = "mouse_immune")
+  providers <- if (org == "mouse") unname(mouse_sources[atlas]) else
+    replace(atlas, atlas == "tumor", "tcga")
   if (!is.null(tissue) && (!"fetal" %in% atlas || !is.character(tissue) ||
       !length(tissue) || anyNA(tissue) || any(!nzchar(trimws(tissue))))) {
     stop("Use 'tissue' with atlas = \"fetal\" and supply organ names.", call. = FALSE)
   }
-  if ("tcga" %in% atlas && !is.null(study) && !isExprPortalStudy(study) &&
+  if (org == "mouse" && !is.null(study)) {
+    stop("'study' selects human TCGA cohorts. Mouse tumor models are listed in $data.", call. = FALSE)
+  }
+  if ("tcga" %in% providers && !is.null(study) && !isExprPortalStudy(study) &&
       (!is.character(study) || !length(study) || anyNA(study) ||
        any(!grepl("^[A-Za-z]{2,5}$", study)))) {
     stop("Supply TCGA cancer codes or a cBioPortal PanCancer Atlas study ID.", call. = FALSE)
@@ -53,7 +67,7 @@ geneExpr <- function(id, atlas = "gtex", study = NULL, tissue = NULL) {
     pieces <- strsplit(ids, "[,;[:space:]，、]+")[[1L]]
     if (any(nzchar(pieces))) ids <- pieces[nzchar(pieces)]
   }
-  result <- lapply(atlas, function(source) {
+  result <- Map(function(label, source) {
     data <- NULL
     error <- NULL
     contrast <- NULL
@@ -63,7 +77,8 @@ geneExpr <- function(id, atlas = "gtex", study = NULL, tissue = NULL) {
                               },
                               immune = exprImmune(ids), dev = exprBrainSpan(ids),
                               cell = exprSingleCell(ids), dice = exprDice(ids),
-                              fetal = exprFetal(ids, tissue)),
+                              fetal = exprFetal(ids, tissue), mouse_tumor = exprMouseTumor(ids),
+                              mouse_dev = exprMouseDev(ids), mouse_immune = exprMouseImmune(ids)),
                        error = function(e) {
                          error <<- conditionMessage(e)
                          NULL
@@ -76,19 +91,21 @@ geneExpr <- function(id, atlas = "gtex", study = NULL, tissue = NULL) {
     status <- rep(if (is.null(error)) "not_found" else "unavailable", length(ids))
     status[is.na(ids) | !nzchar(ids)] <- "missing_input"
     if (!is.null(data)) status[data$input_row] <- "available"
-    status <- data.frame(input_row = seq_along(ids), input_id = ids, atlas = source,
+    status <- data.frame(input_row = seq_along(ids), input_id = ids, atlas = label,
                          status = status, message = if (is.null(error)) NA_character_ else error)
-    if (!is.null(data)) data$atlas <- rep(source, nrow(data))
+    if (!is.null(data)) data$atlas <- rep(label, nrow(data))
     list(data = data, status = status, contrast = contrast)
-  })
+  }, atlas, providers)
   data <- dplyr::bind_rows(lapply(result, "[[", "data"))
   if (!ncol(data)) {
     data <- exprRows(integer(), character(), character(), character(), numeric(), character())
     data$atlas <- character()
   }
+  sources <- dplyr::bind_rows(lapply(providers, exprSource, study = study))
+  sources$atlas <- atlas
+  sources$organism <- org
   structure(list(data = data, status = dplyr::bind_rows(lapply(result, "[[", "status")),
-                 sources = dplyr::bind_rows(lapply(atlas, exprSource, study = study)),
-                 top = exprTop(data),
+                 sources = sources, top = exprTop(data, org),
                  contrast = dplyr::bind_rows(c(list(exprEmptyContrast()), lapply(result, "[[", "contrast"))),
                  activation = exprActivation(data)),
             class = "genekitr_expr")
@@ -112,6 +129,14 @@ exprSource <- function(atlas, study = NULL) {
       unit = "CPM", url = exprFetalURL("S6_gene_expression_celltype"),
       detection_url = exprFetalURL("S7_gene_fraction_celltype"),
       annotation_url = exprFetalURL("S2_Metadata_genes")),
+    mouse_tumor = data.frame(atlas = atlas, release = "Mouse syngeneic tumor models (GEO GSE281579)",
+      unit = "TPM", url = paste0("https://ftp.ncbi.nlm.nih.gov/geo/series/GSE281nnn/GSE281579/suppl/",
+                                 "GSE281579_processed_data_TPM.tsv.gz")),
+    mouse_dev = data.frame(atlas = atlas, release = "Allen Developing Mouse Brain Atlas",
+      unit = "ISH expression energy", url = "https://developingmouse.brain-map.org/"),
+    mouse_immune = data.frame(atlas = atlas, release = "ImmGen ULI RNA-seq (GEO GSE109125, GENCODE vM25)",
+      unit = "CPM", url = paste0("https://ftp.ncbi.nlm.nih.gov/geo/series/GSE109nnn/GSE109125/suppl/",
+                                 "GSE109125_Gene_count_table_GENCODE_vM25.csv.gz")),
     tcga = if (isExprPortalStudy(study)) {
       data.frame(atlas = atlas, release = study, unit = "Batch-normalized RSEM",
                  url = paste0("https://www.cbioportal.org/study/summary?id=", study))
@@ -131,6 +156,7 @@ exprArchive <- function(atlas) {
   file <- switch(atlas, gtex = "gtex-v8.gct.gz", immune = "hpa-immune-cell.zip",
                  dev = "brainspan-gencode-v10.zip", cell = "hpa-single-cell-type.zip",
                  dice = "dice-mean-tpm.csv", dice_symbols = "hpa-dice-symbols.zip",
+                 mouse_tumor = "gse281579-tpm.tsv.gz", mouse_immune = "gse109125-vm25-counts.csv.gz",
                  fetal = "gse156793-expression.csv.gz", fetal_detection = "gse156793-detection.csv.gz",
                  fetal_genes = "gse156793-genes.csv.gz")
   overrides <- getOption("genekitr.expr_files")
@@ -155,11 +181,13 @@ exprArchive <- function(atlas) {
     curl::curl_download(url, temporary, quiet = !interactive(),
                         handle = curl::new_handle(connecttimeout = 10, timeout = 120))
   }
-  if (atlas %in% c("gtex", "dice", "fetal", "fetal_detection", "fetal_genes")) {
+  if (atlas %in% c("gtex", "dice", "fetal", "fetal_detection", "fetal_genes",
+                   "mouse_tumor", "mouse_immune")) {
     connection <- if (atlas == "dice") file(temporary, open = "rt") else gzfile(temporary, open = "rt")
     lines <- if (atlas == "gtex") 3L else 1L
     header <- tryCatch(readLines(connection, n = lines), finally = close(connection))
     expected <- switch(atlas, gtex = "Name\tDescription\t", dice = "gene,",
+                       mouse_tumor = "GeneID\tgene_short_name\t", mouse_immune = "GeneSymbol,",
                        fetal_genes = "gene_id,gene_type,gene_short_name", "RowID,")
     valid <- length(header) == lines && startsWith(header[lines], expected)
   } else {
@@ -207,7 +235,7 @@ exprDownloadRanges <- function(url, path, size) {
 }
 
 exprGeneKey <- function(id) {
-  sub("^(ENSG[0-9]+)\\.[0-9]+$", "\\1", toupper(trimws(id)))
+  sub("^(ENS(?:MUS)?G[0-9]+)\\.[0-9]+$", "\\1", toupper(trimws(id)), perl = TRUE)
 }
 
 # Match each input to one canonical gene. Repeated atlas rows for that gene
@@ -221,7 +249,7 @@ exprMatches <- function(ids, ensembl, symbol, entrez = NULL) {
   by_entrez <- if (length(entrez)) split(seq_along(entrez), as.character(entrez)) else list()
   lapply(keys, function(key) {
     if (is.na(key) || !nzchar(key)) return(integer())
-    rows <- if (grepl("^ENSG[0-9]+$", key)) by_stable[[key]] else if (grepl("^[0-9]+$", key)) {
+    rows <- if (grepl("^ENS(MUS)?G[0-9]+$", key)) by_stable[[key]] else if (grepl("^[0-9]+$", key)) {
       by_entrez[[key]]
     } else by_symbol[[key]]
     if (length(unique(stable[rows])) != 1L) return(integer())

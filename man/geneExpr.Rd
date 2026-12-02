@@ -2,18 +2,19 @@
 % Please edit documentation in R/geneExpr.R
 \name{geneExpr}
 \alias{geneExpr}
-\title{Look up gene expression in public human datasets}
+\title{Look up gene expression in human and mouse datasets}
 \usage{
-geneExpr(id, atlas = "gtex", study = NULL, tissue = NULL)
+geneExpr(id, atlas = "gtex", study = NULL, tissue = NULL, org = "human")
 }
 \arguments{
-\item{id}{One or more human gene symbols or Ensembl gene IDs. A single
+\item{id}{One or more gene symbols or source-supported gene IDs. A single
 string can contain a list separated by spaces, commas or newlines.
 TCGA and BrainSpan also accept Entrez Gene IDs.}
 
-\item{atlas}{One or more of \code{"gtex"}, \code{"tcga"}, \code{"immune"}, \code{"dev"},
+\item{atlas}{For human, one or more of \code{"gtex"}, \code{"tcga"} (or \code{"tumor"}), \code{"immune"}, \code{"dev"},
 \code{"cell"} (HPA Single Cell Type), \code{"dice"} (DICE immune cells), or
-\code{"fetal"} (Human Fetal Cell Atlas).}
+\code{"fetal"} (Human Fetal Cell Atlas). For mouse, use \code{"tumor"},
+\code{"dev"}, or \code{"immune"}.}
 
 \item{study}{One or more TCGA cancer codes for UCSC Xena, such as
 \code{"BRCA"} or \code{c("BRCA", "LUAD")}. The default uses all available
@@ -21,6 +22,8 @@ cancer types. A cBioPortal PanCancer Atlas study ID selects that profile.}
 
 \item{tissue}{For \code{atlas = "fetal"}, optionally focus on fetal organs
 such as \code{"Cerebrum"} or \code{c("Heart", "Lung")}. Names ignore case.}
+
+\item{org}{Species, \code{"human"} or \code{"mouse"}.}
 }
 \value{
 A list with long-format expression values in \code{data}, lookup
@@ -29,7 +32,7 @@ status in \code{status}, source metadata in \code{sources}, expression peaks in
 resting and activated T-cell expression in \code{activation}.
 }
 \description{
-Look up gene expression in public human datasets
+Look up gene expression in human and mouse datasets
 }
 \details{
 GTEx v8 returns tissue median TPM. HPA returns immune-cell nTPM
@@ -49,4 +52,8 @@ it also gives the median within-donor difference. Counts below ten
 flag limited group or paired evidence. \code{opposite_direction} flags
 disagreement between the paired and overall directions. Differences
 are descriptive.
+Mouse tumor profiles summarize bulk TPM for 12 syngeneic models by
+experimental condition. Mouse developmental profiles report sagittal
+in situ hybridization expression energy by brain structure and age.
+Mouse immune profiles report median CPM by ImmGen population.
 }
