@@ -261,20 +261,27 @@ Read RefSeq summaries with `transId(..., addinfo = TRUE)` or `genInfo(..., field
 
 With Ollama running, use the model configured with `setupPubmedModel()`.
 If setup fails, follow the [manual download and import steps](#if-the-model-download-fails).
-`translate = TRUE` includes the source summary and adds `summary_zh`.
-The local model explains what the source says about each gene's function.
+`genInfo()` and `transId()` both accept `translate = TRUE`. The result
+includes the original gene name and summary when available, a Chinese
+translation in `gene_name_zh` and a Chinese functional explanation in
+`summary_zh`. Missing source annotations and failed translations appear as
+`NA` in the corresponding columns.
 
 ```r
+ids <- c("TP53", "BRCA1")
+info <- genInfo(ids, translate = TRUE)
+info[c("symbol", "gene_name_zh", "summary_zh")]
+
 members <- transId("hsa04110", c("symbol", "entrez"))
 preview_ids <- head(members$entrezid)
 preview <- transId(preview_ids, c("symbol", "entrez"), translate = TRUE)
-preview[c("symbol", "summary_zh")]
+preview[c("symbol", "gene_name_zh", "summary_zh")]
 ```
 
 Translate the full pathway with
 `transId("hsa04110", c("symbol", "entrez"), translate = TRUE)`.
-The first run translates all available summaries in the result and can take
-several minutes. The example above selects six genes before translating.
+The first run translates all available names and summaries in the result and
+can take several minutes. The example above selects six genes before translating.
 
 ### Annotate dbSNP variants
 
