@@ -1,5 +1,5 @@
 pubmedEvidence <- function(term, add_term, num, aliases, publication_type,
-                           journal_issn, sort, trend, excel) {
+                           journal_issn, sort, trend, excel, progress) {
   phrases <- function(x, argument, optional = TRUE) {
     if (is.null(x) && optional) return(character())
     if (!is.character(x) || !length(x) || anyNA(x) || any(!nzchar(trimws(x))) ||
@@ -53,11 +53,34 @@ pubmedEvidence <- function(term, add_term, num, aliases, publication_type,
     context_query <- paste(c(gene_query, if (length(context)) quoted("TITLE_ABS", context)),
                            collapse = " AND ")
     filtered_query <- paste(c(context_query, filters), collapse = " AND ")
-    if (is.null(excel)) {
+    started <- proc.time()[["elapsed"]]
+    report <- function(...) {
+      if (progress) message("PubMed [", gene, " / ", label, "] ", ...)
+    }
+    initial <- list()
+    if (is.null(excel) && trend) {
+      report("Fetching article preview, annual counts and search totals.")
+      requests <- list(
+        preview = list(query = filtered_query, size = num, type = "core", sort = sort),
+        annual = list(query = filtered_query, size = 1000L, cursor = "*")
+      )
+      for (query in unique(c(context_query, gene_query))) {
+        if (query != filtered_query && !exists(query, envir = count_cache, inherits = FALSE)) {
+          requests[[query]] <- list(query = query)
+        }
+      }
+      initial <- pubmedInitialPages(requests, report)
+      matched <- initial$preview
+      if (inherits(matched, "error")) stop(matched)
+      papers <- pubmedRecords(matched$resultList$result)
+    } else if (is.null(excel)) {
+      report("Fetching article preview.")
       matched <- pubmedSearchPage(filtered_query, size = num, type = "core", sort = sort)
       papers <- pubmedRecords(matched$resultList$result)
     } else {
-      matched <- pubmedAllPages(filtered_query, type = "core", sort = sort, cache = cache)
+      report("Downloading the complete article list.")
+      matched <- pubmedAllPages(filtered_query, type = "core", sort = sort, cache = cache,
+                                progress = report)
       papers <- matched$papers
     }
     counts <- c(filtered = matched$hitCount)
@@ -70,7 +93,10 @@ pubmedEvidence <- function(term, add_term, num, aliases, publication_type,
       if (!identical(query, preceding_query)) {
         counts[[scope]] <- tryCatch({
           if (!exists(query, envir = count_cache, inherits = FALSE)) {
-            assign(query, pubmedSearchPage(query)$hitCount, envir = count_cache)
+            count_page <- initial[[query]]
+            if (inherits(count_page, "error")) stop(count_page)
+            if (is.null(count_page)) count_page <- pubmedSearchPage(query)
+            assign(query, count_page$hitCount, envir = count_cache)
           }
           get(query, envir = count_cache, inherits = FALSE)
         }, error = function(e) {
@@ -91,8 +117,13 @@ pubmedEvidence <- function(term, add_term, num, aliases, publication_type,
     )
     if (trend) {
       annual <- tryCatch({
-        years <- if (!is.null(excel)) papers$year else
-          pubmedAllPages(filtered_query, type = "lite")$papers$year
+        years <- papers$year
+        if (nrow(papers) != matched$hitCount) {
+          first <- initial$annual
+          if (inherits(first, "error")) stop(first)
+          years <- pubmedAllPages(filtered_query, type = "lite", first = first,
+                                  progress = report)$papers$year
+        }
         pubmedAnnualCounts(years, label)
       }, error = function(e) {
         result$trend_error <<- conditionMessage(e)
@@ -100,6 +131,9 @@ pubmedEvidence <- function(term, add_term, num, aliases, publication_type,
       })
       result["trend"] <- list(annual)
     }
+    if (length(errors)) report("Some supplementary counts are unavailable. See 'count_errors'.")
+    if (!is.null(result$trend_error)) report("Annual counts are unavailable. See 'trend_error'.")
+    report("Finished in ", round(proc.time()[["elapsed"]] - started, 1), " s.")
     result
   }
 
@@ -117,6 +151,7 @@ pubmedEvidence <- function(term, add_term, num, aliases, publication_type,
   })
   names(result) <- term
   if (!is.null(excel)) {
+    if (progress) message("PubMed is writing the Excel workbook.")
     pubmedWriteExcel(result, excel)
     if (dir.exists(cache)) {
       unlink(list.files(cache, pattern = "^[0-9a-f]{64}\\.rds$", full.names = TRUE))

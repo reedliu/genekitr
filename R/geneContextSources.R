@@ -1,10 +1,18 @@
 contextJson <- function(url, query = NULL, timeout = 20) {
+  handle <- curl::new_handle(connecttimeout = 5, timeout = timeout)
+  url <- contextQueryURL(url, query)
+  contextJsonResponse(curl::curl_fetch_memory(url, handle = handle))
+}
+
+contextQueryURL <- function(url, query) {
   if (length(query)) {
     encoded <- vapply(query, utils::URLencode, character(1L), reserved = TRUE)
     url <- paste0(url, "?", paste(names(encoded), encoded, sep = "=", collapse = "&"))
   }
-  handle <- curl::new_handle(connecttimeout = 5, timeout = timeout)
-  response <- curl::curl_fetch_memory(url, handle = handle)
+  url
+}
+
+contextJsonResponse <- function(response) {
   if (response$status_code == 404L) return(NULL)
   if (response$status_code != 200L) {
     stop("The public API returned HTTP ", response$status_code, ".", call. = FALSE)
