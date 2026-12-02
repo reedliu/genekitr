@@ -236,7 +236,7 @@ In the current Xena release, LUAD has 58 donors with both sample types. EPCAM ha
 **Does the conclusion depend on which normal samples you use?** Select `atlas = "toil"` for three comparisons on the same Xena Toil RSEM matrix. `paired_delta` uses each patient's own normal sample, `delta` uses all TCGA solid tissue normals in the same cancer, and `gtex_delta` uses GTEx donors from the listed tissue. `direction` summarizes the signs of the available differences, and `comparisons` counts how many could be estimated. Read the magnitudes and donor counts alongside the direction. [Xena Toil data](https://xenabrowser.net/datapages/?dataset=TcgaTargetGtex_rsem_gene_tpm&host=https%3A%2F%2Ftoil.xenahubs.net)
 
 ```r
-x <- geneExpr(c("SFTPC", "MKI67"), atlas = "toil", study = "LUAD")
+x <- geneExpr(c("CEACAM5", "SFTPC"), atlas = "toil", study = "LUAD")
 subset(x$data,
        sample_type %in% c("Primary Tumor", "Solid Tissue Normal", "Normal Tissue"),
        select = c(gene, cohort, sample_type, expression, q25, q75, n, donors))
@@ -247,12 +247,24 @@ For LUAD, use the group medians and the middle 50% of sample values (`q25` to `q
 
 | Gene | TCGA tumor (513 donors) | TCGA normal lung (59 donors) | GTEx normal lung (266 donors) |
 | --- | ---: | ---: | ---: |
+| CEACAM5 | 6.34 [3.69, 8.65] | 2.88 [1.27, 4.01] | 1.28 [−0.03, 2.50] |
 | SFTPC | 8.41 [3.37, 10.93] | 16.06 [15.57, 16.25] | 12.42 [9.51, 14.53] |
-| MKI67 | 3.12 [2.04, 4.12] | 0.18 [−0.27, 0.98] | 0.49 [−0.41, 1.30] |
 
-Among 58 paired TCGA donors, the median tumor-minus-normal difference is −6.97 for SFTPC and +2.88 for MKI67. GTEx contributes 288 lung samples from 266 donors. The group table summarizes samples, and `contrast` uses donor-level medians.
+CEACAM5 encodes CEA, a tumor-associated protein observed in a subset of lung adenocarcinomas. SFTPC is associated with type II alveolar cells. Among 58 paired TCGA donors, the median tumor-minus-normal difference is +3.55 for CEACAM5 and −6.97 for SFTPC. GTEx contributes 288 lung samples from 266 donors. The group table summarizes samples, and `contrast` uses donor-level medians. [CEACAM5 in lung cancer](https://doi.org/10.1016/j.jtocrr.2025.100943)
 
-Query EGFR in LUAD to see how a small difference can change sign with the reference. The paired and overall TCGA differences are about −0.081 and −0.378, and the difference against GTEx lung is +0.028. The default mapping assigns 16 of 33 cancers a GTEx tissue reference. Some are organ-level proxies, such as cortex for glioma. THYM and UVM have no mapped GTEx tissue. Toil fetches selected genes and caches the phenotype and annotation tables.
+**Which genes distinguish the lung cancer subtypes in this cohort?** TTF-1 (encoded by NKX2-1) and Napsin A (encoded by NAPSA) are established immunohistochemical markers used in lung adenocarcinoma evaluation. At the RNA level, their median expression is higher in LUAD than in LUSC (6.26 vs. 1.02 for NKX2-1 and 9.99 vs. 5.17 for NAPSA). [IASLC pathology recommendations](https://doi.org/10.1016/j.jtho.2018.12.005)
+
+```r
+lung <- geneExpr(c("NKX2-1", "NAPSA"), atlas = "toil", study = c("LUAD", "LUSC"))
+subset(lung$data, sample_type == "Primary Tumor",
+       select = c(gene, group, expression, q25, q75, donors))
+subset(lung$contrast, cancer == "LUAD",
+       select = c(gene, paired_delta, delta, gtex_delta, direction))
+```
+
+For NAPSA, the LUAD tumor-minus-normal difference is −1.12 for paired donors, −0.97 against all TCGA normal lung donors and +0.92 against GTEx lung. A gene can help distinguish tumor subtypes and still show different tumor-versus-normal trends across reference cohorts. EGFR and KRAS are established driver genes whose mutation status requires variant data. [TCGA LUAD study](https://doi.org/10.1038/nature13385)
+
+The default mapping assigns 16 of 33 cancers a GTEx tissue reference. Some are organ-level proxies, such as cortex for glioma. THYM and UVM have no mapped GTEx tissue. Toil fetches selected genes and caches the phenotype and annotation tables.
 
 #### Look up expression in mouse models
 
