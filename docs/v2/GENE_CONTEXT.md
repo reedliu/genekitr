@@ -100,46 +100,15 @@ search and Excel path to resume completed pages.
 
 ## Natural-language literature questions
 
-Choose one way to interpret your question. Keyword searches work independently
-of this setup.
-
-| Provider | Setup | Default model |
-| --- | --- | --- |
-| Ollama | Run the model on your computer | `qwen2.5:1.5b` |
-| OpenAI | Set `OPENAI_API_KEY` in your user `.Renviron` and restart R | `gpt-4o-mini` |
-| DeepSeek | Set `DEEPSEEK_API_KEY` in your user `.Renviron` and restart R | `deepseek-flash` |
-
-For a cloud model, choose one of these settings. The selected provider receives
-the question and the previous search plan when you refine a search. Calls
-count toward usage on your provider account. Open your user configuration with
-`file.edit("~/.Renviron")`, add the matching API key variable there, and restart R.
-
-```r
-options(genekitr.pubmed_provider = "openai")
-# Or choose DeepSeek
-# options(genekitr.pubmed_provider = "deepseek")
-```
-
-For local use, choose `options(genekitr.pubmed_provider = "ollama")`.
-Install Ollama, then open the app or run `ollama serve` in Terminal.
-Open another Terminal window to download the default model.
-[Install Ollama](https://ollama.com/download)
-
-```sh
-ollama pull qwen2.5:1.5b
-```
-
-Genekitr connects to the local service at `127.0.0.1:11434`. If you try
-`question =` before setup is complete, the R console shows the next step.
-Rerun your search after setup. To use PubMed while setting up the model, try
-`getPubmed("Spp1", c("mouse", "brain", "myelin"), num = 10)`.
-
-In R, ask a question about one explicitly named gene.
+Genekitr parses Chinese and English questions locally in R using a set of
+biomedical terms. Each search combines one gene symbol with supported topics
+such as species, tissue, disease, a cell type or an experimental model. Start
+with a short question. Use a label such as `gene: wg` for a lowercase symbol.
 
 ```r
 x <- getPubmed(
   question = "找小鼠脑中 Spp1 与髓鞘的原始研究",
-  trend = TRUE
+  num = 10
 )
 x$Spp1$interpretation
 x$Spp1$query
@@ -148,18 +117,20 @@ x$Spp1$papers[, c("year", "title", "url")]
 y <- getPubmed(
   question = "只看再髓鞘化",
   previous = x$Spp1$interpretation,
-  trend = TRUE
+  num = 10
 )
 y$Spp1$query
 ```
 
-The selected model interprets the question in a fixed search format. Genekitr runs the
-resulting query in PubMed. The interpretation shows the gene, each search
-concept, and any qualifications the model could not express. Check the
-query and article metadata before drawing a conclusion. Asking for original
-research excludes records indexed as reviews or meta-analyses. Confirm the
-study design from the individual records. The trend and Excel options use
-the same retrieval workflow for natural-language and keyword searches.
-Set `options(genekitr.pubmed_model = "your-model")` to choose a different
-model supported by the selected provider. Set the option to `NULL` to
-restore that provider's default.
+Only the constructed search terms are sent to NCBI PubMed. Inspect `query`
+to see what was searched. The example links mouse, brain and myelin with
+AND, then replaces the myelin topic with remyelination for the follow-up.
+Asking for original research excludes records indexed as reviews or
+meta-analyses. Confirm the design from the article records.
+
+For a topic outside the local rules, supply the intended search phrases
+directly. Keywords combine with AND.
+
+```r
+getPubmed("Spp1", c("mouse", "brain", "myelin"), num = 10)
+```

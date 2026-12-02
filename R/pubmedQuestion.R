@@ -1,51 +1,138 @@
-pubmedQuestionPlan <- function(question, previous, progress) {
+pubmedQuestionPlan <- function(question, previous) {
   if (!is.character(question) || length(question) != 1L || is.na(question) ||
       !nzchar(trimws(question)) || nchar(question) > 2000L) {
     stop("'question' must be one nonempty question of up to 2,000 characters.", call. = FALSE)
   }
-  if (!is.null(previous)) previous <- pubmedValidatePlan(previous)
-  provider <- match.arg(getOption("genekitr.pubmed_provider", "ollama"),
-                        c("ollama", "openai", "deepseek"))
-  defaults <- c(ollama = "qwen2.5:1.5b", openai = "gpt-4o-mini", deepseek = "deepseek-flash")
-  model <- getOption("genekitr.pubmed_model", defaults[[provider]])
-  if (!is.character(model) || length(model) != 1L || is.na(model) ||
-      !grepl("^[[:alnum:]_.:-]+$", model)) {
-    stop("Set 'genekitr.pubmed_model' to a model supported by the selected provider.", call. = FALSE)
+  dictionary <- pubmedQuestionTerms()
+  rules <- do.call(c, unname(dictionary))
+  families <- stats::setNames(rep(names(dictionary), lengths(dictionary)), names(rules))
+  if (!is.null(previous)) {
+    previous <- pubmedValidatePlan(previous)
+    if (any(!unlist(previous$concepts) %in% names(rules))) {
+      message("Start a new question to use the current set of supported topics.")
+      return(NULL)
+    }
   }
   question <- trimws(question)
-  answer <- if (provider == "ollama") {
-    pubmedOllamaPlan(question, previous, model, progress)
-  } else {
-    pubmedCloudPlan(question, previous, model, provider, progress)
-  }
-  if (is.null(answer)) return(NULL)
-  plan <- pubmedValidatePlan(answer)
-  if (!nzchar(plan$gene) && !is.null(previous)) plan$gene <- previous$gene
-  if (!nzchar(plan$gene)) {
-    stop("Include one gene symbol in your question, such as Spp1 or TP53.", call. = FALSE)
-  }
-  if (!is.null(previous) && identical(tolower(previous$gene), tolower(plan$gene))) {
-    plan$gene <- previous$gene
-  } else {
-    words <- strsplit(question, "[^A-Za-z0-9_.-]+", perl = TRUE)[[1L]]
-    words <- sub("\\.+$", "", words)
-    original <- match(tolower(plan$gene), tolower(words))
-    if (is.na(original)) {
-      stop("The interpreted gene could not be matched to your question. Include its symbol.",
-           call. = FALSE)
+  reviews <- paste0(
+    "原始研究|原创研究|排除综述和荟萃分析|排除综述|不要综述|不含综述|",
+    "\\b(?:original|primary) (?:research|studies|articles)\\b|",
+    "\\b(?:exclude|no|without) reviews(?: and meta-analyses)?\\b"
+  )
+  exclude_reviews <- grepl(reviews, question, ignore.case = TRUE, perl = TRUE)
+  context <- gsub(reviews, " ", question, ignore.case = TRUE, perl = TRUE)
+  remaining <- context
+  matches <- list()
+  # Earlier, more specific terms claim their spans before shorter terms.
+  for (term in names(rules)) {
+    pattern <- paste0("(?<![A-Za-z0-9_-])(?:", rules[[term]], ")(?![A-Za-z0-9_-])")
+    locations <- stringi::stri_locate_all_regex(remaining, pattern, omit_no_match = TRUE,
+                                                case_insensitive = TRUE)[[1L]]
+    if (nrow(locations)) {
+      matches[[term]] <- data.frame(term = term, start = locations[, 1L], end = locations[, 2L])
+      for (i in seq_len(nrow(locations))) {
+        substr(remaining, locations[i, 1L], locations[i, 2L]) <-
+          strrep(" ", locations[i, 2L] - locations[i, 1L] + 1L)
+      }
     }
-    plan$gene <- words[original]
   }
-  existing_names <- tolower(c(plan$gene, pubmedGeneAliases(plan$gene)))
-  groups <- lapply(plan$concepts, function(group) {
-    group[!tolower(group) %in% existing_names]
-  })
-  plan$concepts <- groups[lengths(groups) > 0L]
-  plan$model <- model
-  plan$provider <- provider
-  plan
+
+  concepts <- list()
+  if (length(matches)) {
+    matches <- do.call(rbind, matches)
+    matches <- matches[order(matches$start), ]
+    group <- 1L
+    concepts <- list(matches$term[1L])
+    for (i in seq_len(nrow(matches) - 1L)) {
+      after <- matches$end[i] + 1L
+      before <- matches$start[i + 1L] - 1L
+      separator <- if (after <= before) trimws(substr(remaining, after, before)) else ""
+      if (tolower(separator) %in% c("or", "或", "或者")) {
+        concepts[[group]] <- unique(c(concepts[[group]], matches$term[i + 1L]))
+        substr(remaining, after, before) <- strrep(" ", before - after + 1L)
+      } else {
+        group <- group + 1L
+        concepts[[group]] <- matches$term[i + 1L]
+      }
+    }
+  }
+
+  ignore <- paste0(
+    "\\b(?:find|search|show|look|for|me|only|focus|just|any|is|are|there|the|a|an|studies|study|",
+    "papers|publications|articles|research|literature|evidence|of|about|on|with|in|and|to|from|gene)\\b|",
+    "请|帮我|查询|查找|查|找|只看|只查|只|关注|有没有|相关|关于|文章|文献|研究|基因|",
+    "涉及|中的|中|的|在|与|和|及"
+  )
+  remaining <- gsub(ignore, " ", remaining, ignore.case = TRUE, perl = TRUE)
+  remaining <- gsub("[[:space:]，。！？、；：,.!?;:]+", " ", remaining, perl = TRUE)
+  remaining <- trimws(remaining)
+  gene <- previous$gene
+  if (nzchar(remaining)) {
+    explicit <- stringi::stri_match_first_regex(
+      question, "(?i)(?:\\bgene|基因)\\s*[:：]\\s*([A-Za-z][A-Za-z0-9_-]{1,39})"
+    )[1L, 2L]
+    candidate <- grepl("^[A-Za-z][A-Za-z0-9_-]{1,39}$", remaining) &&
+      (identical(explicit, remaining) || grepl("^[A-Z0-9_-]+$|[0-9]|[a-z][A-Z]", remaining))
+    if (!candidate) {
+      illustrative <- 'getPubmed("Spp1", c("mouse", "brain", "myelin"), num = 10)'
+      message("Could not interpret the full question locally. Use one gene symbol and supported topics, ",
+              "or enter your own search terms with ", illustrative, ".")
+      return(NULL)
+    }
+    gene <- remaining
+  }
+  if (!length(gene) || !nzchar(gene)) {
+    message("Include one gene symbol in your question, such as Spp1 or TP53.")
+    return(NULL)
+  }
+
+  if (!is.null(previous) && identical(tolower(previous$gene), tolower(gene))) {
+    chosen <- families[unlist(concepts, use.names = FALSE)]
+    retained <- vapply(previous$concepts, function(group) {
+      !any(families[group] %in% chosen)
+    }, logical(1L))
+    concepts <- c(previous$concepts[retained], concepts)
+    exclude_reviews <- exclude_reviews || previous$exclude_reviews
+  }
+  pubmedValidatePlan(list(gene = gene, concepts = unique(concepts),
+                          exclude_reviews = exclude_reviews, notes = character()))
 }
 
+pubmedQuestionTerms <- function() {
+  list(
+    species = c(mouse = "小鼠|鼠源|mouse|mice|murine|mus musculus",
+                rat = "大鼠|rats?|rattus norvegicus",
+                human = "人类|人源|human(?:s)?|homo sapiens",
+                zebrafish = "斑马鱼|zebrafish"),
+    disease = c(glioblastoma = "胶质母细胞瘤|glioblastoma",
+                "breast cancer" = "乳腺癌|breast cancer",
+                "lung cancer" = "肺癌|lung cancer",
+                "multiple sclerosis" = "多发性硬化|multiple sclerosis",
+                cancer = "癌症|肿瘤|cancers?|tumou?rs?"),
+    tissue = c(brain = "大脑|脑组织|脑|brain|cerebral",
+               hippocampus = "海马|hippocamp(?:us|al)",
+               lung = "肺组织|肺|lungs?",
+               liver = "肝组织|肝脏|肝|liver",
+               blood = "外周血|血液|blood"),
+    myelin = c(remyelination = "再髓鞘化|重髓鞘化|remyelination",
+               demyelination = "脱髓鞘|demyelination",
+               myelination = "髓鞘形成|髓鞘化|myelination|myelin formation",
+               myelin = "髓鞘|myelin(?: sheath)?"),
+    cells = c("oligodendrocyte precursor cell" = "少突胶质前体细胞|oligodendrocyte precursor cells?",
+              oligodendrocyte = "少突胶质细胞|oligodendrocytes?",
+              microglia = "小胶质细胞|microglia",
+              astrocyte = "星形胶质细胞|astrocytes?",
+              neuron = "神经元|neurons?"),
+    method = c("gene expression" = "基因表达|表达|gene expression|expression"),
+    model = c(organoid = "类器官|organoids?",
+              "single-cell" = "单细胞|single[- ]cell",
+              "spatial transcriptomics" = "空间转录组|spatial transcriptomics",
+              "stem cell" = "干细胞|stem cells?",
+              "cell line" = "细胞系|cell lines?",
+              "in vitro" = "体外|in vitro",
+              "in vivo" = "体内|in vivo")
+  )
+}
 pubmedValidatePlan <- function(plan) {
   if (!is.list(plan) || !is.character(plan$gene) || length(plan$gene) != 1L ||
       is.na(plan$gene) || !grepl("^([A-Za-z0-9][A-Za-z0-9_.-]{0,39})?$", plan$gene) ||
@@ -70,125 +157,4 @@ pubmedValidatePlan <- function(plan) {
   }
   list(gene = plan$gene, concepts = unname(concepts),
        exclude_reviews = plan$exclude_reviews, notes = clean(plan$notes, max_terms = 8L))
-}
-
-pubmedOllamaPlan <- function(question, previous, model, progress) {
-  available <- tryCatch(pubmedOllamaRequest("/api/tags"), curl_error_couldnt_connect = function(e) NULL)
-  if (is.null(available)) {
-    pubmedOllamaSetup(model, running = FALSE)
-    return(NULL)
-  }
-  if (available$status_code != 200L) {
-    stop("Unable to list local Ollama models (HTTP ", available$status_code, ").", call. = FALSE)
-  }
-  models <- jsonlite::fromJSON(rawToChar(available$content), simplifyVector = FALSE)$models
-  installed <- vapply(models, function(entry) entry$name, character(1))
-  model_tag <- if (grepl(":", model, fixed = TRUE)) model else paste0(model, ":latest")
-  if (!model_tag %in% installed) {
-    pubmedOllamaSetup(model, running = TRUE)
-    return(NULL)
-  }
-  if (progress) message("Interpreting the literature question with local Ollama.")
-
-  prompt <- pubmedQuestionPrompt(question, previous)
-  payload <- list(model = model, stream = FALSE, format = prompt$schema,
-                  options = list(temperature = 0), messages = prompt$messages)
-  reply <- pubmedOllamaRequest("/api/chat", payload)
-  if (reply$status_code != 200L) {
-    stop("Ollama returned HTTP ", reply$status_code, ".", call. = FALSE)
-  }
-  content <- jsonlite::fromJSON(rawToChar(reply$content))$message$content
-  pubmedDecodePlan(content)
-}
-
-pubmedQuestionPrompt <- function(question, previous) {
-  schema <- list(
-    type = "object",
-    properties = list(
-      gene = list(type = "string"),
-      concepts = list(type = "array", items = list(type = "array",
-                                                  items = list(type = "string"))),
-      exclude_reviews = list(type = "boolean"),
-      notes = list(type = "array", items = list(type = "string"))
-    ),
-    required = c("gene", "concepts", "exclude_reviews", "notes"),
-    additionalProperties = FALSE
-  )
-  instructions <- paste(
-    "Translate a Chinese or English biomedical literature question into a PubMed search plan.",
-    "Return a JSON object matching the schema. Never answer the biology question or invent articles.",
-    "gene is the single gene symbol explicitly typed by the user or inherited from the previous plan.",
-    "Keep gene spelling. If ambiguous, if more than one gene is requested, or if no gene symbol",
-    "can be inherited or taken from the question, set gene to an empty string.",
-    "concepts is an array of groups of short English search phrases.",
-    "AND between groups, OR within a group. Each group is one distinct requirement.",
-    "Translate 小鼠 to mouse, 大鼠 to rat, 脑 to brain, 髓鞘 to myelin, 再髓鞘化 to remyelination.",
-    "The gene is only in the gene field. Never repeat the gene in concepts.",
-    "Use only concepts explicitly requested. Do not add related topics.",
-    "Use myelination for 髓鞘形成 and remyelination only if requested.",
-    "Use short English terms. Do not translate the question into notes.",
-    "Use separate groups for species, tissue, process, and required experiment or model.",
-    "If a question refines a previous plan, preserve its unaffected concepts and replace narrowed ones.",
-    "Only set exclude_reviews to true when the user requests primary or original research or excludes reviews.",
-    "Use an empty notes list when all requested requirements are expressed.",
-    "If a requirement cannot be expressed, write only that requirement in notes.",
-    "When the user gives no publication-type requirement, use exclude_reviews false."
-  )
-  messages <- list(
-    list(role = "system", content = instructions),
-    list(role = "user", content = "找小鼠脑中 Spp1 与髓鞘的原始研究"),
-    list(role = "assistant", content =
-      '{"gene":"Spp1","concepts":[["mouse"],["brain"],["myelin"]],"exclude_reviews":true,"notes":[]}'),
-    list(role = "user", content = "只看再髓鞘化"),
-    list(role = "assistant", content =
-      '{"gene":"Spp1","concepts":[["mouse"],["brain"],["remyelination"]],"exclude_reviews":true,"notes":[]}'),
-    list(role = "user", content = "Find studies of EGFR in lung cancer"),
-    list(role = "assistant", content =
-      '{"gene":"EGFR","concepts":[["lung cancer"]],"exclude_reviews":false,"notes":[]}')
-  )
-  if (!is.null(previous)) {
-    previous$concepts <- lapply(previous$concepts, I)
-    previous$notes <- I(previous$notes)
-    messages <- c(messages, list(
-      list(role = "user", content = "Use this as the current search plan."),
-      list(role = "assistant", content = jsonlite::toJSON(previous, auto_unbox = TRUE))
-    ))
-  }
-  content <- paste(if (is.null(previous)) "New independent search." else "Refine the current search.",
-                   question, sep = "\n")
-  list(schema = schema, messages = c(messages, list(list(role = "user", content = content))))
-}
-
-pubmedDecodePlan <- function(content) {
-  if (!is.character(content) || length(content) != 1L || !jsonlite::validate(content)) {
-    stop("The literature interpreter did not return a JSON search plan.", call. = FALSE)
-  }
-  jsonlite::fromJSON(content, simplifyVector = FALSE)
-}
-
-pubmedOllamaRequest <- function(path, payload = NULL) {
-  handle <- curl::new_handle(connecttimeout = 3, timeout = 5, noproxy = "127.0.0.1")
-  if (!is.null(payload)) {
-    curl::handle_setopt(handle, postfields = jsonlite::toJSON(payload, auto_unbox = TRUE),
-                        timeout = 75)
-    curl::handle_setheaders(handle, "Content-Type" = "application/json")
-  }
-  curl::curl_fetch_memory(paste0("http://127.0.0.1:11434", path), handle = handle)
-}
-
-pubmedOllamaSetup <- function(model, running) {
-  steps <- if (running) {
-    paste0("Ollama is running. Download the '", model, "' model in Terminal.\n",
-           "  ollama pull ", model)
-  } else {
-    paste0(
-      "Set up Ollama for natural-language PubMed search.\n",
-      "1. Install Ollama for your operating system if needed. https://ollama.com/download\n",
-      "2. Open the Ollama app or run 'ollama serve' in Terminal.\n",
-      "3. Download the model in a new Terminal window.\n",
-      "   ollama pull ", model
-    )
-  }
-  message(steps, "\nWhen the download finishes, rerun your getPubmed() call.\n",
-          "For a keyword search now, try getPubmed(\"Spp1\", c(\"mouse\", \"brain\", \"myelin\"), num = 10).")
 }

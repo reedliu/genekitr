@@ -71,104 +71,44 @@ test_that("Spp1 literature requires all context concepts and can search literal 
                                 'AND "mouse"[Title/Abstract] AND "myelin"[Title/Abstract]'))
 })
 
-test_that("natural-language PubMed searches preserve OR groups and refine the previous plan", {
-  first <- list(gene = "Spp1", concepts = list("mouse", "brain", c("myelination", "remyelination")),
-                exclude_reviews = TRUE, notes = character())
-  interpreter <- function(question, previous, model, progress) {
-    if (is.null(previous)) return(first)
-    expect_identical(previous$concepts[1:2], list("mouse", "brain"))
-    previous$concepts[[3L]] <- "remyelination"
-    previous
+test_that("local PubMed questions use explicit topics and refine an earlier search", {
+  queries <- character()
+  ncbi <- function(endpoint, query, xml = FALSE) {
+    queries <<- c(queries, query[["term"]])
+    list(esearchresult = list(count = "0"))
   }
-  ncbi <- function(endpoint, query, xml = FALSE) list(esearchresult = list(count = "0"))
   if ("package:genekitr" %in% search()) {
-    testthat::local_mocked_bindings(pubmedOllamaPlan = interpreter, pubmedNcbiRequest = ncbi,
-                                    .package = "genekitr")
+    testthat::local_mocked_bindings(pubmedNcbiRequest = ncbi, .package = "genekitr")
   } else {
-    rlang::local_bindings(pubmedOllamaPlan = interpreter, pubmedNcbiRequest = ncbi,
-                         .env = .GlobalEnv)
+    rlang::local_bindings(pubmedNcbiRequest = ncbi, .env = .GlobalEnv)
   }
 
-  x <- getPubmed(question = "Find original studies on myelin and Spp1.", progress = FALSE)
-  expect_identical(names(x), "Spp1")
-  expect_match(x$Spp1$query[["filtered"]],
-               '("myelination"[Title/Abstract] OR "remyelination"[Title/Abstract])', fixed = TRUE)
-  expect_match(x$Spp1$query[["filtered"]], 'NOT ("Review"[Publication Type]',
-               fixed = TRUE)
-  y <- getPubmed(question = "Focus on remyelination", previous = x$Spp1$interpretation,
-                 progress = FALSE)
-  expect_identical(y$Spp1$interpretation$concepts, list("mouse", "brain", "remyelination"))
-  expect_false(grepl('"myelination"[Title/Abstract]', y$Spp1$query[["filtered"]], fixed = TRUE))
-  expect_error(getPubmed(question = "Find studies about myelin", progress = FALSE),
-               "could not be matched")
-})
+  x <- getPubmed(question = "找小鼠脑中 Spp1 与髓鞘的原始研究", progress = FALSE)$Spp1
+  expect_identical(x$interpretation$concepts, list("mouse", "brain", "myelin"))
+  expect_match(x$query[["filtered"]], '"Mice"[MeSH Terms]', fixed = TRUE)
+  expect_match(x$query[["filtered"]], 'NOT ("Review"[Publication Type]', fixed = TRUE)
 
-test_that("natural-language PubMed gives first-run instructions without making a search", {
-  running <- FALSE
-  request <- function(path, payload = NULL) {
-    expect_identical(path, "/api/tags")
-    if (!running) {
-      stop(errorCondition("connection refused", class = "curl_error_couldnt_connect"))
-    }
-    list(status_code = 200L, content = charToRaw('{"models":[]}'))
-  }
-  ncbi <- function(...) stop("Unexpected PubMed request.")
-  if ("package:genekitr" %in% search()) {
-    testthat::local_mocked_bindings(pubmedOllamaRequest = request, pubmedNcbiRequest = ncbi,
-                                    .package = "genekitr")
-  } else {
-    rlang::local_bindings(pubmedOllamaRequest = request, pubmedNcbiRequest = ncbi,
-                         .env = .GlobalEnv)
-  }
-  old <- options(genekitr.pubmed_model = "qwen2.5:1.5b")
-  on.exit(options(old))
-  question <- "找小鼠脑中 Spp1 与髓鞘的原始研究"
+  y <- getPubmed(question = "只看再髓鞘化", previous = x$interpretation, progress = FALSE)$Spp1
+  expect_identical(y$interpretation$concepts, list("mouse", "brain", "remyelination"))
+  expect_true(y$interpretation$exclude_reviews)
+  expect_match(y$query[["filtered"]], '"remyelination"[Title/Abstract]', fixed = TRUE)
+  expect_false(grepl('"Myelin Sheath"[MeSH Terms]', y$query[["filtered"]], fixed = TRUE))
 
-  expect_message(first <- withVisible(getPubmed(question = question, progress = FALSE)),
-                 "https://ollama.com/download", fixed = TRUE)
-  expect_null(first$value)
-  expect_false(first$visible)
+  z <- getPubmed(question = "EGFR in human lung cancer or glioblastoma", progress = FALSE)$EGFR
+  expect_identical(z$interpretation$concepts, list("human", c("lung cancer", "glioblastoma")))
+  expect_match(z$query[["filtered"]],
+               '("lung cancer"[Title/Abstract] OR "glioblastoma"[Title/Abstract])', fixed = TRUE)
 
-  running <- TRUE
-  expect_message(second <- withVisible(getPubmed(question = question, progress = FALSE)),
-                 "ollama pull qwen2.5:1.5b", fixed = TRUE)
-  expect_null(second$value)
-  expect_false(second$visible)
-})
-
-test_that("cloud providers interpret PubMed questions only when selected and configured", {
-  request <- function(provider, key, payload) {
-    expect_identical(key, "example-key")
-    expect_identical(payload$model, model)
-    expect_identical(payload$response_format$type, format)
-    if (provider == "openai") expect_true(payload$response_format$json_schema$strict)
-    plan <- '{"gene":"Spp1","concepts":[["mouse"],["myelin"]],"exclude_reviews":false,"notes":[]}'
-    body <- list(choices = list(list(message = list(content = plan))))
-    list(status_code = 200L, content = charToRaw(jsonlite::toJSON(body, auto_unbox = TRUE)))
-  }
-  ncbi <- function(endpoint, query, xml = FALSE) list(esearchresult = list(count = "0"))
-  if ("package:genekitr" %in% search()) {
-    testthat::local_mocked_bindings(pubmedCloudRequest = request, pubmedNcbiRequest = ncbi,
-                                    .package = "genekitr")
-  } else {
-    rlang::local_bindings(pubmedCloudRequest = request, pubmedNcbiRequest = ncbi,
-                         .env = .GlobalEnv)
-  }
-
-  withr::local_options(list(genekitr.pubmed_provider = "openai", genekitr.pubmed_model = NULL))
-  withr::local_envvar(c(OPENAI_API_KEY = NA, DEEPSEEK_API_KEY = NA))
-  question <- "找 Spp1 在小鼠髓鞘中的研究"
-  expect_message(missing_key <- getPubmed(question = question, progress = FALSE), "OPENAI_API_KEY")
-  expect_null(missing_key)
-
-  Sys.setenv(OPENAI_API_KEY = "example-key", DEEPSEEK_API_KEY = "example-key")
-  for (provider in c("openai", "deepseek")) {
-    options(genekitr.pubmed_provider = provider)
-    model <- if (provider == "openai") "gpt-4o-mini" else "deepseek-flash"
-    format <- if (provider == "openai") "json_schema" else "json_object"
-    result <- getPubmed(question = question, progress = FALSE)$Spp1
-    expect_identical(result$interpretation$provider, provider)
-    expect_identical(result$interpretation$model, model)
-    expect_match(result$query[["filtered"]], '"mouse"[Title/Abstract]', fixed = TRUE)
-  }
+  expect_identical(pubmedQuestionPlan("gene: wg in brain", NULL)$gene, "wg")
+  requests <- length(queries)
+  expect_message(result <- getPubmed(question = "Spp1 brain but not spinal cord", progress = FALSE),
+                 "Could not interpret the full question locally")
+  expect_null(result)
+  expect_message(result <- getPubmed(question = "TP53 BRCA1", progress = FALSE),
+                 "Could not interpret the full question locally")
+  expect_null(result)
+  expect_message(result <- getPubmed(question = "Find studies about myelin", progress = FALSE),
+                 "Include one gene symbol")
+  expect_null(result)
+  expect_length(queries, requests)
 })

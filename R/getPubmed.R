@@ -25,9 +25,7 @@
 #' @param expand Expand selected gene names and context phrases with
 #'   reviewed synonyms and MeSH terms. Set to FALSE for literal matching.
 #' @param question Optional Chinese or English literature question for a single
-#'   gene. Choose `"ollama"` (default), `"openai"`, or `"deepseek"` via
-#'   `options(genekitr.pubmed_provider = ...)`. Override the provider model with
-#'   `options(genekitr.pubmed_model = ...)`.
+#'   gene and supported topics. The question is parsed locally in R.
 #' @param previous Optional `interpretation` from an earlier result to refine
 #'   with `question`.
 #' @return A named list of PubMed record tables. With `evidence = TRUE`,
@@ -36,9 +34,9 @@
 #'   `trend` and `plot` entries. With `excel`, each gene includes the
 #'   workbook path. A named list in `add_term` returns evidence for each field
 #'   under `contexts`. Natural-language searches include an `interpretation`
-#'   with the gene, search concept groups, and any unresolved instructions. If
-#'   the local model is unavailable or a cloud API key is missing, setup instructions are printed
-#'   and the function returns NULL invisibly.
+#'   with the gene and search concept groups. If the question cannot be
+#'   interpreted, the function prints keyword guidance and returns NULL
+#'   invisibly.
 #' @details NCBI PubMed E-utilities supplies all search, trend and export results.
 #'   Annual counts and the Excel publication-year column use the PubMed
 #'   publication date, with the electronic date as a fallback. Citation counts
@@ -83,13 +81,9 @@ getPubmed <- function(term = NULL, add_term = NULL, num = 100, evidence = FALSE,
     if (!is.null(term) || !is.null(add_term)) {
       stop("Use 'question' or 'term' and 'add_term' to specify the search.", call. = FALSE)
     }
-    interpretation <- pubmedQuestionPlan(question, previous, progress)
+    interpretation <- pubmedQuestionPlan(question, previous)
     if (is.null(interpretation)) return(invisible(NULL))
     term <- interpretation$gene
-    if (length(interpretation$notes)) {
-      warning("Parts of the question require review. See the result's 'interpretation$notes'.",
-              call. = FALSE)
-    }
   } else if (!is.null(previous)) {
     stop("'previous' requires a new 'question'.", call. = FALSE)
   }

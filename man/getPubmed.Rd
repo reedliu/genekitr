@@ -56,9 +56,7 @@ TRUE in interactive R sessions.}
 reviewed synonyms and MeSH terms. Set to FALSE for literal matching.}
 
 \item{question}{Optional Chinese or English literature question for a single
-gene. Choose `"ollama"` (default), `"openai"`, or `"deepseek"` via
-`options(genekitr.pubmed_provider = ...)`. Override the provider model with
-`options(genekitr.pubmed_model = ...)`.}
+gene and supported topics. The question is parsed locally in R.}
 
 \item{previous}{Optional `interpretation` from an earlier result to refine
 with `question`.}
@@ -70,9 +68,9 @@ A named list of PubMed record tables. With `evidence = TRUE`,
   `trend` and `plot` entries. With `excel`, each gene includes the
   workbook path. A named list in `add_term` returns evidence for each field
   under `contexts`. Natural-language searches include an `interpretation`
-  with the gene, search concept groups, and any unresolved instructions. If
-  the local model is unavailable or a cloud API key is missing, setup instructions are printed
-  and the function returns NULL invisibly.
+  with the gene and search concept groups. If the question cannot be
+  interpreted, the function prints keyword guidance and returns NULL
+  invisibly.
 }
 \description{
 PubMed<https://pubmed.ncbi.nlm.nih.gov/> is a free search engine accessing primarily the database of references
