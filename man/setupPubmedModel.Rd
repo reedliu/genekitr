@@ -18,6 +18,7 @@ needs to be installed or started.
 \description{
 Install and open Ollama for macOS or Windows, then run this function once.
 The function downloads the model into Ollama's local model storage if needed.
+If the download fails, see the \href{https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md#if-the-model-download-fails}{manual download guide}.
 }
 \seealso{
 \code{getPubmed}

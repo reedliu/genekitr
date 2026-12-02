@@ -110,9 +110,8 @@ setupPubmedModel()
 
 RStudio shows a progress bar as Ollama downloads the model, then reports
 verification separately. Use `progress = FALSE` to hide the bar in scripts.
-If Ollama reports that the registry's file host resolves to a non-public IP,
-use a network or proxy configuration that resolves it to a public IP, then
-rerun `setupPubmedModel()`.
+If the download fails, download Qwen's model in your browser and import it
+into Ollama. [Manual download links for mainland China and other regions](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md#if-the-model-download-fails)
 
 Your question and follow-up context are processed on your device without an
 API key. Genekitr sends the resulting search query to NCBI PubMed.

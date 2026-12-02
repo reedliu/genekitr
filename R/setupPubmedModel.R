@@ -2,6 +2,7 @@
 #'
 #' Install and open Ollama for macOS or Windows, then run this function once.
 #' The function downloads the model into Ollama's local model storage if needed.
+#' If the download fails, see the \href{https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md#if-the-model-download-fails}{manual download guide}.
 #' @param model A local Ollama model name. Defaults to `qwen2.5:1.5b`.
 #' @param progress Show download progress. Defaults to TRUE in interactive R sessions.
 #' @return Invisibly, TRUE when the model is ready and FALSE when Ollama
@@ -97,14 +98,16 @@ pubmedPullModel <- function(model, progress) {
                                           timeout = 3600, on_data = receive),
                        curl_error = function(e) NULL)
   update(buffer)
+  download_help <- paste0("\nManual download (international and mainland China)\n",
+                          "https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md",
+                          "#if-the-model-download-fails")
   if (proxy_redirect) {
-    stop("Ollama blocked the model download because the registry's file host resolved to a non-public IP. ",
-         "Use a network or proxy configuration that resolves the file host to a public IP, ",
-         "then rerun setupPubmedModel().", call. = FALSE)
+    stop("Ollama blocked the model download because the registry's file host resolved to a non-public IP.",
+         download_help, call. = FALSE)
   }
   if (is.null(response) || response$status_code != 200L || failed || !success) {
     stop("Ollama could not download ", model, ". Check your connection and free disk space.",
-         call. = FALSE)
+         download_help, call. = FALSE)
   }
   show_complete()
 }

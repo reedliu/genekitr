@@ -161,10 +161,12 @@ test_that("model downloads update one progress bar from partial Ollama events", 
   expect_match(paste(output, collapse = ""), "25%.*50%.*60%.*100%")
   expect_length(utils::capture.output(pubmedPullModel("qwen2.5:1.5b", progress = FALSE)), 0L)
   failure <- "network unavailable"
-  expect_error(output <- utils::capture.output(pubmedPullModel("qwen2.5:1.5b", progress = TRUE)),
-               "could not download")
+  error <- expect_error(utils::capture.output(pubmedPullModel("qwen2.5:1.5b", progress = TRUE)),
+                        "could not download")
+  expect_match(conditionMessage(error), "#if-the-model-download-fails", fixed = TRUE)
   failure <- "Get \"https://example.test/path?token=redacted\": redirect target not allowed: example.test resolves to non-public 198.18.1.1"
   error <- tryCatch(pubmedPullModel("qwen2.5:1.5b", progress = FALSE), error = identity)
   expect_match(conditionMessage(error), "resolved to a non-public IP", fixed = TRUE)
+  expect_match(conditionMessage(error), "#if-the-model-download-fails", fixed = TRUE)
   expect_false(grepl("token=", conditionMessage(error), fixed = TRUE))
 })
