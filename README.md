@@ -88,8 +88,6 @@ comparable validated confidence scores.
 | Import | `importCP()`, `importPanther()`, `importShinygo()`, `as.enrichdat()` | Adapt enrichment results from other tools for plotting. |
 | Export | `expoSheet()` | Save multiple tables as separate worksheets in one Excel workbook. |
 
-<img width="1328" alt="Overview of the Genekitr workflow" src="https://github.com/GangLiLab/genekitr/assets/34302878/c60a5fb0-d2da-4a56-8c58-8204b6769adb">
-
 ## Installation
 
 Requires **R >= 4.0.0**, **dplyr >= 1.1.0**, and **ggplot2 >= 3.5.0**. Install the Bioconductor dependency `clusterProfiler` before installing genekitr; CRAN dependencies are installed automatically.
