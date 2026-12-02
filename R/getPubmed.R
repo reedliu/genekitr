@@ -15,6 +15,8 @@
 #' @param sort Article ordering in evidence mode. Use relevance, citation
 #'   count, or date.
 #' @param trend Return annual counts and a ggplot trend in evidence mode.
+#' @param progress Show search progress messages in evidence mode. Defaults to
+#'   TRUE in interactive R sessions.
 #' @param excel Optional path to a new XLSX file containing all matching
 #'   records. Unfinished downloads resume when rerun with the same arguments
 #'   and path.
@@ -46,7 +48,7 @@
 getPubmed <- function(term, add_term = NULL, num = 100, evidence = FALSE,
                        aliases = NULL, publication_type = NULL, journal_issn = NULL,
                        sort = c("relevance", "cited", "date"),
-                       trend = FALSE, excel = NULL) {
+                       trend = FALSE, excel = NULL, progress = interactive()) {
   if (!is.logical(evidence) || length(evidence) != 1L || is.na(evidence)) {
     stop("'evidence' must be TRUE or FALSE.", call. = FALSE)
   }
@@ -54,8 +56,11 @@ getPubmed <- function(term, add_term = NULL, num = 100, evidence = FALSE,
     stop("'trend' must be TRUE or FALSE.", call. = FALSE)
   }
   if (evidence || trend || !is.null(excel) || is.list(add_term)) {
+    if (!is.logical(progress) || length(progress) != 1L || is.na(progress)) {
+      stop("'progress' must be TRUE or FALSE.", call. = FALSE)
+    }
     return(pubmedEvidence(term, add_term, num, aliases, publication_type,
-                          journal_issn, match.arg(sort), trend, excel))
+                          journal_issn, match.arg(sort), trend, excel, progress))
   }
   if (!is.null(add_term)) {
     supp <- paste0("AND ABSTRACT:", add_term) %>% paste(collapse = " ")

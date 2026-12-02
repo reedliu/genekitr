@@ -3,12 +3,19 @@ pubmedSearchURL <- function() {
 }
 
 pubmedSearchPage <- function(query, size = 1, type = "lite", sort = "relevance", cursor = NULL) {
+  parameters <- pubmedSearchParameters(query, size, type, sort, cursor)
+  response <- contextJson(pubmedSearchURL(), parameters, timeout = if (is.null(cursor)) 20 else 45)
+  pubmedCheckPage(response)
+}
+
+pubmedSearchParameters <- function(query, size = 1, type = "lite", sort = "relevance",
+                                   cursor = NULL) {
   order <- switch(sort, relevance = NULL, cited = "CITED desc", date = "FIRST_PDATE desc")
-  response <- contextJson(
-    pubmedSearchURL(), c(query = query, sort = order, resultType = type,
-                        pageSize = size, format = "json", synonym = "false", cursorMark = cursor),
-    timeout = if (is.null(cursor)) 20 else 45
-  )
+  c(query = query, sort = order, resultType = type, pageSize = size, format = "json",
+    synonym = "false", cursorMark = cursor)
+}
+
+pubmedCheckPage <- function(response) {
   hits <- response$hitCount
   if (length(hits) != 1L || !is.numeric(hits) || !is.finite(hits) ||
       hits < 0 || hits != trunc(hits)) {
@@ -17,7 +24,41 @@ pubmedSearchPage <- function(query, size = 1, type = "lite", sort = "relevance",
   response
 }
 
-pubmedAllPages <- function(query, type, sort = "relevance", cache = NULL) {
+pubmedInitialPages <- function(requests, progress) {
+  pool <- curl::new_pool(total_con = length(requests), host_con = length(requests))
+  pages <- vector("list", length(requests))
+  names(pages) <- names(requests)
+  completed <- 0L
+  handles <- lapply(seq_along(requests), function(i) {
+    parameters <- do.call(pubmedSearchParameters, requests[[i]])
+    timeout <- if (names(requests)[i] == "annual") 30 else 20
+    handle <- curl::new_handle(url = contextQueryURL(pubmedSearchURL(), parameters),
+                               connecttimeout = 5, timeout = timeout)
+    record <- function(page) {
+      pages[[i]] <<- page
+      completed <<- completed + 1L
+    }
+    curl::multi_add(handle, pool = pool, done = function(response) {
+      record(tryCatch(pubmedCheckPage(contextJsonResponse(response)), error = identity))
+    }, fail = function(reason) record(simpleError(as.character(reason))))
+    handle
+  })
+  on.exit(lapply(handles, curl::multi_cancel))
+  last_update <- proc.time()[["elapsed"]]
+  while (completed < length(requests)) {
+    running <- curl::multi_run(timeout = 1, pool = pool)
+    now <- proc.time()[["elapsed"]]
+    if (running$pending && now - last_update >= 5) {
+      progress(completed, " / ", length(requests), " requests finished. Waiting for Europe PMC.")
+      last_update <- now
+    }
+    if (!running$pending) break
+  }
+  pages
+}
+
+pubmedAllPages <- function(query, type, sort = "relevance", cache = NULL, first = NULL,
+                           progress = function(...) NULL) {
   # Lightweight records carry the year. Smaller core pages limit large abstract responses.
   size <- if (type == "lite") 1000L else 500L
   cursor <- "*"
@@ -25,6 +66,8 @@ pubmedAllPages <- function(query, type, sort = "relevance", cache = NULL) {
   pages <- list()
   n_records <- 0L
   cached_paths <- character()
+  fetched_seconds <- 0
+  fetched_records <- 0L
   total <- NULL
   version <- NULL
   while (!is.null(cursor)) {
@@ -38,13 +81,18 @@ pubmedAllPages <- function(query, type, sort = "relevance", cache = NULL) {
       file.path(cache, paste0(key, ".rds"))
     }
     cached_paths <- c(cached_paths, path)
-    page <- if (length(path) && file.exists(path)) {
+    page <- if (identical(cursor, "*") && !is.null(first)) {
+      first
+    } else if (length(path) && file.exists(path)) {
       tryCatch(readRDS(path), error = function(e) NULL)
     }
     fetched <- is.null(page)
     if (fetched) {
+      progress("Requesting page ", length(seen), ".")
+      request_started <- proc.time()[["elapsed"]]
       page <- tryCatch(pubmedSearchPage(query, size, type, sort, cursor),
-                       error = function(first) {
+                       error = function(error) {
+        progress("Page ", length(seen), " failed. Retrying once.")
         Sys.sleep(1)
         pubmedSearchPage(query, size, type, sort, cursor)
       })
@@ -60,7 +108,13 @@ pubmedAllPages <- function(query, type, sort = "relevance", cache = NULL) {
     }
     records <- if (type == "core") pubmedRecords(page$resultList$result) else page$resultList$result
     pages[length(pages) + 1L] <- list(records)
-    if (is.data.frame(records)) n_records <- n_records + nrow(records)
+    if (is.data.frame(records)) {
+      n_records <- n_records + nrow(records)
+      if (fetched) {
+        fetched_seconds <- fetched_seconds + proc.time()[["elapsed"]] - request_started
+        fetched_records <- fetched_records + nrow(records)
+      }
+    }
     cursor <- page$nextCursorMark
     if (is.null(records) || nrow(records) == 0L ||
         n_records >= total) cursor <- NULL
@@ -71,7 +125,14 @@ pubmedAllPages <- function(query, type, sort = "relevance", cache = NULL) {
       saved <- suppressWarnings(file.rename(temporary, path))
       unlink(temporary)
       if (!saved && !file.exists(path)) stop("Could not save a PubMed page for resuming.")
-      message("PubMed export: ", n_records, " / ", total, " records retrieved.")
+    }
+    if (length(path) || !is.null(cursor)) {
+      remaining <- if (fetched_records > 0L && n_records < total) {
+        estimate <- fetched_seconds * (total - n_records) / fetched_records
+        paste0(" About ", max(1L, ceiling(estimate)),
+               " s remaining at the current rate.")
+      }
+      progress(n_records, " / ", total, " records retrieved.", remaining)
     }
   }
   papers <- dplyr::bind_rows(pages)

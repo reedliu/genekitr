@@ -15,11 +15,21 @@ test_that("annual trends use every matching year and preserve missing years", {
                                                              pubYear = c("2022", NA))))
   }
   if ("package:genekitr" %in% search()) {
-    testthat::local_mocked_bindings(contextJson = lookup, .package = "genekitr")
+    initial <- function(requests, progress) {
+      lapply(requests, function(parameters) {
+        tryCatch(do.call(pubmedSearchPage, parameters), error = identity)
+      })
+    }
+    testthat::local_mocked_bindings(contextJson = lookup, pubmedInitialPages = initial,
+                                    .package = "genekitr")
   } else {
     rlang::local_bindings(contextJson = lookup, .env = .GlobalEnv)
   }
-  evidence <- getPubmed("TP53", "glioblastoma", num = 1, trend = TRUE)$TP53
+  expect_message(evidence <- getPubmed("TP53", "glioblastoma", num = 1,
+                                        trend = TRUE, progress = TRUE)$TP53,
+                 "Fetching article preview, annual counts and search totals")
+  expect_no_message(getPubmed("TP53", "glioblastoma", num = 1, trend = TRUE,
+                              progress = FALSE))
   expect_equal(evidence$trend$papers[1:3], c(2, 0, 1))
   expect_equal(sum(evidence$trend$papers), 4L)
   expect_equal(evidence$trend$papers[is.na(evidence$trend$year)], 1L)
@@ -69,11 +79,18 @@ test_that("named fields keep their own queries and retain a failed trend status"
       return(list(hitCount = 2, resultList = list(result = data.frame(pmid = "2",
                                                                     pubYear = "2025"))))
     }
-    id <- if (grepl("organoid", q, fixed = TRUE)) "2" else "1"
-    list(hitCount = 1, resultList = list(result = data.frame(pmid = id, pubYear = "2024")))
+    organoid <- grepl("organoid", q, fixed = TRUE)
+    id <- if (organoid) "2" else "1"
+    list(hitCount = if (organoid) 2 else 1, resultList = list(result = data.frame(pmid = id, pubYear = "2024")))
   }
   if ("package:genekitr" %in% search()) {
-    testthat::local_mocked_bindings(contextJson = lookup, .package = "genekitr")
+    initial <- function(requests, progress) {
+      lapply(requests, function(parameters) {
+        tryCatch(do.call(pubmedSearchPage, parameters), error = identity)
+      })
+    }
+    testthat::local_mocked_bindings(contextJson = lookup, pubmedInitialPages = initial,
+                                    .package = "genekitr")
   } else {
     rlang::local_bindings(contextJson = lookup, .env = .GlobalEnv)
   }

@@ -14,7 +14,8 @@ getPubmed(
   journal_issn = NULL,
   sort = c("relevance", "cited", "date"),
   trend = FALSE,
-  excel = NULL
+  excel = NULL,
+  progress = interactive()
 )
 }
 \arguments{
@@ -42,6 +43,9 @@ count, or date.}
 \item{excel}{Optional path to a new XLSX file containing all matching
 records. Unfinished downloads resume when rerun with the same arguments
 and path.}
+
+\item{progress}{Show search progress messages in evidence mode. Defaults to
+TRUE in interactive R sessions.}
 }
 \value{
 A named list of PubMed record tables. With `evidence = TRUE`,

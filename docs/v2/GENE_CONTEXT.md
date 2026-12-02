@@ -76,7 +76,9 @@ year. A missing publication year is recorded in the trend table. The latest
 year may still be incomplete.
 
 Use `trend = TRUE` for annual counts with a preview of `num` articles.
-The year count uses lightweight records and large pages. Supplying
+The preview, lightweight annual records and supplementary totals start
+together. Interactive sessions report progress while Europe PMC is responding.
+Set `progress = FALSE` for quiet execution. Supplying
 `excel` retrieves all matching article records and returns the saved file
 path. The workbook includes search counts, exact query strings, annual
 counts when requested, and articles with PMID links, journals and available
