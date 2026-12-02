@@ -205,6 +205,21 @@ subset(x$data, gene == "FOXP3" & atlas == "immune")
 
 `top` shows the first three ranks with positive expression for each gene and atlas. Compare `groups_at_half_peak` with `groups_measured` to see how broadly high expression occurs in that reference. For example, FOXP3 peaks in testis in GTEx bulk tissues, T cells in HPA Single Cell Type, and regulatory T cells in the HPA Immune Cell reference. Read each ranking on its own scale. Use `geneExpr("MBP", atlas = "dev")$data` for BrainSpan brain regions and developmental stages. [HPA Single Cell Type data](https://www.proteinatlas.org/humanproteome/single+cell/single+cell+type/data)
 
+**Does activation change expression in T cells?** DICE reports mean expression across 15 immune cell types and conditions. For IL2RA, the reported mean rises from about 36 to 2,408 TPM in naive CD4 T cells after activation. `activation` shows the two group means, their difference and their ratio when the resting mean is positive. These are comparisons of published group means. [DICE expression downloads](https://dice-database.org/downloads)
+
+```r
+geneExpr("IL2RA", atlas = "dice")$activation
+```
+
+**Which cell types express the gene in a fetal organ?** The human fetal atlas provides expression (CPM) and `detected_fraction`, the proportion of cells with detectable expression in each organ and cell-type group. `top` ranks cell types by CPM within each organ. In the fetal cerebrum, SPP1 ranks highest in microglia, with expression detected in about 72% of the cells in that group. Omit `tissue` to query all 15 organs. [Human Fetal Cell Atlas](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE156793)
+
+```r
+fetal <- geneExpr("SPP1", atlas = "fetal", tissue = "Cerebrum")
+fetal$top
+```
+
+DICE and the fetal atlas download about 13 MB and 62 MB, respectively, on the first lookup and reuse local files after that. The fetal download contains published expression and detection summaries.
+
 **Is the gene higher in tumor within the same cancer type?** The UCSC Xena TCGA Pan-Cancer Atlas covers 33 cancer types. Use `study` to focus on the cancers you are studying.
 
 ```r
