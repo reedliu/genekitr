@@ -1,6 +1,6 @@
 #' Inspect gene evidence from an analysis and public sources
 #'
-#' @param fit Optional result from \code{cellEnrichment()}, or a gene ID for a
+#' @param fit Optional result from \code{cellEnrich()}, or a gene ID for a
 #'   public-source query.
 #' @param gene_id One canonical gene ID in the gene-set namespace for a
 #'   supplied `fit`. Public atlases accept a human gene symbol or Ensembl gene
@@ -25,7 +25,7 @@
 #'   Blood Atlas may report a specificity classification without cell-level
 #'   values. Its cell values, when available, cover the reported enriched cells.
 #'   The TCGA sample-level values come from the selected expression profile.
-#' @seealso \code{cellEnrichment()}
+#' @seealso \code{cellEnrich()}
 #' @export
 geneContext <- function(fit = NULL, gene_id, atlas = NULL,
                         study = "brca_tcga_pan_can_atlas_2018", literature = NULL) {
@@ -73,7 +73,7 @@ geneContext <- function(fit = NULL, gene_id, atlas = NULL,
 
 cellGeneContext <- function(fit, gene_id) {
   if (!is.list(fit) || !is.data.frame(fit$row_audit) || !is.data.frame(fit$drivers)) {
-    stop("Supply a result from cellEnrichment().", call. = FALSE)
+    stop("Supply a result from cellEnrich().", call. = FALSE)
   }
   audit <- fit$row_audit
   rows <- audit[audit$gene_id %in% gene_id, , drop = FALSE]

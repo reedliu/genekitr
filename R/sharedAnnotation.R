@@ -61,7 +61,7 @@ joinAnnotationLinks <- function(genes, links, candidates = NULL) {
 
 sharedTransId <- function(id, targets, org, unique_only, keep_na, url, use_orgdb,
                           ensembl_id, symbol_conflicts, alias_policy,
-                          addinfo = FALSE, legacy_summaries = NULL, addname = FALSE) {
+                          addinfo = FALSE, legacy_summaries = NULL) {
   bundle <- sharedAnnotation(url)
   result <- evidenceEntrez(id, bundle$path, org, unique_only, keep_na, use_orgdb,
                            ensembl_id, symbol_conflicts, alias_policy, release = bundle$release)
@@ -85,7 +85,6 @@ sharedTransId <- function(id, targets, org, unique_only, keep_na, url, use_orgdb
       result$summary <- summaries(result$entrezid)
       attr(result, "summary_source") <- summary_source
     }
-    if (addname) result$gene_name <- geneNamesByEntrez(info, result$entrezid)
     attr(result, "annotation_version") <- bundle$release
     return(result)
   }
@@ -94,11 +93,9 @@ sharedTransId <- function(id, targets, org, unique_only, keep_na, url, use_orgdb
   links <- annotationLinks(loadEntrezReference(bundle$path), org, setdiff(targets, "entrezid"))
   mapped <- joinAnnotationLinks(selectedAnnotationGenes(audit), links, audit$candidates)
   keys <- c("row", targets)
-  details <- c(if (addinfo) "summary", if (addname) "gene_name")
   if (addinfo) {
     mapped$summary <- summaries(mapped$entrezid)
-    if (addname) mapped$gene_name <- geneNamesByEntrez(info, mapped$entrezid)
-    mapped <- collapseMappedSummary(mapped, keys, details)
+    mapped <- collapseMappedSummary(mapped, keys)
   } else {
     mapped <- unique(mapped[keys])
   }
@@ -115,7 +112,7 @@ sharedTransId <- function(id, targets, org, unique_only, keep_na, url, use_orgdb
   }
   mapped <- mapped[order(mapped$row), , drop = FALSE]
   result <- data.frame(input_id = as.character(id)[mapped$row],
-                       mapped[c(targets, details)], row.names = NULL)
+                       mapped[c(targets, if (addinfo) "summary")], row.names = NULL)
   if (addinfo) attr(result, "summary_source") <- summary_source
   attr(result, "mapping_audit") <- audit
   attr(result, "annotation_version") <- bundle$release

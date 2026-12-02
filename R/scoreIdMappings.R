@@ -29,8 +29,8 @@
 #' t <- data.frame(query_id = "q1", target_id = "1")
 #' p <- data.frame(tool = "demo", query_id = "q1", target_id = "1")
 #' r <- data.frame(tool = "demo", query_id = q$query_id, status = "ok")
-#' scoreIdMappings(q, t, p, r)$metrics
-scoreIdMappings <- function(queries, truth, predictions, runs) {
+#' scoreId(q, t, p, r)$metrics
+scoreId <- function(queries, truth, predictions, runs) {
   required <- function(x, cols, name) {
     if (!is.data.frame(x) || anyDuplicated(names(x)) || !all(cols %in% names(x))) {
       stop(paste0("Invalid ", name, " schema; required: ", paste(cols, collapse = ", ")),
@@ -159,7 +159,7 @@ scoreIdMappings <- function(queries, truth, predictions, runs) {
 
 #' Paired cluster bootstrap for correct ID conversion yield
 #'
-#' @param benchmark Result of \code{scoreIdMappings()}.
+#' @param benchmark Result of \code{scoreId()}.
 #' @param tool_a,tool_b Tool labels to compare; difference is A minus B.
 #' @param stratum Optional unique-task stratum; NULL uses all unique-task queries.
 #' @param n_boot Number of paired cluster bootstrap replicates, at least 100.
@@ -172,7 +172,7 @@ scoreIdMappings <- function(queries, truth, predictions, runs) {
 #'   cluster. Intervals describe variation over these benchmark clusters, not all
 #'   possible user inputs. This is not a hypothesis test or evidence of causality.
 #' @export
-compareIdMappings <- function(benchmark, tool_a, tool_b, stratum = NULL,
+compareId <- function(benchmark, tool_a, tool_b, stratum = NULL,
                                n_boot = 2000, seed = 1, conf_level = 0.95) {
   scalar <- function(x) is.character(x) && length(x) == 1L && !is.na(x)
   integer_scalar <- function(x, minimum) {
@@ -182,7 +182,7 @@ compareIdMappings <- function(benchmark, tool_a, tool_b, stratum = NULL,
   if (!is.list(benchmark) || !is.data.frame(benchmark$per_query) ||
       !all(c("tool", "task", "stratum", "query_id", "cluster_id", "correct_unique") %in%
            names(benchmark$per_query))) {
-    stop("Provide a scoreIdMappings() result.", call. = FALSE)
+    stop("Provide a scoreId() result.", call. = FALSE)
   }
   if (!scalar(tool_a) || !scalar(tool_b) || tool_a == tool_b ||
       (!is.null(stratum) && !scalar(stratum)) ||
@@ -233,3 +233,11 @@ compareIdMappings <- function(benchmark, tool_a, tool_b, stratum = NULL,
              interval_status = if (n_clusters >= 2L) "estimated" else "insufficient_clusters",
              stringsAsFactors = FALSE)
 }
+
+#' @rdname scoreId
+#' @export
+scoreIdMappings <- scoreId
+
+#' @rdname compareId
+#' @export
+compareIdMappings <- compareId

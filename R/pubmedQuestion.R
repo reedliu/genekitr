@@ -6,7 +6,7 @@ pubmedQuestionPlan <- function(question, previous, progress) {
   if (!is.null(previous)) previous <- pubmedValidatePlan(previous)
   model <- pubmedModel()
   if (!pubmedLocalModelReady(model)) {
-    message("Run setupPubmedModel() in R, then rerun your question. Use term and add_term for keyword searches.")
+    message("Run setModel() in R, then rerun your question. Use term and add_term for keyword searches.")
     return(NULL)
   }
 

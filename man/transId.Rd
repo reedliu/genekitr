@@ -18,8 +18,7 @@ transId(
   symbol_conflicts = c("prioritize", "abstain", "crosscheck"),
   alias_policy = c("prioritize", "nomenclature"),
   geneset = NULL,
-  addinfo = FALSE,
-  translate = FALSE
+  addinfo = FALSE
 )
 }
 \arguments{
@@ -85,15 +84,7 @@ When supplied, all inputs are looked up in this collection.}
 \item{addinfo}{Set to \code{TRUE} to append the available gene
 functional summary as \code{summary}. The versioned model-organism
 annotations also provide a \code{summary_source} column. Missing
-summaries are NA. With \code{translate = TRUE}, also return the source
-gene name.}
-
-\item{translate}{Set to \code{TRUE} to add \code{gene_name_zh} and
-\code{summary_zh} using the local model configured with
-\code{setupPubmedModel()}. Set \code{addinfo = TRUE} to return the
-English annotations alongside the Chinese columns.
-Missing source text or failed translations yield NA in the corresponding
-Chinese column. Successful translations are reused in the current R session.}
+summaries are NA.}
 }
 \value{
 data frame, first column is input id and others are converted id.
@@ -129,8 +120,6 @@ ID. The \code{summary_source} attribute identifies that source.
 With term input, the \code{geneset_annotation} attribute records available
 collection provenance and \code{mapping_audit} contains audits for the
 member conversion batches.
-To preview a large pathway, expand the term first and translate a subset of
-its genes.
 }
 \examples{
 \donttest{
@@ -155,4 +144,7 @@ transId("GO:0006915", "symbol")
 transId("mmu04110", "symbol", addinfo = TRUE)
 }
 
+}
+\seealso{
+\code{explainBio()} for a concise explanation of selected genes.
 }

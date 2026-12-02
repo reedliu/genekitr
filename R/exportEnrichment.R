@@ -1,7 +1,7 @@
 #' Export a grouped enrichment run for review and replay
 #'
 #' @param fit Result from \code{compareORA()}, \code{compareGSEA()}, or
-#'   \code{cellEnrichment()}.
+#'   \code{cellEnrich()}.
 #' @param dir Path to a new directory for the export.
 #' @param provenance Optional named list describing input and annotation
 #'   sources, species, genome build and release.
@@ -15,7 +15,7 @@
 #'   file checksums and a replay script. The script verifies the archived
 #'   files and reruns inference with the installed Genekitr package.
 #' @export
-exportEnrichment <- function(fit, dir, provenance = NULL, mapping = NULL) {
+exportEnrich <- function(fit, dir, provenance = NULL, mapping = NULL) {
   method <- enrichmentRunMethod(fit)
   if (is.null(mapping)) mapping <- fit$mapping
   if (!is.character(dir) || length(dir) != 1L || is.na(dir) ||
@@ -100,3 +100,7 @@ enrichmentRunMethod <- function(fit) {
   if (is.data.frame(fit$leading_edge) && "rankings" %in% names(fit$inputs)) return("GSEA")
   stop("Supply a result from compareORA() or compareGSEA().", call. = FALSE)
 }
+
+#' @rdname exportEnrich
+#' @export
+exportEnrichment <- exportEnrich

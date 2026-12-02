@@ -9,7 +9,7 @@ test_that("cell enrichment audits ambiguous IDs and collisions within groups", {
   gs <- data.frame(term = c("signal", "signal", "other", "other"),
                    gene = c("a", "b", "d", "e"))
 
-  x <- cellEnrichment(de, gs, scope = "all_tested", gene_col = "id",
+  x <- cellEnrich(de, gs, scope = "all_tested", gene_col = "id",
                       group_col = "cell", effect_col = "effect", p_adjust_col = "fdr",
                       id_reference = ref, id_metadata = list(release = "frozen-1"),
                       min_gset_size = 1, reference = "NK")
@@ -32,7 +32,7 @@ test_that("cell enrichment audits ambiguous IDs and collisions within groups", {
   expect_identical(context$coverage$status, c("unresolved_candidate", "absent_from_input"))
   expect_identical(context$candidates$input_row_id, 4L)
   expect_equal(nrow(context$pathways), 0L)
-  expect_error(cellEnrichment(de, gs, scope = "significant_only"), "complete DE table")
+  expect_error(cellEnrich(de, gs, scope = "significant_only"), "complete DE table")
 })
 
 test_that("cell GSEA links leading-edge genes back to the correct group and input rows", {
@@ -42,7 +42,7 @@ test_that("cell GSEA links leading-edge genes back to the correct group and inpu
   de <- data.frame(gene_id = rep(genes, 2), group = rep(c("NK", "T"), each = 8),
                    stat = c(8, 7, 6, 5, -1, -2, -3, -4, -8, -7, -6, -5, 1, 2, 3, 4))
   gs <- data.frame(term = rep(c("signal", "full"), c(4, 8)), gene = c(genes[1:4], genes))
-  x <- cellEnrichment(de, gs, scope = "all_tested", method = "GSEA",
+  x <- cellEnrich(de, gs, scope = "all_tested", method = "GSEA",
                       min_gset_size = 2)
   i <- x$drivers$input_row_id
   expect_true(length(i) > 0L)
@@ -59,7 +59,7 @@ test_that("cell enrichment exports row evidence and preserves empty groups", {
   de <- data.frame(gene_id = c(" A ", "B", NA), group = c("NK", "NK", "T"),
                    log2fc = c(1, 0, 2), p_adjust = c(.01, .6, .01))
   gs <- data.frame(term = "signal", gene = "A")
-  x <- cellEnrichment(de, gs, scope = "all_tested", min_gset_size = 1)
+  x <- cellEnrich(de, gs, scope = "all_tested", min_gset_size = 1)
   expect_identical(x$inputs$universe$T, character())
   expect_identical(x$drivers$input_id, " A ")
   expect_equal(length(x$background$T), 0L)
@@ -68,7 +68,7 @@ test_that("cell enrichment exports row evidence and preserves empty groups", {
   skip_if_not("package:genekitr" %in% search())
   target <- tempfile()
   on.exit(unlink(target, recursive = TRUE))
-  expect_invisible(exportEnrichment(x, target))
+  expect_invisible(exportEnrich(x, target))
   expect_true(all(file.exists(file.path(target, c("row_audit.tsv", "drivers.tsv",
                                                    "id-mapping.tsv", "replay.R")))))
   archived <- readRDS(file.path(target, "analysis.rds"))

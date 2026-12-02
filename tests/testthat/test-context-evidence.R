@@ -114,12 +114,12 @@ test_that("question searches use an installed local model and preserve the reque
   old <- options(genekitr.pubmed_model = NULL)
   on.exit(options(old))
   question <- "Spp1 和 Mbp 在小鼠髓鞘疾病中的研究"
-  expect_message(empty <- getPubmed(question = question, progress = FALSE), "setupPubmedModel")
+  expect_message(empty <- getPubmed(question = question, progress = FALSE), "setModel")
   expect_null(empty)
   expect_identical(calls, "/api/tags")
-  expect_message(ready <- setupPubmedModel("qwen2.5:1.5b"), "Local PubMed model is ready")
+  expect_message(ready <- setModel("qwen2.5:1.5b"), "Local PubMed model is ready")
   expect_true(ready)
-  expect_error(setupPubmedModel("qwen:cloud"), "Choose a local")
+  expect_error(setModel("qwen:cloud"), "Choose a local")
 
   result <- getPubmed(question = question, progress = FALSE)
   expect_identical(names(result), c("Spp1", "Mbp"))
@@ -148,10 +148,10 @@ test_that("setup saves the selected local model after a successful download", {
     }
   )
   expect_identical(pubmedModel(), "qwen2.5:1.5b")
-  expect_true(suppressMessages(setupPubmedModel("qwen3:8b", progress = FALSE)))
+  expect_true(suppressMessages(setModel("qwen3:8b", progress = FALSE)))
   options(genekitr.pubmed_model = NULL)
   expect_identical(pubmedModel(), "qwen3:8b")
-  expect_true(suppressMessages(setupPubmedModel("qwen3:8b", progress = FALSE)))
+  expect_true(suppressMessages(setModel("qwen3:8b", progress = FALSE)))
 })
 
 test_that("model downloads update one progress bar from partial Ollama events", {

@@ -87,7 +87,7 @@ compareGSEA <- function(rankings, geneset, min_gset_size = 10, max_gset_size = 5
       rm(".Random.seed", envir = .GlobalEnv)
     }
   })
-  qc <- lapply(rankings, checkEnrichInput, method = "GSEA", geneset = geneset,
+  qc <- lapply(rankings, checkEnrich, method = "GSEA", geneset = geneset,
                ranked_scope = ranked_scope, min_gset_size = min_gset_size,
                max_gset_size = max_gset_size)
   if ("invalid_geneset_row" %in% qc[[1L]]$issues$code) {

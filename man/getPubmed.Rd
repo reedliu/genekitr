@@ -57,7 +57,7 @@ reviewed synonyms and MeSH terms. Set to FALSE for literal matching.}
 
 \item{question}{Optional Chinese or English literature question with one or more
 gene symbols and search topics. Set up the local model with
-\code{setupPubmedModel()} before using natural language.}
+\code{setModel()} before using natural language.}
 
 \item{previous}{Optional `interpretation` from an earlier result to refine
 with `question`.}

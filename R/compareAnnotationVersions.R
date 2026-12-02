@@ -20,10 +20,10 @@
 #' @examples
 #' old <- data.frame(term = c("T1", "T2"), gene = c("A", "B"))
 #' new <- rbind(old, data.frame(term = "T1", gene = "C"))
-#' result <- compareAnnotationVersions("A", c("A", "B", "C"), old, new,
+#' result <- compareAnno("A", c("A", "B", "C"), old, new,
 #'                                     min_gset_size = 1)
 #' result$membership_changes
-compareAnnotationVersions <- function(id, universe, reference, comparison,
+compareAnno <- function(id, universe, reference, comparison,
                                       min_gset_size = 10L, max_gset_size = 500L,
                                       fdr_cutoff = 0.05) {
   valid_size <- function(value) {
@@ -122,3 +122,7 @@ compareAnnotationVersions <- function(id, universe, reference, comparison,
                       min_gset_size = min_gset_size, max_gset_size = max_gset_size, fdr_cutoff = fdr_cutoff)
   )
 }
+
+#' @rdname compareAnno
+#' @export
+compareAnnotationVersions <- compareAnno

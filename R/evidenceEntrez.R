@@ -37,7 +37,7 @@ isUniProtAccession <- function(id) {
 # A row-preserving lookup against human or mouse nomenclature and NCBI Gene.
 evidenceEntrez <- function(id, path, org, unique_only, keep_na, use_orgdb, ensembl_id,
                            symbol_conflicts, alias_policy, target = "entrezid", release = NULL,
-                           summaries = NULL, gene_names = NULL) {
+                           summaries = NULL) {
   reference <- loadEntrezReference(path)
   ref <- reference$tables[[org]]
   if (is.null(ref)) stop("The Entrez reference does not contain this species.", call. = FALSE)
@@ -135,8 +135,7 @@ evidenceEntrez <- function(id, path, org, unique_only, keep_na, use_orgdb, ensem
   }
   if (!any(supplied)) {
     result <- selectEntrezEvidence(id, valid, candidates, unique_only, keep_na, provenance,
-                                   blocked = blocked, target = target, proteins = proteins,
-                                   summaries = summaries, gene_names = gene_names)
+                                   blocked = blocked, target = target, proteins = proteins, summaries = summaries)
     attr(result, "mapping_audit")$status$symbol_source_conflict <- input_rows %in% disagrees
     return(result)
   }
@@ -147,8 +146,7 @@ evidenceEntrez <- function(id, path, org, unique_only, keep_na, use_orgdb, ensem
   permitted <- is_anchor | !supplied[candidates$row]
   result <- selectEntrezEvidence(id, union(intersect(valid, input_rows), which(supplied)),
                                  candidates, unique_only, keep_na, provenance, permitted, blocked,
-                                 target = target, proteins = proteins, summaries = summaries,
-                                 gene_names = gene_names)
+                                 target = target, proteins = proteins, summaries = summaries)
   audit <- attr(result, "mapping_audit")
   audit$status$ensembl_id <- ensembl_id
   audit$status$symbol_source_conflict <- input_rows %in% disagrees
@@ -220,8 +218,7 @@ knownEntrezTargets <- function(candidates, rows) {
 
 selectEntrezEvidence <- function(id, valid, candidates, unique_only, keep_na, provenance,
                                  permitted = rep(TRUE, nrow(candidates)), blocked = integer(),
-                                 target = "entrezid", proteins = NULL, summaries = NULL,
-                                 gene_names = NULL) {
+                                 target = "entrezid", proteins = NULL, summaries = NULL) {
   n <- length(id)
   preferred <- preferredEntrezRows(candidates, which(permitted), n)
   known <- !is.na(candidates$entrezid[preferred])
@@ -245,16 +242,14 @@ selectEntrezEvidence <- function(id, valid, candidates, unique_only, keep_na, pr
   selected <- known & (!unique_only | status[candidates$row[preferred]] == "matched")
   candidates$selected[preferred[selected]] <- TRUE
   mapped <- targets[!unique_only | status[targets$row] == "matched", , drop = FALSE]
-  details <- c(if (!is.null(summaries)) "summary", if (!is.null(gene_names)) "gene_name")
   if (target == "uniprot") {
     names(proteins)[names(proteins) == "key"] <- "uniprot"
     mapped <- merge(mapped, proteins, by = "entrezid", sort = FALSE)
-    if (!length(details)) {
+    if (is.null(summaries)) {
       mapped <- dplyr::distinct(mapped[c("row", "uniprot")])
     } else {
-      if (!is.null(summaries)) mapped$summary <- summaries(mapped$entrezid)
-      if (!is.null(gene_names)) mapped$gene_name <- gene_names(mapped$entrezid)
-      mapped <- collapseMappedSummary(mapped, c("row", "uniprot"), details)
+      mapped$summary <- summaries(mapped$entrezid)
+      mapped <- collapseMappedSummary(mapped, c("row", "uniprot"))
     }
     by_row <- tabulate(mapped$row, nbins = n)
     status[status == "matched" & by_row == 0L] <- "unmatched"
@@ -262,18 +257,17 @@ selectEntrezEvidence <- function(id, valid, candidates, unique_only, keep_na, pr
     if (unique_only) mapped <- mapped[by_row[mapped$row] == 1L, , drop = FALSE]
   }
   if (!is.null(summaries) && target == "entrezid") mapped$summary <- summaries(mapped$entrezid)
-  if (!is.null(gene_names) && target == "entrezid") mapped$gene_name <- gene_names(mapped$entrezid)
   if (keep_na) {
     missing <- setdiff(seq_along(id), mapped$row)
     blank <- data.frame(row = missing, value = rep(NA_character_, length(missing)))
     names(blank)[2L] <- target
-    for (column in details) blank[[column]] <- rep(NA_character_, nrow(blank))
+    if (!is.null(summaries)) blank$summary <- rep(NA_character_, nrow(blank))
     mapped <- rbind(mapped, blank)
   }
   mapped <- mapped[order(mapped$row), , drop = FALSE]
   result <- data.frame(input_id = id[mapped$row])
   result[[target]] <- mapped[[target]]
-  result[details] <- mapped[details]
+  if (!is.null(summaries)) result$summary <- mapped$summary
   candidates$input_id <- id[candidates$row]
   attr(result, "mapping_audit") <- c(list(
     status = data.frame(row = seq_along(id), input_id = id, status = status),

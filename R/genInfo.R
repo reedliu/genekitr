@@ -9,9 +9,6 @@
 #' @param hgVersion Select human genome build version from "v38" (default) and "v19".
 #' @param fields Use `"default"` for the same core columns across organisms,
 #'   or `"all"` for all fields supplied by the selected reference.
-#' @param translate Set to `TRUE` for selected gene IDs to include the available
-#'   functional summary and add `gene_name_zh` and `summary_zh` with the local
-#'   model configured with \code{setupPubmedModel()}.
 #' @importFrom dplyr filter mutate arrange relocate select all_of if_any everything
 #' @importFrom rlang .data
 #'
@@ -25,8 +22,7 @@
 #'   The default columns include the gene identifiers, name, type, and coordinates.
 #'   Missing annotations are returned as NA. Use `fields = "all"` to see fields
 #'   such as the functional summary when the selected reference provides them.
-#'   Chinese text is generated from the available source annotations. Missing
-#'   source text or failed translations yield NA in the corresponding column.
+#'   Use \code{explainBio()} to read a concise explanation of selected genes.
 #'
 #'   For an rsID query, the default columns include the input, resolved rsID,
 #'   assembly, coordinates, alleles, genes, consequences, Ensembl release, and
@@ -66,17 +62,11 @@ genInfo <- function(id = NULL,
                     unique = FALSE,
                     keepNA = TRUE,
                     hgVersion = c("v38", "v19"),
-                    fields = c("default", "all"),
-                    translate = FALSE) {
-  #--- args ---#
-  hgVersion <- match.arg(hgVersion)
-  fields <- match.arg(fields)
-  if (!is.logical(translate) || length(translate) != 1L || is.na(translate)) {
-    stop("'translate' must be TRUE or FALSE.", call. = FALSE)
-  }
-  if (translate && is.null(id)) {
-    stop("Supply gene IDs to use 'translate = TRUE'.", call. = FALSE)
-  }
+                    fields = c("default", "all")) {
+  queryGenInfo(id, org, unique, keepNA, match.arg(hgVersion), match.arg(fields))
+}
+
+queryGenInfo <- function(id, org, unique, keepNA, hgVersion, fields, add_summary = FALSE) {
   if (is.character(id) && is.null(dim(id))) {
     tokens <- trimws(id)
     variants <- isSnpId(tokens)
@@ -84,7 +74,6 @@ genInfo <- function(id = NULL,
       if (any(!variants & !is.na(tokens) & nzchar(tokens))) {
         stop("Supply gene IDs and lowercase rsIDs in separate genInfo() calls.", call. = FALSE)
       }
-      if (translate) stop("'translate = TRUE' requires gene IDs.", call. = FALSE)
       info <- annotateSnp(id, org = org, hgVersion = hgVersion)
       if (!keepNA) info <- info[info$status == "annotated", , drop = FALSE]
       if (fields == "default") {
@@ -99,7 +88,7 @@ genInfo <- function(id = NULL,
   manifest_url <- sharedAnnotationURL(org, hgVersion)
   if (!is.null(manifest_url)) {
     info <- sharedGenInfo(id, org, unique, keepNA, manifest_url, all_fields = fields == "all",
-                          add_summary = translate)
+                          add_summary = add_summary)
   } else {
     snapshot <- speciesAnnotation(org, hgVersion)
     if (is.null(snapshot)) {
@@ -110,28 +99,26 @@ genInfo <- function(id = NULL,
     }
   }
 
-  if (translate) {
+  if (add_summary) {
     if (is.null(manifest_url) && !"summary_source" %in% names(info)) {
       info$summary <- refseqSummary(info)
       if (any(!is.na(info$summary))) {
         attr(info, "summary_source") <- "legacy Genekitr gene annotation"
       }
     }
-    info <- translateGeneAnnotations(info)
   }
   if (fields == "all") return(info)
   columns <- c("symbol", "ensembl", "entrezid", "gene_name", "gene_biotype",
                "chr", "start", "end", "strand")
   if (!is.null(id)) columns <- c("input_id", columns)
-  if (translate) columns <- c(columns, "gene_name_zh", "summary",
-                              intersect("summary_source", names(info)), "summary_zh")
+  if (add_summary) columns <- c(columns, "summary", intersect("summary_source", names(info)))
   for (column in setdiff(columns, names(info))) {
     info[[column]] <- rep(NA_character_, nrow(info))
   }
   result <- info[columns]
   attr(result, "annotation_version") <- attr(info, "annotation_version")
   attr(result, "mapping_audit") <- attr(info, "mapping_audit")
-  if (translate) attr(result, "summary_source") <- attr(info, "summary_source")
+  if (add_summary) attr(result, "summary_source") <- attr(info, "summary_source")
   result
 }
 

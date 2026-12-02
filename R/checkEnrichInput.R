@@ -43,16 +43,16 @@
 #' @examples
 #' ranks <- c(A = 3, B = 1, C = -2)
 #' gs <- data.frame(term = c("T1", "T1", "T2"), gene = c("A", "B", "C"))
-#' qc <- checkEnrichInput(ranks, geneset = gs, ranked_scope = "all_tested",
+#' qc <- checkEnrich(ranks, geneset = gs, ranked_scope = "all_tested",
 #'                        min_gset_size = 1)
 #' qc$issues
 #' qc$term_coverage
 #'
-#' ora_qc <- checkEnrichInput(c("A", "C"), method = "ORA",
+#' ora_qc <- checkEnrich(c("A", "C"), method = "ORA",
 #'                           universe = c("A", "B", "C"), geneset = gs,
 #'                           min_gset_size = 1)
 #' ora_qc$summary
-checkEnrichInput <- function(gene, method = c("GSEA", "ORA"),
+checkEnrich <- function(gene, method = c("GSEA", "ORA"),
                              universe = NULL, geneset = NULL,
                              ranked_scope = c("unknown", "all_tested", "significant_only"),
                              min_gset_size = 10, max_gset_size = 500,
@@ -284,3 +284,7 @@ checkEnrichInput <- function(gene, method = c("GSEA", "ORA"),
                        excluded_from_coverage = "Missing identifiers and nonfinite ranking scores; rows retained in audit.",
                        readiness = "No detected error-level findings; warnings and unassessed design still require review."))
 }
+
+#' @rdname checkEnrich
+#' @export
+checkEnrichInput <- checkEnrich

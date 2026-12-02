@@ -13,7 +13,7 @@ geneContext(
 )
 }
 \arguments{
-\item{fit}{Optional result from \code{cellEnrichment()}, or a gene ID for a
+\item{fit}{Optional result from \code{cellEnrich()}, or a gene ID for a
 public-source query.}
 
 \item{gene_id}{One canonical gene ID in the gene-set namespace for a
@@ -50,5 +50,5 @@ Coverage distinguishes observed rows, unresolved mapping candidates
   The TCGA sample-level values come from the selected expression profile.
 }
 \seealso{
-\code{cellEnrichment()}
+\code{cellEnrich()}
 }

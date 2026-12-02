@@ -6,7 +6,7 @@ Date: 2026-11-30
 Package version: 1.3.0.9002
 
 - All three offline regression suites passed in isolated and package contexts.
-- scoreIdMappings() help example and benchmark script syntax passed.
+- scoreId() help example and benchmark script syntax passed.
 - R CMD check with --no-manual --no-vignettes --no-examples and
   _R_CHECK_FORCE_SUGGESTS_=false: 0 errors, 0 warnings, 0 notes.
 - A frozen HGNC-based pilot ran 480 queries across seven labelled profiles
@@ -31,7 +31,7 @@ Date: 2026-11-30
 Package version: 1.3.0.9001
 Environment: R 4.6.1, macOS arm64
 
-- auditId and checkEnrichInput regression suites passed in isolated and package contexts.
+- auditId and checkEnrich regression suites passed in isolated and package contexts.
 - Development README, diagnostic guide, and both new API help examples ran offline.
 - Diagnostic example confirmed five supplied ORA background genes versus four effective annotated genes.
 - Documentation relative links and git diff --check passed.

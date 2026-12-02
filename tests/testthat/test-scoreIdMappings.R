@@ -13,7 +13,7 @@ mapping_benchmark_fixture <- function() {
   list(q = q, truth = truth, runs = runs, predictions = p)
 }
 score_fixture <- function(f = mapping_benchmark_fixture()) {
-  scoreIdMappings(f$q, f$truth, f$predictions, f$runs)
+  scoreId(f$q, f$truth, f$predictions, f$runs)
 }
 
 test_that("unique accuracy and yield distinguish completeness from correctness", {
@@ -90,10 +90,10 @@ test_that("duplicates do not inflate pair metrics and query/tool order does not 
 
 test_that("incomplete runs, task mismatch and failures containing outputs are rejected", {
   f <- mapping_benchmark_fixture()
-  expect_error(scoreIdMappings(f$q, f$truth, f$predictions, f$runs[-1, ]), "Every tool")
+  expect_error(scoreId(f$q, f$truth, f$predictions, f$runs[-1, ]), "Every tool")
   bad <- f$runs
   bad$status[1] <- "error"
-  expect_error(scoreIdMappings(f$q, f$truth, f$predictions, bad), "cannot contain")
+  expect_error(scoreId(f$q, f$truth, f$predictions, bad), "cannot contain")
   f$q$task[1] <- "ambiguous"
   expect_error(score_fixture(f), "Truth target counts")
   f <- mapping_benchmark_fixture()
@@ -108,16 +108,16 @@ test_that("paired resampling uses gene clusters, is reproducible and restores RN
   x <- score_fixture()
   set.seed(245)
   state <- .Random.seed
-  z <- compareIdMappings(x, "a", "b", n_boot = 200, seed = 7)
+  z <- compareId(x, "a", "b", n_boot = 200, seed = 7)
   expect_identical(.Random.seed, state)
   expect_equal(z$n_queries, 3)
   expect_equal(z$n_clusters, 2)
   expect_equal(z$correct_yield_difference, 1/3)
-  expect_equal(z, compareIdMappings(x, "a", "b", n_boot = 200, seed = 7))
+  expect_equal(z, compareId(x, "a", "b", n_boot = 200, seed = 7))
   expect_lte(z$lower, z$correct_yield_difference)
   expect_gte(z$upper, z$correct_yield_difference)
-  expect_error(compareIdMappings(x, "a", "a"), "Invalid")
-  one <- compareIdMappings(x, "a", "b", stratum = "alias", n_boot = 100)
+  expect_error(compareId(x, "a", "a"), "Invalid")
+  one <- compareId(x, "a", "b", stratum = "alias", n_boot = 100)
   expect_true(is.na(one$lower))
   expect_equal(one$interval_status, "insufficient_clusters")
 })
@@ -128,6 +128,6 @@ test_that("new RNG state is removed when resampling starts without one", {
   on.exit(if (had) assign(".Random.seed", previous, envir = .GlobalEnv) else
     if (exists(".Random.seed", envir = .GlobalEnv)) rm(".Random.seed", envir = .GlobalEnv))
   if (had) rm(".Random.seed", envir = .GlobalEnv)
-  compareIdMappings(score_fixture(), "a", "b", n_boot = 100)
+  compareId(score_fixture(), "a", "b", n_boot = 100)
   expect_false(exists(".Random.seed", envir = .GlobalEnv))
 })

@@ -71,7 +71,7 @@ compareORA <- function(gene_lists, universe, geneset, min_gset_size = 10,
   if (is.null(geneset)) stop("Supply a term and gene table.", call. = FALSE)
   universes <- if (grouped) universe[groups] else rep(list(universe), length(groups))
   qc <- Map(function(genes, bg) {
-    checkEnrichInput(genes, method = "ORA", universe = bg, geneset = geneset,
+    checkEnrich(genes, method = "ORA", universe = bg, geneset = geneset,
                      min_gset_size = min_gset_size, max_gset_size = max_gset_size,
                      ora_background = ora_background)
   }, gene_lists, universes)

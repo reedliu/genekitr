@@ -2,7 +2,7 @@ test_that("annotation comparison reports changed members and matched testing fam
   reference <- data.frame(term = c("T1", "T1", "T2", "T2"), gene = c("A", "B", "D", "E"))
   comparison <- data.frame(term = c("T1", "T1", "T3", "T3", "T4"),
                            gene = c("A", "C", "B", "C", "A"))
-  result <- compareAnnotationVersions(c("A", "C", "C"), LETTERS[1:6], reference,
+  result <- compareAnno(c("A", "C", "C"), LETTERS[1:6], reference,
                                        comparison, min_gset_size = 2)
   expect_identical(result$terms$tested_in, c("both", "reference", "comparison", "neither"))
   expect_equal(result$summary$tested_both, 1)
@@ -11,7 +11,7 @@ test_that("annotation comparison reports changed members and matched testing fam
   t1 <- subset(result$membership_changes, term_id == "T1")
   expect_equal(t1$gene_id, c("C", "B"))
   expect_equal(t1$foreground, c(TRUE, FALSE))
-  expect_error(compareAnnotationVersions("Z", LETTERS[1:6], reference, comparison), "universe")
+  expect_error(compareAnno("Z", LETTERS[1:6], reference, comparison), "universe")
 })
 
 test_that("ratios accept numbers and fractions with useful missing values", {

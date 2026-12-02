@@ -11,7 +11,7 @@
 #'   needs to be installed or started or the selection was canceled.
 #' @seealso \code{getPubmed}
 #' @export
-setupPubmedModel <- function(model = pubmedModel(), progress = interactive()) {
+setModel <- function(model = pubmedModel(), progress = interactive()) {
   choose <- missing(model) && interactive()
   model <- pubmedModel(model)
   if (!is.logical(progress) || length(progress) != 1L || is.na(progress)) {
@@ -19,7 +19,7 @@ setupPubmedModel <- function(model = pubmedModel(), progress = interactive()) {
   }
   installed <- pubmedOllamaModels()
   if (is.null(installed)) {
-    message("Install and open the Ollama app, then rerun setupPubmedModel().\n",
+    message("Install and open the Ollama app, then rerun setModel().\n",
             "macOS or Windows installer: https://ollama.com/download")
     return(invisible(FALSE))
   }
@@ -197,3 +197,7 @@ pubmedOllamaRequest <- function(path, payload = NULL, timeout = 5, on_data = NUL
   if (!is.null(on_data)) return(curl::curl_fetch_stream(url, on_data, handle = handle))
   curl::curl_fetch_memory(url, handle = handle)
 }
+
+#' @rdname setModel
+#' @export
+setupPubmedModel <- setModel

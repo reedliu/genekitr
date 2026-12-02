@@ -28,9 +28,9 @@ terms <- c("GO:0034340", "GO:0006955", "GO:0006954")
 annotation <- AnnotationDbi::select(org.Hs.eg.db::org.Hs.eg.db, keys = terms,
                                     keytype = "GOALL", columns = "SYMBOL")
 gs <- unique(na.omit(annotation[c("GOALL", "SYMBOL")]))
-ora <- cellEnrichment(de, gs, scope = "all_tested", direction = "up",
+ora <- cellEnrich(de, gs, scope = "all_tested", direction = "up",
                       reference = "B cells")
-gsea <- cellEnrichment(de, gs, scope = "all_tested", method = "GSEA",
+gsea <- cellEnrich(de, gs, scope = "all_tested", method = "GSEA",
                        reference = "B cells")
 
 for (fit in list(ora, gsea)) {

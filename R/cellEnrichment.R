@@ -28,7 +28,7 @@
 #'   in the effective universe or ranking. \code{drivers} links observed ORA
 #'   contributors or GSEA leading-edge genes to input rows and statistics.
 #'   \code{mapping} contains the mapping decisions and candidate evidence.
-#'   Pass the result directly to \code{exportEnrichment()} for review and replay.
+#'   Pass the result directly to \code{exportEnrich()} for review and replay.
 #' @details The caller declares input completeness. When a reference is supplied,
 #'   strict ID mapping excludes unresolved inputs. All rows that resolve to the
 #'   same gene within a group are excluded and flagged as \code{duplicate_gene}.
@@ -44,10 +44,10 @@
 #'                  log2fc = c(1.2, 0.1, 0.3, 1.4),
 #'                  p_adjust = c(0.01, 0.8, 0.6, 0.02))
 #' gs <- data.frame(term = c("T1", "T2"), gene = c("A", "B"))
-#' x <- cellEnrichment(de, gs, scope = "all_tested", min_gset_size = 1)
+#' x <- cellEnrich(de, gs, scope = "all_tested", min_gset_size = 1)
 #' x$drivers
 #' geneContext(x, "A")
-cellEnrichment <- function(de, geneset, scope = "unknown", method = c("ORA", "GSEA"),
+cellEnrich <- function(de, geneset, scope = "unknown", method = c("ORA", "GSEA"),
                            gene_col = "gene_id", group_col = "group",
                            effect_col = "log2fc", p_adjust_col = "p_adjust",
                            score_col = "stat", eligible_col = NULL,
@@ -149,3 +149,7 @@ auditCellIds <- function(id, reference, metadata) {
                             gene_id = gene_id, status = status),
        metadata = c(list(policy = "as_supplied"), metadata))
 }
+
+#' @rdname cellEnrich
+#' @export
+cellEnrichment <- cellEnrich

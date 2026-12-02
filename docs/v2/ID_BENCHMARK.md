@@ -107,7 +107,7 @@ candidate sets. They should not be ranked without considering task and policy.
 
 ## Uncertainty and paired comparisons
 
-compareIdMappings() reports the A-minus-B difference in unique correct yield.
+compareId() reports the A-minus-B difference in unique correct yield.
 Paired cluster bootstrap resamples target-gene clusters with all their queries,
 2,000 replicates, fixed seed 20261130, percentile 95% intervals. Errors and
 unsupported runs remain failures in the end-to-end yield denominator.

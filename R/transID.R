@@ -52,14 +52,7 @@
 #' @param addinfo Set to \code{TRUE} to append the available gene
 #'   functional summary as \code{summary}. The versioned model-organism
 #'   annotations also provide a \code{summary_source} column. Missing
-#'   summaries are NA. With \code{translate = TRUE}, also return the source
-#'   gene name.
-#' @param translate Set to \code{TRUE} to add \code{gene_name_zh} and
-#'   \code{summary_zh} using the local model configured with
-#'   \code{setupPubmedModel()}. Set \code{addinfo = TRUE} to return the
-#'   English annotations alongside the Chinese columns.
-#'   Missing source text or failed translations yield NA in the corresponding
-#'   Chinese column. Successful translations are reused in the current R session.
+#'   summaries are NA.
 #' @importFrom dplyr filter pull select distinct arrange all_of if_any
 #' @importFrom rlang .data
 #'
@@ -90,8 +83,7 @@
 #' With term input, the \code{geneset_annotation} attribute records available
 #' collection provenance and \code{mapping_audit} contains audits for the
 #' member conversion batches.
-#' To preview a large pathway, expand the term first and translate a subset of
-#' its genes.
+#' @seealso \code{explainBio()} for a concise explanation of selected genes.
 #' @export
 #'
 #' @examples
@@ -130,8 +122,7 @@ transId <- function(id,
                     symbol_conflicts = c("prioritize", "abstain", "crosscheck"),
                     alias_policy = c("prioritize", "nomenclature"),
                     geneset = NULL,
-                    addinfo = FALSE,
-                    translate = FALSE) {
+                    addinfo = FALSE) {
 
   #--- args ---#
   hgVersion <- match.arg(hgVersion)
@@ -156,10 +147,6 @@ transId <- function(id,
   if (!is.logical(addinfo) || length(addinfo) != 1L || is.na(addinfo)) {
     stop("'addinfo' must be TRUE or FALSE.", call. = FALSE)
   }
-  if (!is.logical(translate) || length(translate) != 1L || is.na(translate)) {
-    stop("'translate' must be TRUE or FALSE.", call. = FALSE)
-  }
-  include_summary <- addinfo || translate
   terms <- transIdTerms(id, geneset)
   if (is.null(terms)) {
     org <- mapEnsOrg(tolower(org))
@@ -168,46 +155,30 @@ transId <- function(id,
   }
 
   configured <- missing(entrez_reference)
-  legacy_info <- local({
+  summaries <- local({
     info <- NULL
-    function() {
-      if (is.null(info)) info <<- legacySummaryTable(org, hgVersion, include_names = translate)
-      info
+    function(ids) {
+      if (!length(ids) || all(is.na(ids))) return(rep(NA_character_, length(ids)))
+      if (is.null(info)) info <<- legacySummaryTable(org, hgVersion)
+      refseqSummaryByEntrez(info, ids)
     }
   })
-  summaries <- function(ids) {
-    if (all(is.na(ids))) return(rep(NA_character_, length(ids)))
-    refseqSummaryByEntrez(legacy_info(), ids)
-  }
-  gene_names <- if (translate) function(ids) {
-    if (all(is.na(ids))) return(rep(NA_character_, length(ids)))
-    geneNamesByEntrez(legacy_info(), ids)
-  }
   convert <- function(keys, keep_na, input_type = NULL, allow_unmatched = FALSE) {
     convertGeneIds(keys, transTo, org, unique, keep_na, hgVersion, fallback,
                    mouse_reference, entrez_reference, ensembl_id, symbol_conflicts,
-                   alias_policy, configured, include_summary, summaries, input_type, allow_unmatched,
-                   gene_names)
+                   alias_policy, configured, addinfo, summaries, input_type, allow_unmatched)
   }
-  result <- if (!is.null(terms)) {
+  if (!is.null(terms)) {
     if (!is.null(ensembl_id)) stop("'ensembl_id' requires gene-only input.", call. = FALSE)
-    transGeneSets(id, terms, org, geneset, convert, transTo, keepNA, include_summary, translate)
-  } else {
-    convert(id, keepNA)
+    return(transGeneSets(id, terms, org, geneset, convert, transTo, keepNA, addinfo))
   }
-  if (translate) {
-    result <- translateGeneAnnotations(result)
-    if (!addinfo) result[c("summary", "gene_name", "summary_source")] <- NULL
-  }
-  result
+  convert(id, keepNA)
 }
 
 convertGeneIds <- function(id, transTo, org, unique, keepNA, hgVersion, fallback,
                            mouse_reference, entrez_reference, ensembl_id, symbol_conflicts,
                            alias_policy, configured, addinfo, summaries, input_type,
-                           allow_unmatched, gene_names = NULL) {
-  addname <- !is.null(gene_names)
-  details <- c(if (addinfo) "summary", if (addname) "gene_name")
+                           allow_unmatched) {
 
   if (configured && is.null(mouse_reference)) {
     manifest_url <- sharedAnnotationURL(org, hgVersion)
@@ -217,13 +188,13 @@ convertGeneIds <- function(id, transTo, org, unique, keepNA, hgVersion, fallback
       }
       return(sharedTransId(id, transTo, org, unique, keepNA, manifest_url,
                            fallback == "orgdb", ensembl_id, symbol_conflicts, alias_policy,
-                           addinfo, summaries, addname))
+                           addinfo, summaries))
     }
     if (is.null(manifest_url) && fallback == "none" && is.null(ensembl_id) &&
         symbol_conflicts == "prioritize" && alias_policy == "prioritize") {
       snapshot <- speciesAnnotation(org, hgVersion)
       if (!is.null(snapshot)) {
-        return(querySpeciesAnnotation(snapshot, id, unique, keepNA, transTo, addinfo, addname))
+        return(querySpeciesAnnotation(snapshot, id, unique, keepNA, transTo, addinfo))
       }
     }
   }
@@ -264,7 +235,7 @@ convertGeneIds <- function(id, transTo, org, unique, keepNA, hgVersion, fallback
     }
     result <- evidenceEntrez(id, entrez_reference, org, unique, keepNA, use_orgdb,
                              ensembl_id, symbol_conflicts, alias_policy, transTo,
-                             summaries = if (addinfo) summaries, gene_names = gene_names)
+                             summaries = if (addinfo) summaries)
     if (addinfo && org %in% c("hsapiens", "mmusculus")) {
       attr(result, "summary_source") <- "legacy Genekitr gene annotation"
     }
@@ -281,7 +252,6 @@ convertGeneIds <- function(id, transTo, org, unique, keepNA, hgVersion, fallback
       result$summary <- refseqSummaryByEntrez(annotation, result$entrezid)
       attr(result, "summary_source") <- "legacy Genekitr gene annotation"
     }
-    if (addname) result$gene_name <- geneNamesByEntrez(annotation, result$entrezid)
     return(result)
   }
   if (use_orgdb) {
@@ -305,8 +275,7 @@ convertGeneIds <- function(id, transTo, org, unique, keepNA, hgVersion, fallback
       result <- info[c("input_id", transTo)]
       if (addinfo) {
         result$summary <- refseqSummary(info)
-        if (addname) result$gene_name <- annotationText(info, "gene_name")
-        return(collapseMappedSummary(result, c("input_id", transTo), details))
+        return(collapseMappedSummary(result, c("input_id", transTo)))
       }
       distinct(result)
     }, error = function(e) {
@@ -314,7 +283,7 @@ convertGeneIds <- function(id, transTo, org, unique, keepNA, hgVersion, fallback
         if (use_orgdb) return(data.frame(input_id = character(), entrezid = character()))
         if (allow_unmatched) {
           result <- data.frame(input_id = if (keepNA) keys else character())
-          for (column in c(transTo, details)) {
+          for (column in c(transTo, if (addinfo) "summary")) {
             result[[column]] <- rep(NA_character_, nrow(result))
           }
           return(result)
@@ -336,7 +305,6 @@ convertGeneIds <- function(id, transTo, org, unique, keepNA, hgVersion, fallback
     res <- supplementEntrez(original_id, id, res, unique_only = unique,
                             keep_na = keepNA, org = org)
     if (addinfo) res$summary <- summaries(res$entrezid)
-    if (addname) res$gene_name <- gene_names(res$entrezid)
     id <- original_id
   } else {
     if (all(id %>% stringr::str_detect(., "ENS"), na.rm = TRUE)) {

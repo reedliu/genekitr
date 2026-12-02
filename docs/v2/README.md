@@ -9,7 +9,7 @@ experimental; the upstream package and published web server remain separate.
 ## Implemented development capabilities
 
 - An opt-in offline ID audit API, auditId().
-- An opt-in enrichment input diagnostic API, checkEnrichInput(), with ranking,
+- An opt-in enrichment input diagnostic API, checkEnrich(), with ranking,
   foreground/background and gene-set coverage checks.
 - One mapping row for every original input, including repeats and missing values.
 - Candidate evidence with reference row numbers, exact/alias match types,
@@ -69,7 +69,7 @@ more than one. selected is a policy outcome, not a confidence score.
 Run the isolated regression suite:
 
 ~~~sh
-Rscript -e 'source("R/auditId.R"); source("R/checkEnrichInput.R"); testthat::test_dir("tests/testthat", reporter = "summary", stop_on_failure = TRUE)'
+Rscript -e 'source("R/auditId.R"); source("R/checkEnrich.R"); testthat::test_dir("tests/testthat", reporter = "summary", stop_on_failure = TRUE)'
 ~~~
 
 ## Next increments

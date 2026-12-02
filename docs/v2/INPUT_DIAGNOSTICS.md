@@ -2,7 +2,7 @@
 
 Available in the experimental develop/v2 package build 1.3.0.9001.
 
-checkEnrichInput() is an opt-in diagnostic API. It does not run ORA/GSEA, perform
+checkEnrich() is an opt-in diagnostic API. It does not run ORA/GSEA, perform
 ID conversion, sort ranks, discard input rows, or change the existing analysis
 functions. It runs offline.
 
@@ -16,7 +16,7 @@ whether upstream significance filtering was applied.
 ranks <- c(A = 3, B = 1, C = -1, D = -2)
 gs <- data.frame(term = c("T1", "T1", "T2", "T2"),
                  gene = c("A", "B", "C", "D"))
-qc <- checkEnrichInput(
+qc <- checkEnrich(
   ranks, method = "GSEA", geneset = gs,
   ranked_scope = "all_tested", min_gset_size = 1
 )
@@ -36,7 +36,7 @@ scope remains unassessed rather than being inferred.
 Use the genes eligible for selection in the experiment as the background.
 
 ~~~r
-ora_qc <- checkEnrichInput(
+ora_qc <- checkEnrich(
   c("A", "C"), method = "ORA",
   universe = c("A", "B", "C", "D", "UNANNOTATED"),
   geneset = gs, min_gset_size = 1
@@ -97,7 +97,7 @@ de <- data.frame(
 )
 gs <- data.frame(term = c("signal", "signal", "other", "other"),
                  gene = c("a", "b", "d", "e"))
-x <- cellEnrichment(de, gs, scope = "all_tested", id_reference = ref,
+x <- cellEnrich(de, gs, scope = "all_tested", id_reference = ref,
                     id_metadata = list(release = "synthetic-1"),
                     min_gset_size = 1, reference = "NK")
 x$row_audit
@@ -105,7 +105,7 @@ x$background
 x$comparison
 subset(x$drivers, term_id == "signal")
 geneContext(x, "a")
-exportEnrichment(x, tempfile("cell-enrichment-"))
+exportEnrich(x, tempfile("cell-enrichment-"))
 ~~~
 
 Both NK inputs for gene `a` are flagged as `duplicate_gene`. The T input
