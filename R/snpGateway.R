@@ -124,8 +124,22 @@ querySnpGateway <- function(id, assembly, url) {
   } else {
     table <- snpResultRow(1L, NA_character_, assembly)[FALSE, -1L]
   }
-  selectSnpRows(table, split(seq_len(nrow(table)), table$input_rsid),
-                id, assembly, manifest$ensembl_release)
+  result <- selectSnpRows(table, split(seq_len(nrow(table)), table$input_rsid),
+                          id, assembly, manifest$ensembl_release)
+  # An existing shard can lack an ID added in a newer release.
+  manifest_age <- difftime(Sys.time(), file.mtime(latest), units = "hours")
+  if (has_local && !length(missing) && any(result$status == "not_covered") &&
+      isTRUE(manifest_age >= 24)) {
+    fresh <- tryCatch(readSnpGatewayManifest(fetchSnpGateway(url, assembly), assembly),
+                      error = function(e) NULL)
+    if (!is.null(fresh)) {
+      save_manifest(fresh)
+      if (!identical(fresh$version, manifest$version)) {
+        return(querySnpGateway(id, assembly, url))
+      }
+    }
+  }
+  result
 }
 
 queryStagedSnp <- function(id, assembly, url) {

@@ -128,3 +128,54 @@ test_that("the private gateway is queried only for misses when the public pilot 
   expect_identical(result$input_row, 1:3)
   expect_identical(result$rsid, c("rs1", "rs2", "rs1"))
 })
+
+test_that("an outdated cached shard is refreshed after an uncovered SNP query", {
+  skip_if_not(exists("local_mocked_bindings", asNamespace("testthat"), inherits = FALSE))
+  skip_if_not(requireNamespace("genekitr", quietly = TRUE))
+  url <- "https://gateway.example"
+  withr::local_envvar(c(R_USER_CACHE_DIR = withr::local_tempdir()))
+  withr::local_options(genekitr.snp_gateway_url = url, genekitr.snp_pilot = FALSE)
+  shard_key <- function(id) substr(digest::digest(id, algo = "sha256", serialize = FALSE), 1L, 2L)
+  candidates <- paste0("rs", seq_len(257L))
+  keys <- vapply(candidates, shard_key, character(1))
+  key <- keys[anyDuplicated(keys)]
+  ids <- candidates[keys == key][1:2]
+  fixture <- genekitr:::snpResultRow
+  row <- function(id) fixture(1L, id, "GRCh38", id, release = 116L)[-1]
+  artifact <- function(ids, version) {
+    path <- tempfile(fileext = ".fst")
+    on.exit(unlink(path))
+    fst::write_fst(do.call(rbind, lapply(ids, row)), path)
+    contents <- readBin(path, "raw", n = file.size(path))
+    list(
+      contents = jsonlite::base64_enc(contents),
+      manifest = list(schema = 1L, assembly = "GRCh38", version = strrep(version, 64L),
+        ensembl_release = 116L, coverage = "pilot", shards = setNames(list(list(
+          bytes = length(contents), sha256 = digest::digest(contents, algo = "sha256", serialize = FALSE)
+        )), key))
+    )
+  }
+
+  release <- artifact(ids[1L], "a")
+  requests <- 0L
+  testthat::local_mocked_bindings(
+    fetchSnpGateway = function(url, assembly, request = NULL) {
+      requests <<- requests + 1L
+      if (is.null(request)) return(release$manifest)
+      list(shards = setNames(list(release$contents), key))
+    },
+    .package = "genekitr"
+  )
+  expect_equal(genekitr::genInfo(ids[1L])$status, "annotated")
+  expect_equal(requests, 2L)
+  manifest_path <- list.files(tools::R_user_dir("genekitr", "cache"), pattern = "^latest[.]json$",
+                              full.names = TRUE, recursive = TRUE)
+  Sys.setFileTime(manifest_path, Sys.time() - 25 * 3600)
+  expect_equal(genekitr::genInfo(ids[1L])$status, "annotated")
+  expect_equal(requests, 2L)
+  release <- artifact(ids, "b")
+  expect_equal(genekitr::genInfo(ids)$status, rep("annotated", 2L))
+  expect_equal(requests, 5L)
+  expect_equal(genekitr::genInfo(ids)$status, rep("annotated", 2L))
+  expect_equal(requests, 5L)
+})
