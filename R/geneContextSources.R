@@ -1,9 +1,9 @@
-contextJson <- function(url, query = NULL) {
+contextJson <- function(url, query = NULL, timeout = 20) {
   if (length(query)) {
     encoded <- vapply(query, utils::URLencode, character(1L), reserved = TRUE)
     url <- paste0(url, "?", paste(names(encoded), encoded, sep = "=", collapse = "&"))
   }
-  handle <- curl::new_handle(connecttimeout = 5, timeout = 20)
+  handle <- curl::new_handle(connecttimeout = 5, timeout = timeout)
   response <- curl::curl_fetch_memory(url, handle = handle)
   if (response$status_code == 404L) return(NULL)
   if (response$status_code != 200L) {

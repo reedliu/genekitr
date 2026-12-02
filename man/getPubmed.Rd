@@ -12,13 +12,16 @@ getPubmed(
   aliases = NULL,
   publication_type = NULL,
   journal_issn = NULL,
-  sort = c("relevance", "cited", "date")
+  sort = c("relevance", "cited", "date"),
+  trend = FALSE,
+  excel = NULL
 )
 }
 \arguments{
 \item{term}{query terms e.g. gene id, GO/KEGG pathway}
 
-\item{add_term}{other searching terms Default is NULL}
+\item{add_term}{Context phrases to match together, or a named list of
+phrase vectors for separate fields in evidence mode.}
 
 \item{num}{Maximum records to return per query. Default is 100.}
 
@@ -33,11 +36,20 @@ in evidence mode, for example `"review"` or `"clinical trial"`.}
 
 \item{sort}{Article ordering in evidence mode. Use relevance, citation
 count, or date.}
+
+\item{trend}{Return annual counts and a ggplot trend in evidence mode.}
+
+\item{excel}{Optional path to a new XLSX file containing all matching
+records. Unfinished downloads resume when rerun with the same arguments
+and path.}
 }
 \value{
 A named list of PubMed record tables. With `evidence = TRUE`,
   each gene has a summary of hits, the returned papers, exact queries
-  and retrieval provenance.
+  and retrieval provenance. With `trend = TRUE`, each gene also has
+  `trend` and `plot` entries. With `excel`, each gene includes the
+  workbook path. A named list in `add_term` returns evidence for each field
+  under `contexts`.
 }
 \description{
 PubMed<https://pubmed.ncbi.nlm.nih.gov/> is a free search engine accessing primarily the database of references
@@ -50,6 +62,9 @@ Evidence mode searches PubMed-indexed records via Europe PMC.
   query total, the context query total and the total after the optional
   publication type and journal filters. Search hits measure mentions. Article metadata,
   abstracts and links support review of relevance and study design.
+  Annual counts use publication years from all matches under the specified
+  filters. The workbook contains all matched records and the search queries.
+  Each of `trend`, `excel` and a named list of contexts enables evidence mode.
 }
 \examples{
 \donttest{

@@ -1,5 +1,5 @@
 test_that("context cards retain healthy tissue and distinguish an unavailable atlas", {
-  lookup <- function(url, query) {
+  lookup <- function(url, query, ...) {
     if (endsWith(url, "/reference/gene")) {
       expect_identical(unname(query["gencodeVersion"]), "v26")
       return(list(data = data.frame(geneSymbol = "TP53", gencodeId = "ENSG00000141510.16")))
@@ -25,7 +25,7 @@ test_that("context cards retain healthy tissue and distinguish an unavailable at
 })
 
 test_that("evidence records full search totals, filters and the retrieved papers", {
-  lookup <- function(url, query) {
+  lookup <- function(url, query, ...) {
     q <- unname(query["query"])
     expect_match(q, "SRC:MED", fixed = TRUE)
     expect_match(q, 'TITLE_ABS:"TP53" OR TITLE_ABS:"p53"', fixed = TRUE)
@@ -54,7 +54,7 @@ test_that("evidence records full search totals, filters and the retrieved papers
 })
 
 test_that("literature results survive a failed supplementary count", {
-  lookup <- function(url, query) {
+  lookup <- function(url, query, ...) {
     if (query[["resultType"]] == "core") return(list(hitCount = 0))
     stop("Timeout")
   }
