@@ -1,43 +1,62 @@
 #' Look up gene expression in public human datasets
 #'
-#' @param id One or more human gene symbols, Ensembl gene IDs, or Entrez
-#'   Gene IDs. GTEx and HPA accept symbols and Ensembl IDs.
-#' @param atlas One or more of `"gtex"`, `"tcga"`, `"immune"` or `"dev"`.
+#' @param id One or more human gene symbols or Ensembl gene IDs. A single
+#'   string can contain a list separated by spaces, commas or newlines.
+#'   TCGA and BrainSpan also accept Entrez Gene IDs.
+#' @param atlas One or more of `"gtex"`, `"tcga"`, `"immune"`, `"dev"`
+#'   or `"cell"` for the HPA single-cell atlas.
 #' @param study One or more TCGA cancer codes for UCSC Xena, such as
 #'   `"BRCA"` or `c("BRCA", "LUAD")`. The default uses all available
 #'   cancer types. A cBioPortal PanCancer Atlas study ID selects that profile.
 #' @return A list with long-format expression values in `data`, lookup
-#'   status in `status` and source metadata in `sources`.
-#' @details GTEx v8 returns tissue median TPM and HPA returns immune-cell
-#'   nTPM. TCGA and BrainSpan return a median, quartiles, and sample and
-#'   donor counts where available. Xena expression is on its published
-#'   log2(norm_value + 1) scale and summarized by cancer and sample type.
-#'   Units and groups travel with each row.
-#'   Comparisons should use compatible measurement scales and cohorts.
+#'   status in `status`, source metadata in `sources`, expression peaks in
+#'   `top`, and TCGA tumor and normal comparisons in `contrast`.
+#' @details GTEx v8 returns tissue median TPM. HPA returns immune-cell nTPM
+#'   and cell-type nCPM from its single-cell atlas. Within each of these
+#'   sources, `top` shows up to three ranks of positive expression and the
+#'   number of groups at or above half the peak. Ties share the same rank.
+#'   BrainSpan returns brain-region summaries by developmental stage.
+#'   For Xena, `contrast` compares donor medians in primary tumor and solid
+#'   tissue normal within each cancer type on the published log2(norm_value
+#'   + 1) scale. When both sample types are available for the same donor,
+#'   it also gives the median within-donor difference. Counts below ten
+#'   flag limited group or paired evidence. `opposite_direction` flags
+#'   disagreement between the paired and overall directions. Differences
+#'   are descriptive.
 #' @export
 geneExpr <- function(id, atlas = "gtex", study = NULL) {
   if ((!is.character(id) && !is.numeric(id)) || !is.null(dim(id)) || !length(id)) {
     stop("Supply one or more human gene IDs.", call. = FALSE)
   }
-  atlas <- unique(match.arg(atlas, c("gtex", "tcga", "immune", "dev"), several.ok = TRUE))
+  atlas <- unique(match.arg(atlas, c("gtex", "tcga", "immune", "dev", "cell"), several.ok = TRUE))
   if ("tcga" %in% atlas && !is.null(study) && !isExprPortalStudy(study) &&
       (!is.character(study) || !length(study) || anyNA(study) ||
        any(!grepl("^[A-Za-z]{2,5}$", study)))) {
     stop("Supply TCGA cancer codes or a cBioPortal PanCancer Atlas study ID.", call. = FALSE)
   }
   ids <- trimws(as.character(id))
+  if (length(ids) == 1L && !is.na(ids) && nzchar(ids)) {
+    pieces <- strsplit(ids, "[,;[:space:]，、]+")[[1L]]
+    if (any(nzchar(pieces))) ids <- pieces[nzchar(pieces)]
+  }
   result <- lapply(atlas, function(source) {
     data <- NULL
     error <- NULL
+    contrast <- NULL
     if (any(!is.na(ids) & nzchar(ids))) {
       data <- tryCatch(switch(source, gtex = exprGtex(ids), tcga = {
                                 if (isExprPortalStudy(study)) exprTcga(ids, study) else exprXena(ids, study)
                               },
-                              immune = exprImmune(ids), dev = exprBrainSpan(ids)),
+                              immune = exprImmune(ids), dev = exprBrainSpan(ids),
+                              cell = exprSingleCell(ids)),
                        error = function(e) {
                          error <<- conditionMessage(e)
                          NULL
                        })
+      if (identical(source, "tcga") && !isExprPortalStudy(study)) {
+        contrast <- data$contrast
+        data <- data$data
+      }
     }
     status <- rep(if (is.null(error)) "not_found" else "unavailable", length(ids))
     status[is.na(ids) | !nzchar(ids)] <- "missing_input"
@@ -45,15 +64,18 @@ geneExpr <- function(id, atlas = "gtex", study = NULL) {
     status <- data.frame(input_row = seq_along(ids), input_id = ids, atlas = source,
                          status = status, message = if (is.null(error)) NA_character_ else error)
     if (!is.null(data)) data$atlas <- rep(source, nrow(data))
-    list(data = data, status = status)
+    list(data = data, status = status, contrast = contrast)
   })
   data <- dplyr::bind_rows(lapply(result, "[[", "data"))
   if (!ncol(data)) {
     data <- exprRows(integer(), character(), character(), character(), numeric(), character())
     data$atlas <- character()
   }
-  list(data = data, status = dplyr::bind_rows(lapply(result, "[[", "status")),
-       sources = dplyr::bind_rows(lapply(atlas, exprSource, study = study)))
+  structure(list(data = data, status = dplyr::bind_rows(lapply(result, "[[", "status")),
+                 sources = dplyr::bind_rows(lapply(atlas, exprSource, study = study)),
+                 top = exprTop(data),
+                 contrast = dplyr::bind_rows(c(list(exprEmptyContrast()), lapply(result, "[[", "contrast")))),
+            class = "genekitr_expr")
 }
 
 exprSource <- function(atlas, study = NULL) {
@@ -63,6 +85,8 @@ exprSource <- function(atlas, study = NULL) {
                    "GTEx_Analysis_2017-06-05_v8_RNASeQCv1.1.9_gene_median_tpm.gct.gz")),
     immune = data.frame(atlas = atlas, release = "HPA Immune Cell",
       unit = "nTPM", url = "https://www.proteinatlas.org/download/tsv/rna_immune_cell.tsv.zip"),
+    cell = data.frame(atlas = atlas, release = "HPA Single Cell Type",
+      unit = "nCPM", url = "https://www.proteinatlas.org/download/tsv/rna_single_cell_type.tsv.zip"),
     dev = data.frame(atlas = atlas, release = "BrainSpan RNA-seq, Gencode v10", unit = "RPKM",
       url = "https://www.brainspan.org/api/v2/well_known_file_download/267666525"),
     tcga = if (isExprPortalStudy(study)) {
@@ -82,7 +106,7 @@ isExprPortalStudy <- function(study) {
 # Cache versioned source archives independently of the user's queries.
 exprArchive <- function(atlas) {
   file <- switch(atlas, gtex = "gtex-v8.gct.gz", immune = "hpa-immune-cell.zip",
-                 dev = "brainspan-gencode-v10.zip")
+                 dev = "brainspan-gencode-v10.zip", cell = "hpa-single-cell-type.zip")
   overrides <- getOption("genekitr.expr_files")
   if (!is.null(overrides[[atlas]])) return(overrides[[atlas]])
   directory <- file.path(tools::R_user_dir("genekitr", "cache"), "expression")
@@ -105,8 +129,8 @@ exprArchive <- function(atlas) {
     valid <- length(header) == 3L && startsWith(header[3L], "Name\tDescription\t")
   } else {
     members <- utils::unzip(temporary, list = TRUE)$Name
-    expected <- if (atlas == "immune") "rna_immune_cell.tsv" else
-      c("rows_metadata.csv", "columns_metadata.csv", "expression_matrix.csv")
+    expected <- switch(atlas, immune = "rna_immune_cell.tsv", cell = "rna_single_cell_type.tsv",
+                       dev = c("rows_metadata.csv", "columns_metadata.csv", "expression_matrix.csv"))
     valid <- all(expected %in% members)
   }
   if (!valid) stop("Expression reference has an unexpected file format.", call. = FALSE)

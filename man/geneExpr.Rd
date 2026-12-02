@@ -7,27 +7,36 @@
 geneExpr(id, atlas = "gtex", study = NULL)
 }
 \arguments{
-\item{id}{One or more human gene symbols, Ensembl gene IDs, or Entrez
-Gene IDs. GTEx and HPA accept symbols and Ensembl IDs.}
+\item{id}{One or more human gene symbols or Ensembl gene IDs. A single
+string can contain a list separated by spaces, commas or newlines.
+TCGA and BrainSpan also accept Entrez Gene IDs.}
 
-\item{atlas}{One or more of `"gtex"`, `"tcga"`, `"immune"` or `"dev"`.}
+\item{atlas}{One or more of \code{"gtex"}, \code{"tcga"}, \code{"immune"}, \code{"dev"}
+or \code{"cell"} for the HPA single-cell atlas.}
 
 \item{study}{One or more TCGA cancer codes for UCSC Xena, such as
-`"BRCA"` or `c("BRCA", "LUAD")`. The default uses all available
+\code{"BRCA"} or \code{c("BRCA", "LUAD")}. The default uses all available
 cancer types. A cBioPortal PanCancer Atlas study ID selects that profile.}
 }
 \value{
-A list with long-format expression values in `data`, lookup status in
-`status` and source metadata in `sources`.
+A list with long-format expression values in \code{data}, lookup
+status in \code{status}, source metadata in \code{sources}, expression peaks in
+\code{top}, and TCGA tumor and normal comparisons in \code{contrast}.
 }
 \description{
 Look up gene expression in public human datasets
 }
 \details{
-GTEx v8 returns tissue median TPM and HPA returns immune-cell nTPM.
-TCGA and BrainSpan return a median, quartiles, and sample and donor counts
-where available. Xena expression is on its published log2(norm_value + 1)
-scale and summarized by cancer and sample type. Units and groups travel
-with each row. Comparisons should
-use compatible measurement scales and cohorts.
+GTEx v8 returns tissue median TPM. HPA returns immune-cell nTPM
+and cell-type nCPM from its single-cell atlas. Within each of these
+sources, \code{top} shows up to three ranks of positive expression and the
+number of groups at or above half the peak. Ties share the same rank.
+BrainSpan returns brain-region summaries by developmental stage.
+For Xena, \code{contrast} compares donor medians in primary tumor and solid
+tissue normal within each cancer type on the published log2(norm_value
++ 1) scale. When both sample types are available for the same donor,
+it also gives the median within-donor difference. Counts below ten
+flag limited group or paired evidence. \code{opposite_direction} flags
+disagreement between the paired and overall directions. Differences
+are descriptive.
 }

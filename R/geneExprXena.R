@@ -118,14 +118,70 @@ exprXena <- function(ids, study) {
     samples <- samples[samples$cancer %in% cancer, , drop = FALSE]
   }
   batches <- split(genes, (seq_along(genes) - 1L) %/% 12L)
-  summaries <- lapply(batches, function(group) {
+  results <- lapply(batches, function(group) {
     values <- exprXenaFetch(exprXenaDataset, samples$sample_id, group)
-    dplyr::bind_rows(lapply(which(symbols %in% group), function(i) {
-      values_for_gene <- suppressWarnings(as.numeric(values[[match(symbols[i], group)]]))
-      exprSummary(values_for_gene, samples$cancer, samples$donor, i, ids[i], symbols[i],
-                  exprXenaUnit, sample_types = samples$sample_type)
-    }))
+    lapply(which(symbols %in% group), function(i) {
+      expression <- suppressWarnings(as.numeric(values[[match(symbols[i], group)]]))
+      summary <- exprSummary(expression, samples$cancer, samples$donor, i, ids[i], symbols[i],
+                             exprXenaUnit, sample_types = samples$sample_type)
+      list(data = summary, contrast = exprXenaContrast(expression, samples, i, ids[i], symbols[i], summary))
+    })
   })
-  result <- dplyr::bind_rows(summaries)
-  if (nrow(result)) result[order(result$input_row), , drop = FALSE] else result
+  results <- do.call(c, results)
+  data <- dplyr::bind_rows(lapply(results, "[[", "data"))
+  contrast <- dplyr::bind_rows(c(list(exprEmptyContrast()), lapply(results, "[[", "contrast")))
+  if (nrow(data)) data <- data[order(data$input_row), , drop = FALSE]
+  list(data = data,
+       contrast = contrast[order(contrast$input_row), , drop = FALSE])
+}
+
+exprEmptyContrast <- function() {
+  data.frame(input_row = integer(), input_id = character(), gene = character(), cancer = character(),
+             tumor_median = numeric(), normal_median = numeric(), delta = numeric(),
+             tumor_donors = integer(), normal_donors = integer(), paired_donors = integer(),
+             paired_delta = numeric(), unit = character(), status = character(),
+             paired_status = character(), opposite_direction = logical())
+}
+
+exprXenaContrast <- function(expression, samples, row, id, gene, summary) {
+  if (!nrow(summary)) return(exprEmptyContrast())
+  usable <- is.finite(expression) & !is.na(samples$donor) & nzchar(samples$donor)
+  primary <- which(usable & samples$sample_type %in% "Primary Tumor")
+  solid_normal <- which(usable & samples$sample_type %in% "Solid Tissue Normal")
+  tumors <- split(primary, samples$cancer[primary])
+  normals <- split(solid_normal, samples$cancer[solid_normal])
+  donor_medians <- function(rows) {
+    by_donor <- split(expression[rows], samples$donor[rows])
+    vapply(by_donor, stats::median, numeric(1))
+  }
+  cancers <- sort(unique(samples$cancer[!is.na(samples$cancer)]))
+  dplyr::bind_rows(lapply(cancers, function(cancer) {
+    tumor <- donor_medians(tumors[[cancer]])
+    normal <- donor_medians(normals[[cancer]])
+    paired <- intersect(names(tumor), names(normal))
+    comparison <- if (!length(tumor) && !length(normal)) {
+      "no_primary_or_normal"
+    } else if (!length(tumor)) {
+      "no_primary_tumor"
+    } else if (!length(normal)) {
+      "no_normal"
+    } else if (min(length(tumor), length(normal)) < 10L) {
+      "few_donors"
+    } else {
+      "available"
+    }
+    tumor_median <- unname(stats::median(tumor))
+    normal_median <- unname(stats::median(normal))
+    delta <- tumor_median - normal_median
+    paired_delta <- unname(stats::median(tumor[paired] - normal[paired]))
+    data.frame(input_row = row, input_id = id, gene = gene, cancer = cancer,
+               tumor_median = tumor_median, normal_median = normal_median,
+               delta = delta, tumor_donors = length(tumor),
+               normal_donors = length(normal), paired_donors = length(paired),
+               paired_delta = paired_delta,
+               unit = exprXenaUnit, status = comparison,
+               paired_status = if (!length(paired)) "no_pairs" else
+                 if (length(paired) < 10L) "few_pairs" else "available",
+               opposite_direction = sign(delta) * sign(paired_delta) < 0)
+  }))
 }

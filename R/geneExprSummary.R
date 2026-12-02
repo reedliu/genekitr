@@ -1,0 +1,66 @@
+exprTop <- function(data) {
+  columns <- c("input_row", "input_id", "gene", "atlas", "group", "unit", "expression")
+  empty <- data[FALSE, columns, drop = FALSE]
+  empty$rank <- empty$groups_measured <- empty$groups_at_half_peak <- integer()
+  data <- data[data$atlas %in% c("gtex", "immune", "cell") & is.finite(data$expression), columns]
+  groups <- split(seq_len(nrow(data)), list(data$atlas, data$input_row), drop = TRUE)
+  result <- lapply(groups, function(rows) {
+    profile <- data[rows, , drop = FALSE]
+    measured <- length(unique(profile$group))
+    peak <- max(profile$expression)
+    if (peak <= 0) {
+      # Keep a row for a measured profile with no positive expression.
+      top <- profile[1L, , drop = FALSE]
+      top$group <- NA_character_
+      top$rank <- NA_integer_
+      top$groups_at_half_peak <- 0L
+    } else {
+      ranks <- as.integer(rank(-profile$expression, ties.method = "min"))
+      show <- which(ranks <= 3L & profile$expression > 0)
+      show <- show[order(ranks[show], profile$group[show])]
+      top <- profile[show, , drop = FALSE]
+      top$rank <- ranks[show]
+      top$groups_at_half_peak <- length(unique(profile$group[profile$expression >= peak / 2]))
+    }
+    top$groups_measured <- measured
+    top
+  })
+  top <- dplyr::bind_rows(c(list(empty), result))
+  top[order(top$input_row, match(top$atlas, data$atlas)), , drop = FALSE]
+}
+
+#' @export
+print.genekitr_expr <- function(x, ...) {
+  cat("Human gene expression | ", toString(x$sources$release), "\n", sep = "")
+  if (nrow(x$top)) {
+    cat("\nHighest expression within each source\n")
+    top <- x$top[c("gene", "atlas", "group", "expression", "unit")]
+    top$group[is.na(top$group)] <- "(no positive values)"
+    top$at_half_peak <- paste(x$top$groups_at_half_peak, x$top$groups_measured, sep = "/")
+    print(utils::head(top, 12L), row.names = FALSE, digits = 4)
+    if (nrow(top) > 12L) cat("See $top for all high-expression groups.\n")
+  }
+  if (nrow(x$contrast)) {
+    cat("\nTCGA primary tumor vs. solid tissue normal\n")
+    contrast <- x$contrast[c("gene", "cancer", "delta", "tumor_donors", "normal_donors",
+                             "paired_donors", "paired_delta", "status")]
+    print(utils::head(contrast, 12L), row.names = FALSE, digits = 4)
+    opposite <- x$contrast[which(x$contrast$opposite_direction), , drop = FALSE]
+    if (nrow(opposite)) {
+      examples <- paste(opposite$gene, opposite$cancer, sep = "/")
+      cat("Overall and paired differences point in opposite directions for ",
+          toString(utils::head(unique(examples), 5L)), ". See $contrast.\n", sep = "")
+    }
+    cat("Differences use the Xena log2(norm_value + 1) scale. Counts below 10 indicate sparse evidence.\n")
+    cat("See $contrast for group medians and paired status.\n")
+  }
+  unresolved <- x$status[x$status$status != "available", , drop = FALSE]
+  if (nrow(unresolved)) {
+    cat("\nUnresolved input and source combinations\n")
+    print(utils::head(unique(unresolved[c("input_id", "atlas", "status", "message")]), 5L),
+          row.names = FALSE)
+    cat("See $status for lookup details.\n")
+  }
+  cat("\n", nrow(x$data), " expression rows in $data. Source metadata in $sources.\n", sep = "")
+  invisible(x)
+}

@@ -13,6 +13,10 @@ test_that("GTEx batches preserve row order, duplicates, and source values", {
   expect_equal(x$data$expression, c(5.25, 1, 0, 3.5, 5.25, 1))
   expect_true(all(is.na(x$data$q25)))
   expect_equal(x$sources$release, "GTEx v8")
+  peaks <- subset(x$top, rank == 1L)
+  expect_identical(peaks$group, c("Liver", "Brain - Cortex", "Liver"))
+  expect_identical(peaks$groups_measured, rep(2L, 3L))
+  expect_identical(peaks$groups_at_half_peak, rep(1L, 3L))
 })
 
 test_that("TCGA batches summarize samples within their reported types", {
@@ -65,4 +69,56 @@ test_that("TCGA defaults to Xena and filters by cancer without pooling sample ty
   expect_identical(requested, "C")
   expect_identical(y$data$group, "LUAD")
   expect_equal(y$data$expression, 12)
+  expect_identical(x$contrast$status, c("few_donors", "no_normal"))
+  expect_identical(x$contrast$paired_status, c("few_pairs", "no_pairs"))
+  expect_equal(x$contrast$paired_delta, c(4, NA_real_))
+  expect_identical(x$contrast$opposite_direction, c(FALSE, NA))
+})
+
+test_that("TCGA contrast weights donors equally and excludes other sample types", {
+  sample_types <- c(rep("Primary Tumor", 4), rep("Solid Tissue Normal", 3), "Metastatic")
+  samples <- data.frame(cancer = "BRCA", sample_type = sample_types,
+                        donor = c("A", "A", "A", "B", "A", "A", "C", "A"),
+                        sample_id = letters[seq_along(sample_types)])
+  testthat::local_mocked_bindings(
+    exprXenaSamples = function() samples,
+    exprXenaFetch = function(...) list(c(10, 14, 16, 6, 2, 4, 3, 200))
+  )
+  x <- geneExpr("TP53", atlas = "tcga")
+  expect_equal(x$contrast$tumor_median, 10)
+  expect_equal(x$contrast$normal_median, 3)
+  expect_equal(x$contrast$delta, 7)
+  expect_identical(x$contrast$tumor_donors, 2L)
+  expect_identical(x$contrast$normal_donors, 2L)
+  expect_identical(x$contrast$paired_donors, 1L)
+  expect_equal(x$contrast$paired_delta, 11)
+  discordant <- exprXenaContrast(c(2, 2, 2, 20, 6, 6, 6, 200), samples, 1L,
+                               "TP53", "TP53", x$data)
+  expect_true(discordant$opposite_direction)
+})
+
+test_that("single-cell expression supports versioned IDs, ties and zero profiles", {
+  testthat::skip_if(Sys.which("zip") == "", "The fixture requires the zip utility.")
+  directory <- tempfile()
+  dir.create(directory)
+  on.exit(unlink(directory, recursive = TRUE))
+  archive <- file.path(directory, "fixture.zip")
+  tsv <- file.path(directory, "rna_single_cell_type.tsv")
+  lines <- c("Gene\tGene name\tCell type\tnCPM",
+             "ENSG00000000001\tA\tt-cells\t8",
+             "ENSG00000000001\tA\tb-cells\t8",
+             "ENSG00000000001\tA\tmonocytes\t4",
+             "ENSG00000000001\tA\tneutrophils\t1",
+             "ENSG00000000002\tB\tt-cells\t0",
+             "ENSG00000000002\tB\tb-cells\t0")
+  writeLines(lines, tsv)
+  utils::zip(archive, tsv, flags = "-jq")
+  testthat::local_mocked_bindings(exprArchive = function(atlas) archive)
+  x <- geneExpr("ENSG00000000001.1, B\nunknown", atlas = "cell")
+  expect_identical(x$status$status, c("available", "available", "not_found"))
+  expect_identical(x$top$rank, c(1L, 1L, 3L, NA_integer_))
+  expect_identical(x$top$groups_at_half_peak, c(3L, 3L, 3L, 0L))
+  expect_identical(x$top$group, c("b-cells", "t-cells", "monocytes", NA_character_))
+  expect_true(all(x$data$unit == "nCPM"))
+  expect_output(print(x), "no positive values", fixed = TRUE)
 })
