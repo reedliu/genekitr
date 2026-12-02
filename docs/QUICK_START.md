@@ -211,7 +211,7 @@ full <- getPubmed("TP53", topic, excel = "TP53-organoids.xlsx")
 full$TP53$excel
 ```
 
-With Ollama set up, use `getPubmed(question = "找小鼠脑中 Spp1 与髓鞘的原始研究", num = 10)` and review the generated query. [Ollama setup and PubMed options](https://github.com/reedliu/genekitr/blob/feat/gene-context-evidence/docs/v2/GENE_CONTEXT.md#natural-language-literature-questions)
+Use `getPubmed(question = "找小鼠脑中 Spp1 与髓鞘的原始研究", num = 10)` to parse a short question locally in R, then review the generated query. [Natural-language examples and supported topics](https://github.com/reedliu/genekitr/blob/feat/gene-context-evidence/docs/v2/GENE_CONTEXT.md#natural-language-literature-questions)
 
 ## More tasks
 

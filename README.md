@@ -39,7 +39,7 @@ Genekitr 2 is in development. The Quick Start includes installation and examples
 | [Look up variants](docs/QUICK_START.md#annotate-dbsnp-variants) | Get genomic positions, alleles and consequence terms for human or mouse dbSNP rsIDs. |
 | [Check inputs and compare enrichment by cell type](docs/QUICK_START.md#check-inputs-and-trace-cell-type-enrichment) | Inspect gene-set coverage, compare group-specific ORA or GSEA and trace contributing genes to the original DE rows. |
 | [Look up a gene in public expression atlases](docs/QUICK_START.md#look-up-gene-context) | Retrieve human tissue, cancer cohort or immune-cell expression data from GTEx, TCGA or the Human Protein Atlas. |
-| [Count and export PubMed papers](docs/QUICK_START.md#count-and-export-pubmed-papers) | See counts by year, export a full search to Excel or build a search from a natural-language question with local Ollama. |
+| [Count and export PubMed papers](docs/QUICK_START.md#count-and-export-pubmed-papers) | See counts by year, export a full search to Excel or build a search from a natural-language question parsed locally in R. |
 
 ## Citation
 
