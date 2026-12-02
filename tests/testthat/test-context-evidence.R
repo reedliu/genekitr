@@ -135,15 +135,15 @@ test_that("question searches use an installed local model and preserve the reque
 })
 
 test_that("model downloads update one progress bar from partial Ollama events", {
-  fail <- FALSE
+  failure <- NULL
   request <- function(path, payload = NULL, timeout = 5, on_data = NULL) {
     expect_identical(path, "/api/pull")
     expect_true(payload$stream)
     on_data(charToRaw('{"status":"pulling manifest"}\n{"status":"pulling a","digest":"sha256:a",'))
     on_data(charToRaw('"total":80,"completed":20}\n{"status":"pulling a","digest":"sha256:a","total":80,"completed":40}\n'))
     on_data(charToRaw('{"status":"pulling b","digest":"sha256:b","total":20,"completed":20}\n'))
-    if (fail) {
-      on_data(charToRaw('{"error":"network unavailable"}\n'))
+    if (!is.null(failure)) {
+      on_data(charToRaw(paste0(jsonlite::toJSON(list(error = failure), auto_unbox = TRUE), "\n")))
     } else {
       on_data(charToRaw('{"status":"verifying sha256 digest"}\n{"status":"success"}'))
     }
@@ -160,7 +160,11 @@ test_that("model downloads update one progress bar from partial Ollama events", 
                  "Verifying and saving the model.")
   expect_match(paste(output, collapse = ""), "25%.*50%.*60%.*100%")
   expect_length(utils::capture.output(pubmedPullModel("qwen2.5:1.5b", progress = FALSE)), 0L)
-  fail <- TRUE
+  failure <- "network unavailable"
   expect_error(output <- utils::capture.output(pubmedPullModel("qwen2.5:1.5b", progress = TRUE)),
                "could not download")
+  failure <- "Get \"https://example.test/path?token=redacted\": redirect target not allowed: example.test resolves to non-public 198.18.1.1"
+  error <- tryCatch(pubmedPullModel("qwen2.5:1.5b", progress = FALSE), error = identity)
+  expect_match(conditionMessage(error), "resolved to a non-public IP", fixed = TRUE)
+  expect_false(grepl("token=", conditionMessage(error), fixed = TRUE))
 })

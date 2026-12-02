@@ -38,6 +38,7 @@ pubmedPullModel <- function(model, progress) {
   totals <- completed <- numeric()
   bar <- NULL
   verifying <- success <- failed <- FALSE
+  proxy_redirect <- FALSE
   on.exit(if (!is.null(bar)) close(bar))
 
   show_complete <- function() {
@@ -53,6 +54,11 @@ pubmedPullModel <- function(model, progress) {
                       error = function(e) NULL)
     if (!is.list(event) || !is.null(event$error)) {
       failed <<- TRUE
+      if (is.list(event) && is.character(event$error)) {
+        proxy_redirect <<- proxy_redirect || any(grepl(
+          "redirect target not allowed.*resolves to non-public", event$error, ignore.case = TRUE
+        ))
+      }
       return()
     }
     if (identical(event$status, "success")) success <<- TRUE
@@ -91,6 +97,11 @@ pubmedPullModel <- function(model, progress) {
                                           timeout = 3600, on_data = receive),
                        curl_error = function(e) NULL)
   update(buffer)
+  if (proxy_redirect) {
+    stop("Ollama blocked the model download because the registry's file host resolved to a non-public IP. ",
+         "Use a network or proxy configuration that resolves the file host to a public IP, ",
+         "then rerun setupPubmedModel().", call. = FALSE)
+  }
   if (is.null(response) || response$status_code != 200L || failed || !success) {
     stop("Ollama could not download ", model, ". Check your connection and free disk space.",
          call. = FALSE)
