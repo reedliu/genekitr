@@ -233,6 +233,28 @@ In the current Xena release, LUAD has 58 donors with both sample types. EPCAM ha
 
 `data` contains the full lookup with units, `status` records gene-by-source availability, and `sources` provides the reference links. Xena fetches only the requested genes. GTEx v8, HPA Immune Cell, HPA Single Cell Type and BrainSpan first download approximately 7, 3, 16 and 62 MB, respectively, then reuse the local archives. To use a cBioPortal expression profile, pass its full study ID, such as `"brca_tcga_pan_can_atlas_2018"`. Those profiles provide expression summaries in `data`. [UCSC Xena TCGA Pan-Cancer Atlas](https://xenabrowser.net/datapages/?hub=https%3A%2F%2Fpancanatlas.xenahubs.net)
 
+#### Look up expression in mouse models
+
+Set `org = "mouse"` and use one or more of `"tumor"`, `"dev"` and `"immune"`. You can also use `"tumor"` as an alias for human `"tcga"`.
+
+```r
+tumor <- geneExpr("Cd274", atlas = "tumor", org = "mouse")
+tumor$top
+subset(tumor$data, group == "MC38")
+
+brain <- geneExpr("Mbp", atlas = "dev", org = "mouse")
+unique(brain$data$stage)
+subset(brain$data, stage == "P56" & region_acronym == "CB")
+
+geneExpr("Spp1", atlas = "immune", org = "mouse")$top
+```
+
+- **Tumor models.** Compare `Cd274` at untreated baseline across 12 same-study syngeneic models. The full table keeps day 8 untreated and lenvatinib groups separate, and `n` reports the number of profiles. [GEO GSE281579](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE281579)
+- **Brain development.** Look up sagittal in situ hybridization expression energy by age and Allen brain structure. `region_id` identifies the source anatomy, and `n` is the number of experiments with measurements. Read age and region together because atlas annotations vary by stage. [Allen Developing Mouse Brain Atlas](https://developingmouse.brain-map.org/)
+- **Immune populations.** Find where `Spp1` is most strongly expressed among the 103 population labels in ImmGen's GENCODE vM25 count table. CPM uses the total counts in each sample, then the function summarizes replicates within each original population label. [GEO GSE109125](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE109125)
+
+The mouse tumor matrix and ImmGen count table each download about 6 MB once. The Allen API returns data for the requested genes.
+
 ### Count and export PubMed papers
 
 Look for TP53 studies in breast cancer organoids. `num` limits the article preview, while `trend = TRUE` counts all matches by publication year.
