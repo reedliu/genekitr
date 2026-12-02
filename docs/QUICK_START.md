@@ -193,6 +193,23 @@ context$atlas$tcga$summary
 
 Use `geneContext("FOXP3", atlas = "immune")` to query the Human Protein Atlas Blood Atlas.
 
+#### Look up expression for a gene list
+
+Use `geneExpr()` with human genes to get a long-format table ready for plotting.
+
+```r
+x <- geneExpr(c("TP53", "FOXP3", "MBP"), atlas = c("gtex", "tcga", "immune", "dev"))
+x$status
+x$sources
+subset(x$data, atlas == "immune" & gene == "FOXP3")
+```
+
+Use one atlas and its own expression scale per plot. `group` contains the tissue, TCGA sample type, immune cell or brain region. BrainSpan also reports `stage` as labeled by the source. `statistic` distinguishes medians from the published HPA values. Quartiles and counts are present where the source permits their calculation.
+
+The TCGA default is the breast cancer PanCancer Atlas study in cBioPortal. It returns the sample types available in that expression profile. GTEx supplies a separate reference for normal tissue.
+
+The first GTEx, HPA or BrainSpan query downloads the provider's archive into the Genekitr cache, approximately 7, 3 or 62 MB respectively. Later queries reuse it. TCGA retrieves the requested genes from cBioPortal in batches.
+
 ### Count and export PubMed papers
 
 Look for TP53 studies in breast cancer organoids. `num` limits the article preview, while `trend = TRUE` counts all matches by publication year.
