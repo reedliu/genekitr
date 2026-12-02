@@ -261,11 +261,11 @@ Read RefSeq summaries with `transId(..., addinfo = TRUE)` or `genInfo(..., field
 
 With Ollama running, use the model configured with `setupPubmedModel()`.
 If setup fails, follow the [manual download and import steps](#if-the-model-download-fails).
-`genInfo()` and `transId()` both accept `translate = TRUE`. The result
-includes the original gene name and summary when available, a Chinese
-translation in `gene_name_zh` and a Chinese functional explanation in
-`summary_zh`. Missing source annotations and failed translations appear as
-`NA` in the corresponding columns.
+`genInfo()` and `transId()` both accept `translate = TRUE` to add a Chinese
+name in `gene_name_zh` and a Chinese functional explanation in `summary_zh`.
+In `transId()`, use `addinfo = TRUE` to include the English annotations
+alongside the Chinese columns. Missing source annotations and failed
+translations appear as `NA` in the corresponding columns.
 
 ```r
 ids <- c("TP53", "BRCA1")
