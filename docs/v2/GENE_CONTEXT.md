@@ -54,3 +54,34 @@ supplementary counts appear as missing values with an explanation in
 
 Example validation used GTEx v8, TCGA breast cancer and the Blood Atlas.
 ICGC cancer cohorts and developmental references are subsequent additions.
+
+## Annual trends and full Excel exports
+
+```r
+x <- getPubmed("TP53", list(
+  Glioblastoma = "glioblastoma",
+  Organoids = c("glioblastoma", "organoid")
+), trend = TRUE, excel = "TP53-literature.xlsx")
+
+x$TP53$plot
+x$TP53$trend
+x$TP53$excel
+```
+
+Each element of a named list defines a separate search field. Phrases in the
+same element must all match. Fields may overlap. The same article can appear
+under multiple fields in the workbook. Annual counts use all matching PubMed
+records and include zero-count years between the first match and the current
+year. A missing publication year is recorded in the trend table. The latest
+year may still be incomplete.
+
+Use `trend = TRUE` for annual counts with a preview of `num` articles.
+The year count uses lightweight records and large pages. Supplying
+`excel` retrieves all matching article records and returns the saved file
+path. The workbook includes search counts, exact query strings, annual
+counts when requested, and articles with PMID links, journals and available
+abstracts. Very long abstracts are limited to Excel's 32,767-character cell
+limit in the workbook. The returned R records retain the full text fields.
+When both outputs are requested, yearly counts are derived from the same
+records as the workbook. If retrieval stops midway, rerun with the same
+search and Excel path to resume completed pages.

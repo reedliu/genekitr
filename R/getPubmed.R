@@ -4,7 +4,8 @@
 #' and abstracts on life ciences and biomedical topics.
 #'
 #' @param term query terms e.g. gene id, GO/KEGG pathway
-#' @param add_term other searching terms Default is NULL
+#' @param add_term Context phrases to match together, or a named list of
+#'   phrase vectors for separate fields in evidence mode.
 #' @param num Maximum records to return per query. Default is 100.
 #' @param evidence Return a summary of search hits with article-level evidence.
 #' @param aliases Optional verified aliases for a single gene in evidence mode.
@@ -13,16 +14,26 @@
 #' @param journal_issn Optional journal ISSNs for a user-defined journal set.
 #' @param sort Article ordering in evidence mode. Use relevance, citation
 #'   count, or date.
+#' @param trend Return annual counts and a ggplot trend in evidence mode.
+#' @param excel Optional path to a new XLSX file containing all matching
+#'   records. Unfinished downloads resume when rerun with the same arguments
+#'   and path.
 #' @importFrom europepmc epmc_search
 #' @return A named list of PubMed record tables. With `evidence = TRUE`,
 #'   each gene has a summary of hits, the returned papers, exact queries
-#'   and retrieval provenance.
+#'   and retrieval provenance. With `trend = TRUE`, each gene also has
+#'   `trend` and `plot` entries. With `excel`, each gene includes the
+#'   workbook path. A named list in `add_term` returns evidence for each field
+#'   under `contexts`.
 #' @details Evidence mode searches PubMed-indexed records via Europe PMC.
 #'   Quoted gene and alias phrases are searched in titles and abstracts
 #'   together with every supplied context phrase. The summary records the gene
 #'   query total, the context query total and the total after the optional
 #'   publication type and journal filters. Search hits measure mentions. Article metadata,
 #'   abstracts and links support review of relevance and study design.
+#'   Annual counts use publication years from all matches under the specified
+#'   filters. The workbook contains all matched records and the search queries.
+#'   Each of `trend`, `excel` and a named list of contexts enables evidence mode.
 #' @export
 #' @examples
 #' \donttest{
@@ -34,12 +45,17 @@
 #' }
 getPubmed <- function(term, add_term = NULL, num = 100, evidence = FALSE,
                        aliases = NULL, publication_type = NULL, journal_issn = NULL,
-                       sort = c("relevance", "cited", "date")) {
+                       sort = c("relevance", "cited", "date"),
+                       trend = FALSE, excel = NULL) {
   if (!is.logical(evidence) || length(evidence) != 1L || is.na(evidence)) {
     stop("'evidence' must be TRUE or FALSE.", call. = FALSE)
   }
-  if (evidence) {
-    return(pubmedEvidence(term, add_term, num, aliases, publication_type, journal_issn, match.arg(sort)))
+  if (!is.logical(trend) || length(trend) != 1L || is.na(trend)) {
+    stop("'trend' must be TRUE or FALSE.", call. = FALSE)
+  }
+  if (evidence || trend || !is.null(excel) || is.list(add_term)) {
+    return(pubmedEvidence(term, add_term, num, aliases, publication_type,
+                          journal_issn, match.arg(sort), trend, excel))
   }
   if (!is.null(add_term)) {
     supp <- paste0("AND ABSTRACT:", add_term) %>% paste(collapse = " ")

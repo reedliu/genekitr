@@ -1,5 +1,5 @@
 pubmedEvidence <- function(term, add_term, num, aliases, publication_type,
-                           journal_issn, sort) {
+                           journal_issn, sort, trend, excel) {
   phrases <- function(x, argument, optional = TRUE) {
     if (is.null(x) && optional) return(character())
     if (!is.character(x) || !length(x) || anyNA(x) || any(!nzchar(trimws(x))) ||
@@ -9,7 +9,17 @@ pubmedEvidence <- function(term, add_term, num, aliases, publication_type,
     unique(trimws(x))
   }
   term <- phrases(term, "term", optional = FALSE)
-  add_term <- phrases(add_term, "add_term")
+  contexts <- NULL
+  if (is.list(add_term)) {
+    labels <- names(add_term)
+    if (!length(add_term) || is.null(labels) || anyNA(labels) ||
+        any(!nzchar(trimws(labels))) || anyDuplicated(labels)) {
+      stop("Supply a named list of distinct context labels.", call. = FALSE)
+    }
+    contexts <- lapply(add_term, phrases, argument = "add_term", optional = FALSE)
+  } else {
+    add_term <- phrases(add_term, "add_term")
+  }
   aliases <- phrases(aliases, "aliases")
   publication_type <- phrases(publication_type, "publication_type")
   journal_issn <- phrases(journal_issn, "journal_issn")
@@ -23,61 +33,101 @@ pubmedEvidence <- function(term, add_term, num, aliases, publication_type,
       !is.finite(num) || num < 1 || num > 1000 || num != trunc(num)) {
     stop("'num' must be an integer from 1 to 1000 in evidence mode.", call. = FALSE)
   }
-  endpoint <- "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
-  quoted <- function(field, values) paste0(field, ':"', values, '"')
-  search <- function(query, records = FALSE) {
-    order <- switch(sort, relevance = NULL, cited = "CITED desc", date = "FIRST_PDATE desc")
-    response <- contextJson(
-      endpoint, c(query = query, sort = if (records) order,
-                  resultType = if (records) "core" else "lite",
-                  pageSize = if (records) num else 1, format = "json", synonym = "false")
-    )
-    if (length(response$hitCount) != 1L || !is.numeric(response$hitCount) ||
-        !is.finite(response$hitCount)) {
-      stop("Europe PMC did not return a search count.", call. = FALSE)
-    }
-    response
+  if (!is.null(excel)) excel <- pubmedExcelPath(excel)
+  if (is.null(contexts)) {
+    label <- if (length(add_term)) paste(add_term, collapse = " + ") else "All fields"
+    contexts <- stats::setNames(list(add_term), label)
   }
-
-  result <- lapply(term, function(gene) {
-    gene_query <- paste0("SRC:MED AND (",
-                         paste(quoted("TITLE_ABS", unique(c(gene, aliases))), collapse = " OR "), ")")
-    context_query <- paste(c(gene_query, if (length(add_term)) quoted("TITLE_ABS", add_term)),
+  quoted <- function(field, values) paste0(field, ':"', values, '"')
+  group_filter <- function(field, values) {
+    if (length(values)) paste0("(", paste(quoted(field, values), collapse = " OR "), ")")
+  }
+  filters <- c(group_filter("PUB_TYPE", publication_type), group_filter("ISSN", journal_issn))
+  cache <- if (!is.null(excel)) {
+    key <- digest::digest(list(excel, term, contexts, aliases, filters, sort), algo = "sha256")
+    file.path(dirname(excel), paste0(".genekitr-pubmed-", key))
+  }
+  count_cache <- new.env(parent = emptyenv())
+  analyze <- function(gene, context, label) {
+    gene_query <- paste("SRC:MED AND", group_filter("TITLE_ABS", unique(c(gene, aliases))))
+    context_query <- paste(c(gene_query, if (length(context)) quoted("TITLE_ABS", context)),
                            collapse = " AND ")
-    type_filter <- if (length(publication_type)) {
-      paste0("(", paste(quoted("PUB_TYPE", publication_type), collapse = " OR "), ")")
+    filtered_query <- paste(c(context_query, filters), collapse = " AND ")
+    if (is.null(excel)) {
+      matched <- pubmedSearchPage(filtered_query, size = num, type = "core", sort = sort)
+      papers <- pubmedRecords(matched$resultList$result)
+    } else {
+      matched <- pubmedAllPages(filtered_query, type = "core", sort = sort, cache = cache)
+      papers <- matched$papers
     }
-    journal_filter <- if (length(journal_issn)) {
-      paste0("(", paste(quoted("ISSN", journal_issn), collapse = " OR "), ")")
-    }
-    filtered_query <- paste(c(context_query, type_filter, journal_filter), collapse = " AND ")
-
-    matched <- search(filtered_query, records = TRUE)
     counts <- c(filtered = matched$hitCount)
     errors <- list()
     for (scope in c("context", "gene")) {
       query <- if (scope == "context") context_query else gene_query
-      previous <- if (scope == "context") filtered_query else context_query
-      if (identical(query, previous)) {
-        counts[[scope]] <- tail(counts, 1L)
-      } else {
-        counts[[scope]] <- tryCatch(search(query)$hitCount, error = function(e) {
+      previous <- if (scope == "context") "filtered" else "context"
+      preceding_query <- if (scope == "context") filtered_query else context_query
+      counts[[scope]] <- counts[[previous]]
+      if (!identical(query, preceding_query)) {
+        counts[[scope]] <- tryCatch({
+          if (!exists(query, envir = count_cache, inherits = FALSE)) {
+            assign(query, pubmedSearchPage(query)$hitCount, envir = count_cache)
+          }
+          get(query, envir = count_cache, inherits = FALSE)
+        }, error = function(e) {
           errors[[scope]] <<- conditionMessage(e)
           NA_real_
         })
       }
     }
-    papers <- pubmedRecords(matched$resultList$result)
-    list(summary = data.frame(gene = gene, gene_hits = counts[["gene"]],
-                              context_hits = counts[["context"]],
-                              filtered_hits = counts[["filtered"]], returned = nrow(papers)),
-         papers = papers, count_errors = errors,
-         query = c(gene = gene_query, context = context_query, filtered = filtered_query),
-         provenance = list(source = "PubMed via Europe PMC", api_version = matched$version,
-                           retrieved = format(Sys.time(), tz = "UTC", usetz = TRUE),
-                           sort = sort, source_url = endpoint))
+    result <- list(
+      summary = data.frame(gene = gene, gene_hits = counts[["gene"]],
+                           context_hits = counts[["context"]],
+                           filtered_hits = counts[["filtered"]], returned = nrow(papers)),
+      papers = papers, count_errors = errors,
+      query = c(gene = gene_query, context = context_query, filtered = filtered_query),
+      provenance = list(source = "PubMed via Europe PMC", api_version = matched$version,
+                        retrieved = format(Sys.time(), tz = "UTC", usetz = TRUE),
+                        sort = sort, source_url = pubmedSearchURL())
+    )
+    if (trend) {
+      annual <- tryCatch({
+        years <- if (!is.null(excel)) papers$year else
+          pubmedAllPages(filtered_query, type = "lite")$papers$year
+        pubmedAnnualCounts(years, label)
+      }, error = function(e) {
+        result$trend_error <<- conditionMessage(e)
+        NULL
+      })
+      result["trend"] <- list(annual)
+    }
+    result
+  }
+
+  result <- lapply(term, function(gene) {
+    analyses <- Map(function(context, label) analyze(gene, context, label),
+                    contexts, names(contexts))
+    names(analyses) <- names(contexts)
+    result <- if (is.list(add_term)) list(contexts = analyses) else analyses[[1L]]
+    if (!is.list(add_term)) result$context <- names(analyses)[1L]
+    if (trend && is.list(add_term)) {
+      result$trend <- do.call(rbind, lapply(analyses, "[[", "trend"))
+    }
+    if (trend) result["plot"] <- list(pubmedTrendPlot(result[["trend"]], gene))
+    result
   })
-  stats::setNames(result, term)
+  names(result) <- term
+  if (!is.null(excel)) {
+    pubmedWriteExcel(result, excel)
+    if (dir.exists(cache)) {
+      unlink(list.files(cache, pattern = "^[0-9a-f]{64}\\.rds$", full.names = TRUE))
+      if (!length(list.files(cache, all.files = TRUE, no.. = TRUE))) unlink(cache, recursive = TRUE)
+    }
+    result <- lapply(result, function(x) {
+      x$excel <- excel
+      x
+    })
+  }
+  result
 }
 
 pubmedRecords <- function(records) {
