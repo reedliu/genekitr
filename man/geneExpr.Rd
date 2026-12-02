@@ -4,24 +4,29 @@
 \alias{geneExpr}
 \title{Look up gene expression in public human datasets}
 \usage{
-geneExpr(id, atlas = "gtex", study = NULL)
+geneExpr(id, atlas = "gtex", study = NULL, tissue = NULL)
 }
 \arguments{
 \item{id}{One or more human gene symbols or Ensembl gene IDs. A single
 string can contain a list separated by spaces, commas or newlines.
 TCGA and BrainSpan also accept Entrez Gene IDs.}
 
-\item{atlas}{One or more of \code{"gtex"}, \code{"tcga"}, \code{"immune"}, \code{"dev"}
-or \code{"cell"} for the HPA single-cell atlas.}
+\item{atlas}{One or more of \code{"gtex"}, \code{"tcga"}, \code{"immune"}, \code{"dev"},
+\code{"cell"} (HPA Single Cell Type), \code{"dice"} (DICE immune cells), or
+\code{"fetal"} (Human Fetal Cell Atlas).}
 
 \item{study}{One or more TCGA cancer codes for UCSC Xena, such as
 \code{"BRCA"} or \code{c("BRCA", "LUAD")}. The default uses all available
 cancer types. A cBioPortal PanCancer Atlas study ID selects that profile.}
+
+\item{tissue}{For \code{atlas = "fetal"}, optionally focus on fetal organs
+such as \code{"Cerebrum"} or \code{c("Heart", "Lung")}. Names ignore case.}
 }
 \value{
 A list with long-format expression values in \code{data}, lookup
 status in \code{status}, source metadata in \code{sources}, expression peaks in
-\code{top}, and TCGA tumor and normal comparisons in \code{contrast}.
+\code{top}, TCGA tumor and normal comparisons in \code{contrast}, and DICE
+resting and activated T-cell expression in \code{activation}.
 }
 \description{
 Look up gene expression in public human datasets
@@ -32,6 +37,11 @@ and cell-type nCPM from its single-cell atlas. Within each of these
 sources, \code{top} shows up to three ranks of positive expression and the
 number of groups at or above half the peak. Ties share the same rank.
 BrainSpan returns brain-region summaries by developmental stage.
+DICE returns source mean TPM across 15 immune cell types and conditions.
+\code{activation} compares the reported means for resting and activated naive
+CD4 and CD8 T cells. The fetal atlas returns expression (CPM) and the
+fraction of cells with detectable expression within each organ and cell
+type. Fetal peaks are ranked within each organ.
 For Xena, \code{contrast} compares donor medians in primary tumor and solid
 tissue normal within each cancer type on the published log2(norm_value
 + 1) scale. When both sample types are available for the same donor,

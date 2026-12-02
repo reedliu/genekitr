@@ -122,3 +122,58 @@ test_that("single-cell expression supports versioned IDs, ties and zero profiles
   expect_true(all(x$data$unit == "nCPM"))
   expect_output(print(x), "no positive values", fixed = TRUE)
 })
+
+test_that("DICE compares the same naive T-cell type before and after activation", {
+  directory <- tempfile()
+  dir.create(directory)
+  on.exit(unlink(directory, recursive = TRUE))
+  files <- file.path(directory, c("dice.csv", "symbols.zip"))
+  dice <- data.frame(gene = c("ENSG00000000001", "ENSG00000000002"))
+  for (i in 1:2) {
+    dice[[exprDiceGroups("resting")[i]]] <- c(0, 2)
+    dice[[exprDiceGroups("activated")[i]]] <- c(4, 6)
+  }
+  utils::write.csv(dice, files[1L], row.names = FALSE, quote = TRUE)
+  # Reuse the atlas's zip member name for the gene symbol fixture.
+  testthat::skip_if(Sys.which("zip") == "", "The fixture requires the zip utility.")
+  symbol_table <- file.path(directory, "rna_immune_cell_schmiedel.tsv")
+  writeLines(c("Gene\tGene name", "ENSG00000000001\tA", "ENSG00000000002\tB"), symbol_table)
+  utils::zip(files[2L], symbol_table, flags = "-jq")
+  testthat::local_mocked_bindings(exprArchive = function(atlas) {
+    files[match(atlas, c("dice", "dice_symbols"))]
+  })
+  x <- geneExpr(c("A", "ENSG00000000002.3", "unknown"), atlas = "dice")
+  expect_identical(x$status$status, c("available", "available", "not_found"))
+  expect_identical(x$activation$gene, c("A", "A", "B", "B"))
+  expect_equal(x$activation$fold_change, c(NA_real_, NA_real_, 3, 3))
+  expect_equal(x$activation$delta, rep(4, 4))
+  expect_true(all(x$data$statistic == "mean"))
+})
+
+test_that("fetal cell profiles align detection by gene and organ-specific group", {
+  files <- setNames(replicate(3L, tempfile(fileext = ".csv.gz")),
+                    c("fetal_genes", "fetal", "fetal_detection"))
+  on.exit(unlink(files))
+  write_gzip <- function(file, lines) {
+    fi <- gzfile(file, "wt")
+    on.exit(close(fi))
+    writeLines(lines, fi)
+  }
+  write_gzip(files[["fetal_genes"]], c("gene_id,gene_type,gene_short_name",
+                                     "ENSG00000000001.2,coding,A", "ENSG00000000002.1,coding,B"))
+  write_gzip(files[["fetal"]], c("RowID,Lung-Myeloid cells,Heart-Myeloid cells,Heart-Stromal cells",
+                               "ENSG00000000001.2,80,12,1", "ENSG00000000002.1,5,0,7"))
+  write_gzip(files[["fetal_detection"]],
+             c("RowID,Heart-Stromal cells,Lung-Myeloid cells,Heart-Myeloid cells",
+               "ENSG00000000002.1,0.25,0.04,0", "ENSG00000000001.2,0.01,0.2,0.6"))
+  testthat::local_mocked_bindings(exprArchive = function(atlas) files[[atlas]])
+  x <- geneExpr(c("A", "ENSG00000000002.8"), atlas = "fetal", tissue = "heart")
+  expect_identical(x$data$tissue, rep("Heart", 4))
+  expect_equal(x$data$detected_fraction, c(0.6, 0.01, 0, 0.25))
+  expect_identical(x$top$group, c("Myeloid cells", "Stromal cells", "Stromal cells"))
+  expect_equal(x$top$detected_fraction, c(0.6, 0.01, 0.25))
+  all_organs <- geneExpr("A", atlas = "fetal")
+  expect_equal(subset(all_organs$top, rank == 1L)$expression, c(12, 80))
+  expect_match(geneExpr("A", atlas = "fetal", tissue = "brain")$status$message,
+               "Available fetal organs", fixed = TRUE)
+})

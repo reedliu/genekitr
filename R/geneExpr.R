@@ -3,19 +3,28 @@
 #' @param id One or more human gene symbols or Ensembl gene IDs. A single
 #'   string can contain a list separated by spaces, commas or newlines.
 #'   TCGA and BrainSpan also accept Entrez Gene IDs.
-#' @param atlas One or more of `"gtex"`, `"tcga"`, `"immune"`, `"dev"`
-#'   or `"cell"` for the HPA single-cell atlas.
+#' @param atlas One or more of `"gtex"`, `"tcga"`, `"immune"`, `"dev"`,
+#'   `"cell"` (HPA Single Cell Type), `"dice"` (DICE immune cells), or
+#'   `"fetal"` (Human Fetal Cell Atlas).
 #' @param study One or more TCGA cancer codes for UCSC Xena, such as
 #'   `"BRCA"` or `c("BRCA", "LUAD")`. The default uses all available
 #'   cancer types. A cBioPortal PanCancer Atlas study ID selects that profile.
+#' @param tissue For `atlas = "fetal"`, optionally focus on fetal organs
+#'   such as `"Cerebrum"` or `c("Heart", "Lung")`. Names ignore case.
 #' @return A list with long-format expression values in `data`, lookup
 #'   status in `status`, source metadata in `sources`, expression peaks in
-#'   `top`, and TCGA tumor and normal comparisons in `contrast`.
+#'   `top`, TCGA tumor and normal comparisons in `contrast`, and DICE
+#'   resting and activated T-cell expression in `activation`.
 #' @details GTEx v8 returns tissue median TPM. HPA returns immune-cell nTPM
 #'   and cell-type nCPM from its single-cell atlas. Within each of these
 #'   sources, `top` shows up to three ranks of positive expression and the
 #'   number of groups at or above half the peak. Ties share the same rank.
 #'   BrainSpan returns brain-region summaries by developmental stage.
+#'   DICE returns source mean TPM across 15 immune cell types and conditions.
+#'   `activation` compares the reported means for resting and activated naive
+#'   CD4 and CD8 T cells. The fetal atlas returns expression (CPM) and the
+#'   fraction of cells with detectable expression within each organ and cell
+#'   type. Fetal peaks are ranked within each organ.
 #'   For Xena, `contrast` compares donor medians in primary tumor and solid
 #'   tissue normal within each cancer type on the published log2(norm_value
 #'   + 1) scale. When both sample types are available for the same donor,
@@ -24,11 +33,16 @@
 #'   disagreement between the paired and overall directions. Differences
 #'   are descriptive.
 #' @export
-geneExpr <- function(id, atlas = "gtex", study = NULL) {
+geneExpr <- function(id, atlas = "gtex", study = NULL, tissue = NULL) {
   if ((!is.character(id) && !is.numeric(id)) || !is.null(dim(id)) || !length(id)) {
     stop("Supply one or more human gene IDs.", call. = FALSE)
   }
-  atlas <- unique(match.arg(atlas, c("gtex", "tcga", "immune", "dev", "cell"), several.ok = TRUE))
+  atlas <- unique(match.arg(atlas, c("gtex", "tcga", "immune", "dev", "cell", "dice", "fetal"),
+                            several.ok = TRUE))
+  if (!is.null(tissue) && (!"fetal" %in% atlas || !is.character(tissue) ||
+      !length(tissue) || anyNA(tissue) || any(!nzchar(trimws(tissue))))) {
+    stop("Use 'tissue' with atlas = \"fetal\" and supply organ names.", call. = FALSE)
+  }
   if ("tcga" %in% atlas && !is.null(study) && !isExprPortalStudy(study) &&
       (!is.character(study) || !length(study) || anyNA(study) ||
        any(!grepl("^[A-Za-z]{2,5}$", study)))) {
@@ -48,7 +62,8 @@ geneExpr <- function(id, atlas = "gtex", study = NULL) {
                                 if (isExprPortalStudy(study)) exprTcga(ids, study) else exprXena(ids, study)
                               },
                               immune = exprImmune(ids), dev = exprBrainSpan(ids),
-                              cell = exprSingleCell(ids)),
+                              cell = exprSingleCell(ids), dice = exprDice(ids),
+                              fetal = exprFetal(ids, tissue)),
                        error = function(e) {
                          error <<- conditionMessage(e)
                          NULL
@@ -74,7 +89,8 @@ geneExpr <- function(id, atlas = "gtex", study = NULL) {
   structure(list(data = data, status = dplyr::bind_rows(lapply(result, "[[", "status")),
                  sources = dplyr::bind_rows(lapply(atlas, exprSource, study = study)),
                  top = exprTop(data),
-                 contrast = dplyr::bind_rows(c(list(exprEmptyContrast()), lapply(result, "[[", "contrast")))),
+                 contrast = dplyr::bind_rows(c(list(exprEmptyContrast()), lapply(result, "[[", "contrast"))),
+                 activation = exprActivation(data)),
             class = "genekitr_expr")
 }
 
@@ -89,6 +105,13 @@ exprSource <- function(atlas, study = NULL) {
       unit = "nCPM", url = "https://www.proteinatlas.org/download/tsv/rna_single_cell_type.tsv.zip"),
     dev = data.frame(atlas = atlas, release = "BrainSpan RNA-seq, Gencode v10", unit = "RPKM",
       url = "https://www.brainspan.org/api/v2/well_known_file_download/267666525"),
+    dice = data.frame(atlas = atlas, release = "DICE immune cell expression (Schmiedel et al., 2018)",
+      unit = "TPM", url = "https://dice-database.org/download/mean_tpm_merged.csv",
+      annotation_url = "https://www.proteinatlas.org/download/tsv/rna_immune_cell_schmiedel.tsv.zip"),
+    fetal = data.frame(atlas = atlas, release = "Human Fetal Cell Atlas (GEO GSE156793)",
+      unit = "CPM", url = exprFetalURL("S6_gene_expression_celltype"),
+      detection_url = exprFetalURL("S7_gene_fraction_celltype"),
+      annotation_url = exprFetalURL("S2_Metadata_genes")),
     tcga = if (isExprPortalStudy(study)) {
       data.frame(atlas = atlas, release = study, unit = "Batch-normalized RSEM",
                  url = paste0("https://www.cbioportal.org/study/summary?id=", study))
@@ -106,30 +129,43 @@ isExprPortalStudy <- function(study) {
 # Cache versioned source archives independently of the user's queries.
 exprArchive <- function(atlas) {
   file <- switch(atlas, gtex = "gtex-v8.gct.gz", immune = "hpa-immune-cell.zip",
-                 dev = "brainspan-gencode-v10.zip", cell = "hpa-single-cell-type.zip")
+                 dev = "brainspan-gencode-v10.zip", cell = "hpa-single-cell-type.zip",
+                 dice = "dice-mean-tpm.csv", dice_symbols = "hpa-dice-symbols.zip",
+                 fetal = "gse156793-expression.csv.gz", fetal_detection = "gse156793-detection.csv.gz",
+                 fetal_genes = "gse156793-genes.csv.gz")
   overrides <- getOption("genekitr.expr_files")
   if (!is.null(overrides[[atlas]])) return(overrides[[atlas]])
   directory <- file.path(tools::R_user_dir("genekitr", "cache"), "expression")
   dir.create(directory, recursive = TRUE, showWarnings = FALSE)
   target <- file.path(directory, file)
   if (file.exists(target)) return(target)
-  message("Downloading ", exprSource(atlas)$release, " expression reference for the first query.")
+  source <- switch(atlas, dice_symbols = exprSource("dice"),
+                   fetal_genes = exprSource("fetal"), fetal_detection = exprSource("fetal"),
+                   exprSource(atlas))
+  message("Downloading ", file, " (", source$release, ") for the first query.")
   temporary <- tempfile(tmpdir = directory)
   on.exit(unlink(temporary))
-  url <- exprSource(atlas)$url
-  if (atlas == "dev") {
-    exprDownloadBrainSpan(url, temporary)
+  url <- switch(atlas, dice_symbols = source$annotation_url, fetal_genes = source$annotation_url,
+                fetal_detection = source$detection_url, source$url)
+  bytes <- switch(atlas, dev = 62218535, fetal = 34658175, fetal_detection = 26784791,
+                  fetal_genes = 578232, NULL)
+  if (!is.null(bytes)) {
+    exprDownloadRanges(url, temporary, bytes)
   } else {
     curl::curl_download(url, temporary, quiet = !interactive(),
                         handle = curl::new_handle(connecttimeout = 10, timeout = 120))
   }
-  if (atlas == "gtex") {
-    connection <- gzfile(temporary, open = "rt")
-    header <- tryCatch(readLines(connection, n = 3L), finally = close(connection))
-    valid <- length(header) == 3L && startsWith(header[3L], "Name\tDescription\t")
+  if (atlas %in% c("gtex", "dice", "fetal", "fetal_detection", "fetal_genes")) {
+    connection <- if (atlas == "dice") file(temporary, open = "rt") else gzfile(temporary, open = "rt")
+    lines <- if (atlas == "gtex") 3L else 1L
+    header <- tryCatch(readLines(connection, n = lines), finally = close(connection))
+    expected <- switch(atlas, gtex = "Name\tDescription\t", dice = "gene,",
+                       fetal_genes = "gene_id,gene_type,gene_short_name", "RowID,")
+    valid <- length(header) == lines && startsWith(header[lines], expected)
   } else {
     members <- utils::unzip(temporary, list = TRUE)$Name
     expected <- switch(atlas, immune = "rna_immune_cell.tsv", cell = "rna_single_cell_type.tsv",
+                       dice_symbols = "rna_immune_cell_schmiedel.tsv",
                        dev = c("rows_metadata.csv", "columns_metadata.csv", "expression_matrix.csv"))
     valid <- all(expected %in% members)
   }
@@ -140,11 +176,16 @@ exprArchive <- function(atlas) {
   target
 }
 
-exprDownloadBrainSpan <- function(url, path) {
-  size <- 62218535
+exprDownloadRanges <- function(url, path, size) {
   block <- 4000000
   stream <- file(path, "wb")
   on.exit(close(stream))
+  if (interactive() && size > block) {
+    progress <- utils::txtProgressBar(max = size, style = 3L)
+    on.exit(close(progress), add = TRUE)
+  } else {
+    progress <- NULL
+  }
   for (start in seq(0, size - 1, by = block)) {
     end <- min(start + block, size) - 1
     range <- sprintf("%.0f-%.0f", start, end)
@@ -159,8 +200,9 @@ exprDownloadBrainSpan <- function(url, path) {
                 tolower(rawToChar(response$headers)), fixed = TRUE)) break
       response <- NULL
     }
-    if (is.null(response)) stop("Could not retrieve the BrainSpan archive segment.", call. = FALSE)
+    if (is.null(response)) stop("Could not download expression archive bytes ", range, ".", call. = FALSE)
     writeBin(response$content, stream)
+    if (!is.null(progress)) utils::setTxtProgressBar(progress, end + 1)
   }
 }
 

@@ -1,9 +1,14 @@
 exprTop <- function(data) {
-  columns <- c("input_row", "input_id", "gene", "atlas", "group", "unit", "expression")
+  if (is.null(data$tissue)) data$tissue <- rep(NA_character_, nrow(data))
+  if (is.null(data$detected_fraction)) data$detected_fraction <- rep(NA_real_, nrow(data))
+  columns <- c("input_row", "input_id", "gene", "atlas", "group", "unit", "expression",
+               "tissue", "detected_fraction")
   empty <- data[FALSE, columns, drop = FALSE]
   empty$rank <- empty$groups_measured <- empty$groups_at_half_peak <- integer()
-  data <- data[data$atlas %in% c("gtex", "immune", "cell") & is.finite(data$expression), columns]
-  groups <- split(seq_len(nrow(data)), list(data$atlas, data$input_row), drop = TRUE)
+  data <- data[data$atlas %in% c("gtex", "immune", "cell", "dice", "fetal") &
+                 is.finite(data$expression), columns]
+  by_tissue <- ifelse(is.na(data$tissue), "", data$tissue)
+  groups <- split(seq_len(nrow(data)), list(data$atlas, data$input_row, by_tissue), drop = TRUE)
   result <- lapply(groups, function(rows) {
     profile <- data[rows, , drop = FALSE]
     measured <- length(unique(profile$group))
@@ -12,6 +17,7 @@ exprTop <- function(data) {
       # Keep a row for a measured profile with no positive expression.
       top <- profile[1L, , drop = FALSE]
       top$group <- NA_character_
+      top$detected_fraction <- NA_real_
       top$rank <- NA_integer_
       top$groups_at_half_peak <- 0L
     } else {
@@ -33,12 +39,21 @@ exprTop <- function(data) {
 print.genekitr_expr <- function(x, ...) {
   cat("Human gene expression | ", toString(x$sources$release), "\n", sep = "")
   if (nrow(x$top)) {
-    cat("\nHighest expression within each source\n")
+    cat("\nHighest expression within each source (within each organ for the fetal atlas)\n")
     top <- x$top[c("gene", "atlas", "group", "expression", "unit")]
     top$group[is.na(top$group)] <- "(no positive values)"
+    fetal <- which(!is.na(x$top$tissue))
+    top$group[fetal] <- paste(x$top$tissue[fetal], top$group[fetal], sep = " / ")
     top$at_half_peak <- paste(x$top$groups_at_half_peak, x$top$groups_measured, sep = "/")
+    if (length(fetal)) top$detected_pct <- 100 * x$top$detected_fraction
     print(utils::head(top, 12L), row.names = FALSE, digits = 4)
     if (nrow(top) > 12L) cat("See $top for all high-expression groups.\n")
+  }
+  if (nrow(x$activation)) {
+    cat("\nDICE resting and activated T cells (reported group means in TPM)\n")
+    print(utils::head(x$activation[c("gene", "cell_type", "resting", "activated", "fold_change")], 12L),
+          row.names = FALSE, digits = 4)
+    if (nrow(x$activation) > 12L) cat("See $activation for all comparisons.\n")
   }
   if (nrow(x$contrast)) {
     cat("\nTCGA primary tumor vs. solid tissue normal\n")
