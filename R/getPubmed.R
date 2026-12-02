@@ -5,9 +5,24 @@
 #'
 #' @param term query terms e.g. gene id, GO/KEGG pathway
 #' @param add_term other searching terms Default is NULL
-#' @param num limit the number of records . Default is 100.
+#' @param num Maximum records to return per query. Default is 100.
+#' @param evidence Return a summary of search hits with article-level evidence.
+#' @param aliases Optional verified aliases for a single gene in evidence mode.
+#' @param publication_type Optional Europe PMC publication types to include
+#'   in evidence mode, for example `"review"` or `"clinical trial"`.
+#' @param journal_issn Optional journal ISSNs for a user-defined journal set.
+#' @param sort Article ordering in evidence mode. Use relevance, citation
+#'   count, or date.
 #' @importFrom europepmc epmc_search
-#' @return A list of `tibble` for pubmed records
+#' @return A named list of PubMed record tables. With `evidence = TRUE`,
+#'   each gene has a summary of hits, the returned papers, exact queries
+#'   and retrieval provenance.
+#' @details Evidence mode searches PubMed-indexed records via Europe PMC.
+#'   Quoted gene and alias phrases are searched in titles and abstracts
+#'   together with every supplied context phrase. The summary records the gene
+#'   query total, the context query total and the total after the optional
+#'   publication type and journal filters. Search hits measure mentions. Article metadata,
+#'   abstracts and links support review of relevance and study design.
 #' @export
 #' @examples
 #' \donttest{
@@ -17,7 +32,15 @@
 #' # very easy to output
 #' expoSheet(l, data_name = term, filename = "test.xlsx", dir = tempfile())
 #' }
-getPubmed <- function(term, add_term = NULL, num = 100) {
+getPubmed <- function(term, add_term = NULL, num = 100, evidence = FALSE,
+                       aliases = NULL, publication_type = NULL, journal_issn = NULL,
+                       sort = c("relevance", "cited", "date")) {
+  if (!is.logical(evidence) || length(evidence) != 1L || is.na(evidence)) {
+    stop("'evidence' must be TRUE or FALSE.", call. = FALSE)
+  }
+  if (evidence) {
+    return(pubmedEvidence(term, add_term, num, aliases, publication_type, journal_issn, match.arg(sort)))
+  }
   if (!is.null(add_term)) {
     supp <- paste0("AND ABSTRACT:", add_term) %>% paste(collapse = " ")
   } else {
