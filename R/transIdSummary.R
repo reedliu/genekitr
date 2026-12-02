@@ -6,11 +6,11 @@ refseqSummary <- function(info) {
   summary
 }
 
-refseqSummaryByEntrez <- function(info, ids) {
+refseqSummaryByEntrez <- function(info, ids, curated = FALSE) {
   if (!length(ids) || all(is.na(ids)) || !"entrezid" %in% names(info)) {
     return(rep(NA_character_, length(ids)))
   }
-  summary <- refseqSummary(info)
+  summary <- if (curated) info$summary else refseqSummary(info)
   known <- !is.na(summary) & !is.na(info$entrezid)
   pairs <- unique(data.frame(entrezid = as.character(info$entrezid[known]), summary = summary[known]))
   pairs <- pairs[!duplicated(pairs$entrezid) & !duplicated(pairs$entrezid, fromLast = TRUE), ]

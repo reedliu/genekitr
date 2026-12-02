@@ -68,7 +68,12 @@ sharedTransId <- function(id, targets, org, unique_only, keep_na, url, use_orgdb
   if (addinfo) {
     info <- loadSharedGeneInfo(bundle, org)
     has_summary <- "summary" %in% names(info)
-    summaries <- if (has_summary) function(ids) refseqSummaryByEntrez(info, ids) else legacy_summaries
+    # The shared bundle selects RefSeq from NCBI's structured source field.
+    summaries <- if (has_summary) {
+      function(ids) refseqSummaryByEntrez(info, ids, curated = TRUE)
+    } else {
+      legacy_summaries
+    }
     summary_source <- if (has_summary) {
       "shared Genekitr gene annotation"
     } else if (org %in% c("hsapiens", "mmusculus")) {

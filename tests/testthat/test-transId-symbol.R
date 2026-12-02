@@ -37,11 +37,11 @@ test_that("shared gene annotation preserves input rows and binds coordinates by 
                "hsapiens\tENSG00000141511\t7157\tensembl\tNCBI\t7157",
                "hsapiens\tP04637\t7157\tuniprot\tUniProtKB\tfixture"), ref)
   info <- file.path(root, "gene-info.tsv.gz")
-  writeLines(c("organism\tentrezid\tensembl\tgene_name\tchr\tstart\tend\tstrand\tgene_biotype\tncbi_alias\tomim\thgnc_id",
-               "hsapiens\t7157\tENSG00000141510\ttumor protein p53\t17\t100\t200\t-1\tprotein_coding\tP53\t191170\tHGNC:11998",
-               "mmusculus\t22059\t\tfixture\t\t\t\t\t\t\t\t",
-               "rnorvegicus\t24842\t\tfixture\t\t\t\t\t\t\t\t",
-               "drerio\t30590\t\tfixture\t\t\t\t\t\t\t\t"), info)
+  writeLines(c("organism\tentrezid\tensembl\tgene_name\tchr\tstart\tend\tstrand\tgene_biotype\tncbi_alias\tomim\thgnc_id\tsummary",
+               "hsapiens\t7157\tENSG00000141510\ttumor protein p53\t17\t100\t200\t-1\tprotein_coding\tP53\t191170\tHGNC:11998\tA RefSeq summary without inline attribution.",
+               "mmusculus\t22059\t\tfixture\t\t\t\t\t\t\t\t\t",
+               "rnorvegicus\t24842\t\tfixture\t\t\t\t\t\t\t\t\t",
+               "drerio\t30590\t\tfixture\t\t\t\t\t\t\t\t\t"), info)
   version <- list(date = "2026-12-01", version = "fixture", gene_info_sha256 = "fixture")
   testthat::local_mocked_bindings(
     sharedAnnotation = function(url) list(path = ref, release = version),
@@ -64,6 +64,10 @@ test_that("shared gene annotation preserves input rows and binds coordinates by 
   full <- suppressMessages(genInfo("P04637", fields = "all"))
   expect_identical(unique(full$uniprot), "P04637")
   expect_true(all(c("ncbi_alias", "width") %in% names(full)))
+  expect_identical(unique(full$summary), "A RefSeq summary without inline attribution.")
+  annotated <- suppressMessages(transId(c("TP53", "unknown"), "symbol", keepNA = TRUE, addinfo = TRUE))
+  expect_identical(annotated$summary, c(unique(full$summary), NA_character_))
+  expect_identical(attr(annotated, "summary_source"), "shared Genekitr gene annotation")
   exact <- genes[genes$input_id == ids[1L], ]
   expect_identical(exact$ensembl, rep("ENSG00000141511", 2L))
   expect_true(all(is.na(exact$start)))
