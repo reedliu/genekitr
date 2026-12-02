@@ -230,7 +230,7 @@ genInfo(mixed)
 head(transId(cell_cycle, c("symbol", "entrez"), addinfo = TRUE))
 ```
 
-`addinfo = TRUE` returns a `summary` column and uses the 2024-10-16 human and mouse snapshots when the shared reference lacks RefSeq summaries. Missing summaries appear as `NA`. To expand a different collection, pass it through `geneset =`.
+Read RefSeq summaries with `transId(..., addinfo = TRUE)` or `genInfo(..., fields = "all")`. The shared annotation refreshes summaries monthly for human, mouse, rat and zebrafish. Older snapshots without this field can use legacy human and mouse summaries in `transId()`. Missing summaries from the selected reference appear as `NA`. Pass a different gene-set collection through `geneset =`.
 
 ### Annotate dbSNP variants
 
