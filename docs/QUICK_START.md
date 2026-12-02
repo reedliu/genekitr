@@ -204,11 +204,17 @@ x$sources
 subset(x$data, atlas == "immune" & gene == "FOXP3")
 ```
 
-Use one atlas and its own expression scale per plot. `group` contains the tissue, TCGA sample type, immune cell or brain region. BrainSpan also reports `stage` as labeled by the source. `statistic` distinguishes medians from the published HPA values. Quartiles and counts are present where the source permits their calculation.
+Use one atlas and its own expression scale per plot. `group` contains the tissue, Xena cancer code, immune cell or brain region. Xena also returns `sample_type`, and BrainSpan returns `stage`. `statistic` distinguishes medians from the published HPA values. Quartiles and counts are present where the source permits their calculation.
 
-The TCGA default is the breast cancer PanCancer Atlas study in cBioPortal. It returns the sample types available in that expression profile. GTEx supplies a separate reference for normal tissue.
+`atlas = "tcga"` queries the UCSC Xena TCGA Pan-Cancer Atlas cohort across 33 cancer types. The expression unit is Xena's published `log2(norm_value + 1)`. Use `study` to limit the query to specific cancers.
 
-The first GTEx, HPA or BrainSpan query downloads the provider's archive into the Genekitr cache, approximately 7, 3 or 62 MB respectively. Later queries reuse it. TCGA retrieves the requested genes from cBioPortal in batches.
+```r
+pan <- geneExpr(c("TP53", "FOXP3"), atlas = "tcga")
+unique(pan$data$group)
+geneExpr("TP53", atlas = "tcga", study = c("BRCA", "LUAD"))
+```
+
+The first GTEx, HPA or BrainSpan query downloads the provider's archive into the Genekitr cache, approximately 7, 3 or 62 MB respectively. Later queries reuse it. Xena retrieves only the requested genes. To select the earlier cBioPortal profile, pass its full study ID, such as `"brca_tcga_pan_can_atlas_2018"`.
 
 ### Count and export PubMed papers
 
