@@ -42,8 +42,13 @@ papers$TP53$papers
 papers$TP53$query
 ```
 
-Every context phrase must match a title or abstract. Use `aliases` for
-verified names referring to the same gene. To count publications in a
+Every context concept must match. Selected concepts such as mouse, brain,
+and myelin expand to synonyms and MeSH terms. For example, the myelin
+concept includes myelination, demyelination and remyelination. Spp1 queries
+include osteopontin and secreted phosphoprotein 1. Use `aliases` to add
+verified names for other genes. With `expand = FALSE`, the input phrases
+are searched literally. The returned `query` includes the full search.
+To count publications in a
 defined subset, supply `publication_type` or `journal_issn`. A query can, for
 example, return the total for a disease, the count indexed as clinical trials,
 and individual PMID links. Citation counts show attention. Use the article

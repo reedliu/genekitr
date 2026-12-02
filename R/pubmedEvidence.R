@@ -1,5 +1,5 @@
 pubmedEvidence <- function(term, add_term, num, aliases, publication_type,
-                           journal_issn, sort, trend, excel, progress) {
+                           journal_issn, sort, trend, excel, progress, expand) {
   phrases <- function(x, argument, optional = TRUE) {
     if (is.null(x) && optional) return(character())
     if (!is.character(x) || !length(x) || anyNA(x) || any(!nzchar(trimws(x))) ||
@@ -52,9 +52,10 @@ pubmedEvidence <- function(term, add_term, num, aliases, publication_type,
               clause(journal_issn, "ISSN", " OR "))
 
   analyze <- function(gene, context, label) {
-    gene_query <- clause(unique(c(gene, aliases)), "Title/Abstract", " OR ")
-    context_query <- paste(c(gene_query, clause(context, "Title/Abstract", " AND ")),
-                           collapse = " AND ")
+    gene_names <- unique(c(gene, aliases, if (expand) pubmedGeneAliases(gene)))
+    gene_query <- clause(gene_names, "Title/Abstract", " OR ")
+    context_terms <- vapply(context, pubmedContextClause, character(1L), expand = expand)
+    context_query <- paste(c(gene_query, context_terms), collapse = " AND ")
     filtered_query <- paste(c(context_query, filter), collapse = " AND ")
     report <- function(...) {
       if (progress) message("PubMed [", gene, " / ", label, "] ", ...)
@@ -159,4 +160,26 @@ pubmedEvidence <- function(term, add_term, num, aliases, publication_type,
     })
   }
   result
+}
+
+pubmedGeneAliases <- function(gene) {
+  # NCBI Gene 20750 (mouse Spp1) and MGI:98389.
+  if (tolower(gene) == "spp1") c("osteopontin", "secreted phosphoprotein 1")
+}
+
+pubmedContextClause <- function(phrase, expand) {
+  literal <- paste0('"', phrase, '"[Title/Abstract]')
+  if (!expand) return(literal)
+  key <- tolower(phrase)
+  alternatives <- if (key %in% c("mouse", "mice", "murine", "mus musculus")) {
+    c('"mouse"[Title/Abstract]', '"mice"[Title/Abstract]', '"murine"[Title/Abstract]',
+      '"Mus musculus"[Title/Abstract]', '"Mice"[MeSH Terms]')
+  } else if (key == "brain") {
+    c(literal, '"cerebral"[Title/Abstract]', '"Brain"[MeSH Terms]')
+  } else if (key == "myelin") {
+    c("myelin*[Title/Abstract]", "remyelin*[Title/Abstract]",
+      "demyelin*[Title/Abstract]", '"Myelin Sheath"[MeSH Terms]')
+  }
+  if (length(alternatives)) return(paste0("(", paste(alternatives, collapse = " OR "), ")"))
+  literal
 }

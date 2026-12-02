@@ -15,7 +15,8 @@ getPubmed(
   sort = c("relevance", "cited", "date"),
   trend = FALSE,
   excel = NULL,
-  progress = interactive()
+  progress = interactive(),
+  expand = TRUE
 )
 }
 \arguments{
@@ -47,6 +48,9 @@ and path.}
 
 \item{progress}{Show a search progress bar and status messages. Defaults to
 TRUE in interactive R sessions.}
+
+\item{expand}{Expand selected gene names and context phrases with
+reviewed synonyms and MeSH terms. Set to FALSE for literal matching.}
 }
 \value{
 A named list of PubMed record tables. With `evidence = TRUE`,
@@ -65,8 +69,9 @@ NCBI PubMed E-utilities supplies all search, trend and export results.
   Annual counts and the Excel publication-year column use the PubMed
   publication date, with the electronic date as a fallback. Citation counts
   measure citations from PubMed Central and may be missing.
-  Quoted gene and alias phrases are searched in titles and abstracts
-  together with every supplied context phrase. The summary records the gene
+  Each context concept must match. Its synonyms and MeSH terms are joined
+  with OR when available. Other phrases use literal title and abstract
+  matching. The summary records the gene
   query total, the context query total and the total after the optional
   publication type and journal filters. Search hits measure mentions. Article metadata,
   abstracts and links support review of relevance and study design.

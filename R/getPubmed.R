@@ -21,6 +21,8 @@
 #' @param excel Optional path to a new XLSX file containing all matching
 #'   records. Unfinished downloads resume when rerun with the same arguments
 #'   and path.
+#' @param expand Expand selected gene names and context phrases with
+#'   reviewed synonyms and MeSH terms. Set to FALSE for literal matching.
 #' @return A named list of PubMed record tables. With `evidence = TRUE`,
 #'   each gene has a summary of hits, the returned papers, exact queries
 #'   and retrieval provenance. With `trend = TRUE`, each gene also has
@@ -31,8 +33,9 @@
 #'   Annual counts and the Excel publication-year column use the PubMed
 #'   publication date, with the electronic date as a fallback. Citation counts
 #'   measure citations from PubMed Central and may be missing.
-#'   Quoted gene and alias phrases are searched in titles and abstracts
-#'   together with every supplied context phrase. The summary records the gene
+#'   Each context concept must match. Its synonyms and MeSH terms are joined
+#'   with OR when available. Other phrases use literal title and abstract
+#'   matching. The summary records the gene
 #'   query total, the context query total and the total after the optional
 #'   publication type and journal filters. Search hits measure mentions. Article metadata,
 #'   abstracts and links support review of relevance and study design.
@@ -51,7 +54,8 @@
 getPubmed <- function(term, add_term = NULL, num = 100, evidence = FALSE,
                        aliases = NULL, publication_type = NULL, journal_issn = NULL,
                        sort = c("relevance", "cited", "date"),
-                       trend = FALSE, excel = NULL, progress = interactive()) {
+                       trend = FALSE, excel = NULL, progress = interactive(),
+                       expand = TRUE) {
   if (!is.logical(evidence) || length(evidence) != 1L || is.na(evidence)) {
     stop("'evidence' must be TRUE or FALSE.", call. = FALSE)
   }
@@ -61,8 +65,11 @@ getPubmed <- function(term, add_term = NULL, num = 100, evidence = FALSE,
   if (!is.logical(progress) || length(progress) != 1L || is.na(progress)) {
     stop("'progress' must be TRUE or FALSE.", call. = FALSE)
   }
+  if (!is.logical(expand) || length(expand) != 1L || is.na(expand)) {
+    stop("'expand' must be TRUE or FALSE.", call. = FALSE)
+  }
   result <- pubmedEvidence(term, add_term, num, aliases, publication_type,
-                           journal_issn, match.arg(sort), trend, excel, progress)
+                           journal_issn, match.arg(sort), trend, excel, progress, expand)
   if (evidence || trend || !is.null(excel) || is.list(add_term)) return(result)
 
   # Preserve the familiar column names for callers using the original table mode.
