@@ -18,9 +18,9 @@ Depends:
     R (>= 4.0.0)
 Imports:
     clusterProfiler,
+    curl,
     digest,
     dplyr (>= 1.1.0),
-    europepmc,
     fst,
     geneset,
     ggplot2 (>= 3.5.0),
@@ -34,6 +34,7 @@ Imports:
     stringr,
     stringi,
     tidyr,
+    xml2,
     rlang
 Suggests:
     testthat (>= 3.0.0),

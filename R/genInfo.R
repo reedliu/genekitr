@@ -110,7 +110,7 @@ genInfo <- function(id = NULL,
 }
 
 legacyGenInfo <- function(id, org, unique, keepNA, hgVersion, version_note = FALSE,
-                          keep_input_type = FALSE) {
+                          keep_input_type = FALSE, keytype = NULL) {
   all <- ensAnno(org, hgVersion = hgVersion, version_note = version_note)
   #--- code ---#
   if (is.null(id)) {
@@ -119,7 +119,7 @@ legacyGenInfo <- function(id, org, unique, keepNA, hgVersion, version_note = FAL
     # if id has ensembl version, remove them
     if(all(id %>% stringr::str_detect(.,'ENS'), na.rm = TRUE)) id <- stringr::str_split(id, "\\.", simplify = T)[, 1]
     id <- replace_greek(id)
-    keytype <- gentype(id = id, data = all, org = org,hgVersion=hgVersion) %>% tolower()
+    if (is.null(keytype)) keytype <- tolower(gentype(id, all, org, hgVersion))
 
     if(keytype == 'symbol'){
       input_df <- data.frame(input_id = id)

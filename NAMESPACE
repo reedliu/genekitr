@@ -59,7 +59,6 @@ importFrom(dplyr,
   summarise,
   ungroup
 )
-importFrom(europepmc,epmc_search)
 importFrom(geneset,
   getEnrichrdb,
   getGO,

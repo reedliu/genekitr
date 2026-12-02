@@ -3,11 +3,52 @@
 #' PubMed<https://pubmed.ncbi.nlm.nih.gov/> is a free search engine accessing primarily the database of references
 #' and abstracts on life ciences and biomedical topics.
 #'
-#' @param term query terms e.g. gene id, GO/KEGG pathway
-#' @param add_term other searching terms Default is NULL
-#' @param num limit the number of records . Default is 100.
-#' @importFrom europepmc epmc_search
-#' @return A list of `tibble` for pubmed records
+#' @param term Query terms such as gene IDs or pathways. Use `question` for
+#'   a natural-language search instead.
+#' @param add_term Context phrases to match together, or a named list of
+#'   phrase vectors for separate fields in evidence mode.
+#' @param num Maximum records to return per query. Default is 100.
+#' @param evidence Return a summary of search hits with article-level evidence.
+#' @param aliases Optional verified aliases for a single gene in evidence mode.
+#' @param publication_type Optional PubMed publication types to include
+#'   in evidence mode, for example `"review"` or `"clinical trial"`.
+#' @param journal_issn Optional journal ISSNs for a user-defined journal set.
+#' @param sort Article ordering. Use relevance, PubMed Central citation counts
+#'   (`"cited"`), or date. For queries exceeding PubMed's retrieval limit,
+#'   relevance and date keep the order of the leading 9,999 matching records.
+#' @param trend Return annual counts and a ggplot trend in evidence mode.
+#' @param progress Show a search progress bar and status messages. Defaults to
+#'   TRUE in interactive R sessions.
+#' @param excel Optional path to a new XLSX file containing all matching
+#'   records. Unfinished downloads resume when rerun with the same arguments
+#'   and path.
+#' @param expand Expand selected gene names and context phrases with
+#'   reviewed synonyms and MeSH terms. Set to FALSE for literal matching.
+#' @param question Optional Chinese or English literature question for a single
+#'   gene. Requires a local Ollama server with the model specified by
+#'   `options(genekitr.pubmed_model = ...)`, default `"qwen2.5:1.5b"`.
+#' @param previous Optional `interpretation` from an earlier result to refine
+#'   with `question`.
+#' @return A named list of PubMed record tables. With `evidence = TRUE`,
+#'   each gene has a summary of hits, the returned papers, exact queries
+#'   and retrieval provenance. With `trend = TRUE`, each gene also has
+#'   `trend` and `plot` entries. With `excel`, each gene includes the
+#'   workbook path. A named list in `add_term` returns evidence for each field
+#'   under `contexts`. Natural-language searches include an `interpretation`
+#'   with the gene, search concept groups, and any unresolved instructions.
+#' @details NCBI PubMed E-utilities supplies all search, trend and export results.
+#'   Annual counts and the Excel publication-year column use the PubMed
+#'   publication date, with the electronic date as a fallback. Citation counts
+#'   measure citations from PubMed Central and may be missing.
+#'   Each context concept must match. Its synonyms and MeSH terms are joined
+#'   with OR when available. Other phrases use literal title and abstract
+#'   matching. The summary records the gene
+#'   query total, the context query total and the total after the optional
+#'   publication type and journal filters. Search hits measure mentions. Article metadata,
+#'   abstracts and links support review of relevance and study design.
+#'   Annual counts use publication years from all matches under the specified
+#'   filters. The workbook contains all matched records and the search queries.
+#'   Each of `trend`, `excel` and a named list of contexts enables evidence mode.
 #' @export
 #' @examples
 #' \donttest{
@@ -17,40 +58,56 @@
 #' # very easy to output
 #' expoSheet(l, data_name = term, filename = "test.xlsx", dir = tempfile())
 #' }
-getPubmed <- function(term, add_term = NULL, num = 100) {
-  if (!is.null(add_term)) {
-    supp <- paste0("AND ABSTRACT:", add_term) %>% paste(collapse = " ")
-  } else {
-    supp <- NULL
+getPubmed <- function(term = NULL, add_term = NULL, num = 100, evidence = FALSE,
+                       aliases = NULL, publication_type = NULL, journal_issn = NULL,
+                       sort = c("relevance", "cited", "date"),
+                       trend = FALSE, excel = NULL, progress = interactive(),
+                       expand = TRUE, question = NULL, previous = NULL) {
+  if (!is.logical(evidence) || length(evidence) != 1L || is.na(evidence)) {
+    stop("'evidence' must be TRUE or FALSE.", call. = FALSE)
+  }
+  if (!is.logical(trend) || length(trend) != 1L || is.na(trend)) {
+    stop("'trend' must be TRUE or FALSE.", call. = FALSE)
+  }
+  if (!is.logical(progress) || length(progress) != 1L || is.na(progress)) {
+    stop("'progress' must be TRUE or FALSE.", call. = FALSE)
+  }
+  if (!is.logical(expand) || length(expand) != 1L || is.na(expand)) {
+    stop("'expand' must be TRUE or FALSE.", call. = FALSE)
+  }
+  interpretation <- NULL
+  if (!is.null(question)) {
+    if (!is.null(term) || !is.null(add_term)) {
+      stop("Use 'question' or 'term' and 'add_term' to specify the search.", call. = FALSE)
+    }
+    if (progress) message("Interpreting the literature question with local Ollama.")
+    interpretation <- pubmedQuestionPlan(question, previous)
+    term <- interpretation$gene
+    if (length(interpretation$notes)) {
+      warning("Parts of the question require review. See the result's 'interpretation$notes'.",
+              call. = FALSE)
+    }
+  } else if (!is.null(previous)) {
+    stop("'previous' requires a new 'question'.", call. = FALSE)
+  }
+  result <- pubmedEvidence(term, add_term, num, aliases, publication_type,
+                           journal_issn, match.arg(sort), trend, excel, progress, expand,
+                           interpretation)
+  if (!is.null(interpretation) || evidence || trend || !is.null(excel) || is.list(add_term)) {
+    return(result)
   }
 
-  res <- lapply(term, function(i) {
-    europepmc::epmc_search(
-      query = paste0("ABSTRACT:", i, " ", supp),
-      limit = num
-    )
+  # Preserve the familiar column names for callers using the original table mode.
+  lapply(result, function(entry) {
+    papers <- entry$papers
+    fields <- c(authors = "authorString", journal = "journalTitle", year = "pubYear",
+                publication_type = "pubType", cited_by = "citedByCount",
+                abstract = "abstractText")
+    names(papers)[match(names(fields), names(papers))] <- unname(fields)
+    attr(papers, "hit_count") <- entry$summary$filtered_hits
+    attr(papers, "provenance") <- entry$provenance
+    papers
   })
-  names(res) <- term
-
-  return(res)
-}
-
-
-
-#--- sub function for plotting ---#
-getPubmedTrend <- function(term, add_term = NULL, period) {
-  if (!is.null(add_term)) {
-    supp <- paste0("AND ABSTRACT:", add_term) %>% paste(collapse = " ")
-  } else {
-    supp <- NULL
-  }
-
-  res <- lapply(term, function(i) {
-    europepmc::epmc_hits_trend(paste0("ABSTRACT:", i, " ", supp), period = period, synonym = FALSE)
-  })
-  names(res) <- term
-
-  return(res)
 }
 
 

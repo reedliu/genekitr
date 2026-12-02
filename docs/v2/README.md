@@ -18,6 +18,8 @@ experimental; the upstream package and published web server remain separate.
 - Grouped ORA and GSEA from complete DE tables, with audited IDs, group-specific
   backgrounds, and contributing genes linked to their original input rows.
   See the [single-cell walkthrough](INPUT_DIAGNOSTICS.md#from-a-single-cell-de-table-to-pathway-evidence).
+- Human gene context from GTEx, TCGA and the Blood Atlas, with scoped PubMed evidence.
+  See the [gene context guide](GENE_CONTEXT.md).
 - Offline regression tests and a focused GitHub Actions workflow.
 
 The reference snapshot must supply canonical gene_id values. The function does

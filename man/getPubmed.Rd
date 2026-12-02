@@ -4,21 +4,91 @@
 \alias{getPubmed}
 \title{Get 'PubMed' paper records by searching abstract}
 \usage{
-getPubmed(term, add_term = NULL, num = 100)
+getPubmed(
+  term = NULL,
+  add_term = NULL,
+  num = 100,
+  evidence = FALSE,
+  aliases = NULL,
+  publication_type = NULL,
+  journal_issn = NULL,
+  sort = c("relevance", "cited", "date"),
+  trend = FALSE,
+  excel = NULL,
+  progress = interactive(),
+  expand = TRUE,
+  question = NULL,
+  previous = NULL
+)
 }
 \arguments{
-\item{term}{query terms e.g. gene id, GO/KEGG pathway}
+\item{term}{Query terms such as gene IDs or pathways. Use `question` for
+a natural-language search instead.}
 
-\item{add_term}{other searching terms Default is NULL}
+\item{add_term}{Context phrases to match together, or a named list of
+phrase vectors for separate fields in evidence mode.}
 
-\item{num}{limit the number of records . Default is 100.}
+\item{num}{Maximum records to return per query. Default is 100.}
+
+\item{evidence}{Return a summary of search hits with article-level evidence.}
+
+\item{aliases}{Optional verified aliases for a single gene in evidence mode.}
+
+\item{publication_type}{Optional PubMed publication types to include
+in evidence mode, for example `"review"` or `"clinical trial"`.}
+
+\item{journal_issn}{Optional journal ISSNs for a user-defined journal set.}
+
+\item{sort}{Article ordering. Use relevance, PubMed Central citation counts
+(`"cited"`), or date. For queries exceeding PubMed's retrieval limit,
+relevance and date keep the order of the leading 9,999 matching records.}
+
+\item{trend}{Return annual counts and a ggplot trend in evidence mode.}
+
+\item{excel}{Optional path to a new XLSX file containing all matching
+records. Unfinished downloads resume when rerun with the same arguments
+and path.}
+
+\item{progress}{Show a search progress bar and status messages. Defaults to
+TRUE in interactive R sessions.}
+
+\item{expand}{Expand selected gene names and context phrases with
+reviewed synonyms and MeSH terms. Set to FALSE for literal matching.}
+
+\item{question}{Optional Chinese or English literature question for a single
+gene. Requires a local Ollama server with the model specified by
+`options(genekitr.pubmed_model = ...)`, default `"qwen2.5:1.5b"`.}
+
+\item{previous}{Optional `interpretation` from an earlier result to refine
+with `question`.}
 }
 \value{
-A list of `tibble` for pubmed records
+A named list of PubMed record tables. With `evidence = TRUE`,
+  each gene has a summary of hits, the returned papers, exact queries
+  and retrieval provenance. With `trend = TRUE`, each gene also has
+  `trend` and `plot` entries. With `excel`, each gene includes the
+  workbook path. A named list in `add_term` returns evidence for each field
+  under `contexts`. Natural-language searches include an `interpretation`
+  with the gene, search concept groups, and any unresolved instructions.
 }
 \description{
 PubMed<https://pubmed.ncbi.nlm.nih.gov/> is a free search engine accessing primarily the database of references
 and abstracts on life ciences and biomedical topics.
+}
+\details{
+NCBI PubMed E-utilities supplies all search, trend and export results.
+  Annual counts and the Excel publication-year column use the PubMed
+  publication date, with the electronic date as a fallback. Citation counts
+  measure citations from PubMed Central and may be missing.
+  Each context concept must match. Its synonyms and MeSH terms are joined
+  with OR when available. Other phrases use literal title and abstract
+  matching. The summary records the gene
+  query total, the context query total and the total after the optional
+  publication type and journal filters. Search hits measure mentions. Article metadata,
+  abstracts and links support review of relevance and study design.
+  Annual counts use publication years from all matches under the specified
+  filters. The workbook contains all matched records and the search queries.
+  Each of `trend`, `excel` and a named list of contexts enables evidence mode.
 }
 \examples{
 \donttest{

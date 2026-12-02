@@ -2,28 +2,52 @@
 % Please edit documentation in R/geneContext.R
 \name{geneContext}
 \alias{geneContext}
-\title{Inspect a gene across groups in a cell enrichment result}
+\title{Inspect gene evidence from an analysis and public sources}
 \usage{
-geneContext(fit, gene_id)
+geneContext(
+  fit = NULL,
+  gene_id,
+  atlas = NULL,
+  study = "brca_tcga_pan_can_atlas_2018",
+  literature = NULL
+)
 }
 \arguments{
-\item{fit}{Result from \code{cellEnrichment()}.}
+\item{fit}{Optional result from \code{cellEnrichment()}, or a gene ID for a
+public-source query.}
 
-\item{gene_id}{One canonical gene ID in the gene-set namespace.}
+\item{gene_id}{One canonical gene ID in the gene-set namespace for a
+supplied `fit`. Public atlases accept a human gene symbol or Ensembl gene
+ID. TCGA also accepts Entrez Gene IDs.}
+
+\item{atlas}{Optional public datasets. Use `"gtex"` for GTEx v8 tissue
+medians, `"tcga"` for a TCGA study in cBioPortal, or `"immune"` for
+Human Protein Atlas Blood Atlas specificity. Supply one name or a vector.}
+
+\item{study}{TCGA PanCancer Atlas study identifier. Defaults to the breast
+cancer study. Set this to the study that matches the research question.}
+
+\item{literature}{Optional disease or model phrases to pass to
+`getPubmed(evidence = TRUE)`. Use a symbol or a gene resolved by an atlas.}
 }
 \value{
 A list with the gene ID, coverage per group, original DE statistics,
   mapping decisions, unresolved candidate evidence, and pathways driven by the gene.
-  Pathway rows include the term's test status and adjusted P value.
+  Pathway rows include the term's test status and adjusted P value. Requested
+  public sources and literature are included with their provenance.
 }
 \description{
-Inspect a gene across groups in a cell enrichment result
+Inspect gene evidence from an analysis and public sources
 }
 \details{
 Coverage distinguishes observed rows, unresolved mapping candidates
   and genes absent from the input. Check \code{rows} for statistics,
   duplicate exclusions and effective background membership. An absent row
   gives no information about whether the gene is expressed in that group.
+  Public sources describe different specimens and measurement scales. The
+  Blood Atlas may report a specificity classification without cell-level
+  values. Its cell values, when available, cover the reported enriched cells.
+  The TCGA sample-level values come from the selected expression profile.
 }
 \seealso{
 \code{cellEnrichment()}
