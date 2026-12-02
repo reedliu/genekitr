@@ -211,16 +211,24 @@ full <- getPubmed("TP53", topic, excel = "TP53-organoids.xlsx")
 full$TP53$excel
 ```
 
-Install and open Ollama, then run `setupPubmedModel()` once in RStudio. Use `getPubmed(question = "找小鼠脑中 Spp1 与髓鞘的原始研究", num = 10)` and review the generated query. [One-time setup and natural-language examples](https://github.com/reedliu/genekitr/blob/feat/gene-context-evidence/docs/v2/GENE_CONTEXT.md#natural-language-literature-questions)
+Install and open Ollama, then run `setupPubmedModel()` in the RStudio Console. Choose Qwen2.5 1.5B (about 1 GB) or Qwen3 8B (about 5.2 GB). The menu shows which models are installed. Genekitr downloads the selected model if needed and remembers your choice for PubMed questions and Chinese gene annotations. Run `setupPubmedModel()` again to switch models. [One-time setup and natural-language examples](https://github.com/reedliu/genekitr/blob/feat/gene-context-evidence/docs/v2/GENE_CONTEXT.md#natural-language-literature-questions)
+
+```r
+setupPubmedModel()
+x <- getPubmed(question = "找小鼠脑中 Spp1 与髓鞘的原始研究", num = 10)
+x$Spp1$query
+```
 
 #### If the model download fails
 
 Open the Ollama app before importing the model. The same local model powers natural-language PubMed searches and Chinese gene summaries. [Ollama installers for macOS and Windows](https://ollama.com/download)
 
-Download Qwen's `qwen2.5-1.5b-instruct-q4_k_m.gguf` (1.12 GB) in your browser.
+Download the GGUF file for your selected model in your browser.
 
-- Outside mainland China, use [Qwen's Hugging Face download](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf).
-- In mainland China, use [Qwen's ModelScope download](https://modelscope.cn/models/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/master/qwen2.5-1.5b-instruct-q4_k_m.gguf).
+| Ollama model name | File size | Mainland China | Other regions |
+| --- | ---: | --- | --- |
+| `qwen2.5:1.5b` | 1.12 GB | [ModelScope](https://modelscope.cn/models/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/master/qwen2.5-1.5b-instruct-q4_k_m.gguf) | [Hugging Face](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf) |
+| `qwen3:8b` | 5.03 GB | [ModelScope](https://modelscope.cn/models/Qwen/Qwen3-8B-GGUF/resolve/master/Qwen3-8B-Q4_K_M.gguf) | [Hugging Face](https://huggingface.co/Qwen/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-Q4_K_M.gguf?download=true) |
 
 In RStudio, select the downloaded file to create a `Modelfile` beside it.
 
@@ -230,13 +238,16 @@ writeLines(paste0("FROM ./", basename(gguf)),
            file.path(dirname(gguf), "Modelfile.genekitr"))
 ```
 
-Open Terminal on macOS or PowerShell on Windows in that folder and run this command. [Ollama's GGUF import guide](https://docs.ollama.com/import)
+Open Terminal on macOS or PowerShell on Windows in that folder. Run the command that matches your download. [Ollama's GGUF import guide](https://docs.ollama.com/import)
 
 ```sh
+# For Qwen2.5 1.5B
 ollama create qwen2.5:1.5b -f Modelfile.genekitr
+# For Qwen3 8B
+ollama create qwen3:8b -f Modelfile.genekitr
 ```
 
-Back in RStudio, run `setupPubmedModel()`. It detects the imported model and uses it locally without an API key. After a successful import, you can delete the GGUF file from your Downloads folder to recover the space.
+Back in RStudio, run `setupPubmedModel()` and pick the imported model marked as installed. After a successful import, you can delete the GGUF file from your Downloads folder to recover the space.
 
 ## More tasks
 
