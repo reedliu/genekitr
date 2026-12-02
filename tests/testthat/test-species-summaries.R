@@ -106,3 +106,62 @@ test_that("enrichment explanations preserve direction and contributing genes", {
   expect_equal(result$genes$gene_id, c("30", "40"))
   expect_error(explainBio(ora, "GO:0000001"), "exact term IDs")
 })
+
+test_that("gene-set explanations use collection names and evidence when a definition is absent", {
+  inputs <- character()
+  testthat::local_mocked_bindings(
+    pathwaySourceText = function(...) NULL,
+    pubmedModel = function() "fixture:1b",
+    pubmedOllamaModels = function() list(list(name = "fixture:1b", digest = "fixture-collections")),
+    translateGeneAnnotationBatch = function(text, field, model) {
+      inputs <<- c(inputs, text)
+      rep("这个基因集涉及相关生物过程。", length(text))
+    }
+  )
+  terms <- c("R-HSA-109581", "WP111", "HALLMARK_GLYCOLYSIS")
+  sets <- list(type = "test collection",
+               geneset = data.frame(term = rep(terms, each = 2),
+                                    gene = c("CASP3", "CASP9", "CCND1", "CDK4", "HK2", "PKM")),
+               geneset_name = data.frame(term = terms[1:2], title = c("Apoptosis", "Cell Cycle"),
+                                         definition = c("Programmed cell death.", NA)))
+  result <- explainBio(factor(terms), geneset = sets)
+  expect_identical(result$basis, c("collection_description", "gene_set_context", "gene_set_context"))
+  expect_identical(result$definition, c("Programmed cell death.", NA, NA))
+  expect_true(all(!is.na(result$definition_zh)))
+  expect_match(result$context[2], "CCND1, CDK4", fixed = TRUE)
+  expect_match(result$context[3], "Gene set title: GLYCOLYSIS", fixed = TRUE)
+  expect_match(inputs[3], "HK2, PKM", fixed = TRUE)
+  expect_error(explainBio("absent", geneset = sets), "exact term IDs")
+
+  fit <- list(results = data.frame(term_id = terms[1], group = "test", p_adjust = 0.01),
+              contributors = data.frame(term_id = terms[1], gene_id = "CASP9", group = "test"),
+              inputs = list(geneset = sets))
+  result <- explainBio(fit)
+  expect_identical(result$pathways$definition, "Programmed cell death.")
+  expect_identical(result$genes, fit$contributors)
+  expect_identical(result$evidence, fit$results)
+
+  evidence <- data.frame(ID = "HALLMARK_GLYCOLYSIS", Description = "HALLMARK_GLYCOLYSIS",
+                         NES = 2, p.adjust = 0.01, core_enriched_geneID = "3098",
+                         geneID_symbol = "HK2")
+  result <- explainBio(list(gsea_df = evidence))
+  expect_match(result$pathways$context, "Reported contributors: HK2", fixed = TRUE)
+  expect_identical(result$genes$gene_id, "3098")
+  empty <- explainBio(list(gsea_df = transform(evidence, ID = "WP9999",
+                                              Description = "WP9999")))
+  expect_true(is.na(empty$pathways$definition_zh))
+})
+
+test_that("WikiPathways explanations extract the official GPML description", {
+  testthat::local_mocked_bindings(
+    pathwaySourceText = function(url, json) {
+      expect_match(url, "/WP111/WP111.gpml", fixed = TRUE)
+      '<Pathway xmlns="http://pathvisio.org/GPML/2013a" Name="Respiratory chain"><Comment Source="WikiPathways-description">An electron transport chain.</Comment></Pathway>'
+    },
+    pubmedOllamaModels = function() NULL
+  )
+  result <- suppressMessages(explainBio("WP111"))
+  expect_identical(result$term_name, "Respiratory chain")
+  expect_identical(result$definition, "An electron transport chain.")
+  expect_identical(result$basis, "public_annotation")
+})

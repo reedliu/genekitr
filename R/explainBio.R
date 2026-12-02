@@ -5,30 +5,43 @@
 #' the observed statistics and contributing genes beside the explanation.
 #'
 #' @param x Gene IDs, a gene table from \code{genInfo()} or \code{transId()},
-#'   GO/KEGG term IDs, or an ORA or GSEA result.
+#'   pathway IDs, or an ORA or GSEA result.
 #' @param term Exact term IDs to explain from an enrichment result. A result
 #'   containing one term can be supplied without this argument.
 #' @param org Organism for gene lookup. Supply it for non-human gene queries.
+#' @param geneset Optional collection from \pkg{geneset}, or a two-column
+#'   table of term and gene IDs. Supply it with term IDs or with an enrichment
+#'   result whose collection is unavailable.
 #' @return A data frame for genes or terms. For enrichment results, a list
 #'   with \code{pathways}, \code{evidence}, \code{genes}, and \code{note}.
 #'   Original source text is included when available.
 #' @details Gene explanations use available functional annotations. GO and
-#'   KEGG explanations use public definitions or listed pathway modules.
-#'   Term lookup sends only these public term IDs to GO or KEGG. Missing
-#'   source or model output produces NA in the corresponding Chinese field.
+#'   KEGG explanations can use public definitions or listed pathway modules.
+#'   WikiPathways can use the public pathway description.
+#'   Other collections use the supplied definition when available and otherwise
+#'   summarize the title and available gene symbols. The \code{basis} and
+#'   \code{context} columns record the material used for the explanation.
+#'   Term lookup sends only public GO, KEGG or WikiPathways IDs.
 #'   Evidence for enrichment comes from the input result object.
 #' @seealso \code{genInfo()}, \code{transId()}, \code{setModel()}
 #' @export
-explainBio <- function(x, term = NULL, org = "human") {
+explainBio <- function(x, term = NULL, org = "human", geneset = NULL) {
   if (!is.null(term) || isEnrichmentResult(x)) {
-    return(explainEnrichedTerms(x, term))
+    return(explainEnrichedTerms(x, term, geneset))
   }
-  if (is.data.frame(x)) return(explainGeneTable(x, org))
-  if ((!is.character(x) && !is.numeric(x)) || !is.null(dim(x)) || !length(x)) {
-    stop("Supply gene IDs, GO or KEGG IDs, a gene table, or an enrichment result.",
+  if (is.null(geneset) && is.data.frame(x)) return(explainGeneTable(x, org))
+  if ((!is.character(x) && !is.numeric(x) && !is.factor(x)) || !is.null(dim(x)) || !length(x)) {
+    stop("Supply gene IDs, pathway IDs, a gene table, or an enrichment result.",
          call. = FALSE)
   }
   ids <- trimws(as.character(x))
+  if (!is.null(geneset)) {
+    members <- explainCollectionMembers(geneset)
+    if (anyNA(ids) || any(!ids %in% members[[1L]])) {
+      stop("Use exact term IDs from the supplied gene-set collection.", call. = FALSE)
+    }
+    return(explainTerms(ids, geneset = geneset))
+  }
   pathway <- isExplainTerm(ids)
   if (any(pathway)) {
     if (any(!pathway)) stop("Supply gene and pathway IDs in separate explainBio() calls.", call. = FALSE)
@@ -101,20 +114,80 @@ explainGeneTable <- function(x, org) {
 }
 
 isExplainTerm <- function(x) {
-  go <- grepl("^GO:[0-9]{7}$", x, ignore.case = TRUE)
+  public_term <- grepl("^GO:[0-9]{7}$|^WP[0-9]+$", x, ignore.case = TRUE)
   token <- tolower(sub("^path:", "", x, ignore.case = TRUE))
   kegg <- grepl("^[a-z][a-z0-9]{1,4}[0-9]{5}$", token)
   if (any(kegg)) {
     codes <- c("map", "ko", "ec", "rn", geneset::kegg_org$kegg_name)
     kegg[kegg] <- sub("[0-9]{5}$", "", token[kegg]) %in% codes
   }
-  go | kegg
+  public_term | kegg
 }
 
-explainTerms <- function(ids, labels = rep(NA_character_, length(ids))) {
+explainTerms <- function(ids, labels = rep(NA_character_, length(ids)), geneset = NULL,
+                         genes = NULL, collection = NULL) {
   rows <- Map(pathwayDefinition, ids, labels)
   result <- do.call(rbind, unname(rows))
+  result$basis <- ifelse(!is.na(result$definition), "public_annotation", NA_character_)
+  result$context <- rep(NA_character_, nrow(result))
+  if (!is.null(geneset)) {
+    members <- explainCollectionMembers(geneset)
+    dictionary <- if (is.list(geneset) && !is.data.frame(geneset)) geneset$geneset_name
+    if (is.data.frame(dictionary) && ncol(dictionary) >= 2L) {
+      index <- match(ids, dictionary[[1L]])
+      labels <- as.character(dictionary[[2L]][index])
+      use_label <- (is.na(result$term_name) | result$term_name %in% ids) &
+        !is.na(labels) & nzchar(labels)
+      result$term_name[use_label] <- labels[use_label]
+      db_description <- intersect(c("definition", "gs_description", "description"),
+                                  names(dictionary)[-(1:2)])
+      if (length(db_description)) {
+        description <- annotationText(dictionary, db_description[1L])[index]
+        supplied <- is.na(result$definition) & !is.na(description) & nzchar(trimws(description))
+        result$definition[supplied] <- description[supplied]
+        result$basis[supplied] <- "collection_description"
+      }
+    }
+    if (is.null(collection) && !is.data.frame(geneset)) collection <- geneset$type
+  } else {
+    members <- data.frame(term_id = character(), gene_id = character())
+  }
+  if (is.null(genes)) genes <- data.frame(term_id = character(), gene_id = character())
+  if (length(collection) && !is.na(collection[1L]) && nzchar(collection[1L])) {
+    result$source[is.na(result$source)] <- as.character(collection[1L])
+  }
+  for (i in which(is.na(result$definition))) {
+    key <- ids[i]
+    label <- result$term_name[i]
+    if (is.na(label) || !nzchar(trimws(label))) label <- key
+    label <- gsub("_+", " ", sub("^HALLMARK_", "", label, ignore.case = TRUE))
+    if (!grepl("[[:alpha:]]{3,}[[:space:]]+[[:alpha:]]{2,}|^[[:alpha:]]{4,}$", label)) next
+    reported <- explanationSymbols(genes$gene_id[genes$term_id %in% key])
+    member_symbols <- explanationSymbols(members[[2L]][members[[1L]] %in% key])
+    result$term_name[i] <- label
+    result$context[i] <- paste(c(paste("Gene set title:", label),
+                                if (length(reported)) paste("Reported contributors:", toString(reported)),
+                                if (length(member_symbols)) paste("Gene set member examples:", toString(member_symbols))),
+                               collapse = "\n")
+    result$basis[i] <- "gene_set_context"
+  }
   explainAnnotations(result, fields = "definition")
+}
+
+explainCollectionMembers <- function(geneset) {
+  members <- if (is.data.frame(geneset)) geneset else if (is.list(geneset)) geneset$geneset
+  if (!is.data.frame(members) || ncol(members) < 2L) {
+    stop("'geneset' must be a collection with term and gene ID columns.", call. = FALSE)
+  }
+  members
+}
+
+explanationSymbols <- function(x) {
+  x <- trimws(as.character(x))
+  symbol <- grepl("^[A-Za-z][A-Za-z0-9.-]*$", x) &
+    !grepl("^ENS[A-Z]*[GTP][0-9]+(\\.[0-9]+)?$", toupper(x)) &
+    !isUniProtAccession(x)
+  utils::head(unique(x[symbol]), 10L)
 }
 
 pathwayDefinition <- function(id, label) {
@@ -122,24 +195,33 @@ pathwayDefinition <- function(id, label) {
                        source = NA_character_)
   if (!isExplainTerm(id)) return(result)
   go <- grepl("^GO:", id, ignore.case = TRUE)
-  key <- if (go) toupper(id) else tolower(sub("^path:", "", id, ignore.case = TRUE))
+  wiki <- grepl("^WP", id, ignore.case = TRUE)
+  key <- if (go || wiki) toupper(id) else tolower(sub("^path:", "", id, ignore.case = TRUE))
   url <- if (go) {
     paste0("https://www.ebi.ac.uk/QuickGO/services/ontology/go/terms/", key)
+  } else if (wiki) {
+    paste0("https://raw.githubusercontent.com/wikipathways/wikipathways-database/main/pathways/",
+           key, "/", key, ".gpml")
   } else {
     paste0("https://rest.kegg.jp/get/", key)
   }
-  response <- tryCatch({
-    handle <- curl::new_handle(connecttimeout = 4, timeout = 12)
-    if (go) curl::handle_setheaders(handle, Accept = "application/json")
-    curl::curl_fetch_memory(url, handle = handle)
-  }, error = function(e) NULL)
-  if (is.null(response) || response$status_code != 200L) return(result)
-  text <- rawToChar(response$content)
+  text <- pathwaySourceText(url, go)
+  if (is.null(text)) return(result)
   if (go) {
     entry <- tryCatch(jsonlite::fromJSON(text, simplifyVector = FALSE)$results[[1L]],
                       error = function(e) NULL)
     if (length(entry$name)) result$term_name <- entry$name
     if (length(entry$definition$text)) result$definition <- entry$definition$text
+  } else if (wiki) {
+    entry <- tryCatch(xml2::read_xml(charToRaw(text), options = "NONET"),
+                      error = function(e) NULL)
+    if (!is.null(entry)) {
+      name <- xml2::xml_attr(xml2::xml_root(entry), "Name")
+      if (!is.na(name) && nzchar(name)) result$term_name <- name
+      comment <- xml2::xml_find_first(entry, "/*/*[local-name()='Comment' and @Source='WikiPathways-description']")
+      definition <- xml2::xml_text(comment, trim = TRUE)
+      if (!is.na(definition) && nzchar(definition)) result$definition <- definition
+    }
   } else {
     lines <- strsplit(text, "\n", fixed = TRUE)[[1L]]
     fields <- trimws(substr(lines, 1L, 12L))
@@ -162,6 +244,15 @@ pathwayDefinition <- function(id, label) {
   result
 }
 
+pathwaySourceText <- function(url, json = FALSE) {
+  response <- tryCatch({
+    handle <- curl::new_handle(connecttimeout = 4, timeout = 12)
+    if (json) curl::handle_setheaders(handle, Accept = "application/json")
+    curl::curl_fetch_memory(url, handle = handle)
+  }, error = function(e) NULL)
+  if (!is.null(response) && response$status_code == 200L) rawToChar(response$content)
+}
+
 isEnrichmentResult <- function(x) {
   inherits(x, c("enrichResult", "gseaResult")) ||
     (is.data.frame(x) && "p.adjust" %in% names(x) &&
@@ -169,8 +260,9 @@ isEnrichmentResult <- function(x) {
     (is.list(x) && (is.data.frame(x$gsea_df) || is.data.frame(x$results)))
 }
 
-explainEnrichedTerms <- function(x, term) {
+explainEnrichedTerms <- function(x, term, geneset = NULL) {
   if (!isEnrichmentResult(x)) stop("Supply an ORA or GSEA result to use 'term'.", call. = FALSE)
+  provenance <- attr(x, "enrichment_provenance", exact = TRUE)
   if (inherits(x, c("enrichResult", "gseaResult"))) x <- as.data.frame(x)
   grouped <- is.list(x) && is.data.frame(x$results)
   table <- if (is.data.frame(x)) x else if (grouped) x$results else x$gsea_df
@@ -179,6 +271,7 @@ explainEnrichedTerms <- function(x, term) {
   if (!length(id_column)) id_column <- names(table)[1L]
   id_column <- id_column[1L]
   ids <- as.character(table[[id_column]])
+  if (is.factor(term)) term <- as.character(term)
   if (is.null(term) && length(unique(ids)) == 1L) term <- ids[1L]
   if (!is.character(term) || !length(term) || anyNA(term) || any(!term %in% ids)) {
     stop("Choose the exact term IDs from the enrichment result with 'term'.", call. = FALSE)
@@ -211,9 +304,17 @@ explainEnrichedTerms <- function(x, term) {
     }
   }
   labels <- annotationText(table, "Description")[match(term, ids)]
-  if (grouped && is.list(x$inputs$geneset)) {
-    terms <- x$inputs$geneset$geneset_name
-    if (is.data.frame(terms) && ncol(terms) >= 2L) labels <- as.character(terms[[2L]][match(term, terms[[1L]])])
+  collection <- provenance$collection
+  if (is.null(geneset)) {
+    if (grouped) geneset <- x$inputs$geneset
+    if (!grouped && is.list(x) && is.data.frame(x$geneset)) geneset <- x$geneset
+  }
+  context_genes <- genes
+  if ("geneID_symbol" %in% names(evidence)) {
+    symbols <- strsplit(as.character(evidence$geneID_symbol), "[/,]", perl = TRUE)
+    gene_symbols <- data.frame(term_id = rep(ids[rows], lengths(symbols)),
+                               gene_id = as.character(unlist(symbols, use.names = FALSE)))
+    context_genes <- rbind(gene_symbols, genes[c("term_id", "gene_id")])
   }
   note <- if (gsea) {
     "NES 的符号表示基因集富集在输入排序的高端或低端。"
@@ -223,5 +324,6 @@ explainEnrichedTerms <- function(x, term) {
   if (grouped || any(c("group", "Cluster") %in% names(evidence))) {
     note <- c(note, "各组结果可作描述性比较。组特异性结论需要直接的组间检验。")
   }
-  list(pathways = explainTerms(term, labels), evidence = evidence, genes = genes, note = note)
+  list(pathways = explainTerms(term, labels, geneset, context_genes, collection),
+       evidence = evidence, genes = genes, note = note)
 }

@@ -14,6 +14,13 @@ explainAnnotations <- local({
       source$definition[described] <- paste("过程名称", info$term_name[described],
                                              "\n原文", definition,
                                              "\n请用简体中文解释这一过程。")
+      context <- annotationText(info, "context")
+      contextual <- !described & !is.na(context) & nzchar(context)
+      source$definition[contextual] <- paste(
+        context[contextual],
+        "\n请用简体中文概括该基因集大致代表的主题。根据名称和已列出的基因作概括。",
+        "避免添加未列出的具体基因、因果机制或该过程活性的判断。"
+      )
     }
     input <- unique(data.frame(field = rep(fields, each = nrow(info)),
                                text = unlist(source, use.names = FALSE)))

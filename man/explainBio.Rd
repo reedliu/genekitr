@@ -4,16 +4,20 @@
 \alias{explainBio}
 \title{Explain genes and pathways in plain language}
 \usage{
-explainBio(x, term = NULL, org = "human")
+explainBio(x, term = NULL, org = "human", geneset = NULL)
 }
 \arguments{
 \item{x}{Gene IDs, a gene table from \code{genInfo()} or \code{transId()},
-GO/KEGG term IDs, or an ORA or GSEA result.}
+pathway IDs, or an ORA or GSEA result.}
 
 \item{term}{Exact term IDs to explain from an enrichment result. A result
 containing one term can be supplied without this argument.}
 
 \item{org}{Organism for gene lookup. Supply it for non-human gene queries.}
+
+\item{geneset}{Optional collection from \pkg{geneset}, or a two-column
+table of term and gene IDs. Supply it with term IDs or with an enrichment
+result whose collection is unavailable.}
 }
 \value{
 A data frame for genes or terms. For enrichment results, a list
@@ -27,9 +31,12 @@ the observed statistics and contributing genes beside the explanation.
 }
 \details{
 Gene explanations use available functional annotations. GO and
-KEGG explanations use public definitions or listed pathway modules.
-Term lookup sends only these public term IDs to GO or KEGG. Missing
-source or model output produces NA in the corresponding Chinese field.
+KEGG explanations can use public definitions or listed pathway modules.
+WikiPathways can use the public pathway description.
+Other collections use the supplied definition when available and otherwise
+summarize the title and available gene symbols. The \code{basis} and
+\code{context} columns record the material used for the explanation.
+Term lookup sends only public GO, KEGG or WikiPathways IDs.
 Evidence for enrichment comes from the input result object.
 }
 \seealso{
