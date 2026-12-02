@@ -16,7 +16,7 @@
 #'   (`"cited"`), or date. For queries exceeding PubMed's retrieval limit,
 #'   relevance and date keep the order of the leading 9,999 matching records.
 #' @param trend Return annual counts and a ggplot trend in evidence mode.
-#' @param progress Show search progress messages in evidence mode. Defaults to
+#' @param progress Show a search progress bar and status messages. Defaults to
 #'   TRUE in interactive R sessions.
 #' @param excel Optional path to a new XLSX file containing all matching
 #'   records. Unfinished downloads resume when rerun with the same arguments

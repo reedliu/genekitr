@@ -38,6 +38,15 @@ test_that("PubMed preview, annual trend and Excel share the same search", {
   expect_identical(full$papers$cited_by, c(7L, NA_integer_, 11L))
   expect_equal(nrow(openxlsx::read.xlsx(export, sheet = "Papers")), 3)
   expect_equal(length(unique(queries[grepl("glioblastoma", queries, fixed = TRUE)])), 1)
+  progress <- capture.output(invisible(suppressMessages(
+    getPubmed("TP53", "glioblastoma", num = 1, trend = TRUE, progress = TRUE)
+  )))
+  expect_length(progress, 1L)
+  expect_match(progress, "\r", fixed = TRUE)
+  expect_match(progress, "100%", fixed = TRUE)
+  quiet <- capture.output(invisible(getPubmed("TP53", "glioblastoma", num = 1,
+                                               trend = TRUE, progress = FALSE)))
+  expect_length(quiet, 0L)
   cited <- getPubmed("TP53", "glioblastoma", num = 1, sort = "cited")$TP53
   expect_identical(cited$pmid, "789")
 })

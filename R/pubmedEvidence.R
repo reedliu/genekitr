@@ -67,23 +67,37 @@ pubmedEvidence <- function(term, add_term, num, aliases, publication_type,
       if (complete) result <- pubmedNcbiComplete(filtered_query, sort, result, report)
       result
     })
-    show_batches <- if (is.null(excel)) function(...) NULL else report
-    summaries <- if (trend || sort == "cited") {
-      pubmedNcbiSummaries(search$ids, cache, show_batches)
+    all_summaries <- trend || sort == "cited"
+    article_count <- if (is.null(excel)) min(num, length(search$ids)) else length(search$ids)
+    summary_count <- if (all_summaries) length(search$ids) else article_count
+    queries <- c(context = context_query, gene = gene_query)
+    assign(filtered_query, search$count, envir = count_cache)
+    count_queries <- unique(queries[!vapply(queries, exists, logical(1L),
+                                            envir = count_cache, inherits = FALSE)])
+    total <- article_count + summary_count + length(count_queries)
+    bar <- if (progress && total > 0L) utils::txtProgressBar(max = total, style = 3, width = 30)
+    on.exit(if (!is.null(bar)) close(bar))
+    completed <- 0L
+    advance <- function(n) {
+      if (!is.null(bar)) {
+        completed <<- completed + n
+        utils::setTxtProgressBar(bar, completed)
+        utils::flush.console()
+      }
     }
+
+    summaries <- if (all_summaries) pubmedNcbiSummaries(search$ids, cache, advance)
     ids <- search$ids
     if (sort == "cited") ids <- summaries$pmid[order(-summaries$cited_by, na.last = TRUE)]
     if (is.null(excel)) ids <- utils::head(ids, num)
-    papers <- pubmedNcbiPapers(ids, cache, show_batches)
-    if (is.null(summaries)) summaries <- pubmedNcbiSummaries(ids, cache, show_batches)
+    papers <- pubmedNcbiPapers(ids, cache, advance)
+    if (is.null(summaries)) summaries <- pubmedNcbiSummaries(ids, cache, advance)
     index <- match(papers$pmid, summaries$pmid)
     papers$year <- summaries$year[index]
     papers$cited_by <- summaries$cited_by[index]
 
     totals <- c(filtered = search$count)
     errors <- list()
-    assign(filtered_query, search$count, envir = count_cache)
-    queries <- c(context = context_query, gene = gene_query)
     for (scope in names(queries)) {
       query <- queries[[scope]]
       totals[[scope]] <- tryCatch({
@@ -95,6 +109,14 @@ pubmedEvidence <- function(term, add_term, num, aliases, publication_type,
         errors[[scope]] <<- conditionMessage(e)
         NA_real_
       })
+      if (query %in% count_queries) {
+        advance(1L)
+        count_queries <- setdiff(count_queries, query)
+      }
+    }
+    if (!is.null(bar)) {
+      close(bar)
+      bar <- NULL
     }
 
     output <- list(
