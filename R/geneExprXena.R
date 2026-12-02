@@ -14,7 +14,7 @@ exprXenaSource <- function(study) {
   )
 }
 
-exprXenaRequest <- function(query, ...) {
+exprXenaRequest <- function(query, ..., host = exprXenaHost) {
   arguments <- vapply(list(...), function(value) {
     as.character(jsonlite::toJSON(value, auto_unbox = TRUE))
   }, character(1L))
@@ -22,15 +22,15 @@ exprXenaRequest <- function(query, ...) {
   handle <- curl::new_handle(connecttimeout = 5, timeout = 45, postfields = body,
                              accept_encoding = "")
   curl::handle_setheaders(handle, "Content-Type" = "text/plain", Accept = "application/json")
-  response <- curl::curl_fetch_memory(paste0(exprXenaHost, "/data/"), handle = handle)
+  response <- curl::curl_fetch_memory(paste0(host, "/data/"), handle = handle)
   if (response$status_code != 200L) return(contextJsonResponse(response))
   jsonlite::fromJSON(rawToChar(response$content), simplifyMatrix = FALSE)
 }
 
-exprXenaFetch <- function(dataset, samples, fields) {
+exprXenaFetch <- function(dataset, samples, fields, host = exprXenaHost) {
   query <- '(fn [dataset samples fields]
     (fetch [{:table dataset :columns fields :samples samples}]))'
-  values <- exprXenaRequest(query, dataset, I(samples), I(fields))
+  values <- exprXenaRequest(query, dataset, I(samples), I(fields), host = host)
   if (!is.list(values) || length(values) != length(fields) ||
       any(lengths(values) != length(samples))) {
     stop("Xena returned a matrix with unexpected dimensions.", call. = FALSE)
@@ -59,19 +59,24 @@ exprXenaCategories <- function(dataset, samples, fields) {
   Map(function(index, level) level[suppressWarnings(as.integer(index)) + 1L], values, labels)
 }
 
-exprXenaSamples <- local({
-  cache <- NULL
-  function() {
-    if (!is.null(cache)) return(cache)
-    query <- '(fn [dataset]
+exprXenaSampleIds <- function(dataset, host = exprXenaHost) {
+  query <- '(fn [dataset]
       (map :value
         (query {:select [:value] :from [:dataset]
                 :join [:field [:= :dataset.id :dataset_id] :code [:= :field.id :field_id]]
                 :where [:and [:= :dataset.name dataset] [:= :field.name "sampleID"]]})))'
-    samples <- exprXenaRequest(query, exprXenaDataset)
-    if (!is.character(samples) || !length(samples) || anyNA(samples) || anyDuplicated(samples)) {
-      stop("The Xena expression sample list is unavailable.", call. = FALSE)
-    }
+  samples <- exprXenaRequest(query, dataset, host = host)
+  if (!is.character(samples) || !length(samples) || anyNA(samples) || anyDuplicated(samples)) {
+    stop("The Xena expression sample list is unavailable.", call. = FALSE)
+  }
+  samples
+}
+
+exprXenaSamples <- local({
+  cache <- NULL
+  function() {
+    if (!is.null(cache)) return(cache)
+    samples <- exprXenaSampleIds(exprXenaDataset)
     phenotype <- exprXenaCategories("TCGA_phenotype_denseDataOnlyDownload.tsv", samples,
                                     c("_primary_disease", "sample_type"))
     cancer <- exprXenaCategories("Survival_SupplementalTable_S1_20171025_xena_sp", samples,
@@ -143,21 +148,18 @@ exprEmptyContrast <- function() {
              paired_status = character(), opposite_direction = logical())
 }
 
-exprXenaContrast <- function(expression, samples, row, id, gene, summary) {
+exprXenaContrast <- function(expression, samples, row, id, gene, summary,
+                             unit = exprXenaUnit, cancers = NULL) {
   if (!nrow(summary)) return(exprEmptyContrast())
   usable <- is.finite(expression) & !is.na(samples$donor) & nzchar(samples$donor)
   primary <- which(usable & samples$sample_type %in% "Primary Tumor")
   solid_normal <- which(usable & samples$sample_type %in% "Solid Tissue Normal")
   tumors <- split(primary, samples$cancer[primary])
   normals <- split(solid_normal, samples$cancer[solid_normal])
-  donor_medians <- function(rows) {
-    by_donor <- split(expression[rows], samples$donor[rows])
-    vapply(by_donor, stats::median, numeric(1))
-  }
-  cancers <- sort(unique(samples$cancer[!is.na(samples$cancer)]))
+  if (is.null(cancers)) cancers <- sort(unique(samples$cancer[!is.na(samples$cancer)]))
   dplyr::bind_rows(lapply(cancers, function(cancer) {
-    tumor <- donor_medians(tumors[[cancer]])
-    normal <- donor_medians(normals[[cancer]])
+    tumor <- exprDonorMedians(expression, samples$donor, tumors[[cancer]])
+    normal <- exprDonorMedians(expression, samples$donor, normals[[cancer]])
     paired <- intersect(names(tumor), names(normal))
     comparison <- if (!length(tumor) && !length(normal)) {
       "no_primary_or_normal"
@@ -179,9 +181,14 @@ exprXenaContrast <- function(expression, samples, row, id, gene, summary) {
                delta = delta, tumor_donors = length(tumor),
                normal_donors = length(normal), paired_donors = length(paired),
                paired_delta = paired_delta,
-               unit = exprXenaUnit, status = comparison,
+               unit = unit, status = comparison,
                paired_status = if (!length(paired)) "no_pairs" else
                  if (length(paired) < 10L) "few_pairs" else "available",
                opposite_direction = sign(delta) * sign(paired_delta) < 0)
   }))
+}
+
+exprDonorMedians <- function(expression, donors, rows) {
+  by_donor <- split(expression[rows], donors[rows])
+  vapply(by_donor, stats::median, numeric(1))
 }

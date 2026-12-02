@@ -5,7 +5,8 @@
 #'   TCGA and BrainSpan also accept Entrez Gene IDs.
 #' @param atlas For human, one or more of `"gtex"`, `"tcga"` (or `"tumor"`), `"immune"`, `"dev"`,
 #'   `"cell"` (HPA Single Cell Type), `"dice"` (DICE immune cells), or
-#'   `"fetal"` (Human Fetal Cell Atlas). For mouse, use `"tumor"`,
+#'   `"fetal"` (Human Fetal Cell Atlas), or `"toil"` (TCGA and GTEx
+#'   control sensitivity). For mouse, use `"tumor"`,
 #'   `"dev"`, or `"immune"` (the default for mouse).
 #' @param study One or more TCGA cancer codes for UCSC Xena, such as
 #'   `"BRCA"` or `c("BRCA", "LUAD")`. The default uses all available
@@ -36,6 +37,10 @@
 #'   flag limited group or paired evidence. `opposite_direction` flags
 #'   disagreement between the paired and overall directions. Differences
 #'   are descriptive.
+#'   Toil adds a comparison with an anatomically selected GTEx tissue using
+#'   the same Toil matrix for all three estimates. `direction` summarizes
+#'   the signs of the available differences, and `comparisons` gives their
+#'   number. `gtex_status` reports missing or sparse GTEx controls.
 #'   Mouse tumor profiles summarize bulk TPM for 12 syngeneic models by
 #'   experimental condition. Mouse developmental profiles report sagittal
 #'   in situ hybridization expression energy by brain structure and age.
@@ -48,7 +53,7 @@ geneExpr <- function(id, atlas = "gtex", study = NULL, tissue = NULL, org = "hum
   org <- match.arg(org, c("human", "mouse"))
   if (org == "mouse" && missing(atlas)) atlas <- "immune"
   choices <- if (org == "mouse") c("tumor", "dev", "immune") else
-    c("gtex", "tcga", "immune", "dev", "cell", "dice", "fetal", "tumor")
+    c("gtex", "tcga", "immune", "dev", "cell", "dice", "fetal", "tumor", "toil")
   atlas <- unique(match.arg(atlas, choices, several.ok = TRUE))
   mouse_sources <- c(tumor = "mouse_tumor", dev = "mouse_dev", immune = "mouse_immune")
   providers <- if (org == "mouse") unname(mouse_sources[atlas]) else
@@ -66,7 +71,10 @@ geneExpr <- function(id, atlas = "gtex", study = NULL, tissue = NULL, org = "hum
     stop("Use 'study' with the mouse tumor atlas and supply model names such as \"MC38\".",
          call. = FALSE)
   }
-  if ("tcga" %in% providers && !is.null(study) && !isExprPortalStudy(study) &&
+  if ("toil" %in% providers && isExprPortalStudy(study)) {
+    stop("Use TCGA cancer codes such as \"LUAD\" with atlas = \"toil\".", call. = FALSE)
+  }
+  if (any(c("tcga", "toil") %in% providers) && !is.null(study) && !isExprPortalStudy(study) &&
       (!is.character(study) || !length(study) || anyNA(study) ||
        any(!grepl("^[A-Za-z]{2,5}$", study)))) {
     stop("Supply TCGA cancer codes or a cBioPortal PanCancer Atlas study ID.", call. = FALSE)
@@ -84,7 +92,7 @@ geneExpr <- function(id, atlas = "gtex", study = NULL, tissue = NULL, org = "hum
       data <- tryCatch(switch(source, gtex = exprGtex(ids), tcga = {
                                 if (isExprPortalStudy(study)) exprTcga(ids, study) else exprXena(ids, study)
                               },
-                              immune = exprImmune(ids), dev = exprBrainSpan(ids),
+                              toil = exprToil(ids, study), immune = exprImmune(ids), dev = exprBrainSpan(ids),
                               cell = exprSingleCell(ids), dice = exprDice(ids),
                               fetal = exprFetal(ids, tissue), mouse_tumor = exprMouseTumor(ids, study),
                               mouse_dev = exprMouseDev(ids), mouse_immune = exprMouseImmune(ids)),
@@ -92,9 +100,10 @@ geneExpr <- function(id, atlas = "gtex", study = NULL, tissue = NULL, org = "hum
                          error <<- conditionMessage(e)
                          NULL
                        })
-      if (identical(source, "tcga") && !isExprPortalStudy(study)) {
+      if (source == "toil" || (source == "tcga" && !isExprPortalStudy(study))) {
         contrast <- data$contrast
         data <- data$data
+        if ("toil" %in% providers && NROW(contrast)) contrast$atlas <- label
       }
     }
     status <- rep(if (is.null(error)) "not_found" else "unavailable", length(ids))
@@ -138,6 +147,7 @@ exprSource <- function(atlas, study = NULL) {
       unit = "CPM", url = exprFetalURL("S6_gene_expression_celltype"),
       detection_url = exprFetalURL("S7_gene_fraction_celltype"),
       annotation_url = exprFetalURL("S2_Metadata_genes")),
+    toil = exprToilSource(study),
     mouse_tumor = data.frame(atlas = atlas, release = "Mouse syngeneic tumor models (GEO GSE281579)",
       unit = "TPM", url = paste0("https://ftp.ncbi.nlm.nih.gov/geo/series/GSE281nnn/GSE281579/suppl/",
                                  "GSE281579_processed_data_TPM.tsv.gz"),
@@ -166,6 +176,8 @@ exprArchive <- function(atlas) {
   file <- switch(atlas, gtex = "gtex-v8.gct.gz", immune = "hpa-immune-cell.zip",
                  dev = "brainspan-gencode-v10.zip", cell = "hpa-single-cell-type.zip",
                  dice = "dice-mean-tpm.csv", dice_symbols = "hpa-dice-symbols.zip",
+                 toil_phenotype = "toil-2016-09-03-phenotype.tsv.gz",
+                 toil_genes = "toil-gencode-v23-genes.tsv",
                  mouse_tumor = "gse281579-tpm.tsv.gz", mouse_immune = "gse109125-vm25-counts.csv.gz",
                  fetal = "gse156793-expression.csv.gz", fetal_detection = "gse156793-detection.csv.gz",
                  fetal_genes = "gse156793-genes.csv.gz")
@@ -176,12 +188,14 @@ exprArchive <- function(atlas) {
   target <- file.path(directory, file)
   if (file.exists(target)) return(target)
   source <- switch(atlas, dice_symbols = exprSource("dice"),
+                   toil_phenotype = exprSource("toil"), toil_genes = exprSource("toil"),
                    fetal_genes = exprSource("fetal"), fetal_detection = exprSource("fetal"),
                    exprSource(atlas))
   message("Downloading ", file, " (", source$release, ") for the first query.")
   temporary <- tempfile(tmpdir = directory)
   on.exit(unlink(temporary))
   url <- switch(atlas, dice_symbols = source$annotation_url, fetal_genes = source$annotation_url,
+                toil_genes = source$annotation_url, toil_phenotype = source$sample_metadata_url,
                 fetal_detection = source$detection_url, source$url)
   bytes <- switch(atlas, dev = 62218535, fetal = 34658175, fetal_detection = 26784791,
                   fetal_genes = 578232, NULL)
@@ -192,11 +206,13 @@ exprArchive <- function(atlas) {
                         handle = curl::new_handle(connecttimeout = 10, timeout = 120))
   }
   if (atlas %in% c("gtex", "dice", "fetal", "fetal_detection", "fetal_genes",
-                   "mouse_tumor", "mouse_immune")) {
-    connection <- if (atlas == "dice") file(temporary, open = "rt") else gzfile(temporary, open = "rt")
+                   "mouse_tumor", "mouse_immune", "toil_phenotype", "toil_genes")) {
+    connection <- if (atlas %in% c("dice", "toil_genes")) file(temporary, open = "rt") else
+      gzfile(temporary, open = "rt")
     lines <- if (atlas == "gtex") 3L else 1L
     header <- tryCatch(readLines(connection, n = lines), finally = close(connection))
     expected <- switch(atlas, gtex = "Name\tDescription\t", dice = "gene,",
+                       toil_genes = "id\tgene\t", toil_phenotype = "sample\tdetailed_category\t",
                        mouse_tumor = "GeneID\tgene_short_name\t", mouse_immune = "GeneSymbol,",
                        fetal_genes = "gene_id,gene_type,gene_short_name", "RowID,")
     valid <- length(header) == lines && startsWith(header[lines], expected)

@@ -100,6 +100,40 @@ test_that("TCGA contrast weights donors equally and excludes other sample types"
   expect_true(discordant$opposite_direction)
 })
 
+test_that("Toil compares distinct donor groups and preserves missing controls", {
+  samples <- data.frame(
+    sample_id = letters[1:10],
+    cancer = c(rep("LUAD", 5), "UVM", rep(NA_character_, 4)),
+    tissue = c(rep(NA_character_, 6), "Lung", "Lung", "Lung", "Liver"),
+    sample_type = c(rep("Primary Tumor", 2), rep("Solid Tissue Normal", 2),
+                    "Metastatic", "Primary Tumor", rep("Normal Tissue", 4)),
+    cohort = c(rep("TCGA", 6), rep("GTEx", 4)),
+    donor = c("T1", "T2", "T1", "T3", "T4", "T5", "G1", "G1", "G2", "G3")
+  )
+  values <- setNames(c(4, 8, 6, 10, 90, 5, 1, 3, 4, 120), samples$sample_id)
+  testthat::local_mocked_bindings(
+    exprToilSamples = function() samples,
+    exprToilGenes = function(ids) data.frame(id = "ENSG00000000001.1", gene = "A"),
+    exprXenaFetch = function(dataset, samples, fields, host) {
+      expect_identical(dataset, exprToilDataset)
+      expect_identical(host, exprToilHost)
+      expect_false("j" %in% samples)
+      list(unname(values[samples]))
+    }
+  )
+  x <- geneExpr("A", atlas = "toil", study = c("LUAD", "UVM"))
+  expect_identical(x$status$status, "available")
+  expect_identical(x$contrast$gtex_tissue, c("Lung", NA_character_))
+  expect_equal(x$contrast$delta, c(-2, NA_real_))
+  expect_equal(x$contrast$paired_delta, c(-2, NA_real_))
+  expect_equal(x$contrast$gtex_delta, c(3, NA_real_))
+  expect_identical(x$contrast$gtex_donors, c(2L, 0L))
+  expect_identical(x$contrast$gtex_status, c("few_donors", "no_gtex_tissue"))
+  expect_identical(x$contrast$direction, c("opposite_directions", "unavailable"))
+  expect_true(all(x$data$unit == exprToilUnit))
+  expect_output(print(x), "Toil tumor expression under three normal references", fixed = TRUE)
+})
+
 test_that("single-cell expression supports versioned IDs, ties and zero profiles", {
   testthat::skip_if(Sys.which("zip") == "", "The fixture requires the zip utility.")
   directory <- tempfile()

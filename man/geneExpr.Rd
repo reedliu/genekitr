@@ -13,7 +13,8 @@ TCGA and BrainSpan also accept Entrez Gene IDs.}
 
 \item{atlas}{For human, one or more of \code{"gtex"}, \code{"tcga"} (or \code{"tumor"}), \code{"immune"}, \code{"dev"},
 \code{"cell"} (HPA Single Cell Type), \code{"dice"} (DICE immune cells), or
-\code{"fetal"} (Human Fetal Cell Atlas). For mouse, use \code{"tumor"},
+\code{"fetal"} (Human Fetal Cell Atlas), or \code{"toil"} (TCGA and GTEx
+control sensitivity). For mouse, use \code{"tumor"},
 \code{"dev"}, or \code{"immune"} (the default for mouse).}
 
 \item{study}{One or more TCGA cancer codes for UCSC Xena, such as
@@ -54,6 +55,10 @@ it also gives the median within-donor difference. Counts below ten
 flag limited group or paired evidence. \code{opposite_direction} flags
 disagreement between the paired and overall directions. Differences
 are descriptive.
+Toil adds a comparison with an anatomically selected GTEx tissue using
+the same Toil matrix for all three estimates. \code{direction} summarizes
+the signs of the available differences, and \code{comparisons} gives their
+number. \code{gtex_status} reports missing or sparse GTEx controls.
 Mouse tumor profiles summarize bulk TPM for 12 syngeneic models by
 experimental condition. Mouse developmental profiles report sagittal
 in situ hybridization expression energy by brain structure and age.

@@ -61,12 +61,16 @@ print.genekitr_expr <- function(x, ...) {
           row.names = FALSE, digits = 4)
     if (nrow(x$activation) > 12L) cat("See $activation for all comparisons.\n")
   }
-  if (nrow(x$contrast)) {
+  contrasts <- x$contrast
+  toil_rows <- contrasts$atlas %in% "toil"
+  toil <- if (length(toil_rows)) contrasts[toil_rows, , drop = FALSE] else contrasts[FALSE, , drop = FALSE]
+  if (length(toil_rows)) contrasts <- contrasts[!toil_rows, , drop = FALSE]
+  if (nrow(contrasts)) {
     cat("\nTCGA primary tumor vs. solid tissue normal\n")
-    contrast <- x$contrast[c("gene", "cancer", "delta", "tumor_donors", "normal_donors",
+    contrast <- contrasts[c("gene", "cancer", "delta", "tumor_donors", "normal_donors",
                              "paired_donors", "paired_delta", "status")]
     print(utils::head(contrast, 12L), row.names = FALSE, digits = 4)
-    opposite <- x$contrast[which(x$contrast$opposite_direction), , drop = FALSE]
+    opposite <- contrasts[which(contrasts$opposite_direction), , drop = FALSE]
     if (nrow(opposite)) {
       examples <- paste(opposite$gene, opposite$cancer, sep = "/")
       cat("Overall and paired differences point in opposite directions for ",
@@ -74,6 +78,14 @@ print.genekitr_expr <- function(x, ...) {
     }
     cat("Differences use the Xena log2(norm_value + 1) scale. Counts below 10 indicate sparse evidence.\n")
     cat("See $contrast for group medians and paired status.\n")
+  }
+  if (nrow(toil)) {
+    cat("\nToil tumor expression under three normal references\n")
+    comparisons <- toil[c("gene", "cancer", "paired_delta", "delta", "gtex_delta",
+                          "paired_donors", "normal_donors", "gtex_donors", "direction")]
+    names(comparisons)[4L] <- "tcga_delta"
+    print(utils::head(comparisons, 12L), row.names = FALSE, digits = 4)
+    cat("Differences use ", exprToilUnit, ". See $contrast for tissue names and control status.\n", sep = "")
   }
   unresolved <- x$status[x$status$status != "available", , drop = FALSE]
   if (nrow(unresolved)) {
