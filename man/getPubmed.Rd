@@ -55,8 +55,8 @@ TRUE in interactive R sessions.}
 \item{expand}{Expand selected gene names and context phrases with
 reviewed synonyms and MeSH terms. Set to FALSE for literal matching.}
 
-\item{question}{Optional Chinese or English literature question for a single
-gene and supported topics. The question is parsed locally in R.}
+\item{question}{Optional Chinese or English literature question with one or more
+gene symbols and supported topics. The question is parsed locally in R.}
 
 \item{previous}{Optional `interpretation` from an earlier result to refine
 with `question`.}

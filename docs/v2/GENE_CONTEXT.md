@@ -101,7 +101,7 @@ search and Excel path to resume completed pages.
 ## Natural-language literature questions
 
 Genekitr parses Chinese and English questions locally in R using a set of
-biomedical terms. Each search combines one gene symbol with supported topics
+biomedical terms. A question can name one or more gene symbols and supported topics
 such as species, tissue, disease, a cell type or an experimental model. Start
 with a short question. Use a label such as `gene: wg` for a lowercase symbol.
 
@@ -127,6 +127,25 @@ to see what was searched. The example links mouse, brain and myelin with
 AND, then replaces the myelin topic with remyelination for the follow-up.
 Asking for original research excludes records indexed as reviews or
 meta-analyses. Confirm the design from the article records.
+
+Supply multiple symbols with commas or conjunctions. Genekitr applies the
+same topics to each gene and returns its papers and hit counts separately.
+
+```r
+batch <- getPubmed(
+  question = "Spp1、Mbp 和 Plp1 在小鼠髓鞘中是否和疾病相关",
+  num = 10
+)
+do.call(rbind, lapply(batch, function(gene) gene$summary))
+batch$Mbp$papers
+
+ms <- getPubmed(question = "只看多发性硬化", previous = batch$Spp1$interpretation,
+                num = 10)
+```
+
+The general disease topic searches for disease mentions and relevant PubMed
+index terms. A named disease narrows the search. Use the abstracts to check
+the experimental model and the relationship studied.
 
 For a topic outside the local rules, supply the intended search phrases
 directly. Keywords combine with AND.

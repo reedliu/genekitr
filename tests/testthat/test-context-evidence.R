@@ -99,6 +99,21 @@ test_that("local PubMed questions use explicit topics and refine an earlier sear
   expect_match(z$query[["filtered"]],
                '("lung cancer"[Title/Abstract] OR "glioblastoma"[Title/Abstract])', fixed = TRUE)
 
+  batch <- getPubmed(question = "Spp1、Mbp 和 Plp1 在小鼠髓鞘中是否和疾病相关",
+                     progress = FALSE)
+  expect_identical(names(batch), c("Spp1", "Mbp", "Plp1"))
+  for (gene in names(batch)) {
+    entry <- batch[[gene]]
+    expect_identical(entry$interpretation$concepts, list("mouse", "myelin", "disease"))
+    expect_match(entry$query[["gene"]], paste0('"', gene, '"[Title/Abstract]'), fixed = TRUE)
+    expect_match(entry$query[["filtered"]], '"Disease Models, Animal"[MeSH Terms]', fixed = TRUE)
+  }
+  narrowed <- getPubmed(question = "只看多发性硬化", previous = batch$Spp1$interpretation,
+                        progress = FALSE)
+  expect_identical(names(narrowed), names(batch))
+  expect_identical(narrowed$Mbp$interpretation$concepts, list("mouse", "myelin", "multiple sclerosis"))
+  expect_identical(pubmedQuestionPlan("Spp1, Mbp, and Plp1 in mouse myelin and disease", NULL)$gene,
+                   names(batch))
   expect_identical(pubmedQuestionPlan("gene: wg in brain", NULL)$gene, "wg")
   requests <- length(queries)
   expect_message(result <- getPubmed(question = "Spp1 brain but not spinal cord", progress = FALSE),
@@ -108,7 +123,7 @@ test_that("local PubMed questions use explicit topics and refine an earlier sear
                  "Could not interpret the full question locally")
   expect_null(result)
   expect_message(result <- getPubmed(question = "Find studies about myelin", progress = FALSE),
-                 "Include one gene symbol")
+                 "Include at least one gene symbol")
   expect_null(result)
   expect_length(queries, requests)
 })

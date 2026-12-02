@@ -195,6 +195,8 @@ pubmedContextClause <- function(phrase, expand) {
   } else if (key == "myelin") {
     c("myelin*[Title/Abstract]", "remyelin*[Title/Abstract]",
       "demyelin*[Title/Abstract]", '"Myelin Sheath"[MeSH Terms]')
+  } else if (key == "disease") {
+    c("diseas*[Title/Abstract]", '"Disease"[MeSH Terms]', '"Disease Models, Animal"[MeSH Terms]')
   }
   if (length(alternatives)) return(paste0("(", paste(alternatives, collapse = " OR "), ")"))
   literal

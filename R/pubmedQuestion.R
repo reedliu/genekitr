@@ -59,34 +59,42 @@ pubmedQuestionPlan <- function(question, previous) {
 
   ignore <- paste0(
     "\\b(?:find|search|show|look|for|me|only|focus|just|any|is|are|there|the|a|an|studies|study|",
-    "papers|publications|articles|research|literature|evidence|of|about|on|with|in|and|to|from|gene)\\b|",
-    "请|帮我|查询|查找|查|找|只看|只查|只|关注|有没有|相关|关于|文章|文献|研究|基因|",
-    "涉及|中的|中|的|在|与|和|及"
+    "papers|publications|articles|research|literature|evidence|of|about|on|with|in|to|from|genes?|",
+    "related|associated|association|between)\\b|",
+    "请|帮我|我想|查询|查找|查|找|只看|只查|只|看|关注|有没有|是否|相关|关联|有关|关系|关于|",
+    "文章|文献|研究|基因|涉及|中的|中|的|在"
   )
   remaining <- gsub(ignore, " ", remaining, ignore.case = TRUE, perl = TRUE)
-  remaining <- gsub("[[:space:]，。！？、；：,.!?;:]+", " ", remaining, perl = TRUE)
-  remaining <- trimws(remaining)
+  remaining <- gsub("[[:space:]。！？；：.!?;:]+", " ", remaining, perl = TRUE)
+  joiners <- "\\b(?:and|or)\\b|以及|或者|与|和|及|或|[、,，]"
+  separator <- paste0("(?:\\s*(?:", joiners, ")\\s*)+")
+  edges <- paste0("^", separator, "|", separator, "$")
+  remaining <- trimws(gsub(edges, "", remaining, ignore.case = TRUE, perl = TRUE))
   gene <- previous$gene
   if (nzchar(remaining)) {
-    explicit <- stringi::stri_match_first_regex(
-      question, "(?i)(?:\\bgene|基因)\\s*[:：]\\s*([A-Za-z][A-Za-z0-9_-]{1,39})"
-    )[1L, 2L]
-    candidate <- grepl("^[A-Za-z][A-Za-z0-9_-]{1,39}$", remaining) &&
-      (identical(explicit, remaining) || grepl("^[A-Z0-9_-]+$|[0-9]|[a-z][A-Z]", remaining))
-    if (!candidate) {
+    candidates <- trimws(strsplit(remaining, paste0("(?i)", separator), perl = TRUE)[[1L]])
+    labelled <- grepl("(?:\\bgenes?|基因)\\s*[:：]", question, ignore.case = TRUE, perl = TRUE)
+    valid_symbols <- grepl("^[A-Za-z][A-Za-z0-9_-]{1,39}$", candidates)
+    recognizable <- labelled | grepl("^[A-Z0-9_-]+$|[0-9]|[a-z][A-Z]", candidates)
+    if (any(unlist(concepts, use.names = FALSE) %in% c("mouse", "rat")) ||
+        any(unlist(previous$concepts, use.names = FALSE) %in% c("mouse", "rat"))) {
+      recognizable <- recognizable | grepl("^[A-Z][a-z]{1,4}$", candidates)
+    }
+    if (!all(valid_symbols & recognizable)) {
       illustrative <- 'getPubmed("Spp1", c("mouse", "brain", "myelin"), num = 10)'
-      message("Could not interpret the full question locally. Use one gene symbol and supported topics, ",
+      message("Could not interpret the full question locally. Use gene symbols and supported topics, ",
               "or enter your own search terms with ", illustrative, ".")
       return(NULL)
     }
-    gene <- remaining
+    gene <- candidates[!duplicated(tolower(candidates))]
   }
-  if (!length(gene) || !nzchar(gene)) {
-    message("Include one gene symbol in your question, such as Spp1 or TP53.")
+  if (!length(gene)) {
+    message("Include at least one gene symbol in your question, such as Spp1 or TP53.")
     return(NULL)
   }
 
-  if (!is.null(previous) && identical(tolower(previous$gene), tolower(gene))) {
+  if (!is.null(previous) && all(tolower(gene) %in% tolower(previous$gene))) {
+    gene <- previous$gene[match(tolower(gene), tolower(previous$gene))]
     chosen <- families[unlist(concepts, use.names = FALSE)]
     retained <- vapply(previous$concepts, function(group) {
       !any(families[group] %in% chosen)
@@ -108,7 +116,8 @@ pubmedQuestionTerms <- function() {
                 "breast cancer" = "乳腺癌|breast cancer",
                 "lung cancer" = "肺癌|lung cancer",
                 "multiple sclerosis" = "多发性硬化|multiple sclerosis",
-                cancer = "癌症|肿瘤|cancers?|tumou?rs?"),
+                cancer = "癌症|肿瘤|cancers?|tumou?rs?",
+                disease = "疾病|diseases?"),
     tissue = c(brain = "大脑|脑组织|脑|brain|cerebral",
                hippocampus = "海马|hippocamp(?:us|al)",
                lung = "肺组织|肺|lungs?",
@@ -134,8 +143,8 @@ pubmedQuestionTerms <- function() {
   )
 }
 pubmedValidatePlan <- function(plan) {
-  if (!is.list(plan) || !is.character(plan$gene) || length(plan$gene) != 1L ||
-      is.na(plan$gene) || !grepl("^([A-Za-z0-9][A-Za-z0-9_.-]{0,39})?$", plan$gene) ||
+  if (!is.list(plan) || !is.character(plan$gene) || !length(plan$gene) ||
+      anyNA(plan$gene) || !all(grepl("^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$", plan$gene)) ||
       !is.list(plan$concepts) || length(plan$concepts) > 8L ||
       !is.logical(plan$exclude_reviews) || length(plan$exclude_reviews) != 1L ||
       is.na(plan$exclude_reviews)) {
