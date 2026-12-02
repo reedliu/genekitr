@@ -16,7 +16,7 @@
 | [Run enrichment and make figures](docs/QUICK_START.md#run-and-plot-ora-and-gsea) | Run ORA on a selected gene list or GSEA on a full ranking. Plot enriched pathways, gene overlaps and differential expression. |
 | [Plot results from other tools](docs/QUICK_START.md#import-enrichment-results) | Import clusterProfiler, PANTHER or ShinyGO results and reuse the same plotting functions. |
 | [Search papers](docs/QUICK_START.md#search-papers-by-gene-and-topic) | Find articles about a gene in a disease, tissue or model. |
-| [Export to Excel](docs/QUICK_START.md#run-and-plot-ora-and-gsea) | Save multiple result tables in one workbook. |
+| [Export to Excel](docs/QUICK_START.md#inspect-a-pathway-and-export-results) | Save multiple result tables in one workbook. |
 
 ## Try it in R
 

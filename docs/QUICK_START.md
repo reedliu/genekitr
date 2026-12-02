@@ -1,10 +1,19 @@
 # Genekitr Quick Start
 
-[Stable release](#start-with-the-stable-release) · [V2 preview](#try-the-v2-preview) · [Package website](https://www.genekitr.fun/)
+Start with three human genes from the bundled `geneList` example. Map their IDs, explore the KEGG Cell cycle pathway, run enrichment on the full experiment, and export a workbook. The V2 steps reuse the same ranking and pathway to check coverage, trace the genes driving a result, and look up TP53 in public data.
 
-## Start with the stable release
+1. [Set up R](#set-up-r)
+2. [Look up genes and convert IDs](#look-up-genes-and-convert-ids)
+3. [Explore a KEGG gene set](#explore-a-kegg-gene-set)
+4. [Run and plot ORA and GSEA](#run-and-plot-ora-and-gsea)
+5. [Inspect a pathway and export results](#inspect-a-pathway-and-export-results)
+6. [Try the V2 preview](#try-the-v2-preview)
 
-Run once in R. Annotation, gene sets and literature examples use online resources.
+## Set up R
+
+Choose one installation. The first five steps work with either version. Annotation, gene sets and literature examples use online resources.
+
+### Start with the stable release
 
 ```r
 if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager")
@@ -13,89 +22,12 @@ install.packages("genekitr")
 library(genekitr)
 ```
 
-### Look up genes and convert IDs
-
-Get annotation for a gene list, then convert the same list for downstream analysis. `keepNA = TRUE` keeps unmatched inputs in the result.
-
-```r
-genes <- c("TP53", "BRCA1", "EGFR")
-genInfo(genes, org = "human")
-transId(genes, c("entrez", "ensembl", "uniprot"), org = "human", keepNA = TRUE)
-
-# Convert an Affymetrix probe to a human gene symbol
-transProbe("202763_at", "symbol", platform = "affy_hg_u133_plus_2")
-```
-
-### Run and plot ORA and GSEA
-
-The bundled `geneList` is a human fold-change vector named with Entrez IDs. Use selected genes for ORA, all genes eligible for selection as the ORA background, and the full signed ranking for GSEA.
-
-```r
-data("geneList", package = "genekitr")
-background <- names(geneList)
-selected <- background[abs(geneList) > 1.5]
-pathways <- geneset::getKEGG("hsa")
-
-ora <- genORA(selected, geneset = pathways, universe = background)
-plotEnrich(head(ora, 10), plot_type = "bubble", stats_metric = "p.adjust")
-
-gsea <- genGSEA(sort(geneList, decreasing = TRUE), geneset = pathways, set_seed = TRUE)
-head(gsea$gsea_df)
-plotGSEA(gsea, plot_type = "bar", label_by = "description")
-
-expoSheet(list(ora, gsea$gsea_df), data_name = c("ORA", "GSEA"),
-          filename = "genekitr_results.xlsx", dir = getwd(), overwrite = FALSE)
-```
-
-Use `geneset::getGO("human", ont = "bp")` for GO or `geneset::getReactome("human")` for Reactome. Match organism and gene ID type across inputs.
-
-<details>
-<summary>More plots and GO cleanup</summary>
-
-```r
-data("deg", package = "genekitr")
-plotVolcano(deg, "p.adjust")
-plotVenn(list(screen_a = c("TP53", "BRCA1"), screen_b = c("TP53", "EGFR")))
-plotEnrich(head(ora, 10), plot_type = "bar") + plot_theme(main_text_size = 10)
-
-# up_ora and down_ora are ORA tables from up- and downregulated genes.
-plotEnrichAdv(head(up_ora, 10), head(down_ora, 10))
-```
-
-For semantic grouping of redundant GO terms, use `simGO(go_results)` with a Genekitr GO result and install its optional dependencies as shown in `?simGO`.
-
-</details>
-
-### Import enrichment results
-
-Start with the object from clusterProfiler or an exported results file. Install `rio` for the two file importers. Replace the example filenames with your own.
-
-```r
-# ego is an enrichGO() result from clusterProfiler.
-cp <- importCP(ego, type = "go")
-plotEnrich(head(cp, 10), plot_type = "dot", stats_metric = "p.adjust")
-
-panther <- importPanther("panther.txt")
-plotEnrich(head(panther, 10), plot_type = "dot", stats_metric = "qvalue")
-
-shinygo <- importShinygo("shinygo.csv")
-plotEnrich(head(shinygo, 10), plot_type = "dot", stats_metric = "qvalue")
-```
-
-Use `as.enrichdat(your_table)` to normalize recognized column names in another enrichment table. Check `?plotEnrich` for the fields your plot needs.
-
-### Search papers by gene and topic
-
-```r
-papers <- getPubmed("TP53", "glioblastoma", num = 10)
-head(papers$TP53)
-```
-
-## Try the V2 preview
-
 ### Install the V2 preview
 
-Run in a separate R project library if you also use the stable release.
+Use a separate R project library if you also use the stable release.
+
+<details>
+<summary>Show V2 installation commands</summary>
 
 ```r
 if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager")
@@ -105,116 +37,238 @@ remotes::install_github("reedliu/genekitr", ref = "feat/gene-context-evidence", 
 library(genekitr)
 ```
 
-### Resolve mixed IDs and expand gene sets
+</details>
 
-Enable the published preview annotation for mixed-ID queries. Add `addinfo = TRUE` when you want RefSeq summaries. The preview currently uses the 2024-10-16 human and mouse snapshots for these summaries when the shared annotation lacks the field. Missing summaries are `NA`.
+## Look up genes and convert IDs
 
-```r
-options(genekitr.annotation_manifest_url = paste0(
-  "https://genekitr-china.oss-accelerate.aliyuncs.com/",
-  "info/gene/v2/staging/genes/latest.json"
-))
-
-mixed <- c("ENSG00000141510.18", "672", "HER2")
-transId(mixed, "symbol", keepNA = TRUE)
-genInfo(mixed)
-
-head(transId("GO:0006915", "symbol", org = "mouse"))
-head(transId("hsa04110", c("symbol", "entrez"), addinfo = TRUE))
-```
-
-To expand Reactome or your own collections, pass the result of `geneset::getReactome()` or a two-column term-to-gene table through `geneset =`.
-
-### Annotate dbSNP variants
-
-Get positions, alleles and consequence terms. Query gene IDs and rsIDs separately. Use `hgVersion = "v19"` for human GRCh37. The default is GRCh38 for human and GRCm39 for mouse.
+Convert three familiar gene symbols to Entrez IDs, the ID type used by the human KEGG collection in this example.
 
 ```r
-genInfo(c("rs429358", "rs630496"), org = "human")
-annotateSnp("rs13475749", org = "mouse")
+genes <- c("TP53", "BRCA1", "EGFR")
+mapped <- transId(genes, "entrez", org = "human", unique = TRUE, keepNA = TRUE)
+mapped
 ```
+
+```text
+  input_id entrezid
+1     TP53     7157
+2    BRCA1      672
+3     EGFR     1956
+```
+
+Use the converted IDs to retrieve the gene records. With `keepNA = TRUE`, rows with no match remain visible in `mapped`.
+
+```r
+ids <- setNames(mapped$entrezid, mapped$input_id)
+gene_info <- genInfo(unname(ids), org = "human", unique = TRUE)
+gene_info[c("input_id", "symbol", "chr")]
+```
+
+## Explore a KEGG gene set
+
+A `geneset` collection stores term-to-gene pairs in `$geneset` and term names in `$geneset_name`. Find the members of KEGG Cell cycle and check which of the three genes belong to it.
+
+```r
+pathways <- geneset::getKEGG("hsa")
+cell_cycle <- "hsa04110"
+members <- as.character(pathways$geneset[[2]])
+cell_cycle_ids <- unique(members[pathways$geneset[[1]] == cell_cycle])
+names(ids)[ids %in% cell_cycle_ids]
+```
+
+```text
+[1] "TP53"
+```
+
+## Run and plot ORA and GSEA
+
+Load the full dataset containing those three genes. The names of `geneList` are Entrez IDs and its values are signed fold changes. The example uses an absolute fold-change cutoff of 1.5 for ORA.
+
+```r
+data("geneList", package = "genekitr")
+background <- names(geneList)
+selected <- background[abs(geneList) > 1.5]
+
+ora <- genORA(selected, geneset = pathways, universe = background)
+head(ora[c("Description", "Count", "p.adjust")])
+plotEnrich(head(ora, 10), plot_type = "bubble", stats_metric = "p.adjust")
+```
+
+For ORA, use genes eligible for selection as the background. For GSEA, keep the full signed ranking so the test can use both ends of the list.
+
+```r
+ranked <- sort(geneList, decreasing = TRUE)
+gsea <- genGSEA(ranked, geneset = pathways, set_seed = TRUE)
+head(gsea$gsea_df[c("ID", "Description", "NES", "p.adjust")])
+plotGSEA(gsea, plot_type = "bar", label_by = "description")
+```
+
+To use GO or Reactome, load a collection with `geneset::getGO()` or `geneset::getReactome()` and check its organism and member ID type before running enrichment.
+
+## Inspect a pathway and export results
+
+Return to Cell cycle. `NES` gives the direction of enrichment, and the leading-edge genes drive that enrichment. The full pathway membership is still available in `cell_cycle_ids` from step 3.
+
+```r
+cycle <- subset(gsea$gsea_df, ID == cell_cycle)
+cycle[c("Description", "NES", "p.adjust", "core_enriched_count")]
+
+leading_edge <- strsplit(cycle$core_enriched_geneID, "/", fixed = TRUE)[[1]]
+head(leading_edge)
+names(ids)[ids %in% leading_edge]
+```
+
+With the KEGG snapshot used here, Cell cycle has a negative NES. TP53 belongs to the pathway, but the leading-edge check returns `character(0)` for these three genes.
+
+Save the gene annotation and both enrichment tables in one workbook. The V2 preview also includes an `analysis_info` sheet with enrichment settings and available annotation metadata.
+
+```r
+expoSheet(list(gene_info, ora, gsea$gsea_df),
+          data_name = c("Gene annotation", "ORA", "GSEA"),
+          filename = "genekitr_results.xlsx", dir = getwd(), overwrite = FALSE)
+```
+
+## Try the V2 preview
+
+Run the first five steps with the V2 preview loaded, then continue below. [Install the preview](#install-the-v2-preview)
 
 ### Check inputs and trace cell-type enrichment
 
-This four-row example uses synthetic DE results and gene sets. In your analysis, pass the complete DE table for each group with the same gene ID type as the gene sets. The results show which input rows contributed to a pathway and allow descriptive comparisons across groups.
+Check whether the full ranking and the KEGG collection overlap before running GSEA with new data.
 
 ```r
-de <- data.frame(gene_id = c("A", "B", "A", "B"),
-                 group = rep(c("NK", "T"), each = 2),
-                 log2fc = c(1.2, 0.1, 0.3, 1.4),
-                 p_adjust = c(0.01, 0.8, 0.6, 0.02))
-sets <- data.frame(term = c("T1", "T2"), gene = c("A", "B"))
-
-qc <- checkEnrichInput("A", method = "ORA", universe = c("A", "B"),
-                       geneset = sets, min_gset_size = 1)
+qc <- checkEnrichInput(ranked, method = "GSEA", geneset = pathways,
+                       ranked_scope = "all_tested")
 qc$issues
+head(qc$term_coverage, 3)
+```
 
-fit <- cellEnrichment(de, sets, scope = "all_tested", min_gset_size = 1)
-fit$results
-fit$drivers
+To see how drivers differ across groups, use a small **simulated** differential expression table for NK and T cells. The example draws Entrez IDs from the same background and reuses the Cell cycle set. For real data, supply the complete table of tested genes for each group.
+
+```r
+inside <- c(ids[["TP53"]], head(setdiff(intersect(cell_cycle_ids, background), ids[["TP53"]]), 2))
+outside <- head(setdiff(background, cell_cycle_ids), 5)
+example_genes <- c(inside, outside)
+de <- data.frame(
+  gene_id = rep(example_genes, 2),
+  group = rep(c("NK", "T"), each = length(example_genes)),
+  log2fc = c(2, 1, 0, rep(0, 5), 0, 1, 2, rep(0, 5)),
+  p_adjust = 0.8
+)
+de$p_adjust[de$log2fc > 0] <- 0.01
+
+one_pathway <- data.frame(term = cell_cycle, gene = cell_cycle_ids)
+fit <- cellEnrichment(de, one_pathway, scope = "all_tested", min_gset_size = 1)
+fit$drivers[c("group", "term_id", "gene_id", "input_row_id")]
+```
+
+`input_row_id` points back to `de`. Compare the original TP53 rows with its contribution to the pathway, then export the tables and the replay script. The group comparison describes the supplied DE results.
+
+```r
+tp53 <- geneContext(fit, ids[["TP53"]])
+tp53$coverage
+tp53$pathways[c("group", "term_id", "input_row_id")]
 exportEnrichment(fit, tempfile("genekitr-review-"))
 ```
 
-Use `method = "GSEA"` with a signed `stat` column for leading-edge evidence. For precomputed rankings, use `compareGSEA()` with `gseaPathway(fit, term_id)` on its result. Use `compareORA()` for precomputed gene lists and their group backgrounds. [Worked single-cell example](https://github.com/reedliu/genekitr/blob/feat/gene-context-evidence/docs/v2/INPUT_DIAGNOSTICS.md#from-a-single-cell-de-table-to-pathway-evidence)
-
-<details>
-<summary>Audit IDs and check for changes between gene-set releases</summary>
-
-```r
-ref <- data.frame(gene_id = c("A", "B"), symbol = c("GENEA", "GENEB"),
-                  alias = c("OLD_A; SHARED", "SHARED"))
-audit <- auditId(c("OLD_A", "SHARED", "UNKNOWN"), ref)
-audit$mapping
-audit$candidates
-
-# Continue with sets from the previous example.
-new_sets <- rbind(sets, data.frame(term = "T1", gene = "C"))
-change <- compareAnnotationVersions("A", c("A", "B", "C"), sets, new_sets,
-                                    min_gset_size = 1)
-change$membership_changes
+```text
+  group  term_id input_row_id
+1    NK hsa04110            1
 ```
 
-For evaluations against labeled truth, use `scoreIdMappings()` and `compareIdMappings()`. [Benchmark inputs and replay](https://github.com/reedliu/genekitr/blob/feat/gene-context-evidence/docs/v2/ID_BENCHMARK.md)
+In the simulated data, TP53 is in both groups' tested backgrounds and contributes to Cell cycle in NK cells.
 
-</details>
+For grouped GSEA, pass `method = "GSEA"` with a signed `stat` column. [Worked single-cell example](https://github.com/reedliu/genekitr/blob/feat/gene-context-evidence/docs/v2/INPUT_DIAGNOSTICS.md#from-a-single-cell-de-table-to-pathway-evidence)
 
 ### Look up gene context
 
-See where a human gene is expressed in normal tissues, a selected TCGA study, or immune cell types. Each source retains its own units.
+Follow up on TP53 using human tissue expression from GTEx and a breast cancer cohort from TCGA. Each source retains its own measurement scale.
 
 ```r
 context <- geneContext("TP53", atlas = c("gtex", "tcga"),
                        study = "brca_tcga_pan_can_atlas_2018")
 head(context$atlas$gtex$data)
 context$atlas$tcga$summary
-
-immune <- geneContext("FOXP3", atlas = "immune")
-immune$atlas$immune$summary
 ```
+
+Use `geneContext("FOXP3", atlas = "immune")` to query the Human Protein Atlas Blood Atlas.
 
 ### Count and export PubMed papers
 
-`num` sets the size of the R preview. Annual counts and the optional Excel workbook cover all records matching the query.
+Look for TP53 studies in breast cancer organoids. `num` limits the article preview, while `trend = TRUE` counts all matches by publication year.
 
 ```r
-lit <- getPubmed("TP53", "glioblastoma", num = 10, trend = TRUE)
+topic <- c("breast cancer", "organoid")
+lit <- getPubmed("TP53", topic, num = 10, trend = TRUE)
 lit$TP53$summary
 lit$TP53$plot
+```
 
-# Add a narrower topic to try a smaller full export.
-full <- getPubmed("TP53", c("glioblastoma", "organoid"),
-                  excel = "TP53-glioblastoma-organoid.xlsx")
+Reuse the same search and add `excel` to export all matching records. Rerun an interrupted export with the same search and path to resume.
+
+```r
+full <- getPubmed("TP53", topic, excel = "TP53-organoids.xlsx")
 full$TP53$excel
 ```
 
-Reuse the same arguments and Excel path to resume an interrupted export.
+With Ollama set up, use `getPubmed(question = "找小鼠脑中 Spp1 与髓鞘的原始研究", num = 10)` and review the generated query. [Ollama setup and PubMed options](https://github.com/reedliu/genekitr/blob/feat/gene-context-evidence/docs/v2/GENE_CONTEXT.md#natural-language-literature-questions)
 
-With Ollama running locally and model `qwen2.5:1.5b` installed, use a question in Chinese or English. Inspect the generated query before interpreting the results. [Ollama setup and PubMed options](https://github.com/reedliu/genekitr/blob/feat/gene-context-evidence/docs/v2/GENE_CONTEXT.md#natural-language-literature-questions)
+## More tasks
+
+### Resolve mixed IDs and expand gene sets
+
+Enable the shared V2 preview annotation to process mixed identifiers in a single query. The pathway ID from step 3 also works directly in `transId()`.
 
 ```r
-lit <- getPubmed(question = "找小鼠脑中 Spp1 与髓鞘的原始研究", num = 10)
-lit$Spp1$query
-lit$Spp1$papers
+options(genekitr.annotation_manifest_url = paste0(
+  "https://genekitr-china.oss-accelerate.aliyuncs.com/",
+  "info/gene/v2/staging/genes/latest.json"
+))
+mixed <- c("ENSG00000141510.18", "672", "HER2")
+transId(mixed, "symbol", keepNA = TRUE)
+genInfo(mixed)
+head(transId(cell_cycle, c("symbol", "entrez"), addinfo = TRUE))
 ```
 
-Open function help in R with `?transId`, `?genORA` or `?getPubmed`. [Report an issue](https://github.com/reedliu/genekitr/issues)
+`addinfo = TRUE` returns a `summary` column and uses the 2024-10-16 human and mouse snapshots when the shared reference lacks RefSeq summaries. Missing summaries appear as `NA`. To expand a different collection, pass it through `geneset =`.
+
+### Annotate dbSNP variants
+
+In V2, send rsIDs in a separate query. The default assemblies are human GRCh38 and mouse GRCm39. For human GRCh37, set `hgVersion = "v19"`.
+
+```r
+genInfo("rs429358", org = "human")
+annotateSnp("rs13475749", org = "mouse")
+```
+
+### Import enrichment results
+
+Use an `enrichGO()` object from clusterProfiler or a downloaded PANTHER or ShinyGO file. Install `rio` for file import.
+
+```r
+# ego is your clusterProfiler enrichGO() result.
+plotEnrich(head(importCP(ego, type = "go"), 10), plot_type = "dot")
+plotEnrich(head(importPanther("panther.txt"), 10), plot_type = "dot", stats_metric = "qvalue")
+plotEnrich(head(importShinygo("shinygo.csv"), 10), plot_type = "dot", stats_metric = "qvalue")
+```
+
+### Search papers by gene and topic
+
+```r
+papers <- getPubmed("TP53", "breast cancer", num = 10)
+head(papers$TP53)
+```
+
+For the remaining tasks, start with the R help for the function you need.
+
+| Task | Use |
+| --- | --- |
+| Convert an Affymetrix probe | `transProbe("202763_at", "symbol", platform = "affy_hg_u133_plus_2")` |
+| Plot differential expression or overlaps | `data("deg", package = "genekitr")`, then `plotVolcano(deg, "p.adjust")`, or `plotVenn()` with a list of gene vectors |
+| Customize a plot | Add `plot_theme(main_text_size = 10)` to an enrichment plot |
+| Compare up- and downregulated pathways | `plotEnrichAdv(up_ora, down_ora)` |
+| Simplify redundant GO terms | `simGO(go_results)` |
+| Audit mapping or compare annotation releases in V2 | `auditId()`, `compareAnnotationVersions()` |
+| Compare mapping tools against a labeled reference in V2 | `scoreIdMappings()`, `compareIdMappings()` |
+
+[Package website](https://www.genekitr.fun/) · [Report an issue](https://github.com/reedliu/genekitr/issues)
