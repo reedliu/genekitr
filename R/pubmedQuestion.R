@@ -12,7 +12,7 @@ pubmedQuestionPlan <- function(question, previous, progress) {
 
   if (progress) message("Interpreting your question with the local ", model, " model.")
   prompt <- pubmedQuestionPrompt(trimws(question), previous)
-  payload <- list(model = model, stream = FALSE, format = prompt$schema,
+  payload <- list(model = model, stream = FALSE, think = FALSE, format = prompt$schema,
                   options = list(temperature = 0, num_ctx = 4096), messages = prompt$messages)
   response <- pubmedOllamaRequest("/api/chat", payload, timeout = 180)
   if (response$status_code != 200L) {

@@ -100,13 +100,17 @@ search and Excel path to resume completed pages.
 
 ## Natural-language literature questions
 
-Install and open the Ollama app on macOS or Windows. Then run
-`setupPubmedModel()` once in RStudio. It downloads the default model
-`qwen2.5:1.5b` (about 1 GB) if needed. [Ollama installers](https://ollama.com/download)
+Install and open the Ollama app on macOS or Windows. In the RStudio Console,
+run `setupPubmedModel()` to choose Qwen2.5 1.5B (about 1 GB) or Qwen3 8B
+(about 5.2 GB). Genekitr downloads the selected model if needed and saves your
+choice for future R sessions. [Ollama installers](https://ollama.com/download)
 
 ```r
 setupPubmedModel()
 ```
+
+To select a model in a script, pass its Ollama name, for example
+`setupPubmedModel("qwen2.5:1.5b")`.
 
 RStudio shows a progress bar as Ollama downloads the model, then reports
 verification separately. Use `progress = FALSE` to hide the bar in scripts.

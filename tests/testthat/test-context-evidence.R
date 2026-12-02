@@ -91,6 +91,7 @@ test_that("question searches use an installed local model and preserve the reque
       return(list(status_code = 200L))
     }
     expect_identical(path, "/api/chat")
+    expect_false(payload$think)
     question <- utils::tail(payload$messages, 1L)[[1L]]$content
     plan <- if (grepl("只看多发性硬化", question, fixed = TRUE)) {
       '{"gene":["Spp1","Mbp"],"concepts":[["multiple sclerosis"]],"replace":[3],"exclude_reviews":false,"notes":[]}'
@@ -109,13 +110,14 @@ test_that("question searches use an installed local model and preserve the reque
     rlang::local_bindings(pubmedOllamaRequest = request, pubmedNcbiRequest = ncbi,
                          .env = .GlobalEnv)
   }
+  withr::local_envvar(c(R_USER_CONFIG_DIR = withr::local_tempdir()))
   old <- options(genekitr.pubmed_model = NULL)
   on.exit(options(old))
   question <- "Spp1 和 Mbp 在小鼠髓鞘疾病中的研究"
   expect_message(empty <- getPubmed(question = question, progress = FALSE), "setupPubmedModel")
   expect_null(empty)
   expect_identical(calls, "/api/tags")
-  expect_message(ready <- setupPubmedModel(), "Local PubMed model is ready")
+  expect_message(ready <- setupPubmedModel("qwen2.5:1.5b"), "Local PubMed model is ready")
   expect_true(ready)
   expect_error(setupPubmedModel("qwen:cloud"), "Choose a local")
 
@@ -132,6 +134,24 @@ test_that("question searches use an installed local model and preserve the reque
   expect_message(unverified <- getPubmed(question = "Find TP53 in liver", progress = FALSE),
                  "could not verify all gene symbols")
   expect_null(unverified)
+})
+
+test_that("setup saves the selected local model after a successful download", {
+  withr::local_envvar(c(R_USER_CONFIG_DIR = withr::local_tempdir()))
+  withr::local_options(genekitr.pubmed_model = NULL)
+  installed <- list()
+  testthat::local_mocked_bindings(
+    pubmedOllamaModels = function() installed,
+    pubmedPullModel = function(model, progress) {
+      expect_identical(model, "qwen3:8b")
+      installed <<- list(list(name = model))
+    }
+  )
+  expect_identical(pubmedModel(), "qwen2.5:1.5b")
+  expect_true(suppressMessages(setupPubmedModel("qwen3:8b", progress = FALSE)))
+  options(genekitr.pubmed_model = NULL)
+  expect_identical(pubmedModel(), "qwen3:8b")
+  expect_true(suppressMessages(setupPubmedModel("qwen3:8b", progress = FALSE)))
 })
 
 test_that("model downloads update one progress bar from partial Ollama events", {

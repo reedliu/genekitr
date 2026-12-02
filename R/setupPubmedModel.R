@@ -3,13 +3,16 @@
 #' Install and open Ollama for macOS or Windows, then run this function once.
 #' The function downloads the model into Ollama's local model storage if needed.
 #' If the download fails, see the \href{https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md#if-the-model-download-fails}{manual download guide}.
-#' @param model A local Ollama model name. Defaults to `qwen2.5:1.5b`.
+#' @param model A local Ollama model name. Omit it in an interactive session
+#'   to choose by download size. In scripts, the default is the saved choice
+#'   or `qwen2.5:1.5b` on first use.
 #' @param progress Show download progress. Defaults to TRUE in interactive R sessions.
 #' @return Invisibly, TRUE when the model is ready and FALSE when Ollama
-#'   needs to be installed or started.
+#'   needs to be installed or started or the selection was canceled.
 #' @seealso \code{getPubmed}
 #' @export
 setupPubmedModel <- function(model = pubmedModel(), progress = interactive()) {
+  choose <- missing(model) && interactive()
   model <- pubmedModel(model)
   if (!is.logical(progress) || length(progress) != 1L || is.na(progress)) {
     stop("'progress' must be TRUE or FALSE.", call. = FALSE)
@@ -19,6 +22,10 @@ setupPubmedModel <- function(model = pubmedModel(), progress = interactive()) {
     message("Install and open the Ollama app, then rerun setupPubmedModel().\n",
             "macOS or Windows installer: https://ollama.com/download")
     return(invisible(FALSE))
+  }
+  if (choose) {
+    model <- choosePubmedModel(model, installed)
+    if (is.null(model)) return(invisible(FALSE))
   }
 
   if (!pubmedLocalModelReady(model, installed)) {
@@ -30,8 +37,42 @@ setupPubmedModel <- function(model = pubmedModel(), progress = interactive()) {
   }
 
   options(genekitr.pubmed_model = model)
-  message("Local PubMed model is ready. Run getPubmed(question = ...).")
+  savePubmedModel(model)
+  message("Local PubMed model is ready (", model, "). Run getPubmed(question = ...).")
   invisible(TRUE)
+}
+
+choosePubmedModel <- function(current, installed) {
+  models <- c("qwen2.5:1.5b", "qwen3:8b")
+  labels <- c("Lightweight (about 1 GB)", "Larger model (about 5.2 GB)")
+  if (!current %in% models) {
+    models <- c(models, current)
+    labels <- c(labels, "Custom model")
+  }
+  ready <- vapply(models, pubmedLocalModelReady, logical(1), installed = installed)
+  choices <- paste(models, labels, ifelse(ready, "[installed]", ""),
+                   ifelse(models == current, "[current]", ""))
+  selection <- utils::menu(trimws(choices), title = "Choose a local model for PubMed and gene translation")
+  if (selection > 0L) models[[selection]]
+}
+
+pubmedModelFile <- function() {
+  file.path(tools::R_user_dir("genekitr", "config"), "ollama-model.txt")
+}
+
+savePubmedModel <- function(model) {
+  path <- pubmedModelFile()
+  tryCatch({
+    dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
+    temporary <- tempfile(tmpdir = dirname(path))
+    on.exit(unlink(temporary))
+    writeLines(model, temporary)
+    if (!file.rename(temporary, path)) stop("Could not save the model choice.")
+  }, warning = function(w) {
+    message("The selected model is active for this R session.")
+  }, error = function(e) {
+    message("The selected model is active for this R session.")
+  })
 }
 
 pubmedPullModel <- function(model, progress) {
@@ -112,7 +153,15 @@ pubmedPullModel <- function(model, progress) {
   show_complete()
 }
 
-pubmedModel <- function(model = getOption("genekitr.pubmed_model", "qwen2.5:1.5b")) {
+pubmedModel <- function(model = getOption("genekitr.pubmed_model")) {
+  if (missing(model) && is.null(model)) {
+    path <- pubmedModelFile()
+    if (file.exists(path)) {
+      return(tryCatch(pubmedModel(readLines(path, n = 1L, warn = FALSE)),
+                      error = function(e) "qwen2.5:1.5b"))
+    }
+    model <- "qwen2.5:1.5b"
+  }
   if (!is.character(model) || length(model) != 1L || is.na(model) ||
       !grepl("^[A-Za-z0-9][A-Za-z0-9_.:-]*$", model) ||
       grepl("(?:^|[-:])cloud(?:[-:]|$)", model, ignore.case = TRUE, perl = TRUE)) {
