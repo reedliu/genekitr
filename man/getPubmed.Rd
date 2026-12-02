@@ -30,13 +30,14 @@ phrase vectors for separate fields in evidence mode.}
 
 \item{aliases}{Optional verified aliases for a single gene in evidence mode.}
 
-\item{publication_type}{Optional Europe PMC publication types to include
+\item{publication_type}{Optional PubMed publication types to include
 in evidence mode, for example `"review"` or `"clinical trial"`.}
 
 \item{journal_issn}{Optional journal ISSNs for a user-defined journal set.}
 
-\item{sort}{Article ordering in evidence mode. Use relevance, citation
-count, or date.}
+\item{sort}{Article ordering. Use relevance, PubMed Central citation counts
+(`"cited"`), or date. For queries exceeding PubMed's retrieval limit,
+relevance and date keep the order of the leading 9,999 matching records.}
 
 \item{trend}{Return annual counts and a ggplot trend in evidence mode.}
 
@@ -60,11 +61,10 @@ PubMed<https://pubmed.ncbi.nlm.nih.gov/> is a free search engine accessing prima
 and abstracts on life ciences and biomedical topics.
 }
 \details{
-Evidence mode searches PubMed-indexed records. Annual trends with
-  relevance or date sorting use NCBI PubMed E-utilities when available.
-  Europe PMC serves citation sorting, full Excel exports and fallback
-  searches. Each result records its provider and exact query. NCBI records
-  report citation counts as missing.
+NCBI PubMed E-utilities supplies all search, trend and export results.
+  Annual counts and the Excel publication-year column use the PubMed
+  publication date, with the electronic date as a fallback. Citation counts
+  measure citations from PubMed Central and may be missing.
   Quoted gene and alias phrases are searched in titles and abstracts
   together with every supplied context phrase. The summary records the gene
   query total, the context query total and the total after the optional

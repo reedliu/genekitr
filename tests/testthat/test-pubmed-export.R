@@ -1,141 +1,107 @@
-test_that("annual trends use every matching year and preserve missing years", {
+test_that("PubMed preview, annual trend and Excel share the same search", {
   skip_if_not("package:genekitr" %in% search())
-  lookup <- function(url, query, ...) {
-    if (!grepl("glioblastoma", query[["query"]], fixed = TRUE)) return(list(hitCount = 9))
-    if (query[["resultType"]] == "core") {
-      return(list(hitCount = 4, resultList = list(result = data.frame(pmid = "1"))))
+  queries <- character()
+  lookup <- function(endpoint, query, xml = FALSE) {
+    if (endpoint == "esearch") {
+      queries <<- c(queries, query[["term"]])
+      ids <- c("123", "456", "789")
+      return(list(esearchresult = list(count = "3", idlist = head(ids, as.integer(query[["retmax"]])))))
     }
-    expect_identical(query[["pageSize"]], "1000")
-    if (query[["cursorMark"]] == "*") {
-      return(list(hitCount = 4, nextCursorMark = "after-first",
-                  resultList = list(result = data.frame(pmid = c("1", "2"),
-                                                        pubYear = c("2020", "2020")))))
+    ids <- strsplit(query[["id"]], ",", fixed = TRUE)[[1L]]
+    if (endpoint == "esummary") {
+      records <- list("123" = list(pubdate = "2020 Mar", pmcrefcount = "7"),
+                      "456" = list(epubdate = "2022 May", pmcrefcount = ""),
+                      "789" = list(pmcrefcount = "11"))
+      return(list(result = c(list(uids = ids), records[ids])))
     }
-    list(hitCount = 4, resultList = list(result = data.frame(pmid = c("3", "4"),
-                                                             pubYear = c("2022", NA))))
+    nodes <- paste0("<PubmedArticle><MedlineCitation><PMID>", ids,
+                   "</PMID><Article><ArticleTitle>Example</ArticleTitle>",
+                   "<Abstract><AbstractText>Example text.</AbstractText></Abstract>",
+                   "</Article></MedlineCitation></PubmedArticle>")
+    xml2::read_xml(paste0("<PubmedArticleSet>", paste(nodes, collapse = ""), "</PubmedArticleSet>"))
   }
-  if ("package:genekitr" %in% search()) {
-    initial <- function(requests, progress) {
-      lapply(requests, function(parameters) {
-        tryCatch(do.call(pubmedSearchPage, parameters), error = identity)
-      })
-    }
-    ncbi_timeout <- function(...) stop("NCBI is unavailable.")
-    testthat::local_mocked_bindings(contextJson = lookup, pubmedInitialPages = initial,
-                                    pubmedNcbiTrend = ncbi_timeout, .package = "genekitr")
-  } else {
-    rlang::local_bindings(contextJson = lookup, .env = .GlobalEnv)
-  }
-  expect_message(evidence <- getPubmed("TP53", "glioblastoma", num = 1, trend = TRUE,
-                                       progress = TRUE)$TP53, "Using Europe PMC")
-  expect_identical(evidence$provenance$source, "PubMed via Europe PMC")
-  expect_no_message(getPubmed("TP53", "glioblastoma", num = 1, trend = TRUE, progress = FALSE))
-  expect_equal(evidence$trend$papers[1:3], c(2, 0, 1))
-  expect_equal(sum(evidence$trend$papers), 4L)
-  expect_equal(evidence$trend$papers[is.na(evidence$trend$year)], 1L)
-  expect_equal(nrow(evidence$papers), 1L)
-  expect_s3_class(evidence$plot, "ggplot")
+  testthat::local_mocked_bindings(pubmedNcbiRequest = lookup, .package = "genekitr")
+  export <- tempfile(fileext = ".xlsx")
+  on.exit(unlink(export))
+  expect_no_message(preview <- getPubmed("TP53", "glioblastoma", num = 1,
+                                         progress = FALSE)$TP53)
+  trend <- getPubmed("TP53", "glioblastoma", num = 1, trend = TRUE)$TP53
+  full <- getPubmed("TP53", "glioblastoma", num = 1, trend = TRUE, excel = export)$TP53
+  expect_identical(attr(preview, "hit_count"), full$summary$filtered_hits)
+  expect_identical(preview$pmid, full$papers$pmid[1L])
+  expect_identical(trend$trend, full$trend)
+  expect_equal(sum(trend$trend$papers), 3)
+  expect_equal(trend$trend$papers[match(2020:2022, trend$trend$year)], c(1, 0, 1))
+  expect_equal(trend$trend$papers[is.na(trend$trend$year)], 1)
+  expect_s3_class(trend$plot, "ggplot")
+  expect_identical(full$papers$year, c(2020L, 2022L, NA_integer_))
+  expect_identical(full$papers$cited_by, c(7L, NA_integer_, 11L))
+  expect_equal(nrow(openxlsx::read.xlsx(export, sheet = "Papers")), 3)
+  expect_equal(length(unique(queries[grepl("glioblastoma", queries, fixed = TRUE)])), 1)
+  cited <- getPubmed("TP53", "glioblastoma", num = 1, sort = "cited")$TP53
+  expect_identical(cited$pmid, "789")
 })
 
-test_that("full Excel export resumes completed pages and verifies all rows", {
+test_that("PubMed exports resume article batches and verify complete PMIDs", {
   dir <- withr::local_tempdir()
   excel <- file.path(dir, "papers.xlsx")
+  ids <- as.character(1:101)
   failed <- TRUE
-  cursors <- character()
-  lookup <- function(url, query, ...) {
-    if (query[["resultType"]] == "lite") return(list(hitCount = 4))
-    cursor <- query[["cursorMark"]]
-    cursors <<- c(cursors, cursor)
-    if (cursor != "*" && failed) stop("Temporary timeout")
-    id <- if (cursor == "*") "1" else "2"
-    response <- list(hitCount = 2, version = "fixture",
-                     resultList = list(result = data.frame(pmid = id, title = paste("Paper", id))))
-    if (cursor == "*") response$nextCursorMark <- "after-first"
-    response
+  fetches <- character()
+  lookup <- function(endpoint, query, xml = FALSE) {
+    if (endpoint == "esearch") {
+      return(list(esearchresult = list(count = "101", idlist = head(ids, as.integer(query[["retmax"]])))))
+    }
+    batch <- strsplit(query[["id"]], ",", fixed = TRUE)[[1L]]
+    if (endpoint == "esummary") {
+      records <- lapply(batch, function(id) list(pubdate = "2022 May"))
+      return(list(result = c(list(uids = batch), stats::setNames(records, batch))))
+    }
+    fetches <<- c(fetches, batch[1L])
+    if (batch[1L] == "101" && failed) stop("Temporary timeout")
+    articles <- paste0("<PubmedArticle><MedlineCitation><PMID>", batch,
+                      "</PMID></MedlineCitation></PubmedArticle>")
+    xml2::read_xml(paste0("<PubmedArticleSet>", paste(articles, collapse = ""), "</PubmedArticleSet>"))
   }
   if ("package:genekitr" %in% search()) {
-    testthat::local_mocked_bindings(contextJson = lookup, .package = "genekitr")
+    testthat::local_mocked_bindings(pubmedNcbiRequest = lookup, .package = "genekitr")
   } else {
-    rlang::local_bindings(contextJson = lookup, .env = .GlobalEnv)
+    rlang::local_bindings(pubmedNcbiRequest = lookup, .env = .GlobalEnv)
   }
-  expect_error(getPubmed("TP53", "glioblastoma", excel = excel, num = 1), "Temporary timeout")
+  expect_error(getPubmed("TP53", "glioblastoma", excel = excel), "Temporary timeout")
   expect_false(file.exists(excel))
   failed <- FALSE
-  result <- getPubmed("TP53", "glioblastoma", excel = excel, num = 1)$TP53
-  expect_identical(cursors, c("*", "after-first", "after-first", "after-first"))
+  result <- getPubmed("TP53", "glioblastoma", excel = excel)$TP53
+  expect_identical(fetches, c("1", "101", "101", "101"))
   expect_identical(result$excel, normalizePath(excel))
-  expect_identical(result$papers$pmid, c("1", "2"))
-  published <- openxlsx::read.xlsx(excel, sheet = "Papers")
-  expect_identical(published$pmid, c("1", "2"))
-  expect_identical(published$context, rep("glioblastoma", 2))
+  expect_identical(result$papers$pmid, ids)
+  expect_identical(openxlsx::read.xlsx(excel, sheet = "Papers")$pmid, ids)
   expect_identical(list.files(dir, all.files = TRUE, no.. = TRUE), "papers.xlsx")
 })
 
-test_that("named fields keep their own queries and retain a failed trend status", {
-  skip_if_not("package:genekitr" %in% search())
-  lookup <- function(url, query, ...) {
-    q <- query[["query"]]
-    if (query[["pageSize"]] == "1000" && grepl("organoid", q, fixed = TRUE)) {
-      return(list(hitCount = 2, resultList = list(result = data.frame(pmid = "2",
-                                                                    pubYear = "2025"))))
+test_that("large searches add disjoint PMID ranges while retaining the leading order", {
+  leading <- as.character(5001:14999)
+  all_ids <- as.character(1:15000)
+  lookup <- function(query, sort, limit) {
+    if (endsWith(query, " 1:999999999[UID]")) return(list(count = 15000, ids = leading))
+    if (endsWith(query, " 1:500000000[UID]")) {
+      return(list(count = 15000, ids = leading))
     }
-    organoid <- grepl("organoid", q, fixed = TRUE)
-    id <- if (organoid) "2" else "1"
-    list(hitCount = if (organoid) 2 else 1, resultList = list(result = data.frame(pmid = id, pubYear = "2024")))
+    if (endsWith(query, " 1:250000000[UID]")) {
+      return(list(count = 7500, ids = all_ids[1:7500]))
+    }
+    if (endsWith(query, " 250000001:500000000[UID]")) {
+      return(list(count = 7500, ids = all_ids[7501:15000]))
+    }
+    list(count = 0, ids = character())
   }
   if ("package:genekitr" %in% search()) {
-    initial <- function(requests, progress) {
-      lapply(requests, function(parameters) {
-        tryCatch(do.call(pubmedSearchPage, parameters), error = identity)
-      })
-    }
-    testthat::local_mocked_bindings(contextJson = lookup, pubmedInitialPages = initial,
-                                    .package = "genekitr")
+    testthat::local_mocked_bindings(pubmedNcbiSearch = lookup, .package = "genekitr")
   } else {
-    rlang::local_bindings(contextJson = lookup, .env = .GlobalEnv)
+    rlang::local_bindings(pubmedNcbiSearch = lookup, .env = .GlobalEnv)
   }
-
-  x <- getPubmed("TP53", list(Glioblastoma = "glioblastoma", Organoid = "organoid"),
-                 trend = TRUE, sort = "cited")$TP53
-  expect_identical(names(x$contexts), c("Glioblastoma", "Organoid"))
-  expect_identical(x$contexts$Organoid$papers$pmid, "2")
-  expect_null(x$contexts$Organoid[["trend"]])
-  expect_match(x$contexts$Organoid$trend_error, "1 of 2")
-  expect_identical(unique(x$trend$context), "Glioblastoma")
-  expect_s3_class(x$plot, "ggplot")
-})
-
-test_that("the official PubMed trend matches all retrieved PMIDs and uses quiet progress", {
-  skip_if_not("package:genekitr" %in% search())
-  lookup <- function(endpoint, query, xml = FALSE) {
-    switch(endpoint,
-      esearch = {
-        expect_match(query[["term"]], '"TP53"[Title/Abstract]', fixed = TRUE)
-        if (query[["usehistory"]] == "y") {
-          list(esearchresult = list(count = "2", idlist = c("123", "456"),
-                                    querykey = "1", webenv = "history"))
-        } else list(esearchresult = list(count = "6"))
-      },
-      esummary = {
-        expect_identical(query[["WebEnv"]], "history")
-        list(result = list(uids = c("123", "456"), "123" = list(pubdate = "2020 Mar"),
-                           "456" = list(epubdate = "2022 May")))
-      },
-      efetch = xml2::read_xml(paste0(
-        "<PubmedArticleSet><PubmedArticle><MedlineCitation><PMID>123</PMID>",
-        "<Article><ArticleTitle>Example abstract preview</ArticleTitle>",
-        "<Abstract><AbstractText>Example text.</AbstractText></Abstract>",
-        "</Article></MedlineCitation></PubmedArticle></PubmedArticleSet>"
-      ))
-    )
-  }
-  testthat::local_mocked_bindings(pubmedNcbiRequest = lookup, .package = "genekitr")
-  expect_no_message(x <- getPubmed("TP53", "glioblastoma", num = 1, trend = TRUE,
-                                   progress = FALSE)$TP53)
-  expect_identical(x$provenance$source, "NCBI PubMed E-utilities")
-  expect_equal(x$summary$filtered_hits, 2)
-  expect_equal(x$summary$gene_hits, 6)
-  expect_equal(x$trend$papers[match(2020:2022, x$trend$year)], c(1, 0, 1))
-  expect_identical(x$papers$abstract, "Example text.")
-  expect_s3_class(x$plot, "ggplot")
+  result <- pubmedNcbiComplete("TP53", "relevance", list(count = 15000, ids = leading),
+                               function(...) NULL)
+  expect_identical(head(result$ids, 9999L), leading)
+  expect_setequal(result$ids, all_ids)
 })

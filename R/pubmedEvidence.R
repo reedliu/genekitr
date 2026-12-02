@@ -38,133 +38,88 @@ pubmedEvidence <- function(term, add_term, num, aliases, publication_type,
     label <- if (length(add_term)) paste(add_term, collapse = " + ") else "All fields"
     contexts <- stats::setNames(list(add_term), label)
   }
-  quoted <- function(field, values) paste0(field, ':"', values, '"')
-  group_filter <- function(field, values) {
-    if (length(values)) paste0("(", paste(quoted(field, values), collapse = " OR "), ")")
-  }
-  filters <- c(group_filter("PUB_TYPE", publication_type), group_filter("ISSN", journal_issn))
   cache <- if (!is.null(excel)) {
-    key <- digest::digest(list(excel, term, contexts, aliases, filters, sort), algo = "sha256")
+    key <- digest::digest(list("NCBI PubMed", excel, term, contexts, aliases,
+                               publication_type, journal_issn, sort), algo = "sha256")
     file.path(dirname(excel), paste0(".genekitr-pubmed-", key))
   }
   count_cache <- new.env(parent = emptyenv())
-  ncbi_counts <- new.env(parent = emptyenv())
+  clause <- function(values, field, collapse) {
+    if (length(values)) paste0("(", paste0('"', values, '"[', field, ']',
+                                           collapse = collapse), ")")
+  }
+  filter <- c(clause(publication_type, "Publication Type", " OR "),
+              clause(journal_issn, "ISSN", " OR "))
+
   analyze <- function(gene, context, label) {
-    gene_query <- paste("SRC:MED AND", group_filter("TITLE_ABS", unique(c(gene, aliases))))
-    context_query <- paste(c(gene_query, if (length(context)) quoted("TITLE_ABS", context)),
+    gene_query <- clause(unique(c(gene, aliases)), "Title/Abstract", " OR ")
+    context_query <- paste(c(gene_query, clause(context, "Title/Abstract", " AND ")),
                            collapse = " AND ")
-    filtered_query <- paste(c(context_query, filters), collapse = " AND ")
-    started <- proc.time()[["elapsed"]]
+    filtered_query <- paste(c(context_query, filter), collapse = " AND ")
     report <- function(...) {
       if (progress) message("PubMed [", gene, " / ", label, "] ", ...)
     }
-    if (is.null(excel) && trend && sort != "cited") {
-      report("Searching NCBI PubMed.")
-      fast <- tryCatch(pubmedNcbiTrend(gene, aliases, context, label, publication_type,
-                                       journal_issn, sort, num, ncbi_counts), error = identity)
-      if (!inherits(fast, "error")) {
-        if (length(fast$count_errors)) report("Some supplementary results are unavailable. See 'count_errors'.")
-        report("Finished in ", round(proc.time()[["elapsed"]] - started, 1), " s.")
-        return(fast)
-      }
-      report("NCBI PubMed could not complete the trend. Using Europe PMC.")
+    report("Searching NCBI PubMed.")
+    started <- proc.time()[["elapsed"]]
+    complete <- trend || !is.null(excel) || sort == "cited"
+    search <- pubmedCache(cache, list("search", filtered_query, sort), function() {
+      result <- pubmedNcbiSearch(filtered_query, sort, if (complete) 9999L else num)
+      if (complete) result <- pubmedNcbiComplete(filtered_query, sort, result, report)
+      result
+    })
+    show_batches <- if (is.null(excel)) function(...) NULL else report
+    summaries <- if (trend || sort == "cited") {
+      pubmedNcbiSummaries(search$ids, cache, show_batches)
     }
-    initial <- list()
-    if (is.null(excel) && trend) {
-      if (sort == "cited") report("Fetching the article preview and annual counts from Europe PMC.")
-      requests <- list(
-        preview = list(query = filtered_query, size = num, type = "core", sort = sort),
-        annual = list(query = filtered_query, size = 1000L, cursor = "*")
-      )
-      for (query in unique(c(context_query, gene_query))) {
-        if (query != filtered_query && !exists(query, envir = count_cache, inherits = FALSE)) {
-          requests[[query]] <- list(query = query)
-        }
-      }
-      initial <- pubmedInitialPages(requests)
-      matched <- initial$preview
-      if (inherits(matched, "error")) stop(matched)
-      papers <- pubmedRecords(matched$resultList$result)
-    } else if (is.null(excel)) {
-      report("Fetching article preview.")
-      matched <- pubmedSearchPage(filtered_query, size = num, type = "core", sort = sort)
-      papers <- pubmedRecords(matched$resultList$result)
-    } else {
-      report("Downloading the complete article list.")
-      matched <- pubmedAllPages(filtered_query, type = "core", sort = sort, cache = cache,
-                                progress = report)
-      papers <- matched$papers
-    }
-    counts <- c(filtered = matched$hitCount)
+    ids <- search$ids
+    if (sort == "cited") ids <- summaries$pmid[order(-summaries$cited_by, na.last = TRUE)]
+    if (is.null(excel)) ids <- utils::head(ids, num)
+    papers <- pubmedNcbiPapers(ids, cache, show_batches)
+    if (is.null(summaries)) summaries <- pubmedNcbiSummaries(ids, cache, show_batches)
+    index <- match(papers$pmid, summaries$pmid)
+    papers$year <- summaries$year[index]
+    papers$cited_by <- summaries$cited_by[index]
+
+    totals <- c(filtered = search$count)
     errors <- list()
-    for (scope in c("context", "gene")) {
-      query <- if (scope == "context") context_query else gene_query
-      previous <- if (scope == "context") "filtered" else "context"
-      preceding_query <- if (scope == "context") filtered_query else context_query
-      counts[[scope]] <- counts[[previous]]
-      if (!identical(query, preceding_query)) {
-        counts[[scope]] <- tryCatch({
-          if (!exists(query, envir = count_cache, inherits = FALSE)) {
-            count_page <- initial[[query]]
-            if (inherits(count_page, "error")) stop(count_page)
-            if (is.null(count_page)) count_page <- pubmedSearchPage(query)
-            assign(query, count_page$hitCount, envir = count_cache)
-          }
-          get(query, envir = count_cache, inherits = FALSE)
-        }, error = function(e) {
-          errors[[scope]] <<- conditionMessage(e)
-          NA_real_
-        })
-      }
+    assign(filtered_query, search$count, envir = count_cache)
+    queries <- c(context = context_query, gene = gene_query)
+    for (scope in names(queries)) {
+      query <- queries[[scope]]
+      totals[[scope]] <- tryCatch({
+        if (!exists(query, envir = count_cache, inherits = FALSE)) {
+          assign(query, pubmedNcbiSearch(query)$count, envir = count_cache)
+        }
+        get(query, envir = count_cache, inherits = FALSE)
+      }, error = function(e) {
+        errors[[scope]] <<- conditionMessage(e)
+        NA_real_
+      })
     }
-    result <- list(
-      summary = data.frame(gene = gene, gene_hits = counts[["gene"]],
-                           context_hits = counts[["context"]],
-                           filtered_hits = counts[["filtered"]], returned = nrow(papers)),
+
+    output <- list(
+      summary = data.frame(gene = gene, gene_hits = totals[["gene"]],
+                           context_hits = totals[["context"]], filtered_hits = search$count,
+                           returned = nrow(papers)),
       papers = papers, count_errors = errors,
       query = c(gene = gene_query, context = context_query, filtered = filtered_query),
-      provenance = list(source = "PubMed via Europe PMC", api_version = matched$version,
-                        retrieved = format(Sys.time(), tz = "UTC", usetz = TRUE),
-                        sort = sort, source_url = pubmedSearchURL())
+      provenance = list(source = "NCBI PubMed E-utilities",
+                        annual_year = "Publication date, then electronic date if missing",
+                        citation_metric = "Citations from PubMed Central (ESummary pmcrefcount)",
+                        retrieved = format(Sys.time(), tz = "UTC", usetz = TRUE), sort = sort,
+                        source_url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/")
     )
-    if (trend) {
-      annual <- tryCatch({
-        years <- papers$year
-        if (nrow(papers) != matched$hitCount) {
-          first <- initial$annual
-          if (inherits(first, "error")) stop(first)
-          years <- pubmedAllPages(filtered_query, type = "lite", first = first,
-                                  progress = report)$papers$year
-        }
-        pubmedAnnualCounts(years, label)
-      }, error = function(e) {
-        result$trend_error <<- conditionMessage(e)
-        NULL
-      })
-      result["trend"] <- list(annual)
-    }
-    if (length(errors)) report("Some supplementary counts are unavailable. See 'count_errors'.")
-    if (!is.null(result$trend_error)) report("Annual counts are unavailable. See 'trend_error'.")
+    if (trend) output$trend <- pubmedAnnualCounts(summaries$year, label)
     report("Finished in ", round(proc.time()[["elapsed"]] - started, 1), " s.")
-    result
+    output
   }
 
   result <- lapply(term, function(gene) {
-    analyses <- Map(function(context, label) analyze(gene, context, label),
-                    contexts, names(contexts))
+    analyses <- Map(analyze, gene = gene, context = contexts, label = names(contexts))
     names(analyses) <- names(contexts)
     result <- if (is.list(add_term)) list(contexts = analyses) else analyses[[1L]]
     if (!is.list(add_term)) result$context <- names(analyses)[1L]
-    if (trend && is.list(add_term)) {
-      providers <- lapply(analyses, function(entry) entry$provenance$source)
-      result$trend <- do.call(rbind, lapply(names(analyses), function(name) {
-        annual <- analyses[[name]][["trend"]]
-        if (!is.null(annual) && nrow(annual) && length(unique(providers)) > 1L) {
-          annual$source <- rep(providers[[name]], nrow(annual))
-        }
-        annual
-      }))
-    }
+    if (trend && is.list(add_term)) result$trend <- do.call(rbind, lapply(analyses, "[[", "trend"))
     if (trend) result["plot"] <- list(pubmedTrendPlot(result[["trend"]], gene))
     result
   })
@@ -182,38 +137,4 @@ pubmedEvidence <- function(term, add_term, num, aliases, publication_type,
     })
   }
   result
-}
-
-pubmedRecords <- function(records) {
-  if (is.null(records)) records <- data.frame()
-  if (!is.data.frame(records)) stop("Europe PMC returned an invalid article table.", call. = FALSE)
-  field <- function(name, missing = NA_character_) {
-    value <- records[[name]]
-    if (is.null(value)) rep(missing, nrow(records)) else value
-  }
-  journal <- field("journalTitle")
-  core_journal <- records$journalInfo$journal$title
-  if (!is.null(core_journal)) {
-    missing <- is.na(journal) | !nzchar(journal)
-    journal[missing] <- core_journal[missing]
-  }
-  publication_type <- field("pubType")
-  types <- records$pubTypeList$pubType
-  if (!is.null(types)) {
-    missing <- is.na(publication_type) | !nzchar(publication_type)
-    publication_type[missing] <- vapply(types[missing], function(values) {
-      values <- values[!is.na(values) & nzchar(values)]
-      if (length(values)) paste(values, collapse = "; ") else NA_character_
-    }, character(1L))
-  }
-  pmid <- as.character(field("pmid"))
-  papers <- data.frame(
-    pmid = pmid, title = field("title"), authors = field("authorString"),
-    journal = journal, year = field("pubYear"), doi = field("doi"),
-    publication_type = publication_type, cited_by = field("citedByCount", NA_integer_),
-    abstract = field("abstractText"),
-    url = ifelse(is.na(pmid), NA_character_, paste0("https://pubmed.ncbi.nlm.nih.gov/", pmid, "/")),
-    stringsAsFactors = FALSE
-  )
-  papers[is.na(pmid) | !duplicated(pmid), , drop = FALSE]
 }

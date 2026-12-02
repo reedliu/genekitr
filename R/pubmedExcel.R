@@ -25,6 +25,8 @@ pubmedWriteExcel <- function(result, excel) {
            summary = cbind(context = label, entry$summary),
            queries = data.frame(gene = gene, context = label, scope = names(entry$query),
                                 query = unname(entry$query), retrieved = entry$provenance$retrieved,
+                                source = entry$provenance$source,
+                                citation_metric = entry$provenance$citation_metric,
                                 api_version = if (is.null(entry$provenance$api_version)) NA_character_ else
                                   entry$provenance$api_version),
            annual = if (!is.null(entry$trend)) {
