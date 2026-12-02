@@ -6,7 +6,7 @@
 
 [![CRAN version](https://www.r-pkg.org/badges/version/genekitr)](https://cran.r-project.org/package=genekitr)
 
-[**Quick Start**](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md#try-the-v2-preview) · [Stable release](https://github.com/reedliu/genekitr/blob/master/README.md) · [Benchmark protocol](docs/v2/ID_BENCHMARK.md) · [Report an issue](https://github.com/reedliu/genekitr/issues)
+[**Quick Start**](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md) · [Stable release](https://github.com/reedliu/genekitr/blob/master/README.md) · [Benchmark protocol](docs/v2/ID_BENCHMARK.md) · [Report an issue](https://github.com/reedliu/genekitr/issues)
 
 This branch contains the **Genekitr 2 preview**. Install it in a separate R project library if you also use the stable CRAN release.
 
@@ -40,7 +40,7 @@ head(transId("hsa04110", "symbol", addinfo = TRUE))
 | [Run enrichment and make figures](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md#run-and-plot-ora-and-gsea) | Run ORA on a selected gene list or GSEA on a full ranking. Plot enriched pathways, gene overlaps and differential expression. |
 | [Plot results from other tools](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md#import-enrichment-results) | Import clusterProfiler, PANTHER or ShinyGO results and reuse the same plotting functions. |
 | [Search papers](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md#search-papers-by-gene-and-topic) | Find articles about a gene in a disease, tissue or model. |
-| [Export to Excel](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md#run-and-plot-ora-and-gsea) | Save multiple result tables in one workbook. |
+| [Export to Excel](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md#inspect-a-pathway-and-export-results) | Save multiple result tables in one workbook. |
 
 ## Citation
 
