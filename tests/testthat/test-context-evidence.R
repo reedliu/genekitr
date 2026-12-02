@@ -47,3 +47,26 @@ test_that("literature evidence keeps filtered hits when supplementary counts fai
   expect_match(x$count_errors$gene, "Timeout")
   expect_equal(nrow(x$papers), 0)
 })
+
+test_that("Spp1 literature requires all context concepts and can search literal phrases", {
+  lookup <- function(endpoint, query, xml = FALSE) {
+    list(esearchresult = list(count = "0"))
+  }
+  if ("package:genekitr" %in% search()) {
+    testthat::local_mocked_bindings(pubmedNcbiRequest = lookup, .package = "genekitr")
+  } else {
+    rlang::local_bindings(pubmedNcbiRequest = lookup, .env = .GlobalEnv)
+  }
+
+  context <- c("brain", "mouse", "myelin")
+  expanded <- getPubmed("Spp1", context, evidence = TRUE)$Spp1$query[["filtered"]]
+  expect_match(expanded, '"Spp1"[Title/Abstract] OR "osteopontin"[Title/Abstract]',
+               fixed = TRUE)
+  expect_match(expanded, '"Brain"[MeSH Terms]) AND ("mouse"[Title/Abstract]', fixed = TRUE)
+  expect_match(expanded, '"Mice"[MeSH Terms]) AND (myelin*[Title/Abstract]', fixed = TRUE)
+  expect_match(expanded, 'OR remyelin*[Title/Abstract] OR demyelin*[Title/Abstract]', fixed = TRUE)
+
+  strict <- getPubmed("Spp1", context, evidence = TRUE, expand = FALSE)$Spp1$query[["filtered"]]
+  expect_identical(strict, paste('("Spp1"[Title/Abstract]) AND "brain"[Title/Abstract]',
+                                'AND "mouse"[Title/Abstract] AND "myelin"[Title/Abstract]'))
+})
