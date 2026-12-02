@@ -97,3 +97,41 @@ limit in the workbook. The returned R records retain the full text fields.
 When both outputs are requested, yearly counts are derived from the same
 records as the workbook. If retrieval stops midway, rerun with the same
 search and Excel path to resume completed pages.
+
+## Natural-language literature questions
+
+Start Ollama on your computer and pull a model. Genekitr connects to the local
+service at `127.0.0.1:11434`.
+
+```sh
+ollama pull qwen2.5:1.5b
+```
+
+In R, ask a question about one explicitly named gene.
+
+```r
+x <- getPubmed(
+  question = "找小鼠脑中 Spp1 与髓鞘的原始研究",
+  trend = TRUE
+)
+x$Spp1$interpretation
+x$Spp1$query
+x$Spp1$papers[, c("year", "title", "url")]
+
+y <- getPubmed(
+  question = "只看再髓鞘化",
+  previous = x$Spp1$interpretation,
+  trend = TRUE
+)
+y$Spp1$query
+```
+
+Ollama interprets the question in a fixed search format. Genekitr runs the
+resulting query in PubMed. The interpretation shows the gene, each search
+concept, and any qualifications the model could not express. Check the
+query and article metadata before drawing a conclusion. Asking for original
+research excludes records indexed as reviews or meta-analyses. Confirm the
+study design from the individual records. The trend and Excel options use
+the same retrieval workflow for natural-language and keyword searches.
+Set `options(genekitr.pubmed_model = "another-local-model")` to choose a
+different model installed in Ollama.

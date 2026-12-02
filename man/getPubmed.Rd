@@ -5,7 +5,7 @@
 \title{Get 'PubMed' paper records by searching abstract}
 \usage{
 getPubmed(
-  term,
+  term = NULL,
   add_term = NULL,
   num = 100,
   evidence = FALSE,
@@ -16,11 +16,14 @@ getPubmed(
   trend = FALSE,
   excel = NULL,
   progress = interactive(),
-  expand = TRUE
+  expand = TRUE,
+  question = NULL,
+  previous = NULL
 )
 }
 \arguments{
-\item{term}{query terms e.g. gene id, GO/KEGG pathway}
+\item{term}{Query terms such as gene IDs or pathways. Use `question` for
+a natural-language search instead.}
 
 \item{add_term}{Context phrases to match together, or a named list of
 phrase vectors for separate fields in evidence mode.}
@@ -51,6 +54,13 @@ TRUE in interactive R sessions.}
 
 \item{expand}{Expand selected gene names and context phrases with
 reviewed synonyms and MeSH terms. Set to FALSE for literal matching.}
+
+\item{question}{Optional Chinese or English literature question for a single
+gene. Requires a local Ollama server with the model specified by
+`options(genekitr.pubmed_model = ...)`, default `"qwen2.5:1.5b"`.}
+
+\item{previous}{Optional `interpretation` from an earlier result to refine
+with `question`.}
 }
 \value{
 A named list of PubMed record tables. With `evidence = TRUE`,
@@ -58,7 +68,8 @@ A named list of PubMed record tables. With `evidence = TRUE`,
   and retrieval provenance. With `trend = TRUE`, each gene also has
   `trend` and `plot` entries. With `excel`, each gene includes the
   workbook path. A named list in `add_term` returns evidence for each field
-  under `contexts`.
+  under `contexts`. Natural-language searches include an `interpretation`
+  with the gene, search concept groups, and any unresolved instructions.
 }
 \description{
 PubMed<https://pubmed.ncbi.nlm.nih.gov/> is a free search engine accessing primarily the database of references

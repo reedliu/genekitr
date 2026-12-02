@@ -1,5 +1,5 @@
 pubmedEvidence <- function(term, add_term, num, aliases, publication_type,
-                           journal_issn, sort, trend, excel, progress, expand) {
+                           journal_issn, sort, trend, excel, progress, expand, interpretation = NULL) {
   phrases <- function(x, argument, optional = TRUE) {
     if (is.null(x) && optional) return(character())
     if (!is.character(x) || !length(x) || anyNA(x) || any(!nzchar(trimws(x))) ||
@@ -35,7 +35,11 @@ pubmedEvidence <- function(term, add_term, num, aliases, publication_type,
   }
   if (!is.null(excel)) excel <- pubmedExcelPath(excel)
   if (is.null(contexts)) {
-    label <- if (length(add_term)) paste(add_term, collapse = " + ") else "All fields"
+    label_terms <- add_term
+    if (!is.null(interpretation)) {
+      label_terms <- vapply(interpretation$concepts, paste, character(1L), collapse = " / ")
+    }
+    label <- if (length(label_terms)) paste(label_terms, collapse = " + ") else "All fields"
     contexts <- stats::setNames(list(add_term), label)
   }
   cache <- if (!is.null(excel)) {
@@ -50,13 +54,22 @@ pubmedEvidence <- function(term, add_term, num, aliases, publication_type,
   }
   filter <- c(clause(publication_type, "Publication Type", " OR "),
               clause(journal_issn, "ISSN", " OR "))
+  excluded <- if (isTRUE(interpretation$exclude_reviews)) {
+    paste("NOT", clause(c("Review", "Meta-Analysis"), "Publication Type", " OR "))
+  }
 
   analyze <- function(gene, context, label) {
     gene_names <- unique(c(gene, aliases, if (expand) pubmedGeneAliases(gene)))
     gene_query <- clause(gene_names, "Title/Abstract", " OR ")
-    context_terms <- vapply(context, pubmedContextClause, character(1L), expand = expand)
+    groups <- if (is.null(interpretation)) as.list(context) else interpretation$concepts
+    context_terms <- vapply(groups, function(group) {
+      alternatives <- unique(vapply(group, pubmedContextClause, character(1L), expand = expand))
+      if (length(alternatives) == 1L) return(alternatives)
+      paste0("(", paste(alternatives, collapse = " OR "), ")")
+    }, character(1L))
     context_query <- paste(c(gene_query, context_terms), collapse = " AND ")
-    filtered_query <- paste(c(context_query, filter), collapse = " AND ")
+    filtered_query <- paste(c(paste(c(context_query, filter), collapse = " AND "), excluded),
+                            collapse = " ")
     report <- function(...) {
       if (progress) message("PubMed [", gene, " / ", label, "] ", ...)
     }
@@ -132,6 +145,7 @@ pubmedEvidence <- function(term, add_term, num, aliases, publication_type,
                         retrieved = format(Sys.time(), tz = "UTC", usetz = TRUE), sort = sort,
                         source_url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/")
     )
+    if (!is.null(interpretation)) output$interpretation <- interpretation
     if (trend) output$trend <- pubmedAnnualCounts(summaries$year, label)
     report("Finished in ", round(proc.time()[["elapsed"]] - started, 1), " s.")
     output
@@ -176,6 +190,8 @@ pubmedContextClause <- function(phrase, expand) {
       '"Mus musculus"[Title/Abstract]', '"Mice"[MeSH Terms]')
   } else if (key == "brain") {
     c(literal, '"cerebral"[Title/Abstract]', '"Brain"[MeSH Terms]')
+  } else if (key == "myelin formation") {
+    c(literal, '"myelination"[Title/Abstract]')
   } else if (key == "myelin") {
     c("myelin*[Title/Abstract]", "remyelin*[Title/Abstract]",
       "demyelin*[Title/Abstract]", '"Myelin Sheath"[MeSH Terms]')

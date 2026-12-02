@@ -70,3 +70,35 @@ test_that("Spp1 literature requires all context concepts and can search literal 
   expect_identical(strict, paste('("Spp1"[Title/Abstract]) AND "brain"[Title/Abstract]',
                                 'AND "mouse"[Title/Abstract] AND "myelin"[Title/Abstract]'))
 })
+
+test_that("natural-language PubMed searches preserve OR groups and refine the previous plan", {
+  first <- list(gene = "Spp1", concepts = list("mouse", "brain", c("myelination", "remyelination")),
+                exclude_reviews = TRUE, notes = character())
+  interpreter <- function(question, previous, model) {
+    if (is.null(previous)) return(first)
+    expect_identical(previous$concepts[1:2], list("mouse", "brain"))
+    previous$concepts[[3L]] <- "remyelination"
+    previous
+  }
+  ncbi <- function(endpoint, query, xml = FALSE) list(esearchresult = list(count = "0"))
+  if ("package:genekitr" %in% search()) {
+    testthat::local_mocked_bindings(pubmedOllamaPlan = interpreter, pubmedNcbiRequest = ncbi,
+                                    .package = "genekitr")
+  } else {
+    rlang::local_bindings(pubmedOllamaPlan = interpreter, pubmedNcbiRequest = ncbi,
+                         .env = .GlobalEnv)
+  }
+
+  x <- getPubmed(question = "Find original studies on myelin and Spp1.", progress = FALSE)
+  expect_identical(names(x), "Spp1")
+  expect_match(x$Spp1$query[["filtered"]],
+               '("myelination"[Title/Abstract] OR "remyelination"[Title/Abstract])', fixed = TRUE)
+  expect_match(x$Spp1$query[["filtered"]], 'NOT ("Review"[Publication Type]',
+               fixed = TRUE)
+  y <- getPubmed(question = "Focus on remyelination", previous = x$Spp1$interpretation,
+                 progress = FALSE)
+  expect_identical(y$Spp1$interpretation$concepts, list("mouse", "brain", "remyelination"))
+  expect_false(grepl('"myelination"[Title/Abstract]', y$Spp1$query[["filtered"]], fixed = TRUE))
+  expect_error(getPubmed(question = "Find studies about myelin", progress = FALSE),
+               "could not be matched")
+})
