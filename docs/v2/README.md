@@ -15,6 +15,9 @@ experimental; the upstream package and published web server remain separate.
 - Candidate evidence with reference row numbers, exact/alias match types,
   ambiguity, selection decisions, and explicit provenance labels.
 - Detection of distinct input strings resolving to the same gene.
+- Grouped ORA and GSEA from complete DE tables, with audited IDs, group-specific
+  backgrounds, and contributing genes linked to their original input rows.
+  See the [single-cell walkthrough](INPUT_DIAGNOSTICS.md#from-a-single-cell-de-table-to-pathway-evidence).
 - Offline regression tests and a focused GitHub Actions workflow.
 
 The reference snapshot must supply canonical gene_id values. The function does
@@ -72,10 +75,8 @@ Rscript -e 'source("R/auditId.R"); source("R/checkEnrichInput.R"); testthat::tes
 1. Adapt versioned annotation snapshots to the explicit reference schema,
    recording their source, release, species, build and checksum.
 2. Extend the delivered ORA/GSEA input diagnostics with explicit mapped-ID hand-off and reproducible analysis manifests.
-3. Accept complete differential analysis tables by cell type and contrast;
-   compare enrichment and leading-edge genes.
-4. Build pathway evidence cards and interactive result exploration.
-5. Validate sensitivity diagnostics and donor-level analyses before exposing
+3. Extend pathway evidence summaries and interactive result exploration.
+4. Validate sensitivity diagnostics and donor-level analyses before exposing
    specificity or robustness claims.
 
 Existing transId(), genInfo(), genORA(), and genGSEA() behavior is preserved.
