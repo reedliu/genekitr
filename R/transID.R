@@ -52,10 +52,12 @@
 #' @param addinfo Set to \code{TRUE} to append the available gene
 #'   functional summary as \code{summary}. The versioned model-organism
 #'   annotations also provide a \code{summary_source} column. Missing
-#'   summaries are NA.
-#' @param translate Set to \code{TRUE} to include the available English gene
-#'   name and summary and add \code{gene_name_zh} and \code{summary_zh}
-#'   using the local model configured with \code{setupPubmedModel()}.
+#'   summaries are NA. With \code{translate = TRUE}, also return the source
+#'   gene name.
+#' @param translate Set to \code{TRUE} to add \code{gene_name_zh} and
+#'   \code{summary_zh} using the local model configured with
+#'   \code{setupPubmedModel()}. Set \code{addinfo = TRUE} to return the
+#'   English annotations alongside the Chinese columns.
 #'   Missing source text or failed translations yield NA in the corresponding
 #'   Chinese column. Successful translations are reused in the current R session.
 #' @importFrom dplyr filter pull select distinct arrange all_of if_any
@@ -157,7 +159,7 @@ transId <- function(id,
   if (!is.logical(translate) || length(translate) != 1L || is.na(translate)) {
     stop("'translate' must be TRUE or FALSE.", call. = FALSE)
   }
-  addinfo <- addinfo || translate
+  include_summary <- addinfo || translate
   terms <- transIdTerms(id, geneset)
   if (is.null(terms)) {
     org <- mapEnsOrg(tolower(org))
@@ -184,16 +186,19 @@ transId <- function(id,
   convert <- function(keys, keep_na, input_type = NULL, allow_unmatched = FALSE) {
     convertGeneIds(keys, transTo, org, unique, keep_na, hgVersion, fallback,
                    mouse_reference, entrez_reference, ensembl_id, symbol_conflicts,
-                   alias_policy, configured, addinfo, summaries, input_type, allow_unmatched,
+                   alias_policy, configured, include_summary, summaries, input_type, allow_unmatched,
                    gene_names)
   }
   result <- if (!is.null(terms)) {
     if (!is.null(ensembl_id)) stop("'ensembl_id' requires gene-only input.", call. = FALSE)
-    transGeneSets(id, terms, org, geneset, convert, transTo, keepNA, addinfo, translate)
+    transGeneSets(id, terms, org, geneset, convert, transTo, keepNA, include_summary, translate)
   } else {
     convert(id, keepNA)
   }
-  if (translate) result <- translateGeneAnnotations(result)
+  if (translate) {
+    result <- translateGeneAnnotations(result)
+    if (!addinfo) result[c("summary", "gene_name", "summary_source")] <- NULL
+  }
   result
 }
 

@@ -54,7 +54,7 @@ test_that("Chinese annotations follow resolved rows across both public functions
   terms <- data.frame(term = c("T1", "T1", "T1", "T2"), gene = c("wg", "absent", "other", "wg"))
   args <- list(id = c("T1", "T2"), org = "fly", geneset = terms)
   source <- do.call(transId, c(args, list(addinfo = TRUE)))
-  translated <- suppressMessages(do.call(transId, c(args, list(translate = TRUE))))
+  translated <- suppressMessages(do.call(transId, c(args, list(translate = TRUE, addinfo = TRUE))))
   restored <- translated
   restored$gene_name <- restored$gene_name_zh <- NULL
   restored$summary_zh <- NULL
@@ -62,6 +62,13 @@ test_that("Chinese annotations follow resolved rows across both public functions
   expect_identical(translated$gene_name_zh, c("无翅基因", "腺苷激酶", NA, "无翅基因"))
   expect_identical(translated$summary_zh, c("Wingless 是一种信号蛋白。", NA, "该基因编码激酶。",
                                             "Wingless 是一种信号蛋白。"))
+  chinese <- do.call(transId, c(args, list(translate = TRUE)))
+  translated[c("summary", "gene_name", "summary_source")] <- NULL
+  expect_identical(chinese, translated)
+  expect_identical(
+    names(transId("wg", c("symbol", "entrez"), org = "fly", translate = TRUE, addinfo = FALSE)),
+    c("input_id", "symbol", "entrezid", "gene_name_zh", "summary_zh")
+  )
   expect_identical(calls, 2L)
   info <- genInfo(c("wg", "absent", "other", "unmapped"), org = "fly", translate = TRUE)
   expect_identical(info$gene_name_zh, c("无翅基因", "腺苷激酶", NA, NA))
@@ -82,7 +89,7 @@ test_that("unavailable local translation keeps the row and the English summary",
     convertGeneIds = function(...) data,
     pubmedOllamaModels = function() NULL
   )
-  expect_message(output <- transId("TP53", translate = TRUE), "setupPubmedModel")
+  expect_message(output <- transId("TP53", translate = TRUE, addinfo = TRUE), "setupPubmedModel")
   expect_identical(output$summary_zh, NA_character_)
   expect_identical(output$gene_name_zh, NA_character_)
   expect_identical(output[names(data)], data)

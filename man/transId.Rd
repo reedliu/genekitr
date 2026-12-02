@@ -85,11 +85,13 @@ When supplied, all inputs are looked up in this collection.}
 \item{addinfo}{Set to \code{TRUE} to append the available gene
 functional summary as \code{summary}. The versioned model-organism
 annotations also provide a \code{summary_source} column. Missing
-summaries are NA.}
+summaries are NA. With \code{translate = TRUE}, also return the source
+gene name.}
 
-\item{translate}{Set to \code{TRUE} to include the available English gene
-name and summary and add \code{gene_name_zh} and \code{summary_zh}
-using the local model configured with \code{setupPubmedModel()}.
+\item{translate}{Set to \code{TRUE} to add \code{gene_name_zh} and
+\code{summary_zh} using the local model configured with
+\code{setupPubmedModel()}. Set \code{addinfo = TRUE} to return the
+English annotations alongside the Chinese columns.
 Missing source text or failed translations yield NA in the corresponding
 Chinese column. Successful translations are reused in the current R session.}
 }
