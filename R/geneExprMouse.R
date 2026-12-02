@@ -1,4 +1,4 @@
-exprMouseTumor <- function(ids) {
+exprMouseTumor <- function(ids, study = NULL) {
   table <- utils::read.delim(exprArchive("mouse_tumor"), check.names = FALSE, quote = "")
   samples <- setdiff(names(table), c("GeneID", "gene_short_name"))
   if (!all(c("GeneID", "gene_short_name") %in% names(table)) ||
@@ -7,6 +7,15 @@ exprMouseTumor <- function(ids) {
     stop("The mouse tumor TPM fields have changed.", call. = FALSE)
   }
   model <- sub("-(Base|NT|LEN)-[0-9]+$", "", samples)
+  if (!is.null(study)) {
+    selected <- unique(toupper(trimws(study)))
+    if (any(!selected %in% toupper(model))) {
+      stop("Available mouse tumor models: ", toString(sort(unique(model))), ".", call. = FALSE)
+    }
+    keep <- toupper(model) %in% selected
+    samples <- samples[keep]
+    model <- model[keep]
+  }
   condition <- sub("^.*-(Base|NT|LEN)-[0-9]+$", "\\1", samples)
   conditions <- c(Base = "Untreated baseline", NT = "Day 8 untreated", LEN = "Day 8 lenvatinib")
   hits <- exprMatches(ids, table$GeneID, table$gene_short_name)

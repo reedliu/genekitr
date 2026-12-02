@@ -9,19 +9,27 @@ exprSingleCell <- function(ids) {
   keys <- unique(exprGeneKey(ids))
   keys <- keys[!is.na(keys) & nzchar(keys)]
   wants_ensembl <- any(grepl("^ENSG[0-9]+$", keys))
+  pattern <- NULL
+  if (length(keys) <= 32L && all(grepl("^[A-Z0-9_.-]+$", keys))) {
+    literals <- paste0("\\Q", keys, "\\E", collapse = "|")
+    pattern <- paste0("^(?:[^\t]*\t)?(?:", literals, ")\t")
+  }
   records <- list()
   repeat {
     lines <- readLines(connection, n = 32768L)
     if (!length(lines)) break
-    first_tab <- regexpr("\t", lines, fixed = TRUE)
-    remainder <- substring(lines, first_tab + 1L)
-    second_tab <- regexpr("\t", remainder, fixed = TRUE)
-    symbols <- toupper(substr(remainder, 1L, second_tab - 1L))
-    keep <- symbols %in% keys
-    if (wants_ensembl) {
-      keep <- keep | substr(lines, 1L, first_tab - 1L) %in% keys
+    if (!is.null(pattern)) {
+      keep <- grep(pattern, lines, perl = TRUE, ignore.case = TRUE, useBytes = TRUE)
+    } else {
+      first_tab <- regexpr("\t", lines, fixed = TRUE)
+      remainder <- substring(lines, first_tab + 1L)
+      second_tab <- regexpr("\t", remainder, fixed = TRUE)
+      symbols <- toupper(substr(remainder, 1L, second_tab - 1L))
+      matched <- symbols %in% keys
+      if (wants_ensembl) matched <- matched | substr(lines, 1L, first_tab - 1L) %in% keys
+      keep <- which(matched)
     }
-    if (any(keep)) records[[length(records) + 1L]] <- lines[keep]
+    if (length(keep)) records[[length(records) + 1L]] <- lines[keep]
   }
   if (!length(records)) return(NULL)
 

@@ -6,10 +6,12 @@
 #' @param atlas For human, one or more of `"gtex"`, `"tcga"` (or `"tumor"`), `"immune"`, `"dev"`,
 #'   `"cell"` (HPA Single Cell Type), `"dice"` (DICE immune cells), or
 #'   `"fetal"` (Human Fetal Cell Atlas). For mouse, use `"tumor"`,
-#'   `"dev"`, or `"immune"`.
+#'   `"dev"`, or `"immune"` (the default for mouse).
 #' @param study One or more TCGA cancer codes for UCSC Xena, such as
 #'   `"BRCA"` or `c("BRCA", "LUAD")`. The default uses all available
 #'   cancer types. A cBioPortal PanCancer Atlas study ID selects that profile.
+#'   For mouse tumors, supply model names such as `"MC38"` or
+#'   `c("MC38", "CT26")`.
 #' @param tissue For `atlas = "fetal"`, optionally focus on fetal organs
 #'   such as `"Cerebrum"` or `c("Heart", "Lung")`. Names ignore case.
 #' @param org Species, `"human"` or `"mouse"`.
@@ -44,18 +46,25 @@ geneExpr <- function(id, atlas = "gtex", study = NULL, tissue = NULL, org = "hum
     stop("Supply one or more gene IDs.", call. = FALSE)
   }
   org <- match.arg(org, c("human", "mouse"))
+  if (org == "mouse" && missing(atlas)) atlas <- "immune"
   choices <- if (org == "mouse") c("tumor", "dev", "immune") else
     c("gtex", "tcga", "immune", "dev", "cell", "dice", "fetal", "tumor")
   atlas <- unique(match.arg(atlas, choices, several.ok = TRUE))
   mouse_sources <- c(tumor = "mouse_tumor", dev = "mouse_dev", immune = "mouse_immune")
   providers <- if (org == "mouse") unname(mouse_sources[atlas]) else
     replace(atlas, atlas == "tumor", "tcga")
+  keep <- !duplicated(providers)
+  atlas <- atlas[keep]
+  providers <- providers[keep]
   if (!is.null(tissue) && (!"fetal" %in% atlas || !is.character(tissue) ||
       !length(tissue) || anyNA(tissue) || any(!nzchar(trimws(tissue))))) {
     stop("Use 'tissue' with atlas = \"fetal\" and supply organ names.", call. = FALSE)
   }
-  if (org == "mouse" && !is.null(study)) {
-    stop("'study' selects human TCGA cohorts. Mouse tumor models are listed in $data.", call. = FALSE)
+  if (org == "mouse" && !is.null(study) &&
+      (!"tumor" %in% atlas || !is.character(study) || !length(study) ||
+       anyNA(study) || any(!nzchar(trimws(study))))) {
+    stop("Use 'study' with the mouse tumor atlas and supply model names such as \"MC38\".",
+         call. = FALSE)
   }
   if ("tcga" %in% providers && !is.null(study) && !isExprPortalStudy(study) &&
       (!is.character(study) || !length(study) || anyNA(study) ||
@@ -77,7 +86,7 @@ geneExpr <- function(id, atlas = "gtex", study = NULL, tissue = NULL, org = "hum
                               },
                               immune = exprImmune(ids), dev = exprBrainSpan(ids),
                               cell = exprSingleCell(ids), dice = exprDice(ids),
-                              fetal = exprFetal(ids, tissue), mouse_tumor = exprMouseTumor(ids),
+                              fetal = exprFetal(ids, tissue), mouse_tumor = exprMouseTumor(ids, study),
                               mouse_dev = exprMouseDev(ids), mouse_immune = exprMouseImmune(ids)),
                        error = function(e) {
                          error <<- conditionMessage(e)
@@ -131,7 +140,8 @@ exprSource <- function(atlas, study = NULL) {
       annotation_url = exprFetalURL("S2_Metadata_genes")),
     mouse_tumor = data.frame(atlas = atlas, release = "Mouse syngeneic tumor models (GEO GSE281579)",
       unit = "TPM", url = paste0("https://ftp.ncbi.nlm.nih.gov/geo/series/GSE281nnn/GSE281579/suppl/",
-                                 "GSE281579_processed_data_TPM.tsv.gz")),
+                                 "GSE281579_processed_data_TPM.tsv.gz"),
+      study = if (is.null(study)) "All available models" else toString(study)),
     mouse_dev = data.frame(atlas = atlas, release = "Allen Developing Mouse Brain Atlas",
       unit = "ISH expression energy", url = "https://developingmouse.brain-map.org/"),
     mouse_immune = data.frame(atlas = atlas, release = "ImmGen ULI RNA-seq (GEO GSE109125, GENCODE vM25)",
@@ -300,14 +310,29 @@ exprSummary <- function(values, groups, donors, row, id, gene, unit, stages = NU
   keys <- paste(groups, stages, sep = "\r")
   if (!is.null(sample_types)) keys <- paste(keys, sample_types, sep = "\r")
   rows <- split(which(keep), keys[keep])
-  dplyr::bind_rows(lapply(rows, function(i) {
-    q <- stats::quantile(values[i], c(0.25, 0.5, 0.75), names = FALSE)
-    n_donors <- length(unique(donors[i][!is.na(donors[i])]))
-    summary <- exprRows(row, id, gene, groups[i[1L]], q[2L], unit, stages[i[1L]], q[1L], q[3L],
-                        length(i), if (n_donors) n_donors else NA_integer_)
-    if (!is.null(sample_types)) summary$sample_type <- sample_types[i[1L]]
-    summary
-  }))
+  if (!length(rows)) return(data.frame())
+  first <- unname(vapply(rows, `[`, integer(1L), 1L))
+  count <- lengths(rows, use.names = FALSE)
+  # A group with one observation has the same median and quartiles.
+  quartiles <- matrix(rep(values[first], each = 3L), nrow = 3L)
+  multiple <- count > 1L
+  if (any(multiple)) {
+    quartiles[, multiple] <- vapply(rows[multiple], function(i) {
+      stats::quantile(values[i], c(0.25, 0.5, 0.75), names = FALSE)
+    }, numeric(3L))
+  }
+  n_donors <- if (all(is.na(donors))) {
+    rep(NA_integer_, length(rows))
+  } else {
+    unname(vapply(rows, function(i) {
+      n <- length(unique(donors[i][!is.na(donors[i])]))
+      if (n) n else NA_integer_
+    }, integer(1L)))
+  }
+  summary <- exprRows(row, id, gene, groups[first], quartiles[2L, ], unit, stages[first],
+                      quartiles[1L, ], quartiles[3L, ], count, n_donors)
+  if (!is.null(sample_types)) summary$sample_type <- sample_types[first]
+  summary
 }
 
 exprBrainSpan <- function(ids) {

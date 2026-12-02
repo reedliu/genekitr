@@ -69,6 +69,9 @@ test_that("TCGA defaults to Xena and filters by cancer without pooling sample ty
   expect_identical(requested, "C")
   expect_identical(y$data$group, "LUAD")
   expect_equal(y$data$expression, 12)
+  aliases <- geneExpr("TP53", atlas = c("tumor", "tcga"), study = "LUAD")
+  expect_identical(aliases$status$atlas, "tumor")
+  expect_equal(aliases$data$expression, y$data$expression)
   expect_identical(x$contrast$status, c("few_donors", "no_normal"))
   expect_identical(x$contrast$paired_status, c("few_pairs", "no_pairs"))
   expect_equal(x$contrast$paired_delta, c(4, NA_real_))
@@ -121,6 +124,8 @@ test_that("single-cell expression supports versioned IDs, ties and zero profiles
   expect_identical(x$top$group, c("b-cells", "t-cells", "monocytes", NA_character_))
   expect_true(all(x$data$unit == "nCPM"))
   expect_output(print(x), "no positive values", fixed = TRUE)
+  large <- geneExpr(c("ENSG00000000001.1", "B", paste0("unknown", 1:40)), atlas = "cell")
+  expect_identical(large$data, x$data)
 })
 
 test_that("DICE compares the same naive T-cell type before and after activation", {
@@ -197,6 +202,11 @@ test_that("mouse tumor and immune lookups keep the sample groups and units", {
   expect_identical(subset(x$data, atlas == "immune" & group == "X")$n, 2L)
   expect_identical(geneExpr("ENSMUSG00000000001.3", "tumor", org = "mouse")$status$status,
                    "available")
+  selected <- geneExpr("Spp1", "tumor", study = "a", org = "mouse")
+  expect_identical(selected$data$group, rep("A", 3L))
+  expect_match(geneExpr("Spp1", "tumor", study = "missing", org = "mouse")$status$message,
+               "Available mouse tumor models", fixed = TRUE)
+  expect_identical(geneExpr("Spp1", org = "mouse")$status$atlas, "immune")
   expect_error(geneExpr("Spp1", "tcga", org = "mouse"))
 })
 

@@ -14,11 +14,13 @@ TCGA and BrainSpan also accept Entrez Gene IDs.}
 \item{atlas}{For human, one or more of \code{"gtex"}, \code{"tcga"} (or \code{"tumor"}), \code{"immune"}, \code{"dev"},
 \code{"cell"} (HPA Single Cell Type), \code{"dice"} (DICE immune cells), or
 \code{"fetal"} (Human Fetal Cell Atlas). For mouse, use \code{"tumor"},
-\code{"dev"}, or \code{"immune"}.}
+\code{"dev"}, or \code{"immune"} (the default for mouse).}
 
 \item{study}{One or more TCGA cancer codes for UCSC Xena, such as
 \code{"BRCA"} or \code{c("BRCA", "LUAD")}. The default uses all available
-cancer types. A cBioPortal PanCancer Atlas study ID selects that profile.}
+cancer types. A cBioPortal PanCancer Atlas study ID selects that profile.
+For mouse tumors, supply model names such as \code{"MC38"} or
+\code{c("MC38", "CT26")}.}
 
 \item{tissue}{For \code{atlas = "fetal"}, optionally focus on fetal organs
 such as \code{"Cerebrum"} or \code{c("Heart", "Lung")}. Names ignore case.}
