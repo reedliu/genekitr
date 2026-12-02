@@ -56,8 +56,9 @@ TRUE in interactive R sessions.}
 reviewed synonyms and MeSH terms. Set to FALSE for literal matching.}
 
 \item{question}{Optional Chinese or English literature question for a single
-gene. Requires a local Ollama server with the model specified by
-`options(genekitr.pubmed_model = ...)`, default `"qwen2.5:1.5b"`.}
+gene. Choose `"ollama"` (default), `"openai"`, or `"deepseek"` via
+`options(genekitr.pubmed_provider = ...)`. Override the provider model with
+`options(genekitr.pubmed_model = ...)`.}
 
 \item{previous}{Optional `interpretation` from an earlier result to refine
 with `question`.}
@@ -70,7 +71,7 @@ A named list of PubMed record tables. With `evidence = TRUE`,
   workbook path. A named list in `add_term` returns evidence for each field
   under `contexts`. Natural-language searches include an `interpretation`
   with the gene, search concept groups, and any unresolved instructions. If
-  Ollama is stopped or the model is missing, setup instructions are printed
+  the local model is unavailable or a cloud API key is missing, setup instructions are printed
   and the function returns NULL invisibly.
 }
 \description{

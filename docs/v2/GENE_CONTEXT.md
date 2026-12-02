@@ -100,6 +100,27 @@ search and Excel path to resume completed pages.
 
 ## Natural-language literature questions
 
+Choose one way to interpret your question. Keyword searches work independently
+of this setup.
+
+| Provider | Setup | Default model |
+| --- | --- | --- |
+| Ollama | Run the model on your computer | `qwen2.5:1.5b` |
+| OpenAI | Set `OPENAI_API_KEY` in your user `.Renviron` and restart R | `gpt-4o-mini` |
+| DeepSeek | Set `DEEPSEEK_API_KEY` in your user `.Renviron` and restart R | `deepseek-flash` |
+
+For a cloud model, choose one of these settings. The selected provider receives
+the question and the previous search plan when you refine a search. Calls
+count toward usage on your provider account. Open your user configuration with
+`file.edit("~/.Renviron")`, add the matching API key variable there, and restart R.
+
+```r
+options(genekitr.pubmed_provider = "openai")
+# Or choose DeepSeek
+# options(genekitr.pubmed_provider = "deepseek")
+```
+
+For local use, choose `options(genekitr.pubmed_provider = "ollama")`.
 Install Ollama, then open the app or run `ollama serve` in Terminal.
 Open another Terminal window to download the default model.
 [Install Ollama](https://ollama.com/download)
@@ -132,12 +153,13 @@ y <- getPubmed(
 y$Spp1$query
 ```
 
-Ollama interprets the question in a fixed search format. Genekitr runs the
+The selected model interprets the question in a fixed search format. Genekitr runs the
 resulting query in PubMed. The interpretation shows the gene, each search
 concept, and any qualifications the model could not express. Check the
 query and article metadata before drawing a conclusion. Asking for original
 research excludes records indexed as reviews or meta-analyses. Confirm the
 study design from the individual records. The trend and Excel options use
 the same retrieval workflow for natural-language and keyword searches.
-Set `options(genekitr.pubmed_model = "another-local-model")` to choose a
-different model installed in Ollama.
+Set `options(genekitr.pubmed_model = "your-model")` to choose a different
+model supported by the selected provider. Set the option to `NULL` to
+restore that provider's default.

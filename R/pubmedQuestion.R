@@ -4,12 +4,20 @@ pubmedQuestionPlan <- function(question, previous, progress) {
     stop("'question' must be one nonempty question of up to 2,000 characters.", call. = FALSE)
   }
   if (!is.null(previous)) previous <- pubmedValidatePlan(previous)
-  model <- getOption("genekitr.pubmed_model", "qwen2.5:1.5b")
+  provider <- match.arg(getOption("genekitr.pubmed_provider", "ollama"),
+                        c("ollama", "openai", "deepseek"))
+  defaults <- c(ollama = "qwen2.5:1.5b", openai = "gpt-4o-mini", deepseek = "deepseek-flash")
+  model <- getOption("genekitr.pubmed_model", defaults[[provider]])
   if (!is.character(model) || length(model) != 1L || is.na(model) ||
       !grepl("^[[:alnum:]_.:-]+$", model)) {
-    stop("Set 'genekitr.pubmed_model' to a local Ollama model name.", call. = FALSE)
+    stop("Set 'genekitr.pubmed_model' to a model supported by the selected provider.", call. = FALSE)
   }
-  answer <- pubmedOllamaPlan(trimws(question), previous, model, progress)
+  question <- trimws(question)
+  answer <- if (provider == "ollama") {
+    pubmedOllamaPlan(question, previous, model, progress)
+  } else {
+    pubmedCloudPlan(question, previous, model, provider, progress)
+  }
   if (is.null(answer)) return(NULL)
   plan <- pubmedValidatePlan(answer)
   if (!nzchar(plan$gene) && !is.null(previous)) plan$gene <- previous$gene
@@ -34,6 +42,7 @@ pubmedQuestionPlan <- function(question, previous, progress) {
   })
   plan$concepts <- groups[lengths(groups) > 0L]
   plan$model <- model
+  plan$provider <- provider
   plan
 }
 
@@ -81,6 +90,18 @@ pubmedOllamaPlan <- function(question, previous, model, progress) {
   }
   if (progress) message("Interpreting the literature question with local Ollama.")
 
+  prompt <- pubmedQuestionPrompt(question, previous)
+  payload <- list(model = model, stream = FALSE, format = prompt$schema,
+                  options = list(temperature = 0), messages = prompt$messages)
+  reply <- pubmedOllamaRequest("/api/chat", payload)
+  if (reply$status_code != 200L) {
+    stop("Ollama returned HTTP ", reply$status_code, ".", call. = FALSE)
+  }
+  content <- jsonlite::fromJSON(rawToChar(reply$content))$message$content
+  pubmedDecodePlan(content)
+}
+
+pubmedQuestionPrompt <- function(question, previous) {
   schema <- list(
     type = "object",
     properties = list(
@@ -135,17 +156,12 @@ pubmedOllamaPlan <- function(question, previous, model, progress) {
   }
   content <- paste(if (is.null(previous)) "New independent search." else "Refine the current search.",
                    question, sep = "\n")
-  payload <- list(
-    model = model, stream = FALSE, format = schema, options = list(temperature = 0),
-    messages = c(messages, list(list(role = "user", content = content)))
-  )
-  reply <- pubmedOllamaRequest("/api/chat", payload)
-  if (reply$status_code != 200L) {
-    stop("Ollama returned HTTP ", reply$status_code, ".", call. = FALSE)
-  }
-  content <- jsonlite::fromJSON(rawToChar(reply$content))$message$content
+  list(schema = schema, messages = c(messages, list(list(role = "user", content = content))))
+}
+
+pubmedDecodePlan <- function(content) {
   if (!is.character(content) || length(content) != 1L || !jsonlite::validate(content)) {
-    stop("Ollama did not return a JSON search plan.", call. = FALSE)
+    stop("The literature interpreter did not return a JSON search plan.", call. = FALSE)
   }
   jsonlite::fromJSON(content, simplifyVector = FALSE)
 }

@@ -135,3 +135,40 @@ test_that("natural-language PubMed gives first-run instructions without making a
   expect_null(second$value)
   expect_false(second$visible)
 })
+
+test_that("cloud providers interpret PubMed questions only when selected and configured", {
+  request <- function(provider, key, payload) {
+    expect_identical(key, "example-key")
+    expect_identical(payload$model, model)
+    expect_identical(payload$response_format$type, format)
+    if (provider == "openai") expect_true(payload$response_format$json_schema$strict)
+    plan <- '{"gene":"Spp1","concepts":[["mouse"],["myelin"]],"exclude_reviews":false,"notes":[]}'
+    body <- list(choices = list(list(message = list(content = plan))))
+    list(status_code = 200L, content = charToRaw(jsonlite::toJSON(body, auto_unbox = TRUE)))
+  }
+  ncbi <- function(endpoint, query, xml = FALSE) list(esearchresult = list(count = "0"))
+  if ("package:genekitr" %in% search()) {
+    testthat::local_mocked_bindings(pubmedCloudRequest = request, pubmedNcbiRequest = ncbi,
+                                    .package = "genekitr")
+  } else {
+    rlang::local_bindings(pubmedCloudRequest = request, pubmedNcbiRequest = ncbi,
+                         .env = .GlobalEnv)
+  }
+
+  withr::local_options(list(genekitr.pubmed_provider = "openai", genekitr.pubmed_model = NULL))
+  withr::local_envvar(c(OPENAI_API_KEY = NA, DEEPSEEK_API_KEY = NA))
+  question <- "找 Spp1 在小鼠髓鞘中的研究"
+  expect_message(missing_key <- getPubmed(question = question, progress = FALSE), "OPENAI_API_KEY")
+  expect_null(missing_key)
+
+  Sys.setenv(OPENAI_API_KEY = "example-key", DEEPSEEK_API_KEY = "example-key")
+  for (provider in c("openai", "deepseek")) {
+    options(genekitr.pubmed_provider = provider)
+    model <- if (provider == "openai") "gpt-4o-mini" else "deepseek-flash"
+    format <- if (provider == "openai") "json_schema" else "json_object"
+    result <- getPubmed(question = question, progress = FALSE)$Spp1
+    expect_identical(result$interpretation$provider, provider)
+    expect_identical(result$interpretation$model, model)
+    expect_match(result$query[["filtered"]], '"mouse"[Title/Abstract]', fixed = TRUE)
+  }
+})
