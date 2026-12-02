@@ -53,6 +53,9 @@
 #'   functional summary as \code{summary}. The versioned model-organism
 #'   annotations also provide a \code{summary_source} column. Missing
 #'   summaries are NA.
+#' @param translate Set to \code{TRUE} to include the available summary and
+#'   add a concise Chinese explanation in \code{summary_zh} using the local
+#'   model configured with \code{setupPubmedModel()}.
 #' @importFrom dplyr filter pull select distinct arrange all_of if_any
 #' @importFrom rlang .data
 #'
@@ -121,7 +124,8 @@ transId <- function(id,
                     symbol_conflicts = c("prioritize", "abstain", "crosscheck"),
                     alias_policy = c("prioritize", "nomenclature"),
                     geneset = NULL,
-                    addinfo = FALSE) {
+                    addinfo = FALSE,
+                    translate = FALSE) {
 
   #--- args ---#
   hgVersion <- match.arg(hgVersion)
@@ -146,6 +150,10 @@ transId <- function(id,
   if (!is.logical(addinfo) || length(addinfo) != 1L || is.na(addinfo)) {
     stop("'addinfo' must be TRUE or FALSE.", call. = FALSE)
   }
+  if (!is.logical(translate) || length(translate) != 1L || is.na(translate)) {
+    stop("'translate' must be TRUE or FALSE.", call. = FALSE)
+  }
+  addinfo <- addinfo || translate
   terms <- transIdTerms(id, geneset)
   if (is.null(terms)) {
     org <- mapEnsOrg(tolower(org))
@@ -167,11 +175,14 @@ transId <- function(id,
                    mouse_reference, entrez_reference, ensembl_id, symbol_conflicts,
                    alias_policy, configured, addinfo, summaries, input_type, allow_unmatched)
   }
-  if (!is.null(terms)) {
+  result <- if (!is.null(terms)) {
     if (!is.null(ensembl_id)) stop("'ensembl_id' requires gene-only input.", call. = FALSE)
-    return(transGeneSets(id, terms, org, geneset, convert, transTo, keepNA, addinfo))
+    transGeneSets(id, terms, org, geneset, convert, transTo, keepNA, addinfo)
+  } else {
+    convert(id, keepNA)
   }
-  convert(id, keepNA)
+  if (translate) result$summary_zh <- translateGeneSummaries(result$summary)
+  result
 }
 
 convertGeneIds <- function(id, transTo, org, unique, keepNA, hgVersion, fallback,
