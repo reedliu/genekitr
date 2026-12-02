@@ -35,6 +35,7 @@ Imports:
     stringr,
     stringi,
     tidyr,
+    xml2,
     rlang
 Suggests:
     testthat (>= 3.0.0),
