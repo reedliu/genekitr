@@ -23,7 +23,7 @@ a PANTHER report with a metadata preamble.}
 \value{
 A data frame with the tool's original columns and standardized
   plot fields. The `enrichment_source` attribute records the detected tool
-  and method. Use `plotEnrich()` for ORA or `plotPathway()` for either method.
+  and method. For ORA, pass the table to `plotEnrich()` and select available metrics.
 }
 \description{
 Import enrichment results for plotting

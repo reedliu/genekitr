@@ -337,10 +337,9 @@ head(hsapiens_probe_platform)
 - `plotVenn()` draws Venn diagrams; set `use_venn = FALSE` for an UpSet plot when comparing more gene sets.
 - `plotVolcano()` visualizes differential expression results. Use `plot_theme()` or plotting function arguments to adjust text, colors, borders, and legends.
 
-Use `importEnrich()` to read external ORA and GSEA results. Plot imported
-ORA tables with `plotEnrich()` or use `plotPathway()` to compare pathway scores
-across groups. The [import and plotting guide](docs/v2/IMPORT_AND_PLOTS.md)
-lists supported formats and contains PDF, TIFF and source-data export examples.
+Use `importEnrich()` to read external ORA and GSEA results. To plot imported
+ORA tables with `plotEnrich()`, select metrics available in the result.
+See the [import guide](docs/v2/IMPORT_AND_PLOTS.md) for supported formats and examples.
 
 For `genGSEA()` results, `plotEnrich(gsea$gsea_df, plot_type = "dot")` also works; it uses the leading-edge gene counts for the term metric.
 

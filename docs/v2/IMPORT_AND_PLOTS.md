@@ -1,4 +1,4 @@
-# Import enrichment results and prepare figures
+# Import enrichment results
 
 `importEnrich()` accepts local files and R objects. The result is a data
 frame with standardized plotting columns and an `enrichment_source`
@@ -19,25 +19,11 @@ when drawing a pathway matrix.
 library(genekitr)
 
 result <- importEnrich("enrichr-results.tsv")
-plotEnrich(utils::head(result, 10), plot_type = "dot")
-p <- plotPathway(result, n_term = 10)
-
-ggplot2::ggsave("enrichment.pdf", p, width = 170, height = 110,
-                units = "mm", device = grDevices::cairo_pdf, bg = "white")
-ggplot2::ggsave("enrichment.tiff", p, width = 170, height = 110,
-                units = "mm", dpi = 600, compression = "lzw", bg = "white")
-write.csv(p$data, "enrichment-source.csv", row.names = FALSE)
+plotEnrich(utils::head(result, 10), plot_type = "dot",
+           term_metric = "Count", stats_metric = "p.adjust")
 ```
 
-A GSEA summary supplies the statistics for `plotPathway()`. A running
-enrichment curve also requires the original ranking and term memberships.
-Imported nominal P values remain in their own column. The matrix only uses
-adjusted statistics to mark significance.
-
-For a `cellEnrichment()` result, call `plotPathway(fit)` directly. Fold
-enrichment is the observed overlap divided by its expectation under the
-effective ORA background. A tested zero overlap is displayed at zero.
-Crosses identify unavailable values, including terms missing from a filtered
-export. Circles mark significance within each group at `fdr_cutoff`. For the
-ORAs and GSEAs from the same PBMC study, use the [figure
-example](pathway-figures.R) and [analysis walkthrough](cell-enrichment-pbmc.R).
+Choose `term_metric` and `stats_metric` from the result's available columns.
+PANTHER and ShinyGO use `qvalue` for the reported FDR. For GSEA from
+clusterProfiler, use `importCP(object, type = "gsea")` with `plotGSEA()` to
+include the ranking and term membership.

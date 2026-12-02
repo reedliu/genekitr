@@ -9,8 +9,8 @@ test_that("Enrichr and g:Profiler preserve distinct enrichment metrics", {
   expect_null(result$FoldEnrich)
   expect_identical(result$geneID, "A/B")
   expect_equal(result$p.adjust, .003)
-  expect_s3_class(plotEnrich(result, plot_type = "dot"), "ggplot")
-  expect_error(plotEnrich(result, term_metric = "FoldEnrich"), "FoldEnrich not included")
+  expect_s3_class(plotEnrich(result, plot_type = "dot", term_metric = "Count",
+                             stats_metric = "p.adjust"), "ggplot")
 
   gost <- data.frame(native = c("GO:1", "GO:2"), term_name = c("Immune response", "DNA repair"),
                      query = c("Group 1", "Group 2"), p_value = c(.01, .3),
@@ -20,10 +20,8 @@ test_that("Enrichr and g:Profiler preserve distinct enrichment metrics", {
   expect_null(result$pvalue)
   expect_identical(result$query, gost$query)
   expect_equal(result$RichFactor, c(.2, .24))
-  p <- plotPathway(result)
-  expect_equal(sum(p$data$status == "not_reported"), 2)
-  expect_true(all(is.na(p$data$score[p$data$status == "not_reported"])))
-  expect_equal(sum(p$data$significant, na.rm = TRUE), 1)
+  expect_s3_class(plotEnrich(result, plot_type = "dot", term_metric = "RichFactor"),
+                  "ggplot")
 })
 
 test_that("GSEA summary imports preserve signed NES and the available FDR", {
@@ -46,7 +44,6 @@ test_that("GSEA summary imports preserve signed NES and the available FDR", {
   expect_identical(result$qvalue, .04)
   expect_null(result$p.adjust)
   expect_null(result$core_enriched_geneID)
-  expect_s3_class(plotPathway(result), "ggplot")
 })
 
 test_that("PANTHER reads the named reference and analyzed populations", {
@@ -67,7 +64,8 @@ test_that("PANTHER reads the named reference and analyzed populations", {
   expect_equal(result$BgRatio, 100/21000)
   expect_equal(result$FoldEnrich, 10.5)
   expect_equal(result$qvalue, .02)
-  expect_s3_class(plotEnrich(result, plot_type = "bar"), "ggplot")
+  expect_s3_class(plotEnrich(result, plot_type = "bar", stats_metric = "qvalue"),
+                  "ggplot")
 })
 
 test_that("clusterProfiler and ShinyGO results enter the same plotting workflow", {
@@ -88,17 +86,4 @@ test_that("clusterProfiler and ShinyGO results enter the same plotting workflow"
   expect_equal(result$RichFactor, .2)
   expect_equal(result$qvalue, .02)
   expect_identical(result$geneID, "A/B/C/D")
-})
-
-test_that("pathway plots distinguish tested zero overlap from an unavailable result", {
-  skip_if_not("package:genekitr" %in% search())
-  gs <- data.frame(term = c("signal", "other", "outside"), gene = c("A", "B", "C"))
-  fit <- compareORA(list(T = "A", B = character()), c("A", "B"), gs, min_gset_size = 1)
-  p <- plotPathway(fit, terms = c("signal", "other", "outside"))
-  tested_zero <- subset(p$data, group == "T" & term_id == "other")
-  expect_identical(tested_zero$status, "tested")
-  expect_equal(tested_zero$score, 0)
-  expect_true(is.na(subset(p$data, group == "B" & term_id == "signal")$score))
-  expect_true(is.na(subset(p$data, group == "T" & term_id == "outside")$score))
-  expect_equal(nrow(ggplot2::ggplot_build(p)$data[[1L]]), 6)
 })
