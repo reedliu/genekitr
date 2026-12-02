@@ -3,30 +3,36 @@
 #' @param id One or more human gene symbols, Ensembl gene IDs, or Entrez
 #'   Gene IDs. GTEx and HPA accept symbols and Ensembl IDs.
 #' @param atlas One or more of `"gtex"`, `"tcga"`, `"immune"` or `"dev"`.
-#' @param study TCGA PanCancer Atlas study ID. Defaults to breast cancer.
+#' @param study One or more TCGA cancer codes for UCSC Xena, such as
+#'   `"BRCA"` or `c("BRCA", "LUAD")`. The default uses all available
+#'   cancer types. A cBioPortal PanCancer Atlas study ID selects that profile.
 #' @return A list with long-format expression values in `data`, lookup
 #'   status in `status` and source metadata in `sources`.
 #' @details GTEx v8 returns tissue median TPM and HPA returns immune-cell
 #'   nTPM. TCGA and BrainSpan return a median, quartiles, and sample and
-#'   donor counts where available. Units and groups travel with each row.
+#'   donor counts where available. Xena expression is on its published
+#'   log2(norm_value + 1) scale and summarized by cancer and sample type.
+#'   Units and groups travel with each row.
 #'   Comparisons should use compatible measurement scales and cohorts.
 #' @export
-geneExpr <- function(id, atlas = "gtex", study = "brca_tcga_pan_can_atlas_2018") {
+geneExpr <- function(id, atlas = "gtex", study = NULL) {
   if ((!is.character(id) && !is.numeric(id)) || !is.null(dim(id)) || !length(id)) {
     stop("Supply one or more human gene IDs.", call. = FALSE)
   }
   atlas <- unique(match.arg(atlas, c("gtex", "tcga", "immune", "dev"), several.ok = TRUE))
-  if ("tcga" %in% atlas &&
-      (!is.character(study) || length(study) != 1L || is.na(study) ||
-       !grepl("^[a-z0-9]+_tcga_pan_can_atlas_2018$", study))) {
-    stop("Supply a TCGA PanCancer Atlas study ID.", call. = FALSE)
+  if ("tcga" %in% atlas && !is.null(study) && !isExprPortalStudy(study) &&
+      (!is.character(study) || !length(study) || anyNA(study) ||
+       any(!grepl("^[A-Za-z]{2,5}$", study)))) {
+    stop("Supply TCGA cancer codes or a cBioPortal PanCancer Atlas study ID.", call. = FALSE)
   }
   ids <- trimws(as.character(id))
   result <- lapply(atlas, function(source) {
     data <- NULL
     error <- NULL
     if (any(!is.na(ids) & nzchar(ids))) {
-      data <- tryCatch(switch(source, gtex = exprGtex(ids), tcga = exprTcga(ids, study),
+      data <- tryCatch(switch(source, gtex = exprGtex(ids), tcga = {
+                                if (isExprPortalStudy(study)) exprTcga(ids, study) else exprXena(ids, study)
+                              },
                               immune = exprImmune(ids), dev = exprBrainSpan(ids)),
                        error = function(e) {
                          error <<- conditionMessage(e)
@@ -59,9 +65,18 @@ exprSource <- function(atlas, study = NULL) {
       unit = "nTPM", url = "https://www.proteinatlas.org/download/tsv/rna_immune_cell.tsv.zip"),
     dev = data.frame(atlas = atlas, release = "BrainSpan RNA-seq, Gencode v10", unit = "RPKM",
       url = "https://www.brainspan.org/api/v2/well_known_file_download/267666525"),
-    tcga = data.frame(atlas = atlas, release = study, unit = "Batch-normalized RSEM",
-      url = paste0("https://www.cbioportal.org/study/summary?id=", study))
+    tcga = if (isExprPortalStudy(study)) {
+      data.frame(atlas = atlas, release = study, unit = "Batch-normalized RSEM",
+                 url = paste0("https://www.cbioportal.org/study/summary?id=", study))
+    } else {
+      exprXenaSource(study)
+    }
   )
+}
+
+isExprPortalStudy <- function(study) {
+  is.character(study) && length(study) == 1L && !is.na(study) &&
+    grepl("^[a-z0-9]+_tcga_pan_can_atlas_2018$", study)
 }
 
 # Cache versioned source archives independently of the user's queries.
@@ -184,15 +199,20 @@ exprImmune <- function(ids) {
   }))
 }
 
-exprSummary <- function(values, groups, donors, row, id, gene, unit, stages = NULL) {
+exprSummary <- function(values, groups, donors, row, id, gene, unit, stages = NULL,
+                        sample_types = NULL) {
   if (is.null(stages)) stages <- rep(NA_character_, length(values))
   keep <- is.finite(values) & !is.na(groups)
-  rows <- split(which(keep), paste(groups[keep], stages[keep], sep = "\r"))
+  keys <- paste(groups, stages, sep = "\r")
+  if (!is.null(sample_types)) keys <- paste(keys, sample_types, sep = "\r")
+  rows <- split(which(keep), keys[keep])
   dplyr::bind_rows(lapply(rows, function(i) {
     q <- stats::quantile(values[i], c(0.25, 0.5, 0.75), names = FALSE)
     n_donors <- length(unique(donors[i][!is.na(donors[i])]))
-    exprRows(row, id, gene, groups[i[1L]], q[2L], unit, stages[i[1L]], q[1L], q[3L],
-             length(i), if (n_donors) n_donors else NA_integer_)
+    summary <- exprRows(row, id, gene, groups[i[1L]], q[2L], unit, stages[i[1L]], q[1L], q[3L],
+                        length(i), if (n_donors) n_donors else NA_integer_)
+    if (!is.null(sample_types)) summary$sample_type <- sample_types[i[1L]]
+    summary
   }))
 }
 

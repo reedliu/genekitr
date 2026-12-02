@@ -4,7 +4,7 @@
 \alias{geneExpr}
 \title{Look up gene expression in public human datasets}
 \usage{
-geneExpr(id, atlas = "gtex", study = "brca_tcga_pan_can_atlas_2018")
+geneExpr(id, atlas = "gtex", study = NULL)
 }
 \arguments{
 \item{id}{One or more human gene symbols, Ensembl gene IDs, or Entrez
@@ -12,7 +12,9 @@ Gene IDs. GTEx and HPA accept symbols and Ensembl IDs.}
 
 \item{atlas}{One or more of `"gtex"`, `"tcga"`, `"immune"` or `"dev"`.}
 
-\item{study}{TCGA PanCancer Atlas study ID. Defaults to breast cancer.}
+\item{study}{One or more TCGA cancer codes for UCSC Xena, such as
+`"BRCA"` or `c("BRCA", "LUAD")`. The default uses all available
+cancer types. A cBioPortal PanCancer Atlas study ID selects that profile.}
 }
 \value{
 A list with long-format expression values in `data`, lookup status in
@@ -24,6 +26,8 @@ Look up gene expression in public human datasets
 \details{
 GTEx v8 returns tissue median TPM and HPA returns immune-cell nTPM.
 TCGA and BrainSpan return a median, quartiles, and sample and donor counts
-where available. Units and groups travel with each row. Comparisons should
+where available. Xena expression is on its published log2(norm_value + 1)
+scale and summarized by cancer and sample type. Units and groups travel
+with each row. Comparisons should
 use compatible measurement scales and cohorts.
 }

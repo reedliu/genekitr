@@ -29,11 +29,40 @@ test_that("TCGA batches summarize samples within their reported types", {
                  entrezGeneId = 7157L, value = c(2, 6, 1))
     }
   )
-  x <- geneExpr(c("7157", "TP53"), atlas = "tcga")
+  x <- geneExpr(c("7157", "TP53"), atlas = "tcga",
+                study = "brca_tcga_pan_can_atlas_2018")
   tumor <- subset(x$data, group == "Tumor")
   expect_equal(tumor$expression, c(4, 4))
   expect_equal(tumor$q25, c(3, 3))
   expect_identical(tumor$n, c(2L, 2L))
   expect_identical(tumor$donors, c(1L, 1L))
   expect_error(geneExpr("TP53", atlas = "tcga", study = "../other"), "PanCancer Atlas")
+})
+
+test_that("TCGA defaults to Xena and filters by cancer without pooling sample types", {
+  samples <- data.frame(sample_id = c("A", "B", "C"), cancer = c("BRCA", "BRCA", "LUAD"),
+                        sample_type = c("Primary Tumor", "Solid Tissue Normal", "Primary Tumor"),
+                        donor = c("D1", "D1", "D2"))
+  requested <- NULL
+  testthat::local_mocked_bindings(
+    exprXenaSamples = function() samples,
+    exprXenaFetch = function(dataset, samples, fields) {
+      requested <<- samples
+      expect_identical(dataset, exprXenaDataset)
+      lapply(fields, function(field) {
+        if (field == "UNKNOWN") rep("NaN", length(samples)) else c(A = 8, B = 4, C = 12)[samples]
+      })
+    }
+  )
+  x <- geneExpr(c("TP53", "UNKNOWN"), atlas = "tcga")
+  expect_identical(requested, samples$sample_id)
+  expect_identical(x$status$status, c("available", "not_found"))
+  expect_identical(x$data$group, c("BRCA", "BRCA", "LUAD"))
+  expect_identical(x$data$sample_type, samples$sample_type)
+  expect_equal(x$data$expression, c(8, 4, 12))
+  expect_identical(x$sources$unit, exprXenaUnit)
+  y <- geneExpr("TP53", atlas = "tcga", study = "luad")
+  expect_identical(requested, "C")
+  expect_identical(y$data$group, "LUAD")
+  expect_equal(y$data$expression, 12)
 })
