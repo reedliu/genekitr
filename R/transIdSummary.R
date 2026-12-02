@@ -11,23 +11,43 @@ refseqSummaryByEntrez <- function(info, ids, curated = FALSE) {
     return(rep(NA_character_, length(ids)))
   }
   summary <- if (curated) info$summary else refseqSummary(info)
-  known <- !is.na(summary) & !is.na(info$entrezid)
-  pairs <- unique(data.frame(entrezid = as.character(info$entrezid[known]), summary = summary[known]))
-  pairs <- pairs[!duplicated(pairs$entrezid) & !duplicated(pairs$entrezid, fromLast = TRUE), ]
-  pairs$summary[match(ids, pairs$entrezid)]
+  geneTextByEntrez(info$entrezid, summary, ids)
 }
 
-legacySummaryTable <- function(org, hgVersion) {
+geneNamesByEntrez <- function(info, ids) {
+  geneTextByEntrez(info$entrezid, annotationText(info, "gene_name"), ids)
+}
+
+geneTextByEntrez <- function(entrez, text, ids) {
+  known <- !is.na(text) & nzchar(trimws(text)) & !is.na(entrez)
+  pairs <- unique(data.frame(entrezid = as.character(entrez[known]), text = text[known]))
+  pairs <- pairs[!duplicated(pairs$entrezid) & !duplicated(pairs$entrezid, fromLast = TRUE), ]
+  pairs$text[match(ids, pairs$entrezid)]
+}
+
+annotationText <- function(info, field) {
+  if (!field %in% names(info)) return(rep(NA_character_, nrow(info)))
+  as.character(info[[field]])
+}
+
+legacySummaryTable <- function(org, hgVersion, include_names = FALSE) {
   empty <- data.frame(entrezid = character(), summary = character())
-  if (!org %in% c("hsapiens", "mmusculus")) return(empty)
-  message("RefSeq summaries are sourced from the legacy Genekitr gene annotation.")
+  has_summaries <- org %in% c("hsapiens", "mmusculus")
+  if (!has_summaries && !include_names) return(empty)
+  if (has_summaries) message("RefSeq summaries are sourced from the legacy Genekitr gene annotation.")
   tryCatch(ensAnno(org, hgVersion = hgVersion, version_note = TRUE), error = function(e) {
-    message("Could not load the legacy RefSeq summaries: ", conditionMessage(e))
+    message("Could not load the legacy gene annotations. ", conditionMessage(e))
     empty
   })
 }
 
 collapseMappedSummary <- function(mapped, keys, summary_columns = "summary") {
+  if (length(summary_columns) > 1L && "gene_name" %in% summary_columns) {
+    # Resolve name and summary conflicts independently for the same output ID.
+    names <- collapseMappedSummary(mapped, keys, "gene_name")
+    summaries <- collapseMappedSummary(mapped, keys, setdiff(summary_columns, "gene_name"))
+    return(dplyr::left_join(summaries, names, by = keys))
+  }
   mapped <- unique(mapped[c(keys, summary_columns)])
   shared <- duplicated(mapped[keys]) | duplicated(mapped[keys], fromLast = TRUE)
   mapped[shared, summary_columns] <- NA_character_

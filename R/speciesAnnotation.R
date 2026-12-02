@@ -93,7 +93,8 @@ speciesAnnotation <- local({
   }
 })
 
-querySpeciesAnnotation <- function(snapshot, id, unique_only, keep_na, targets = NULL, addinfo = FALSE) {
+querySpeciesAnnotation <- function(snapshot, id, unique_only, keep_na, targets = NULL,
+                                   addinfo = FALSE, addname = FALSE) {
   data <- snapshot$data
   if (is.null(id) && is.null(targets)) {
     attr(data, "annotation_version") <- snapshot$version
@@ -106,6 +107,10 @@ querySpeciesAnnotation <- function(snapshot, id, unique_only, keep_na, targets =
     if (addinfo) {
       summary_columns <- c("summary", intersect("summary_source", names(data)))
       if (!"summary_source" %in% summary_columns) data$summary <- refseqSummary(data)
+    }
+    if (addname) {
+      data$gene_name <- annotationText(data, "gene_name")
+      summary_columns <- c(summary_columns, "gene_name")
     }
     data <- data[c(targets, summary_columns)]
   }

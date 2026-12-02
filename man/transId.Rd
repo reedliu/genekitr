@@ -87,9 +87,11 @@ functional summary as \code{summary}. The versioned model-organism
 annotations also provide a \code{summary_source} column. Missing
 summaries are NA.}
 
-\item{translate}{Set to \code{TRUE} to include the available summary and
-add a concise Chinese explanation in \code{summary_zh} using the local
-model configured with \code{setupPubmedModel()}.}
+\item{translate}{Set to \code{TRUE} to include the available English gene
+name and summary and add \code{gene_name_zh} and \code{summary_zh}
+using the local model configured with \code{setupPubmedModel()}.
+Missing source text or failed translations yield NA in the corresponding
+Chinese column. Successful translations are reused in the current R session.}
 }
 \value{
 data frame, first column is input id and others are converted id.
@@ -125,10 +127,8 @@ ID. The \code{summary_source} attribute identifies that source.
 With term input, the \code{geneset_annotation} attribute records available
 collection provenance and \code{mapping_audit} contains audits for the
 member conversion batches.
-Translation runs for every returned row with a source summary. To preview a
-large pathway, expand the term first and translate a subset of its genes.
-Missing summaries and failed translations are NA in \code{summary_zh}.
-Successful translations are reused within the current R session.
+To preview a large pathway, expand the term first and translate a subset of
+its genes.
 }
 \examples{
 \donttest{

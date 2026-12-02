@@ -52,8 +52,8 @@ transIdTermOrganism <- function(terms, org, default_org, collection) {
   org
 }
 
-transGeneSets <- function(id, terms, org, collection, convert, targets, keep_na, addinfo) {
-  values <- c(targets, if (addinfo) "summary")
+transGeneSets <- function(id, terms, org, collection, convert, targets, keep_na, addinfo, addname = FALSE) {
+  values <- c(targets, if (addinfo) "summary", if (addname) "gene_name")
   members <- data.frame(row = integer(), term_name = character(), gene_id = character(),
                         member = character())
   results <- list()

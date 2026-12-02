@@ -26,7 +26,7 @@ head(transId("hsa04110", "symbol", addinfo = TRUE))
 
 | V2 preview task | What you get |
 | --- | --- |
-| [Resolve mixed IDs and expand GO or KEGG terms](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md#resolve-mixed-ids-and-expand-gene-sets) | Convert Ensembl IDs, Entrez IDs and aliases in one batch with V2 shared annotation. Get term-to-gene membership, functional summaries and local Chinese explanations. |
+| [Resolve mixed IDs and expand GO or KEGG terms](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md#resolve-mixed-ids-and-expand-gene-sets) | Convert Ensembl IDs, Entrez IDs and aliases in one batch with V2 shared annotation. Get term-to-gene membership and read gene names and functional summaries in Chinese. |
 | [Look up variants](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md#annotate-dbsnp-variants) | Get genomic positions, alleles and consequence terms for human or mouse dbSNP rsIDs. |
 | [Check inputs and compare enrichment by cell type](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md#check-inputs-and-trace-cell-type-enrichment) | Inspect gene-set coverage, compare group-specific ORA or GSEA and trace contributing genes to the original DE rows. |
 | [Look up a gene in public expression atlases](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md#look-up-gene-context) | Retrieve human tissue, cancer cohort or immune-cell expression data from GTEx, TCGA or the Human Protein Atlas. |
