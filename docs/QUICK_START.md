@@ -180,19 +180,6 @@ In the simulated data, TP53 is in both groups' tested backgrounds and contribute
 
 For grouped GSEA, pass `method = "GSEA"` with a signed `stat` column. [Worked single-cell example](https://github.com/reedliu/genekitr/blob/feat/gene-context-evidence/docs/v2/INPUT_DIAGNOSTICS.md#from-a-single-cell-de-table-to-pathway-evidence)
 
-### Find candidate cell types from marker genes
-
-Start with a gene symbol. `cellMarker("PTPRC")` shows why a single marker can point to several cell types. Then supply the tissue and the markers found together in your sample.
-
-```r
-markers <- cellMarker(c("P2RY12", "TMEM119"), org = "mouse",
-                      tissue = "brain", view = TRUE)
-```
-
-The Chinese browser report shows microglia among the brain candidates, the markers behind each match, and the original database labels when you expand a row. For example, mouse brain records link both P2RY12 and TMEM119 to microglia, while blood records also link P2RY12 to platelets. You can omit `view` for a console summary and inspect `markers$evidence` in R.
-
-Ranking starts with the number of your genes recorded for a candidate in the same tissue. Agreement requires the same gene, cell type and recorded tissue in both catalogues. The catalogues can share studies, and the candidates provide leads to check against your sample. Records outside the selected tissue or with an unrecognized tissue label remain available in `markers$other_tissues`. The first lookup downloads about 0.7 MB, then subsequent lookups use the cache. [PanglaoDB marker reference](https://panglaodb.se/markers.html) · [CellMarker_2024 download via Enrichr](https://maayanlab.cloud/Enrichr/geneSetLibrary?mode=text&libraryName=CellMarker_2024)
-
 ### Look up gene context
 
 Follow up on TP53 using human tissue expression from GTEx and a breast cancer cohort from TCGA. Each source retains its own measurement scale.

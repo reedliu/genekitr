@@ -40,7 +40,6 @@ Genekitr 2 is in development. The Quick Start includes installation and examples
 | [Look up expression for a gene list](docs/QUICK_START.md#look-up-expression-for-a-gene-list) | Use `geneExpr()` to query GTEx, the UCSC Xena TCGA Pan-Cancer Atlas, HPA immune cells and BrainSpan. |
 | [Look up variants](docs/QUICK_START.md#annotate-dbsnp-variants) | Get genomic positions, alleles and consequence terms for human or mouse dbSNP rsIDs. |
 | [Check inputs and compare enrichment by cell type](docs/QUICK_START.md#check-inputs-and-trace-cell-type-enrichment) | Inspect gene-set coverage, compare group-specific ORA or GSEA and trace contributing genes to the original DE rows. |
-| [Find candidate cell types from marker genes](docs/QUICK_START.md#find-candidate-cell-types-from-marker-genes) | Use `cellMarker()` to compare PanglaoDB and CellMarker records by tissue and see the genes supporting each candidate. |
 | [Look up a gene in public expression atlases](docs/QUICK_START.md#look-up-gene-context) | Retrieve human tissue, cancer cohort or immune-cell expression data from GTEx, TCGA or the Human Protein Atlas. |
 | [Count and export PubMed papers](docs/QUICK_START.md#count-and-export-pubmed-papers) | See counts by year, export a full search to Excel or build a search from a natural-language question using a local model. |
 
