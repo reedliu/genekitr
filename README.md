@@ -19,7 +19,7 @@ install.packages("remotes")
 remotes::install_github("reedliu/genekitr", ref = "feat/gene-context-evidence", upgrade = "never")
 
 library(genekitr)
-head(transId("hsa04110", "symbol", addinfo = TRUE))
+transId(c("TP53", "BRCA1"), "entrez")
 ```
 
 ## V2 preview features
