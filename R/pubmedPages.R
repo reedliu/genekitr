@@ -45,8 +45,7 @@ pubmedTrendPlot <- function(trend, gene) {
     ggplot2::scale_x_continuous(breaks = year_breaks) +
     ggplot2::labs(title = gene,
                   subtitle = if (length(unique(data$context)) == 1L) data$context[1L],
-                  x = "Publication year", y = "PubMed matches",
-                  caption = "The current publication year may be incomplete.") +
+                  x = "Publication year", y = "PubMed matches") +
     plot_theme()
   if (length(unique(data$context)) > 1L) p <- p + ggplot2::facet_wrap(ggplot2::vars(.data$context))
   p
