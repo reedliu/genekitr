@@ -60,11 +60,26 @@ joinAnnotationLinks <- function(genes, links, candidates = NULL) {
 }
 
 sharedTransId <- function(id, targets, org, unique_only, keep_na, url, use_orgdb,
-                          ensembl_id, symbol_conflicts, alias_policy) {
+                          ensembl_id, symbol_conflicts, alias_policy,
+                          addinfo = FALSE, legacy_summaries = NULL) {
   bundle <- sharedAnnotation(url)
   result <- evidenceEntrez(id, bundle$path, org, unique_only, keep_na, use_orgdb,
                            ensembl_id, symbol_conflicts, alias_policy, release = bundle$release)
+  if (addinfo) {
+    info <- loadSharedGeneInfo(bundle, org)
+    has_summary <- "summary" %in% names(info)
+    summaries <- if (has_summary) function(ids) refseqSummaryByEntrez(info, ids) else legacy_summaries
+    summary_source <- if (has_summary) {
+      "shared Genekitr gene annotation"
+    } else if (org %in% c("hsapiens", "mmusculus")) {
+      "legacy Genekitr gene annotation"
+    }
+  }
   if (identical(targets, "entrezid")) {
+    if (addinfo) {
+      result$summary <- summaries(result$entrezid)
+      attr(result, "summary_source") <- summary_source
+    }
     attr(result, "annotation_version") <- bundle$release
     return(result)
   }
@@ -72,7 +87,13 @@ sharedTransId <- function(id, targets, org, unique_only, keep_na, url, use_orgdb
   audit <- attr(result, "mapping_audit")
   links <- annotationLinks(loadEntrezReference(bundle$path), org, setdiff(targets, "entrezid"))
   mapped <- joinAnnotationLinks(selectedAnnotationGenes(audit), links, audit$candidates)
-  mapped <- unique(mapped[c("row", targets)])
+  keys <- c("row", targets)
+  if (addinfo) {
+    mapped$summary <- summaries(mapped$entrezid)
+    mapped <- collapseMappedSummary(mapped, keys)
+  } else {
+    mapped <- unique(mapped[keys])
+  }
   mapped <- mapped[rowSums(!is.na(mapped[targets])) > 0L, , drop = FALSE]
   counts <- tabulate(mapped$row, nbins = length(id))
   audit$status$status[audit$status$status == "matched" & counts == 0L] <- "unmatched"
@@ -85,7 +106,9 @@ sharedTransId <- function(id, targets, org, unique_only, keep_na, url, use_orgdb
     mapped <- rbind(mapped, blank)
   }
   mapped <- mapped[order(mapped$row), , drop = FALSE]
-  result <- data.frame(input_id = as.character(id)[mapped$row], mapped[targets], row.names = NULL)
+  result <- data.frame(input_id = as.character(id)[mapped$row],
+                       mapped[c(targets, if (addinfo) "summary")], row.names = NULL)
+  if (addinfo) attr(result, "summary_source") <- summary_source
   attr(result, "mapping_audit") <- audit
   attr(result, "annotation_version") <- bundle$release
   result
@@ -102,6 +125,7 @@ loadSharedGeneInfo <- local({
                                check.names = FALSE)
       fields <- c("organism", "entrezid", "ensembl", "gene_name", "chr", "start", "end",
                   "strand", "gene_biotype", "ncbi_alias", "omim", "hgnc_id")
+      if ("summary" %in% names(data)) fields <- c(fields, "summary")
       if (!identical(names(data), fields) || anyNA(data[c("organism", "entrezid")]) ||
           !all(names(entrezEnsemblPrefixes) %in% data$organism)) {
         stop("Invalid gene information schema.", call. = FALSE)
@@ -137,7 +161,9 @@ sharedGenInfo <- function(id, org, unique_only, keep_na, url, all_fields = TRUE)
   details <- c("gene_name", "ncbi_alias", "omim", "hgnc_id")
   pair <- c("entrezid", "ensembl")
   coords <- c("chr", "start", "end", "width", "strand", "gene_biotype")
-  if (!all_fields) {
+  if (all_fields) {
+    details <- c(details, intersect("summary", names(info)))
+  } else {
     details <- "gene_name"
     coords <- setdiff(coords, "width")
   }

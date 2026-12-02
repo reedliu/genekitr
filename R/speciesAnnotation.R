@@ -93,7 +93,7 @@ speciesAnnotation <- local({
   }
 })
 
-querySpeciesAnnotation <- function(snapshot, id, unique_only, keep_na, targets = NULL) {
+querySpeciesAnnotation <- function(snapshot, id, unique_only, keep_na, targets = NULL, addinfo = FALSE) {
   data <- snapshot$data
   if (is.null(id) && is.null(targets)) {
     attr(data, "annotation_version") <- snapshot$version
@@ -102,7 +102,8 @@ querySpeciesAnnotation <- function(snapshot, id, unique_only, keep_na, targets =
 
   if (!is.null(targets)) {
     for (column in setdiff(targets, names(data))) data[[column]] <- rep(NA_character_, nrow(data))
-    data <- data[targets]
+    if (addinfo) data$summary <- refseqSummary(data)
+    data <- data[c(targets, if (addinfo) "summary")]
   }
   id <- as.character(id)
   tokens <- tolower(replace_greek(trimws(id)))
@@ -126,7 +127,8 @@ querySpeciesAnnotation <- function(snapshot, id, unique_only, keep_na, targets =
   hits <- unique(hits[rank == priority[hits$row], c("row", "record")])
 
   matched <- data[hits$record, , drop = FALSE]
-  result <- unique(data.frame(row = hits$row, matched, row.names = NULL))
+  result <- data.frame(row = hits$row, matched, row.names = NULL)
+  result <- if (addinfo) collapseMappedSummary(result, c("row", targets)) else unique(result)
   if (!is.null(targets)) {
     present <- !is.na(result[targets]) & result[targets] != ""
     result <- result[rowSums(present, na.rm = TRUE) > 0L, , drop = FALSE]

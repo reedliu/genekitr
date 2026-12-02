@@ -1,9 +1,15 @@
 #' Convert gene identifiers
-#' @param id The gene or protein identifiers to convert.
+#'
+#' Convert between gene symbols, Entrez, Ensembl, and UniProt identifiers, or
+#' expand gene-set terms into their member genes.
+#'
+#' @param id Gene, protein, GO, or KEGG pathway identifiers. Supply
+#'   \code{geneset} to look up terms from another collection.
 #' @param transTo Target ID type. Defaults to \code{"entrez"}. Other targets
 #'   include \code{"symbol"}, \code{"ensembl"}, and \code{"uniprot"}.
 #' @param org Species. Defaults to human. Use \code{"mouse"} for mouse or
-#'   consult \code{ensOrg_name} for more species.
+#'   consult \code{ensOrg_name} for more species. A species-specific KEGG
+#'   pathway ID sets the species when \code{org} is omitted.
 #' @param unique Set to \code{TRUE} to request a single target per input.
 #'   With an Entrez reference, ties between preferred targets are unresolved.
 #' @param keepNA Set to \code{TRUE} to retain inputs without a result as NA.
@@ -40,6 +46,11 @@
 #'   HGNC or MGI previous symbols and aliases equal priority when no exact
 #'   current symbol from that authority exists. In unique mode, multiple
 #'   preferred targets leave the query unresolved.
+#' @param geneset Optional collection returned by the \pkg{geneset} package
+#'   or a data frame with term and member identifiers in its first two columns.
+#'   When supplied, all inputs are looked up in this collection.
+#' @param addinfo Set to \code{TRUE} to append the available RefSeq
+#'   functional summary as \code{summary}. Missing summaries are NA.
 #' @importFrom dplyr filter pull select distinct arrange all_of if_any
 #' @importFrom rlang .data
 #'
@@ -47,6 +58,9 @@
 #'   With \code{fallback = "orgdb"} or a supplied reference, the \code{mapping_audit}
 #'   attribute contains per-input status, candidates, and annotation provenance.
 #'   A message reports the annotation version and its date when available.
+#'   Term lookups also return \code{term_name} and the original member ID
+#'   in \code{gene_id}, including members without a converted ID. Set
+#'   \code{keepNA = TRUE} to include terms without members.
 #' @details OrgDb checks inputs without a Genekitr Entrez result. It prefers
 #'   current symbols over aliases and uses the Ensembl namespace for Ensembl
 #'   gene IDs. With \code{unique = TRUE}, a supplemental tie remains unresolved.
@@ -57,7 +71,16 @@
 #' \code{unique = FALSE} to return all known preferred candidates.
 #' With \code{options(genekitr.annotation_manifest_url = ...)}, supported
 #' species use the same published annotation as \code{genInfo()} for all four
-#' output types. A supplied local reference takes precedence.
+#' output types. A supplied local reference takes precedence. The result has
+#' an \code{annotation_version} attribute.
+#' GO and KEGG pathway membership comes from \pkg{geneset}. Generic KEGG
+#' IDs such as \code{map04110} are resolved for the selected species.
+#' With \code{addinfo = TRUE}, human and mouse references without a
+#' summary field use published legacy Genekitr summaries joined by Entrez
+#' ID. The \code{summary_source} attribute identifies that source.
+#' With term input, the \code{geneset_annotation} attribute records available
+#' collection provenance and \code{mapping_audit} contains audits for the
+#' member conversion batches.
 #' @export
 #'
 #' @examples
@@ -79,6 +102,8 @@
 #'
 #' # example4: search genes with case-insensitive
 #' transId(c('nc886','ezh2','TP53'),transTo = "ensembl",org = 'hs',unique = TRUE)
+#' transId("GO:0006915", "symbol")
+#' transId("mmu04110", "symbol", addinfo = TRUE)
 #' }
 #'
 transId <- function(id,
@@ -92,10 +117,11 @@ transId <- function(id,
                     entrez_reference = NULL,
                     ensembl_id = NULL,
                     symbol_conflicts = c("prioritize", "abstain", "crosscheck"),
-                    alias_policy = c("prioritize", "nomenclature")) {
+                    alias_policy = c("prioritize", "nomenclature"),
+                    geneset = NULL,
+                    addinfo = FALSE) {
 
   #--- args ---#
-  org <- mapEnsOrg(organism = tolower(org))
   hgVersion <- match.arg(hgVersion)
   fallback <- match.arg(fallback)
   symbol_conflicts <- match.arg(symbol_conflicts)
@@ -115,26 +141,62 @@ transId <- function(id,
     stop("\nChoose 'transTo' argument from: \nsymbol | entrezid | ensembl | uniprot")
   }
   transTo <- base::unique(transTo)
+  if (!is.logical(addinfo) || length(addinfo) != 1L || is.na(addinfo)) {
+    stop("'addinfo' must be TRUE or FALSE.", call. = FALSE)
+  }
+  terms <- transIdTerms(id, geneset)
+  if (is.null(terms)) {
+    org <- mapEnsOrg(tolower(org))
+  } else {
+    org <- transIdTermOrganism(terms, org, missing(org), geneset)
+  }
 
-  if (missing(entrez_reference) && is.null(mouse_reference)) {
+  configured <- missing(entrez_reference)
+  summaries <- local({
+    info <- NULL
+    function(ids) {
+      if (!length(ids) || all(is.na(ids))) return(rep(NA_character_, length(ids)))
+      if (is.null(info)) info <<- legacySummaryTable(org, hgVersion)
+      refseqSummaryByEntrez(info, ids)
+    }
+  })
+  convert <- function(keys, keep_na, input_type = NULL, allow_unmatched = FALSE) {
+    convertGeneIds(keys, transTo, org, unique, keep_na, hgVersion, fallback,
+                   mouse_reference, entrez_reference, ensembl_id, symbol_conflicts,
+                   alias_policy, configured, addinfo, summaries, input_type, allow_unmatched)
+  }
+  if (!is.null(terms)) {
+    if (!is.null(ensembl_id)) stop("'ensembl_id' requires gene-only input.", call. = FALSE)
+    return(transGeneSets(id, terms, org, geneset, convert, transTo, keepNA, addinfo))
+  }
+  convert(id, keepNA)
+}
+
+convertGeneIds <- function(id, transTo, org, unique, keepNA, hgVersion, fallback,
+                           mouse_reference, entrez_reference, ensembl_id, symbol_conflicts,
+                           alias_policy, configured, addinfo, summaries, input_type,
+                           allow_unmatched) {
+
+  if (configured && is.null(mouse_reference)) {
     manifest_url <- sharedAnnotationURL(org, hgVersion)
     if (!is.null(manifest_url) && is.null(getOption("genekitr.entrez_reference"))) {
       if (fallback == "orgdb" && !org %in% c("hsapiens", "mmusculus")) {
         stop("'fallback = orgdb' supports human and mouse references.", call. = FALSE)
       }
       return(sharedTransId(id, transTo, org, unique, keepNA, manifest_url,
-                           fallback == "orgdb", ensembl_id, symbol_conflicts, alias_policy))
+                           fallback == "orgdb", ensembl_id, symbol_conflicts, alias_policy,
+                           addinfo, summaries))
     }
     if (is.null(manifest_url) && fallback == "none" && is.null(ensembl_id) &&
         symbol_conflicts == "prioritize" && alias_policy == "prioritize") {
       snapshot <- speciesAnnotation(org, hgVersion)
       if (!is.null(snapshot)) {
-        return(querySpeciesAnnotation(snapshot, id, unique, keepNA, transTo))
+        return(querySpeciesAnnotation(snapshot, id, unique, keepNA, transTo, addinfo))
       }
     }
   }
 
-  if (missing(entrez_reference) && is.null(mouse_reference) &&
+  if (configured && is.null(mouse_reference) &&
       org %in% names(entrezEnsemblPrefixes) && length(transTo) == 1L &&
       transTo %in% c("entrezid", "uniprot") && hgVersion == "v38") {
     entrez_reference <- getOption("genekitr.entrez_reference")
@@ -168,16 +230,26 @@ transId <- function(id,
     if (use_orgdb && !org %in% c("hsapiens", "mmusculus")) {
       stop("'fallback = orgdb' supports human and mouse references.", call. = FALSE)
     }
-    return(evidenceEntrez(id, entrez_reference, org, unique, keepNA, use_orgdb,
-                          ensembl_id, symbol_conflicts, alias_policy, transTo))
+    result <- evidenceEntrez(id, entrez_reference, org, unique, keepNA, use_orgdb,
+                             ensembl_id, symbol_conflicts, alias_policy, transTo,
+                             summaries = if (addinfo) summaries)
+    if (addinfo && org %in% c("hsapiens", "mmusculus")) {
+      attr(result, "summary_source") <- "legacy Genekitr gene annotation"
+    }
+    return(result)
   }
   if (!is.null(mouse_reference)) {
     if (org != "mmusculus" || !identical(transTo, "entrezid") || hgVersion != "v38") {
       stop("'mouse_reference' requires mouse to Entrez with the default hgVersion.",
            call. = FALSE)
     }
-    return(mouseEntrez(id, mouse_reference, ensAnno(org, hgVersion = hgVersion, version_note = TRUE),
-                       unique, keepNA, use_orgdb))
+    annotation <- ensAnno(org, hgVersion = hgVersion, version_note = TRUE)
+    result <- mouseEntrez(id, mouse_reference, annotation, unique, keepNA, use_orgdb)
+    if (addinfo) {
+      result$summary <- refseqSummaryByEntrez(annotation, result$entrezid)
+      attr(result, "summary_source") <- "legacy Genekitr gene annotation"
+    }
+    return(result)
   }
   if (use_orgdb) {
     if (!identical(transTo, "entrezid") || !org %in% c("hsapiens", "mmusculus") || hgVersion != "v38") {
@@ -193,21 +265,26 @@ transId <- function(id,
     tryCatch({
       all <- ensAnno(org, hgVersion = hgVersion, version_note = show_annotation)
       show_annotation <<- FALSE
-      keytype <- gentype(id = keys, data = all, org = org) %>% tolower()
-
-      if(keytype != 'symbol'){
-        legacyGenInfo(keys, org, unique, keepNA, hgVersion) %>%
-          dplyr::mutate( !! keytype := input_id) %>%
-          dplyr::select(input_id, all_of(transTo)) %>%
-          distinct()
-      }else{
-        legacyGenInfo(keys, org, unique, keepNA, hgVersion) %>%
-          dplyr::select(input_id, all_of(transTo)) %>%
-          distinct()
+      keytype <- input_type
+      if (is.null(keytype)) keytype <- tolower(gentype(id = keys, data = all, org = org))
+      info <- legacyGenInfo(keys, org, unique, keepNA, hgVersion, keytype = input_type)
+      if (keytype != "symbol") info[[keytype]] <- info$input_id
+      result <- info[c("input_id", transTo)]
+      if (addinfo) {
+        result$summary <- refseqSummary(info)
+        return(collapseMappedSummary(result, c("input_id", transTo)))
       }
+      distinct(result)
     }, error = function(e) {
-      if (use_orgdb && identical(conditionMessage(e), "Wrong organism or input id has no match!")) {
-        return(data.frame(input_id = character(), entrezid = character()))
+      if (identical(conditionMessage(e), "Wrong organism or input id has no match!")) {
+        if (use_orgdb) return(data.frame(input_id = character(), entrezid = character()))
+        if (allow_unmatched) {
+          result <- data.frame(input_id = if (keepNA) keys else character())
+          for (column in c(transTo, if (addinfo) "summary")) {
+            result[[column]] <- rep(NA_character_, nrow(result))
+          }
+          return(result)
+        }
       }
       stop(conditionMessage(e),
            "\nPlease check the input id, 'org' and 'transTo' arguments...", call. = FALSE)
@@ -224,6 +301,7 @@ transId <- function(id,
       data.frame(input_id = character(), entrezid = character())
     res <- supplementEntrez(original_id, id, res, unique_only = unique,
                             keep_na = keepNA, org = org)
+    if (addinfo) res$summary <- summaries(res$entrezid)
     id <- original_id
   } else {
     if (all(id %>% stringr::str_detect(., "ENS"), na.rm = TRUE)) {
@@ -233,7 +311,7 @@ transId <- function(id,
     res <- lookup_primary(id)
     if (!keepNA) {
       res <- res %>%
-        dplyr::filter(dplyr::if_any(-input_id, ~ !is.na(.x)))
+        dplyr::filter(dplyr::if_any(all_of(transTo), ~ !is.na(.x)))
     }
 
     # replace back greek letter
@@ -253,6 +331,7 @@ transId <- function(id,
       nrow()
   })
 
+  if (addinfo) attr(res, "summary_source") <- "legacy Genekitr gene annotation"
   if (use_orgdb && !length(id)) return(res)
   percent <- paste(round(100 * n_new / length(unique(id)), 2), "%", sep = "")
   sapply(seq_along(transTo), function(x) {
