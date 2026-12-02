@@ -77,7 +77,7 @@ test_that("question searches use an installed local model and preserve the reque
   make_response <- function(body) {
     list(status_code = 200L, content = charToRaw(jsonlite::toJSON(body, auto_unbox = TRUE)))
   }
-  request <- function(path, payload = NULL, timeout = 5) {
+  request <- function(path, payload = NULL, timeout = 5, on_data = NULL) {
     calls <<- c(calls, path)
     if (path == "/api/tags") {
       models <- if (present) list(list(name = "qwen2.5:1.5b")) else list()
@@ -85,8 +85,10 @@ test_that("question searches use an installed local model and preserve the reque
     }
     if (path == "/api/pull") {
       expect_identical(payload$model, "qwen2.5:1.5b")
+      expect_true(payload$stream)
       present <<- TRUE
-      return(make_response(list(status = "success")))
+      on_data(charToRaw('{"status":"success"}\n'))
+      return(list(status_code = 200L))
     }
     expect_identical(path, "/api/chat")
     question <- utils::tail(payload$messages, 1L)[[1L]]$content
@@ -130,4 +132,35 @@ test_that("question searches use an installed local model and preserve the reque
   expect_message(unverified <- getPubmed(question = "Find TP53 in liver", progress = FALSE),
                  "could not verify all gene symbols")
   expect_null(unverified)
+})
+
+test_that("model downloads update one progress bar from partial Ollama events", {
+  fail <- FALSE
+  request <- function(path, payload = NULL, timeout = 5, on_data = NULL) {
+    expect_identical(path, "/api/pull")
+    expect_true(payload$stream)
+    on_data(charToRaw('{"status":"pulling manifest"}\n{"status":"pulling a","digest":"sha256:a",'))
+    on_data(charToRaw('"total":80,"completed":20}\n{"status":"pulling a","digest":"sha256:a","total":80,"completed":40}\n'))
+    on_data(charToRaw('{"status":"pulling b","digest":"sha256:b","total":20,"completed":20}\n'))
+    if (fail) {
+      on_data(charToRaw('{"error":"network unavailable"}\n'))
+    } else {
+      on_data(charToRaw('{"status":"verifying sha256 digest"}\n{"status":"success"}'))
+    }
+    list(status_code = 200L)
+  }
+
+  if ("package:genekitr" %in% search()) {
+    testthat::local_mocked_bindings(pubmedOllamaRequest = request, .package = "genekitr")
+  } else {
+    rlang::local_bindings(pubmedOllamaRequest = request, .env = .GlobalEnv)
+  }
+
+  expect_message(output <- utils::capture.output(pubmedPullModel("qwen2.5:1.5b", progress = TRUE)),
+                 "Verifying and saving the model.")
+  expect_match(paste(output, collapse = ""), "25%.*50%.*60%.*100%")
+  expect_length(utils::capture.output(pubmedPullModel("qwen2.5:1.5b", progress = FALSE)), 0L)
+  fail <- TRUE
+  expect_error(output <- utils::capture.output(pubmedPullModel("qwen2.5:1.5b", progress = TRUE)),
+               "could not download")
 })

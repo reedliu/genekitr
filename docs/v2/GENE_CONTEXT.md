@@ -108,6 +108,9 @@ Install and open the Ollama app on macOS or Windows. Then run
 setupPubmedModel()
 ```
 
+RStudio shows a progress bar as Ollama downloads the model, then reports
+verification separately. Use `progress = FALSE` to hide the bar in scripts.
+
 Your question and follow-up context are processed on your device without an
 API key. Genekitr sends the resulting search query to NCBI PubMed.
 The model can extract new English or Chinese topics from your question.

@@ -4,10 +4,12 @@
 \alias{setupPubmedModel}
 \title{Set up a local model for natural-language PubMed searches}
 \usage{
-setupPubmedModel(model = pubmedModel())
+setupPubmedModel(model = pubmedModel(), progress = interactive())
 }
 \arguments{
 \item{model}{A local Ollama model name. Defaults to `qwen2.5:1.5b`.}
+
+\item{progress}{Show download progress. Defaults to TRUE in interactive R sessions.}
 }
 \value{
 Invisibly, TRUE when the model is ready and FALSE when Ollama
