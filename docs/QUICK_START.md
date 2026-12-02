@@ -137,7 +137,7 @@ Run the first five steps with the V2 preview loaded, then continue below. [Insta
 Check whether the full ranking and the KEGG collection overlap before running GSEA with new data.
 
 ```r
-qc <- checkEnrichInput(ranked, method = "GSEA", geneset = pathways,
+qc <- checkEnrich(ranked, method = "GSEA", geneset = pathways,
                        ranked_scope = "all_tested")
 qc$issues
 head(qc$term_coverage, 3)
@@ -158,7 +158,7 @@ de <- data.frame(
 de$p_adjust[de$log2fc > 0] <- 0.01
 
 one_pathway <- data.frame(term = cell_cycle, gene = cell_cycle_ids)
-fit <- cellEnrichment(de, one_pathway, scope = "all_tested", min_gset_size = 1)
+fit <- cellEnrich(de, one_pathway, scope = "all_tested", min_gset_size = 1)
 fit$drivers[c("group", "term_id", "gene_id", "input_row_id")]
 ```
 
@@ -168,7 +168,7 @@ fit$drivers[c("group", "term_id", "gene_id", "input_row_id")]
 tp53 <- geneContext(fit, ids[["TP53"]])
 tp53$coverage
 tp53$pathways[c("group", "term_id", "input_row_id")]
-exportEnrichment(fit, tempfile("genekitr-review-"))
+exportEnrich(fit, tempfile("genekitr-review-"))
 ```
 
 ```text
@@ -211,10 +211,10 @@ full <- getPubmed("TP53", topic, excel = "TP53-organoids.xlsx")
 full$TP53$excel
 ```
 
-Install and open Ollama, then run `setupPubmedModel()` in the RStudio Console. Choose Qwen2.5 1.5B (about 1 GB) or Qwen3 8B (about 5.2 GB). The menu shows which models are installed. Genekitr downloads the selected model if needed and remembers your choice for PubMed questions and Chinese gene annotations. Run `setupPubmedModel()` again to switch models. [One-time setup and natural-language examples](https://github.com/reedliu/genekitr/blob/feat/gene-context-evidence/docs/v2/GENE_CONTEXT.md#natural-language-literature-questions)
+Install and open Ollama, then run `setModel()` in the RStudio Console. Choose Qwen2.5 1.5B (about 1 GB) or Qwen3 8B (about 5.2 GB). The menu shows which models are installed. Genekitr downloads the selected model if needed and remembers your choice for PubMed questions and Chinese gene annotations. Run `setModel()` again to switch models. [One-time setup and natural-language examples](https://github.com/reedliu/genekitr/blob/feat/gene-context-evidence/docs/v2/GENE_CONTEXT.md#natural-language-literature-questions)
 
 ```r
-setupPubmedModel()
+setModel()
 x <- getPubmed(question = "找小鼠脑中 Spp1 与髓鞘的原始研究", num = 10)
 x$Spp1$query
 ```
@@ -247,7 +247,7 @@ ollama create qwen2.5:1.5b -f Modelfile.genekitr
 ollama create qwen3:8b -f Modelfile.genekitr
 ```
 
-Back in RStudio, run `setupPubmedModel()` and pick the imported model marked as installed. After a successful import, you can delete the GGUF file from your Downloads folder to recover the space.
+Back in RStudio, run `setModel()` and pick the imported model marked as installed. After a successful import, you can delete the GGUF file from your Downloads folder to recover the space.
 
 ## More tasks
 
@@ -279,31 +279,30 @@ transId(ids, c("symbol", "entrez"), addinfo = TRUE)
 
 `genInfo(..., fields = "all")` also shows summaries when the selected reference provides them. The shared annotation refreshes summaries monthly for human, mouse, rat and zebrafish. Older snapshots without this field can use legacy human and mouse summaries in `transId()`.
 
-#### Read functional summaries in Chinese
+#### Explain genes and pathways in Chinese
 
-With Ollama running, use the model configured with `setupPubmedModel()`.
-If setup fails, follow the [manual download and import steps](#if-the-model-download-fails).
-`translate = TRUE` adds the Chinese name and functional explanation.
-Combine it with `addinfo = TRUE` in `transId()` to read both languages.
-Use `translate = TRUE` on its own to add only the Chinese columns.
-Missing source annotations and failed translations appear as `NA`.
+Open Ollama and run `setModel()` once to choose a local model. [Manual setup](#if-the-model-download-fails)
 
 ```r
-transId(ids, c("symbol", "entrez"), addinfo = TRUE, translate = TRUE)
-
-info <- genInfo(ids, translate = TRUE)
+setModel()
+info <- explainBio(c("TP53", "BRCA1"))
 info[c("symbol", "gene_name_zh", "summary_zh")]
 
-members <- transId("hsa04110", c("symbol", "entrez"))
-preview_ids <- head(members$entrezid)
-preview <- transId(preview_ids, c("symbol", "entrez"), translate = TRUE)
-preview[c("symbol", "gene_name_zh", "summary_zh")]
+explainBio("hsa00190")
 ```
 
-Translate the full pathway with
-`transId("hsa04110", c("symbol", "entrez"), translate = TRUE)`.
-The first run translates all available names and summaries in the result and
-can take several minutes. The example above selects six genes before translating.
+Pass an existing ORA or GSEA result and choose a term to see the pathway explanation alongside the observed evidence.
+
+```r
+path <- explainBio(gsea, term = cell_cycle)
+path$pathways[c("term_name", "definition_zh", "source")]
+path$evidence[c("NES", "p.adjust", "rank_direction")]
+head(path$genes)
+```
+
+You can also pass selected rows from `genInfo()` or `transId()` to `explainBio()`. For genes from other organisms, supply `org`. Definitions and functional summaries remain available for checking the model's explanation. Missing source text or model output appears as `NA`.
+
+Earlier V2 previews used `translate = TRUE` in `genInfo()` or `transId()`. Use `explainBio()` for those calls.
 
 ### Annotate dbSNP variants
 
@@ -342,6 +341,6 @@ For the remaining tasks, start with the R help for the function you need.
 | Compare up- and downregulated pathways | `plotEnrichAdv(up_ora, down_ora)` |
 | Simplify redundant GO terms | `simGO(go_results)` |
 | Audit mapping or compare annotation releases in V2 | `auditId()`, `compareAnnotationVersions()` |
-| Compare mapping tools against a labeled reference in V2 | `scoreIdMappings()`, `compareIdMappings()` |
+| Compare mapping tools against a labeled reference in V2 | `scoreId()`, `compareId()` |
 
 [Package website](https://www.genekitr.fun/) · [Report an issue](https://github.com/reedliu/genekitr/issues)
