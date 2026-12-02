@@ -74,7 +74,7 @@ test_that("Spp1 literature requires all context concepts and can search literal 
 test_that("natural-language PubMed searches preserve OR groups and refine the previous plan", {
   first <- list(gene = "Spp1", concepts = list("mouse", "brain", c("myelination", "remyelination")),
                 exclude_reviews = TRUE, notes = character())
-  interpreter <- function(question, previous, model) {
+  interpreter <- function(question, previous, model, progress) {
     if (is.null(previous)) return(first)
     expect_identical(previous$concepts[1:2], list("mouse", "brain"))
     previous$concepts[[3L]] <- "remyelination"
@@ -101,4 +101,37 @@ test_that("natural-language PubMed searches preserve OR groups and refine the pr
   expect_false(grepl('"myelination"[Title/Abstract]', y$Spp1$query[["filtered"]], fixed = TRUE))
   expect_error(getPubmed(question = "Find studies about myelin", progress = FALSE),
                "could not be matched")
+})
+
+test_that("natural-language PubMed gives first-run instructions without making a search", {
+  running <- FALSE
+  request <- function(path, payload = NULL) {
+    expect_identical(path, "/api/tags")
+    if (!running) {
+      stop(errorCondition("connection refused", class = "curl_error_couldnt_connect"))
+    }
+    list(status_code = 200L, content = charToRaw('{"models":[]}'))
+  }
+  ncbi <- function(...) stop("Unexpected PubMed request.")
+  if ("package:genekitr" %in% search()) {
+    testthat::local_mocked_bindings(pubmedOllamaRequest = request, pubmedNcbiRequest = ncbi,
+                                    .package = "genekitr")
+  } else {
+    rlang::local_bindings(pubmedOllamaRequest = request, pubmedNcbiRequest = ncbi,
+                         .env = .GlobalEnv)
+  }
+  old <- options(genekitr.pubmed_model = "qwen2.5:1.5b")
+  on.exit(options(old))
+  question <- "找小鼠脑中 Spp1 与髓鞘的原始研究"
+
+  expect_message(first <- withVisible(getPubmed(question = question, progress = FALSE)),
+                 "https://ollama.com/download", fixed = TRUE)
+  expect_null(first$value)
+  expect_false(first$visible)
+
+  running <- TRUE
+  expect_message(second <- withVisible(getPubmed(question = question, progress = FALSE)),
+                 "ollama pull qwen2.5:1.5b", fixed = TRUE)
+  expect_null(second$value)
+  expect_false(second$visible)
 })

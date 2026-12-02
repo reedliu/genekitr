@@ -35,7 +35,9 @@
 #'   `trend` and `plot` entries. With `excel`, each gene includes the
 #'   workbook path. A named list in `add_term` returns evidence for each field
 #'   under `contexts`. Natural-language searches include an `interpretation`
-#'   with the gene, search concept groups, and any unresolved instructions.
+#'   with the gene, search concept groups, and any unresolved instructions. If
+#'   Ollama is stopped or the model is missing, setup instructions are printed
+#'   and the function returns NULL invisibly.
 #' @details NCBI PubMed E-utilities supplies all search, trend and export results.
 #'   Annual counts and the Excel publication-year column use the PubMed
 #'   publication date, with the electronic date as a fallback. Citation counts
@@ -80,8 +82,8 @@ getPubmed <- function(term = NULL, add_term = NULL, num = 100, evidence = FALSE,
     if (!is.null(term) || !is.null(add_term)) {
       stop("Use 'question' or 'term' and 'add_term' to specify the search.", call. = FALSE)
     }
-    if (progress) message("Interpreting the literature question with local Ollama.")
-    interpretation <- pubmedQuestionPlan(question, previous)
+    interpretation <- pubmedQuestionPlan(question, previous, progress)
+    if (is.null(interpretation)) return(invisible(NULL))
     term <- interpretation$gene
     if (length(interpretation$notes)) {
       warning("Parts of the question require review. See the result's 'interpretation$notes'.",

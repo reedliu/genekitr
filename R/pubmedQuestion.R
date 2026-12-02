@@ -1,4 +1,4 @@
-pubmedQuestionPlan <- function(question, previous) {
+pubmedQuestionPlan <- function(question, previous, progress) {
   if (!is.character(question) || length(question) != 1L || is.na(question) ||
       !nzchar(trimws(question)) || nchar(question) > 2000L) {
     stop("'question' must be one nonempty question of up to 2,000 characters.", call. = FALSE)
@@ -9,7 +9,8 @@ pubmedQuestionPlan <- function(question, previous) {
       !grepl("^[[:alnum:]_.:-]+$", model)) {
     stop("Set 'genekitr.pubmed_model' to a local Ollama model name.", call. = FALSE)
   }
-  answer <- pubmedOllamaPlan(trimws(question), previous, model)
+  answer <- pubmedOllamaPlan(trimws(question), previous, model, progress)
+  if (is.null(answer)) return(NULL)
   plan <- pubmedValidatePlan(answer)
   if (!nzchar(plan$gene) && !is.null(previous)) plan$gene <- previous$gene
   if (!nzchar(plan$gene)) {
@@ -62,7 +63,24 @@ pubmedValidatePlan <- function(plan) {
        exclude_reviews = plan$exclude_reviews, notes = clean(plan$notes, max_terms = 8L))
 }
 
-pubmedOllamaPlan <- function(question, previous, model) {
+pubmedOllamaPlan <- function(question, previous, model, progress) {
+  available <- tryCatch(pubmedOllamaRequest("/api/tags"), curl_error_couldnt_connect = function(e) NULL)
+  if (is.null(available)) {
+    pubmedOllamaSetup(model, running = FALSE)
+    return(NULL)
+  }
+  if (available$status_code != 200L) {
+    stop("Unable to list local Ollama models (HTTP ", available$status_code, ").", call. = FALSE)
+  }
+  models <- jsonlite::fromJSON(rawToChar(available$content), simplifyVector = FALSE)$models
+  installed <- vapply(models, function(entry) entry$name, character(1))
+  model_tag <- if (grepl(":", model, fixed = TRUE)) model else paste0(model, ":latest")
+  if (!model_tag %in% installed) {
+    pubmedOllamaSetup(model, running = TRUE)
+    return(NULL)
+  }
+  if (progress) message("Interpreting the literature question with local Ollama.")
+
   schema <- list(
     type = "object",
     properties = list(
@@ -121,17 +139,7 @@ pubmedOllamaPlan <- function(question, previous, model) {
     model = model, stream = FALSE, format = schema, options = list(temperature = 0),
     messages = c(messages, list(list(role = "user", content = content)))
   )
-  handle <- curl::new_handle(postfields = jsonlite::toJSON(payload, auto_unbox = TRUE),
-                             connecttimeout = 3, timeout = 75)
-  curl::handle_setheaders(handle, "Content-Type" = "application/json")
-  reply <- tryCatch(curl::curl_fetch_memory("http://127.0.0.1:11434/api/chat", handle = handle),
-                    error = function(e) {
-    stop("Unable to reach local Ollama. Start 'ollama serve' and load the model.",
-         call. = FALSE)
-  })
-  if (reply$status_code == 404L) {
-    stop("Ollama model '", model, "' is missing. Run 'ollama pull ", model, "'.", call. = FALSE)
-  }
+  reply <- pubmedOllamaRequest("/api/chat", payload)
   if (reply$status_code != 200L) {
     stop("Ollama returned HTTP ", reply$status_code, ".", call. = FALSE)
   }
@@ -140,4 +148,31 @@ pubmedOllamaPlan <- function(question, previous, model) {
     stop("Ollama did not return a JSON search plan.", call. = FALSE)
   }
   jsonlite::fromJSON(content, simplifyVector = FALSE)
+}
+
+pubmedOllamaRequest <- function(path, payload = NULL) {
+  handle <- curl::new_handle(connecttimeout = 3, timeout = 5, noproxy = "127.0.0.1")
+  if (!is.null(payload)) {
+    curl::handle_setopt(handle, postfields = jsonlite::toJSON(payload, auto_unbox = TRUE),
+                        timeout = 75)
+    curl::handle_setheaders(handle, "Content-Type" = "application/json")
+  }
+  curl::curl_fetch_memory(paste0("http://127.0.0.1:11434", path), handle = handle)
+}
+
+pubmedOllamaSetup <- function(model, running) {
+  steps <- if (running) {
+    paste0("Ollama is running. Download the '", model, "' model in Terminal.\n",
+           "  ollama pull ", model)
+  } else {
+    paste0(
+      "Set up Ollama for natural-language PubMed search.\n",
+      "1. Install Ollama for your operating system if needed. https://ollama.com/download\n",
+      "2. Open the Ollama app or run 'ollama serve' in Terminal.\n",
+      "3. Download the model in a new Terminal window.\n",
+      "   ollama pull ", model
+    )
+  }
+  message(steps, "\nWhen the download finishes, rerun your getPubmed() call.\n",
+          "For a keyword search now, try getPubmed(\"Spp1\", c(\"mouse\", \"brain\", \"myelin\"), num = 10).")
 }

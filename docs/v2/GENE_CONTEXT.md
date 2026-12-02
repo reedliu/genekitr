@@ -100,12 +100,18 @@ search and Excel path to resume completed pages.
 
 ## Natural-language literature questions
 
-Start Ollama on your computer and pull a model. Genekitr connects to the local
-service at `127.0.0.1:11434`.
+Install Ollama, then open the app or run `ollama serve` in Terminal.
+Open another Terminal window to download the default model.
+[Install Ollama](https://ollama.com/download)
 
 ```sh
 ollama pull qwen2.5:1.5b
 ```
+
+Genekitr connects to the local service at `127.0.0.1:11434`. If you try
+`question =` before setup is complete, the R console shows the next step.
+Rerun your search after setup. To use PubMed while setting up the model, try
+`getPubmed("Spp1", c("mouse", "brain", "myelin"), num = 10)`.
 
 In R, ask a question about one explicitly named gene.
 

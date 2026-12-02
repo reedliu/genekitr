@@ -69,7 +69,9 @@ A named list of PubMed record tables. With `evidence = TRUE`,
   `trend` and `plot` entries. With `excel`, each gene includes the
   workbook path. A named list in `add_term` returns evidence for each field
   under `contexts`. Natural-language searches include an `interpretation`
-  with the gene, search concept groups, and any unresolved instructions.
+  with the gene, search concept groups, and any unresolved instructions. If
+  Ollama is stopped or the model is missing, setup instructions are printed
+  and the function returns NULL invisibly.
 }
 \description{
 PubMed<https://pubmed.ncbi.nlm.nih.gov/> is a free search engine accessing primarily the database of references
