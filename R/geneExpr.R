@@ -1,0 +1,284 @@
+#' Look up gene expression in public human datasets
+#'
+#' @param id One or more human gene symbols, Ensembl gene IDs, or Entrez
+#'   Gene IDs. GTEx and HPA accept symbols and Ensembl IDs.
+#' @param atlas One or more of `"gtex"`, `"tcga"`, `"immune"` or `"dev"`.
+#' @param study TCGA PanCancer Atlas study ID. Defaults to breast cancer.
+#' @return A list with long-format expression values in `data`, lookup
+#'   status in `status` and source metadata in `sources`.
+#' @details GTEx v8 returns tissue median TPM and HPA returns immune-cell
+#'   nTPM. TCGA and BrainSpan return a median, quartiles, and sample and
+#'   donor counts where available. Units and groups travel with each row.
+#'   Comparisons should use compatible measurement scales and cohorts.
+#' @export
+geneExpr <- function(id, atlas = "gtex", study = "brca_tcga_pan_can_atlas_2018") {
+  if ((!is.character(id) && !is.numeric(id)) || !is.null(dim(id)) || !length(id)) {
+    stop("Supply one or more human gene IDs.", call. = FALSE)
+  }
+  atlas <- unique(match.arg(atlas, c("gtex", "tcga", "immune", "dev"), several.ok = TRUE))
+  if ("tcga" %in% atlas &&
+      (!is.character(study) || length(study) != 1L || is.na(study) ||
+       !grepl("^[a-z0-9]+_tcga_pan_can_atlas_2018$", study))) {
+    stop("Supply a TCGA PanCancer Atlas study ID.", call. = FALSE)
+  }
+  ids <- trimws(as.character(id))
+  result <- lapply(atlas, function(source) {
+    data <- NULL
+    error <- NULL
+    if (any(!is.na(ids) & nzchar(ids))) {
+      data <- tryCatch(switch(source, gtex = exprGtex(ids), tcga = exprTcga(ids, study),
+                              immune = exprImmune(ids), dev = exprBrainSpan(ids)),
+                       error = function(e) {
+                         error <<- conditionMessage(e)
+                         NULL
+                       })
+    }
+    status <- rep(if (is.null(error)) "not_found" else "unavailable", length(ids))
+    status[is.na(ids) | !nzchar(ids)] <- "missing_input"
+    if (!is.null(data)) status[data$input_row] <- "available"
+    status <- data.frame(input_row = seq_along(ids), input_id = ids, atlas = source,
+                         status = status, message = if (is.null(error)) NA_character_ else error)
+    if (!is.null(data)) data$atlas <- rep(source, nrow(data))
+    list(data = data, status = status)
+  })
+  data <- dplyr::bind_rows(lapply(result, "[[", "data"))
+  if (!ncol(data)) {
+    data <- exprRows(integer(), character(), character(), character(), numeric(), character())
+    data$atlas <- character()
+  }
+  list(data = data, status = dplyr::bind_rows(lapply(result, "[[", "status")),
+       sources = dplyr::bind_rows(lapply(atlas, exprSource, study = study)))
+}
+
+exprSource <- function(atlas, study = NULL) {
+  switch(atlas,
+    gtex = data.frame(atlas = atlas, release = "GTEx v8", unit = "TPM",
+      url = paste0("https://storage.googleapis.com/adult-gtex/bulk-gex/v8/rna-seq/",
+                   "GTEx_Analysis_2017-06-05_v8_RNASeQCv1.1.9_gene_median_tpm.gct.gz")),
+    immune = data.frame(atlas = atlas, release = "HPA Immune Cell",
+      unit = "nTPM", url = "https://www.proteinatlas.org/download/tsv/rna_immune_cell.tsv.zip"),
+    dev = data.frame(atlas = atlas, release = "BrainSpan RNA-seq, Gencode v10", unit = "RPKM",
+      url = "https://www.brainspan.org/api/v2/well_known_file_download/267666525"),
+    tcga = data.frame(atlas = atlas, release = study, unit = "Batch-normalized RSEM",
+      url = paste0("https://www.cbioportal.org/study/summary?id=", study))
+  )
+}
+
+# Cache versioned source archives independently of the user's queries.
+exprArchive <- function(atlas) {
+  file <- switch(atlas, gtex = "gtex-v8.gct.gz", immune = "hpa-immune-cell.zip",
+                 dev = "brainspan-gencode-v10.zip")
+  overrides <- getOption("genekitr.expr_files")
+  if (!is.null(overrides[[atlas]])) return(overrides[[atlas]])
+  directory <- file.path(tools::R_user_dir("genekitr", "cache"), "expression")
+  dir.create(directory, recursive = TRUE, showWarnings = FALSE)
+  target <- file.path(directory, file)
+  if (file.exists(target)) return(target)
+  message("Downloading ", exprSource(atlas)$release, " expression reference for the first query.")
+  temporary <- tempfile(tmpdir = directory)
+  on.exit(unlink(temporary))
+  url <- exprSource(atlas)$url
+  if (atlas == "dev") {
+    exprDownloadBrainSpan(url, temporary)
+  } else {
+    curl::curl_download(url, temporary, quiet = !interactive(),
+                        handle = curl::new_handle(connecttimeout = 10, timeout = 120))
+  }
+  if (atlas == "gtex") {
+    connection <- gzfile(temporary, open = "rt")
+    header <- tryCatch(readLines(connection, n = 3L), finally = close(connection))
+    valid <- length(header) == 3L && startsWith(header[3L], "Name\tDescription\t")
+  } else {
+    members <- utils::unzip(temporary, list = TRUE)$Name
+    expected <- if (atlas == "immune") "rna_immune_cell.tsv" else
+      c("rows_metadata.csv", "columns_metadata.csv", "expression_matrix.csv")
+    valid <- all(expected %in% members)
+  }
+  if (!valid) stop("Expression reference has an unexpected file format.", call. = FALSE)
+  if (!file.rename(temporary, target) && !file.exists(target)) {
+    stop("Could not save the expression reference.", call. = FALSE)
+  }
+  target
+}
+
+exprDownloadBrainSpan <- function(url, path) {
+  size <- 62218535
+  block <- 4000000
+  stream <- file(path, "wb")
+  on.exit(close(stream))
+  for (start in seq(0, size - 1, by = block)) {
+    end <- min(start + block, size) - 1
+    range <- sprintf("%.0f-%.0f", start, end)
+    request <- curl::new_handle(range = range, connecttimeout = 10, timeout = 45)
+    for (attempt in seq_len(3L)) {
+      response <- tryCatch(curl::curl_fetch_memory(
+        paste0(url, "?genekitr_range=", sprintf("%.0f", start)), handle = request),
+        error = function(e) NULL)
+      if (!is.null(response) && response$status_code == 206L &&
+          length(response$content) == end - start + 1 &&
+          grepl(paste0("content-range: bytes ", range, "/", sprintf("%.0f", size)),
+                tolower(rawToChar(response$headers)), fixed = TRUE)) break
+      response <- NULL
+    }
+    if (is.null(response)) stop("Could not retrieve the BrainSpan archive segment.", call. = FALSE)
+    writeBin(response$content, stream)
+  }
+}
+
+exprGeneKey <- function(id) {
+  sub("^(ENSG[0-9]+)\\.[0-9]+$", "\\1", toupper(trimws(id)))
+}
+
+# Match each input to one canonical gene. Repeated atlas rows for that gene
+# represent different tissues, cell types or stages.
+exprMatches <- function(ids, ensembl, symbol, entrez = NULL) {
+  keys <- exprGeneKey(ids)
+  stable <- exprGeneKey(ensembl)
+  labels <- toupper(symbol)
+  by_symbol <- split(seq_along(labels), labels)
+  by_stable <- split(seq_along(stable), stable)
+  by_entrez <- if (length(entrez)) split(seq_along(entrez), as.character(entrez)) else list()
+  lapply(keys, function(key) {
+    if (is.na(key) || !nzchar(key)) return(integer())
+    rows <- if (grepl("^ENSG[0-9]+$", key)) by_stable[[key]] else if (grepl("^[0-9]+$", key)) {
+      by_entrez[[key]]
+    } else by_symbol[[key]]
+    if (length(unique(stable[rows])) != 1L) return(integer())
+    rows
+  })
+}
+
+exprRows <- function(row, id, gene, group, value, unit, stage = NA_character_,
+                     q25 = NA_real_, q75 = NA_real_, n = NA_integer_, donors = NA_integer_,
+                     statistic = "median") {
+  count <- length(value)
+  data.frame(input_row = rep_len(row, count), input_id = rep_len(id, count),
+             gene = rep_len(gene, count), group = rep_len(group, count), stage = rep_len(stage, count),
+             unit = rep_len(unit, count), expression = value, statistic = rep_len(statistic, count),
+             q25 = rep_len(q25, count),
+             q75 = rep_len(q75, count), n = rep_len(n, count), donors = rep_len(donors, count))
+}
+
+exprGtex <- function(ids) {
+  fi <- gzfile(exprArchive("gtex"), open = "rt")
+  on.exit(close(fi))
+  table <- utils::read.delim(fi, skip = 2L, check.names = FALSE, quote = "")
+  hits <- exprMatches(ids, table$Name, table$Description)
+  columns <- seq.int(3L, ncol(table))
+  dplyr::bind_rows(lapply(which(lengths(hits) > 0L), function(i) {
+    row <- hits[[i]][1L]
+    exprRows(i, ids[i], table$Description[row], names(table)[columns],
+             as.numeric(table[row, columns]), "TPM")
+  }))
+}
+
+exprImmune <- function(ids) {
+  fi <- unz(exprArchive("immune"), "rna_immune_cell.tsv", open = "r")
+  on.exit(close(fi))
+  table <- utils::read.delim(fi, check.names = FALSE, quote = "")
+  hits <- exprMatches(ids, table$Gene, table[["Gene name"]])
+  dplyr::bind_rows(lapply(which(lengths(hits) > 0L), function(i) {
+    rows <- hits[[i]]
+    exprRows(i, ids[i], table[["Gene name"]][rows], table[["Immune cell"]][rows],
+             table$nTPM[rows], "nTPM", statistic = "source_value")
+  }))
+}
+
+exprSummary <- function(values, groups, donors, row, id, gene, unit, stages = NULL) {
+  if (is.null(stages)) stages <- rep(NA_character_, length(values))
+  keep <- is.finite(values) & !is.na(groups)
+  rows <- split(which(keep), paste(groups[keep], stages[keep], sep = "\r"))
+  dplyr::bind_rows(lapply(rows, function(i) {
+    q <- stats::quantile(values[i], c(0.25, 0.5, 0.75), names = FALSE)
+    n_donors <- length(unique(donors[i][!is.na(donors[i])]))
+    exprRows(row, id, gene, groups[i[1L]], q[2L], unit, stages[i[1L]], q[1L], q[3L],
+             length(i), if (n_donors) n_donors else NA_integer_)
+  }))
+}
+
+exprBrainSpan <- function(ids) {
+  path <- exprArchive("dev")
+  read_metadata <- function(name) {
+    fi <- unz(path, name, open = "r")
+    on.exit(close(fi))
+    utils::read.csv(fi)
+  }
+  genes <- read_metadata("rows_metadata.csv")
+  samples <- read_metadata("columns_metadata.csv")
+  hits <- exprMatches(ids, genes$ensembl_gene_id, genes$gene_symbol, genes$entrez_id)
+  selected <- unique(genes$row_num[unlist(hits, use.names = FALSE)])
+  if (!length(selected)) return(NULL)
+  fi <- unz(path, "expression_matrix.csv", open = "r")
+  on.exit(close(fi))
+  result <- list()
+  repeat {
+    block <- readLines(fi, n = 512L)
+    if (!length(block)) break
+    row <- as.integer(sub(",.*$", "", block))
+    keep <- row %in% selected
+    values <- strsplit(block[keep], ",", fixed = TRUE)
+    for (j in seq_along(values)) result[[as.character(row[keep][j])]] <- as.numeric(values[[j]][-1L])
+    if (length(result) == length(selected)) break
+  }
+  if (length(result) != length(selected)) stop("BrainSpan expression rows are missing.", call. = FALSE)
+  dplyr::bind_rows(lapply(which(lengths(hits) > 0L), function(i) {
+    j <- hits[[i]][1L]
+    values <- result[[as.character(genes$row_num[j])]]
+    exprSummary(values[samples$column_num], samples$structure_name, samples$donor_id,
+                i, ids[i], genes$gene_symbol[j], "RPKM", samples$age)
+  }))
+}
+
+exprPortalPost <- function(path, payload, query = NULL) {
+  url <- contextQueryURL(paste0("https://www.cbioportal.org/api/", path), query)
+  handle <- curl::new_handle(connecttimeout = 5, timeout = 45,
+                             postfields = jsonlite::toJSON(payload, auto_unbox = TRUE))
+  curl::handle_setheaders(handle, "Content-Type" = "application/json", Accept = "application/json")
+  contextJsonResponse(curl::curl_fetch_memory(url, handle = handle))
+}
+
+exprTcga <- function(ids, study) {
+  key <- exprGeneKey(ids)
+  ensembl <- which(grepl("^ENSG[0-9]+$", key))
+  for (i in ensembl) {
+    gene <- contextGtexGene(key[i])
+    key[i] <- if (is.null(gene)) NA_character_ else toupper(gene$geneSymbol)
+  }
+  type <- ifelse(grepl("^[0-9]+$", key), "ENTREZ_GENE_ID", "HUGO_GENE_SYMBOL")
+  valid <- which(!is.na(key) & nzchar(key))
+  mapped <- rep(NA_integer_, length(ids))
+  symbols <- rep(NA_character_, length(ids))
+  for (rows in split(valid, type[valid])) {
+    kind <- type[rows[1L]]
+    info <- exprPortalPost("genes/fetch", I(unique(key[rows])), c(geneIdType = kind))
+    if (is.data.frame(info) && nrow(info)) {
+      database_key <- if (kind == "ENTREZ_GENE_ID") as.character(info$entrezGeneId) else
+        toupper(info$hugoGeneSymbol)
+      found <- match(key[rows], database_key)
+      mapped[rows] <- info$entrezGeneId[found]
+      symbols[rows] <- info$hugoGeneSymbol[found]
+    }
+  }
+  genes <- unique(mapped[!is.na(mapped)])
+  if (!length(genes)) return(NULL)
+  profile <- paste0(study, "_rna_seq_v2_mrna")
+  samples <- contextJson(paste0("https://www.cbioportal.org/api/studies/", study, "/samples"),
+                         c(pageSize = "10000"))
+  if (!is.data.frame(samples) || !all(c("sampleId", "sampleType") %in% names(samples))) {
+    stop("The selected cBioPortal study has no sample metadata.", call. = FALSE)
+  }
+  path <- paste0("molecular-profiles/", profile, "/molecular-data/fetch")
+  batches <- split(genes, (seq_along(genes) - 1L) %/% 25L)
+  table <- dplyr::bind_rows(lapply(batches, function(group) {
+    exprPortalPost(path, list(sampleListId = profile, entrezGeneIds = I(group)))
+  }))
+  if (!nrow(table)) return(NULL)
+  table$group <- samples$sampleType[match(table$sampleId, samples$sampleId)]
+  table$group[is.na(table$group)] <- "Sample type unavailable"
+  by_gene <- split(seq_len(nrow(table)), table$entrezGeneId)
+  dplyr::bind_rows(lapply(which(!is.na(mapped)), function(i) {
+    rows <- by_gene[[as.character(mapped[i])]]
+    exprSummary(table$value[rows], table$group[rows], table$patientId[rows],
+                i, ids[i], symbols[i], "Batch-normalized RSEM")
+  }))
+}
