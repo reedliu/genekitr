@@ -235,12 +235,12 @@ In the current Xena release, LUAD has 58 donors with both sample types. EPCAM ha
 
 #### Look up expression in mouse models
 
-Set `org = "mouse"` and use one or more of `"tumor"`, `"dev"` and `"immune"`. You can also use `"tumor"` as an alias for human `"tcga"`.
+Set `org = "mouse"` and use one or more of `"tumor"`, `"dev"` and `"immune"`. Mouse queries default to `"immune"` when you omit `atlas`. You can also use `"tumor"` as an alias for human `"tcga"`.
 
 ```r
 tumor <- geneExpr("Cd274", atlas = "tumor", org = "mouse")
 tumor$top
-subset(tumor$data, group == "MC38")
+geneExpr("Cd274", atlas = "tumor", study = "MC38", org = "mouse")$data
 
 brain <- geneExpr("Mbp", atlas = "dev", org = "mouse")
 unique(brain$data$stage)
