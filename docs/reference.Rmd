@@ -265,17 +265,21 @@ head(context$atlas$gtex$data)
 
 For `cellEnrich()` input, inspect `coverage` for observed and unresolved groups and `pathways` to see where the gene contributed. `atlas` holds requested public evidence and `literature` holds the matching PubMed search.
 
-## genReg — check upstream regulators against perturbation data {#genreg}
+## genReg — look up upstream regulators and downstream responses {#genreg}
 
-Supply one or more human gene symbols. Genekitr reads a local release containing CollecTRI candidates, GPSAdb study metadata and differential expression recalculated from the supplied counts with edgeR. The bundled preview covers three contrasts. The `provenance` attribute reports the release and coverage.
+Supply one or more human gene symbols. Genekitr reads a local release containing CollecTRI candidates, GPSAdb study metadata and differential expression recalculated from the supplied counts with edgeR. The bundled preview covers five contrasts. The `provenance` attribute reports the release and coverage.
 
 ```{r genreg, eval=FALSE}
-head(genReg(c("CDKN1A", "MDM2")))
-x <- genReg("CDKN1A", cell = "iPSCs", output = "full")
-subset(x, dataset == "D26005")
+up <- genReg("CDKN1A")
+down <- genReg("CDKN1A", cell = "IMR-90", direction = "downstream",
+               output = "full")
+head(down)
+both <- genReg("CDKN1A", direction = "both")
 ```
 
-Each row of the default output is a target gene and regulator. `tested` counts contrasts with an estimated adjusted P value. `supporting` and `opposing` count qualifying knockdown, knockout and CRISPRi responses by agreement with the curated sign. `other` counts qualifying responses with an unresolved direction. The three response counts are `NA` when no result was tested in the selected cells.
+With the default direction `upstream`, `id` selects the responding gene and `regulator` names a candidate regulator from CollecTRI. `tested` counts contrasts with an estimated adjusted P value. `supporting` and `opposing` count qualifying knockdown, knockout and CRISPRi responses by agreement with the curated sign. `other` counts qualifying responses whose direction cannot be compared with a curated sign. The three response counts are `NA` when no result was tested in the selected cells.
+
+With `downstream`, `id` selects the perturbed gene in the `regulator` column. The `gene` column lists other genes with expression changes. `changed` counts contrasts passing the cutoff in the simple table. Changes can include indirect responses. The combined table labels each row with `query` and `direction`.
 
 `full` shows each qualifying experiment's cell line, tissue, method, sample counts, log2 fold change, adjusted P value and original study accession. `D26005` links the CREBBP siRNA contrast to `GSE250567`. The GPSAdb catalog labels its cell line as iPSCs and the GEO record provides the sample descriptions. The log2 fold change compares treated with control. [GSE250567](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE250567) · [CollecTRI](https://doi.org/10.1093/nar/gkad841) · [GPSAdb archive, CC BY 4.0](https://doi.org/10.5281/zenodo.23585244)
 

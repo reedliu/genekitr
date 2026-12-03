@@ -1460,8 +1460,8 @@ between converters</a></li>
 across tissues, cell types or cohorts</a></li>
 <li><a href="#gencontext" id="toc-gencontext"><span class="toc-section-number">2.2</span> genContext — inspect evidence for
 one gene</a></li>
-<li><a href="#genreg" id="toc-genreg"><span class="toc-section-number">2.3</span> genReg — check upstream regulators
-against perturbation data</a></li>
+<li><a href="#genreg" id="toc-genreg"><span class="toc-section-number">2.3</span> genReg — look up upstream
+regulators and downstream responses</a></li>
 <li><a href="#getpubmed" id="toc-getpubmed"><span class="toc-section-number">2.4</span> getPubmed — find articles and
 track research activity</a></li>
 <li><a href="#setmodel" id="toc-setmodel"><span class="toc-section-number">2.5</span> setModel — set up the local
@@ -1839,23 +1839,33 @@ evidence and <code>literature</code> holds the matching PubMed
 search.</p>
 </div>
 <div id="genreg" class="section level2" number="2.3">
-<h2><span class="header-section-number">2.3</span> genReg — check
-upstream regulators against perturbation data</h2>
+<h2><span class="header-section-number">2.3</span> genReg — look up
+upstream regulators and downstream responses</h2>
 <p>Supply one or more human gene symbols. Genekitr reads a local release
 containing CollecTRI candidates, GPSAdb study metadata and differential
 expression recalculated from the supplied counts with edgeR. The bundled
-preview covers three contrasts. The <code>provenance</code> attribute
+preview covers five contrasts. The <code>provenance</code> attribute
 reports the release and coverage.</p>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">genReg</span>(<span class="fu">c</span>(<span class="st">&quot;CDKN1A&quot;</span>, <span class="st">&quot;MDM2&quot;</span>)))</span>
-<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">genReg</span>(<span class="st">&quot;CDKN1A&quot;</span>, <span class="at">cell =</span> <span class="st">&quot;iPSCs&quot;</span>, <span class="at">output =</span> <span class="st">&quot;full&quot;</span>)</span>
-<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="fu">subset</span>(x, dataset <span class="sc">==</span> <span class="st">&quot;D26005&quot;</span>)</span></code></pre></div>
-<p>Each row of the default output is a target gene and regulator.
-<code>tested</code> counts contrasts with an estimated adjusted P value.
-<code>supporting</code> and <code>opposing</code> count qualifying
-knockdown, knockout and CRISPRi responses by agreement with the curated
-sign. <code>other</code> counts qualifying responses with an unresolved
-direction. The three response counts are <code>NA</code> when no result
-was tested in the selected cells.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>up <span class="ot">&lt;-</span> <span class="fu">genReg</span>(<span class="st">&quot;CDKN1A&quot;</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>down <span class="ot">&lt;-</span> <span class="fu">genReg</span>(<span class="st">&quot;CDKN1A&quot;</span>, <span class="at">cell =</span> <span class="st">&quot;IMR-90&quot;</span>, <span class="at">direction =</span> <span class="st">&quot;downstream&quot;</span>,</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>               <span class="at">output =</span> <span class="st">&quot;full&quot;</span>)</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="fu">head</span>(down)</span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a>both <span class="ot">&lt;-</span> <span class="fu">genReg</span>(<span class="st">&quot;CDKN1A&quot;</span>, <span class="at">direction =</span> <span class="st">&quot;both&quot;</span>)</span></code></pre></div>
+<p>With the default direction <code>upstream</code>, <code>id</code>
+selects the responding gene and <code>regulator</code> names a candidate
+regulator from CollecTRI. <code>tested</code> counts contrasts with an
+estimated adjusted P value. <code>supporting</code> and
+<code>opposing</code> count qualifying knockdown, knockout and CRISPRi
+responses by agreement with the curated sign. <code>other</code> counts
+qualifying responses whose direction cannot be compared with a curated
+sign. The three response counts are <code>NA</code> when no result was
+tested in the selected cells.</p>
+<p>With <code>downstream</code>, <code>id</code> selects the perturbed
+gene in the <code>regulator</code> column. The <code>gene</code> column
+lists other genes with expression changes. <code>changed</code> counts
+contrasts passing the cutoff in the simple table. Changes can include
+indirect responses. The combined table labels each row with
+<code>query</code> and <code>direction</code>.</p>
 <p><code>full</code> shows each qualifying experiment’s cell line,
 tissue, method, sample counts, log2 fold change, adjusted P value and
 original study accession. <code>D26005</code> links the CREBBP siRNA

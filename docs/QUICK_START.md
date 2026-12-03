@@ -342,12 +342,12 @@ The mouse tumor matrix and ImmGen count table each download about 6 MB once. The
 
 ### Find upstream regulators
 
-Use `genReg()` to compare CollecTRI's human regulatory directions with responses recalculated from GPSAdb counts. The package includes an offline preview with three contrasts.
+Use `genReg()` to check upstream regulators or identify downstream expression responses using CollecTRI and GPSAdb. The package includes an offline preview with five contrasts.
 
 ```r
 head(genReg("CDKN1A"))
-details <- genReg("CDKN1A", cell = "iPSCs", output = "full")
-subset(details, dataset == "D26005")
+head(genReg("CDKN1A", cell = "IMR-90", direction = "downstream", output = "full"))
+head(genReg("CDKN1A", direction = "both"))
 ```
 
 Read the cell line, method and sample counts alongside the direction. Use `accession` and `accession_url` to identify the original experiment. The default cutoff selects responses with adjusted P values below 0.05. [genReg usage guide](https://reedliu.github.io/genekitr/reference.html#genreg)
