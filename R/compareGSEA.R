@@ -1,5 +1,7 @@
-#' Run grouped GSEA and compare leading-edge genes
+#' Compare GSEA results across groups
 #'
+#' Run GSEA on each group's ranked genes and find pathways driven by shared or different
+#' genes.
 #' @param rankings Named list of decreasing named numeric ranking vectors,
 #'   or the output of \code{prepareGSEA()}.
 #' @param geneset Term-to-gene table, or a collection with that table in
@@ -19,20 +21,25 @@
 #' @param workers Maximum number of groups to compute concurrently on macOS
 #'   or Linux. Windows uses one worker.
 #'
-#' @return Results for all group-term pairs in \code{results}, input checks
-#'   in \code{diagnostics}, individual genes in \code{leading_edge},
-#'   and, with a reference group, overlap statistics in \code{comparison}
-#'   and shared or group-only genes in \code{edge_comparison}.
-#'   \code{summary} counts each group's ranked genes and term outcomes.
-#'   \code{inputs} contains the arguments needed to replay the run.
-#'   Print the returned object for a compact overview. Use \code{gseaPathway()}
-#'   to inspect a single term.
+#' @return A list. \code{results} gives one row per group and term, including test
+#'   status, normalized enrichment score (\code{NES}) and adjusted P value where
+#'   available. \code{leading_edge} lists the genes driving each result. With
+#'   \code{reference}, \code{comparison} summarizes overlap and \code{edge_comparison}
+#'   identifies shared, added and lost genes.
 #' @details Each group is ranked separately. Terms that fail coverage,
 #'   cover the entire ranking, or have no engine P value retain their status.
 #'   Cross-group comparisons describe NES direction and leading-edge overlap.
 #'   Group-level inference requires a separate test. The caller's RNG state
 #'   is restored when the analysis ends.
 #' @export
+#' @examples
+#' \dontrun{
+#' rankings <- list(NK = c(A = 4, B = 3, C = 1, D = -1, E = -3, F = -4),
+#'                  T = c(A = -4, B = -3, C = -1, D = 1, E = 3, F = 4))
+#' gs <- data.frame(term = rep(c("T1", "T2"), each = 2), gene = c("A", "B", "E", "F"))
+#' fit <- compareGSEA(rankings, gs, min_gset_size = 2, reference = "NK")
+#' fit$results
+#' }
 compareGSEA <- function(rankings, geneset, min_gset_size = 10, max_gset_size = 500,
                         ranked_scope = c("unknown", "all_tested", "significant_only"),
                         adjust_scope = c("per_group", "all_groups"),
@@ -267,14 +274,22 @@ print.genekitr_gsea_result <- function(x, ..., row.names = FALSE) {
   invisible(x)
 }
 
-#' Inspect one pathway in a grouped GSEA result
+#' Inspect one pathway across GSEA groups
 #'
+#' Extract a single pathway from \code{compareGSEA()} to see which genes drive it in
+#' each group.
 #' @param fit Result from \code{compareGSEA()}.
 #' @param term_id Exact term ID used in the gene-set table.
 #'
-#' @return A list with that term's results, leading-edge genes and, when a
-#'   reference group was supplied, pairwise comparisons and gene membership.
+#' @return A list. \code{results} holds the pathway statistics and \code{leading_edge}
+#'   gives the contributing genes by group. If a reference was used, \code{comparison}
+#'   and \code{edge_comparison} describe overlap with that group.
 #' @export
+#' @examples
+#' \dontrun{
+#' # fit is returned by compareGSEA().
+#' gseaPathway(fit, "T1")$leading_edge
+#' }
 gseaPathway <- function(fit, term_id) {
   if (!is.list(fit) || !is.data.frame(fit$results) ||
       !all(c("group", "term_id", "status") %in% names(fit$results)) ||

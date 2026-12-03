@@ -2,7 +2,7 @@
 % Please edit documentation in R/auditId.R
 \name{auditId}
 \alias{auditId}
-\title{Audit gene identifier mappings without silently resolving ambiguity}
+\title{Check ambiguous gene ID mappings}
 \usage{
 auditId(
   id,
@@ -39,16 +39,12 @@ UniProt identifiers are normalized to upper case.}
 Missing labels remain unknown; a genome build is not a database release.}
 }
 \value{
-A list with \code{mapping} (one row per original input),
-  \code{candidates} (candidate evidence including reference row numbers),
-  \code{summary}, and \code{metadata}. \code{selected} marks candidates allowed
-  by the policy, not proof of biological correctness.
+A list. Start with the \code{mapping} table, which has one row per input and
+  its mapping status. Open \code{candidates} to see the evidence for each possible
+  match and \code{summary} for counts by status.
 }
 \description{
-Match each input independently against an explicit annotation snapshot.
-Exact identifiers take precedence over aliases under the strict policy.
-Ambiguous preferred matches remain unresolved. Existing conversion functions
-are not changed by this opt-in interface.
+Check each input against a versioned reference before choosing IDs for analysis.
 }
 \details{
 Reference \code{gene_id} defines gene identity and must be curated by

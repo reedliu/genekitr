@@ -2,7 +2,7 @@
 % Please edit documentation in R/plotEnrich.R
 \name{plotEnrich}
 \alias{plotEnrich}
-\title{Plot for gene enrichment analysis of ORA method}
+\title{Plot over-representation results}
 \usage{
 plotEnrich(
   enrich_df,
@@ -27,7 +27,7 @@ plotEnrich(
 )
 }
 \arguments{
-\item{enrich_df}{Enrichment analysis `data.frame` result.}
+\item{enrich_df}{Enrichment analysis \code{data.frame} result.}
 
 \item{fold_change}{Fold change or logFC values with gene IDs as names. Used in "heat" and "chord"
 plot.}
@@ -41,7 +41,8 @@ plot.}
 \item{stats_metric}{Statistic metric from one of "pvalue", "p.adjust", "qvalue".}
 
 \item{sim_method}{Method of calculating the similarity between nodes, one of one of "Resnik",
-"Lin", "Rel", "Jiang" , "Wang" or "JC" (Jaccard's similarity index). Only "JC" supports KEGG data.
+"Lin", "Rel", "Jiang" , "Wang" or "JC" (Jaccard's similarity index). Only "JC"
+supports KEGG data.
 Used in "map","goheat","gotangram","wordcloud".}
 
 \item{up_color}{Color of higher statistical power (e.g. Pvalue 0.01) or higher logFC, default is "red".}
@@ -57,7 +58,7 @@ Used in "map","goheat","gotangram","wordcloud".}
 
 \item{wrap_length}{Numeric, wrap text if longer than this length. Default is NULL.}
 
-\item{org}{Organism name from `biocOrg_name`.}
+\item{org}{Organism name from \code{biocOrg_name}.}
 
 \item{ont}{One of "BP", "MF", and "CC".}
 
@@ -68,36 +69,20 @@ Used in "map","goheat","gotangram","wordcloud".}
 
 \item{n_term}{Number of terms (used in WEGO plot)}
 
-\item{...}{other arguments from `plot_theme` function}
+\item{...}{other arguments from \code{plot_theme} function}
 }
 \value{
-A ggplot object
+A plot object for display or export. In an overview, \code{term_metric}
+  selects the pathway measure and \code{stats_metric} selects the significance
+  measure.
 }
 \description{
-Over-representation analysis (ORA) is a simple method for objectively deciding whether a set of variables of
-known or suspected biological relevance, such as a gene set or pathway, is more prevalent in a set of variables
-of interest than we expect by chance.
+Display selected pathways from \code{genORA()} or an imported ORA table. Use a bar or
+dot plot for an overview and gene-level views to inspect overlap.
 }
 \examples{
-\donttest{
-## example data
-## More examples please refer to https://www.genekitr.fun/plot-ora-1.html
-library(ggplot2)
-data(geneList, package = "genekitr")
-id <- names(geneList)[abs(geneList) > 1.5]
-logfc <- geneList[id]
-
-gs <- geneset::getGO(org = "human",ont = "bp",data_dir = tempdir())
-ego <- genORA(id, geneset = gs)
-ego <- ego[1:10, ]
-
-## example plots
-plotEnrich(ego, plot_type = "dot")
-
-#plotEnrich(ego, plot_type = "bubble", scale_ratio = 0.4)
-
-#plotEnrich(ego, plot_type = "bar")
-
+\dontrun{
+# ora is an ORA table from genORA() or importCP().
+plotEnrich(head(ora, 10), plot_type = "dot")
 }
-
 }

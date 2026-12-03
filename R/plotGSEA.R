@@ -1,8 +1,8 @@
-#' Plot for gene enrichment analysis of GSEA method
+#' Plot ranked pathway enrichment
 #'
-#' Gene Set Enrichment Analysis (GSEA) is a computational method that determines whether an a priori defined set of
-#' genes shows statistically significant, concordant differences between two biological states (e.g. phenotypes).
-#' @param gsea_list GSEA result from `genGSEA` function
+#' Use a summary plot to compare pathways or a running-score plot to inspect one pathway
+#' along the gene ranking.
+#' @param gsea_list GSEA result from \code{genGSEA} function
 #' @param plot_type GSEA plot type, one of 'volcano', 'classic', 'fgsea', 'ridge' or 'bar'.
 #' @param stats_metric Statistic metric from one of "pvalue", "p.adjust", "qvalue".
 #' @param show_pathway Select plotting pathways by number (will choose top N pathways)
@@ -11,58 +11,28 @@
 #' @param colour Colour vector. Deafault is NULL. Used in volcano, ridge and bar plot.
 #' @param wrap_length Numeric, wrap text if longer than this length. Default is NULL.
 #' @param label_by Select which column as the label. If user wants to modify labels in plot,
-#' please modify the "Description" column and set the argument as "description". Default is by 'id'.
-#' @param ... other arguments transfer to `plot_theme` function
+#' please modify the "Description" column and set the argument as "description". Default
+#' is by 'id'.
+#' @param ... other arguments transfer to \code{plot_theme} function
 #'
 #' @importFrom ggplot2 ggplot aes geom_point xlab ylab scale_color_manual geom_hline expansion
 #'   element_blank element_rect margin geom_linerange scale_y_continuous geom_segment geom_bar
 #'   scale_fill_manual geom_hline element_line geom_line scale_colour_manual guide_colourbar
+#' geom_bar
+#'   scale_fill_manual geom_hline element_line geom_line scale_colour_manual
+#' guide_colourbar
 #' @importFrom dplyr filter arrange slice_head select rename group_by summarise case_when mutate
 #'   pull all_of
 #'
-#' @return A ggplot object
+#' @return A plot object for display or export. A summary bar plot shows the normalized
+#'   enrichment score (\code{NES}). A classic plot shows the running score and member
+#'   positions in the ranking.
 #' @export
 #' @examples
-#' \donttest{
-#' k1 = requireNamespace("cowplot",quietly = TRUE)
-#' k2 = requireNamespace("fgsea",quietly = TRUE)
-#' k3 = requireNamespace("ggplotify",quietly = TRUE)
-#' k4 = requireNamespace("ggridges",quietly = TRUE)
-#' if(k1&k2&k3&k4){
-#' library(ggplot2)
-#' ## get GSEA result
-#' data(geneList, package = "genekitr")
-#' gs <- geneset::getMsigdb(org = "human",category = "H")
-#' gse <- genGSEA(genelist = geneList, geneset = gs)
-#'
-#' ## volcano plot
-#' # get top3 of up and down pathways
-#' plotGSEA(gse, plot_type = "volcano", show_pathway = 3)
-#' # choose pathway by character
-#' pathways <- c('HALLMARK_KRAS_SIGNALING_UP','HALLMARK_P53_PATHWAY','HALLMARK_GLYCOLYSIS')
-#' plotGSEA(gse, plot_type = "volcano", show_pathway = pathways)
-#'
-#' ## classic pathway plot
-#' genes <- c('ENG','TP53','MET')
-#' plotGSEA(gse, plot_type = "classic", show_pathway = pathways, show_gene = genes)
-#'
-#' ## fgsea table plot
-#' plotGSEA(gse, plot_type = "fgsea", show_pathway = 3)
-#'
-#' ## ridgeplot
-#' plotGSEA(gse,
-#'   plot_type = "ridge",
-#'   show_pathway = 10, stats_metric = "p.adjust"
-#' )
-#'
-#' ## two-side barplot
-#' plotGSEA(gse,
-#'   plot_type = "bar", main_text_size = 8,
-#'   colour = c("navyblue", "orange")
-#' )
+#' \dontrun{
+#' # fit is returned by genGSEA().
+#' plotGSEA(fit, plot_type = "bar", show_pathway = 5, label_by = "description")
 #' }
-#' }
-#'
 plotGSEA <- function(gsea_list,
                      plot_type = c("volcano", "classic", "fgsea", "ridge", "bar"),
                      stats_metric = c("p.adjust", "pvalue", "qvalue"),

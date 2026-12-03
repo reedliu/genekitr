@@ -2,7 +2,7 @@
 % Please edit documentation in R/importPanther.R
 \name{importPanther}
 \alias{importPanther}
-\title{Import 'Panther' web result}
+\title{Import a PANTHER enrichment report}
 \usage{
 importPanther(panther_file)
 }
@@ -10,8 +10,16 @@ importPanther(panther_file)
 \item{panther_file}{Panther result file.}
 }
 \value{
-`data.frame`
+A data frame with one row per reported term. \code{Count} is the observed
+  member count, \code{FoldEnrich} is enrichment relative to the reference and
+  \code{qvalue} is the reported FDR. Pass the table to \code{plotEnrich()}.
 }
 \description{
-Import 'Panther' web result
+Read a PANTHER over-representation report for plotting in Genekitr.
+}
+\examples{
+\dontrun{
+x <- importPanther("panther_results.txt")
+plotEnrich(x, plot_type = "dot", stats_metric = "qvalue")
+}
 }

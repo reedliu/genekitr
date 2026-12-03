@@ -1,9 +1,7 @@
-#' Explain genes and pathways in plain language
+#' Explain genes and pathways in Chinese
 #'
-#' Summarize a gene annotation or a pathway definition in Chinese with the
-#' local model selected by \code{setModel()}. For an enrichment result, keep
-#' the observed statistics and contributing genes beside the explanation.
-#'
+#' Use the local model selected with \code{setModel()} to summarize a gene's role or
+#' what a pathway represents.
 #' @param x Gene IDs, a gene table from \code{genInfo()} or \code{transId()},
 #'   pathway IDs, or an ORA or GSEA result.
 #' @param term Exact term IDs to explain from an enrichment result. A result
@@ -12,9 +10,10 @@
 #' @param geneset Optional collection from \pkg{geneset}, or a two-column
 #'   table of term and gene IDs. Supply it with term IDs or with an enrichment
 #'   result whose collection is unavailable.
-#' @return A data frame for genes or terms. For enrichment results, a list
-#'   with \code{pathways}, \code{evidence}, \code{genes}, and \code{note}.
-#'   Original source text is included when available.
+#' @return A data frame for gene or pathway lookups, with the explanation and available
+#'   source text. For an enrichment result, \code{pathways} gives the explanations,
+#'   \code{evidence} gives the original statistics and \code{genes} gives the
+#'   contributing genes. Read these together when interpreting a pathway.
 #' @details Gene explanations use available functional annotations. GO and
 #'   KEGG explanations can use public definitions or listed pathway modules.
 #'   WikiPathways can use the public pathway description.
@@ -25,6 +24,12 @@
 #'   Evidence for enrichment comes from the input result object.
 #' @seealso \code{genInfo()}, \code{transId()}, \code{setModel()}
 #' @export
+#' @examples
+#' \dontrun{
+#' setModel()
+#' explainBio(c("TP53", "BRCA1"))
+#' explainBio("hsa04110")
+#' }
 explainBio <- function(x, term = NULL, org = "human", geneset = NULL) {
   if (!is.null(term) || isEnrichmentResult(x)) {
     return(explainEnrichedTerms(x, term, geneset))

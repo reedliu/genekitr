@@ -2,7 +2,7 @@
 % Please edit documentation in R/genInfo.R
 \name{genInfo}
 \alias{genInfo}
-\title{Get gene or variant information}
+\title{Look up genes or variants}
 \usage{
 genInfo(
   id = NULL,
@@ -15,68 +15,43 @@ genInfo(
 }
 \arguments{
 \item{id}{Gene symbol, Ensembl gene ID, Entrez Gene ID, UniProt accession,
-or dbSNP rsID (for example, `"rs429358"`, with a lowercase `rs` prefix).
+or dbSNP rsID (for example, \code{"rs429358"}, with a lowercase \code{rs} prefix).
 Use NULL to return gene records for the entire organism.}
 
-\item{org}{Latin organism shortname from `ensOrg_name`. Default is human.}
+\item{org}{Latin organism shortname from \code{ensOrg_name}. Default is human.}
 
-\item{unique}{Logical. When TRUE, prefer a matching human symbol with HGNC support and a unique Entrez target, then use the existing record selection rules. Default is FALSE.}
+\item{unique}{Set to \code{TRUE} to prefer a single gene assignment.
+Ambiguity rules depend on the reference. Applies to gene queries.}
 
-\item{keepNA}{If some id has no match at all, keep it or not. Default is TRUE.}
+\item{keepNA}{Retain unmatched inputs with missing values. Defaults to \code{TRUE}.}
 
 \item{hgVersion}{Select human genome build version from "v38" (default) and "v19".}
 
-\item{fields}{Use `"default"` for the same core columns across organisms,
-or `"all"` for all fields supplied by the selected reference.}
-
+\item{fields}{Use \code{"default"} for the same core columns across organisms,
+or \code{"all"} for all fields supplied by the selected reference.}
 }
 \value{
-A `data.frame`.
+A data frame. Gene rows contain the input and matched identifiers, biotype
+  and genomic coordinates. Variant rows contain the resolved rsID, assembly,
+  position, alleles and consequences. Multiple rows can share an input. \code{fields
+  = "all"} adds available reference fields, such as a gene summary or transcript
+  information.
 }
 \description{
-Get gene or variant information
+Use gene IDs to find names, biotypes and coordinates. Use rsIDs to find variant
+alleles and consequences.
 }
 \details{
-With \code{options(genekitr.annotation_manifest_url = ...)}, the
-  default genome build for human, mouse, rat, and zebrafish uses the same
-  published annotation as \code{transId()}. Mixed gene ID types are accepted,
-  and \code{unique = TRUE} leaves ambiguous gene assignments unresolved.
-  Multiple annotation rows can describe a resolved gene. The result has
-  an \code{annotation_version} attribute.
-  The default columns include the gene identifiers, name, type, and coordinates.
-  Missing annotations are returned as NA. Use `fields = "all"` to see fields
-  such as the functional summary when the selected reference provides them.
-  Use \code{explainBio()} to read a concise explanation of selected genes.
-
-  For an rsID query, the default columns include the input, resolved rsID,
-  assembly, coordinates, alleles, genes, consequences, Ensembl release, and
-  lookup status. `fields = "all"` adds transcript and feature information.
-  Run separate queries for gene IDs and rsIDs. The `unique` argument applies
-  to gene lookups. See \code{annotateSnp()} for annotation sources and statuses.
+Query gene IDs and lowercase rsIDs separately.
+  Use \code{hgVersion} to select the human assembly. Gene information
+  depends on the reference for the selected species and build. When
+  available, the \code{annotation_version} attribute identifies the reference.
+  Use \code{annotateSnp()} for a variant consequence table or \code{explainBio()}
+  for a short gene explanation.
 }
 \examples{
 \donttest{
-# example1: input list with fake id and one-to-many mapping id
-x <- genInfo(id = c(
-  "MCM10", "CDC20", "S100A9", "MMP1", "BCC7",
-  "FAKEID", "TP53", "HBD", "NUDT10"
-))
-
-# example2: statistics of human gene biotypes
-genInfo(org = "hs") \%>\%
-  {
-    table(.$gene_biotype)
-  }
-
-# example3: use hg19 data
-x <- genInfo(id = c("TP53","BCC7"), hgVersion = "v19")
-
-# example4: search genes with case-insensitive
-x <- genInfo(id = c("tp53","nc886","FAke","EZh2"), org = "hs", unique = TRUE)
-# example5: look up variants on GRCh38, GRCh37, and GRCm39
-genInfo(c("rs429358", "rs630496"))
-genInfo("rs429358", hgVersion = "v19")
-genInfo("rs13475749", org = "mouse", fields = "all")
+genInfo(c("TP53", "ENSG00000012048", "1956"))
+genInfo("rs429358")
 }
-
 }

@@ -1,10 +1,8 @@
-#' Plot for gene enrichment analysis of ORA method
+#' Plot over-representation results
 #'
-#' Over-representation analysis (ORA) is a simple method for objectively deciding whether a set of variables of
-#' known or suspected biological relevance, such as a gene set or pathway, is more prevalent in a set of variables
-#' of interest than we expect by chance.
-#'
-#' @param enrich_df Enrichment analysis `data.frame` result.
+#' Display selected pathways from \code{genORA()} or an imported ORA table. Use a bar or
+#' dot plot for an overview and gene-level views to inspect overlap.
+#' @param enrich_df Enrichment analysis \code{data.frame} result.
 #' @param fold_change Fold change or logFC values with gene IDs as names. Used in "heat" and "chord"
 #' plot.
 #' @param plot_type Choose from "bar", "wego","bubble","dot", "lollipop","geneheat", "genechord",
@@ -13,7 +11,8 @@
 #' 'RichFactor'.
 #' @param stats_metric Statistic metric from one of "pvalue", "p.adjust", "qvalue".
 #' @param sim_method Method of calculating the similarity between nodes, one of one of "Resnik",
-#' "Lin", "Rel", "Jiang" , "Wang" or "JC" (Jaccard's similarity index). Only "JC" supports KEGG data.
+#' "Lin", "Rel", "Jiang" , "Wang" or "JC" (Jaccard's similarity index). Only "JC"
+#' supports KEGG data.
 #' Used in "map","goheat","gotangram","wordcloud".
 #' @param up_color Color of higher statistical power (e.g. Pvalue 0.01) or higher logFC, default is "red".
 #' @param down_color Color of lower statistical power (e.g. Pvalue 1) or lower logFC, default is
@@ -22,18 +21,23 @@
 #' @param xlim_left X-axis left limit, default is 0.
 #' @param xlim_right X-axis right limit, default is NA.
 #' @param wrap_length Numeric, wrap text if longer than this length. Default is NULL.
-#' @param org  Organism name from `biocOrg_name`.
+#' @param org  Organism name from \code{biocOrg_name}.
 #' @param ont  One of "BP", "MF", and "CC".
 #' @param scale_ratio Numeric, scale of node and line size.
 #' @param layout Grapgh layout in "map" plot, e,g, "circle", "dh", "drl", "fr","graphopt", "grid",
 #' "lgl", "kk", "mds", "nicely" (default),"randomly", "star".
 #' @param n_term Number of terms (used in WEGO plot)
-#' @param ... other arguments from `plot_theme` function
+#' @param ... other arguments from \code{plot_theme} function
 #'
 #' @importFrom ggplot2 ggplot aes facet_grid element_text element_blank element_rect labs geom_point
 #'   geom_segment geom_bar geom_col geom_tile guide_colorbar guides scale_color_continuous
 #'   scale_size_continuous scale_x_discrete scale_y_discrete scale_x_continuous scale_size
 #'   scale_fill_discrete scale_fill_continuous scale_y_continuous sec_axis theme xlab ylab xlim
+#' scale_color_continuous
+#'   scale_size_continuous scale_x_discrete scale_y_discrete scale_x_continuous
+#' scale_size
+#'   scale_fill_discrete scale_fill_continuous scale_y_continuous sec_axis theme xlab
+#' ylab xlim
 #' @importFrom dplyr arrange mutate group_by slice_max ungroup select case_when distinct rename pull
 #' @importFrom stringr str_replace str_split
 #' @importFrom rlang .data
@@ -44,30 +48,15 @@
 #' @importFrom igraph V "V<-"
 #' @importFrom igraph E "E<-"
 #'
-#' @return A ggplot object
+#' @return A plot object for display or export. In an overview, \code{term_metric}
+#'   selects the pathway measure and \code{stats_metric} selects the significance
+#'   measure.
 #' @export
 #' @examples
-#' \donttest{
-#' ## example data
-#' ## More examples please refer to https://www.genekitr.fun/plot-ora-1.html
-#' library(ggplot2)
-#' data(geneList, package = "genekitr")
-#' id <- names(geneList)[abs(geneList) > 1.5]
-#' logfc <- geneList[id]
-#'
-#' gs <- geneset::getGO(org = "human",ont = "bp",data_dir = tempdir())
-#' ego <- genORA(id, geneset = gs)
-#' ego <- ego[1:10, ]
-#'
-#' ## example plots
-#' plotEnrich(ego, plot_type = "dot")
-#'
-#' #plotEnrich(ego, plot_type = "bubble", scale_ratio = 0.4)
-#'
-#' #plotEnrich(ego, plot_type = "bar")
-#'
+#' \dontrun{
+#' # ora is an ORA table from genORA() or importCP().
+#' plotEnrich(head(ora, 10), plot_type = "dot")
 #' }
-#'
 plotEnrich <- function(enrich_df,
                        fold_change = NULL,
                        plot_type = c(

@@ -1,10 +1,6 @@
-#' Audit gene identifier mappings without silently resolving ambiguity
+#' Check ambiguous gene ID mappings
 #'
-#' Match each input independently against an explicit annotation snapshot.
-#' Exact identifiers take precedence over aliases under the strict policy.
-#' Ambiguous preferred matches remain unresolved. Existing conversion functions
-#' are not changed by this opt-in interface.
-#'
+#' Check each input against a versioned reference before choosing IDs for analysis.
 #' @param id Character vector of identifiers. Numeric Entrez IDs are accepted.
 #' @param reference Data frame containing a nonempty canonical \code{gene_id}
 #'   column and one or more of \code{symbol}, \code{entrezid}, \code{ensembl},
@@ -21,11 +17,9 @@
 #' @param source,release,organism,genome_build Optional scalar provenance labels.
 #'   Missing labels remain unknown; a genome build is not a database release.
 #'
-#' @return A list with \code{mapping} (one row per original input),
-#'   \code{candidates} (candidate evidence including reference row numbers),
-#'   \code{summary}, and \code{metadata}. \code{selected} marks candidates allowed
-#'   by the policy, not proof of biological correctness.
-#'
+#' @return A list. Start with the \code{mapping} table, which has one row per input and
+#'   its mapping status. Open \code{candidates} to see the evidence for each possible
+#'   match and \code{summary} for counts by status.
 #' @details Reference \code{gene_id} defines gene identity and must be curated by
 #'   the caller. Aliases of families or complexes should not be assigned a unique
 #'   gene without evidence. Ensembl gene version suffixes are removed for matching,

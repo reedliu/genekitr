@@ -1,16 +1,25 @@
-#' Set up a local model for natural-language PubMed searches
+#' Set up a local model for searches and explanations
 #'
-#' Install and open Ollama for macOS or Windows, then run this function once.
-#' The function downloads the model into Ollama's local model storage if needed.
-#' If the download fails, see the \href{https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md#if-the-model-download-fails}{manual download guide}.
+#' Open Ollama and run this function to select a model for natural-language
+#' \code{getPubmed()} queries and \code{explainBio()}.
 #' @param model A local Ollama model name. Omit it in an interactive session
 #'   to choose by download size. In scripts, the default is the saved choice
-#'   or `qwen2.5:1.5b` on first use.
+#'   or \code{qwen2.5:1.5b} on first use.
 #' @param progress Show download progress. Defaults to TRUE in interactive R sessions.
-#' @return Invisibly, TRUE when the model is ready and FALSE when Ollama
-#'   needs to be installed or started or the selection was canceled.
-#' @seealso \code{getPubmed}
+#' @return Invisibly returns \code{TRUE} when the model is ready and \code{FALSE} when
+#'   setup needs attention or selection is canceled. The chosen model is saved for
+#'   future R sessions.
+#' @seealso \code{\link{getPubmed}()}, \code{\link{explainBio}()}
+#' @details Install Ollama for macOS or Windows before using a model.
+#'   \href{https://ollama.com/download}{Ollama installer}. If downloading
+#'   a model fails, see the
+#' \href{https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md#if-the-model-download-fails}{manual
+#' download guide}.
 #' @export
+#' @examples
+#' \dontrun{
+#' setModel()
+#' }
 setModel <- function(model = pubmedModel(), progress = interactive()) {
   choose <- missing(model) && interactive()
   model <- pubmedModel(model)

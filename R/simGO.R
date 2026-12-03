@@ -1,19 +1,24 @@
-#' Simplify GO enrichment result
+#' Reduce redundancy in GO results
 #'
-#' The Gene Ontology (GO) is a major bioinformatics initiative to unify the representation of gene and gene product
-#' attributes across all species.
-#'
-#' @param enrich_df GO enrichment analysis of `genORA()` result.
-#' @param sim_method Method of calculating the similarity between nodes, one of one of "Resnik",
-#' "Lin", "Rel", "Jiang" , "Wang" methods.
-#' @param org  Organism name from `biocOrg_name`.
+#' Group related GO terms by semantic similarity to make a long enrichment table easier
+#' to read.
+#' @param enrich_df GO enrichment analysis of \code{genORA()} result.
+#' @param sim_method GO semantic similarity method. Choose "Resnik", "Lin",
+#'   "Rel", "Jiang" or "Wang".
+#' @param org  Organism name from \code{biocOrg_name}.
 #' @param ont  One of "bp", "mf", and "cc".
 #'
 #' @importFrom dplyr arrange distinct pull
 #'
-#' @return A `data.frame` contains simplified GO terms.
+#' @return A data frame of representative GO terms and their enrichment statistics. Use
+#'   it for a shorter table or plot.
 #' @export
 #'
+#' @examples
+#' \dontrun{
+#' # ego is a GO enrichment table from genORA().
+#' plotEnrich(simGO(ego, org = "human", ont = "bp"), plot_type = "bar")
+#' }
 simGO <- function(enrich_df,
                   sim_method = c("Resnik", "Lin", "Rel", "Jiang", "Wang"),
                   org = NULL,

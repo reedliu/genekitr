@@ -1,12 +1,8 @@
-#' Advanced Plot for  gene enrichment analysis of ORA method
+#' Plot enrichment for up and down gene lists
 #'
-#' Over-representation analysis (ORA) is a simple method for objectively deciding whether a set of variables of
-#' known or suspected biological relevance, such as a gene set or pathway, is more prevalent in a set of variables
-#' of interest than we expect by chance.
-#'
-#' Both up and down regulated pathways could be plotted in one figure as two-side barplot
-#' @param up_enrich_df Enrichment analysis `data.frame` for up-regulated genes.
-#' @param down_enrich_df Enrichment analysis `data.frame` for down-regulated genes.
+#' Display ORA results from up- and down-regulated gene lists on one figure.
+#' @param up_enrich_df Enrichment analysis \code{data.frame} for up-regulated genes.
+#' @param down_enrich_df Enrichment analysis \code{data.frame} for down-regulated genes.
 #' @param plot_type Choose from "one" and "two". "One" represents both up and down pathways are plotted
 #' together; "two" represents up and down are plotted seperately.
 #' @param term_metric Pathway term metric from one of 'GeneRatio','Count','FoldEnrich' and
@@ -16,14 +12,21 @@
 #' @param xlim_left X-axis left limit
 #' @param xlim_right X-axis right limit
 #' @param color Plot colors.
-#' @param ... other arguments from `plot_theme` function
+#' @param ... other arguments from \code{plot_theme} function
 #' @importFrom ggplot2 ggplot scale_y_discrete scale_x_reverse theme element_blank geom_bar aes
 #'   scale_fill_manual coord_flip ylim scale_x_discrete scale_y_continuous element_blank ylab guides guide_legend
+#' ylab guides guide_legend
 #' @importFrom dplyr arrange mutate group_by slice_max ungroup select case_when distinct rename pull
 #' @importFrom rlang .data
 #' @importFrom stringr str_wrap str_replace
-#' @return A ggplot object
+#' @return A ggplot object. Bars show the chosen \code{term_metric} for each pathway.
+#'   Use \code{plot_type} to show the two lists together or in separate panels.
 #' @export
+#' @examples
+#' \dontrun{
+#' # up and down are ORA tables from separate gene lists.
+#' plotEnrichAdv(head(up, 10), head(down, 10), color = c("#B2182B", "#2166AC"))
+#' }
 plotEnrichAdv <- function(up_enrich_df,
                           down_enrich_df,
                           plot_type = c("one", "two"),

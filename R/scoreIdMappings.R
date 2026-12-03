@@ -1,4 +1,6 @@
-#' Score ID conversions against a frozen reference benchmark
+#' Measure ID conversion accuracy and coverage
+#'
+#' Evaluate conversion tools on the same queries and reference mappings.
 #'
 #' @param queries Data frame with unique \code{query_id}, \code{input_id},
 #'   \code{task} (unique, ambiguous, negative), \code{stratum}, and
@@ -10,10 +12,10 @@
 #' @param runs Data frame of \code{tool}, \code{query_id}, \code{status}, exactly
 #'   one row per tool and query. Status is ok, error, or unsupported.
 #'
-#' @return List with \code{per_query}, \code{metrics}, \code{queries}, and
-#'   \code{definitions}. Metrics are stratified by task and stratum, with ALL
-#'   strata summaries per task. Undefined ratios are NA, not zero.
-#'
+#' @return A list. Read \code{metrics} for coverage, correct yield and
+#'   candidate-set precision and recall by tool, task and stratum. Use
+#'   \code{per_query} to see which inputs were missed or mapped incorrectly.
+#'   \code{definitions} explains the calculation of each measure.
 #' @details All targets must share the reference namespace. An error or
 #'   unsupported query is never rewarded as correct abstention. End-to-end
 #'   coverage and correct yield include every query in the denominator; selective
@@ -157,21 +159,28 @@ scoreId <- function(queries, truth, predictions, runs) {
          truth_scope = "Reference-defined mappings at a frozen release, not inferred user intent."))
 }
 
-#' Paired cluster bootstrap for correct ID conversion yield
+#' Compare correct ID conversion yield
 #'
+#' Compare two tools on the same benchmark queries and estimate uncertainty by
+#' resampling related queries together.
 #' @param benchmark Result of \code{scoreId()}.
 #' @param tool_a,tool_b Tool labels to compare; difference is A minus B.
 #' @param stratum Optional unique-task stratum; NULL uses all unique-task queries.
 #' @param n_boot Number of paired cluster bootstrap replicates, at least 100.
 #' @param seed Nonnegative integer seed. The caller's RNG state is restored.
 #' @param conf_level Confidence level strictly between zero and one.
-#' @return Data frame with the observed paired correct-yield difference,
-#'   percentile interval, query and cluster counts, and resampling parameters.
-#'   Fewer than two clusters gives NA limits.
+#' @return A one-row data frame. \code{correct_yield_difference} is the fraction of
+#'   correct unique conversions for tool A minus tool B. \code{lower} and \code{upper}
+#'   give the confidence interval when at least two clusters are available.
 #' @details Resample clusters, retaining all paired queries in each selected
 #'   cluster. Intervals describe variation over these benchmark clusters, not all
 #'   possible user inputs. This is not a hypothesis test or evidence of causality.
 #' @export
+#' @examples
+#' \dontrun{
+#' # benchmark is returned by scoreId() with results for both tools.
+#' compareId(benchmark, "genekitr", "bitr")
+#' }
 compareId <- function(benchmark, tool_a, tool_b, stratum = NULL,
                                n_boot = 2000, seed = 1, conf_level = 0.95) {
   scalar <- function(x) is.character(x) && length(x) == 1L && !is.na(x)

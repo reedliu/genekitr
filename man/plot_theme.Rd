@@ -2,7 +2,7 @@
 % Please edit documentation in R/ploTheme.R
 \name{plot_theme}
 \alias{plot_theme}
-\title{Themes for all plots}
+\title{Style a ggplot figure}
 \usage{
 plot_theme(
   main_text_size = 8,
@@ -23,10 +23,9 @@ plot_theme(
 
 \item{font_type}{Character, specify the plot text font family, default is "sans".}
 
-\item{border_thick}{Numeric, border thickness, default is 1.
-If set 0, remove both border and ticks.}
+\item{border_thick}{Border thickness. Use zero to remove border and ticks.}
 
-\item{remove_grid}{Logical, remove background grid lines, default is FALSE.}
+\item{remove_grid}{Remove the background grid. Defaults to TRUE.}
 
 \item{remove_border}{Logical, remove border line, default is FALSE.}
 
@@ -37,14 +36,13 @@ If set 0, remove both border and ticks.}
 \item{remove_legend}{Logical, remove entire legend, default is FALSE.}
 }
 \value{
-ggplot theme
+A ggplot theme. Add it with \code{+} to style a plot.
 }
 \description{
-Change ggplot text, font, legend and border
+Set typography, borders, grid and legend to give figures a consistent appearance.
 }
 \examples{
-library(ggplot2)
-ggplot(mtcars, aes(x = wt, y = mpg)) +
-  geom_point() +
-  plot_theme(font_type = "Times", border_thick = 2)
+ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
+  ggplot2::geom_point() +
+  plot_theme(main_text_size = 10)
 }

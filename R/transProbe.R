@@ -1,16 +1,23 @@
-#' Transform probe id to symbol, entrezid,  ensembl or uniprot.
+#' Map microarray probes to gene IDs
+#'
+#' Convert probe identifiers before joining expression data to gene annotations.
 #' @param id probe ids.
 #' @param transTo Transform to what type. User could select one or more from
 #' "symbol", "entrez", "ensembl" or "uniprot."
-#' @param org 'human'.
+#' @param org Species. Use \code{human}, \code{mouse} or \code{rat}.
 #' @param platform Probe platform. If NULL, program will detect automatically.
 #'
 #' @importFrom dplyr all_of filter select relocate everything pull rename group_by full_join distinct
 #' @importFrom tidyr separate_rows fill
 #' @importFrom rlang .data
 #'
-#' @return data frame, first column is probe id and others are converted id.
+#' @return A data frame with the probe ID and requested gene identifier columns. Use the
+#'   probe column to join the mapping back to the original expression table.
 #' @export
+#' @examples
+#' \donttest{
+#' transProbe(c("202763_at", "201746_at"), "symbol", org = "human")
+#' }
 
 transProbe <- function(id,
                        transTo,

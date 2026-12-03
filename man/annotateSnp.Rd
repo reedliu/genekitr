@@ -2,7 +2,7 @@
 % Please edit documentation in R/annotateSnp.R
 \name{annotateSnp}
 \alias{annotateSnp}
-\title{Annotate dbSNP reference SNP identifiers}
+\title{Look up variants by rsID}
 \usage{
 annotateSnp(
   rsid,
@@ -12,35 +12,33 @@ annotateSnp(
 )
 }
 \arguments{
-\item{rsid}{Character vector of dbSNP rsIDs, such as `"rs429358"`.}
+\item{rsid}{Character vector of dbSNP rsIDs, such as \code{"rs429358"}.}
 
 \item{cache_dir}{Directory for versioned annotation records. Set to NULL
 to disable disk caching.}
 
-\item{org}{Human (`"hs"`) or mouse (`"mouse"`), including the organism
+\item{org}{Human (\code{"hs"}) or mouse (\code{"mouse"}), including the organism
 aliases accepted by \code{genInfo()}.}
 
-\item{hgVersion}{Human genome assembly, `"v38"` (GRCh38) or `"v19"` (GRCh37).
+\item{hgVersion}{Human genome assembly, \code{"v38"} (GRCh38) or \code{"v19"} (GRCh37).
 Mouse uses GRCm39.}
 }
 \value{
-A data frame with the original input and its row index, the resolved
-  rsID, assembly, positions, alleles, genes, features and consequence terms.
-  Multiple rows may describe a single input. The table also includes the
-  Ensembl release and a status (`annotated`, `not_found`, `withdrawn` or
-  `invalid_id`).
+A data frame with one row per reported placement or consequence. Read
+  \code{rsid} for the resolved ID and \code{status} for the lookup outcome. A variant
+  can affect more than one transcript.
 }
 \description{
-Annotate dbSNP reference SNP identifiers
+Find the assembly, alleles and reported gene consequences of dbSNP variants.
 }
 \details{
 Sends rsIDs to Ensembl VEP for annotation and uses the NCBI dbSNP
-  RefSNP service to resolve historical human IDs when needed. `not_found`
+  RefSNP service to resolve historical human IDs when needed. \code{not_found}
   means that no VEP annotation was available on the selected assembly. A
   resolved ID may still be returned for an unannotated human variant.
 }
 \examples{
 \donttest{
-annotateSnp(c("rs429358", "rs630496"))
+annotateSnp("rs429358")
 }
 }

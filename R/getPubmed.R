@@ -1,20 +1,20 @@
-#' Get 'PubMed' paper records by searching abstract
+#' Find PubMed papers on a gene or topic
 #'
-#' PubMed<https://pubmed.ncbi.nlm.nih.gov/> is a free search engine accessing primarily the database of references
-#' and abstracts on life ciences and biomedical topics.
-#'
-#' @param term Query terms such as gene IDs or pathways. Use `question` for
+#' Search by gene and keywords or ask a question in English or Chinese. Use the hit
+#' counts and article records to review the literature for a disease or model.
+#' @param term Query terms such as gene IDs or pathways. Use \code{question} for
 #'   a natural-language search instead.
 #' @param add_term Context phrases to match together, or a named list of
 #'   phrase vectors for separate fields in evidence mode.
-#' @param num Maximum records to return per query. Default is 100.
+#' @param num Maximum rows in \code{papers} per query. Defaults to 100.
+#'   Annual counts and Excel export use all matches.
 #' @param evidence Return a summary of search hits with article-level evidence.
 #' @param aliases Optional verified aliases for a single gene in evidence mode.
 #' @param publication_type Optional PubMed publication types to include
-#'   in evidence mode, for example `"review"` or `"clinical trial"`.
+#'   in evidence mode, for example \code{"review"} or \code{"clinical trial"}.
 #' @param journal_issn Optional journal ISSNs for a user-defined journal set.
 #' @param sort Article ordering. Use relevance, PubMed Central citation counts
-#'   (`"cited"`), or date. For queries exceeding PubMed's retrieval limit,
+#'   (\code{"cited"}), or date. For queries exceeding PubMed's retrieval limit,
 #'   relevance and date keep the order of the leading 9,999 matching records.
 #' @param trend Return annual counts and a ggplot trend in evidence mode.
 #' @param progress Show a search progress bar and status messages. Defaults to
@@ -27,38 +27,36 @@
 #' @param question Optional Chinese or English literature question with one or more
 #'   gene symbols and search topics. Set up the local model with
 #'   \code{setModel()} before using natural language.
-#' @param previous Optional `interpretation` from an earlier result to refine
-#'   with `question`.
-#' @return A named list of PubMed record tables. With `evidence = TRUE`,
-#'   each gene has a summary of hits, the returned papers, exact queries
-#'   and retrieval provenance. With `trend = TRUE`, each gene also has
-#'   `trend` and `plot` entries. With `excel`, each gene includes the
-#'   workbook path. A named list in `add_term` returns evidence for each field
-#'   under `contexts`. Natural-language searches include an `interpretation`
-#'   with the gene and search concept groups. If the question cannot be
-#'   interpreted, the function prints keyword guidance and returns NULL
-#'   invisibly.
-#' @details NCBI PubMed E-utilities supplies all search, trend and export results.
-#'   Annual counts and the Excel publication-year column use the PubMed
-#'   publication date, with the electronic date as a fallback. Citation counts
-#'   measure citations from PubMed Central and may be missing.
-#'   Each context concept must match. Its synonyms and MeSH terms are joined
-#'   with OR when available. Other phrases use literal title and abstract
-#'   matching. The summary records the gene
-#'   query total, the context query total and the total after the optional
-#'   publication type and journal filters. Search hits measure mentions. Article metadata,
-#'   abstracts and links support review of relevance and study design.
-#'   Annual counts use publication years from all matches under the specified
-#'   filters. The workbook contains all matched records and the search queries.
-#'   Each of `trend`, `excel` and a named list of contexts enables evidence mode.
+#' @param previous Optional \code{interpretation} from an earlier result to refine
+#'   with \code{question}.
+#' @return A named list with one entry per term or gene. A basic search returns article
+#'   data frames. Evidence mode returns \code{papers} (article records), \code{summary}
+#'   (hit counts) and \code{query} (the search string). \code{trend} and \code{plot}
+#'   describe annual hits across all matches. \code{excel} is the path to the full
+#'   export when requested.
+#' @details Each context concept must match. Supported synonyms and MeSH
+#'   terms can match within a concept. \code{summary} counts gene-only hits,
+#'   context hits and hits after any publication and journal filters.
+#'   Search counts describe literature volume. Use the abstracts to assess
+#'   relevance. Citation counts come from PubMed Central.
+#'
+#'   \code{trend}, \code{excel} and named contexts enable evidence mode.
+#'   Named contexts have their own results in \code{contexts}. A natural-language
+#'   search includes \code{interpretation} so you can check the translated concepts
+#'   or pass them to \code{previous}. If interpretation fails, keyword guidance
+#'   is printed and the call returns \code{NULL} invisibly.
 #' @export
 #' @examples
 #' \donttest{
-#' term <- c("Tp53", "Brca1", "Tet2")
-#' add_term <- c("stem cell", "mouse")
-#' l <- getPubmed(term, add_term, num = 30)
-#' # very easy to output
-#' expoSheet(l, data_name = term, filename = "test.xlsx", dir = tempfile())
+#' x <- getPubmed("TP53", "glioblastoma", num = 10, trend = TRUE)
+#' x$TP53$papers
+#' x$TP53$plot
+#' }
+#' \dontrun{
+#' # Run setModel() first for a question in natural language.
+#' question <- "Find original studies on BRCA1 in pancreatic cancer"
+#' x <- getPubmed(question = question, num = 10)
+#' x$BRCA1$query
 #' }
 getPubmed <- function(term = NULL, add_term = NULL, num = 100, evidence = FALSE,
                        aliases = NULL, publication_type = NULL, journal_issn = NULL,

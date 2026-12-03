@@ -2,18 +2,26 @@
 % Please edit documentation in R/importCP.R
 \name{importCP}
 \alias{importCP}
-\title{Import 'clusterProfiler' result}
+\title{Import a clusterProfiler enrichment result}
 \usage{
 importCP(object, type = c("go", "gsea", "other"))
 }
 \arguments{
 \item{object}{clusterProfiler object.}
 
-\item{type}{object type from "go", "gsea" and "other". "other" includes ORA (over-representation analysis) of KEGG, DOSE,...}
+\item{type}{Use \code{"go"} for GO ORA, \code{"gsea"} for GSEA, or
+\code{"other"} for other ORA results such as KEGG.}
 }
 \value{
-`data.frame`
+ORA returns a pathway data frame for \code{plotEnrich()}. GSEA returns a list
+  with the \code{gsea_df} pathway table, ranking and gene sets for \code{plotGSEA()}.
 }
 \description{
-Import 'clusterProfiler' result
+Convert clusterProfiler ORA or GSEA results for Genekitr plotting.
+}
+\examples{
+\dontrun{
+# ego is a clusterProfiler enrichGO() result.
+plotEnrich(importCP(ego, type = "go"), plot_type = "dot")
+}
 }

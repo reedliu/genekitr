@@ -1,37 +1,28 @@
-#' Volcano plot for differential expression analysis
+#' Plot differential expression as a volcano plot
 #'
+#' Show effect size and statistical evidence together and label genes of interest.
 #' @param deg_df DEG dataframe with gene id, logFC and stat(e.g. pvalue/qvalue).
 #' @param stat_metric Statistic metric from "pvalue" or "p.adjust".
 #' @param stat_cutoff Statistic cutoff, default is 0.05.
 #' @param logFC_cutoff Log2 fold change cutoff, default is 1 which is actually 2 fold change.
-#' @param up_color Color of up-regulated genes, default is "dark red".
-#' @param down_color Color of down-regulated genes, default is "dark blue".
+#' @param up_color Point color for genes passing the positive cutoffs.
+#' @param down_color Point color for genes passing the negative cutoffs.
 #' @param other_color Color of other genes, default is "black".
 #' @param show_gene Select genes to show, default is no genes to show.
 #' @param dot_size Volcano dot size, default is 1.75.
 #' @param alpha Volcano alpha degree, default is 0.4
-#' @param ... other arguments from `plot_theme` function
+#' @param ... other arguments from \code{plot_theme} function
 #'
 #' @importFrom dplyr mutate filter
 #' @importFrom ggplot2 ggplot geom_point scale_color_manual geom_hline geom_vline labs  xlim guides
 #'   guide_legend aes unit
-#' @return A ggplot object
+#' @return A ggplot object. Each point is a gene. The x-axis is log2 fold change and the
+#'   y-axis is minus log10 of the chosen P value. Colors mark genes that pass both
+#'   cutoffs.
 #' @export
 #' @examples
-#' \donttest{
-#' if(requireNamespace("ggrepel",quietly = T)){
-#' library(ggplot2)
-#' data(deg, package = "genekitr")
-#' plotVolcano(deg, "p.adjust", remove_legend = TRUE, dot_size = 3)
-#'
-#' # show some genes
-#' plotVolcano(deg, "p.adjust",
-#'   remove_legend = TRUE,
-#'   show_gene = c("CD36", "DUSP6", "IER3","CDH7")
-#' )
-#' }
-#' }
-#'
+#' data("deg", package = "genekitr")
+#' plotVolcano(deg, stat_metric = "p.adjust")
 plotVolcano <- function(deg_df,
                         stat_metric = c("p.adjust", "pvalue"),
                         stat_cutoff = 0.05,

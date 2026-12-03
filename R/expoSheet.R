@@ -1,5 +1,6 @@
-#' Export list of data sets into different 'Excel' sheets
+#' Write multiple tables to an Excel workbook
 #'
+#' Save named tables as separate worksheets for sharing or review.
 #' @param data_list List of datasets, including results from \code{genORA()}
 #'   and \code{genGSEA()}.
 #' @param data_name Character of data names.
@@ -10,16 +11,13 @@
 #' @importFrom openxlsx createWorkbook addWorksheet writeData createStyle addStyle setColWidths
 #'   saveWorkbook
 #'
-#' @return An Excel file. Enrichment results with provenance have an
-#'   additional analysis information worksheet.
+#' @return Writes an XLSX file in \code{dir}. For a \code{genGSEA()} result, the
+#'   worksheet contains \code{gsea_df}. When enrichment provenance is available, a
+#'   separate worksheet records the analysis settings.
 #' @export
 #' @examples
-#' library(openxlsx)
-#' expoSheet(
-#'   data_list = list(mtcars, ToothGrowth),
-#'   data_name = c("mtcars", "tooth"),
-#'   filename = "test.xlsx", dir = tempfile()
-#' )
+#' expoSheet(list(mtcars, ToothGrowth), c("Cars", "Teeth"),
+#'           filename = "tables.xlsx", dir = tempdir())
 expoSheet <- function(data_list,
                       data_name,
                       filename = NULL,

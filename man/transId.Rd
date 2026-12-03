@@ -2,7 +2,7 @@
 % Please edit documentation in R/transID.R
 \name{transId}
 \alias{transId}
-\title{Convert gene identifiers}
+\title{Convert gene IDs or expand pathway members}
 \usage{
 transId(
   id,
@@ -87,20 +87,21 @@ annotations also provide a \code{summary_source} column. Missing
 summaries are NA.}
 }
 \value{
-data frame, first column is input id and others are converted id.
-  With \code{fallback = "orgdb"} or a supplied reference, the \code{mapping_audit}
-  attribute contains per-input status, candidates, and annotation provenance.
-  A message reports the annotation version and its date when available.
-  Term lookups also return \code{term_name} and the original member ID
-  in \code{gene_id}, including members without a converted ID. Set
-  \code{keepNA = TRUE} to include terms without members.
+A data frame keyed by \code{input_id}, with columns for the requested IDs. An
+  input can have multiple matches. \code{keepNA = TRUE} retains unresolved inputs and
+  \code{addinfo = TRUE} adds available functional summaries. Pathway queries also
+  return the original member ID (\code{gene_id}) and \code{term_name}.
 }
 \description{
-Convert between gene symbols, Entrez, Ensembl, and UniProt identifiers, or
-expand gene-set terms into their member genes.
+Convert mixed symbols, aliases, Entrez, Ensembl and UniProt IDs to a common format
+for joins or enrichment. Supply a GO or KEGG term to retrieve its member genes.
 }
 \details{
-OrgDb checks inputs without a Genekitr Entrez result. It prefers
+Conversion evidence is available in the \code{mapping_audit}
+  attribute when supported by the reference. Check its candidates
+  before using an ambiguous mapping in downstream analysis.
+
+  OrgDb checks inputs without a Genekitr Entrez result. It prefers
   current symbols over aliases and uses the Ensembl namespace for Ensembl
   gene IDs. With \code{unique = TRUE}, a supplemental tie remains unresolved.
   Use \code{keepNA = TRUE} to retain unresolved inputs in the main table.
@@ -123,27 +124,9 @@ member conversion batches.
 }
 \examples{
 \donttest{
-# example1:
-transId(
-  id = c("Cyp2c23", "Fhit", "Gal3st2b", "Trp53", "Tp53"),
-  transTo = "ensembl", org = "mouse", keepNA = FALSE
-)
-
-## example2: input id with one-to-many mapping and fake one
-transId(
-  id = c("MMD2", "HBD", "RNR1", "TEC", "BCC7", "FAKEID", "TP53"),
-  transTo = c("entrez", "ensembl"), keepNA = TRUE
-)
-
-# example3: auto-recognize ensembl version number
-transId("ENSG00000141510.11", "symbol")
-
-# example4: search genes with case-insensitive
-transId(c('nc886','ezh2','TP53'),transTo = "ensembl",org = 'hs',unique = TRUE)
-transId("GO:0006915", "symbol")
-transId("mmu04110", "symbol", addinfo = TRUE)
+transId(c("TP53", "672", "ENSG00000146648"), c("symbol", "entrez"), keepNA = TRUE)
+transId("hsa04110", "symbol")
 }
-
 }
 \seealso{
 \code{explainBio()} for a concise explanation of selected genes.

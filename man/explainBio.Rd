@@ -2,7 +2,7 @@
 % Please edit documentation in R/explainBio.R
 \name{explainBio}
 \alias{explainBio}
-\title{Explain genes and pathways in plain language}
+\title{Explain genes and pathways in Chinese}
 \usage{
 explainBio(x, term = NULL, org = "human", geneset = NULL)
 }
@@ -20,24 +20,31 @@ table of term and gene IDs. Supply it with term IDs or with an enrichment
 result whose collection is unavailable.}
 }
 \value{
-A data frame for genes or terms. For enrichment results, a list
-with \code{pathways}, \code{evidence}, \code{genes}, and \code{note}.
-Original source text is included when available.
+A data frame for gene or pathway lookups, with the explanation and available
+  source text. For an enrichment result, \code{pathways} gives the explanations,
+  \code{evidence} gives the original statistics and \code{genes} gives the
+  contributing genes. Read these together when interpreting a pathway.
 }
 \description{
-Summarize a gene annotation or a pathway definition in Chinese with the
-local model selected by \code{setModel()}. For an enrichment result, keep
-the observed statistics and contributing genes beside the explanation.
+Use the local model selected with \code{setModel()} to summarize a gene's role or
+what a pathway represents.
 }
 \details{
 Gene explanations use available functional annotations. GO and
-KEGG explanations can use public definitions or listed pathway modules.
-WikiPathways can use the public pathway description.
-Other collections use the supplied definition when available and otherwise
-summarize the title and available gene symbols. The \code{basis} and
-\code{context} columns record the material used for the explanation.
-Term lookup sends only public GO, KEGG or WikiPathways IDs.
-Evidence for enrichment comes from the input result object.
+  KEGG explanations can use public definitions or listed pathway modules.
+  WikiPathways can use the public pathway description.
+  Other collections use the supplied definition when available and otherwise
+  summarize the title and available gene symbols. The \code{basis} and
+  \code{context} columns record the material used for the explanation.
+  Term lookup sends only public GO, KEGG or WikiPathways IDs.
+  Evidence for enrichment comes from the input result object.
+}
+\examples{
+\dontrun{
+setModel()
+explainBio(c("TP53", "BRCA1"))
+explainBio("hsa04110")
+}
 }
 \seealso{
 \code{genInfo()}, \code{transId()}, \code{setModel()}

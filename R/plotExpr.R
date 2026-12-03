@@ -1,21 +1,30 @@
-#' Plot pan-cancer expression from UCSC Xena
+#' Plot tumor and normal expression distributions
 #'
+#' Visualize expression for selected human genes and cancer types in UCSC Xena.
 #' @param id One or more human gene symbols or Ensembl gene IDs.
-#' @param study TCGA cancer codes, such as `c("LUAD", "LUSC")`.
-#'   Use `NULL` for all available cancer types.
-#' @param group One or more of `"tumor"`, `"tcga_normal"` and `"gtex_normal"`.
+#' @param study TCGA cancer codes, such as \code{c("LUAD", "LUSC")}.
+#'   Use \code{NULL} for all available cancer types.
+#' @param group One or more of \code{"tumor"}, \code{"tcga_normal"} and \code{"gtex_normal"}.
 #'   Defaults to all groups available for the selected atlas.
-#' @param atlas Use `"toil"` for TCGA and GTEx, or `"tcga"` for TCGA Pan-Cancer Atlas.
-#' @return A ggplot object. Its `data` contains the donor-level values.
-#' @details Values use the published scale for each atlas: `log2(TPM + 0.001)`
-#'   for Toil and `log2(norm_value + 1)` for Pan-Cancer Atlas.
+#' @param atlas Use \code{"toil"} for TCGA and GTEx, or \code{"tcga"} for TCGA Pan-Cancer Atlas.
+#' @return A ggplot object. Dots and lines mark each group's median and interquartile
+#'   range. \code{p$data} contains the donor-level expression values when the returned
+#'   plot is assigned to \code{p}.
+#' @details Toil uses \code{log2(TPM + 0.001)}. Pan-Cancer Atlas uses
+#'   \code{log2(norm_value + 1)}.
 #'   Multiple samples from the same donor within a group are summarized by
-#'   their median. Dots and lines mark the median and interquartile range.
+#'   their median.
 #'   The violin density uses observations between the 2.5th and 97.5th
 #'   percentiles. The median and interquartile range use all donor values.
 #'   Groups with fewer than ten donors are shown as individual points.
 #'   Cancers that use the same GTEx tissue share the reference distribution.
+#' @seealso \code{\link{geneExpr}()}
 #' @export
+#' @examples
+#' \donttest{
+#' p <- plotExpr("TFAP2A", study = c("LUAD", "LUSC"))
+#' head(p$data)
+#' }
 plotExpr <- function(id, study = NULL, group = c("tumor", "tcga_normal", "gtex_normal"),
                      atlas = "toil") {
   ids <- exprIds(id)

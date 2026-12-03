@@ -1,5 +1,7 @@
-#' Compare ORA across two gene-set releases
+#' Compare enrichment across gene-set releases
 #'
+#' Keep the input genes and background fixed to see how a change in annotation alters
+#' ORA.
 #' @param id Foreground gene IDs.
 #' @param universe Gene IDs eligible for selection.
 #' @param reference,comparison Two-column term and gene tables, or geneset
@@ -8,9 +10,9 @@
 #' @param min_gset_size,max_gset_size Inclusive size limits measured within
 #'   the supplied universe.
 #' @param fdr_cutoff Significance threshold for BH-adjusted P values.
-#' @return A list of term statistics, changes to members in the background,
-#'   summary counts, annotation metadata and parameters. A changed member
-#'   belonging to the foreground is flagged in \code{membership_changes}.
+#' @return A list. Read \code{terms} for statistics and changes in significance per
+#'   term. \code{membership_changes} identifies genes added or removed and flags those
+#'   in the selected list. \code{summary} counts gained and lost terms.
 #' @details Both releases are tested with the same supplied universe and
 #'   foreground. One-sided hypergeometric tests include size-eligible
 #'   terms with zero overlaps. BH correction is calculated for each full

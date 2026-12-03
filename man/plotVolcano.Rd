@@ -2,7 +2,7 @@
 % Please edit documentation in R/plotVolcano.R
 \name{plotVolcano}
 \alias{plotVolcano}
-\title{Volcano plot for differential expression analysis}
+\title{Plot differential expression as a volcano plot}
 \usage{
 plotVolcano(
   deg_df,
@@ -27,9 +27,9 @@ plotVolcano(
 
 \item{logFC_cutoff}{Log2 fold change cutoff, default is 1 which is actually 2 fold change.}
 
-\item{up_color}{Color of up-regulated genes, default is "dark red".}
+\item{up_color}{Point color for genes passing the positive cutoffs.}
 
-\item{down_color}{Color of down-regulated genes, default is "dark blue".}
+\item{down_color}{Point color for genes passing the negative cutoffs.}
 
 \item{other_color}{Color of other genes, default is "black".}
 
@@ -39,27 +39,17 @@ plotVolcano(
 
 \item{alpha}{Volcano alpha degree, default is 0.4}
 
-\item{...}{other arguments from `plot_theme` function}
+\item{...}{other arguments from \code{plot_theme} function}
 }
 \value{
-A ggplot object
+A ggplot object. Each point is a gene. The x-axis is log2 fold change and the
+  y-axis is minus log10 of the chosen P value. Colors mark genes that pass both
+  cutoffs.
 }
 \description{
-Volcano plot for differential expression analysis
+Show effect size and statistical evidence together and label genes of interest.
 }
 \examples{
-\donttest{
-if(requireNamespace("ggrepel",quietly = T)){
-library(ggplot2)
-data(deg, package = "genekitr")
-plotVolcano(deg, "p.adjust", remove_legend = TRUE, dot_size = 3)
-
-# show some genes
-plotVolcano(deg, "p.adjust",
-  remove_legend = TRUE,
-  show_gene = c("CD36", "DUSP6", "IER3","CDH7")
-)
-}
-}
-
+data("deg", package = "genekitr")
+plotVolcano(deg, stat_metric = "p.adjust")
 }

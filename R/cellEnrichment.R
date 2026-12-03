@@ -1,5 +1,7 @@
-#' Trace pathway enrichment from grouped differential expression results
+#' Trace enrichment to genes in each group
 #'
+#' Run ORA or GSEA on a grouped differential expression table and trace each
+#' contributing gene back to its input row.
 #' @param de Complete differential expression table with one group label per
 #'   cell type and contrast. Each row represents a gene tested in that group.
 #' @param geneset Term-to-gene table, or a collection with the table in
@@ -23,12 +25,10 @@
 #' @param ... Arguments passed to \code{compareORA()} or \code{compareGSEA()},
 #'   such as \code{min_gset_size} and \code{reference}.
 #'
-#' @return A grouped enrichment result with additional tables. \code{row_audit}
-#'   follows the input row order and records mapping, selection and inclusion
-#'   in the effective universe or ranking. \code{drivers} links observed ORA
-#'   contributors or GSEA leading-edge genes to input rows and statistics.
-#'   \code{mapping} contains the mapping decisions and candidate evidence.
-#'   Pass the result directly to \code{exportEnrich()} for review and replay.
+#' @return A list. Start with \code{results} for pathway statistics by group.
+#'   \code{drivers} identifies ORA contributors or GSEA leading-edge genes and links
+#'   them to the original statistics. \code{row_audit} explains mapping, selection and
+#'   exclusions. Pass the fit to \code{geneContext()} to inspect a single gene.
 #' @details The caller declares input completeness. When a reference is supplied,
 #'   strict ID mapping excludes unresolved inputs. All rows that resolve to the
 #'   same gene within a group are excluded and flagged as \code{duplicate_gene}.

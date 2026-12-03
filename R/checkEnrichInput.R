@@ -1,8 +1,6 @@
-#' Diagnose enrichment inputs before running ORA or GSEA
+#' Check inputs before enrichment
 #'
-#' Inspect inputs without downloading annotations, converting identifiers,
-#' changing scores, dropping rows, or running statistical tests.
-#'
+#' Check IDs, background, ranking and gene-set coverage before running ORA or GSEA.
 #' @param gene For GSEA, a named numeric ranking vector in decreasing order.
 #'   For ORA, a character or numeric vector of foreground gene identifiers.
 #' @param method Either \code{"GSEA"} or \code{"ORA"}.
@@ -20,11 +18,10 @@
 #'   (\code{"annotated"}) or all IDs in an explicit universe
 #'   (\code{"supplied"}).
 #'
-#' @return A list containing \code{ready} (no detected error-level findings),
-#'   \code{issues}, \code{input_audit}, \code{background_audit}, \code{summary},
-#'   \code{term_coverage}, and \code{metadata}. Readiness is not a certificate of
-#'   statistical or biological validity. Every input row is retained.
-#'
+#' @return A list. Read \code{ready} for whether the checks found any errors, then
+#'   \code{issues} for what to fix. \code{input_audit} and \code{background_audit}
+#'   identify affected rows. \code{term_coverage} shows how many members are available
+#'   per term when gene sets are supplied.
 #' @details With gene sets provided, coverage uses unique valid foreground IDs
 #'   or finite-ranked IDs. ORA effective background is the intersection of valid
 #'   unique background IDs and annotated IDs; without a supplied background,

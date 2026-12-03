@@ -2,16 +2,23 @@
 % Please edit documentation in R/asEnrichdat.R
 \name{as.enrichdat}
 \alias{as.enrichdat}
-\title{Modify dataframe for enrichment plot}
+\title{Standardize enrichment table columns}
 \usage{
 as.enrichdat(enrich_df)
 }
 \arguments{
-\item{enrich_df}{Enrichment analysis `data.frame` result.}
+\item{enrich_df}{Enrichment analysis \code{data.frame} result.}
 }
 \value{
-`data.frame`
+A data frame with recognized columns renamed to Genekitr conventions, such as
+  \code{Description}, \code{Count} and \code{p.adjust}. Available ratio columns are
+  converted to numeric values.
 }
 \description{
-To make sure colname contains Description, Count, FoldEnrich/GeneRatio, pvalue/qvalue/p.adjust
+Prepare an existing enrichment table for \code{plotEnrich()}.
+}
+\examples{
+\dontrun{
+plotEnrich(as.enrichdat(enrichment_table), plot_type = "dot")
+}
 }

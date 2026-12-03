@@ -2,7 +2,7 @@
 % Please edit documentation in R/simGO.R
 \name{simGO}
 \alias{simGO}
-\title{Simplify GO enrichment result}
+\title{Reduce redundancy in GO results}
 \usage{
 simGO(
   enrich_df,
@@ -12,19 +12,26 @@ simGO(
 )
 }
 \arguments{
-\item{enrich_df}{GO enrichment analysis of `genORA()` result.}
+\item{enrich_df}{GO enrichment analysis of \code{genORA()} result.}
 
-\item{sim_method}{Method of calculating the similarity between nodes, one of one of "Resnik",
-"Lin", "Rel", "Jiang" , "Wang" methods.}
+\item{sim_method}{GO semantic similarity method. Choose "Resnik", "Lin",
+"Rel", "Jiang" or "Wang".}
 
-\item{org}{Organism name from `biocOrg_name`.}
+\item{org}{Organism name from \code{biocOrg_name}.}
 
 \item{ont}{One of "bp", "mf", and "cc".}
 }
 \value{
-A `data.frame` contains simplified GO terms.
+A data frame of representative GO terms and their enrichment statistics. Use
+  it for a shorter table or plot.
 }
 \description{
-The Gene Ontology (GO) is a major bioinformatics initiative to unify the representation of gene and gene product
-attributes across all species.
+Group related GO terms by semantic similarity to make a long enrichment table easier
+to read.
+}
+\examples{
+\dontrun{
+# ego is a GO enrichment table from genORA().
+plotEnrich(simGO(ego, org = "human", ont = "bp"), plot_type = "bar")
+}
 }

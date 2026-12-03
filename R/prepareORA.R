@@ -1,5 +1,7 @@
-#' Prepare ORA inputs from differential expression results
+#' Prepare selected genes and backgrounds for ORA
 #'
+#' Build each group's selected list and eligible background from a differential
+#' expression table.
 #' @param de Data frame with one row per gene and group. Supply the complete
 #'   result tables, including genes above the adjusted P value cutoff.
 #' @param gene_col,group_col,effect_col,p_adjust_col Column names for the
@@ -12,9 +14,9 @@
 #'   (\code{"down"}), or both directions. Zero effects stay in the
 #'   universe when their statistics are available.
 #'
-#' @return A list with named \code{gene_lists} and \code{universe} lists for
-#'   \code{compareORA()}, a row-level \code{audit}, group counts in
-#'   \code{summary} and \code{settings}.
+#' @return A list. \code{gene_lists} and \code{universe} are ready for
+#'   \code{compareORA()}. \code{audit} records whether each input gene was selected or
+#'   eligible. \code{summary} gives counts by group.
 #' @details Genes with finite effects and adjusted P values are eligible
 #'   unless excluded by \code{eligible_col}. Missing or blank IDs are
 #'   flagged and excluded. A gene with an unavailable statistic cannot

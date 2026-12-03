@@ -1,5 +1,6 @@
-#' Compare over-representation analyses across groups
+#' Compare ORA results across groups
 #'
+#' Test selected genes in each group and inspect which genes contribute to each pathway.
 #' @param gene_lists Named list of foreground gene ID vectors, one per group
 #'   or analysis configuration. Use identifiers in a common namespace.
 #' @param universe Experimental universe of genes eligible for selection.
@@ -17,12 +18,10 @@
 #' @param fdr_cutoff Threshold for the \code{significant} column.
 #' @param reference Optional name of a group for descriptive comparisons.
 #'
-#' @return A list with one row per group and term in \code{results}, group
-#'   counts in \code{groups}, one row per contributing gene in
-#'   \code{contributors}, input checks in \code{diagnostics}, and optional
-#'   \code{comparison} against the reference group. \code{inputs} stores the
-#'   arguments for replay with \code{do.call(compareORA, result$inputs)}.
-#'
+#' @return A list. \code{results} gives one row per group and term with overlap, test
+#'   status and adjusted P value. \code{contributors} lists the overlapping genes. With
+#'   \code{reference}, \code{comparison} summarizes changes in contributing genes and
+#'   significance across groups.
 #' @details Each group uses a one-sided hypergeometric test with unique
 #'   foreground IDs. All size-eligible terms enter adjustment, including
 #'   terms with zero overlaps. Groups with invalid foreground IDs or IDs

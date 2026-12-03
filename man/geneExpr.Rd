@@ -2,10 +2,16 @@
 % Please edit documentation in R/geneExpr.R
 \name{geneExpr}
 \alias{geneExpr}
-\title{Look up gene expression in human and mouse datasets}
+\title{Look up gene expression across tissues or cohorts}
 \usage{
-geneExpr(id, atlas = "toil", study = NULL, tissue = NULL, org = "human",
-         output = "simple")
+geneExpr(
+  id,
+  atlas = "toil",
+  study = NULL,
+  tissue = NULL,
+  org = "human",
+  output = "simple"
+)
 }
 \arguments{
 \item{id}{One or more gene symbols or source-supported gene IDs. A single
@@ -30,49 +36,46 @@ such as \code{"Cerebrum"} or \code{c("Heart", "Lung")}. Names ignore case.}
 \item{org}{Species, \code{"human"} or \code{"mouse"}.}
 
 \item{output}{\code{"simple"} (default) for expression values with group labels
-or \code{"full"} for the detailed expression table. \code{"data"} is an alias for
-\code{"full"}. Use \code{"contrast"} for cancer comparisons, \code{"top"} for expression
-peaks, \code{"activation"} for DICE T-cell comparisons, \code{"status"} for lookup
-details, or \code{"sources"} for reference metadata.
-The former \code{"list"} option now returns the full table.}
+  or \code{"full"} for the detailed expression table. \code{"data"} is an alias for
+  \code{"full"}. Use \code{"contrast"} for cancer comparisons, \code{"top"} for
+expression
+  peaks, \code{"activation"} for DICE T-cell comparisons, \code{"status"} for lookup
+  details, or \code{"sources"} for reference metadata.
+  The former \code{"list"} option now returns the full table.}
 }
 \value{
-A data frame. For a single Toil or TCGA Pan-Cancer Atlas query,
-the simple table shows one row per gene and cancer with donor medians
-for tumor and TCGA adjacent normal. Toil adds a column for GTEx normal
-on its published \code{log2(TPM + 0.001)} scale. Other simple queries return
-one row per gene and measured group. Multiple atlases include the
-source label and unit for each row. The full table includes input IDs,
-expression units and any available group statistics or sample counts.
-Source and lookup messages are printed separately.
+A data frame. \code{simple} gives expression and group labels. A single Toil
+  or Xena TCGA Pan-Cancer Atlas query shows donor medians by cancer, with Toil adding
+  the corresponding GTEx normal tissue. \code{full} gives input IDs, units and
+  available group statistics. Multi-atlas queries label the source and unit in every
+  row.
 }
 \description{
-Look up gene expression in human and mouse datasets
+Find where a gene is expressed using human or mouse references for cancer,
+development or immunity.
 }
 \details{
-GTEx v8 returns tissue median TPM. HPA returns immune-cell nTPM
-and cell-type nCPM from its single-cell atlas. Within each of these
-sources, \code{top} shows up to three ranks of positive expression and the
-number of groups at or above half the peak. Ties share the same rank.
-BrainSpan returns brain-region summaries by developmental stage.
-DICE returns source mean TPM across 15 immune cell types and conditions.
-\code{activation} compares the reported means for resting and activated naive
-CD4 and CD8 T cells. The fetal atlas returns expression (CPM) and the
-fraction of cells with detectable expression within each organ and cell
-type. Fetal peaks are ranked within each organ.
-For Xena, \code{contrast} compares donor medians in primary tumor and solid
-tissue normal within each cancer type on the published log2(norm_value
-+ 1) scale. When both sample types are available for the same donor,
-it also gives the median within-donor difference. Counts below ten
-flag limited group or paired evidence. \code{opposite_direction} flags
-disagreement between the paired and overall directions. Differences
-are descriptive.
-Toil also provides detailed comparisons with an anatomically selected
-GTEx tissue in \code{contrast}. \code{direction} summarizes
-the signs of the available differences, and \code{comparisons} gives their
-number. \code{gtex_status} reports missing or sparse GTEx controls.
-Mouse tumor profiles summarize bulk TPM for 12 syngeneic models by
-experimental condition. Mouse developmental profiles report sagittal
-in situ hybridization expression energy by brain structure and age.
-Mouse immune profiles report median CPM by ImmGen population.
+GTEx tissue medians use TPM. The Toil scale is
+  \code{log2(TPM + 0.001)} and the TCGA Pan-Cancer Atlas scale is
+  \code{log2(norm_value + 1)}. A missing comparator is \code{NA}.
+
+  \code{contrast} adds descriptive differences and donor counts. \code{delta}
+  subtracts the TCGA normal median from the tumor median. \code{paired_delta}
+  summarizes within-donor differences. For Toil, \code{gtex_delta} uses the
+  matched GTEx tissue. Counts below ten indicate sparse groups.
+
+  \code{top} shows up to three positive ranks per supported atlas and gene.
+  The fetal atlas ranks within organs and gives \code{detected_fraction},
+  the fraction of cells with detectable expression. DICE \code{activation}
+  compares resting and activated naive CD4 and CD8 T cells.
+}
+\examples{
+\donttest{
+x <- geneExpr("TFAP2A", atlas = "gtex")
+head(x)
+geneExpr("TFAP2A", study = "LUAD", output = "full")
+}
+}
+\seealso{
+\code{\link{plotExpr}()}
 }

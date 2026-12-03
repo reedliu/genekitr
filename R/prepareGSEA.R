@@ -1,5 +1,6 @@
-#' Prepare complete GSEA rankings from differential expression results
+#' Prepare gene rankings for GSEA
 #'
+#' Use signed statistics from all tested genes to build one ranking per group.
 #' @param de Data frame containing the differential expression results.
 #' @param score_col Name of the numeric ranking statistic column, such as a
 #'   signed Wald statistic. Its sign determines the enrichment direction.
@@ -8,8 +9,9 @@
 #' @param ranked_scope Whether the input is complete, significance-filtered,
 #'   or of unknown scope.
 #'
-#' @return A list of named \code{rankings}, a row-level \code{audit}, group
-#'   \code{summary} and the declared \code{ranked_scope}.
+#' @return A list. \code{rankings} holds named numeric vectors for \code{compareGSEA()}.
+#'   \code{audit} records each input row's rank or reason for exclusion, and
+#'   \code{summary} gives counts by group.
 #' @details Missing genes, nonfinite scores and ineligible rows are recorded
 #'   in the audit. Duplicate gene IDs in the retained ranking require explicit
 #'   resolution. Ties preserve input row order. The ranking uses the supplied

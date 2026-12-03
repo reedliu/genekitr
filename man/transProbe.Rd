@@ -2,7 +2,7 @@
 % Please edit documentation in R/transProbe.R
 \name{transProbe}
 \alias{transProbe}
-\title{Transform probe id to symbol, entrezid,  ensembl or uniprot.}
+\title{Map microarray probes to gene IDs}
 \usage{
 transProbe(id, transTo, org = "human", platform = NULL)
 }
@@ -12,13 +12,19 @@ transProbe(id, transTo, org = "human", platform = NULL)
 \item{transTo}{Transform to what type. User could select one or more from
 "symbol", "entrez", "ensembl" or "uniprot."}
 
-\item{org}{'human'.}
+\item{org}{Species. Use \code{human}, \code{mouse} or \code{rat}.}
 
 \item{platform}{Probe platform. If NULL, program will detect automatically.}
 }
 \value{
-data frame, first column is probe id and others are converted id.
+A data frame with the probe ID and requested gene identifier columns. Use the
+  probe column to join the mapping back to the original expression table.
 }
 \description{
-Transform probe id to symbol, entrezid,  ensembl or uniprot.
+Convert probe identifiers before joining expression data to gene annotations.
+}
+\examples{
+\donttest{
+transProbe(c("202763_at", "201746_at"), "symbol", org = "human")
+}
 }

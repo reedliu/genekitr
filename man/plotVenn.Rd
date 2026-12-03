@@ -2,7 +2,7 @@
 % Please edit documentation in R/plotVenn.R
 \name{plotVenn}
 \alias{plotVenn}
-\title{Venn plot for groups of genes}
+\title{Plot overlap between gene lists}
 \usage{
 plotVenn(
   venn_list,
@@ -14,10 +14,9 @@ plotVenn(
 )
 }
 \arguments{
-\item{venn_list}{A list of gene id.}
+\item{venn_list}{A named list of gene ID vectors.}
 
-\item{use_venn}{Logical, use venn to plot, default is `TRUE`, the other
-option is upsetplot for large list.}
+\item{use_venn}{Set to \code{FALSE} for an UpSet plot with many lists.}
 
 \item{color}{Colors for gene lists, default is NULL.}
 
@@ -25,43 +24,16 @@ option is upsetplot for large list.}
 
 \item{venn_percent}{Logical to show both number and percentage in venn plot.}
 
-\item{...}{other arguments transfer to `plot_theme` function}
+\item{...}{other arguments transfer to \code{plot_theme} function}
 }
 \value{
-A ggplot object
+A plot object showing counts of shared and unique genes. In the UpSet view,
+  the connected dots identify the sets in each intersection.
 }
 \description{
-If gene group over 4, plot will be visulized using UpSet plot.
+Use a Venn diagram or UpSet plot to see which gene lists share members.
 }
 \examples{
-k1 = requireNamespace("ComplexUpset",quietly = TRUE)
-k2 = requireNamespace("ggsci",quietly = TRUE)
-k3 = requireNamespace("RColorBrewer",quietly = TRUE)
-if(k1&k2&k3){
-library(ggplot2)
-set1 <- paste0(rep("gene", 30), sample(1:1000, 30))
-set2 <- paste0(rep("gene", 40), sample(1:1000, 40))
-set3 <- paste0(rep("gene", 50), sample(1:1000, 50))
-set4 <- paste0(rep("gene", 60), sample(1:1000, 60))
-set5 <- paste0(rep("gene", 70), sample(1:1000, 70))
-sm_gene_list <- list(gset1 = set1, gset2 = set2, gset3 = set3)
-la_gene_list <- list(
-  gset1 = set1, gset2 = set2, gset3 = set3,
-  gset4 = set4, gset5 = set5
-)
-plotVenn(sm_gene_list,
-  use_venn = TRUE,
-  alpha_degree = 0.5,
-  main_text_size = 3,
-  border_thick = 0,
-  venn_percent = TRUE
-)
-plotVenn(la_gene_list,
-  use_venn = FALSE,
-  main_text_size = 15,
-  legend_text_size = 8,
-  legend_position = 'left'
-)
-}
-
+plotVenn(list(Tumor = c("TP53", "EGFR"), Normal = c("TP53", "BRCA1")),
+         color = c("#B2182B", "#2166AC"))
 }

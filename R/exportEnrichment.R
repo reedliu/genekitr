@@ -1,5 +1,6 @@
-#' Export a grouped enrichment run for review and replay
+#' Export a grouped enrichment run
 #'
+#' Save results, inputs and settings together for review or to rerun a grouped analysis.
 #' @param fit Result from \code{compareORA()}, \code{compareGSEA()}, or
 #'   \code{cellEnrich()}.
 #' @param dir Path to a new directory for the export.
@@ -9,12 +10,19 @@
 #'   include \code{mapping} and \code{candidates} tables. By default, an audit
 #'   attached to \code{fit} is exported when available.
 #'
-#' @return Invisibly, the absolute path to the completed export.
+#' @return Invisibly returns the absolute output directory. The directory contains
+#'   tab-separated result tables, the saved run and a manifest. Open \code{results.tsv}
+#'   to review pathway statistics.
 #' @details The archive contains tabular results and diagnostics, a saved
 #'   R object with analysis arguments and annotation, a software manifest,
 #'   file checksums and a replay script. The script verifies the archived
 #'   files and reruns inference with the installed Genekitr package.
 #' @export
+#' @examples
+#' \dontrun{
+#' # fit is returned by compareORA(), compareGSEA() or cellEnrich().
+#' exportEnrich(fit, tempfile("enrichment-"))
+#' }
 exportEnrich <- function(fit, dir, provenance = NULL, mapping = NULL) {
   method <- enrichmentRunMethod(fit)
   if (is.null(mapping)) mapping <- fit$mapping

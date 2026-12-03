@@ -1,12 +1,20 @@
-#' Import 'shinyGO' web result
+#' Import a ShinyGO enrichment report
 #'
+#' Read a ShinyGO enrichment export for plotting in Genekitr.
 #' @param shinygo_file ShinyGO result file.
 #'
 #' @importFrom dplyr select mutate relocate
 #' @importFrom stats setNames
 #' @importFrom rlang .data
-#' @return  `data.frame`
+#' @return A data frame with one row per pathway. \code{Count} is the number of matching
+#'   genes, \code{FoldEnrich} is the reported fold enrichment and \code{qvalue} is the
+#'   reported FDR. Pass the table to \code{plotEnrich()}.
 #' @export
+#' @examples
+#' \dontrun{
+#' x <- importShinygo("shinygo_results.csv")
+#' plotEnrich(x, plot_type = "dot", stats_metric = "qvalue")
+#' }
 
 importShinygo <- function(shinygo_file) {
   if (!requireNamespace("rio", quietly = TRUE)) {

@@ -2,7 +2,7 @@
 % Please edit documentation in R/geneContext.R
 \name{geneContext}
 \alias{geneContext}
-\title{Inspect gene evidence from an analysis and public sources}
+\title{Inspect the evidence for one gene}
 \usage{
 geneContext(
   fit = NULL,
@@ -17,27 +17,28 @@ geneContext(
 public-source query.}
 
 \item{gene_id}{One canonical gene ID in the gene-set namespace for a
-supplied `fit`. Public atlases accept a human gene symbol or Ensembl gene
+supplied \code{fit}. Public atlases accept a human gene symbol or Ensembl gene
 ID. TCGA also accepts Entrez Gene IDs.}
 
-\item{atlas}{Optional public datasets. Use `"gtex"` for GTEx v8 tissue
-medians, `"tcga"` for a TCGA study in cBioPortal, or `"immune"` for
+\item{atlas}{Optional public datasets. Use \code{"gtex"} for GTEx v8 tissue
+medians, \code{"tcga"} for a TCGA study in cBioPortal, or \code{"immune"} for
 Human Protein Atlas Blood Atlas specificity. Supply one name or a vector.}
 
 \item{study}{TCGA PanCancer Atlas study identifier. Defaults to the breast
 cancer study. Set this to the study that matches the research question.}
 
 \item{literature}{Optional disease or model phrases to pass to
-`getPubmed(evidence = TRUE)`. Use a symbol or a gene resolved by an atlas.}
+\code{getPubmed(evidence = TRUE)}. Use a symbol or a gene resolved by an atlas.}
 }
 \value{
-A list with the gene ID, coverage per group, original DE statistics,
-  mapping decisions, unresolved candidate evidence, and pathways driven by the gene.
-  Pathway rows include the term's test status and adjusted P value. Requested
-  public sources and literature are included with their provenance.
+A list. For an analysis, \code{coverage} shows which groups have input
+  evidence, \code{rows} gives the original statistics and \code{pathways} lists the
+  pathways the gene helped drive. For public queries, \code{atlas} holds each
+  source's data and \code{literature} holds PubMed evidence when requested.
 }
 \description{
-Inspect gene evidence from an analysis and public sources
+Trace a gene through a \code{cellEnrich()} result or look up a human gene in public
+sources.
 }
 \details{
 Coverage distinguishes observed rows, unresolved mapping candidates
@@ -48,6 +49,12 @@ Coverage distinguishes observed rows, unresolved mapping candidates
   Blood Atlas may report a specificity classification without cell-level
   values. Its cell values, when available, cover the reported enriched cells.
   The TCGA sample-level values come from the selected expression profile.
+}
+\examples{
+\donttest{
+x <- geneContext("TP53", atlas = "gtex")
+head(x$atlas$gtex$data)
+}
 }
 \seealso{
 \code{cellEnrich()}

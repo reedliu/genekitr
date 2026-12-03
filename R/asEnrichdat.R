@@ -1,14 +1,19 @@
-#' Modify dataframe for enrichment plot
+#' Standardize enrichment table columns
 #'
-#' To make sure colname contains Description, Count, FoldEnrich/GeneRatio, pvalue/qvalue/p.adjust
-#'
-#' @param enrich_df Enrichment analysis `data.frame` result.
+#' Prepare an existing enrichment table for \code{plotEnrich()}.
+#' @param enrich_df Enrichment analysis \code{data.frame} result.
 #'
 #' @importFrom stringr str_remove_all str_split str_remove
 #' @importFrom dplyr mutate pull
 #' @importFrom rlang .data
-#' @return  `data.frame`
+#' @return A data frame with recognized columns renamed to Genekitr conventions, such as
+#'   \code{Description}, \code{Count} and \code{p.adjust}. Available ratio columns are
+#'   converted to numeric values.
 #' @export
+#' @examples
+#' \dontrun{
+#' plotEnrich(as.enrichdat(enrichment_table), plot_type = "dot")
+#' }
 
 as.enrichdat <- function(enrich_df) {
 

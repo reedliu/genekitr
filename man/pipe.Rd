@@ -12,9 +12,13 @@ lhs \%>\% rhs
 \item{rhs}{A function call using the magrittr semantics.}
 }
 \value{
-The result of calling `rhs(lhs)`.
+The value returned by the right-hand call.
 }
 \description{
-See \code{magrittr::\link[magrittr:pipe]{\%>\%}} for details.
+Pass the left-hand result into the first argument of the next call.
+Use \code{.} to place it in a different argument.
+}
+\examples{
+c(2, 4, 8) \%>\% mean()
 }
 \keyword{internal}

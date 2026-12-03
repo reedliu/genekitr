@@ -2,7 +2,7 @@
 % Please edit documentation in R/genORA.R
 \name{genORA}
 \alias{genORA}
-\title{Gene Over-Representation Enrichment Analysis}
+\title{Test a selected gene list for pathway enrichment}
 \usage{
 genORA(
   id,
@@ -19,8 +19,8 @@ genORA(
 \arguments{
 \item{id}{A vector of gene id which can be entrezid, ensembl, symbol or uniprot.}
 
-\item{geneset}{Gene set is a two-column data.frame with term id and gene id.
-Please use package `geneset` to select available gene set or make new one.}
+\item{geneset}{A collection from the \pkg{geneset} package, with term
+membership in \code{geneset} and term names in \code{geneset_name}.}
 
 \item{group_list}{A list of gene group information, default is NULL.}
 
@@ -41,27 +41,21 @@ default is 500.}
 geneset will be used as background.}
 }
 \value{
-A data frame. The \code{annotation} and \code{enrichment_provenance}
-attributes record the gene set, parameters, and effective background.
+A data frame with one row per reported pathway and group. \code{Count} counts
+  selected pathway members, \code{geneID} names them and \code{p.adjust} accounts for
+  multiple testing. The background and analysis settings are stored in the
+  \code{enrichment_provenance} attribute. Use \code{plotEnrich()} to display selected
+  rows.
 }
 \description{
-Gene Over-Representation Enrichment Analysis
+Find pathways with more selected genes than expected from the eligible background.
 }
 \examples{
 \donttest{
-# only gene ids
-data(geneList, package = "genekitr")
-id <- names(geneList)[abs(geneList) > 1]
-gs <- geneset::getGO(org = "human",ont = "mf",data_dir = tempdir())
-ora <- genORA(id, geneset = gs)
-
-# gene id with groups
-id <- c(head(names(geneList), 50), tail(names(geneList), 50))
-group <- list(
-  group1 = c(rep("up", 50), rep("down", 50)),
-  group2 = c(rep("A", 20), rep("B", 30))
-)
-gora <- genORA(id, geneset = gs, group_list = group)
-
+data("geneList", package = "genekitr")
+gs <- geneset::getKEGG("hsa")
+hits <- names(geneList)[abs(geneList) > 1.5]
+ora <- genORA(hits, gs, universe = names(geneList))
+head(ora[c("Description", "Count", "p.adjust")])
 }
 }

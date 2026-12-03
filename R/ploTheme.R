@@ -1,25 +1,22 @@
-#' Themes for all plots
+#' Style a ggplot figure
 #'
-#' Change ggplot text, font, legend and border
-#'
+#' Set typography, borders, grid and legend to give figures a consistent appearance.
 #' @param main_text_size Numeric, main text size
 #' @param legend_text_size Numeric, legend text size
 #' @param font_type Character, specify the plot text font family, default is "sans".
-#' @param border_thick Numeric, border thickness, default is 1.
-#' If set 0, remove both border and ticks.
-#' @param remove_grid Logical, remove background grid lines, default is FALSE.
+#' @param border_thick Border thickness. Use zero to remove border and ticks.
+#' @param remove_grid Remove the background grid. Defaults to TRUE.
 #' @param remove_border Logical, remove border line, default is FALSE.
 #' @param remove_main_text Logical, remove all axis text, default is FALSE.
 #' @param remove_legend_text Logical, remove all legend text, default is FALSE.
 #' @param remove_legend Logical, remove entire legend, default is FALSE.
-#' @return ggplot theme
+#' @return A ggplot theme. Add it with \code{+} to style a plot.
 #' @importFrom ggplot2 theme_bw theme margin unit element_text element_rect element_line
 #' @importFrom rlang .data
 #' @examples
-#' library(ggplot2)
-#' ggplot(mtcars, aes(x = wt, y = mpg)) +
-#'   geom_point() +
-#'   plot_theme(font_type = "Times", border_thick = 2)
+#' ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
+#'   ggplot2::geom_point() +
+#'   plot_theme(main_text_size = 10)
 #' @export
 plot_theme <- function(main_text_size = 8,
                        legend_text_size = 6,

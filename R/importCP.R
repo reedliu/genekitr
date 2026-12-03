@@ -1,12 +1,20 @@
-#' Import 'clusterProfiler' result
+#' Import a clusterProfiler enrichment result
 #'
+#' Convert clusterProfiler ORA or GSEA results for Genekitr plotting.
 #' @param object clusterProfiler object.
-#' @param type object type from "go", "gsea" and "other". "other" includes ORA (over-representation analysis) of KEGG, DOSE,...
+#' @param type Use \code{"go"} for GO ORA, \code{"gsea"} for GSEA, or
+#'   \code{"other"} for other ORA results such as KEGG.
 #'
 #' @importFrom dplyr pull mutate rename relocate select
 #' @importFrom rlang .data
-#' @return  `data.frame`
+#' @return ORA returns a pathway data frame for \code{plotEnrich()}. GSEA returns a list
+#'   with the \code{gsea_df} pathway table, ranking and gene sets for \code{plotGSEA()}.
 #' @export
+#' @examples
+#' \dontrun{
+#' # ego is a clusterProfiler enrichGO() result.
+#' plotEnrich(importCP(ego, type = "go"), plot_type = "dot")
+#' }
 
 importCP <- function(object,
                      type = c('go','gsea','other')) {

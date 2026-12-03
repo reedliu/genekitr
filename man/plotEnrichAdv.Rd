@@ -2,7 +2,7 @@
 % Please edit documentation in R/plotEnrichAdv.R
 \name{plotEnrichAdv}
 \alias{plotEnrichAdv}
-\title{Advanced Plot for  gene enrichment analysis of ORA method}
+\title{Plot enrichment for up and down gene lists}
 \usage{
 plotEnrichAdv(
   up_enrich_df,
@@ -18,9 +18,9 @@ plotEnrichAdv(
 )
 }
 \arguments{
-\item{up_enrich_df}{Enrichment analysis `data.frame` for up-regulated genes.}
+\item{up_enrich_df}{Enrichment analysis \code{data.frame} for up-regulated genes.}
 
-\item{down_enrich_df}{Enrichment analysis `data.frame` for down-regulated genes.}
+\item{down_enrich_df}{Enrichment analysis \code{data.frame} for down-regulated genes.}
 
 \item{plot_type}{Choose from "one" and "two". "One" represents both up and down pathways are plotted
 together; "two" represents up and down are plotted seperately.}
@@ -38,16 +38,18 @@ together; "two" represents up and down are plotted seperately.}
 
 \item{color}{Plot colors.}
 
-\item{...}{other arguments from `plot_theme` function}
+\item{...}{other arguments from \code{plot_theme} function}
 }
 \value{
-A ggplot object
+A ggplot object. Bars show the chosen \code{term_metric} for each pathway.
+  Use \code{plot_type} to show the two lists together or in separate panels.
 }
 \description{
-Over-representation analysis (ORA) is a simple method for objectively deciding whether a set of variables of
-known or suspected biological relevance, such as a gene set or pathway, is more prevalent in a set of variables
-of interest than we expect by chance.
+Display ORA results from up- and down-regulated gene lists on one figure.
 }
-\details{
-Both up and down regulated pathways could be plotted in one figure as two-side barplot
+\examples{
+\dontrun{
+# up and down are ORA tables from separate gene lists.
+plotEnrichAdv(head(up, 10), head(down, 10), color = c("#B2182B", "#2166AC"))
+}
 }

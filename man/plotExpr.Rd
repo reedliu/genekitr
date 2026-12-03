@@ -2,10 +2,14 @@
 % Please edit documentation in R/plotExpr.R
 \name{plotExpr}
 \alias{plotExpr}
-\title{Plot pan-cancer expression from UCSC Xena}
+\title{Plot tumor and normal expression distributions}
 \usage{
-plotExpr(id, study = NULL, group = c("tumor", "tcga_normal", "gtex_normal"),
-         atlas = "toil")
+plotExpr(
+  id,
+  study = NULL,
+  group = c("tumor", "tcga_normal", "gtex_normal"),
+  atlas = "toil"
+)
 }
 \arguments{
 \item{id}{One or more human gene symbols or Ensembl gene IDs.}
@@ -19,18 +23,29 @@ Defaults to all groups available for the selected atlas.}
 \item{atlas}{Use \code{"toil"} for TCGA and GTEx, or \code{"tcga"} for TCGA Pan-Cancer Atlas.}
 }
 \value{
-A ggplot object. Its \code{data} contains the donor-level values.
+A ggplot object. Dots and lines mark each group's median and interquartile
+  range. \code{p$data} contains the donor-level expression values when the returned
+  plot is assigned to \code{p}.
 }
 \description{
-Plot pan-cancer expression from UCSC Xena.
+Visualize expression for selected human genes and cancer types in UCSC Xena.
 }
 \details{
-Values use the published scale for each atlas: \code{log2(TPM + 0.001)}
-for Toil and \code{log2(norm_value + 1)} for Pan-Cancer Atlas.
-Multiple samples from the same donor within a group are summarized by
-their median. Dots and lines mark the median and interquartile range.
-The violin density uses observations between the 2.5th and 97.5th
-percentiles. The median and interquartile range use all donor values.
-Groups with fewer than ten donors are shown as individual points.
-Cancers that use the same GTEx tissue share the reference distribution.
+Toil uses \code{log2(TPM + 0.001)}. Pan-Cancer Atlas uses
+  \code{log2(norm_value + 1)}.
+  Multiple samples from the same donor within a group are summarized by
+  their median.
+  The violin density uses observations between the 2.5th and 97.5th
+  percentiles. The median and interquartile range use all donor values.
+  Groups with fewer than ten donors are shown as individual points.
+  Cancers that use the same GTEx tissue share the reference distribution.
+}
+\examples{
+\donttest{
+p <- plotExpr("TFAP2A", study = c("LUAD", "LUSC"))
+head(p$data)
+}
+}
+\seealso{
+\code{\link{geneExpr}()}
 }

@@ -1,12 +1,20 @@
-#' Import 'Panther' web result
+#' Import a PANTHER enrichment report
 #'
+#' Read a PANTHER over-representation report for plotting in Genekitr.
 #' @param panther_file Panther result file.
 #'
 #' @importFrom stringr str_remove
 #' @importFrom dplyr mutate rename relocate everything
 #' @importFrom rlang .data
-#' @return  `data.frame`
+#' @return A data frame with one row per reported term. \code{Count} is the observed
+#'   member count, \code{FoldEnrich} is enrichment relative to the reference and
+#'   \code{qvalue} is the reported FDR. Pass the table to \code{plotEnrich()}.
 #' @export
+#' @examples
+#' \dontrun{
+#' x <- importPanther("panther_results.txt")
+#' plotEnrich(x, plot_type = "dot", stats_metric = "qvalue")
+#' }
 
 importPanther <- function(panther_file) {
  if (!requireNamespace("rio", quietly = TRUE)) {

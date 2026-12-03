@@ -1,10 +1,12 @@
-#' Gene Set Enrichment Analysis
+#' Run enrichment on a ranked gene list
 #'
+#' Use the complete signed ranking to find pathways with genes concentrated at either
+#' end.
 #' @param genelist Pre-ranked genelist with decreasing order, gene can be
 #'   entrez, ensembl or symbol. If several ids are mapped to the same gene after
 #'   id conversion (e.g. alias symbols), only the first (highest ranked) one is kept.
 #' @param geneset Gene set is a two-column data.frame with term id and gene id.
-#' Please use package `geneset` to select available gene set or make new one.
+#' Please use package \code{geneset} to select available gene set or make new one.
 #' @param padj_method One of "BH", "BY", "bonferroni","fdr","hochberg",
 #' "holm", "hommel", "none"
 #' @param p_cutoff Numeric of cutoff for both unadjusted and adjusted pvalue, default is 0.05.
@@ -16,26 +18,27 @@
 #' @param set_seed GSEA permutations are performed using random reordering,
 #' which causes slightly difference results after every time running.
 #' If user want to get same result every time for same input,
-#' please set `set_seed = TRUE` or `set.seed()` prior to running.
+#' please set \code{set_seed = TRUE} or \code{set.seed()} prior to running.
 #' @importFrom dplyr pull filter arrange mutate relocate
 #' @importFrom stringr str_split
 #' @importFrom geneset getEnrichrdb getGO getHgDisease getKEGG getMesh getMsigdb getReactome getWiki
 #' @importFrom clusterProfiler GSEA
 #' @importFrom rlang .data
 #'
-#' @return A list of GSEA results and inputs. Its `annotation` and
-#'   `enrichment_provenance` attributes record the gene set and analysis settings.
+#' @return A list. Start with \code{gsea_df}, the pathway table. Positive \code{NES}
+#'   indicates enrichment near the top of the ranking and negative \code{NES} near the
+#'   bottom. \code{p.adjust} accounts for multiple testing and
+#'   \code{core_enriched_geneID} lists leading-edge genes. Pass the full list to
+#'   \code{plotGSEA()}.
 #' @export
 #'
 #' @examples
 #' \donttest{
-#' if(requireNamespace("geneset",quietly = TRUE)){
-#' # only gene ids
-#' data(geneList, package = "genekitr")
-#' gs <- geneset::getGO(org = "human",ont = "mf",data_dir = tempdir())
-#' gse <- genGSEA(genelist = geneList, geneset = gs)
-#'   }
-#'}
+#' data("geneList", package = "genekitr")
+#' gs <- geneset::getKEGG("hsa")
+#' fit <- genGSEA(sort(geneList, decreasing = TRUE), gs, set_seed = TRUE)
+#' head(fit$gsea_df[c("Description", "NES", "p.adjust")])
+#' }
 
 genGSEA <- function(genelist,
                     geneset,

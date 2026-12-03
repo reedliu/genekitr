@@ -1,26 +1,25 @@
-#' Annotate dbSNP reference SNP identifiers
+#' Look up variants by rsID
 #'
-#' @param rsid Character vector of dbSNP rsIDs, such as `"rs429358"`.
+#' Find the assembly, alleles and reported gene consequences of dbSNP variants.
+#' @param rsid Character vector of dbSNP rsIDs, such as \code{"rs429358"}.
 #' @param cache_dir Directory for versioned annotation records. Set to NULL
 #'   to disable disk caching.
-#' @param org Human (`"hs"`) or mouse (`"mouse"`), including the organism
+#' @param org Human (\code{"hs"}) or mouse (\code{"mouse"}), including the organism
 #'   aliases accepted by \code{genInfo()}.
-#' @param hgVersion Human genome assembly, `"v38"` (GRCh38) or `"v19"` (GRCh37).
+#' @param hgVersion Human genome assembly, \code{"v38"} (GRCh38) or \code{"v19"} (GRCh37).
 #'   Mouse uses GRCm39.
-#' @return A data frame with the original input and its row index, the resolved
-#'   rsID, assembly, positions, alleles, genes, features and consequence terms.
-#'   Multiple rows may describe a single input. The table also includes the
-#'   Ensembl release and a status (`annotated`, `not_found`, `withdrawn` or
-#'   `invalid_id`).
+#' @return A data frame with one row per reported placement or consequence. Read
+#'   \code{rsid} for the resolved ID and \code{status} for the lookup outcome. A variant
+#'   can affect more than one transcript.
 #' @details Sends rsIDs to Ensembl VEP for annotation and uses the NCBI dbSNP
-#'   RefSNP service to resolve historical human IDs when needed. `not_found`
+#'   RefSNP service to resolve historical human IDs when needed. \code{not_found}
 #'   means that no VEP annotation was available on the selected assembly. A
 #'   resolved ID may still be returned for an unannotated human variant.
 #' @importFrom rlang %||%
 #' @export
 #' @examples
 #' \donttest{
-#' annotateSnp(c("rs429358", "rs630496"))
+#' annotateSnp("rs429358")
 #' }
 annotateSnp <- function(rsid, cache_dir = file.path(tools::R_user_dir("genekitr", "cache"), "vep"),
                         org = "hs", hgVersion = c("v38", "v19")) {

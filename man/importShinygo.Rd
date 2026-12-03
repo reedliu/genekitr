@@ -2,7 +2,7 @@
 % Please edit documentation in R/importShinygo.R
 \name{importShinygo}
 \alias{importShinygo}
-\title{Import 'shinyGO' web result}
+\title{Import a ShinyGO enrichment report}
 \usage{
 importShinygo(shinygo_file)
 }
@@ -10,8 +10,16 @@ importShinygo(shinygo_file)
 \item{shinygo_file}{ShinyGO result file.}
 }
 \value{
-`data.frame`
+A data frame with one row per pathway. \code{Count} is the number of matching
+  genes, \code{FoldEnrich} is the reported fold enrichment and \code{qvalue} is the
+  reported FDR. Pass the table to \code{plotEnrich()}.
 }
 \description{
-Import 'shinyGO' web result
+Read a ShinyGO enrichment export for plotting in Genekitr.
+}
+\examples{
+\dontrun{
+x <- importShinygo("shinygo_results.csv")
+plotEnrich(x, plot_type = "dot", stats_metric = "qvalue")
+}
 }

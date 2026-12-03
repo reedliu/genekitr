@@ -2,7 +2,7 @@
 % Please edit documentation in R/expoSheet.R
 \name{expoSheet}
 \alias{expoSheet}
-\title{Export list of data sets into different 'Excel' sheets}
+\title{Write multiple tables to an Excel workbook}
 \usage{
 expoSheet(
   data_list,
@@ -25,17 +25,14 @@ and \code{genGSEA()}.}
 \item{overwrite}{If TRUE, overwrite any existing file.}
 }
 \value{
-An Excel file. Enrichment results with provenance have an
-  additional analysis information worksheet.
+Writes an XLSX file in \code{dir}. For a \code{genGSEA()} result, the
+  worksheet contains \code{gsea_df}. When enrichment provenance is available, a
+  separate worksheet records the analysis settings.
 }
 \description{
-Export list of data sets into different 'Excel' sheets
+Save named tables as separate worksheets for sharing or review.
 }
 \examples{
-library(openxlsx)
-expoSheet(
-  data_list = list(mtcars, ToothGrowth),
-  data_name = c("mtcars", "tooth"),
-  filename = "test.xlsx", dir = tempfile()
-)
+expoSheet(list(mtcars, ToothGrowth), c("Cars", "Teeth"),
+          filename = "tables.xlsx", dir = tempdir())
 }
