@@ -13,7 +13,7 @@
 #' @importFrom ggplot2 ggplot geom_bar aes geom_text after_stat theme
 #'   element_blank scale_y_continuous geom_segment geom_point element_text
 #' @importFrom rlang .data
-#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#plotvenn}{V2 function guide}
+#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#plotvenn}{Online function guide}
 #' @export
 #' @examples
 #' plotVenn(list(Tumor = c("TP53", "EGFR"), Normal = c("TP53", "BRCA1")),

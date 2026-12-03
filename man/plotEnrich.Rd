@@ -87,5 +87,5 @@ plotEnrich(head(ora, 10), plot_type = "dot")
 }
 }
 \seealso{
-\href{https://reedliu.github.io/genekitr/reference.html#plotenrich}{V2 function guide}
+\href{https://reedliu.github.io/genekitr/reference.html#plotenrich}{Online function guide}
 }

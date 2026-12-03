@@ -45,7 +45,7 @@
 #'   search includes \code{interpretation} so you can check the translated concepts
 #'   or pass them to \code{previous}. If interpretation fails, keyword guidance
 #'   is printed and the call returns \code{NULL} invisibly.
-#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#getpubmed}{V2 function guide}
+#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#getpubmed}{Online function guide}
 #' @export
 #' @examples
 #' \donttest{

@@ -66,5 +66,5 @@ audit$mapping
 audit$candidates
 }
 \seealso{
-\href{https://reedliu.github.io/genekitr/reference.html#auditid}{V2 function guide}
+\href{https://reedliu.github.io/genekitr/reference.html#auditid}{Online function guide}
 }

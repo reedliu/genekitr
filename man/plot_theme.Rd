@@ -47,5 +47,5 @@ ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
   plot_theme(main_text_size = 10)
 }
 \seealso{
-\href{https://reedliu.github.io/genekitr/reference.html#plot-theme}{V2 function guide}
+\href{https://reedliu.github.io/genekitr/reference.html#plot-theme}{Online function guide}
 }

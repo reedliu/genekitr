@@ -29,7 +29,7 @@
 #'   The TCGA sample-level values come from the selected expression profile.
 #' @seealso \code{cellEnrich()}
 #'   \cr
-#'   \href{https://reedliu.github.io/genekitr/reference.html#genecontext}{V2 function guide}
+#'   \href{https://reedliu.github.io/genekitr/reference.html#genecontext}{Online function guide}
 #' @export
 #' @examples
 #' \donttest{

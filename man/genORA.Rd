@@ -60,5 +60,5 @@ head(ora[c("Description", "Count", "p.adjust")])
 }
 }
 \seealso{
-\href{https://reedliu.github.io/genekitr/reference.html#genora}{V2 function guide}
+\href{https://reedliu.github.io/genekitr/reference.html#genora}{Online function guide}
 }

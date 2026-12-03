@@ -101,5 +101,5 @@ x$BRCA1$query
 }
 }
 \seealso{
-\href{https://reedliu.github.io/genekitr/reference.html#getpubmed}{V2 function guide}
+\href{https://reedliu.github.io/genekitr/reference.html#getpubmed}{Online function guide}
 }

@@ -27,5 +27,5 @@ gseaPathway(fit, "T1")$leading_edge
 }
 }
 \seealso{
-\href{https://reedliu.github.io/genekitr/reference.html#gseapathway}{V2 function guide}
+\href{https://reedliu.github.io/genekitr/reference.html#gseapathway}{Online function guide}
 }

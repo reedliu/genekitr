@@ -134,5 +134,5 @@ genExpr("TFAP2A", study = "LUAD", output = "full")
 \seealso{
 \code{\link{plotExpr}()}
   \cr
-  \href{https://reedliu.github.io/genekitr/reference.html#genexpr}{V2 function guide}
+  \href{https://reedliu.github.io/genekitr/reference.html#genexpr}{Online function guide}
 }

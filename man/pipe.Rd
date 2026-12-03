@@ -22,6 +22,6 @@ Use \code{.} to place it in a different argument.
 c(2, 4, 8) \%>\% mean()
 }
 \seealso{
-\href{https://reedliu.github.io/genekitr/reference.html#pipe}{V2 function guide}
+\href{https://reedliu.github.io/genekitr/reference.html#pipe}{Online function guide}
 }
 \keyword{internal}

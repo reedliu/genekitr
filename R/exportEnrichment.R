@@ -17,7 +17,7 @@
 #'   R object with analysis arguments and annotation, a software manifest,
 #'   file checksums and a replay script. The script verifies the archived
 #'   files and reruns inference with the installed Genekitr package.
-#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#exportenrich}{V2 function guide}
+#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#exportenrich}{Online function guide}
 #' @export
 #' @examples
 #' \dontrun{

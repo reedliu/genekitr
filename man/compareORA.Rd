@@ -67,5 +67,5 @@ x$results
 x$comparison
 }
 \seealso{
-\href{https://reedliu.github.io/genekitr/reference.html#compareora}{V2 function guide}
+\href{https://reedliu.github.io/genekitr/reference.html#compareora}{Online function guide}
 }

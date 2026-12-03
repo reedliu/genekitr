@@ -63,5 +63,5 @@ result <- compareAnno("A", c("A", "B", "C"), old, new,
 result$membership_changes
 }
 \seealso{
-\href{https://reedliu.github.io/genekitr/reference.html#compareanno}{V2 function guide}
+\href{https://reedliu.github.io/genekitr/reference.html#compareanno}{Online function guide}
 }

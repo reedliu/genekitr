@@ -38,5 +38,5 @@ plotVenn(list(Tumor = c("TP53", "EGFR"), Normal = c("TP53", "BRCA1")),
          color = c("#B2182B", "#2166AC"))
 }
 \seealso{
-\href{https://reedliu.github.io/genekitr/reference.html#plotvenn}{V2 function guide}
+\href{https://reedliu.github.io/genekitr/reference.html#plotvenn}{Online function guide}
 }

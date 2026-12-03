@@ -45,5 +45,5 @@ de <- data.frame(gene_id = c("A", "B", "C"), group = "NK", stat = c(-1, 2, 0))
 prepareGSEA(de, "stat", ranked_scope = "all_tested")$rankings
 }
 \seealso{
-\href{https://reedliu.github.io/genekitr/reference.html#preparegsea}{V2 function guide}
+\href{https://reedliu.github.io/genekitr/reference.html#preparegsea}{Online function guide}
 }

@@ -49,5 +49,5 @@ explainBio("hsa04110")
 \seealso{
 \code{genInfo()}, \code{transId()}, \code{setModel()}
   \cr
-  \href{https://reedliu.github.io/genekitr/reference.html#explainbio}{V2 function guide}
+  \href{https://reedliu.github.io/genekitr/reference.html#explainbio}{Online function guide}
 }

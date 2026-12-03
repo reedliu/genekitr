@@ -61,5 +61,5 @@ x$summary
 x$audit
 }
 \seealso{
-\href{https://reedliu.github.io/genekitr/reference.html#prepareora}{V2 function guide}
+\href{https://reedliu.github.io/genekitr/reference.html#prepareora}{Online function guide}
 }

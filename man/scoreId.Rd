@@ -51,5 +51,5 @@ r <- data.frame(tool = "demo", query_id = q$query_id, status = "ok")
 scoreId(q, t, p, r)$metrics
 }
 \seealso{
-\href{https://reedliu.github.io/genekitr/reference.html#scoreid}{V2 function guide}
+\href{https://reedliu.github.io/genekitr/reference.html#scoreid}{Online function guide}
 }

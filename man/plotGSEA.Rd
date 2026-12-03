@@ -54,5 +54,5 @@ plotGSEA(fit, plot_type = "bar", show_pathway = 5, label_by = "description")
 }
 }
 \seealso{
-\href{https://reedliu.github.io/genekitr/reference.html#plotgsea}{V2 function guide}
+\href{https://reedliu.github.io/genekitr/reference.html#plotgsea}{Online function guide}
 }

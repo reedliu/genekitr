@@ -43,5 +43,5 @@ exportEnrich(fit, tempfile("enrichment-"))
 }
 }
 \seealso{
-\href{https://reedliu.github.io/genekitr/reference.html#exportenrich}{V2 function guide}
+\href{https://reedliu.github.io/genekitr/reference.html#exportenrich}{Online function guide}
 }

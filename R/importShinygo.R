@@ -9,7 +9,7 @@
 #' @return A data frame with one row per pathway. \code{Count} is the number of matching
 #'   genes, \code{FoldEnrich} is the reported fold enrichment and \code{qvalue} is the
 #'   reported FDR. Pass the table to \code{plotEnrich()}.
-#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#importshinygo}{V2 function guide}
+#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#importshinygo}{Online function guide}
 #' @export
 #' @examples
 #' \dontrun{

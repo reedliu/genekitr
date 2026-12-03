@@ -85,7 +85,7 @@
 #' member conversion batches.
 #' @seealso \code{explainBio()} for a concise explanation of selected genes.
 #'   \cr
-#'   \href{https://reedliu.github.io/genekitr/reference.html#transid}{V2 function guide}
+#'   \href{https://reedliu.github.io/genekitr/reference.html#transid}{Online function guide}
 #' @export
 #'
 #' @examples

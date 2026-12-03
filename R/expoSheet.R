@@ -14,7 +14,7 @@
 #' @return Writes an XLSX file in \code{dir}. For a \code{genGSEA()} result, the
 #'   worksheet contains \code{gsea_df}. When enrichment provenance is available, a
 #'   separate worksheet records the analysis settings.
-#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#exposheet}{V2 function guide}
+#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#exposheet}{Online function guide}
 #' @export
 #' @examples
 #' expoSheet(list(mtcars, ToothGrowth), c("Cars", "Teeth"),

@@ -30,7 +30,7 @@
 #'   bottom. \code{p.adjust} accounts for multiple testing and
 #'   \code{core_enriched_geneID} lists leading-edge genes. Pass the full list to
 #'   \code{plotGSEA()}.
-#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#gengsea}{V2 function guide}
+#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#gengsea}{Online function guide}
 #' @export
 #'
 #' @examples

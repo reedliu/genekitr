@@ -16,7 +16,7 @@
 #'   in the audit. Duplicate gene IDs in the retained ranking require explicit
 #'   resolution. Ties preserve input row order. The ranking uses the supplied
 #'   statistic without applying a significance threshold.
-#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#preparegsea}{V2 function guide}
+#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#preparegsea}{Online function guide}
 #' @export
 #' @examples
 #' de <- data.frame(gene_id = c("A", "B", "C"), group = "NK", stat = c(-1, 2, 0))

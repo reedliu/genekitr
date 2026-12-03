@@ -37,5 +37,5 @@ expoSheet(list(mtcars, ToothGrowth), c("Cars", "Teeth"),
           filename = "tables.xlsx", dir = tempdir())
 }
 \seealso{
-\href{https://reedliu.github.io/genekitr/reference.html#exposheet}{V2 function guide}
+\href{https://reedliu.github.io/genekitr/reference.html#exposheet}{Online function guide}
 }

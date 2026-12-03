@@ -75,5 +75,5 @@ fit$results
 }
 }
 \seealso{
-\href{https://reedliu.github.io/genekitr/reference.html#comparegsea}{V2 function guide}
+\href{https://reedliu.github.io/genekitr/reference.html#comparegsea}{Online function guide}
 }

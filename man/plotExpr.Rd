@@ -49,5 +49,5 @@ head(p$data)
 \seealso{
 \code{\link{genExpr}()}
   \cr
-  \href{https://reedliu.github.io/genekitr/reference.html#plotexpr}{V2 function guide}
+  \href{https://reedliu.github.io/genekitr/reference.html#plotexpr}{Online function guide}
 }

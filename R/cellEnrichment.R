@@ -38,7 +38,7 @@
 #' @seealso \code{geneContext()}, \code{auditId()}, \code{compareORA()},
 #'   \code{compareGSEA()}
 #'   \cr
-#'   \href{https://reedliu.github.io/genekitr/reference.html#cellenrich}{V2 function guide}
+#'   \href{https://reedliu.github.io/genekitr/reference.html#cellenrich}{Online function guide}
 #' @export
 #' @examples
 #' de <- data.frame(gene_id = c("A", "B", "A", "B"),

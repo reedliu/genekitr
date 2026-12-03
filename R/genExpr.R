@@ -79,7 +79,7 @@
 #'   matched GTEx tissue. Counts below ten indicate sparse groups.
 #' @seealso \code{\link{plotExpr}()}
 #'   \cr
-#'   \href{https://reedliu.github.io/genekitr/reference.html#genexpr}{V2 function guide}
+#'   \href{https://reedliu.github.io/genekitr/reference.html#genexpr}{Online function guide}
 #' @export
 #' @examples
 #' \donttest{

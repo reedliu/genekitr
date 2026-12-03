@@ -56,5 +56,5 @@ genInfo("rs429358")
 }
 }
 \seealso{
-\href{https://reedliu.github.io/genekitr/reference.html#geninfo}{V2 function guide}
+\href{https://reedliu.github.io/genekitr/reference.html#geninfo}{Online function guide}
 }

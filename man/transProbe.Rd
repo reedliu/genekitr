@@ -29,5 +29,5 @@ transProbe(c("202763_at", "201746_at"), "symbol", org = "human")
 }
 }
 \seealso{
-\href{https://reedliu.github.io/genekitr/reference.html#transprobe}{V2 function guide}
+\href{https://reedliu.github.io/genekitr/reference.html#transprobe}{Online function guide}
 }

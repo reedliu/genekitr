@@ -19,7 +19,7 @@
 #' @return A ggplot object. Each point is a gene. The x-axis is log2 fold change and the
 #'   y-axis is minus log10 of the chosen P value. Colors mark genes that pass both
 #'   cutoffs.
-#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#plotvolcano}{V2 function guide}
+#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#plotvolcano}{Online function guide}
 #' @export
 #' @examples
 #' data("deg", package = "genekitr")

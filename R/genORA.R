@@ -26,7 +26,7 @@
 #'   multiple testing. The background and analysis settings are stored in the
 #'   \code{enrichment_provenance} attribute. Use \code{plotEnrich()} to display selected
 #'   rows.
-#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#genora}{V2 function guide}
+#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#genora}{Online function guide}
 #' @export
 #'
 #' @examples

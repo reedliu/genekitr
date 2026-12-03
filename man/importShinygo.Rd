@@ -24,5 +24,5 @@ plotEnrich(x, plot_type = "dot", stats_metric = "qvalue")
 }
 }
 \seealso{
-\href{https://reedliu.github.io/genekitr/reference.html#importshinygo}{V2 function guide}
+\href{https://reedliu.github.io/genekitr/reference.html#importshinygo}{Online function guide}
 }

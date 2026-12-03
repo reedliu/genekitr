@@ -26,7 +26,7 @@
 #'   available, the \code{annotation_version} attribute identifies the reference.
 #'   Use \code{annotateSnp()} for a variant consequence table or \code{explainBio()}
 #'   for a short gene explanation.
-#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#geninfo}{V2 function guide}
+#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#geninfo}{Online function guide}
 #' @export
 #'
 #' @examples

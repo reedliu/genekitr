@@ -11,7 +11,7 @@
 #'   future R sessions.
 #' @seealso \code{\link{getPubmed}()}, \code{\link{explainBio}()}
 #'   \cr
-#'   \href{https://reedliu.github.io/genekitr/reference.html#setmodel}{V2 function guide}
+#'   \href{https://reedliu.github.io/genekitr/reference.html#setmodel}{Online function guide}
 #' @details Install Ollama for macOS or Windows before using a model.
 #'   \href{https://ollama.com/download}{Ollama installer}. If downloading
 #'   a model fails, see the

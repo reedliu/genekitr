@@ -12,7 +12,7 @@
 #'
 #' @return A data frame of representative GO terms and their enrichment statistics. Use
 #'   it for a shorter table or plot.
-#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#simgo}{V2 function guide}
+#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#simgo}{Online function guide}
 #' @export
 #'
 #' @examples

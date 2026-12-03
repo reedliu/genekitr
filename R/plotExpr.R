@@ -20,7 +20,7 @@
 #'   Cancers that use the same GTEx tissue share the reference distribution.
 #' @seealso \code{\link{genExpr}()}
 #'   \cr
-#'   \href{https://reedliu.github.io/genekitr/reference.html#plotexpr}{V2 function guide}
+#'   \href{https://reedliu.github.io/genekitr/reference.html#plotexpr}{Online function guide}
 #' @export
 #' @examples
 #' \donttest{

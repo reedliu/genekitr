@@ -59,5 +59,5 @@ compareId(benchmark, "genekitr", "bitr")
 }
 }
 \seealso{
-\href{https://reedliu.github.io/genekitr/reference.html#compareid}{V2 function guide}
+\href{https://reedliu.github.io/genekitr/reference.html#compareid}{Online function guide}
 }

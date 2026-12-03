@@ -43,5 +43,5 @@ annotateSnp("rs429358")
 }
 }
 \seealso{
-\href{https://reedliu.github.io/genekitr/reference.html#annotatesnp}{V2 function guide}
+\href{https://reedliu.github.io/genekitr/reference.html#annotatesnp}{Online function guide}
 }

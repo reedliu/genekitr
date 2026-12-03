@@ -54,5 +54,5 @@ data("deg", package = "genekitr")
 plotVolcano(deg, stat_metric = "p.adjust")
 }
 \seealso{
-\href{https://reedliu.github.io/genekitr/reference.html#plotvolcano}{V2 function guide}
+\href{https://reedliu.github.io/genekitr/reference.html#plotvolcano}{Online function guide}
 }
