@@ -184,6 +184,27 @@ test_that("plotExpr uses Toil donor values and keeps the selected groups and can
   expect_equal(nrow(plotExpr("A", study = "LUAD", group = "gtex_normal")$data), 2L)
 })
 
+test_that("plotExpr uses the Pan-Cancer Atlas matrix and scale for atlas tcga", {
+  samples <- data.frame(sample_id = c("A", "B", "C"), cancer = "LUAD",
+                        sample_type = c("Primary Tumor", "Solid Tissue Normal", "Metastatic"),
+                        donor = c("D1", "D1", "D2"))
+  values <- c(A = 8, B = 4, C = 12)
+  testthat::local_mocked_bindings(
+    exprXenaSamples = function() samples,
+    exprXenaFetch = function(dataset, samples, fields) {
+      expect_identical(dataset, exprXenaDataset)
+      expect_identical(fields, "TFAP2A")
+      list(unname(values[samples]))
+    }
+  )
+  p <- plotExpr("TFAP2A", atlas = "tcga")
+  expect_identical(p$labels$x, exprXenaUnit)
+  expect_match(p$labels$caption, "TCGA Pan-Cancer Atlas", fixed = TRUE)
+  expect_identical(levels(p$data$group), c("tumor", "tcga_normal"))
+  expect_equal(p$data$expression[match(c("tumor", "tcga_normal"), p$data$group)], c(8, 4))
+  expect_error(plotExpr("TFAP2A", group = "gtex_normal", atlas = "tcga"), 'atlas = "toil"')
+})
+
 test_that("single-cell expression supports versioned IDs, ties and zero profiles", {
   testthat::skip_if(Sys.which("zip") == "", "The fixture requires the zip utility.")
   directory <- tempfile()

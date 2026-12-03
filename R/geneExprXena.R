@@ -109,30 +109,43 @@ exprXenaSymbols <- function(ids) {
   keys
 }
 
-exprXena <- function(ids, study) {
-  symbols <- exprXenaSymbols(ids)
-  genes <- unique(symbols[!is.na(symbols) & nzchar(symbols)])
-  if (!length(genes)) return(NULL)
+exprXenaScope <- function(study) {
   samples <- exprXenaSamples()
+  cancers <- sort(unique(samples$cancer[!is.na(samples$cancer)]))
   if (!is.null(study)) {
-    cancer <- unique(toupper(study))
-    unknown <- setdiff(cancer, samples$cancer)
+    selected <- unique(toupper(study))
+    unknown <- setdiff(selected, cancers)
     if (length(unknown)) {
       stop("Cancer codes absent from this Xena dataset: ", toString(unknown), call. = FALSE)
     }
-    samples <- samples[samples$cancer %in% cancer, , drop = FALSE]
+    cancers <- selected
+    samples <- samples[samples$cancer %in% cancers, , drop = FALSE]
   }
+  list(cancers = cancers, samples = samples)
+}
+
+exprXenaApply <- function(ids, sample_ids, summarize) {
+  symbols <- exprXenaSymbols(ids)
+  genes <- unique(symbols[!is.na(symbols) & nzchar(symbols)])
+  if (!length(genes)) return(NULL)
   batches <- split(genes, (seq_along(genes) - 1L) %/% 12L)
   results <- lapply(batches, function(group) {
-    values <- exprXenaFetch(exprXenaDataset, samples$sample_id, group)
+    values <- exprXenaFetch(exprXenaDataset, sample_ids, group)
     lapply(which(symbols %in% group), function(i) {
       expression <- suppressWarnings(as.numeric(values[[match(symbols[i], group)]]))
-      summary <- exprSummary(expression, samples$cancer, samples$donor, i, ids[i], symbols[i],
-                             exprXenaUnit, sample_types = samples$sample_type)
-      list(data = summary, contrast = exprXenaContrast(expression, samples, i, ids[i], symbols[i], summary))
+      summarize(i, symbols[i], expression)
     })
   })
-  results <- do.call(c, results)
+  do.call(c, results)
+}
+
+exprXena <- function(ids, study) {
+  samples <- exprXenaScope(study)$samples
+  results <- exprXenaApply(ids, samples$sample_id, function(i, gene, expression) {
+    summary <- exprSummary(expression, samples$cancer, samples$donor, i, ids[i], gene,
+                           exprXenaUnit, sample_types = samples$sample_type)
+    list(data = summary, contrast = exprXenaContrast(expression, samples, i, ids[i], gene, summary))
+  })
   data <- dplyr::bind_rows(lapply(results, "[[", "data"))
   contrast <- dplyr::bind_rows(c(list(exprEmptyContrast()), lapply(results, "[[", "contrast")))
   if (nrow(data)) data <- data[order(data$input_row), , drop = FALSE]

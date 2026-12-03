@@ -1,11 +1,14 @@
-#' Plot pan-cancer expression from Xena Toil
+#' Plot pan-cancer expression from UCSC Xena
 #'
 #' @param id One or more human gene symbols or Ensembl gene IDs.
 #' @param study TCGA cancer codes, such as `c("LUAD", "LUSC")`.
 #'   Use `NULL` for all available cancer types.
 #' @param group One or more of `"tumor"`, `"tcga_normal"` and `"gtex_normal"`.
+#'   Defaults to all groups available for the selected atlas.
+#' @param atlas Use `"toil"` for TCGA and GTEx, or `"tcga"` for TCGA Pan-Cancer Atlas.
 #' @return A ggplot object. Its `data` contains the donor-level values.
-#' @details All values use the published Toil `log2(TPM + 0.001)` scale.
+#' @details Values use the published scale for each atlas: `log2(TPM + 0.001)`
+#'   for Toil and `log2(norm_value + 1)` for Pan-Cancer Atlas.
 #'   Multiple samples from the same donor within a group are summarized by
 #'   their median. Dots and lines mark the median and interquartile range.
 #'   The violin density uses observations between the 2.5th and 97.5th
@@ -13,34 +16,49 @@
 #'   Groups with fewer than ten donors are shown as individual points.
 #'   Cancers that use the same GTEx tissue share the reference distribution.
 #' @export
-plotExpr <- function(id, study = NULL, group = c("tumor", "tcga_normal", "gtex_normal")) {
+plotExpr <- function(id, study = NULL, group = c("tumor", "tcga_normal", "gtex_normal"),
+                     atlas = "toil") {
   ids <- exprIds(id)
-  group <- unique(match.arg(group, several.ok = TRUE))
+  atlas <- match.arg(atlas, c("toil", "tcga"))
+  toil <- atlas == "toil"
+  groups <- if (toil) c("tumor", "tcga_normal", "gtex_normal") else c("tumor", "tcga_normal")
+  if (missing(group)) group <- groups
+  if (!toil && "gtex_normal" %in% group) {
+    stop("Use atlas = \"toil\" to plot GTEx normal tissue.", call. = FALSE)
+  }
+  group <- unique(match.arg(group, groups, several.ok = TRUE))
   if (!is.null(study) && (!is.character(study) || !length(study) ||
       anyNA(study) || any(!grepl("^[A-Za-z]{2,5}$", trimws(study))))) {
     stop("Supply TCGA cancer codes such as \"LUAD\".", call. = FALSE)
   }
-  scope <- exprToilScope(if (is.null(study)) NULL else trimws(study))
+  study <- if (is.null(study)) NULL else trimws(study)
+  scope <- if (toil) exprToilScope(study) else exprXenaScope(study)
+  apply_expression <- if (toil) exprToilApply else exprXenaApply
+  unit <- if (toil) exprToilUnit else exprXenaUnit
+  source <- if (toil) "UCSC Xena Toil RSEM" else "UCSC Xena TCGA Pan-Cancer Atlas"
   cancers <- scope$cancers
   samples <- scope$samples
+  if (!toil) samples$tissue <- rep(NA_character_, nrow(samples))
   group_map <- c("Primary Tumor" = "tumor", "Solid Tissue Normal" = "tcga_normal",
                  "Normal Tissue" = "gtex_normal")
   samples$group <- unname(group_map[samples$sample_type])
   samples <- samples[samples$group %in% group, , drop = FALSE]
   if (!nrow(samples)) stop("No samples are available for the selected groups.", call. = FALSE)
-  references <- data.frame(cancer = cancers, tissue = unname(exprToilTissues[cancers]))
-  references <- references[!is.na(references$tissue), , drop = FALSE]
-  observations <- dplyr::bind_rows(exprToilApply(ids, samples$sample_id,
+  observations <- dplyr::bind_rows(apply_expression(ids, samples$sample_id,
     function(i, gene, expression) {
       data.frame(gene = gene, cancer = samples$cancer, tissue = samples$tissue,
                  donor = samples$donor, group = samples$group, expression = expression)
     }
   ))
-  if (!nrow(observations)) stop("No matching genes were found in Toil.", call. = FALSE)
-  gtex <- observations$group == "gtex_normal"
-  normal <- merge(observations[gtex, setdiff(names(observations), "cancer")],
-                  references, by = "tissue", sort = FALSE)
-  observations <- dplyr::bind_rows(observations[!gtex, ], normal)
+  if (!nrow(observations)) stop("No matching genes were found in ", source, ".", call. = FALSE)
+  if ("gtex_normal" %in% group) {
+    references <- data.frame(cancer = cancers, tissue = unname(exprToilTissues[cancers]))
+    references <- references[!is.na(references$tissue), , drop = FALSE]
+    gtex <- observations$group == "gtex_normal"
+    normal <- merge(observations[gtex, setdiff(names(observations), "cancer")],
+                    references, by = "tissue", sort = FALSE)
+    observations <- dplyr::bind_rows(observations[!gtex, ], normal)
+  }
   donors <- observations[is.finite(observations$expression) & !is.na(observations$donor), ]
   if (!nrow(donors)) stop("No expression values are available for this selection.", call. = FALSE)
   donors <- dplyr::summarise(
@@ -101,10 +119,10 @@ plotExpr <- function(id, study = NULL, group = c("tumor", "tcga_normal", "gtex_n
                                 limits = c(0.5, length(cancers) + 0.5), expand = c(0, 0)) +
     ggplot2::scale_x_continuous(expand = ggplot2::expansion(mult = 0.04)) +
     ggplot2::guides(fill = ggplot2::guide_legend(override.aes = list(alpha = 0.9, colour = NA))) +
-    ggplot2::labs(x = exprToilUnit, y = NULL, title = if (length(genes) == 1L) genes,
+    ggplot2::labs(x = unit, y = NULL, title = if (length(genes) == 1L) genes,
                   caption = paste("Dot, median; bar, interquartile range. Individual donors shown for n < 10.",
                                   "Violin tails trimmed to the 2.5th-97.5th percentile. Blank positions indicate unavailable groups.",
-                                  "Source: UCSC Xena Toil RSEM.", sep = "\n")) +
+                                  paste0("Source: ", source, "."), sep = "\n")) +
     ggplot2::theme_classic(base_size = 10, base_family = "sans") +
     ggplot2::theme(
       panel.grid.major.x = ggplot2::element_line(colour = "#DADDE0", linewidth = 0.25, linetype = "dashed"),

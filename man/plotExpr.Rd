@@ -2,9 +2,10 @@
 % Please edit documentation in R/plotExpr.R
 \name{plotExpr}
 \alias{plotExpr}
-\title{Plot pan-cancer expression from Xena Toil}
+\title{Plot pan-cancer expression from UCSC Xena}
 \usage{
-plotExpr(id, study = NULL, group = c("tumor", "tcga_normal", "gtex_normal"))
+plotExpr(id, study = NULL, group = c("tumor", "tcga_normal", "gtex_normal"),
+         atlas = "toil")
 }
 \arguments{
 \item{id}{One or more human gene symbols or Ensembl gene IDs.}
@@ -12,16 +13,20 @@ plotExpr(id, study = NULL, group = c("tumor", "tcga_normal", "gtex_normal"))
 \item{study}{TCGA cancer codes, such as \code{c("LUAD", "LUSC")}.
 Use \code{NULL} for all available cancer types.}
 
-\item{group}{One or more of \code{"tumor"}, \code{"tcga_normal"} and \code{"gtex_normal"}.}
+\item{group}{One or more of \code{"tumor"}, \code{"tcga_normal"} and \code{"gtex_normal"}.
+Defaults to all groups available for the selected atlas.}
+
+\item{atlas}{Use \code{"toil"} for TCGA and GTEx, or \code{"tcga"} for TCGA Pan-Cancer Atlas.}
 }
 \value{
 A ggplot object. Its \code{data} contains the donor-level values.
 }
 \description{
-Plot pan-cancer expression from Xena Toil.
+Plot pan-cancer expression from UCSC Xena.
 }
 \details{
-All values use the published Toil \code{log2(TPM + 0.001)} scale.
+Values use the published scale for each atlas: \code{log2(TPM + 0.001)}
+for Toil and \code{log2(norm_value + 1)} for Pan-Cancer Atlas.
 Multiple samples from the same donor within a group are summarized by
 their median. Dots and lines mark the median and interquartile range.
 The violin density uses observations between the 2.5th and 97.5th
