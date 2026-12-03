@@ -286,7 +286,7 @@ plotExpr(c("TFAP2A", "SFTPC"), study = c("LUAD", "LUSC"),
          group = c("tumor", "gtex_normal"))
 ```
 
-Use `"tcga_normal"` for TCGA adjacent normal tissue. Points and lines show medians and interquartile ranges. Groups with fewer than ten donors show each donor. The plot data are available as `p$data`.
+Use `"tcga_normal"` for TCGA adjacent normal tissue. The violins use observations between the 2.5th and 97.5th percentiles. The median and interquartile range use all donor values. Groups with fewer than ten donors show each donor. The plot data are available as `p$data`.
 
 #### Look up expression in mouse models
 
