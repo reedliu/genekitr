@@ -4,7 +4,7 @@
 #' when the selected gene is perturbed.
 #'
 #' @param id Human gene symbols. Supply one symbol or a character vector.
-#' @param cell Optional cell-line names from GPSAdb. Matching ignores
+#' @param cell Optional cell-line or biosample names from the selected source. Matching ignores
 #'   case and spaces.
 #' @param output Use \code{"simple"} for one row per gene and regulator,
 #'   or \code{"full"} for one row per matching perturbation experiment.
@@ -13,12 +13,13 @@
 #' @param direction Use \code{"upstream"} (default) to query CollecTRI regulators
 #'   of \code{id}, \code{"downstream"} to query expression responses after
 #'   perturbing \code{id}, or \code{"both"} to return both views.
+#' @param source Reference data source, \code{"gpsadb"} (default) or \code{"knocktf"}.
 #'
 #' @return A data frame. The simple table gives the curated direction,
 #'   the number of contrasts with a tested expression result, and counts of
 #'   supporting, opposing and other responses. The full table adds the cell
 #'   line, tissue, regulator Ensembl ID, perturbation method, sample counts, log2 fold change,
-#'   adjusted P value, GPSAdb dataset ID and original study accession.
+#'   adjusted P value, source dataset ID and original study accession.
 #'   The downstream simple table reports responding genes and gives
 #'   \code{changed}, the number of contrasts passing the cutoff.
 #'   The combined table labels each row with
@@ -28,6 +29,8 @@
 #'   Set the R option \code{genekitr.reg_reference} to a local reference file for offline
 #'   queries, or \code{genekitr.reg_endpoint} to use a different query service.
 #'   The \code{provenance} attribute records coverage and the model used.
+#'   KnockTF uses its published statistics. Full results include the source and
+#'   the GPSAdb dataset ID for candidate overlaps with unverified control groups.
 #'
 #'   Lower expression after knockdown, knockout or CRISPRi supports a
 #'   curated activator. Higher expression supports a curated repressor.
@@ -53,7 +56,9 @@
 #' head(genReg("CDKN1A", direction = "both"))
 #' }
 genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05,
-                   direction = c("upstream", "downstream", "both")) {
+                   direction = c("upstream", "downstream", "both"),
+                   source = c("gpsadb", "knocktf")) {
+  source <- match.arg(source)
   output <- match.arg(output)
   direction <- match.arg(direction)
   if (!is.character(id) || !is.null(dim(id)) || !length(id) || anyNA(id)) {
@@ -66,7 +71,7 @@ genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05,
   }
   if (!is.null(cell) && (!is.character(cell) || !is.null(dim(cell)) ||
       anyNA(cell) || any(!nzchar(trimws(cell))))) {
-    stop("Supply GPSAdb cell-line names such as 'HCT 116'.", call. = FALSE)
+    stop("Supply cell-line or biosample names such as 'HCT 116'.", call. = FALSE)
   }
   if (!is.numeric(padj) || is.complex(padj) || length(padj) != 1L ||
       !is.finite(padj) || padj <= 0 || padj > 1) {
@@ -78,7 +83,10 @@ genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05,
   } else {
     endpoint <- getOption("genekitr.reg_endpoint",
                           "https://genekitgulation-lhqgnjsyas.cn-shenzhen.fcapp.run")
-    regOnlineReference(endpoint, genes, cell, direction)
+    regOnlineReference(endpoint, genes, cell, direction, source)
+  }
+  if (source == "knocktf" && !identical(reference$provenance$resource, "KnockTF")) {
+    stop("Select a KnockTF reference for a KnockTF query.", call. = FALSE)
   }
   if (direction != "upstream" && identical(reference$provenance$schema, 1L)) {
     stop("Use a Genekitr regulation release with downstream responses.", call. = FALSE)
@@ -151,10 +159,13 @@ regDirection <- function(reference, studies, genes, padj, output, direction) {
     by_query <- if (upstream) match(full$gene, genes) else match(full$regulator, genes)
     sort_by <- if (upstream) order(by_query, full$regulator, full$padj, full$dataset) else
       order(by_query, full$padj, full$gene, full$dataset)
-    return(full[sort_by,
-                c("gene", "regulator", "regulator_ensembl", "collectri", "evidence",
+    fields <- c("gene", "regulator", "regulator_ensembl", "collectri", "evidence",
                   "cell", "tissue", "method", "n_samples", "n_control", "n_treated",
-                  "log2fc", "padj", "dataset", "accession", "accession_url"), drop = FALSE])
+                  "log2fc", "padj", "dataset", "accession", "accession_url")
+    if (identical(reference$provenance$resource, "KnockTF")) {
+      fields <- c(fields, "source", "gpsadb_candidate")
+    }
+    return(full[sort_by, fields, drop = FALSE])
   }
 
   denominator <- dplyr::summarise(tested, tested = sum(!is.na(.data$padj)),
@@ -186,9 +197,12 @@ regDownstream <- function(reference, datasets) {
   empty <- reference$effects[FALSE, , drop = FALSE]
   if (!length(datasets)) return(empty)
   directory <- reference$provenance$downstream_dir
+  dataset_pattern <- if (identical(reference$provenance$resource, "KnockTF")) {
+    "^DataSet_[0-9]+_[0-9]+$"
+  } else "^D[0-9]+$"
   if (!is.character(directory) || length(directory) != 1L || is.na(directory) ||
       !grepl("^downstream-[0-9a-f]{16}$", directory) ||
-      any(!grepl("^D[0-9]+$", datasets))) {
+      any(!grepl(dataset_pattern, datasets))) {
     stop("Invalid downstream response reference.", call. = FALSE)
   }
   paths <- file.path(dirname(attr(reference, "path")), directory, paste0(datasets, ".rds"))

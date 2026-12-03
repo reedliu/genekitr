@@ -4,7 +4,7 @@ regRequest <- function(endpoint, action, payload = NULL) {
     curl::handle_setheaders(handle, "Content-Type" = "application/json")
     curl::handle_setopt(handle, postfields = jsonlite::toJSON(payload, auto_unbox = TRUE))
   }
-  response <- curl::curl_fetch_memory(paste0(endpoint, "/v1/regulation/", action), handle)
+  response <- curl::curl_fetch_memory(paste0(endpoint, "/", action), handle)
   if (response$status_code == 409L) return(NULL)
   if (response$status_code == 429L) {
     stop("The Genekitr online regulation service reached its monthly download limit.", call. = FALSE)
@@ -24,12 +24,13 @@ regReadShard <- function(value) {
 regOnlineReference <- local({
   state <- NULL
 
-  function(endpoint, genes, cell, direction) {
+  function(endpoint, genes, cell, direction, source = "gpsadb") {
     if (!is.character(endpoint) || length(endpoint) != 1L || is.na(endpoint) ||
         !grepl("^(https://[^/]+|http://(127[.]0[.]0[.]1|localhost):[0-9]+)(/[^?#]*)?$", endpoint)) {
       stop("Set 'genekitr.reg_endpoint' to the Genekitr HTTPS service URL.", call. = FALSE)
     }
-    endpoint <- sub("/+$", "", endpoint)
+    endpoint <- paste0(sub("/+$", "", endpoint), "/v1/regulation",
+                       if (source == "knocktf") "/knocktf" else "")
     hash <- function(gene) substr(digest::digest(gene, algo = "xxhash32", serialize = FALSE), 1L, 2L)
     partitions <- unique(vapply(genes, hash, character(1L), USE.NAMES = FALSE))
 

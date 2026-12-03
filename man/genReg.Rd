@@ -9,13 +9,14 @@ genReg(
   cell = NULL,
   output = c("simple", "full"),
   padj = 0.05,
-  direction = c("upstream", "downstream", "both")
+  direction = c("upstream", "downstream", "both"),
+  source = c("gpsadb", "knocktf")
 )
 }
 \arguments{
 \item{id}{Human gene symbols. Supply one symbol or a character vector.}
 
-\item{cell}{Optional cell-line names from GPSAdb. Matching ignores
+\item{cell}{Optional cell-line or biosample names from the selected source. Matching ignores
 case and spaces.}
 
 \item{output}{Use \code{"simple"} for one row per gene and regulator,
@@ -27,13 +28,15 @@ or \code{"full"} for one row per matching perturbation experiment.}
 \item{direction}{Use \code{"upstream"} (default) to query CollecTRI regulators
 of \code{id}, \code{"downstream"} to query expression responses after
 perturbing \code{id}, or \code{"both"} to return both views.}
+
+\item{source}{Reference data source, \code{"gpsadb"} (default) or \code{"knocktf"}.}
 }
 \value{
 A data frame. The simple table gives the curated direction,
   the number of contrasts with a tested expression result, and counts of
   supporting, opposing and other responses. The full table adds the cell
   line, tissue, regulator Ensembl ID, perturbation method, sample counts, log2 fold change,
-  adjusted P value, GPSAdb dataset ID and original study accession.
+  adjusted P value, source dataset ID and original study accession.
   The downstream simple table reports responding genes and gives
   \code{changed}, the number of contrasts passing the cutoff.
   The combined table labels each row with
@@ -49,6 +52,8 @@ By default, queries use the Genekitr online reference, which combines
   Set the R option \code{genekitr.reg_reference} to a local reference file for offline
   queries, or \code{genekitr.reg_endpoint} to use a different query service.
   The \code{provenance} attribute records coverage and the model used.
+  KnockTF uses its published statistics. Full results include the source and
+  the GPSAdb dataset ID for candidate overlaps with unverified control groups.
 
   Lower expression after knockdown, knockout or CRISPRi supports a
   curated activator. Higher expression supports a curated repressor.
