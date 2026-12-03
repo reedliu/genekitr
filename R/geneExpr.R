@@ -16,19 +16,20 @@
 #' @param tissue For `atlas = "fetal"`, optionally focus on fetal organs
 #'   such as `"Cerebrum"` or `c("Heart", "Lung")`. Names ignore case.
 #' @param org Species, `"human"` or `"mouse"`.
-#' @param output The default is `"simple"` for Toil alone and `"list"`
-#'   for other queries. Select `"simple"` for the
-#'   tumor and normal expression medians, or `"data"`, `"contrast"`, `"top"`,
-#'   `"activation"`, `"status"`, or `"sources"` to get a specific table.
-#'   Use `"list"` to get all results.
-#' @return The simple Toil output is a data frame with one row per gene and
-#'   cancer. The three expression columns contain donor medians on the
-#'   published `log2(TPM + 0.001)` scale. The full list contains expression values in `data`, lookup
-#'   status in `status`, source metadata in `sources`, expression peaks in
-#'   `top`, TCGA tumor and normal comparisons in `contrast`, their
-#'   group medians in `simple`, and DICE
-#'   resting and activated T-cell expression in `activation`. Selecting a
-#'   table with `output` returns a data frame.
+#' @param output `"simple"` (default) for expression values with group labels
+#'   or `"full"` for the detailed expression table. `"data"` is an alias for
+#'   `"full"`. Use `"contrast"` for cancer comparisons, `"top"` for expression
+#'   peaks, `"activation"` for DICE T-cell comparisons, `"status"` for lookup
+#'   details, or `"sources"` for reference metadata.
+#'   The former `"list"` option now returns the full table.
+#' @return A data frame. For a single Toil or TCGA Pan-Cancer Atlas query,
+#'   the simple table shows one row per gene and cancer with donor medians
+#'   for tumor and TCGA adjacent normal. Toil adds a column for GTEx normal
+#'   on its published `log2(TPM + 0.001)` scale. Other simple queries return
+#'   one row per gene and measured group. Multiple atlases include the
+#'   source label and unit for each row. The full table includes input IDs,
+#'   expression units and any available group statistics or sample counts.
+#'   Source and lookup messages are printed separately.
 #' @details GTEx v8 returns tissue median TPM. HPA returns immune-cell nTPM
 #'   and cell-type nCPM from its single-cell atlas. Within each of these
 #'   sources, `top` shows up to three ranks of positive expression and the
@@ -56,7 +57,7 @@
 #'   Mouse immune profiles report median CPM by ImmGen population.
 #' @export
 geneExpr <- function(id, atlas = "toil", study = NULL, tissue = NULL, org = "human",
-                     output = NULL) {
+                     output = "simple") {
   ids <- exprIds(id)
   org <- match.arg(org, c("human", "mouse"))
   if (org == "mouse" && missing(atlas)) atlas <- "immune"
@@ -69,8 +70,12 @@ geneExpr <- function(id, atlas = "toil", study = NULL, tissue = NULL, org = "hum
   keep <- !duplicated(providers)
   atlas <- atlas[keep]
   providers <- providers[keep]
-  if (is.null(output)) output <- if (identical(providers, "toil")) "simple" else "list"
-  output <- match.arg(output, c("list", "simple", "data", "contrast", "top", "activation", "status", "sources"))
+  output <- match.arg(output, c("simple", "full", "data", "contrast", "top", "activation",
+                                "status", "sources", "list"))
+  if (output == "list") {
+    message('output = "list" now returns the full expression data frame. Use output = "full".')
+  }
+  if (output %in% c("data", "list")) output <- "full"
   if (!is.null(tissue) && (!"fetal" %in% atlas || !is.character(tissue) ||
       !length(tissue) || anyNA(tissue) || any(!nzchar(trimws(tissue))))) {
     stop("Use 'tissue' with atlas = \"fetal\" and supply organ names.", call. = FALSE)
@@ -89,18 +94,26 @@ geneExpr <- function(id, atlas = "toil", study = NULL, tissue = NULL, org = "hum
        any(!grepl("^[A-Za-z]{2,5}$", study)))) {
     stop("Supply TCGA cancer codes or a cBioPortal PanCancer Atlas study ID.", call. = FALSE)
   }
-  if (identical(providers, "toil") && output == "simple") {
-    return(exprToilMedians(ids, study))
+  portal <- isExprPortalStudy(study)
+  toil_simple <- identical(providers, "toil") && output == "simple"
+  valid <- !is.na(ids) & nzchar(ids)
+  sources <- dplyr::bind_rows(lapply(providers, exprSource, study = study))
+  sources$atlas <- atlas
+  sources$organism <- org
+  if (output == "sources") return(sources)
+  if (output != "status") {
+    message(paste(paste0(sources$release, " (", sources$unit, ")"), collapse = " | "))
   }
   result <- Map(function(label, source) {
     data <- NULL
     error <- NULL
     contrast <- NULL
-    if (any(!is.na(ids) & nzchar(ids))) {
+    if (any(valid)) {
       data <- tryCatch(switch(source, gtex = exprGtex(ids), tcga = {
-                                if (isExprPortalStudy(study)) exprTcga(ids, study) else exprXena(ids, study)
+                                if (portal) exprTcga(ids, study) else exprXena(ids, study)
                               },
-                              toil = exprToil(ids, study), immune = exprImmune(ids), dev = exprBrainSpan(ids),
+                              toil = if (toil_simple) exprToilMedians(ids, study) else exprToil(ids, study),
+                              immune = exprImmune(ids), dev = exprBrainSpan(ids),
                               cell = exprSingleCell(ids), dice = exprDice(ids),
                               fetal = exprFetal(ids, tissue), mouse_tumor = exprMouseTumor(ids, study),
                               mouse_dev = exprMouseDev(ids), mouse_immune = exprMouseImmune(ids)),
@@ -108,52 +121,57 @@ geneExpr <- function(id, atlas = "toil", study = NULL, tissue = NULL, org = "hum
                          error <<- conditionMessage(e)
                          NULL
                        })
-      if (source == "toil" || (source == "tcga" && !isExprPortalStudy(study))) {
+      if (!toil_simple && (source == "toil" || (source == "tcga" && !portal))) {
         contrast <- data$contrast
         data <- data$data
         if ("toil" %in% providers && NROW(contrast)) contrast$atlas <- label
       }
     }
     status <- rep(if (is.null(error)) "not_found" else "unavailable", length(ids))
-    status[is.na(ids) | !nzchar(ids)] <- "missing_input"
+    status[!valid] <- "missing_input"
     if (!is.null(data)) status[data$input_row] <- "available"
     status <- data.frame(input_row = seq_along(ids), input_id = ids, atlas = label,
                          status = status, message = if (is.null(error)) NA_character_ else error)
-    if (!is.null(data)) data$atlas <- rep(label, nrow(data))
+    if (!is.null(data) && !toil_simple) data$atlas <- rep(label, nrow(data))
     list(data = data, status = status, contrast = contrast)
   }, atlas, providers)
-  data <- dplyr::bind_rows(lapply(result, "[[", "data"))
-  if (!ncol(data)) {
-    data <- exprRows(integer(), character(), character(), character(), numeric(), character())
-    data$atlas <- character()
-  }
-  sources <- dplyr::bind_rows(lapply(providers, exprSource, study = study))
-  sources$atlas <- atlas
-  sources$organism <- org
   status <- dplyr::bind_rows(lapply(result, "[[", "status"))
-  if (output %in% c("simple", "data", "contrast", "top", "activation")) {
-    failed <- unique(status[status$status == "unavailable", c("atlas", "message")])
-    if (nrow(failed)) {
-      failures <- paste(failed$atlas, failed$message, sep = " - ")
-      warning("Expression source unavailable. ", paste(failures, collapse = "\n"), call. = FALSE)
-    }
+  if (output == "status") return(status)
+  exprLookupMessages(status, sum(!valid))
+  if (toil_simple) {
+    data <- result[[1L]]$data
+    if (is.null(data)) return(exprSimpleContrast(exprEmptyContrast(toil = TRUE)))
+    return(data[setdiff(names(data), "input_row")])
   }
-  if (output %in% c("list", "contrast", "simple")) {
+  tcga_simple <- output == "simple" && identical(providers, "tcga") && !portal
+  if (output == "contrast" || tcga_simple) {
     template <- exprEmptyContrast(toil = "toil" %in% providers)
     contrast <- dplyr::bind_rows(c(list(template), lapply(result, "[[", "contrast")))
     if (output == "contrast") return(contrast)
-    if (output == "simple") return(exprSimpleContrast(contrast))
+    return(exprSimpleContrast(contrast))
   }
+  template <- exprRows(integer(), character(), character(), character(), numeric(), character())
+  template$atlas <- character()
+  if (any(providers %in% c("tcga", "toil", "mouse_tumor")) && !portal) {
+    template$sample_type <- character()
+  }
+  if ("toil" %in% providers) template$cohort <- character()
+  if ("fetal" %in% providers) {
+    template$tissue <- character()
+    template$detected_fraction <- numeric()
+  }
+  if ("mouse_dev" %in% providers) {
+    template$region_id <- integer()
+    template$region_acronym <- character()
+    template$age_days <- numeric()
+    template$embryonic <- logical()
+  }
+  data <- dplyr::bind_rows(c(list(template), lapply(result, "[[", "data")))
   switch(output,
-    list = structure(list(data = data, status = status, sources = sources, top = exprTop(data, org),
-                          contrast = contrast, activation = exprActivation(data),
-                          simple = exprSimpleContrast(contrast)),
-                     class = "genekitr_expr"),
-    data = data,
+    simple = exprSimpleData(data, providers),
+    full = data,
     top = exprTop(data, org),
-    activation = exprActivation(data),
-    status = status,
-    sources = sources
+    activation = exprActivation(data)
   )
 }
 

@@ -38,68 +38,38 @@ exprTop <- function(data, org = "human") {
   top[order(top$input_row, match(top$atlas, data$atlas)), , drop = FALSE]
 }
 
-exprSimpleContrast <- function(contrast, gtex = "gtex_median" %in% names(contrast)) {
+exprSimpleContrast <- function(contrast) {
   columns <- c(gene = "gene", cancer = "cancer", tumor = "tumor_median",
                tcga_normal = "normal_median")
-  if (gtex) columns <- c(columns, gtex_normal = "gtex_median")
-  if (length(unique(contrast$atlas)) > 1L) {
-    columns <- c(columns, atlas = "atlas", unit = "unit")
-  }
+  if ("gtex_median" %in% names(contrast)) columns <- c(columns, gtex_normal = "gtex_median")
   out <- contrast[unname(columns)]
   names(out) <- names(columns)
   out
 }
 
-#' @export
-print.genekitr_expr <- function(x, ...) {
-  organism <- if (identical(x$sources$organism[1L], "mouse")) "Mouse" else "Human"
-  cat(organism, " gene expression | ", toString(x$sources$release), "\n", sep = "")
-  if (nrow(x$top)) {
-    cat("\nHighest expression within each source\n")
-    if (any(x$top$atlas == "fetal")) cat("Fetal cell types are ranked within each organ.\n")
-    if (any(x$top$atlas == "tumor")) cat("Mouse tumor models are ranked at untreated baseline.\n")
-    top <- x$top[c("gene", "atlas", "group", "expression", "unit")]
-    top$group[is.na(top$group)] <- "(no positive values)"
-    fetal <- which(!is.na(x$top$tissue))
-    top$group[fetal] <- paste(x$top$tissue[fetal], top$group[fetal], sep = " / ")
-    top$at_half_peak <- paste(x$top$groups_at_half_peak, x$top$groups_measured, sep = "/")
-    if (length(fetal)) top$detected_pct <- 100 * x$top$detected_fraction
-    print(utils::head(top, 12L), row.names = FALSE, digits = 4)
-    if (nrow(top) > 12L) cat("See $top for all high-expression groups.\n")
+exprSimpleData <- function(data, providers) {
+  columns <- "gene"
+  multiple <- length(providers) > 1L
+  if (multiple) columns <- c(columns, "atlas")
+  columns <- c(columns, intersect("tissue", names(data)), "group")
+  if (any(providers %in% c("dev", "mouse_dev"))) columns <- c(columns, "stage")
+  columns <- c(columns, intersect(c("region_id", "cohort", "sample_type"), names(data)),
+               "expression", intersect("detected_fraction", names(data)))
+  if (multiple) columns <- c(columns, "unit")
+  data[columns]
+}
+
+exprLookupMessages <- function(status, missing_input) {
+  failed <- unique(status[status$status == "unavailable", c("atlas", "message")])
+  if (nrow(failed)) {
+    failures <- paste(failed$atlas, failed$message, sep = " - ")
+    message("Expression source unavailable. ", paste(failures, collapse = "\n"))
   }
-  if (nrow(x$activation)) {
-    cat("\nDICE resting and activated T cells (reported group means in TPM)\n")
-    print(utils::head(x$activation[c("gene", "cell_type", "resting", "activated", "fold_change")], 12L),
-          row.names = FALSE, digits = 4)
-    if (nrow(x$activation) > 12L) cat("See $activation for all comparisons.\n")
+  missing <- status[status$status == "not_found", , drop = FALSE]
+  for (atlas in unique(missing$atlas)) {
+    ids <- unique(missing$input_id[missing$atlas == atlas])
+    extra <- if (length(ids) > 5L) paste0(" and ", length(ids) - 5L, " more") else ""
+    message("No expression profile in ", atlas, " for ", toString(utils::head(ids, 5L)), extra, ".")
   }
-  contrasts <- x$contrast
-  toil_rows <- contrasts$atlas %in% "toil"
-  toil <- if (length(toil_rows)) contrasts[toil_rows, , drop = FALSE] else contrasts[FALSE, , drop = FALSE]
-  if (length(toil_rows)) contrasts <- contrasts[!toil_rows, , drop = FALSE]
-  if (nrow(contrasts)) {
-    cat("\nTCGA primary tumor vs. solid tissue normal\n")
-    print(utils::head(exprSimpleContrast(contrasts, gtex = FALSE), 12L), row.names = FALSE, digits = 4)
-    cat("Median expression on the Xena log2(norm_value + 1) scale.\n")
-  }
-  if (nrow(toil)) {
-    cat("\nToil expression in tumor, adjacent normal and GTEx normal tissue\n")
-    print(utils::head(exprSimpleContrast(toil), 12L), row.names = FALSE, digits = 4)
-    cat("Median expression on the ", exprToilUnit, " scale.\n", sep = "")
-  }
-  if (nrow(x$contrast)) {
-    cat("See $contrast for paired comparisons, donor counts and control status.\n")
-  }
-  if (nrow(contrasts) > 12L || nrow(toil) > 12L) {
-    cat("Console preview. Open $simple to see all ", nrow(x$contrast), " comparison rows.\n", sep = "")
-  }
-  unresolved <- x$status[x$status$status != "available", , drop = FALSE]
-  if (nrow(unresolved)) {
-    cat("\nUnresolved input and source combinations\n")
-    print(utils::head(unique(unresolved[c("input_id", "atlas", "status", "message")]), 5L),
-          row.names = FALSE)
-    cat("See $status for lookup details.\n")
-  }
-  cat("\n", nrow(x$data), " expression rows in $data. Source metadata in $sources.\n", sep = "")
-  invisible(x)
+  if (missing_input) message("Skipped ", missing_input, " missing or blank gene ID(s).")
 }

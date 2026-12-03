@@ -5,7 +5,7 @@
 \title{Look up gene expression in human and mouse datasets}
 \usage{
 geneExpr(id, atlas = "toil", study = NULL, tissue = NULL, org = "human",
-         output = NULL)
+         output = "simple")
 }
 \arguments{
 \item{id}{One or more gene symbols or source-supported gene IDs. A single
@@ -29,21 +29,22 @@ such as \code{"Cerebrum"} or \code{c("Heart", "Lung")}. Names ignore case.}
 
 \item{org}{Species, \code{"human"} or \code{"mouse"}.}
 
-\item{output}{The default is \code{"simple"} for Toil alone and \code{"list"}
-for other queries. Select \code{"simple"} for the
-tumor and normal expression medians, or \code{"data"}, \code{"contrast"}, \code{"top"},
-\code{"activation"}, \code{"status"}, or \code{"sources"} to get a specific table.
-Use \code{"list"} to get all results.}
+\item{output}{\code{"simple"} (default) for expression values with group labels
+or \code{"full"} for the detailed expression table. \code{"data"} is an alias for
+\code{"full"}. Use \code{"contrast"} for cancer comparisons, \code{"top"} for expression
+peaks, \code{"activation"} for DICE T-cell comparisons, \code{"status"} for lookup
+details, or \code{"sources"} for reference metadata.
+The former \code{"list"} option now returns the full table.}
 }
 \value{
-The simple Toil output is a data frame with one row per gene and
-cancer. The three expression columns contain donor medians on the
-published \code{log2(TPM + 0.001)} scale. The full list contains expression values in \code{data}, lookup
-status in \code{status}, source metadata in \code{sources}, expression peaks in
-\code{top}, TCGA tumor and normal comparisons in \code{contrast}, their
-group medians in \code{simple}, and DICE
-resting and activated T-cell expression in \code{activation}. Selecting a
-table with \code{output} returns a data frame.
+A data frame. For a single Toil or TCGA Pan-Cancer Atlas query,
+the simple table shows one row per gene and cancer with donor medians
+for tumor and TCGA adjacent normal. Toil adds a column for GTEx normal
+on its published \code{log2(TPM + 0.001)} scale. Other simple queries return
+one row per gene and measured group. Multiple atlases include the
+source label and unit for each row. The full table includes input IDs,
+expression units and any available group statistics or sample counts.
+Source and lookup messages are printed separately.
 }
 \description{
 Look up gene expression in human and mouse datasets

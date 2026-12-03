@@ -115,10 +115,9 @@ exprToilApply <- function(ids, sample_ids, summarize) {
 }
 
 exprToilMedians <- function(ids, study) {
-  empty <- data.frame(gene = character(), cancer = character(), tumor = numeric(),
+  empty <- data.frame(input_row = integer(), gene = character(), cancer = character(), tumor = numeric(),
                       tcga_normal = numeric(), gtex_normal = numeric())
-  requested <- which(!is.na(ids) & nzchar(ids))
-  if (!length(requested)) return(empty)
+  if (!any(!is.na(ids) & nzchar(ids))) return(empty)
 
   scope <- exprToilScope(study)
   samples <- scope$samples
@@ -147,10 +146,8 @@ exprToilMedians <- function(ids, study) {
                gtex_normal = medians(gtex, tissues))
   })
   table <- dplyr::bind_rows(profiles)
-  missing <- setdiff(requested, table$input_row)
-  if (length(missing)) message("No Toil expression profile found for ", toString(unique(ids[missing])), ".")
   if (!nrow(table)) return(empty)
-  table[order(table$input_row), names(empty), drop = FALSE]
+  table[order(table$input_row), , drop = FALSE]
 }
 
 exprToil <- function(ids, study) {
