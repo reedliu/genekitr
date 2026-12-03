@@ -6,7 +6,7 @@
 
 [![CRAN version](https://www.r-pkg.org/badges/version/genekitr)](https://cran.r-project.org/package=genekitr)
 
-[**Quick Start**](docs/QUICK_START.md) · [V2 preview branch](https://github.com/reedliu/genekitr/tree/feat/gene-context-evidence) · [Package website](https://www.genekitr.fun/) · [Report an issue](https://github.com/reedliu/genekitr/issues)
+[**Quick Start**](docs/QUICK_START.md) · [**V2 Function Guide**](https://reedliu.github.io/genekitr/reference.html) · [V2 preview branch](https://github.com/reedliu/genekitr/tree/feat/gene-context-evidence) · [Package website](https://www.genekitr.fun/) · [Report an issue](https://github.com/reedliu/genekitr/issues)
 
 ## What you can do with the stable release
 
