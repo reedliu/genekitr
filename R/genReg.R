@@ -23,13 +23,11 @@
 #'   \code{changed}, the number of contrasts passing the cutoff.
 #'   The combined table labels each row with
 #'   its \code{query} and \code{direction}.
-#' @details The Genekitr reference combines CollecTRI
-#'   with differential expression recalculated from GPSAdb counts using edgeR.
-#'   The bundled preview covers five contrasts. Set \code{genekitr.reg_endpoint}
-#'   to a Genekitr query service URL to use its online release. Set the R option
-#'   \code{genekitr.reg_reference} to a local file to use another Genekitr
-#'   regulation release. The \code{provenance} attribute records coverage
-#'   and the model used.
+#' @details By default, queries use the Genekitr online reference, which combines
+#'   CollecTRI with differential expression recalculated from GPSAdb counts using edgeR.
+#'   Set the R option \code{genekitr.reg_reference} to a local reference file for offline
+#'   queries, or \code{genekitr.reg_endpoint} to use a different query service.
+#'   The \code{provenance} attribute records coverage and the model used.
 #'
 #'   Lower expression after knockdown, knockout or CRISPRi supports a
 #'   curated activator. Higher expression supports a curated repressor.
@@ -75,10 +73,11 @@ genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05,
     stop("'padj' must be a number greater than 0 and at most 1.", call. = FALSE)
   }
 
-  endpoint <- getOption("genekitr.reg_endpoint")
-  reference <- if (is.null(endpoint) || !is.null(getOption("genekitr.reg_reference"))) {
+  reference <- if (!is.null(getOption("genekitr.reg_reference"))) {
     regReference()
   } else {
+    endpoint <- getOption("genekitr.reg_endpoint",
+                          "https://genekitgulation-lhqgnjsyas.cn-shenzhen.fcapp.run")
     regOnlineReference(endpoint, genes, cell, direction)
   }
   if (direction != "upstream" && identical(reference$provenance$schema, 1L)) {

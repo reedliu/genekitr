@@ -32,7 +32,7 @@ transId(c("TP53", "BRCA1"), "entrez")
 | [Check inputs and compare enrichment by cell type](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md#check-inputs-and-trace-cell-type-enrichment) | Inspect gene-set coverage, compare group-specific ORA or GSEA and trace contributing genes to the original DE rows. |
 | [Look up a gene in public expression atlases](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md#look-up-gene-context) | Retrieve human tissue, cancer cohort or immune-cell expression data from GTEx, TCGA or the Human Protein Atlas. |
 | [Look up gene expression in human and mouse](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md#look-up-expression-for-a-gene-list) | Use `genExpr()` to get a data frame of expression across tissues, cell types or cancer cohorts. Choose `output = "full"` for available group statistics. |
-| [Find upstream regulators](https://reedliu.github.io/genekitr/reference.html#genreg) | Use `genReg()` to compare curated human CollecTRI regulation with GPSAdb perturbation data. |
+| [Query gene regulation](https://reedliu.github.io/genekitr/reference.html#genreg) | Run `genReg("CDKN1A")` to query the online human CollecTRI and GPSAdb reference. Use `direction = "downstream"` for perturbation responses. |
 | [Count and export PubMed papers](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md#count-and-export-pubmed-papers) | See counts by year, export a full search to Excel or build a search from a natural-language question using a local model. |
 
 ## Core workflows

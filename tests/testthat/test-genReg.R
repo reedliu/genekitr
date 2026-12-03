@@ -15,7 +15,11 @@ test_that("genReg joins study metadata and distinguishes absent tests from zero 
     effects = data.frame(gene = "A", dataset = paste0("D", 1:8),
       log2fc = c(-2, 3, -1, 2, -1, -7, -2, -2), padj = c(rep(0.01, 7), 0.4))
   )
-  local_mocked_bindings(regReference = function() reference)
+  withr::local_options(genekitr.reg_reference = NULL, genekitr.reg_endpoint = NULL)
+  local_mocked_bindings(regOnlineReference = function(endpoint, genes, cell, direction) {
+    expect_identical(endpoint, "https://genekitgulation-lhqgnjsyas.cn-shenzhen.fcapp.run")
+    reference
+  })
   simple <- genReg(" a ", cell = "hct116")
   expect_equal(unlist(subset(simple, regulator == "ACT")[4:7], use.names = FALSE),
                c(3L, 1L, 1L, 1L))

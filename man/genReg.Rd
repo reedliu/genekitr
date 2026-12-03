@@ -44,13 +44,11 @@ Look up candidate regulators of a human gene or genes that respond
 when the selected gene is perturbed.
 }
 \details{
-The Genekitr reference combines CollecTRI
-  with differential expression recalculated from GPSAdb counts using edgeR.
-  The bundled preview covers five contrasts. Set \code{genekitr.reg_endpoint}
-  to a Genekitr query service URL to use its online release. Set the R option
-  \code{genekitr.reg_reference} to a local file to use another Genekitr
-  regulation release. The \code{provenance} attribute records coverage
-  and the model used.
+By default, queries use the Genekitr online reference, which combines
+  CollecTRI with differential expression recalculated from GPSAdb counts using edgeR.
+  Set the R option \code{genekitr.reg_reference} to a local reference file for offline
+  queries, or \code{genekitr.reg_endpoint} to use a different query service.
+  The \code{provenance} attribute records coverage and the model used.
 
   Lower expression after knockdown, knockout or CRISPRi supports a
   curated activator. Higher expression supports a curated repressor.
