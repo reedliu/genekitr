@@ -24,6 +24,8 @@ Plot pan-cancer expression from Xena Toil.
 All values use the published Toil \code{log2(TPM + 0.001)} scale.
 Multiple samples from the same donor within a group are summarized by
 their median. Dots and lines mark the median and interquartile range.
+The violin density uses observations between the 2.5th and 97.5th
+percentiles. The median and interquartile range use all donor values.
 Groups with fewer than ten donors are shown as individual points.
 Cancers that use the same GTEx tissue share the reference distribution.
 }

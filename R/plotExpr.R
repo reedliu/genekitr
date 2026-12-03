@@ -8,6 +8,8 @@
 #' @details All values use the published Toil `log2(TPM + 0.001)` scale.
 #'   Multiple samples from the same donor within a group are summarized by
 #'   their median. Dots and lines mark the median and interquartile range.
+#'   The violin density uses observations between the 2.5th and 97.5th
+#'   percentiles. The median and interquartile range use all donor values.
 #'   Groups with fewer than ten donors are shown as individual points.
 #'   Cancers that use the same GTEx tissue share the reference distribution.
 #' @export
@@ -52,8 +54,13 @@ plotExpr <- function(id, study = NULL, group = c("tumor", "tcga_normal", "gtex_n
   offsets <- (seq_along(group) - (length(group) + 1) / 2) * spacing
   donors$position <- length(cancers) + 1L - match(donors$cancer, cancers) - offsets[donors$group]
   donors <- dplyr::mutate(dplyr::group_by(donors, .data$gene, .data$cancer, .data$group),
-                          n = dplyr::n(), density = .data$n >= 10L & dplyr::n_distinct(.data$expression) > 1L)
+                          n = dplyr::n(), density = .data$n >= 10L & dplyr::n_distinct(.data$expression) > 1L,
+                          lo = stats::quantile(.data$expression, 0.025, names = FALSE),
+                          hi = stats::quantile(.data$expression, 0.975, names = FALSE))
   donors <- dplyr::ungroup(donors)
+  # Violin tails are trimmed to the 2.5-97.5th percentile so that a few near-zero donors
+  # (floor of the log2 scale) do not stretch the shapes; summaries use all donors.
+  violin <- donors[donors$density & donors$expression >= donors$lo & donors$expression <= donors$hi, ]
   summary <- dplyr::summarise(
     dplyr::group_by(donors, .data$gene, .data$cancer, .data$group, .data$position),
     median = stats::median(.data$expression),
@@ -61,48 +68,63 @@ plotExpr <- function(id, study = NULL, group = c("tumor", "tcga_normal", "gtex_n
     q75 = stats::quantile(.data$expression, 0.75, names = FALSE),
     .groups = "drop"
   )
-  cols <- c(tumor = "#AC534A", tcga_normal = "#337A92", gtex_normal = "#AD8225")
+  cols <- c(tumor = "#C0504D", tcga_normal = "#3E8FB0", gtex_normal = "#E0A63A")
   labels <- c(tumor = "TCGA tumor", tcga_normal = "TCGA adjacent normal", gtex_normal = "GTEx normal")
-  shapes <- c(tumor = 16L, tcga_normal = 17L, gtex_normal = 18L)
+  ink <- "#1F2429"
+  dark <- vapply(cols, function(x) {
+    m <- grDevices::col2rgb(x)[, 1] * 0.7
+    grDevices::rgb(m[1], m[2], m[3], maxColorValue = 255)
+  }, character(1))
+  bands <- data.frame(ymin = rev(seq_along(cancers))[seq_along(cancers) %% 2L == 1L] - 0.5)
+  bands$ymax <- bands$ymin + 1
   p <- ggplot2::ggplot(donors, ggplot2::aes(x = .data$expression, y = .data$position)) +
-    ggplot2::geom_violin(data = donors[donors$density, ],
-                         ggplot2::aes(fill = .data$group, group = interaction(.data$cancer, .data$group)),
-                         orientation = "y", position = "identity", scale = "width",
-                         width = spacing * 0.87, colour = "#42474B", linewidth = 0.22,
-                         alpha = 0.66, show.legend = TRUE) +
+    ggplot2::geom_rect(data = bands, inherit.aes = FALSE,
+                       ggplot2::aes(xmin = -Inf, xmax = Inf, ymin = .data$ymin, ymax = .data$ymax),
+                       fill = "#F4F5F6") +
+    ggplot2::geom_violin(data = violin,
+                         ggplot2::aes(fill = .data$group, colour = .data$group,
+                                      group = interaction(.data$cancer, .data$group)),
+                         orientation = "y", position = "identity", scale = "width", trim = TRUE,
+                         width = spacing * 0.92, linewidth = 0.35, alpha = 0.85, show.legend = TRUE) +
     ggplot2::geom_point(data = donors[donors$n < 10L, ],
-                        ggplot2::aes(colour = .data$group, shape = .data$group), size = 1.15, alpha = 0.72,
+                        ggplot2::aes(colour = .data$group), shape = 16, size = 1.3, alpha = 0.8,
                         position = ggplot2::position_jitter(width = 0, height = spacing * 0.17, seed = 34)) +
     ggplot2::geom_linerange(data = summary, inherit.aes = FALSE,
                             ggplot2::aes(xmin = .data$q25, xmax = .data$q75, y = .data$position),
-                            orientation = "y", linewidth = 0.42, colour = "#22272B") +
+                            orientation = "y", linewidth = 1.1, lineend = "round", colour = ink) +
     ggplot2::geom_point(data = summary, inherit.aes = FALSE,
-                        ggplot2::aes(x = .data$median, y = .data$position, shape = .data$group),
-                        colour = "#22272B", size = 1.15) +
+                        ggplot2::aes(x = .data$median, y = .data$position),
+                        shape = 21, fill = "white", colour = ink, stroke = 0.5, size = 1.9) +
     ggplot2::scale_fill_manual(NULL, values = cols, limits = group, labels = labels[group], drop = FALSE) +
-    ggplot2::scale_colour_manual(values = cols, guide = "none") +
-    ggplot2::scale_shape_manual(values = shapes, guide = "none") +
+    ggplot2::scale_colour_manual(values = dark, guide = "none") +
     ggplot2::scale_y_continuous(breaks = rev(seq_along(cancers)), labels = cancers,
                                 limits = c(0.5, length(cancers) + 0.5), expand = c(0, 0)) +
+    ggplot2::scale_x_continuous(expand = ggplot2::expansion(mult = 0.04)) +
+    ggplot2::guides(fill = ggplot2::guide_legend(override.aes = list(alpha = 0.9, colour = NA))) +
     ggplot2::labs(x = exprToilUnit, y = NULL, title = if (length(genes) == 1L) genes,
-                  caption = paste("Median and IQR. Individual donors shown for n < 10.",
-                                  "Blank positions indicate unavailable groups.",
-                                  "UCSC Xena Toil RSEM.", sep = "\n")) +
-    ggplot2::theme_minimal(base_size = 9, base_family = "sans") +
+                  caption = paste("Dot, median; bar, interquartile range. Individual donors shown for n < 10.",
+                                  "Violin tails trimmed to the 2.5th-97.5th percentile. Blank positions indicate unavailable groups.",
+                                  "Source: UCSC Xena Toil RSEM.", sep = "\n")) +
+    ggplot2::theme_classic(base_size = 10, base_family = "sans") +
     ggplot2::theme(
-      panel.grid.minor = ggplot2::element_blank(),
-      panel.grid.major.y = ggplot2::element_line(colour = "#E6E8EA", linewidth = 0.22),
-      panel.grid.major.x = ggplot2::element_line(colour = "#EDF0F1", linewidth = 0.22),
-      axis.text = ggplot2::element_text(colour = "#272D31"),
+      panel.grid.major.x = ggplot2::element_line(colour = "#DADDE0", linewidth = 0.25, linetype = "dashed"),
+      axis.line = ggplot2::element_line(colour = ink, linewidth = 0.4),
+      axis.ticks = ggplot2::element_line(colour = ink, linewidth = 0.4),
+      axis.ticks.y = ggplot2::element_blank(),
+      axis.text = ggplot2::element_text(colour = ink),
+      axis.text.y = ggplot2::element_text(face = "bold", size = 9),
       axis.title.x = ggplot2::element_text(margin = ggplot2::margin(t = 6)),
-      strip.text = ggplot2::element_text(face = "bold", hjust = 0),
-      plot.title = ggplot2::element_text(face = "bold", size = 12, margin = ggplot2::margin(b = 1)),
-      plot.caption = ggplot2::element_text(hjust = 0, colour = "#434A50", size = 7,
-                                           margin = ggplot2::margin(t = 9)),
+      strip.background = ggplot2::element_blank(),
+      strip.text = ggplot2::element_text(face = "bold", hjust = 0, size = 11),
+      plot.title = ggplot2::element_text(face = "bold", size = 13, margin = ggplot2::margin(b = 2)),
+      plot.title.position = "plot", plot.caption.position = "plot",
+      plot.caption = ggplot2::element_text(hjust = 0, colour = "#555C62", size = 7,
+                                           lineheight = 1.15, margin = ggplot2::margin(t = 10)),
       legend.position = "top", legend.justification = "left",
-      legend.margin = ggplot2::margin(0, 0, 3, 0),
-      legend.key.height = ggplot2::unit(3.5, "mm"),
-      panel.spacing = ggplot2::unit(6, "mm"),
+      legend.margin = ggplot2::margin(0, 0, 4, 0),
+      legend.key.size = ggplot2::unit(3.5, "mm"),
+      legend.text = ggplot2::element_text(size = 9),
+      panel.spacing = ggplot2::unit(7, "mm"),
       plot.margin = ggplot2::margin(8, 12, 8, 8)
     )
   if (length(genes) > 1L) p <- p + ggplot2::facet_wrap(ggplot2::vars(.data$gene), ncol = 2L)
