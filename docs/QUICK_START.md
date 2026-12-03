@@ -12,7 +12,7 @@ Start with three human genes from the bundled `geneList` example. Map their IDs,
 
 ## Set up R
 
-Choose one installation. The first five steps work with either version. Annotation, gene sets and literature examples use online resources.
+Choose one installation. The first five steps cover both versions, with an export example for each. Annotation, gene sets and literature examples use online resources.
 
 ### Start with the stable release
 
@@ -121,13 +121,15 @@ names(ids)[ids %in% leading_edge]
 
 With the KEGG snapshot used here, Cell cycle has a negative NES. TP53 belongs to the pathway, but the leading-edge check returns `character(0)` for these three genes.
 
-Save the gene annotation and both enrichment tables in one workbook. The V2 preview also includes an `analysis_info` sheet with enrichment settings and available annotation metadata.
+Save the gene annotation and both enrichment tables in one workbook. Use the following call in the V2 preview. It also includes an `analysis_info` sheet with enrichment settings and available annotation metadata.
 
 ```r
-expoSheet(list(gene_info, ora, gsea$gsea_df),
+exportXlsx(list(gene_info, ora, gsea$gsea_df),
           data_name = c("Gene annotation", "ORA", "GSEA"),
           filename = "genekitr_results.xlsx", dir = getwd(), overwrite = FALSE)
 ```
+
+On the stable CRAN release, call `expoSheet()` with the same arguments.
 
 ## Try the V2 preview
 
@@ -166,7 +168,7 @@ fit$drivers[c("group", "term_id", "gene_id", "input_row_id")]
 `input_row_id` points back to `de`. Compare the original TP53 rows with its contribution to the pathway, then export the tables and the replay script. The group comparison describes the supplied DE results.
 
 ```r
-tp53 <- geneContext(fit, ids[["TP53"]])
+tp53 <- genContext(fit, ids[["TP53"]])
 tp53$coverage
 tp53$pathways[c("group", "term_id", "input_row_id")]
 exportEnrich(fit, tempfile("genekitr-review-"))
@@ -186,13 +188,13 @@ For grouped GSEA, pass `method = "GSEA"` with a signed `stat` column. [Worked si
 Follow up on TP53 using human tissue expression from GTEx and a breast cancer cohort from TCGA. Each source retains its own measurement scale.
 
 ```r
-context <- geneContext("TP53", atlas = c("gtex", "tcga"),
+context <- genContext("TP53", atlas = c("gtex", "tcga"),
                        study = "brca_tcga_pan_can_atlas_2018")
 head(context$atlas$gtex$data)
 context$atlas$tcga$summary
 ```
 
-Use `geneContext("FOXP3", atlas = "immune")` to query the Human Protein Atlas Blood Atlas.
+Use `genContext("FOXP3", atlas = "immune")` to query the Human Protein Atlas Blood Atlas.
 
 #### Look up expression for a gene list
 
@@ -404,6 +406,20 @@ Use `help(package = "genekitr")` to find functions. Under See Also, select **Onl
 ?getPubmed  # Retrieve paper records, yearly counts, or an Excel export
 ```
 
+### Updated function names in V2
+
+Existing scripts can use the previous names. These examples use the current names.
+
+| Previous name | Current name |
+| --- | --- |
+| `geneContext()` | `genContext()` |
+| `as.enrichdat()` | `asEnrich()` |
+| `expoSheet()` | `exportXlsx()` |
+| `plot_theme()` | `plotTheme()` |
+| `plotEnrichAdv()` | `plotUpDown()` |
+| `importShinygo()` | `importShinyGO()` |
+| `simGO()` | `simplifyGO()` |
+
 ## More tasks
 
 ### Resolve mixed IDs and expand gene sets
@@ -488,7 +504,7 @@ Use an `enrichGO()` object from clusterProfiler or a downloaded PANTHER or Shiny
 # ego is your clusterProfiler enrichGO() result.
 plotEnrich(head(importCP(ego, type = "go"), 10), plot_type = "dot")
 plotEnrich(head(importPanther("panther.txt"), 10), plot_type = "dot", stats_metric = "qvalue")
-plotEnrich(head(importShinygo("shinygo.csv"), 10), plot_type = "dot", stats_metric = "qvalue")
+plotEnrich(head(importShinyGO("shinygo.csv"), 10), plot_type = "dot", stats_metric = "qvalue")
 ```
 
 ### Search papers by gene and topic
@@ -504,9 +520,9 @@ For the remaining tasks, start with the R help for the function you need.
 | --- | --- |
 | Convert an Affymetrix probe | `transProbe("202763_at", "symbol", platform = "affy_hg_u133_plus_2")` |
 | Plot differential expression or overlaps | `data("deg", package = "genekitr")`, then `plotVolcano(deg, "p.adjust")`, or `plotVenn()` with a list of gene vectors |
-| Customize a plot | Add `plot_theme(main_text_size = 10)` to an enrichment plot |
-| Compare up- and downregulated pathways | `plotEnrichAdv(up_ora, down_ora)` |
-| Simplify redundant GO terms | `simGO(go_results)` |
+| Customize a plot | Add `plotTheme(main_text_size = 10)` to an enrichment plot |
+| Compare up- and downregulated pathways | `plotUpDown(up_ora, down_ora)` |
+| Simplify redundant GO terms | `simplifyGO(go_results)` |
 | Audit mapping or compare annotation releases in V2 | `auditId()`, `compareAnnotationVersions()` |
 | Compare mapping tools against a labeled reference in V2 | `scoreId()`, `compareId()` |
 

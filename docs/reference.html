@@ -1458,7 +1458,7 @@ between converters</a></li>
 <ul>
 <li><a href="#genexpr" id="toc-genexpr"><span class="toc-section-number">2.1</span> genExpr — look up expression
 across tissues, cell types or cohorts</a></li>
-<li><a href="#genecontext" id="toc-genecontext"><span class="toc-section-number">2.2</span> geneContext — inspect evidence for
+<li><a href="#gencontext" id="toc-gencontext"><span class="toc-section-number">2.2</span> genContext — inspect evidence for
 one gene</a></li>
 <li><a href="#getpubmed" id="toc-getpubmed"><span class="toc-section-number">2.3</span> getPubmed — find articles and
 track research activity</a></li>
@@ -1489,8 +1489,8 @@ across groups</a></li>
 to grouped differential expression</a></li>
 <li><a href="#compareanno" id="toc-compareanno"><span class="toc-section-number">3.10</span> compareAnno — check the effect of
 a gene-set release</a></li>
-<li><a href="#simgo" id="toc-simgo"><span class="toc-section-number">3.11</span> simGO — reduce redundancy among
-GO terms</a></li>
+<li><a href="#simplifygo" id="toc-simplifygo"><span class="toc-section-number">3.11</span> simplifyGO — reduce redundancy
+among GO terms</a></li>
 </ul></li>
 <li><a href="#import-and-visualize" id="toc-import-and-visualize"><span class="toc-section-number">4</span> Import and visualize results</a>
 <ul>
@@ -1498,14 +1498,14 @@ GO terms</a></li>
 results</a></li>
 <li><a href="#importpanther" id="toc-importpanther"><span class="toc-section-number">4.2</span> importPanther — import an ORA
 report from PANTHER</a></li>
-<li><a href="#importshinygo" id="toc-importshinygo"><span class="toc-section-number">4.3</span> importShinygo — import a ShinyGO
+<li><a href="#importshinygo" id="toc-importshinygo"><span class="toc-section-number">4.3</span> importShinyGO — import a ShinyGO
 report</a></li>
-<li><a href="#as-enrichdat" id="toc-as-enrichdat"><span class="toc-section-number">4.4</span> as.enrichdat — standardize an
+<li><a href="#asenrich" id="toc-asenrich"><span class="toc-section-number">4.4</span> asEnrich — standardize an
 enrichment table</a></li>
 <li><a href="#plotenrich" id="toc-plotenrich"><span class="toc-section-number">4.5</span> plotEnrich — visualize ORA
 results</a></li>
-<li><a href="#plotenrichadv" id="toc-plotenrichadv"><span class="toc-section-number">4.6</span> plotEnrichAdv — show enrichment
-for up and down gene lists</a></li>
+<li><a href="#plotupdown" id="toc-plotupdown"><span class="toc-section-number">4.6</span> plotUpDown — show enrichment for
+up and down gene lists</a></li>
 <li><a href="#plotgsea" id="toc-plotgsea"><span class="toc-section-number">4.7</span> plotGSEA — visualize ranked
 enrichment</a></li>
 <li><a href="#plotexpr" id="toc-plotexpr"><span class="toc-section-number">4.8</span> plotExpr — draw tumor and normal
@@ -1514,12 +1514,12 @@ expression distributions</a></li>
 gene lists</a></li>
 <li><a href="#plotvolcano" id="toc-plotvolcano"><span class="toc-section-number">4.10</span> plotVolcano — review differential
 expression</a></li>
-<li><a href="#plot-theme" id="toc-plot-theme"><span class="toc-section-number">4.11</span> plot_theme — apply a consistent
+<li><a href="#plottheme" id="toc-plottheme"><span class="toc-section-number">4.11</span> plotTheme — apply a consistent
 ggplot style</a></li>
 </ul></li>
 <li><a href="#export-and-compose" id="toc-export-and-compose"><span class="toc-section-number">5</span> Export and compose analyses</a>
 <ul>
-<li><a href="#exposheet" id="toc-exposheet"><span class="toc-section-number">5.1</span> expoSheet — write tables to
+<li><a href="#exportxlsx" id="toc-exportxlsx"><span class="toc-section-number">5.1</span> exportXlsx — write tables to
 Excel</a></li>
 <li><a href="#exportenrich" id="toc-exportenrich"><span class="toc-section-number">5.2</span> exportEnrich — save grouped
 enrichment for review and replay</a></li>
@@ -1820,15 +1820,16 @@ counts distinct donors. Use <code>output = &quot;sources&quot;</code> for links
 and units. Evaluate expression within the same source and scale. Toil
 uses <code>log2(TPM + 0.001)</code> and the Xena Pan-Cancer Atlas uses
 <code>log2(norm_value + 1)</code>.</p>
+<p><span id="genecontext"></span></p>
 </div>
-<div id="genecontext" class="section level2" number="2.2">
-<h2><span class="header-section-number">2.2</span> geneContext — inspect
+<div id="gencontext" class="section level2" number="2.2">
+<h2><span class="header-section-number">2.2</span> genContext — inspect
 evidence for one gene</h2>
 <p>Trace a gene through an enrichment result or collect public human
 evidence for that gene.</p>
-<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>context <span class="ot">&lt;-</span> <span class="fu">geneContext</span>(<span class="st">&quot;TP53&quot;</span>, <span class="at">atlas =</span> <span class="st">&quot;gtex&quot;</span>, <span class="at">literature =</span> <span class="st">&quot;glioblastoma&quot;</span>)</span>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>context <span class="ot">&lt;-</span> <span class="fu">genContext</span>(<span class="st">&quot;TP53&quot;</span>, <span class="at">atlas =</span> <span class="st">&quot;gtex&quot;</span>, <span class="at">literature =</span> <span class="st">&quot;glioblastoma&quot;</span>)</span>
 <span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="fu">head</span>(context<span class="sc">$</span>atlas<span class="sc">$</span>gtex<span class="sc">$</span>data)</span>
-<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="co"># With fit from cellEnrich(), use geneContext(fit, gene_id = &quot;7157&quot;).</span></span></code></pre></div>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="co"># With fit from cellEnrich(), use genContext(fit, gene_id = &quot;7157&quot;).</span></span></code></pre></div>
 <p>For <code>cellEnrich()</code> input, inspect <code>coverage</code>
 for observed and unresolved groups and <code>pathways</code> to see
 where the gene contributed. <code>atlas</code> holds requested public
@@ -2040,7 +2041,7 @@ signed ranking.</p>
 <p>Use <code>results</code> to select a term, <code>drivers</code> to
 find the source DE rows behind it, and <code>row_audit</code> to see
 mapping and exclusion decisions. Follow a single gene with
-<code>geneContext(cell_fit, &quot;A&quot;)</code>.</p>
+<code>genContext(cell_fit, &quot;A&quot;)</code>.</p>
 </div>
 <div id="compareanno" class="section level2" number="3.10">
 <h2><span class="header-section-number">3.10</span> compareAnno — check
@@ -2060,14 +2061,15 @@ same species, gene ID system and comparable term IDs.</p>
 <code>membership_changes</code> to inspect added or removed members. The
 membership table flags whether a changed gene is in the selected
 list.</p>
+<p><span id="simgo"></span></p>
 </div>
-<div id="simgo" class="section level2" number="3.11">
-<h2><span class="header-section-number">3.11</span> simGO — reduce
+<div id="simplifygo" class="section level2" number="3.11">
+<h2><span class="header-section-number">3.11</span> simplifyGO — reduce
 redundancy among GO terms</h2>
 <p>Use semantic similarity to choose representative terms for a shorter
 table or plot.</p>
 <div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" tabindex="-1"></a><span class="co"># ego is a human biological-process ORA table from genORA().</span></span>
-<span id="cb24-2"><a href="#cb24-2" tabindex="-1"></a>short_go <span class="ot">&lt;-</span> <span class="fu">simGO</span>(ego, <span class="at">org =</span> <span class="st">&quot;human&quot;</span>, <span class="at">ont =</span> <span class="st">&quot;bp&quot;</span>)</span>
+<span id="cb24-2"><a href="#cb24-2" tabindex="-1"></a>short_go <span class="ot">&lt;-</span> <span class="fu">simplifyGO</span>(ego, <span class="at">org =</span> <span class="st">&quot;human&quot;</span>, <span class="at">ont =</span> <span class="st">&quot;bp&quot;</span>)</span>
 <span id="cb24-3"><a href="#cb24-3" tabindex="-1"></a><span class="fu">plotEnrich</span>(short_go, <span class="at">plot_type =</span> <span class="st">&quot;bar&quot;</span>)</span></code></pre></div>
 <p>The returned data frame contains representative GO terms with their
 statistics. Keep the full ORA table when reviewing individual terms.</p>
@@ -2100,21 +2102,22 @@ count, <code>FoldEnrich</code> gives enrichment relative to the
 reference and <code>qvalue</code> gives reported FDR.</p>
 </div>
 <div id="importshinygo" class="section level2" number="4.3">
-<h2><span class="header-section-number">4.3</span> importShinygo —
+<h2><span class="header-section-number">4.3</span> importShinyGO —
 import a ShinyGO report</h2>
 <p>Use the ShinyGO export to reuse its pathway results in Genekitr
 plots.</p>
-<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" tabindex="-1"></a>shinygo <span class="ot">&lt;-</span> <span class="fu">importShinygo</span>(<span class="st">&quot;shinygo_results.csv&quot;</span>)</span>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" tabindex="-1"></a>shinygo <span class="ot">&lt;-</span> <span class="fu">importShinyGO</span>(<span class="st">&quot;shinygo_results.csv&quot;</span>)</span>
 <span id="cb27-2"><a href="#cb27-2" tabindex="-1"></a><span class="fu">plotEnrich</span>(<span class="fu">head</span>(shinygo, <span class="dv">10</span>), <span class="at">plot_type =</span> <span class="st">&quot;dot&quot;</span>, <span class="at">stats_metric =</span> <span class="st">&quot;qvalue&quot;</span>)</span></code></pre></div>
 <p>Each row gives a pathway, its matching genes, the corresponding
 count, fold enrichment and reported FDR.</p>
+<p><span id="as-enrichdat"></span></p>
 </div>
-<div id="as-enrichdat" class="section level2" number="4.4">
-<h2><span class="header-section-number">4.4</span> as.enrichdat —
+<div id="asenrich" class="section level2" number="4.4">
+<h2><span class="header-section-number">4.4</span> asEnrich —
 standardize an enrichment table</h2>
 <p>Use this when your enrichment table comes from another workflow and
 needs standardized fields for plotting.</p>
-<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" tabindex="-1"></a>table_for_plot <span class="ot">&lt;-</span> <span class="fu">as.enrichdat</span>(enrichment_table)</span>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" tabindex="-1"></a>table_for_plot <span class="ot">&lt;-</span> <span class="fu">asEnrich</span>(enrichment_table)</span>
 <span id="cb28-2"><a href="#cb28-2" tabindex="-1"></a><span class="fu">head</span>(table_for_plot)</span>
 <span id="cb28-3"><a href="#cb28-3" tabindex="-1"></a><span class="fu">plotEnrich</span>(table_for_plot, <span class="at">plot_type =</span> <span class="st">&quot;dot&quot;</span>)</span></code></pre></div>
 <p>Inspect <code>Description</code>, <code>Count</code> and the
@@ -2132,13 +2135,14 @@ measure.</p>
 <p>The plot displays the supplied pathways. Read the axis and legend to
 see which measures are encoded. For export, assign the plot to a
 variable and use <code>ggplot2::ggsave()</code> where supported.</p>
+<p><span id="plotenrichadv"></span></p>
 </div>
-<div id="plotenrichadv" class="section level2" number="4.6">
-<h2><span class="header-section-number">4.6</span> plotEnrichAdv — show
+<div id="plotupdown" class="section level2" number="4.6">
+<h2><span class="header-section-number">4.6</span> plotUpDown — show
 enrichment for up and down gene lists</h2>
 <p>Run ORA separately for upregulated and downregulated genes, then pass
 both tables for a side-by-side overview.</p>
-<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" tabindex="-1"></a><span class="fu">plotEnrichAdv</span>(<span class="fu">head</span>(ora_up, <span class="dv">10</span>), <span class="fu">head</span>(ora_down, <span class="dv">10</span>), <span class="at">plot_type =</span> <span class="st">&quot;two&quot;</span>,</span>
+<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" tabindex="-1"></a><span class="fu">plotUpDown</span>(<span class="fu">head</span>(ora_up, <span class="dv">10</span>), <span class="fu">head</span>(ora_down, <span class="dv">10</span>), <span class="at">plot_type =</span> <span class="st">&quot;two&quot;</span>,</span>
 <span id="cb30-2"><a href="#cb30-2" tabindex="-1"></a>              <span class="at">color =</span> <span class="fu">c</span>(<span class="st">&quot;#B2182B&quot;</span>, <span class="st">&quot;#2166AC&quot;</span>))</span></code></pre></div>
 <p>Bars show the selected <code>term_metric</code> for each pathway. Use
 <code>plot_type = &quot;one&quot;</code> for one shared panel or
@@ -2185,15 +2189,16 @@ column. Set <code>show_gene</code> to label selected genes.</p>
 <span id="cb34-2"><a href="#cb34-2" tabindex="-1"></a><span class="fu">plotVolcano</span>(deg, <span class="at">stat_metric =</span> <span class="st">&quot;p.adjust&quot;</span>, <span class="at">stat_cutoff =</span> <span class="fl">0.05</span>, <span class="at">logFC_cutoff =</span> <span class="dv">1</span>)</span></code></pre></div>
 <p>The x-axis gives log2 fold change and the y-axis gives minus log10 of
 the selected P value. Colors mark genes that pass both cutoffs.</p>
+<p><span id="plot-theme"></span></p>
 </div>
-<div id="plot-theme" class="section level2" number="4.11">
-<h2><span class="header-section-number">4.11</span> plot_theme — apply a
+<div id="plottheme" class="section level2" number="4.11">
+<h2><span class="header-section-number">4.11</span> plotTheme — apply a
 consistent ggplot style</h2>
 <p>Add the theme to a ggplot when you want to set typography, borders,
 grid or legend display across related figures.</p>
 <div class="sourceCode" id="cb35"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" tabindex="-1"></a>ggplot2<span class="sc">::</span><span class="fu">ggplot</span>(mtcars, ggplot2<span class="sc">::</span><span class="fu">aes</span>(wt, mpg)) <span class="sc">+</span></span>
 <span id="cb35-2"><a href="#cb35-2" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">geom_point</span>() <span class="sc">+</span></span>
-<span id="cb35-3"><a href="#cb35-3" tabindex="-1"></a>  <span class="fu">plot_theme</span>(<span class="at">main_text_size =</span> <span class="dv">10</span>, <span class="at">remove_grid =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<span id="cb35-3"><a href="#cb35-3" tabindex="-1"></a>  <span class="fu">plotTheme</span>(<span class="at">main_text_size =</span> <span class="dv">10</span>, <span class="at">remove_grid =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
 <p>The function returns a theme. Add it with <code>+</code> to apply it
 to a figure.</p>
 </div>
@@ -2201,11 +2206,12 @@ to a figure.</p>
 <div id="export-and-compose" class="section level1" number="5">
 <h1><span class="header-section-number">5</span> Export and compose
 analyses</h1>
-<div id="exposheet" class="section level2" number="5.1">
-<h2><span class="header-section-number">5.1</span> expoSheet — write
+<p><span id="exposheet"></span></p>
+<div id="exportxlsx" class="section level2" number="5.1">
+<h2><span class="header-section-number">5.1</span> exportXlsx — write
 tables to Excel</h2>
 <p>Pass a list of tables and one sheet name per table.</p>
-<div class="sourceCode" id="cb36"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" tabindex="-1"></a><span class="fu">expoSheet</span>(<span class="fu">list</span>(mtcars, ToothGrowth), <span class="fu">c</span>(<span class="st">&quot;Cars&quot;</span>, <span class="st">&quot;Teeth&quot;</span>),</span>
+<div class="sourceCode" id="cb36"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" tabindex="-1"></a><span class="fu">exportXlsx</span>(<span class="fu">list</span>(mtcars, ToothGrowth), <span class="fu">c</span>(<span class="st">&quot;Cars&quot;</span>, <span class="st">&quot;Teeth&quot;</span>),</span>
 <span id="cb36-2"><a href="#cb36-2" tabindex="-1"></a>          <span class="at">filename =</span> <span class="st">&quot;tables.xlsx&quot;</span>, <span class="at">dir =</span> <span class="fu">tempdir</span>())</span></code></pre></div>
 <p>Open the workbook in <code>dir</code>. A <code>genGSEA()</code>
 result contributes its <code>gsea_df</code> table. Enrichment provenance

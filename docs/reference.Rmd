@@ -251,14 +251,16 @@ genExpr("SPP1", atlas = "fetal", tissue = "Cerebrum")
 
 `full` adds statistics when the atlas supports them. `q25` and `q75` bound the middle half of observations. `n` counts observations and `donors` counts distinct donors. Use `output = "sources"` for links and units. Evaluate expression within the same source and scale. Toil uses `log2(TPM + 0.001)` and the Xena Pan-Cancer Atlas uses `log2(norm_value + 1)`.
 
-## geneContext — inspect evidence for one gene {#genecontext}
+<span id="genecontext"></span>
+
+## genContext — inspect evidence for one gene {#gencontext}
 
 Trace a gene through an enrichment result or collect public human evidence for that gene.
 
 ```{r genecontext, eval=FALSE}
-context <- geneContext("TP53", atlas = "gtex", literature = "glioblastoma")
+context <- genContext("TP53", atlas = "gtex", literature = "glioblastoma")
 head(context$atlas$gtex$data)
-# With fit from cellEnrich(), use geneContext(fit, gene_id = "7157").
+# With fit from cellEnrich(), use genContext(fit, gene_id = "7157").
 ```
 
 For `cellEnrich()` input, inspect `coverage` for observed and unresolved groups and `pathways` to see where the gene contributed. `atlas` holds requested public evidence and `literature` holds the matching PubMed search.
@@ -427,7 +429,7 @@ cell_fit <- cellEnrich(de, sets, scope = "all_tested", min_gset_size = 1)
 cell_fit$drivers
 ```
 
-Use `results` to select a term, `drivers` to find the source DE rows behind it, and `row_audit` to see mapping and exclusion decisions. Follow a single gene with `geneContext(cell_fit, "A")`.
+Use `results` to select a term, `drivers` to find the source DE rows behind it, and `row_audit` to see mapping and exclusion decisions. Follow a single gene with `genContext(cell_fit, "A")`.
 
 ## compareAnno — check the effect of a gene-set release {#compareanno}
 
@@ -442,13 +444,15 @@ version_check$membership_changes
 
 Use `terms` to see which calls change and `membership_changes` to inspect added or removed members. The membership table flags whether a changed gene is in the selected list.
 
-## simGO — reduce redundancy among GO terms {#simgo}
+<span id="simgo"></span>
+
+## simplifyGO — reduce redundancy among GO terms {#simplifygo}
 
 Use semantic similarity to choose representative terms for a shorter table or plot.
 
 ```{r simgo, eval=FALSE}
 # ego is a human biological-process ORA table from genORA().
-short_go <- simGO(ego, org = "human", ont = "bp")
+short_go <- simplifyGO(ego, org = "human", ont = "bp")
 plotEnrich(short_go, plot_type = "bar")
 ```
 
@@ -479,23 +483,25 @@ plotEnrich(head(panther, 10), plot_type = "dot", stats_metric = "qvalue")
 
 Each row is a term. `Count` gives the observed member count, `FoldEnrich` gives enrichment relative to the reference and `qvalue` gives reported FDR.
 
-## importShinygo — import a ShinyGO report {#importshinygo}
+## importShinyGO — import a ShinyGO report {#importshinygo}
 
 Use the ShinyGO export to reuse its pathway results in Genekitr plots.
 
 ```{r importshinygo, eval=FALSE}
-shinygo <- importShinygo("shinygo_results.csv")
+shinygo <- importShinyGO("shinygo_results.csv")
 plotEnrich(head(shinygo, 10), plot_type = "dot", stats_metric = "qvalue")
 ```
 
 Each row gives a pathway, its matching genes, the corresponding count, fold enrichment and reported FDR.
 
-## as.enrichdat — standardize an enrichment table {#as-enrichdat}
+<span id="as-enrichdat"></span>
+
+## asEnrich — standardize an enrichment table {#asenrich}
 
 Use this when your enrichment table comes from another workflow and needs standardized fields for plotting.
 
 ```{r as-enrichdat, eval=FALSE}
-table_for_plot <- as.enrichdat(enrichment_table)
+table_for_plot <- asEnrich(enrichment_table)
 head(table_for_plot)
 plotEnrich(table_for_plot, plot_type = "dot")
 ```
@@ -513,12 +519,14 @@ plotEnrich(head(ora, 10), plot_type = "dot",
 
 The plot displays the supplied pathways. Read the axis and legend to see which measures are encoded. For export, assign the plot to a variable and use `ggplot2::ggsave()` where supported.
 
-## plotEnrichAdv — show enrichment for up and down gene lists {#plotenrichadv}
+<span id="plotenrichadv"></span>
+
+## plotUpDown — show enrichment for up and down gene lists {#plotupdown}
 
 Run ORA separately for upregulated and downregulated genes, then pass both tables for a side-by-side overview.
 
 ```{r plotenrichadv, eval=FALSE}
-plotEnrichAdv(head(ora_up, 10), head(ora_down, 10), plot_type = "two",
+plotUpDown(head(ora_up, 10), head(ora_down, 10), plot_type = "two",
               color = c("#B2182B", "#2166AC"))
 ```
 
@@ -569,26 +577,30 @@ plotVolcano(deg, stat_metric = "p.adjust", stat_cutoff = 0.05, logFC_cutoff = 1)
 
 The x-axis gives log2 fold change and the y-axis gives minus log10 of the selected P value. Colors mark genes that pass both cutoffs.
 
-## plot_theme — apply a consistent ggplot style {#plot-theme}
+<span id="plot-theme"></span>
+
+## plotTheme — apply a consistent ggplot style {#plottheme}
 
 Add the theme to a ggplot when you want to set typography, borders, grid or legend display across related figures.
 
 ```{r plottheme, eval=FALSE}
 ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
   ggplot2::geom_point() +
-  plot_theme(main_text_size = 10, remove_grid = TRUE)
+  plotTheme(main_text_size = 10, remove_grid = TRUE)
 ```
 
 The function returns a theme. Add it with `+` to apply it to a figure.
 
 # Export and compose analyses {#export-and-compose}
 
-## expoSheet — write tables to Excel {#exposheet}
+<span id="exposheet"></span>
+
+## exportXlsx — write tables to Excel {#exportxlsx}
 
 Pass a list of tables and one sheet name per table.
 
 ```{r exposheet, eval=FALSE}
-expoSheet(list(mtcars, ToothGrowth), c("Cars", "Teeth"),
+exportXlsx(list(mtcars, ToothGrowth), c("Cars", "Teeth"),
           filename = "tables.xlsx", dir = tempdir())
 ```
 
