@@ -1,43 +1,44 @@
-test_that("genReg compares loss-of-function directions within the requested cells", {
-  candidates <- data.frame(gene = c("A", "A", "A", "A", "B"),
-                           regulator = c("ACT", "REP", "MIX", "NONE", "ACT"),
-                           collectri = c("activation", "repression", "mixed",
-                                          "activation", "activation"))
-  experiments <- data.frame(gene = "A",
-    regulator = c("ACT", "ACT", "ACT", "REP", "MIX", "ACT", "UNLISTED"),
-    cell = c(rep("HCT 116", 5), "HeLa", "HCT 116"),
-    method = c("siRNA", "knockout", "mutation", rep("shRNA", 4)),
-    perturbation = c("Knock_down", "Knock_out", "mutation", rep("Knock_down", 4)),
-    log2fc = c(-2, 3, -1, 2, -1, -7, -2), padj = 0.01,
-    dataset = paste0("D", 1:7))
-  local_mocked_bindings(regCollectri = function(genes) candidates,
-                        regGpsa = function(gene, padj) {
-                          if (gene == "B") stop("HTTP 429.")
-                          experiments
-                        })
-  expect_message(simple <- genReg(c(" a ", "B"), cell = "hct116"), "GPSAdb query failed for B")
-  expect_equal(subset(simple, gene == "A" & regulator == "ACT")[4:6],
-               data.frame(supporting = 1L, opposing = 1L, other = 1L),
-               ignore_attr = TRUE)
-  expect_identical(subset(simple, regulator == "REP")$supporting, 1L)
+test_that("genReg joins study metadata and distinguishes absent tests from zero responses", {
+  reference <- list(
+    provenance = list(schema = 1L, preview = FALSE),
+    edges = data.frame(gene = "A", regulator = c("ACT", "REP", "MIX", "NONE"),
+                       collectri = c("activation", "repression", "mixed", "activation")),
+    experiments = data.frame(dataset = paste0("D", 1:8),
+      regulator = c("ACT", "ACT", "ACT", "REP", "MIX", "ACT", "UNLISTED", "REP"),
+      regulator_ensembl = "ENSG00000000001",
+      cell = c(rep("HCT 116", 5), "HeLa", "HCT 116", "HCT 116"),
+      tissue = "Large_Intestine", method = rep("shRNA", 8),
+      perturbation = c("Knock_down", "Knock_out", "mutation", rep("Knock_down", 5)),
+      n_samples = 4L, n_control = 2L, n_treated = 2L, accession = "GSE123",
+      accession_url = "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE123",
+      status = "modeled"),
+    effects = data.frame(gene = "A", dataset = paste0("D", 1:8),
+      log2fc = c(-2, 3, -1, 2, -1, -7, -2, -2), padj = c(rep(0.01, 7), 0.4))
+  )
+  local_mocked_bindings(regReference = function() reference)
+  simple <- genReg(" a ", cell = "hct116")
+  expect_equal(unlist(subset(simple, regulator == "ACT")[4:7], use.names = FALSE),
+               c(3L, 1L, 1L, 1L))
+  expect_identical(subset(simple, regulator == "REP")$tested, 2L)
+  expect_identical(subset(simple, regulator == "REP")$opposing, 0L)
   expect_identical(subset(simple, regulator == "MIX")$other, 1L)
-  expect_identical(subset(simple, regulator == "NONE")$supporting, 0L)
-  expect_identical(subset(simple, gene == "B")$supporting, NA_integer_)
+  expect_identical(subset(simple, regulator == "NONE")$tested, 0L)
+  expect_identical(subset(simple, regulator == "NONE")$supporting, NA_integer_)
   full <- genReg("A", cell = "hct116", output = "full")
   expect_equal(nrow(full), 5L)
-  expect_true(all(full$cell == "HCT 116"))
+  expect_true(all(full$cell == "HCT 116" & full$accession == "GSE123" & full$n_treated == 2L))
   expect_identical(full$evidence[match(c("D1", "D2", "D3"), full$dataset)],
                    c("supporting", "opposing", "other"))
+  expect_error(genReg("ENSG00000141510"), "human gene symbols")
 })
 
-test_that("GPSAdb results distinguish an empty response from a partial response", {
-  local_mocked_bindings(contextJson = function(...) {
-    list(symbol = "A", padjLt = 0.05, total = 0, items = list())
-  })
-  expect_identical(nrow(regGpsa("A", 0.05)), 0L)
-  testthat::local_mocked_bindings(contextJson = function(...) {
-    list(symbol = "A", padjLt = 0.05, total = 5, items = list())
-  })
-  expect_error(regGpsa("A", 0.05), "incomplete")
-  expect_error(genReg("ENSG00000141510"), "human gene symbols")
+test_that("the bundled Genekitr preview resolves D26005 offline", {
+  path <- system.file("extdata", "regulation", "reference.rds", package = "genekitr")
+  withr::local_options(genekitr.reg_reference = path)
+  expect_message(x <- genReg("CDKN1A", cell = "iPSCs", output = "full"), "3 modeled GPSAdb datasets")
+  row <- subset(x, dataset == "D26005")
+  expect_identical(row$regulator, "CREBBP")
+  expect_identical(row$accession, "GSE250567")
+  expect_identical(as.integer(c(row$n_control, row$n_treated)), c(5L, 6L))
+  expect_equal(row$log2fc, -1.7425, tolerance = 1e-4)
 })

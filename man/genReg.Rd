@@ -15,39 +15,41 @@ case and spaces.}
 \item{output}{Use \code{"simple"} for one row per gene and regulator,
 or \code{"full"} for one row per matching perturbation experiment.}
 
-\item{padj}{Adjusted P value cutoff for the GPSAdb query. Defaults to
+\item{padj}{Adjusted P value cutoff for the differential expression results. Defaults to
 0.05 and includes values strictly below the cutoff.}
 }
 \value{
-A data frame. The simple table gives the curated direction
-  and counts of supporting, opposing and other perturbation results.
-  The full table adds the cell line, perturbation method, log2 fold
-  change, adjusted P value and GPSAdb dataset ID.
+A data frame. The simple table gives the curated direction,
+  the number of contrasts with a tested expression result, and counts of
+  supporting, opposing and other responses. The full table adds the cell
+  line, tissue, regulator Ensembl ID, perturbation method, sample counts, log2 fold change,
+  adjusted P value, GPSAdb dataset ID and original study accession.
 }
 \description{
 Find curated human regulators in CollecTRI and check whether perturbing
 them changed the target's expression in GPSAdb.
 }
 \details{
-For a curated activator, lower expression after knockdown,
-  knockout or CRISPRi supports the curated direction. For a curated
-  repressor, higher expression supports it. Responses to other methods
-  and regulators with conflicting curated signs are counted as
-  \code{other}. Counts describe dataset contrasts. Different contrasts
-  can use the same samples or study. Binding evidence can help determine
-  whether the response reflects direct regulation.
+Genekitr reads a local release that combines CollecTRI
+  with differential expression recalculated from GPSAdb counts using edgeR.
+  The bundled preview covers three contrasts. Set the R option
+  \code{genekitr.reg_reference} to a local file to use another Genekitr
+  regulation release. The \code{provenance} attribute records coverage
+  and the model used.
 
-  GPSAdb returns results below the selected P value cutoff. Zero
-  results mean no qualifying response was returned in the selected
-  cell lines. \code{NA} counts mean that the request failed. Source
-  URLs and query status are stored in the \code{provenance} attribute.
-  Both sources are queried online.
+  Lower expression after knockdown, knockout or CRISPRi supports a
+  curated activator. Higher expression supports a curated repressor.
+  Other methods and conflicting curated signs are counted as \code{other}.
+  If \code{tested} is zero, the response counts are \code{NA}.
+  A zero response count with \code{tested} above zero means that no
+  response passed the cutoff for that category. Different contrasts
+  can share samples or a study.
 }
 \examples{
 \donttest{
 head(genReg("CDKN1A"))
 x <- genReg("CDKN1A", cell = "iPSCs", output = "full")
-subset(x, regulator == "TP53")
+subset(x, dataset == "D26005")
 }
 }
 \seealso{
