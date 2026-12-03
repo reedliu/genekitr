@@ -196,7 +196,7 @@ Use `geneContext("FOXP3", atlas = "immune")` to query the Human Protein Atlas Bl
 
 #### Look up expression for a gene list
 
-Every `geneExpr()` call returns a data frame. The default `output = "simple"` gives the expression values and the group labels needed to read them. Use `output = "full"` for units, input IDs, and available group statistics and sample counts. Source and lookup messages appear in the console.
+Every `geneExpr()` call returns a data frame. The default `output = "simple"` gives expression values and group labels. Use `output = "full"` for available group statistics such as quartiles and sample counts. The table includes developmental stage when the atlas measures it and the original ID when it differs from the reported gene. The console reports the source and expression unit.
 
 ```r
 tissues <- geneExpr("TFAP2A", atlas = "gtex")
@@ -223,7 +223,7 @@ subset(x, gene == "FOXP3" & atlas == "immune")
 geneExpr("FOXP3, EPCAM", atlas = c("gtex", "immune", "cell"), output = "top")
 ```
 
-`output = "top"` shows the first three ranks with positive expression for each gene and atlas. Compare `groups_at_half_peak` with `groups_measured` to see how broadly high expression occurs in that reference. For example, FOXP3 peaks in testis in GTEx bulk tissues, T cells in HPA Single Cell Type, and regulatory T cells in the HPA Immune Cell reference. Use the `atlas` and `unit` columns to read each source on its own scale. Use `geneExpr("MBP", atlas = "dev")` for BrainSpan brain regions and developmental stages. [HPA Single Cell Type data](https://www.proteinatlas.org/humanproteome/single+cell/single+cell+type/data)
+`output = "top"` shows the first three ranks with positive expression for each gene and atlas. Compare `groups_at_half_peak` with `groups_measured` to see how broadly high expression occurs in that reference. For example, FOXP3 peaks in testis in GTEx bulk tissues, T cells in HPA Single Cell Type, and regulatory T cells in the HPA Immune Cell reference. Filter by `atlas` to read each source on its own scale. Use `geneExpr("MBP", atlas = "dev")` for BrainSpan brain regions and developmental stages. [HPA Single Cell Type data](https://www.proteinatlas.org/humanproteome/single+cell/single+cell+type/data)
 
 **Does activation change expression in T cells?** DICE reports mean expression across 15 immune cell types and conditions. For IL2RA, the reported mean rises from about 36 to 2,408 TPM in naive CD4 T cells after activation. `activation` shows the two group means, their difference and their ratio when the resting mean is positive. These are comparisons of published group means. [DICE expression downloads](https://dice-database.org/downloads)
 
