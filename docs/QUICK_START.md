@@ -195,6 +195,13 @@ Use `geneContext("FOXP3", atlas = "immune")` to query the Human Protein Atlas Bl
 
 #### Look up expression for a gene list
 
+By default, `geneExpr("TFAP2A")` returns one row per cancer with the expression medians for TCGA tumor, TCGA adjacent normal and the corresponding GTEx normal tissue. The values use the same Toil `log2(TPM + 0.001)` scale as `plotExpr()`. An unavailable group is shown as `NA`.
+
+```r
+geneExpr("TFAP2A")
+geneExpr(c("TFAP2A", "SFTPC"), study = c("LUAD", "LUSC"))
+```
+
 **Where is the gene most strongly expressed?** Paste human gene symbols or Ensembl IDs. Use GTEx for normal tissues, HPA Immune Cell for blood immune populations, and HPA Single Cell Type for a wider set of cell types.
 
 ```r
@@ -233,19 +240,18 @@ In the current Xena release, LUAD has 58 donors with both sample types. EPCAM ha
 
 `data` contains the full lookup with units, `status` records gene-by-source availability, and `sources` provides the reference links. Xena fetches only the requested genes. GTEx v8, HPA Immune Cell, HPA Single Cell Type and BrainSpan first download approximately 7, 3, 16 and 62 MB, respectively, then reuse the local archives. To use a cBioPortal expression profile, pass its full study ID, such as `"brca_tcga_pan_can_atlas_2018"`. Those profiles provide expression summaries in `data`. [UCSC Xena TCGA Pan-Cancer Atlas](https://xenabrowser.net/datapages/?hub=https%3A%2F%2Fpancanatlas.xenahubs.net)
 
-Use `output = "simple"` to see the tumor, TCGA normal and GTEx normal expression medians on the Toil scale. `consistent` is `TRUE` when tumor expression is higher than both normal medians or lower than both, and `FALSE` when it falls between them. A missing or tied comparison yields `NA`. Use `output = "contrast"` for paired differences and donor counts.
+Use `output = "contrast"` for paired differences and donor counts. To open or export the expression medians, use the default Toil table.
 
 ```r
-comparison <- geneExpr(c("CEACAM5", "SFTPC", "BRCA1"),
-                       atlas = "toil", output = "simple")
-View(comparison)
-write.csv(comparison, "toil-comparisons.csv", row.names = FALSE)
+expression <- geneExpr(c("CEACAM5", "SFTPC", "BRCA1"))
+View(expression)
+write.csv(expression, "toil-expression.csv", row.names = FALSE)
 ```
 
 **Does the conclusion depend on which normal samples you use?** Select `atlas = "toil"` for three comparisons on the same Xena Toil RSEM matrix. `paired_delta` uses each patient's own normal sample, `delta` uses all TCGA solid tissue normals in the same cancer, and `gtex_delta` uses GTEx donors from the listed tissue. `direction` summarizes the signs of the available differences, and `comparisons` counts how many could be estimated. Read the magnitudes and donor counts alongside the direction. [Xena Toil data](https://xenabrowser.net/datapages/?dataset=TcgaTargetGtex_rsem_gene_tpm&host=https%3A%2F%2Ftoil.xenahubs.net)
 
 ```r
-x <- geneExpr(c("CEACAM5", "SFTPC"), atlas = "toil", study = "LUAD")
+x <- geneExpr(c("CEACAM5", "SFTPC"), study = "LUAD", output = "list")
 subset(x$data,
        sample_type %in% c("Primary Tumor", "Solid Tissue Normal", "Normal Tissue"),
        select = c(gene, cohort, sample_type, expression, q25, q75, n, donors))
@@ -264,7 +270,7 @@ CEACAM5 encodes CEA, a tumor-associated protein observed in a subset of lung ade
 **Which genes distinguish the lung cancer subtypes in this cohort?** TTF-1 (encoded by NKX2-1) and Napsin A (encoded by NAPSA) are established immunohistochemical markers used in lung adenocarcinoma evaluation. At the RNA level, their median expression is higher in LUAD than in LUSC (6.26 vs. 1.02 for NKX2-1 and 9.99 vs. 5.17 for NAPSA). [IASLC pathology recommendations](https://doi.org/10.1016/j.jtho.2018.12.005)
 
 ```r
-lung <- geneExpr(c("NKX2-1", "NAPSA"), atlas = "toil", study = c("LUAD", "LUSC"))
+lung <- geneExpr(c("NKX2-1", "NAPSA"), study = c("LUAD", "LUSC"), output = "list")
 subset(lung$data, sample_type == "Primary Tumor",
        select = c(gene, group, expression, q25, q75, donors))
 subset(lung$contrast, cancer == "LUAD",
