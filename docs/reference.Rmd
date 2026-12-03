@@ -265,6 +265,20 @@ head(context$atlas$gtex$data)
 
 For `cellEnrich()` input, inspect `coverage` for observed and unresolved groups and `pathways` to see where the gene contributed. `atlas` holds requested public evidence and `literature` holds the matching PubMed search.
 
+## genReg — check upstream regulators against perturbation data {#genreg}
+
+Supply one or more human gene symbols. Each candidate comes from CollecTRI. GPSAdb contributes experiments in which perturbing that candidate changed the target gene's expression below the selected adjusted P value cutoff. Both sources are queried online.
+
+```{r genreg, eval=FALSE}
+head(genReg(c("CDKN1A", "MDM2")))
+x <- genReg("CDKN1A", cell = "iPSCs", output = "full")
+subset(x, dataset == "D20287")
+```
+
+Each row of the default output is a target gene and regulator. `supporting` and `opposing` count knockdown, knockout and CRISPRi responses by agreement with the curated sign. `other` counts responses whose sign could not be interpreted in this way. Zero means the query returned no qualifying response in that category and cell selection. `NA` means the GPSAdb request failed.
+
+`full` shows each qualifying experiment's cell line, method, log2 fold change, adjusted P value and dataset ID. In `D20287`, CDKN1A expression decreased after TP53 knockdown in iPSCs, consistent with CollecTRI's activation annotation. A perturbation response can include indirect effects. [CollecTRI](https://doi.org/10.1093/nar/gkad841) · [GPSAdb example](https://gpsadb.gzdlab.com/v1/datasets/D20287)
+
 ## getPubmed — find articles and track research activity {#getpubmed}
 
 Search a gene in a disease, tissue or experimental model. `num` limits the returned article rows. Yearly counts and the optional Excel export use all matches.

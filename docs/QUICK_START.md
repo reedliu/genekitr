@@ -340,6 +340,18 @@ genExpr("Spp1", atlas = "immune", org = "mouse", output = "top")
 
 The mouse tumor matrix and ImmGen count table each download about 6 MB once. The Allen API returns data for the requested genes.
 
+### Find upstream regulators
+
+Use `genReg()` to compare CollecTRI's human regulatory directions with gene-expression responses measured after perturbation in GPSAdb.
+
+```r
+head(genReg("CDKN1A"))
+details <- genReg("CDKN1A", cell = "iPSCs", output = "full")
+subset(details, regulator == "TP53")
+```
+
+Read the cell line and experimental method alongside the direction. The default cutoff selects GPSAdb responses with adjusted P values below 0.05. [genReg usage guide](https://reedliu.github.io/genekitr/reference.html#genreg)
+
 ### Count and export PubMed papers
 
 Look for TP53 studies in breast cancer organoids. `num` limits the article preview, while `trend = TRUE` counts all matches by publication year.
