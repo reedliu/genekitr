@@ -37,3 +37,6 @@ Use a Venn diagram or UpSet plot to see which gene lists share members.
 plotVenn(list(Tumor = c("TP53", "EGFR"), Normal = c("TP53", "BRCA1")),
          color = c("#B2182B", "#2166AC"))
 }
+\seealso{
+\href{https://reedliu.github.io/genekitr/reference.html#plotvenn}{V2 function guide}
+}

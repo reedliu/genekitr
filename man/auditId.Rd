@@ -65,3 +65,6 @@ audit <- auditId(c("GENEA", "OLD_A", "SHARED", "UNKNOWN", "GENEA"), ref)
 audit$mapping
 audit$candidates
 }
+\seealso{
+\href{https://reedliu.github.io/genekitr/reference.html#auditid}{V2 function guide}
+}

@@ -25,3 +25,6 @@ Convert clusterProfiler ORA or GSEA results for Genekitr plotting.
 plotEnrich(importCP(ego, type = "go"), plot_type = "dot")
 }
 }
+\seealso{
+\href{https://reedliu.github.io/genekitr/reference.html#importcp}{V2 function guide}
+}

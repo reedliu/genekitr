@@ -35,6 +35,7 @@
 #'   Tied ranks and foreground duplicates are reported without resolving them.
 #'   Significant-only GSEA ranks trigger a warning; the function cannot detect
 #'   unreported upstream selection. No donor-level or cell-type inference is made.
+#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#checkenrich}{V2 function guide}
 #' @export
 #'
 #' @examples

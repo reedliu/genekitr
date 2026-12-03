@@ -100,3 +100,6 @@ x <- getPubmed(question = question, num = 10)
 x$BRCA1$query
 }
 }
+\seealso{
+\href{https://reedliu.github.io/genekitr/reference.html#getpubmed}{V2 function guide}
+}

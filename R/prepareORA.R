@@ -23,6 +23,7 @@
 #'   enter the foreground or its selection universe. Duplicate mapped IDs
 #'   within a group produce an error. A filtered input table cannot recover
 #'   the eligible background. Use one group label per cell type and contrast.
+#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#prepareora}{V2 function guide}
 #' @export
 #' @examples
 #' de <- data.frame(gene_id = c("A", "B", "A", "C"),

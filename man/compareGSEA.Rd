@@ -74,3 +74,6 @@ fit <- compareGSEA(rankings, gs, min_gset_size = 2, reference = "NK")
 fit$results
 }
 }
+\seealso{
+\href{https://reedliu.github.io/genekitr/reference.html#comparegsea}{V2 function guide}
+}

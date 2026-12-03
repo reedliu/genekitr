@@ -9,6 +9,7 @@
 #' @return A data frame with one row per reported term. \code{Count} is the observed
 #'   member count, \code{FoldEnrich} is enrichment relative to the reference and
 #'   \code{qvalue} is the reported FDR. Pass the table to \code{plotEnrich()}.
+#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#importpanther}{V2 function guide}
 #' @export
 #' @examples
 #' \dontrun{

@@ -19,6 +19,8 @@
 #'   Groups with fewer than ten donors are shown as individual points.
 #'   Cancers that use the same GTEx tissue share the reference distribution.
 #' @seealso \code{\link{genExpr}()}
+#'   \cr
+#'   \href{https://reedliu.github.io/genekitr/reference.html#plotexpr}{V2 function guide}
 #' @export
 #' @examples
 #' \donttest{

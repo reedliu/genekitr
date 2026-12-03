@@ -29,6 +29,7 @@
 #'   statistics. A comparison describes differences in term calls and
 #'   contributing genes and indicates whether the groups share an effective
 #'   background. Formal group differences require a direct group-level test.
+#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#compareora}{V2 function guide}
 #' @export
 #' @examples
 #' gs <- data.frame(term = c("T1", "T1", "T2"), gene = c("A", "B", "C"))

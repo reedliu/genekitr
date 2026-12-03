@@ -88,3 +88,6 @@ ora_qc <- checkEnrich(c("A", "C"), method = "ORA",
                           min_gset_size = 1)
 ora_qc$summary
 }
+\seealso{
+\href{https://reedliu.github.io/genekitr/reference.html#checkenrich}{V2 function guide}
+}

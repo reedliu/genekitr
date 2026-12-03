@@ -66,3 +66,6 @@ x <- compareORA(list(NK = c("A", "B"), T = "C"), c("A", "B", "C"),
 x$results
 x$comparison
 }
+\seealso{
+\href{https://reedliu.github.io/genekitr/reference.html#compareora}{V2 function guide}
+}

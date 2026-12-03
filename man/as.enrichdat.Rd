@@ -22,3 +22,6 @@ Prepare an existing enrichment table for \code{plotEnrich()}.
 plotEnrich(as.enrichdat(enrichment_table), plot_type = "dot")
 }
 }
+\seealso{
+\href{https://reedliu.github.io/genekitr/reference.html#as-enrichdat}{V2 function guide}
+}

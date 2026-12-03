@@ -31,6 +31,7 @@
 #'   Cross-group comparisons describe NES direction and leading-edge overlap.
 #'   Group-level inference requires a separate test. The caller's RNG state
 #'   is restored when the analysis ends.
+#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#comparegsea}{V2 function guide}
 #' @export
 #' @examples
 #' \dontrun{
@@ -284,6 +285,7 @@ print.genekitr_gsea_result <- function(x, ..., row.names = FALSE) {
 #' @return A list. \code{results} holds the pathway statistics and \code{leading_edge}
 #'   gives the contributing genes by group. If a reference was used, \code{comparison}
 #'   and \code{edge_comparison} describe overlap with that group.
+#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#gseapathway}{V2 function guide}
 #' @export
 #' @examples
 #' \dontrun{

@@ -78,6 +78,8 @@
 #'   summarizes within-donor differences. For Toil, \code{gtex_delta} uses the
 #'   matched GTEx tissue. Counts below ten indicate sparse groups.
 #' @seealso \code{\link{plotExpr}()}
+#'   \cr
+#'   \href{https://reedliu.github.io/genekitr/reference.html#genexpr}{V2 function guide}
 #' @export
 #' @examples
 #' \donttest{

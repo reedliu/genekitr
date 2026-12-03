@@ -26,3 +26,6 @@ each group.
 gseaPathway(fit, "T1")$leading_edge
 }
 }
+\seealso{
+\href{https://reedliu.github.io/genekitr/reference.html#gseapathway}{V2 function guide}
+}

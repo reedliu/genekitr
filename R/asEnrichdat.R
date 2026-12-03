@@ -9,6 +9,7 @@
 #' @return A data frame with recognized columns renamed to Genekitr conventions, such as
 #'   \code{Description}, \code{Count} and \code{p.adjust}. Available ratio columns are
 #'   converted to numeric values.
+#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#as-enrichdat}{V2 function guide}
 #' @export
 #' @examples
 #' \dontrun{

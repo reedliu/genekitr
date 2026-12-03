@@ -86,3 +86,6 @@ dot plot for an overview and gene-level views to inspect overlap.
 plotEnrich(head(ora, 10), plot_type = "dot")
 }
 }
+\seealso{
+\href{https://reedliu.github.io/genekitr/reference.html#plotenrich}{V2 function guide}
+}

@@ -51,6 +51,7 @@
 #' @return A plot object for display or export. In an overview, \code{term_metric}
 #'   selects the pathway measure and \code{stats_metric} selects the significance
 #'   measure.
+#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#plotenrich}{V2 function guide}
 #' @export
 #' @examples
 #' \dontrun{

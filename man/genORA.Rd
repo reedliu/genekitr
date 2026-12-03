@@ -59,3 +59,6 @@ ora <- genORA(hits, gs, universe = names(geneList))
 head(ora[c("Description", "Count", "p.adjust")])
 }
 }
+\seealso{
+\href{https://reedliu.github.io/genekitr/reference.html#genora}{V2 function guide}
+}

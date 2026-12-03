@@ -37,6 +37,8 @@
 #'   cell-type specificity require a direct contrast with sample-level replication.
 #' @seealso \code{geneContext()}, \code{auditId()}, \code{compareORA()},
 #'   \code{compareGSEA()}
+#'   \cr
+#'   \href{https://reedliu.github.io/genekitr/reference.html#cellenrich}{V2 function guide}
 #' @export
 #' @examples
 #' de <- data.frame(gene_id = c("A", "B", "A", "B"),

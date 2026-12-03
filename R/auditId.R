@@ -27,6 +27,7 @@
 #'   downstream score aggregation is performed. Target collisions flag distinct
 #'   input strings resolving to the same gene; repeated identical inputs are
 #'   reported separately.
+#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#auditid}{V2 function guide}
 #' @export
 #'
 #' @examples

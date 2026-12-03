@@ -6,6 +6,7 @@
 #' @name %>%
 #' @rdname pipe
 #' @keywords internal
+#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#pipe}{V2 function guide}
 #' @export
 #' @importFrom magrittr %>%
 #' @usage lhs \%>\% rhs

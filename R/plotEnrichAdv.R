@@ -21,6 +21,7 @@
 #' @importFrom stringr str_wrap str_replace
 #' @return A ggplot object. Bars show the chosen \code{term_metric} for each pathway.
 #'   Use \code{plot_type} to show the two lists together or in separate panels.
+#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#plotenrichadv}{V2 function guide}
 #' @export
 #' @examples
 #' \dontrun{

@@ -60,3 +60,6 @@ fit <- genGSEA(sort(geneList, decreasing = TRUE), gs, set_seed = TRUE)
 head(fit$gsea_df[c("Description", "NES", "p.adjust")])
 }
 }
+\seealso{
+\href{https://reedliu.github.io/genekitr/reference.html#gengsea}{V2 function guide}
+}

@@ -53,3 +53,6 @@ Display ORA results from up- and down-regulated gene lists on one figure.
 plotEnrichAdv(head(up, 10), head(down, 10), color = c("#B2182B", "#2166AC"))
 }
 }
+\seealso{
+\href{https://reedliu.github.io/genekitr/reference.html#plotenrichadv}{V2 function guide}
+}

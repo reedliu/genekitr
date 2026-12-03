@@ -23,6 +23,7 @@
 #'   are micro-averaged over ok runs only, with evaluated counts reported.
 #'   Negative false acceptance and ambiguous forced uniqueness condition on ok
 #'   runs, so they must be interpreted alongside completion rates.
+#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#scoreid}{V2 function guide}
 #' @export
 #' @examples
 #' q <- data.frame(query_id = c("q1", "q2"), input_id = c("A", "NONE"),
@@ -175,6 +176,7 @@ scoreId <- function(queries, truth, predictions, runs) {
 #' @details Resample clusters, retaining all paired queries in each selected
 #'   cluster. Intervals describe variation over these benchmark clusters, not all
 #'   possible user inputs. This is not a hypothesis test or evidence of causality.
+#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#compareid}{V2 function guide}
 #' @export
 #' @examples
 #' \dontrun{

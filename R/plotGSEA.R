@@ -27,6 +27,7 @@
 #' @return A plot object for display or export. A summary bar plot shows the normalized
 #'   enrichment score (\code{NES}). A classic plot shows the running score and member
 #'   positions in the ranking.
+#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#plotgsea}{V2 function guide}
 #' @export
 #' @examples
 #' \dontrun{

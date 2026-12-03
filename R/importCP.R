@@ -9,6 +9,7 @@
 #' @importFrom rlang .data
 #' @return ORA returns a pathway data frame for \code{plotEnrich()}. GSEA returns a list
 #'   with the \code{gsea_df} pathway table, ranking and gene sets for \code{plotGSEA()}.
+#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#importcp}{V2 function guide}
 #' @export
 #' @examples
 #' \dontrun{

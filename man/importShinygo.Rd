@@ -23,3 +23,6 @@ x <- importShinygo("shinygo_results.csv")
 plotEnrich(x, plot_type = "dot", stats_metric = "qvalue")
 }
 }
+\seealso{
+\href{https://reedliu.github.io/genekitr/reference.html#importshinygo}{V2 function guide}
+}

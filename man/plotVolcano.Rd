@@ -53,3 +53,6 @@ Show effect size and statistical evidence together and label genes of interest.
 data("deg", package = "genekitr")
 plotVolcano(deg, stat_metric = "p.adjust")
 }
+\seealso{
+\href{https://reedliu.github.io/genekitr/reference.html#plotvolcano}{V2 function guide}
+}

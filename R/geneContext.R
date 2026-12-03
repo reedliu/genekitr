@@ -28,6 +28,8 @@
 #'   values. Its cell values, when available, cover the reported enriched cells.
 #'   The TCGA sample-level values come from the selected expression profile.
 #' @seealso \code{cellEnrich()}
+#'   \cr
+#'   \href{https://reedliu.github.io/genekitr/reference.html#genecontext}{V2 function guide}
 #' @export
 #' @examples
 #' \donttest{

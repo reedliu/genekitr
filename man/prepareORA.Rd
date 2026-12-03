@@ -60,3 +60,6 @@ x <- prepareORA(de, direction = "up")
 x$summary
 x$audit
 }
+\seealso{
+\href{https://reedliu.github.io/genekitr/reference.html#prepareora}{V2 function guide}
+}

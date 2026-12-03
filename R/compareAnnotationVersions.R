@@ -18,6 +18,7 @@
 #'   terms with zero overlaps. BH correction is calculated for each full
 #'   release and again for the terms eligible in both releases. Terms are
 #'   matched by exact ID.
+#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#compareanno}{V2 function guide}
 #' @export
 #' @examples
 #' old <- data.frame(term = c("T1", "T2"), gene = c("A", "B"))

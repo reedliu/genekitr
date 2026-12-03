@@ -42,3 +42,6 @@ Sends rsIDs to Ensembl VEP for annotation and uses the NCBI dbSNP
 annotateSnp("rs429358")
 }
 }
+\seealso{
+\href{https://reedliu.github.io/genekitr/reference.html#annotatesnp}{V2 function guide}
+}

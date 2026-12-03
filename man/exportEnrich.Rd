@@ -42,3 +42,6 @@ The archive contains tabular results and diagnostics, a saved
 exportEnrich(fit, tempfile("enrichment-"))
 }
 }
+\seealso{
+\href{https://reedliu.github.io/genekitr/reference.html#exportenrich}{V2 function guide}
+}

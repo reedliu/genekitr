@@ -10,6 +10,8 @@
 #'   setup needs attention or selection is canceled. The chosen model is saved for
 #'   future R sessions.
 #' @seealso \code{\link{getPubmed}()}, \code{\link{explainBio}()}
+#'   \cr
+#'   \href{https://reedliu.github.io/genekitr/reference.html#setmodel}{V2 function guide}
 #' @details Install Ollama for macOS or Windows before using a model.
 #'   \href{https://ollama.com/download}{Ollama installer}. If downloading
 #'   a model fails, see the

@@ -55,3 +55,6 @@ genInfo(c("TP53", "ENSG00000012048", "1956"))
 genInfo("rs429358")
 }
 }
+\seealso{
+\href{https://reedliu.github.io/genekitr/reference.html#geninfo}{V2 function guide}
+}

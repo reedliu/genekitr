@@ -130,4 +130,6 @@ transId("hsa04110", "symbol")
 }
 \seealso{
 \code{explainBio()} for a concise explanation of selected genes.
+  \cr
+  \href{https://reedliu.github.io/genekitr/reference.html#transid}{V2 function guide}
 }

@@ -13,6 +13,7 @@
 #'
 #' @return A data frame with the probe ID and requested gene identifier columns. Use the
 #'   probe column to join the mapping back to the original expression table.
+#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#transprobe}{V2 function guide}
 #' @export
 #' @examples
 #' \donttest{

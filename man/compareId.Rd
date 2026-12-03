@@ -58,3 +58,6 @@ Resample clusters, retaining all paired queries in each selected
 compareId(benchmark, "genekitr", "bitr")
 }
 }
+\seealso{
+\href{https://reedliu.github.io/genekitr/reference.html#compareid}{V2 function guide}
+}

@@ -39,4 +39,6 @@ setModel()
 }
 \seealso{
 \code{\link{getPubmed}()}, \code{\link{explainBio}()}
+  \cr
+  \href{https://reedliu.github.io/genekitr/reference.html#setmodel}{V2 function guide}
 }

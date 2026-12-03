@@ -35,3 +35,6 @@ to read.
 plotEnrich(simGO(ego, org = "human", ont = "bp"), plot_type = "bar")
 }
 }
+\seealso{
+\href{https://reedliu.github.io/genekitr/reference.html#simgo}{V2 function guide}
+}

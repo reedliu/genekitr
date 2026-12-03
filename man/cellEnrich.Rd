@@ -109,4 +109,6 @@ geneContext(x, "A")
 \seealso{
 \code{geneContext()}, \code{auditId()}, \code{compareORA()},
   \code{compareGSEA()}
+  \cr
+  \href{https://reedliu.github.io/genekitr/reference.html#cellenrich}{V2 function guide}
 }

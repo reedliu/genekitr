@@ -58,4 +58,6 @@ head(x$atlas$gtex$data)
 }
 \seealso{
 \code{cellEnrich()}
+  \cr
+  \href{https://reedliu.github.io/genekitr/reference.html#genecontext}{V2 function guide}
 }

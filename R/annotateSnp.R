@@ -16,6 +16,7 @@
 #'   means that no VEP annotation was available on the selected assembly. A
 #'   resolved ID may still be returned for an unannotated human variant.
 #' @importFrom rlang %||%
+#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#annotatesnp}{V2 function guide}
 #' @export
 #' @examples
 #' \donttest{
