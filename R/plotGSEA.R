@@ -13,7 +13,7 @@
 #' @param label_by Select which column as the label. If user wants to modify labels in plot,
 #' please modify the "Description" column and set the argument as "description". Default
 #' is by 'id'.
-#' @param ... other arguments transfer to \code{plot_theme} function
+#' @param ... other arguments transfer to \code{plotTheme} function
 #'
 #' @importFrom ggplot2 ggplot aes geom_point xlab ylab scale_color_manual geom_hline expansion
 #'   element_blank element_rect margin geom_linerange scale_y_continuous geom_segment geom_bar
@@ -127,7 +127,7 @@ plotGSEA <- function(gsea_list,
       xlab("Normalized enrichment score")+
       ylim(0,NA)+
       scale_color_manual(breaks = c("Up", "Down"),values = colour,name = '')+
-      plot_theme(...)
+      plotTheme(...)
   }
 
   #--- classic plot ---#
@@ -180,7 +180,7 @@ plotGSEA <- function(gsea_list,
       scale_color_manual(values = names(description_color)) +
       geom_hline(yintercept = 0, lty = "longdash", lwd = 0.2) +
       ylab("Enrichment\n Score") +
-      plot_theme(remove_grid = T, ...) +
+      plotTheme(remove_grid = T, ...) +
       theme(
         axis.text.x = element_blank(),
         axis.ticks.x = element_blank(),
@@ -205,7 +205,7 @@ plotGSEA <- function(gsea_list,
     #   geom_linerange(aes_(ymin=~ymin, ymax=~ymax, color=~Description)) +
     #   xlab(NULL) + ylab(NULL) +
     #   scale_color_manual(values = names(description_color))+
-    #   plot_theme(remove_legend = T,remove_grid = T,remove_main_text = T,
+    #   plotTheme(remove_legend = T,remove_grid = T,remove_main_text = T,
     #              remove_border = T)+
     #   scale_y_continuous(expand=c(0,0))+
     #   theme(
@@ -220,7 +220,7 @@ plotGSEA <- function(gsea_list,
       xlab(NULL) +
       ylab(NULL) +
       scale_color_manual(values = colour) +
-      plot_theme(remove_legend = T, remove_grid = T, remove_main_text = T, ...) +
+      plotTheme(remove_legend = T, remove_grid = T, remove_main_text = T, ...) +
       scale_y_continuous(expand = c(0, 0)) +
       theme(
         plot.margin = margin(t = -.1, b = 0, unit = "cm"),
@@ -258,7 +258,7 @@ plotGSEA <- function(gsea_list,
       geom_hline(yintercept = 0, lty = 2, lwd = 0.2) +
       ylab("Ranked list\n metric") +
       xlab("Rank in ordered dataset") +
-      plot_theme(remove_grid = T, ...) +
+      plotTheme(remove_grid = T, ...) +
       # show gene names
       ggrepel::geom_text_repel(
         data = select_genes,
@@ -394,7 +394,7 @@ plotGSEA <- function(gsea_list,
       ylab(NULL) +
       xlab("log2(Fold Change)") +
       guides(fill = guide_colourbar(title = stats_metric_label, reverse = T)) +
-      plot_theme(remove_grid = T, ...)
+      plotTheme(remove_grid = T, ...)
   }
 
   #--- two-side barplot ---#
@@ -492,7 +492,7 @@ plotGSEA <- function(gsea_list,
     p <- p +
       scale_colour_manual(values = c("black", colour[3])) +
       labs(x = "", y = "Normalized enrichment score") +
-      plot_theme(remove_grid = T, remove_legend = T, ...)
+      plotTheme(remove_grid = T, remove_legend = T, ...)
   }
 
   suppressMessages(print(p))

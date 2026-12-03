@@ -6,7 +6,7 @@
 #' @param color Colors for gene lists, default is NULL.
 #' @param alpha_degree Alpha transparency of each circle's area, default is 0.3.
 #' @param venn_percent Logical to show both number and percentage in venn plot.
-#' @param ... other arguments transfer to \code{plot_theme} function
+#' @param ... other arguments transfer to \code{plotTheme} function
 #' @return A plot object showing counts of shared and unique genes. In the UpSet view,
 #'   the connected dots identify the sets in each intersection.
 #' @importFrom ggvenn ggvenn
@@ -132,7 +132,7 @@ plotVenn <- function(venn_list,
                 width=0.5,
                 text = list(size = lst$legend_text_size/2 )
               )+ scale_y_continuous(expand=expansion(mult=c(0, 0.05)))+
-                plot_theme()+
+                plotTheme()+
                 theme(axis.text.x=element_blank(),
                       axis.ticks.x=element_blank(),
                       axis.title.x=element_blank(),
@@ -189,7 +189,7 @@ plotVenn <- function(venn_list,
     #   geom_text(stat = "count", aes(label = after_stat(count)), vjust = -1, size = 3) +
     #   ggupset::scale_x_upset(name = "") +
     #   ggplot2::scale_y_continuous(name = "") +
-    #   plot_theme(
+    #   plotTheme(
     #     main_text_size = text_size,
     #     remove_grid = remove_grid,
     #     border_thick = border_thick,

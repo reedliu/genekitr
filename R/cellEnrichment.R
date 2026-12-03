@@ -28,14 +28,14 @@
 #' @return A list. Start with \code{results} for pathway statistics by group.
 #'   \code{drivers} identifies ORA contributors or GSEA leading-edge genes and links
 #'   them to the original statistics. \code{row_audit} explains mapping, selection and
-#'   exclusions. Pass the fit to \code{geneContext()} to inspect a single gene.
+#'   exclusions. Pass the fit to \code{genContext()} to inspect a single gene.
 #' @details The caller declares input completeness. When a reference is supplied,
 #'   strict ID mapping excludes unresolved inputs. All rows that resolve to the
 #'   same gene within a group are excluded and flagged as \code{duplicate_gene}.
 #'   A gene may be retained independently in multiple groups. Between-group
 #'   differences in enrichment calls and drivers are descriptive. Claims of
 #'   cell-type specificity require a direct contrast with sample-level replication.
-#' @seealso \code{geneContext()}, \code{auditId()}, \code{compareORA()},
+#' @seealso \code{genContext()}, \code{auditId()}, \code{compareORA()},
 #'   \code{compareGSEA()}
 #'   \cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#cellenrich}{Online function guide}
@@ -48,7 +48,7 @@
 #' gs <- data.frame(term = c("T1", "T2"), gene = c("A", "B"))
 #' x <- cellEnrich(de, gs, scope = "all_tested", min_gset_size = 1)
 #' x$drivers
-#' geneContext(x, "A")
+#' genContext(x, "A")
 cellEnrich <- function(de, geneset, scope = "unknown", method = c("ORA", "GSEA"),
                            gene_col = "gene_id", group_col = "group",
                            effect_col = "log2fc", p_adjust_col = "p_adjust",

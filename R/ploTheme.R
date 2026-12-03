@@ -16,10 +16,10 @@
 #' @examples
 #' ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
 #'   ggplot2::geom_point() +
-#'   plot_theme(main_text_size = 10)
-#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#plot-theme}{Online function guide}
+#'   plotTheme(main_text_size = 10)
+#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#plottheme}{Online function guide}
 #' @export
-plot_theme <- function(main_text_size = 8,
+plotTheme <- function(main_text_size = 8,
                        legend_text_size = 6,
                        font_type = "sans",
                        border_thick = 1.5,
@@ -113,3 +113,7 @@ plot_theme <- function(main_text_size = 8,
 
   return(all_theme)
 }
+
+#' @rdname plotTheme
+#' @export
+plot_theme <- plotTheme

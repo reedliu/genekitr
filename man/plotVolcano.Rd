@@ -39,7 +39,7 @@ plotVolcano(
 
 \item{alpha}{Volcano alpha degree, default is 0.4}
 
-\item{...}{other arguments from \code{plot_theme} function}
+\item{...}{other arguments from \code{plotTheme} function}
 }
 \value{
 A ggplot object. Each point is a gene. The x-axis is log2 fold change and the

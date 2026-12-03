@@ -24,7 +24,7 @@ plotVenn(
 
 \item{venn_percent}{Logical to show both number and percentage in venn plot.}
 
-\item{...}{other arguments transfer to \code{plot_theme} function}
+\item{...}{other arguments transfer to \code{plotTheme} function}
 }
 \value{
 A plot object showing counts of shared and unique genes. In the UpSet view,

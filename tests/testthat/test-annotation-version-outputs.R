@@ -17,9 +17,9 @@ test_that("annotation comparison reports changed members and matched testing fam
 test_that("ratios accept numbers and fractions with useful missing values", {
   df <- data.frame(Description = rep("Term", 4), Count = 1, FoldEnrich = 2,
                    GeneRatio = c("1 / 4", "5e-1", "0/3", NA_character_))
-  expect_equal(as.enrichdat(df)$GeneRatio, c(0.25, 0.5, 0, NA_real_))
+  expect_equal(asEnrich(df)$GeneRatio, c(0.25, 0.5, 0, NA_real_))
   df$GeneRatio[2] <- "2/0"
-  expect_error(as.enrichdat(df), "row 2")
+  expect_error(asEnrich(df), "row 2")
   expect_error(parseGeneRatio("0.3 plus 0.2"), "row 1")
 })
 
@@ -32,13 +32,13 @@ test_that("Excel carries available provenance for ORA and GSEA", {
   gsea <- structure(list(gsea_df = data.frame(term = "T2")),
       enrichment_provenance = list(method = "GSEA", annotation = list(version = "v2"),
                                    background = list(size = 3L)))
-  expoSheet(list(fit, gsea), c("analysis_info", "ranked"), "result.xlsx", dir)
+  exportXlsx(list(fit, gsea), c("analysis_info", "ranked"), "result.xlsx", dir)
   path <- file.path(dir, "result.xlsx")
   expect_identical(openxlsx::getSheetNames(path), c("analysis_info", "ranked", "analysis_info_1"))
   info <- openxlsx::read.xlsx(path, sheet = "analysis_info_1")
   expect_identical(info$value[info$field == "annotation_version"], c("v1", "v2"))
   expect_identical(info$value[info$field == "background_size"], c("2", "3"))
   expect_identical(openxlsx::read.xlsx(path, sheet = "ranked")$term, "T2")
-  expoSheet(list(data.frame(term = "T0")), "ordinary", "ordinary.xlsx", dir)
+  exportXlsx(list(data.frame(term = "T0")), "ordinary", "ordinary.xlsx", dir)
   expect_identical(openxlsx::getSheetNames(file.path(dir, "ordinary.xlsx")), "ordinary")
 })

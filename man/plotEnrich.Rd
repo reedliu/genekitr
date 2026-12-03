@@ -69,7 +69,7 @@ Used in "map","goheat","gotangram","wordcloud".}
 
 \item{n_term}{Number of terms (used in WEGO plot)}
 
-\item{...}{other arguments from \code{plot_theme} function}
+\item{...}{other arguments from \code{plotTheme} function}
 }
 \value{
 A plot object for display or export. In an overview, \code{term_metric}

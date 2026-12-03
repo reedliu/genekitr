@@ -46,7 +46,7 @@ importCP <- function(object,
     if( keyType == "SYMBOL" & identical(old_id, id) ){
       new_ego <- ego %>%
         calcFoldEnrich() %>%
-        as.enrichdat()
+        asEnrich()
 
     } else if(keyType == "SYMBOL" & !identical(old_id, id) ){
       # input SYMBOL and have alias
@@ -57,14 +57,14 @@ importCP <- function(object,
         dplyr::mutate(geneID_symbol = new_geneID) %>%
         dplyr::relocate(geneID_symbol, .after = geneID) %>%
         calcFoldEnrich() %>%
-        as.enrichdat()
+        asEnrich()
     } else {
       # input other types
       new_ego <- ego %>%
         dplyr::mutate(geneID_symbol = new_geneID) %>%
         dplyr::relocate(geneID_symbol, .after = geneID) %>%
         calcFoldEnrich() %>%
-        as.enrichdat()
+        asEnrich()
     }
 
     ### add rich factor
@@ -90,7 +90,7 @@ importCP <- function(object,
     genelist = egmt@geneList
     egmt <- egmt %>%
       as.data.frame() %>%
-      as.enrichdat() %>%
+      asEnrich() %>%
       dplyr::select(-GeneRatio)
     id <- strsplit(egmt$geneID,'\\/') %>% unlist() %>% unique()
 
@@ -115,7 +115,7 @@ importCP <- function(object,
         dplyr::mutate(geneID = new_geneID) %>%
         # dplyr::relocate(geneID, .after = geneID) %>%
         calcFoldEnrich() %>%
-        as.enrichdat()
+        asEnrich()
 
     } else if(keyType == "SYMBOL" & !identical(old_id, id)){
       old_geneID <- replace_id(id_dat2,egmt$geneID) %>%
@@ -126,14 +126,14 @@ importCP <- function(object,
         dplyr::mutate(geneID_symbol = new_geneID) %>%
         dplyr::relocate(geneID_symbol, .after = geneID) %>%
         calcFoldEnrich() %>%
-        as.enrichdat()
+        asEnrich()
 
     } else if(keyType == "ENTREZID"){
       egmt <- egmt %>%
         dplyr::mutate(geneID_symbol = new_geneID) %>%
         dplyr::relocate(geneID_symbol, .after = geneID) %>%
         calcFoldEnrich() %>%
-        as.enrichdat()
+        asEnrich()
 
     } else {
       # input other types (including alias)
@@ -144,7 +144,7 @@ importCP <- function(object,
         dplyr::mutate(geneID_symbol = new_geneID) %>%
         dplyr::relocate(geneID_symbol, .after = geneID) %>%
         calcFoldEnrich() %>%
-        as.enrichdat()
+        asEnrich()
     }
 
     ### save as list
@@ -187,7 +187,7 @@ importCP <- function(object,
         dplyr::mutate(geneID = new_geneID) %>%
         # dplyr::relocate(geneID, .after = geneID) %>%
         calcFoldEnrich() %>%
-        as.enrichdat()
+        asEnrich()
 
     } else if(keyType == "SYMBOL" & !identical(old_id, id)){
       old_geneID <- replace_id(id_dat2,keg$geneID) %>%
@@ -198,14 +198,14 @@ importCP <- function(object,
         dplyr::mutate(geneID_symbol = new_geneID) %>%
         dplyr::relocate(geneID_symbol, .after = geneID) %>%
         calcFoldEnrich() %>%
-        as.enrichdat()
+        asEnrich()
 
     } else if(keyType == "ENTREZID"){
       new_keg <- keg %>%
         dplyr::mutate(geneID_symbol = new_geneID) %>%
         dplyr::relocate(geneID_symbol, .after = geneID) %>%
         calcFoldEnrich() %>%
-        as.enrichdat()
+        asEnrich()
 
     } else {
       # input other types (including alias)
@@ -216,7 +216,7 @@ importCP <- function(object,
         dplyr::mutate(geneID_symbol = new_geneID) %>%
         dplyr::relocate(geneID_symbol, .after = geneID) %>%
         calcFoldEnrich() %>%
-        as.enrichdat()
+        asEnrich()
     }
 
     #--- add rich factor ---#

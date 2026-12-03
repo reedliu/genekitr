@@ -131,7 +131,7 @@ genGSEA <- function(genelist,
     exponent <- fcs@params[["exponent"]]
     fcs <- fcs %>%
       as.data.frame() %>%
-      as.enrichdat() %>%
+      asEnrich() %>%
       dplyr::select(-GeneRatio) %>%
       dplyr::filter(qvalue < q_cutoff)
     if (nrow(fcs) == 0) stop("No terms enriched after qvalue filtering ...")
@@ -150,7 +150,7 @@ genGSEA <- function(genelist,
     new_fcs <- fcs
   }
 
-  ## modify id column name for GO (same style as genORA, e.g. "Hs_BP_ID", so that simGO() and GO plots work)
+  ## modify id column name for GO (same style as genORA, e.g. "Hs_BP_ID", so that simplifyGO() and GO plots work)
   if(genesetType %in% c('bp','cc','mf')){
     bioc_org <- ensOrg_name_data() %>%
       dplyr::filter(tolower(latin_short_name) %in% tolower(org)) %>%

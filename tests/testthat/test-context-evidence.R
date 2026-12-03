@@ -17,7 +17,7 @@ test_that("context cards retain healthy tissue and distinguish an unavailable at
     rlang::local_bindings(contextJson = lookup, .env = .GlobalEnv)
   }
 
-  context <- geneContext("ENSG00000141510.18", atlas = c("gtex", "tcga"))
+  context <- genContext("ENSG00000141510.18", atlas = c("gtex", "tcga"))
   expect_identical(context$atlas$gtex$status, "available")
   expect_identical(context$atlas$gtex$data$median_tpm, 12)
   expect_identical(context$atlas$tcga$status, "unavailable")

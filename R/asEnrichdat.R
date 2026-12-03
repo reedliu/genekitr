@@ -9,14 +9,14 @@
 #' @return A data frame with recognized columns renamed to Genekitr conventions, such as
 #'   \code{Description}, \code{Count} and \code{p.adjust}. Available ratio columns are
 #'   converted to numeric values.
-#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#as-enrichdat}{Online function guide}
+#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#asenrich}{Online function guide}
 #' @export
 #' @examples
 #' \dontrun{
-#' plotEnrich(as.enrichdat(enrichment_table), plot_type = "dot")
+#' plotEnrich(asEnrich(enrichment_table), plot_type = "dot")
 #' }
 
-as.enrichdat <- function(enrich_df) {
+asEnrich <- function(enrich_df) {
 
   ## get lower case colnames
   to_check <- gsub("[() _-]", "", tolower(colnames(enrich_df)))
@@ -150,3 +150,7 @@ parseGeneRatio <- function(value) {
   }
   result
 }
+
+#' @rdname asEnrich
+#' @export
+as.enrichdat <- asEnrich

@@ -40,4 +40,4 @@ for (fit in list(ora, gsea)) {
             identical(fit$drivers$group, de$group[i]))
   print(fit$results)
 }
-print(geneContext(gsea, "ISG15")$coverage)
+print(genContext(gsea, "ISG15")$coverage)

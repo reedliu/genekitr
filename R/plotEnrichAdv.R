@@ -12,7 +12,7 @@
 #' @param xlim_left X-axis left limit
 #' @param xlim_right X-axis right limit
 #' @param color Plot colors.
-#' @param ... other arguments from \code{plot_theme} function
+#' @param ... other arguments from \code{plotTheme} function
 #' @importFrom ggplot2 ggplot scale_y_discrete scale_x_reverse theme element_blank geom_bar aes
 #'   scale_fill_manual coord_flip ylim scale_x_discrete scale_y_continuous element_blank ylab guides guide_legend
 #' ylab guides guide_legend
@@ -21,14 +21,14 @@
 #' @importFrom stringr str_wrap str_replace
 #' @return A ggplot object. Bars show the chosen \code{term_metric} for each pathway.
 #'   Use \code{plot_type} to show the two lists together or in separate panels.
-#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#plotenrichadv}{Online function guide}
+#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#plotupdown}{Online function guide}
 #' @export
 #' @examples
 #' \dontrun{
 #' # up and down are ORA tables from separate gene lists.
-#' plotEnrichAdv(head(up, 10), head(down, 10), color = c("#B2182B", "#2166AC"))
+#' plotUpDown(head(up, 10), head(down, 10), color = c("#B2182B", "#2166AC"))
 #' }
-plotEnrichAdv <- function(up_enrich_df,
+plotUpDown <- function(up_enrich_df,
                           down_enrich_df,
                           plot_type = c("one", "two"),
                           term_metric = c("FoldEnrich", "GeneRatio", "Count", "RichFactor"),
@@ -152,7 +152,7 @@ plotEnrichAdv <- function(up_enrich_df,
       ) +
       scale_colour_manual(values = c("black", "black")) +
       labs(x = "", y = x_label) +
-      plot_theme(remove_grid = T, remove_legend = F, ...) +
+      plotTheme(remove_grid = T, remove_legend = F, ...) +
       theme(
         axis.text.y = element_blank(),
         axis.ticks.y = element_blank(),
@@ -167,3 +167,7 @@ plotEnrichAdv <- function(up_enrich_df,
 
   return(p)
 }
+
+#' @rdname plotUpDown
+#' @export
+plotEnrichAdv <- plotUpDown

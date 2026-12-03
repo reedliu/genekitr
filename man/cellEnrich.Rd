@@ -82,7 +82,7 @@ such as \code{min_gset_size} and \code{reference}.}
 A list. Start with \code{results} for pathway statistics by group.
   \code{drivers} identifies ORA contributors or GSEA leading-edge genes and links
   them to the original statistics. \code{row_audit} explains mapping, selection and
-  exclusions. Pass the fit to \code{geneContext()} to inspect a single gene.
+  exclusions. Pass the fit to \code{genContext()} to inspect a single gene.
 }
 \description{
 Run ORA or GSEA on a grouped differential expression table and trace each
@@ -104,10 +104,10 @@ de <- data.frame(gene_id = c("A", "B", "A", "B"),
 gs <- data.frame(term = c("T1", "T2"), gene = c("A", "B"))
 x <- cellEnrich(de, gs, scope = "all_tested", min_gset_size = 1)
 x$drivers
-geneContext(x, "A")
+genContext(x, "A")
 }
 \seealso{
-\code{geneContext()}, \code{auditId()}, \code{compareORA()},
+\code{genContext()}, \code{auditId()}, \code{compareORA()},
   \code{compareGSEA()}
   \cr
   \href{https://reedliu.github.io/genekitr/reference.html#cellenrich}{Online function guide}

@@ -27,7 +27,7 @@
 #' @param layout Grapgh layout in "map" plot, e,g, "circle", "dh", "drl", "fr","graphopt", "grid",
 #' "lgl", "kk", "mds", "nicely" (default),"randomly", "star".
 #' @param n_term Number of terms (used in WEGO plot)
-#' @param ... other arguments from \code{plot_theme} function
+#' @param ... other arguments from \code{plotTheme} function
 #'
 #' @importFrom ggplot2 ggplot aes facet_grid element_text element_blank element_rect labs geom_point
 #'   geom_segment geom_bar geom_col geom_tile guide_colorbar guides scale_color_continuous
@@ -196,7 +196,7 @@ plotEnrich <- function(enrich_df,
         xlab(term_metric_label) +
         labs(color = stats_metric) +
         xlim(xlim_left, xlim_right) +
-        plot_theme(...)
+        plotTheme(...)
     } else {
       ## compare groups
       if(missing(n_term)) n_term = 5
@@ -225,7 +225,7 @@ plotEnrich <- function(enrich_df,
         scale_x_discrete(labels = xtick_lab) +
         xlab("Group") +
         labs(color = stats_metric) +
-        plot_theme(...) +
+        plotTheme(...) +
         theme(axis.text.x = element_text(
           angle = 45,
           vjust = 0.5, hjust = 0.5
@@ -260,7 +260,7 @@ plotEnrich <- function(enrich_df,
       ) +
       xlab(paste0("-log10(", stats_metric_label, ")")) +
       ylab("Fold Enrichment") +
-      plot_theme( ...)
+      plotTheme( ...)
   }
 
   #--- GO/KEGG: bar plot ---#
@@ -274,11 +274,11 @@ plotEnrich <- function(enrich_df,
       ) +
       xlab(term_metric_label) +
       xlim(xlim_left, xlim_right) +
-      plot_theme(...)
+      plotTheme(...)
 
     if (all_go) {
       p <- p + ggplot2::facet_grid(ONTOLOGY ~ ., scales = "free") +
-        plot_theme(...)
+        plotTheme(...)
     }
   }
 
@@ -307,7 +307,7 @@ plotEnrich <- function(enrich_df,
       xlab(term_metric_label) +
       ylab(NULL) +
       labs(color = stats_metric) +
-      plot_theme(...)
+      plotTheme(...)
   }
 
   #--- GO/KEGG: geneheat plot ---#
@@ -350,7 +350,7 @@ plotEnrich <- function(enrich_df,
         geom_tile(color = "white") +
         xlab(NULL) +
         ylab(NULL) +
-        plot_theme(border_thick = 0, ...) +
+        plotTheme(border_thick = 0, ...) +
         theme(
           panel.grid.major = element_blank(),
           axis.text.x = element_text(angle = 50, hjust = 1)
@@ -371,7 +371,7 @@ plotEnrich <- function(enrich_df,
         geom_tile(aes(fill = .data$logfc), color = "white") +
         xlab(NULL) +
         ylab(NULL) +
-        plot_theme(border_thick = 0, ...) +
+        plotTheme(border_thick = 0, ...) +
         scale_fill_continuous(
           low = down_color, high = up_color,
           name = "logFC"
@@ -575,7 +575,7 @@ plotEnrich <- function(enrich_df,
         repel = TRUE, segment.size = 0.2
       ) +
       guides(fill = guide_colorbar(reverse = TRUE)) +
-      plot_theme(
+      plotTheme(
         remove_border = T, remove_main_text = T,
         border_thick = 0, ...
       )
@@ -654,7 +654,7 @@ plotEnrich <- function(enrich_df,
           round(b, 0)
         }
       )) +
-      plot_theme(remove_legend = T, ...) +
+      plotTheme(remove_legend = T, ...) +
       scale_x_discrete(labels = text_wraper(wrap_length)) +
       xlab(NULL) +
       ylab("Gene Ratio(%)") +
@@ -769,7 +769,7 @@ plotEnrich <- function(enrich_df,
         low = up_color, high = down_color, name = stats_metric_label,
         guide = guide_colorbar(reverse = TRUE), na.value = "white"
       ) +
-      plot_theme(border_thick = 0, remove_main_text = T, ...)
+      plotTheme(border_thick = 0, remove_main_text = T, ...)
   }
 
   #--- GO: term heatmap---#

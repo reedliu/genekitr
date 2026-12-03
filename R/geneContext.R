@@ -29,14 +29,14 @@
 #'   The TCGA sample-level values come from the selected expression profile.
 #' @seealso \code{cellEnrich()}
 #'   \cr
-#'   \href{https://reedliu.github.io/genekitr/reference.html#genecontext}{Online function guide}
+#'   \href{https://reedliu.github.io/genekitr/reference.html#gencontext}{Online function guide}
 #' @export
 #' @examples
 #' \donttest{
-#' x <- geneContext("TP53", atlas = "gtex")
+#' x <- genContext("TP53", atlas = "gtex")
 #' head(x$atlas$gtex$data)
 #' }
-geneContext <- function(fit = NULL, gene_id, atlas = NULL,
+genContext <- function(fit = NULL, gene_id, atlas = NULL,
                         study = "brca_tcga_pan_can_atlas_2018", literature = NULL) {
   if (missing(gene_id) && !is.null(fit) && !is.list(fit)) {
     gene_id <- fit
@@ -107,3 +107,7 @@ cellGeneContext <- function(fit, gene_id) {
        rows = rows, mapping = fit$mapping$mapping[rows$input_row_id, , drop = FALSE],
        candidates = candidates, pathways = pathways)
 }
+
+#' @rdname genContext
+#' @export
+geneContext <- genContext

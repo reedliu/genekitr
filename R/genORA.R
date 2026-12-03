@@ -216,7 +216,7 @@ genORA <- function(id,
   ## add fold enrcih/rich factor
   new_ora <- new_ora %>%
     calcFoldEnrich() %>%
-    as.enrichdat() %>%
+    asEnrich() %>%
     dplyr::mutate(RichFactor = Count / as.numeric(sub("/\\d+", "", BgRatio)))
 
 

@@ -11,7 +11,7 @@
 #' @param show_gene Select genes to show, default is no genes to show.
 #' @param dot_size Volcano dot size, default is 1.75.
 #' @param alpha Volcano alpha degree, default is 0.4
-#' @param ... other arguments from \code{plot_theme} function
+#' @param ... other arguments from \code{plotTheme} function
 #'
 #' @importFrom dplyr mutate filter
 #' @importFrom ggplot2 ggplot geom_point scale_color_manual geom_hline geom_vline labs  xlim guides
@@ -92,7 +92,7 @@ plotVolcano <- function(deg_df,
     geom_vline(xintercept = c(logFC_cutoff, -logFC_cutoff), lty = 4, lwd = 0.6, alpha = 1) +
     labs(x = "Log2 (fold change)", y = paste0("-Log10 (", stat_metric_label, ")")) +
     xlim(-xlim_range, xlim_range) +
-    plot_theme(...)
+    plotTheme(...)
 
   # show genes
   if (!"main_text_size" %in% names(lst)) lst$main_text_size <- 5

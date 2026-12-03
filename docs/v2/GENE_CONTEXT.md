@@ -4,14 +4,14 @@ Use a human gene symbol or Ensembl gene ID. Choose the public sources that
 match your question.
 
 ```r
-cancer <- geneContext("TP53", atlas = c("gtex", "tcga"),
+cancer <- genContext("TP53", atlas = c("gtex", "tcga"),
                       study = "brca_tcga_pan_can_atlas_2018",
                       literature = "breast cancer")
 cancer$atlas$gtex$data
 cancer$atlas$tcga$summary
 cancer$literature$summary
 
-immune <- geneContext("FOXP3", atlas = "immune")
+immune <- genContext("FOXP3", atlas = "immune")
 immune$atlas$immune$summary
 immune$atlas$immune$data
 ```

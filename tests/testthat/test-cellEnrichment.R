@@ -27,8 +27,8 @@ test_that("cell enrichment audits ambiguous IDs and collisions within groups", {
   expect_identical(x$drivers$effect, de$effect[x$drivers$input_row_id])
   expect_identical(x$metadata$cell_enrichment$inference, "descriptive")
   expect_equal(subset(x$comparison, term_id == "signal")$shared_genes, 0)
-  expect_identical(geneContext(x, "a")$coverage$in_effective_background, c(FALSE, TRUE))
-  context <- geneContext(x, "c")
+  expect_identical(genContext(x, "a")$coverage$in_effective_background, c(FALSE, TRUE))
+  context <- genContext(x, "c")
   expect_identical(context$coverage$status, c("unresolved_candidate", "absent_from_input"))
   expect_identical(context$candidates$input_row_id, 4L)
   expect_equal(nrow(context$pathways), 0L)
@@ -52,7 +52,7 @@ test_that("cell GSEA links leading-edge genes back to the correct group and inpu
   expect_true(all(x$row_audit$in_effective_background))
   expect_true(all(x$row_audit$mapping_status == "as_supplied"))
   expect_equal(subset(x$results, term_id == "full")$status, rep("covers_ranking", 2))
-  expect_equal(nrow(geneContext(x, "a")$pathways), 2L)
+  expect_equal(nrow(genContext(x, "a")$pathways), 2L)
 })
 
 test_that("cell enrichment exports row evidence and preserves empty groups", {
@@ -64,7 +64,7 @@ test_that("cell enrichment exports row evidence and preserves empty groups", {
   expect_identical(x$drivers$input_id, " A ")
   expect_equal(length(x$background$T), 0L)
   expect_true(is.na(subset(x$results, group == "T")$p_adjust))
-  expect_identical(geneContext(x, "A")$coverage$status, c("observed", "absent_from_input"))
+  expect_identical(genContext(x, "A")$coverage$status, c("observed", "absent_from_input"))
   skip_if_not("package:genekitr" %in% search())
   target <- tempfile()
   on.exit(unlink(target, recursive = TRUE))

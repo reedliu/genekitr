@@ -34,14 +34,14 @@ importPanther <- function(panther_file) {
     writeLines(panther_lines, panther_tmp)
 
     dat <- rio::import(panther_tmp) %>%
-      as.enrichdat()
+      asEnrich()
   } else {
     dat <- rio::import(panther_file, col_names = F)
     omit_rows <- grepl("Analysis Type|Annotation Version|Analyzed List|Reference List|Test Type|Correction", dat[, 1], ignore.case = T)
     dat <- dat[!omit_rows, ]
     colnames(dat) <- dat[1, ]
     dat <- dat[-1, ]
-    dat <- as.enrichdat(dat)
+    dat <- asEnrich(dat)
   }
 
   bgsize <- colnames(dat)[grepl("\\([0-9]{,4}\\)", colnames(dat))] %>%

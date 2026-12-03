@@ -13,11 +13,11 @@
 #' @export
 #' @examples
 #' \dontrun{
-#' x <- importShinygo("shinygo_results.csv")
+#' x <- importShinyGO("shinygo_results.csv")
 #' plotEnrich(x, plot_type = "dot", stats_metric = "qvalue")
 #' }
 
-importShinygo <- function(shinygo_file) {
+importShinyGO <- function(shinygo_file) {
   if (!requireNamespace("rio", quietly = TRUE)) {
     stop("Package \"rio\" needed for this function to work.
          Please install it by install.packages('rio')",call. = FALSE)
@@ -42,3 +42,7 @@ importShinygo <- function(shinygo_file) {
 utils::globalVariables(c(
   "Pathway_count", "RichFactor"
 ))
+
+#' @rdname importShinyGO
+#' @export
+importShinygo <- importShinyGO

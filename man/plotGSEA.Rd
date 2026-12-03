@@ -36,7 +36,7 @@ or pathway name (choose from ID column).}
 please modify the "Description" column and set the argument as "description". Default
 is by 'id'.}
 
-\item{...}{other arguments transfer to \code{plot_theme} function}
+\item{...}{other arguments transfer to \code{plotTheme} function}
 }
 \value{
 A plot object for display or export. A summary bar plot shows the normalized

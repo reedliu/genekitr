@@ -12,15 +12,15 @@
 #'
 #' @return A data frame of representative GO terms and their enrichment statistics. Use
 #'   it for a shorter table or plot.
-#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#simgo}{Online function guide}
+#' @seealso \href{https://reedliu.github.io/genekitr/reference.html#simplifygo}{Online function guide}
 #' @export
 #'
 #' @examples
 #' \dontrun{
 #' # ego is a GO enrichment table from genORA().
-#' plotEnrich(simGO(ego, org = "human", ont = "bp"), plot_type = "bar")
+#' plotEnrich(simplifyGO(ego, org = "human", ont = "bp"), plot_type = "bar")
 #' }
-simGO <- function(enrich_df,
+simplifyGO <- function(enrich_df,
                   sim_method = c("Resnik", "Lin", "Rel", "Jiang", "Wang"),
                   org = NULL,
                   ont = NULL) {
@@ -40,3 +40,7 @@ simGO <- function(enrich_df,
 
   return(egosim)
 }
+
+#' @rdname simplifyGO
+#' @export
+simGO <- simplifyGO

@@ -104,7 +104,7 @@ x$row_audit
 x$background
 x$comparison
 subset(x$drivers, term_id == "signal")
-geneContext(x, "a")
+genContext(x, "a")
 exportEnrich(x, tempfile("cell-enrichment-"))
 ~~~
 
@@ -112,7 +112,7 @@ Both NK inputs for gene `a` are flagged as `duplicate_gene`. The T input
 for the same gene is eligible. `SHARED` has two preferred mapping candidates,
 so it contributes to neither the foreground nor the background. The
 `signal` term is tested in both groups, with different contributing genes.
-Use `geneContext()` to inspect the observed DE statistics, row exclusions,
+Use `genContext()` to inspect the observed DE statistics, row exclusions,
 and candidate evidence for one gene. A difference in pathway significance
 across groups needs a direct contrast to support a claim of cell-type specificity.
 
