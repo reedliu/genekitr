@@ -233,6 +233,15 @@ In the current Xena release, LUAD has 58 donors with both sample types. EPCAM ha
 
 `data` contains the full lookup with units, `status` records gene-by-source availability, and `sources` provides the reference links. Xena fetches only the requested genes. GTEx v8, HPA Immune Cell, HPA Single Cell Type and BrainSpan first download approximately 7, 3, 16 and 62 MB, respectively, then reuse the local archives. To use a cBioPortal expression profile, pass its full study ID, such as `"brca_tcga_pan_can_atlas_2018"`. Those profiles provide expression summaries in `data`. [UCSC Xena TCGA Pan-Cancer Atlas](https://xenabrowser.net/datapages/?hub=https%3A%2F%2Fpancanatlas.xenahubs.net)
 
+Use `output = "data"` for the expression table or `output = "contrast"` for the comparison table. Both return a data frame that you can open with `View()`, filter, or export to CSV.
+
+```r
+comparison <- geneExpr(c("CEACAM5", "SFTPC", "BRCA1"),
+                       atlas = "toil", output = "contrast")
+View(comparison)
+write.csv(comparison, "toil-comparisons.csv", row.names = FALSE)
+```
+
 **Does the conclusion depend on which normal samples you use?** Select `atlas = "toil"` for three comparisons on the same Xena Toil RSEM matrix. `paired_delta` uses each patient's own normal sample, `delta` uses all TCGA solid tissue normals in the same cancer, and `gtex_delta` uses GTEx donors from the listed tissue. `direction` summarizes the signs of the available differences, and `comparisons` counts how many could be estimated. Read the magnitudes and donor counts alongside the direction. [Xena Toil data](https://xenabrowser.net/datapages/?dataset=TcgaTargetGtex_rsem_gene_tpm&host=https%3A%2F%2Ftoil.xenahubs.net)
 
 ```r
