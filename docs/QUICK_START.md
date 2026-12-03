@@ -223,12 +223,20 @@ subset(x, gene == "FOXP3" & atlas == "immune")
 geneExpr("FOXP3, EPCAM", atlas = c("gtex", "immune", "cell"), output = "top")
 ```
 
-`output = "top"` shows the first three ranks with positive expression for each gene and atlas. Compare `groups_at_half_peak` with `groups_measured` to see how broadly high expression occurs in that reference. For example, FOXP3 peaks in testis in GTEx bulk tissues, T cells in HPA Single Cell Type, and regulatory T cells in the HPA Immune Cell reference. Filter by `atlas` to read each source on its own scale. Use `geneExpr("MBP", atlas = "dev")` for BrainSpan brain regions and developmental stages. [HPA Single Cell Type data](https://www.proteinatlas.org/humanproteome/single+cell/single+cell+type/data)
+`output = "top"` shows the first three ranks with positive expression for each gene and atlas. Compare `groups_at_half_peak` with `groups_measured` to see how broadly high expression occurs in that reference. For example, FOXP3 peaks in testis in GTEx bulk tissues, T cells in HPA Single Cell Type, and regulatory T cells in the HPA Immune Cell reference. Filter by `atlas` to read each source on its own scale. [HPA Single Cell Type data](https://www.proteinatlas.org/humanproteome/single+cell/single+cell+type/data)
 
 **Does activation change expression in T cells?** DICE reports mean expression across 15 immune cell types and conditions. For IL2RA, the reported mean rises from about 36 to 2,408 TPM in naive CD4 T cells after activation. `activation` shows the two group means, their difference and their ratio when the resting mean is positive. These are comparisons of published group means. [DICE expression downloads](https://dice-database.org/downloads)
 
 ```r
 geneExpr("IL2RA", atlas = "dice", output = "activation")
+```
+
+**When and where is a gene expressed in the developing brain?** BrainSpan gives median RPKM for each human brain region (`group`) and developmental age (`stage`). Use `full` to see how many samples and donors contribute to each row. [BrainSpan](https://www.brainspan.org/static/download.html)
+
+```r
+brain <- geneExpr("MBP", atlas = "dev", output = "full")
+unique(brain$stage)
+head(brain)
 ```
 
 **Which cell types express the gene in a fetal organ?** The human fetal atlas provides expression (CPM) and `detected_fraction`, the proportion of cells with detectable expression in each organ and cell-type group. `top` ranks cell types by CPM within each organ. In the fetal cerebrum, SPP1 ranks highest in microglia, with expression detected in about 72% of the cells in that group. Omit `tissue` to query all 15 organs. [Human Fetal Cell Atlas](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE156793)
