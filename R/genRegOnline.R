@@ -1,0 +1,99 @@
+regRequest <- function(endpoint, action, payload = NULL) {
+  handle <- curl::new_handle(connecttimeout = 10, timeout = 45)
+  if (!is.null(payload)) {
+    curl::handle_setheaders(handle, "Content-Type" = "application/json")
+    curl::handle_setopt(handle, postfields = jsonlite::toJSON(payload, auto_unbox = TRUE))
+  }
+  response <- curl::curl_fetch_memory(paste0(endpoint, "/v1/regulation/", action), handle)
+  if (response$status_code == 409L) return(NULL)
+  if (response$status_code == 429L) {
+    stop("The Genekitr online regulation service reached its monthly download limit.", call. = FALSE)
+  }
+  if (response$status_code != 200L) {
+    stop("The Genekitr regulation query failed (HTTP ", response$status_code, ").", call. = FALSE)
+  }
+  jsonlite::fromJSON(rawToChar(response$content), simplifyVector = FALSE)
+}
+
+regReadShard <- function(value) {
+  connection <- gzcon(rawConnection(jsonlite::base64_dec(value)))
+  on.exit(close(connection), add = TRUE)
+  readRDS(connection)
+}
+
+regOnlineReference <- local({
+  state <- NULL
+
+  function(endpoint, genes, cell, direction) {
+    if (!is.character(endpoint) || length(endpoint) != 1L || is.na(endpoint) ||
+        !grepl("^(https://[^/]+|http://(127[.]0[.]0[.]1|localhost):[0-9]+)(/[^?#]*)?$", endpoint)) {
+      stop("Set 'genekitr.reg_endpoint' to the Genekitr HTTPS service URL.", call. = FALSE)
+    }
+    endpoint <- sub("/+$", "", endpoint)
+    hash <- function(gene) substr(digest::digest(gene, algo = "xxhash32", serialize = FALSE), 1L, 2L)
+    partitions <- unique(vapply(genes, hash, character(1L), USE.NAMES = FALSE))
+
+    for (attempt in seq_len(2L)) {
+      if (!identical(state$endpoint, endpoint) || Sys.time() >= state$expires) {
+        index <- regRequest(endpoint, "manifest")
+        if (!is.character(index$version) || length(index$version) != 1L ||
+            !grepl("^[0-9]{4}[.][0-9]{2}[.][0-9]{2}-[0-9a-f]{12}$", index$version) ||
+            !identical(index$provenance$schema, 2L)) {
+          stop("The online regulation release has an invalid manifest.", call. = FALSE)
+        }
+        cache <- if (identical(state$endpoint, endpoint) && identical(state$index$version, index$version)) {
+          state$cache
+        } else list()
+        state <<- list(endpoint = endpoint, index = index, expires = Sys.time() + 300, cache = cache)
+      }
+      index <- state$index
+
+      fetch <- function(group, keys, batch_size) {
+        cache <- state$cache[[group]]
+        collected <- cache[intersect(keys, names(cache))]
+        pending <- setdiff(keys, names(collected))
+        for (batch in split(pending, ceiling(seq_along(pending) / batch_size))) {
+          response <- regRequest(endpoint, "shards", list(version = index$version, group = group,
+                                                         keys = as.list(batch)))
+          if (is.null(response)) return(NULL)
+          if (!setequal(names(response$shards), batch)) {
+            stop("The online regulation service returned an incomplete batch.", call. = FALSE)
+          }
+          collected <- c(collected, lapply(response$shards, regReadShard))
+        }
+        keep <- c(cache[setdiff(names(cache), keys)], collected)
+        state$cache[[group]] <<- utils::tail(keep, if (group == "downstream") 16L else 128L)
+        as.list(collected[keys])
+      }
+
+      upstream <- if (direction == "downstream") list() else
+        fetch("upstream", intersect(partitions, unlist(index$upstream)), 32L)
+      regulators <- if (direction == "upstream") list() else
+        fetch("downstream-index", intersect(partitions, unlist(index[["downstream-index"]])), 32L)
+      if (is.null(upstream) || is.null(regulators)) {
+        state <<- NULL
+        next
+      }
+
+      blocks <- c(upstream, regulators)
+      template <- regReference()
+      bind <- function(parts, field) dplyr::bind_rows(c(list(template[[field]][FALSE, ]),
+                                                      lapply(parts, "[[", field)))
+      downstream_studies <- bind(regulators, "experiments")
+      selected <- downstream_studies$regulator %in% genes
+      if (length(cell)) selected <- selected & regCellKey(downstream_studies$cell) %in% regCellKey(cell)
+      datasets <- unique(downstream_studies$dataset[selected])
+      responses <- fetch("downstream", datasets, 4L)
+      if (is.null(responses)) {
+        state <<- NULL
+        next
+      }
+      return(list(provenance = c(index$provenance, list(version = index$version)),
+                  effects = bind(upstream, "effects"),
+                  edges = unique(bind(blocks, "edges")),
+                  experiments = unique(bind(blocks, "experiments")),
+                  downstream = dplyr::bind_rows(c(list(template$effects[FALSE, ]), responses))))
+    }
+    stop("The online regulation release changed during the query. Try again.", call. = FALSE)
+  }
+})

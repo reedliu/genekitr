@@ -44,9 +44,10 @@ Look up candidate regulators of a human gene or genes that respond
 when the selected gene is perturbed.
 }
 \details{
-Genekitr reads a local release that combines CollecTRI
+The Genekitr reference combines CollecTRI
   with differential expression recalculated from GPSAdb counts using edgeR.
-  The bundled preview covers five contrasts. Set the R option
+  The bundled preview covers five contrasts. Set \code{genekitr.reg_endpoint}
+  to a Genekitr query service URL to use its online release. Set the R option
   \code{genekitr.reg_reference} to a local file to use another Genekitr
   regulation release. The \code{provenance} attribute records coverage
   and the model used.
