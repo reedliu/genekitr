@@ -29,13 +29,15 @@ such as \code{"Cerebrum"} or \code{c("Heart", "Lung")}. Names ignore case.}
 
 \item{org}{Species, \code{"human"} or \code{"mouse"}.}
 
-\item{output}{Use \code{"list"} for all results. Select \code{"data"}, \code{"contrast"},
-\code{"top"}, \code{"activation"}, \code{"status"}, or \code{"sources"} to get one table.}
+\item{output}{Use \code{"list"} for all results. Select \code{"simple"} for the
+tumor-minus-normal differences, or \code{"data"}, \code{"contrast"}, \code{"top"},
+\code{"activation"}, \code{"status"}, or \code{"sources"} to get a specific table.}
 }
 \value{
 By default, a list with long-format expression values in \code{data}, lookup
 status in \code{status}, source metadata in \code{sources}, expression peaks in
-\code{top}, TCGA tumor and normal comparisons in \code{contrast}, and DICE
+\code{top}, TCGA tumor and normal comparisons in \code{contrast}, their
+differences in \code{simple}, and DICE
 resting and activated T-cell expression in \code{activation}. Selecting a
 table with \code{output} returns a data frame.
 }

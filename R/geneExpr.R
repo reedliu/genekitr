@@ -16,11 +16,13 @@
 #' @param tissue For `atlas = "fetal"`, optionally focus on fetal organs
 #'   such as `"Cerebrum"` or `c("Heart", "Lung")`. Names ignore case.
 #' @param org Species, `"human"` or `"mouse"`.
-#' @param output Use `"list"` for all results. Select `"data"`, `"contrast"`,
-#'   `"top"`, `"activation"`, `"status"`, or `"sources"` to get one table.
+#' @param output Use `"list"` for all results. Select `"simple"` for the
+#'   tumor-minus-normal differences, or `"data"`, `"contrast"`, `"top"`,
+#'   `"activation"`, `"status"`, or `"sources"` to get a specific table.
 #' @return By default, a list with long-format expression values in `data`, lookup
 #'   status in `status`, source metadata in `sources`, expression peaks in
-#'   `top`, TCGA tumor and normal comparisons in `contrast`, and DICE
+#'   `top`, TCGA tumor and normal comparisons in `contrast`, their
+#'   differences in `simple`, and DICE
 #'   resting and activated T-cell expression in `activation`. Selecting a
 #'   table with `output` returns a data frame.
 #' @details GTEx v8 returns tissue median TPM. HPA returns immune-cell nTPM
@@ -55,7 +57,7 @@ geneExpr <- function(id, atlas = "gtex", study = NULL, tissue = NULL, org = "hum
     stop("Supply one or more gene IDs.", call. = FALSE)
   }
   org <- match.arg(org, c("human", "mouse"))
-  output <- match.arg(output, c("list", "data", "contrast", "top", "activation", "status", "sources"))
+  output <- match.arg(output, c("list", "simple", "data", "contrast", "top", "activation", "status", "sources"))
   if (org == "mouse" && missing(atlas)) atlas <- "immune"
   choices <- if (org == "mouse") c("tumor", "dev", "immune") else
     c("gtex", "tcga", "immune", "dev", "cell", "dice", "fetal", "tumor", "toil")
@@ -128,21 +130,23 @@ geneExpr <- function(id, atlas = "gtex", study = NULL, tissue = NULL, org = "hum
   sources$atlas <- atlas
   sources$organism <- org
   status <- dplyr::bind_rows(lapply(result, "[[", "status"))
-  if (output %in% c("data", "contrast", "top", "activation")) {
+  if (output %in% c("simple", "data", "contrast", "top", "activation")) {
     failed <- unique(status[status$status == "unavailable", c("atlas", "message")])
     if (nrow(failed)) {
       failures <- paste(failed$atlas, failed$message, sep = " - ")
       warning("Expression source unavailable. ", paste(failures, collapse = "\n"), call. = FALSE)
     }
   }
-  if (output == "list" || output == "contrast") {
+  if (output %in% c("list", "contrast", "simple")) {
     template <- exprEmptyContrast(toil = "toil" %in% providers)
     contrast <- dplyr::bind_rows(c(list(template), lapply(result, "[[", "contrast")))
     if (output == "contrast") return(contrast)
+    if (output == "simple") return(exprSimpleContrast(contrast))
   }
   switch(output,
     list = structure(list(data = data, status = status, sources = sources, top = exprTop(data, org),
-                          contrast = contrast, activation = exprActivation(data)),
+                          contrast = contrast, activation = exprActivation(data),
+                          simple = exprSimpleContrast(contrast)),
                      class = "genekitr_expr"),
     data = data,
     top = exprTop(data, org),

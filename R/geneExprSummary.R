@@ -38,6 +38,18 @@ exprTop <- function(data, org = "human") {
   top[order(top$input_row, match(top$atlas, data$atlas)), , drop = FALSE]
 }
 
+exprSimpleContrast <- function(contrast, gtex = "gtex_delta" %in% names(contrast)) {
+  columns <- c(gene = "gene", cancer = "cancer", vs_paired_normal = "paired_delta",
+               vs_tcga_normal = "delta")
+  if (gtex) columns <- c(columns, vs_gtex_normal = "gtex_delta")
+  if (length(unique(contrast$atlas)) > 1L) {
+    columns <- c(columns, atlas = "atlas", unit = "unit")
+  }
+  out <- contrast[unname(columns)]
+  names(out) <- names(columns)
+  out
+}
+
 #' @export
 print.genekitr_expr <- function(x, ...) {
   organism <- if (identical(x$sources$organism[1L], "mouse")) "Mouse" else "Human"
@@ -67,28 +79,20 @@ print.genekitr_expr <- function(x, ...) {
   if (length(toil_rows)) contrasts <- contrasts[!toil_rows, , drop = FALSE]
   if (nrow(contrasts)) {
     cat("\nTCGA primary tumor vs. solid tissue normal\n")
-    contrast <- contrasts[c("gene", "cancer", "delta", "tumor_donors", "normal_donors",
-                             "paired_donors", "paired_delta", "status")]
-    print(utils::head(contrast, 12L), row.names = FALSE, digits = 4)
-    opposite <- contrasts[which(contrasts$opposite_direction), , drop = FALSE]
-    if (nrow(opposite)) {
-      examples <- paste(opposite$gene, opposite$cancer, sep = "/")
-      cat("Overall and paired differences point in opposite directions for ",
-          toString(utils::head(unique(examples), 5L)), ". See $contrast.\n", sep = "")
-    }
-    cat("Differences use the Xena log2(norm_value + 1) scale. Counts below 10 indicate sparse evidence.\n")
-    cat("See $contrast for group medians and paired status.\n")
+    print(utils::head(exprSimpleContrast(contrasts, gtex = FALSE), 12L), row.names = FALSE, digits = 4)
+    cat("Differences use the Xena log2(norm_value + 1) scale.\n")
   }
   if (nrow(toil)) {
     cat("\nToil tumor expression under three normal references\n")
-    comparisons <- toil[c("gene", "cancer", "paired_delta", "delta", "gtex_delta",
-                          "paired_donors", "normal_donors", "gtex_donors", "direction")]
-    names(comparisons)[4L] <- "tcga_delta"
-    print(utils::head(comparisons, 12L), row.names = FALSE, digits = 4)
-    cat("Differences use ", exprToilUnit, ". See $contrast for tissue names and control status.\n", sep = "")
+    print(utils::head(exprSimpleContrast(toil), 12L), row.names = FALSE, digits = 4)
+    cat("Differences use ", exprToilUnit, ".\n", sep = "")
+  }
+  if (nrow(x$contrast)) {
+    cat("Positive means higher in tumor. NA means the difference could not be calculated.\n")
+    cat("See $contrast for donor counts and control status.\n")
   }
   if (nrow(contrasts) > 12L || nrow(toil) > 12L) {
-    cat("Console preview. Open $contrast to see all ", nrow(x$contrast), " comparison rows.\n", sep = "")
+    cat("Console preview. Open $simple to see all ", nrow(x$contrast), " comparison rows.\n", sep = "")
   }
   unresolved <- x$status[x$status$status != "available", , drop = FALSE]
   if (nrow(unresolved)) {

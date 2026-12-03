@@ -136,6 +136,12 @@ test_that("Toil compares distinct donor groups and preserves missing controls", 
                             output = "contrast"), x$contrast)
   expect_identical(geneExpr("A", atlas = "toil", study = c("LUAD", "UVM"),
                             output = "data"), x$data)
+  expect_identical(geneExpr("A", atlas = "toil", study = c("LUAD", "UVM"),
+                            output = "simple"), x$simple)
+  expect_identical(names(x$simple), c("gene", "cancer", "vs_paired_normal",
+                                      "vs_tcga_normal", "vs_gtex_normal"))
+  expect_equal(x$simple$vs_gtex_normal, c(3, NA_real_))
+  expect_false(grepl("gtex_donors", paste(capture.output(print(x)), collapse = "\n"), fixed = TRUE))
 })
 
 test_that("empty comparison tables retain Toil columns and report provider errors", {
