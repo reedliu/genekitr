@@ -31,7 +31,7 @@ transId(c("TP53", "BRCA1"), "entrez")
 | [Look up variants](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md#annotate-dbsnp-variants) | Get genomic positions, alleles and consequence terms for human or mouse dbSNP rsIDs. |
 | [Check inputs and compare enrichment by cell type](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md#check-inputs-and-trace-cell-type-enrichment) | Inspect gene-set coverage, compare group-specific ORA or GSEA and trace contributing genes to the original DE rows. |
 | [Look up a gene in public expression atlases](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md#look-up-gene-context) | Retrieve human tissue, cancer cohort or immune-cell expression data from GTEx, TCGA or the Human Protein Atlas. |
-| [Look up gene expression in human and mouse](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md#look-up-expression-for-a-gene-list) | Use `geneExpr()` to get a data frame of expression across tissues, cell types or cancer cohorts. Choose `output = "full"` for units and available group statistics. |
+| [Look up gene expression in human and mouse](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md#look-up-expression-for-a-gene-list) | Use `geneExpr()` to get a data frame of expression across tissues, cell types or cancer cohorts. Choose `output = "full"` for available group statistics. |
 | [Count and export PubMed papers](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md#count-and-export-pubmed-papers) | See counts by year, export a full search to Excel or build a search from a natural-language question using a local model. |
 
 ## Core workflows

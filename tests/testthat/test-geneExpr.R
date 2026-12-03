@@ -15,11 +15,11 @@ test_that("GTEx batches preserve row order, duplicates, and source values", {
   expect_named(simple, c("gene", "group", "expression"))
   expect_equal(simple$expression, c(5.25, 1, 0, 3.5, 5.25, 1))
   full <- suppressMessages(geneExpr(ids, atlas = "gtex", output = "full"))
+  expect_named(full, c("input_id", "gene", "group", "expression"))
   expect_identical(full[names(simple)], simple)
-  expect_identical(full$input_row, c(1L, 1L, 2L, 2L, 5L, 5L))
-  expect_true(all(is.na(full$q25)))
-  expect_true(all(full$unit == "TPM"))
-  expect_false(any(c("status", "message") %in% names(full)))
+  expect_identical(full$input_id, rep(ids[c(1, 2, 5)], each = 2L))
+  expect_identical(geneExpr("A", atlas = "gtex", output = "full"),
+                   geneExpr("A", atlas = "gtex"))
   status <- geneExpr(ids, atlas = "gtex", output = "status")
   expect_identical(status$status, c("available", "available", "not_found", "missing_input", "available"))
   expect_equal(geneExpr(ids, atlas = "gtex", output = "sources")$release, "GTEx v8")
@@ -27,6 +27,7 @@ test_that("GTEx batches preserve row order, duplicates, and source values", {
   expect_identical(peaks$group, c("Liver", "Brain - Cortex", "Liver"))
   expect_identical(peaks$groups_measured, rep(2L, 3L))
   expect_identical(peaks$groups_at_half_peak, rep(1L, 3L))
+  expect_false(any(c("input_row", "unit", "atlas", "tissue", "detected_fraction") %in% names(peaks)))
 })
 
 test_that("TCGA batches summarize samples within their reported types", {
@@ -75,7 +76,7 @@ test_that("TCGA defaults to Xena and filters by cancer without pooling sample ty
   expect_identical(x$group, c("BRCA", "BRCA", "LUAD"))
   expect_identical(x$sample_type, samples$sample_type)
   expect_equal(x$expression, c(8, 4, 12))
-  expect_true(all(x$unit == exprXenaUnit))
+  expect_named(x, c("gene", "group", "sample_type", "expression", "q25", "q75", "n", "donors"))
   y <- geneExpr("TP53", atlas = "tcga", study = "luad")
   expect_identical(requested, "C")
   expect_named(y, c("gene", "cancer", "tumor", "tcga_normal"))
@@ -146,7 +147,8 @@ test_that("Toil compares distinct donor groups and preserves missing controls", 
   expect_identical(contrast$gtex_status, c("few_donors", "no_gtex_tissue"))
   expect_identical(contrast$direction, c("opposite_directions", "unavailable"))
   full <- geneExpr("A", study = study, output = "full")
-  expect_true(all(full$unit == exprToilUnit))
+  expect_named(full, c("gene", "group", "cohort", "sample_type", "expression",
+                       "q25", "q75", "n", "donors"))
   expect_identical(geneExpr("A", study = study, output = "data"), full)
   expect_message(legacy <- geneExpr("A", study = study, output = "list"),
                  "now returns the full expression data frame")
@@ -164,7 +166,8 @@ test_that("empty comparison tables retain Toil columns and report provider error
   expect_message(result <- geneExpr("A", atlas = "toil", output = "contrast"), "Lookup failed")
   expect_s3_class(result, "data.frame")
   expect_equal(nrow(result), 0L)
-  expect_true(all(c("atlas", "paired_delta", "gtex_delta", "direction") %in% names(result)))
+  expect_true(all(c("paired_delta", "gtex_delta", "direction") %in% names(result)))
+  expect_false(any(c("atlas", "input_row", "unit") %in% names(result)))
 })
 
 test_that("plotExpr uses Toil donor values and keeps the selected groups and cancers", {
@@ -275,7 +278,7 @@ test_that("DICE compares the same naive T-cell type before and after activation"
   expect_equal(activation$fold_change, c(NA_real_, NA_real_, 3, 3))
   expect_equal(activation$delta, rep(4, 4))
   x <- suppressMessages(geneExpr(ids, atlas = "dice", output = "full"))
-  expect_true(all(x$statistic == "mean"))
+  expect_named(x, c("input_id", "gene", "group", "expression"))
 })
 
 test_that("fetal cell profiles align detection by gene and organ-specific group", {
@@ -299,6 +302,8 @@ test_that("fetal cell profiles align detection by gene and organ-specific group"
   x <- geneExpr(ids, atlas = "fetal", tissue = "heart")
   expect_identical(x$tissue, rep("Heart", 4))
   expect_equal(x$detected_fraction, c(0.6, 0.01, 0, 0.25))
+  full <- geneExpr(ids, atlas = "fetal", tissue = "heart", output = "full")
+  expect_named(full, c("input_id", "gene", "tissue", "group", "expression", "detected_fraction"))
   top <- geneExpr(ids, atlas = "fetal", tissue = "heart", output = "top")
   expect_identical(top$group, c("Myeloid cells", "Stromal cells", "Stromal cells"))
   expect_equal(top$detected_fraction, c(0.6, 0.01, 0.25))
@@ -320,17 +325,18 @@ test_that("mouse tumor and immune lookups keep the sample groups and units", {
     switch(atlas, mouse_tumor = tumor, mouse_immune = immune)
   })
   atlases <- c("tumor", "immune")
-  x <- geneExpr("SPP1", atlas = atlases, org = "mouse")
+  expect_message(x <- geneExpr("SPP1", atlas = atlases, org = "mouse"),
+                 "\\[tumor\\].*\\(TPM\\).*\\[immune\\].*\\(CPM\\)")
   expect_identical(class(x), "data.frame")
-  expect_named(x, c("gene", "atlas", "group", "sample_type", "expression", "unit"))
+  expect_named(x, c("gene", "atlas", "group", "sample_type", "expression"))
   expect_true(all(geneExpr("Spp1", atlas = atlases, org = "mouse",
                            output = "sources")$organism == "mouse"))
   top <- geneExpr("SPP1", atlas = atlases, org = "mouse", output = "top")
   expect_equal(subset(top, atlas == "tumor")$expression, c(8, 4))
   expect_equal(subset(x, sample_type == "Day 8 lenvatinib")$expression, 90)
   expect_equal(subset(x, atlas == "immune" & group == "X")$expression, 300000)
-  expect_identical(unique(x$unit), c("TPM", "CPM"))
   full <- geneExpr("SPP1", atlas = atlases, org = "mouse", output = "full")
+  expect_named(full, c("input_id", names(x), "q25", "q75", "n"))
   expect_identical(subset(full, atlas == "immune" & group == "X")$n, 2L)
   expect_identical(geneExpr("ENSMUSG00000000001.3", "tumor", org = "mouse",
                             output = "status")$status, "available")
@@ -357,4 +363,8 @@ test_that("Allen developmental summaries preserve brain structure IDs and age", 
   expect_identical(x$stage, c("E18.5", "E18.5", "P4"))
   expect_identical(x$region_id, c(101L, 102L, 101L))
   expect_equal(x$expression, c(4, 8, 6))
+  full <- geneExpr("Mbp", atlas = "dev", org = "mouse", output = "full")
+  expect_named(full, c("gene", "group", "stage", "region_id", "region_acronym",
+                       "age_days", "expression", "q25", "q75", "n"))
+  expect_identical(full$stage, x$stage)
 })

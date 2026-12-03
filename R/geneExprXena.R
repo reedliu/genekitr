@@ -143,7 +143,7 @@ exprXena <- function(ids, study) {
   samples <- exprXenaScope(study)$samples
   results <- exprXenaApply(ids, samples$sample_id, function(i, gene, expression) {
     summary <- exprSummary(expression, samples$cancer, samples$donor, i, ids[i], gene,
-                           exprXenaUnit, sample_types = samples$sample_type)
+                           sample_types = samples$sample_type)
     list(data = summary, contrast = exprXenaContrast(expression, samples, i, ids[i], gene, summary))
   })
   data <- dplyr::bind_rows(lapply(results, "[[", "data"))
@@ -157,7 +157,7 @@ exprEmptyContrast <- function(toil = FALSE) {
   table <- data.frame(input_row = integer(), input_id = character(), gene = character(), cancer = character(),
                       tumor_median = numeric(), normal_median = numeric(), delta = numeric(),
                       tumor_donors = integer(), normal_donors = integer(), paired_donors = integer(),
-                      paired_delta = numeric(), unit = character(), status = character(),
+                      paired_delta = numeric(), status = character(),
                       paired_status = character(), opposite_direction = logical())
   if (toil) {
     table$gtex_tissue <- table$gtex_status <- table$direction <- table$atlas <- character()
@@ -167,8 +167,7 @@ exprEmptyContrast <- function(toil = FALSE) {
   table
 }
 
-exprXenaContrast <- function(expression, samples, row, id, gene, summary,
-                             unit = exprXenaUnit, cancers = NULL) {
+exprXenaContrast <- function(expression, samples, row, id, gene, summary, cancers = NULL) {
   if (!nrow(summary)) return(exprEmptyContrast())
   usable <- is.finite(expression) & !is.na(samples$donor) & nzchar(samples$donor)
   primary <- which(usable & samples$sample_type %in% "Primary Tumor")
@@ -200,7 +199,7 @@ exprXenaContrast <- function(expression, samples, row, id, gene, summary,
                delta = delta, tumor_donors = length(tumor),
                normal_donors = length(normal), paired_donors = length(paired),
                paired_delta = paired_delta,
-               unit = unit, status = comparison,
+               status = comparison,
                paired_status = if (!length(paired)) "no_pairs" else
                  if (length(paired) < 10L) "few_pairs" else "available",
                opposite_direction = sign(delta) * sign(paired_delta) < 0)

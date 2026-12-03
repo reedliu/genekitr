@@ -40,6 +40,6 @@ exprSingleCell <- function(ids) {
   dplyr::bind_rows(lapply(which(lengths(hits) > 0L), function(i) {
     rows <- hits[[i]]
     exprRows(i, ids[i], table$symbol[rows], table$cell_type[rows],
-             table$nCPM[rows], "nCPM", statistic = "source_value")
+             table$nCPM[rows])
   }))
 }

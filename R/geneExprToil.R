@@ -156,11 +156,11 @@ exprToil <- function(ids, study) {
   cancers <- scope$cancers
   group <- ifelse(samples$cohort == "TCGA", samples$cancer, samples$tissue)
   results <- exprToilApply(ids, samples$sample_id, function(i, gene, expression) {
-    summary <- exprSummary(expression, group, samples$donor, i, ids[i], gene, exprToilUnit,
+    summary <- exprSummary(expression, group, samples$donor, i, ids[i], gene,
                            sample_types = samples$sample_type)
     if (nrow(summary)) summary$cohort <- ifelse(summary$group %in% cancers, "TCGA", "GTEx")
     contrast <- exprXenaContrast(expression, samples, i, ids[i], gene, summary,
-                                 unit = exprToilUnit, cancers = cancers)
+                                 cancers = cancers)
     list(data = summary, contrast = exprToilContrast(contrast, expression, samples))
   })
   data <- dplyr::bind_rows(lapply(results, "[[", "data"))

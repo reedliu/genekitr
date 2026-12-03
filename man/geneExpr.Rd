@@ -38,17 +38,17 @@ such as \code{"Cerebrum"} or \code{c("Heart", "Lung")}. Names ignore case.}
 \item{output}{\code{"simple"} (default) for expression values with group labels
   or \code{"full"} for the detailed expression table. \code{"data"} is an alias for
   \code{"full"}. Use \code{"contrast"} for cancer comparisons, \code{"top"} for
-expression
-  peaks, \code{"activation"} for DICE T-cell comparisons, \code{"status"} for lookup
+  expression peaks, \code{"activation"} for DICE T-cell comparisons, \code{"status"} for lookup
   details, or \code{"sources"} for reference metadata.
   The former \code{"list"} option now returns the full table.}
 }
 \value{
 A data frame. \code{simple} gives expression and group labels. A single Toil
   or Xena TCGA Pan-Cancer Atlas query shows donor medians by cancer, with Toil adding
-  the corresponding GTEx normal tissue. \code{full} gives input IDs, units and
-  available group statistics. Multi-atlas queries label the source and unit in every
-  row.
+  the corresponding GTEx normal tissue. \code{full} adds applicable group
+  statistics and the original ID when it differs from the reported gene.
+  Only developmental atlases with stage measurements report \code{stage}.
+  Multi-atlas queries include \code{atlas}. The console reports units.
 }
 \description{
 Find where a gene is expressed using human or mouse references for cancer,
@@ -58,6 +58,10 @@ development or immunity.
 GTEx tissue medians use TPM. The Toil scale is
   \code{log2(TPM + 0.001)} and the TCGA Pan-Cancer Atlas scale is
   \code{log2(norm_value + 1)}. A missing comparator is \code{NA}.
+  Use \code{output = "sources"} to retrieve units and reference links.
+  DICE reports source means. For sample summaries, \code{q25} and
+  \code{q75} bracket the middle half of observations. \code{n} counts
+  observations and \code{donors} counts distinct donors when available.
 
   \code{contrast} adds descriptive differences and donor counts. \code{delta}
   subtracts the TCGA normal median from the tumor median. \code{paired_delta}

@@ -22,7 +22,7 @@ exprMouseTumor <- function(ids, study = NULL) {
   dplyr::bind_rows(lapply(which(lengths(hits) == 1L), function(i) {
     row <- hits[[i]]
     exprSummary(as.numeric(table[row, samples]), model, rep(NA_character_, length(samples)),
-                i, ids[i], table$gene_short_name[row], "TPM",
+                i, ids[i], table$gene_short_name[row],
                 sample_types = unname(conditions[condition]))
   }))
 }
@@ -46,7 +46,7 @@ exprMouseImmune <- function(ids) {
   dplyr::bind_rows(lapply(which(!is.na(hits)), function(i) {
     row <- hits[i]
     exprSummary(as.numeric(table[row, samples]) * 1e6 / totals, groups,
-                rep(NA_character_, length(samples)), i, ids[i], table$GeneSymbol[row], "CPM")
+                rep(NA_character_, length(samples)), i, ids[i], table$GeneSymbol[row])
   }))
 }
 
@@ -110,14 +110,14 @@ exprMouseDev <- function(ids) {
     if (!nrow(observations)) return(NULL)
     keys <- paste(observations$stage, observations$region_id, sep = "\r")
     rows <- exprSummary(observations$energy, keys, rep(NA_character_, nrow(observations)),
-                        i, ids[i], observations$gene[1L], "ISH expression energy",
+                        i, ids[i], observations$gene[1L],
                         stages = observations$stage)
     matched <- match(rows$group, keys)
     rows$group <- observations$region[matched]
     rows$region_id <- observations$region_id[matched]
     rows$region_acronym <- observations$region_acronym[matched]
     rows$age_days <- observations$age_days[matched]
-    rows$embryonic <- observations$embryonic[matched]
-    rows[order(!rows$embryonic, rows$age_days, rows$group, rows$region_id), , drop = FALSE]
+    rows[order(!observations$embryonic[matched], rows$age_days, rows$group, rows$region_id),
+         , drop = FALSE]
   }))
 }

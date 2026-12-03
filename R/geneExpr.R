@@ -21,18 +21,22 @@
 #' @param output \code{"simple"} (default) for expression values with group labels
 #'   or \code{"full"} for the detailed expression table. \code{"data"} is an alias for
 #'   \code{"full"}. Use \code{"contrast"} for cancer comparisons, \code{"top"} for
-#' expression
-#'   peaks, \code{"activation"} for DICE T-cell comparisons, \code{"status"} for lookup
+#'   expression peaks, \code{"activation"} for DICE T-cell comparisons, \code{"status"} for lookup
 #'   details, or \code{"sources"} for reference metadata.
 #'   The former \code{"list"} option now returns the full table.
 #' @return A data frame. \code{simple} gives expression and group labels. A single Toil
 #'   or Xena TCGA Pan-Cancer Atlas query shows donor medians by cancer, with Toil adding
-#'   the corresponding GTEx normal tissue. \code{full} gives input IDs, units and
-#'   available group statistics. Multi-atlas queries label the source and unit in every
-#'   row.
+#'   the corresponding GTEx normal tissue. \code{full} adds applicable group
+#'   statistics and the original ID when it differs from the reported gene.
+#'   Only developmental atlases with stage measurements report \code{stage}.
+#'   Multi-atlas queries include \code{atlas}. The console reports units.
 #' @details GTEx tissue medians use TPM. The Toil scale is
 #'   \code{log2(TPM + 0.001)} and the TCGA Pan-Cancer Atlas scale is
 #'   \code{log2(norm_value + 1)}. A missing comparator is \code{NA}.
+#'   Use \code{output = "sources"} to retrieve units and reference links.
+#'   DICE reports source means. For sample summaries, \code{q25} and
+#'   \code{q75} bracket the middle half of observations. \code{n} counts
+#'   observations and \code{donors} counts distinct donors when available.
 #'
 #'   \code{contrast} adds descriptive differences and donor counts. \code{delta}
 #'   subtracts the TCGA normal median from the tumor median. \code{paired_delta}
@@ -96,8 +100,11 @@ geneExpr <- function(id, atlas = "toil", study = NULL, tissue = NULL, org = "hum
   sources$atlas <- atlas
   sources$organism <- org
   if (output == "sources") return(sources)
+  multiple <- length(providers) > 1L
   if (output != "status") {
-    message(paste(paste0(sources$release, " (", sources$unit, ")"), collapse = " | "))
+    labels <- paste0(sources$release, " (", sources$unit, ")")
+    if (multiple) labels <- paste0("[", sources$atlas, "] ", labels)
+    message(paste(labels, collapse = " | "))
   }
   result <- Map(function(label, source) {
     data <- NULL
@@ -125,8 +132,8 @@ geneExpr <- function(id, atlas = "toil", study = NULL, tissue = NULL, org = "hum
     status <- rep(if (is.null(error)) "not_found" else "unavailable", length(ids))
     status[!valid] <- "missing_input"
     if (!is.null(data)) status[data$input_row] <- "available"
-    status <- data.frame(input_row = seq_along(ids), input_id = ids, atlas = label,
-                         status = status, message = if (is.null(error)) NA_character_ else error)
+    status <- data.frame(input_id = ids, atlas = label, status = status,
+                         message = if (is.null(error)) NA_character_ else error)
     if (!is.null(data) && !toil_simple) data$atlas <- rep(label, nrow(data))
     list(data = data, status = status, contrast = contrast)
   }, atlas, providers)
@@ -142,10 +149,12 @@ geneExpr <- function(id, atlas = "toil", study = NULL, tissue = NULL, org = "hum
   if (output == "contrast" || tcga_simple) {
     template <- exprEmptyContrast(toil = "toil" %in% providers)
     contrast <- dplyr::bind_rows(c(list(template), lapply(result, "[[", "contrast")))
-    if (output == "contrast") return(contrast)
+    if (output == "contrast") {
+      return(exprResultTable(contrast, all(c("toil", "tcga") %in% providers)))
+    }
     return(exprSimpleContrast(contrast))
   }
-  template <- exprRows(integer(), character(), character(), character(), numeric(), character())
+  template <- exprRows(integer(), character(), character(), character(), numeric())
   template$atlas <- character()
   if (any(providers %in% c("tcga", "toil", "mouse_tumor")) && !portal) {
     template$sample_type <- character()
@@ -159,15 +168,15 @@ geneExpr <- function(id, atlas = "toil", study = NULL, tissue = NULL, org = "hum
     template$region_id <- integer()
     template$region_acronym <- character()
     template$age_days <- numeric()
-    template$embryonic <- logical()
   }
   data <- dplyr::bind_rows(c(list(template), lapply(result, "[[", "data")))
-  switch(output,
-    simple = exprSimpleData(data, providers),
-    full = data,
+  table <- switch(output,
+    simple = exprProfileTable(data, providers),
+    full = exprProfileTable(data, providers, full = TRUE),
     top = exprTop(data, org),
     activation = exprActivation(data)
   )
+  exprResultTable(table, multiple)
 }
 
 exprIds <- function(id) {
@@ -336,14 +345,12 @@ exprMatches <- function(ids, ensembl, symbol, entrez = NULL) {
   })
 }
 
-exprRows <- function(row, id, gene, group, value, unit, stage = NA_character_,
-                     q25 = NA_real_, q75 = NA_real_, n = NA_integer_, donors = NA_integer_,
-                     statistic = "median") {
+exprRows <- function(row, id, gene, group, value, stage = NA_character_,
+                     q25 = NA_real_, q75 = NA_real_, n = NA_integer_, donors = NA_integer_) {
   count <- length(value)
   data.frame(input_row = rep_len(row, count), input_id = rep_len(id, count),
              gene = rep_len(gene, count), group = rep_len(group, count), stage = rep_len(stage, count),
-             unit = rep_len(unit, count), expression = value, statistic = rep_len(statistic, count),
-             q25 = rep_len(q25, count),
+             expression = value, q25 = rep_len(q25, count),
              q75 = rep_len(q75, count), n = rep_len(n, count), donors = rep_len(donors, count))
 }
 
@@ -356,7 +363,7 @@ exprGtex <- function(ids) {
   dplyr::bind_rows(lapply(which(lengths(hits) > 0L), function(i) {
     row <- hits[[i]][1L]
     exprRows(i, ids[i], table$Description[row], names(table)[columns],
-             as.numeric(table[row, columns]), "TPM")
+             as.numeric(table[row, columns]))
   }))
 }
 
@@ -368,11 +375,11 @@ exprImmune <- function(ids) {
   dplyr::bind_rows(lapply(which(lengths(hits) > 0L), function(i) {
     rows <- hits[[i]]
     exprRows(i, ids[i], table[["Gene name"]][rows], table[["Immune cell"]][rows],
-             table$nTPM[rows], "nTPM", statistic = "source_value")
+             table$nTPM[rows])
   }))
 }
 
-exprSummary <- function(values, groups, donors, row, id, gene, unit, stages = NULL,
+exprSummary <- function(values, groups, donors, row, id, gene, stages = NULL,
                         sample_types = NULL) {
   if (is.null(stages)) stages <- rep(NA_character_, length(values))
   keep <- is.finite(values) & !is.na(groups)
@@ -398,7 +405,7 @@ exprSummary <- function(values, groups, donors, row, id, gene, unit, stages = NU
       if (n) n else NA_integer_
     }, integer(1L)))
   }
-  summary <- exprRows(row, id, gene, groups[first], quartiles[2L, ], unit, stages[first],
+  summary <- exprRows(row, id, gene, groups[first], quartiles[2L, ], stages[first],
                       quartiles[1L, ], quartiles[3L, ], count, n_donors)
   if (!is.null(sample_types)) summary$sample_type <- sample_types[first]
   summary
@@ -433,7 +440,7 @@ exprBrainSpan <- function(ids) {
     j <- hits[[i]][1L]
     values <- result[[as.character(genes$row_num[j])]]
     exprSummary(values[samples$column_num], samples$structure_name, samples$donor_id,
-                i, ids[i], genes$gene_symbol[j], "RPKM", samples$age)
+                i, ids[i], genes$gene_symbol[j], stages = samples$age)
   }))
 }
 
@@ -487,6 +494,6 @@ exprTcga <- function(ids, study) {
   dplyr::bind_rows(lapply(which(!is.na(mapped)), function(i) {
     rows <- by_gene[[as.character(mapped[i])]]
     exprSummary(table$value[rows], table$group[rows], table$patientId[rows],
-                i, ids[i], symbols[i], "Batch-normalized RSEM")
+                i, ids[i], symbols[i])
   }))
 }

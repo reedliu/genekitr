@@ -42,7 +42,7 @@ exprFetal <- function(ids, tissue) {
     }
     measured <- is.finite(values)
     rows <- exprRows(i, ids[i], gene$gene_short_name, sub("^[^-]+-", "", groups[measured]),
-                     values[measured], "CPM", stage = "fetal", statistic = "source_value")
+                     values[measured])
     rows$tissue <- sub("-.*$", "", groups[measured])
     rows$detected_fraction <- fraction[measured]
     rows

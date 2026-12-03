@@ -1,7 +1,8 @@
 exprTop <- function(data, org = "human") {
+  measurements <- intersect(c("tissue", "detected_fraction"), names(data))
   if (is.null(data$tissue)) data$tissue <- rep(NA_character_, nrow(data))
   if (is.null(data$detected_fraction)) data$detected_fraction <- rep(NA_real_, nrow(data))
-  columns <- c("input_row", "input_id", "gene", "atlas", "group", "unit", "expression",
+  columns <- c("input_row", "input_id", "gene", "atlas", "group", "expression",
                "tissue", "detected_fraction")
   empty <- data[FALSE, columns, drop = FALSE]
   empty$rank <- empty$groups_measured <- empty$groups_at_half_peak <- integer()
@@ -35,7 +36,8 @@ exprTop <- function(data, org = "human") {
     top
   })
   top <- dplyr::bind_rows(c(list(empty), result))
-  top[order(top$input_row, match(top$atlas, data$atlas)), , drop = FALSE]
+  columns <- setdiff(names(top), setdiff(c("tissue", "detected_fraction"), measurements))
+  top[order(top$input_row, match(top$atlas, data$atlas)), columns, drop = FALSE]
 }
 
 exprSimpleContrast <- function(contrast) {
@@ -47,16 +49,28 @@ exprSimpleContrast <- function(contrast) {
   out
 }
 
-exprSimpleData <- function(data, providers) {
-  columns <- "gene"
-  multiple <- length(providers) > 1L
-  if (multiple) columns <- c(columns, "atlas")
-  columns <- c(columns, intersect("tissue", names(data)), "group")
+exprProfileTable <- function(data, providers, full = FALSE) {
+  columns <- c("gene", "atlas", intersect("tissue", names(data)), "group")
   if (any(providers %in% c("dev", "mouse_dev"))) columns <- c(columns, "stage")
-  columns <- c(columns, intersect(c("region_id", "cohort", "sample_type"), names(data)),
-               "expression", intersect("detected_fraction", names(data)))
-  if (multiple) columns <- c(columns, "unit")
+  context <- c("region_id", "cohort", "sample_type")
+  if (full) context <- c(context, "region_acronym", "age_days")
+  columns <- c(columns, intersect(context, names(data)), "expression",
+               intersect("detected_fraction", names(data)))
+  if (full) {
+    columns <- c("input_id", columns)
+    if (any(providers %in% c("tcga", "toil", "dev", "mouse_tumor", "mouse_dev", "mouse_immune"))) {
+      columns <- c(columns, "q25", "q75", "n")
+    }
+    if (any(providers %in% c("tcga", "toil", "dev"))) columns <- c(columns, "donors")
+  }
   data[columns]
+}
+
+exprResultTable <- function(data, multiple) {
+  omit <- "input_row"
+  if (!multiple) omit <- c(omit, "atlas")
+  if (!any(data$input_id != data$gene, na.rm = TRUE)) omit <- c(omit, "input_id")
+  data[setdiff(names(data), omit)]
 }
 
 exprLookupMessages <- function(status, missing_input) {
