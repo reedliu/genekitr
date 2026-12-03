@@ -281,7 +281,7 @@ For NAPSA, the LUAD tumor-minus-normal difference is −1.12 for paired donors, 
 
 The default mapping assigns 16 of 33 cancers a GTEx tissue reference. Some are organ-level proxies, such as cortex for glioma. THYM and UVM have no mapped GTEx tissue. Toil fetches selected genes and caches the phenotype and annotation tables.
 
-**Plot the expression distributions.** `plotExpr()` uses the same Toil scale as `geneExpr()`. It defaults to all available cancer types and all three groups. Use `study` to select cancer types and `group` to select one or more sample groups.
+**Plot the expression distributions.** `plotExpr()` defaults to Toil, all available cancer types, and all three sample groups. Use `atlas = "tcga"` for the batch-adjusted TCGA Pan-Cancer Atlas tumor and adjacent normal profiles. The x-axis shows the selected atlas's scale. Use `study` to select cancer types and `group` to select one or more sample groups.
 
 ```r
 p <- plotExpr("TFAP2A")
@@ -290,6 +290,8 @@ ggplot2::ggsave("TFAP2A-pancancer.pdf", p, width = 183, height = 247,
 
 plotExpr(c("TFAP2A", "SFTPC"), study = c("LUAD", "LUSC"),
          group = c("tumor", "gtex_normal"))
+
+plotExpr("TFAP2A", study = c("LUAD", "LUSC"), atlas = "tcga")
 ```
 
 Use `"tcga_normal"` for TCGA adjacent normal tissue. The violins use observations between the 2.5th and 97.5th percentiles. The median and interquartile range use all donor values. Groups with fewer than ten donors show each donor. The plot data are available as `p$data`.
