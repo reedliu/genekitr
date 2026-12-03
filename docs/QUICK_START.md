@@ -8,6 +8,7 @@ Start with three human genes from the bundled `geneList` example. Map their IDs,
 4. [Run and plot ORA and GSEA](#run-and-plot-ora-and-gsea)
 5. [Inspect a pathway and export results](#inspect-a-pathway-and-export-results)
 6. [Try the V2 preview](#try-the-v2-preview)
+7. [Open function help in RStudio](#open-function-help-in-rstudio)
 
 ## Set up R
 
@@ -384,6 +385,16 @@ ollama create qwen3:8b -f Modelfile.genekitr
 ```
 
 Back in RStudio, run `setModel()` and pick the imported model marked as installed. After a successful import, you can delete the GGUF file from your Downloads folder to recover the space.
+
+## Open function help in RStudio
+
+Use `help(package = "genekitr")` to find functions. Open a function's help page to see what to supply, what each key result means, and a short example.
+
+```r
+?geneExpr   # Get a table of gene expression across tissues or cohorts
+?genGSEA    # Find the main results and read the direction of enrichment
+?getPubmed  # Retrieve paper records, yearly counts, or an Excel export
+```
 
 ## More tasks
 
