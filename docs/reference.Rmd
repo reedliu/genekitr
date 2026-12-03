@@ -5,15 +5,12 @@ author: "Yunze"
 date: "`r format(Sys.Date(), '%Y-%m-%d')`"
 output:
   html_document:
-    theme: flatly
+    theme: null
     highlight: tango
     toc: true
-    toc_depth: 3
-    toc_float:
-      collapsed: false
-      smooth_scroll: true
+    toc_depth: 2
     number_sections: true
-    code_folding: hide
+    mathjax: null
     df_print: paged
     fig_caption: true
     self_contained: true
@@ -22,6 +19,8 @@ output:
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(
   echo = TRUE,
+  collapse = TRUE,
+  error = FALSE,
   warning = FALSE,
   message = FALSE,
   fig.align = "center",
@@ -30,54 +29,101 @@ knitr::opts_chunk$set(
   dpi = 300,
   comment = "#>"
 )
+options(width = 80)
 ```
 
 ```{css, echo=FALSE}
-.main-container {
-  max-width: 1180px !important;
-  margin-left: auto;
-  margin-right: auto;
+:root {
+  color-scheme: light;
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  color: #1e2936;
+  background: #fff;
+  line-height: 1.6;
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-  font-size: 15px;
-  line-height: 1.75;
-  color: #2c3e50;
-}
-
-h1.title {
-  font-weight: 700;
-  color: #1a252f;
-  margin-top: 20px;
+  width: min(100% - 2.5rem, 50rem);
+  margin: 2.5rem auto 4rem;
 }
 
 h1, h2, h3 {
-  font-weight: 600;
-  color: #1f4e78;
-  margin-top: 1.4em;
+  line-height: 1.24;
 }
 
-.callout-box {
-  padding: 14px 18px;
-  margin: 16px 0;
-  border-left: 4px solid #2b7bba;
-  background-color: #f4f8fb;
-  border-radius: 4px;
+h1.title { font-size: clamp(2rem, 6vw, 2.8rem); }
+h2 { margin-top: 2.4rem; }
+h3 { margin-top: 1.6rem; }
+
+a { color: #135d83; text-underline-offset: 0.14em; }
+a:focus-visible { outline: 2px solid #135d83; outline-offset: 3px; }
+
+#TOC {
+  padding: 0.7rem 1rem;
+  background: #f3f7fa;
+  border-left: 3px solid #346682;
+}
+#TOC ul { padding-left: 1.35rem; }
+#TOC > ul { margin: 0.3rem 0; }
+
+code, pre { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+code { font-size: 0.88em; }
+
+pre, div.sourceCode {
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 pre {
-  border-radius: 6px;
-  border: 1px solid #e1e8ed;
+  padding: 0.9rem 1rem;
+  border: 1px solid #d8e0e5;
+  border-radius: 0.35rem;
+  background: #f6f8fa;
+  line-height: 1.5;
+}
+
+div.sourceCode pre { margin: 0; }
+
+table {
+  width: 100%;
+  margin: 1rem 0 1.5rem;
+  border: 1px solid #d8e0e5;
+  border-spacing: 0;
+  border-radius: 0.45rem;
+  overflow: hidden;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+th, td {
+  padding: 0.65em clamp(0.55rem, 2vw, 1rem);
+  text-align: start;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+thead th {
+  background: #edf4f8;
+  color: #1f4e78;
+  font-weight: 650;
+  border-bottom: 1px solid #d8e0e5;
+}
+
+tbody tr + tr td { border-top: 1px solid #e6edf2; }
+tbody tr:nth-child(even) { background: #f7f9fb; }
+
+th[align="right"], td[align="right"] {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 ```
 
 Install the V2 preview and load `genekitr` to run the examples. The [Quick Start](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md) walks through a complete analysis. To check a function's arguments in RStudio, enter its name with `?`, for example `?genExpr`.
 
-~~~{r install, eval=FALSE}
+```{r install, eval=FALSE}
 remotes::install_github("reedliu/genekitr", ref = "feat/gene-context-evidence", upgrade = "never")
 library(genekitr)
-~~~
+```
 
 # Gene IDs and annotations {#gene-ids-and-annotations}
 
@@ -85,11 +131,11 @@ library(genekitr)
 
 Use this before joining gene tables or matching a gene-set collection. Set `transTo` to the IDs you need and `org` to the organism. Set `keepNA = TRUE` to review which inputs lack a mapping.
 
-~~~{r transid, eval=FALSE}
+```{r transid, eval=FALSE}
 transId(c("TP53", "672", "ENSG00000146648"),
         c("symbol", "entrez"), org = "human", keepNA = TRUE)
 head(transId("hsa04110", c("symbol", "entrez"), addinfo = TRUE))
-~~~
+```
 
 The returned table keeps `input_id` beside the converted IDs. Repeated inputs across rows can have multiple matches. In a pathway lookup, `gene_id` is the original member ID and `term_name` labels the pathway. `addinfo = TRUE` adds the available functional summary.
 
@@ -97,11 +143,11 @@ The returned table keeps `input_id` beside the converted IDs. Repeated inputs ac
 
 Use this to identify genes or retrieve genomic coordinates. Use `fields = "all"` to inspect the additional annotations supplied by the selected reference.
 
-~~~{r geninfo, eval=FALSE}
+```{r geninfo, eval=FALSE}
 x <- genInfo(c("TP53", "ENSG00000012048", "1956"), org = "human")
 x[c("input_id", "symbol", "gene_biotype", "chr", "start", "end", "strand")]
 genInfo("rs429358")
-~~~
+```
 
 The gene table has the input ID, matched gene and coordinates for the selected reference. For human, `hgVersion = "v19"` selects GRCh37. Submit lowercase rsIDs in a separate call to get variant alleles and consequences.
 
@@ -109,10 +155,10 @@ The gene table has the input ID, matched gene and coordinates for the selected r
 
 Use this when you need reported variant consequences or transcript annotations. Choose the human assembly with `hgVersion` or use `org = "mouse"` for the GRCm39 lookup.
 
-~~~{r annotatesnp, eval=FALSE}
+```{r annotatesnp, eval=FALSE}
 x <- annotateSnp("rs429358", hgVersion = "v38")
 x[c("rsid", "assembly", "chromosome", "start", "gene", "consequence", "status")]
-~~~
+```
 
 A variant can span several rows when it has multiple reported consequences. Read `status` before interpreting an empty field. The `rsid` column gives the resolved ID.
 
@@ -120,10 +166,10 @@ A variant can span several rows when it has multiple reported consequences. Read
 
 Use this to add gene IDs to a microarray expression table. Select the platform if you know it and check the console's detected platform if you omit it.
 
-~~~{r transprobe, eval=FALSE}
+```{r transprobe, eval=FALSE}
 x <- transProbe(c("202763_at", "201746_at"), "symbol", org = "human")
 x[c("probe_id", "symbol")]
-~~~
+```
 
 Join the returned mapping to the original expression table by `probe_id`. Check missing symbols before aggregating probes to genes.
 
@@ -131,13 +177,13 @@ Join the returned mapping to the original expression table by `probe_id`. Check 
 
 Use a reference with stable gene identities to review exact matches and aliases before choosing a mapping.
 
-~~~{r auditid}
+```{r auditid}
 ref <- data.frame(gene_id = c("gene-A", "gene-B"),
                   symbol = c("GENEA", "GENEB"),
                   alias = c("OLD_A; SHARED", "SHARED"))
 audit <- auditId(c("GENEA", "OLD_A", "SHARED"), ref)
 audit$mapping
-~~~
+```
 
 `mapping` has one row per input. Open `candidates` to see which reference records support each match. Under the default strict policy, preferred ties stay unresolved.
 
@@ -145,7 +191,7 @@ audit$mapping
 
 Use the same queries and reference targets to benchmark ID converters. Record each run's status so failed and unsupported queries contribute to the end-to-end metrics.
 
-~~~{r scoreid}
+```{r scoreid}
 q <- data.frame(query_id = c("q1", "q2"), input_id = c("A", "NONE"),
                 task = c("unique", "negative"), stratum = c("symbol", "invalid"),
                 cluster_id = c("g1", "g2"))
@@ -154,7 +200,7 @@ pred <- data.frame(tool = "demo", query_id = "q1", target_id = "1")
 runs <- data.frame(tool = "demo", query_id = q$query_id, status = "ok")
 benchmark <- scoreId(q, truth, pred, runs)
 benchmark$metrics[c("tool", "task", "stratum", "return_coverage", "correct_yield")]
-~~~
+```
 
 Use `metrics` to compare coverage with correct yield and `per_query` to find missed or erroneous matches. `correct_yield` is defined for queries with one reference target. `definitions` gives the denominators.
 
@@ -162,10 +208,10 @@ Use `metrics` to compare coverage with correct yield and `per_query` to find mis
 
 Use this after benchmarking two tools on the same queries. It estimates uncertainty by resampling clusters of related queries together.
 
-~~~{r compareid, eval=FALSE}
+```{r compareid, eval=FALSE}
 # benchmark contains both tools from scoreId().
 compareId(benchmark, tool_a = "genekitr-v2", tool_b = "genekitr-v1")
-~~~
+```
 
 `correct_yield_difference` is the proportion correct for tool A minus tool B on the unique-target queries. `lower` and `upper` give the confidence interval if at least two clusters are available.
 
@@ -186,7 +232,7 @@ Use `atlas` to select the data that answer your question. Use `org = "mouse"` wh
 | ? does expression vary among human cancer and normal cohorts? | `toil` or `tcga` | One row per gene and cancer in a simple single-atlas query. Toil includes tumor, TCGA adjacent normal and the assigned GTEx normal tissue. Xena TCGA Pan-Cancer Atlas includes tumor and TCGA adjacent normal. |
 | ? does expression vary among mouse tumor models? | `tumor` with `org = "mouse"` | Median TPM by model and treatment condition. Select a model with `study`. |
 
-~~~{r genexpr, eval=FALSE}
+```{r genexpr, eval=FALSE}
 # Normal tissue and cancer
 genExpr("TFAP2A", atlas = "gtex")
 genExpr("BRCA1", study = "BRCA")
@@ -201,7 +247,7 @@ brain <- genExpr("MBP", atlas = "dev", output = "full")
 unique(brain$stage)
 genExpr("Mbp", atlas = "dev", org = "mouse")
 genExpr("SPP1", atlas = "fetal", tissue = "Cerebrum")
-~~~
+```
 
 `full` adds statistics when the atlas supports them. `q25` and `q75` bound the middle half of observations. `n` counts observations and `donors` counts distinct donors. Use `output = "sources"` for links and units. Evaluate expression within the same source and scale. Toil uses `log2(TPM + 0.001)` and the Xena Pan-Cancer Atlas uses `log2(norm_value + 1)`.
 
@@ -209,11 +255,11 @@ genExpr("SPP1", atlas = "fetal", tissue = "Cerebrum")
 
 Trace a gene through an enrichment result or collect public human evidence for that gene.
 
-~~~{r genecontext, eval=FALSE}
+```{r genecontext, eval=FALSE}
 context <- geneContext("TP53", atlas = "gtex", literature = "glioblastoma")
 head(context$atlas$gtex$data)
 # With fit from cellEnrich(), use geneContext(fit, gene_id = "7157").
-~~~
+```
 
 For `cellEnrich()` input, inspect `coverage` for observed and unresolved groups and `pathways` to see where the gene contributed. `atlas` holds requested public evidence and `literature` holds the matching PubMed search.
 
@@ -221,14 +267,14 @@ For `cellEnrich()` input, inspect `coverage` for observed and unresolved groups 
 
 Search a gene in a disease, tissue or experimental model. `num` limits the returned article rows. Yearly counts and the optional Excel export use all matches.
 
-~~~{r getpubmed, eval=FALSE}
+```{r getpubmed, eval=FALSE}
 x <- getPubmed("TP53", "glioblastoma", num = 10, trend = TRUE)
 x$TP53$query
 x$TP53$papers
 x$TP53$plot
 # After setModel(), search a question in Chinese or English.
 # getPubmed(question = "找 BRCA1 在胰腺癌中的原始研究", num = 10)
-~~~
+```
 
 Use the search string to verify the intended topic and the abstracts to assess study relevance. The trend measures publications indexed by PubMed. For a complete export, add `excel = "tp53-glioblastoma.xlsx"`. The returned `excel` entry gives the workbook path.
 
@@ -236,10 +282,10 @@ Use the search string to verify the intended topic and the abstracts to assess s
 
 Install and open Ollama, then select a model for PubMed question parsing and Chinese gene or pathway explanations.
 
-~~~{r setmodel, eval=FALSE}
+```{r setmodel, eval=FALSE}
 ready <- setModel()
 if (isTRUE(ready)) explainBio("TP53")
-~~~
+```
 
 `TRUE` means the selected model is ready. The choice persists across sessions. Refer to the [model download guide](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md#if-the-model-download-fails) if setup cannot download the model.
 
@@ -247,12 +293,12 @@ if (isTRUE(ready)) explainBio("TP53")
 
 After setting up the local model, use a gene ID, pathway ID or selected enrichment term to get a concise explanation.
 
-~~~{r explainbio, eval=FALSE}
+```{r explainbio, eval=FALSE}
 explainBio("TP53")
 explainBio("hsa04110")
 # With a GSEA fit, explain a term already present in the result.
 # explainBio(gsea, term = "hsa04110")
-~~~
+```
 
 Gene and pathway lookups return a data frame. Review the source material in `basis` and `context` when present. For an enrichment result, read `pathways` beside the original `evidence` and contributing `genes`.
 
@@ -262,13 +308,13 @@ Gene and pathway lookups return a data frame. Review the source material in `bas
 
 Use a selected gene list, the background eligible for selection and a matching gene-set collection.
 
-~~~{r genora, eval=FALSE}
+```{r genora, eval=FALSE}
 data("geneList", package = "genekitr")
 gs <- geneset::getKEGG("hsa")
 hits <- names(geneList)[abs(geneList) > 1.5]
 ora <- genORA(hits, gs, universe = names(geneList))
 head(ora[c("Description", "Count", "p.adjust")])
-~~~
+```
 
 Each result row represents a reported pathway. `Count` and `geneID` give the number and identities of selected members. Use `p.adjust` to review statistical evidence after multiple testing and `plotEnrich()` to visualize selected rows.
 
@@ -276,12 +322,12 @@ Each result row represents a reported pathway. `Count` and `geneID` give the num
 
 Use the complete signed gene ranking to look for pathways concentrated toward high or low scores.
 
-~~~{r gengsea, eval=FALSE}
+```{r gengsea, eval=FALSE}
 data("geneList", package = "genekitr")
 gs <- geneset::getKEGG("hsa")
 gsea <- genGSEA(sort(geneList, decreasing = TRUE), gs, set_seed = TRUE)
 head(gsea$gsea_df[c("Description", "NES", "p.adjust")])
-~~~
+```
 
 Start with `gsea_df`. Positive and negative `NES` indicate enrichment toward the high and low ends, respectively. `core_enriched_geneID` gives the leading-edge genes driving the score. Pass the full result to `plotGSEA()`.
 
@@ -289,13 +335,13 @@ Start with `gsea_df`. Positive and negative `NES` indicate enrichment toward the
 
 Use this to check identifier coverage, the ranking and the usable gene sets before ORA or GSEA.
 
-~~~{r checkenrich}
+```{r checkenrich}
 sets <- data.frame(term = c("T1", "T1", "T2"), gene = c("A", "B", "C"))
 qc <- checkEnrich(c(A = 3, B = 1, C = -2), geneset = sets,
                   ranked_scope = "all_tested", min_gset_size = 1)
 qc$ready
 qc$term_coverage
-~~~
+```
 
 Check `issues` for what needs attention and `input_audit` for affected rows. `term_coverage` counts the usable gene-set members. `ready` reflects the function's input checks.
 
@@ -303,14 +349,14 @@ Check `issues` for what needs attention and `input_audit` for affected rows. `te
 
 Supply a complete differential expression table. Select an effect direction and cutoffs so the eligible background comes from the same experiment as the selected genes.
 
-~~~{r prepareora}
+```{r prepareora}
 de <- data.frame(gene_id = c("A", "B", "A", "C"),
                  group = c("NK", "NK", "T", "T"),
                  log2fc = c(1.2, -0.1, -1.5, 0.3),
                  p_adjust = c(0.01, 0.7, 0.02, 0.6))
 ora_input <- prepareORA(de, direction = "up")
 ora_input$summary
-~~~
+```
 
 Pass `gene_lists` and `universe` to `compareORA()`. Use `audit` to check what happened to each input row.
 
@@ -318,11 +364,11 @@ Pass `gene_lists` and `universe` to `compareORA()`. Use `audit` to check what ha
 
 Supply a signed numeric statistic, such as the Wald statistic, for the genes tested in each group.
 
-~~~{r preparegsea}
+```{r preparegsea}
 de_rank <- data.frame(gene_id = c("A", "B", "C"), group = "NK", stat = c(-1, 2, 0))
 gsea_input <- prepareGSEA(de_rank, "stat", ranked_scope = "all_tested")
 gsea_input$rankings
-~~~
+```
 
 Each element of `rankings` is a named numeric vector sorted from high to low. `audit` records ranks and excluded rows. Pass the preparation result to `compareGSEA()`.
 
@@ -330,13 +376,13 @@ Each element of `rankings` is a named numeric vector sorted from high to low. `a
 
 Use one selected list per group and a shared or group-specific background. Set `reference` to inspect how pathway membership overlaps differ across groups.
 
-~~~{r compareora}
+```{r compareora}
 sets <- data.frame(term = c("T1", "T1", "T2"), gene = c("A", "B", "C"))
 grouped_ora <- compareORA(list(NK = c("A", "B"), T = "C"),
                          c("A", "B", "C"), sets,
                          min_gset_size = 1, reference = "T")
 grouped_ora$results
-~~~
+```
 
 `results` holds group-term statistics and the test status. `contributors` lists the overlapping genes. `comparison` describes changes relative to the reference. Use a direct between-group test for inference about group differences.
 
@@ -344,14 +390,14 @@ grouped_ora$results
 
 Use signed rankings in the same ID namespace to examine whether pathways have similar directions and driving genes across groups.
 
-~~~{r comparegsea, eval=FALSE}
+```{r comparegsea, eval=FALSE}
 ranks <- list(NK = c(A = 4, B = 3, C = 1, D = -1, E = -3, F = -4),
               T = c(A = -4, B = -3, C = -1, D = 1, E = 3, F = 4))
 sets <- data.frame(term = rep(c("T1", "T2"), each = 2), gene = c("A", "B", "E", "F"))
 grouped_gsea <- compareGSEA(ranks, sets, min_gset_size = 2,
                             ranked_scope = "all_tested", reference = "NK")
 grouped_gsea$results
-~~~
+```
 
 Use `results` for test status, NES and adjusted P values. `leading_edge` identifies the genes driving each term. `comparison` and `edge_comparison` describe overlap and membership changes against the reference.
 
@@ -359,11 +405,11 @@ Use `results` for test status, NES and adjusted P values. `leading_edge` identif
 
 Choose a pathway ID from `compareGSEA()` to read its statistics and leading-edge genes together.
 
-~~~{r gseapathway, eval=FALSE}
+```{r gseapathway, eval=FALSE}
 pathway <- gseaPathway(grouped_gsea, "T1")
 pathway$results
 pathway$leading_edge
-~~~
+```
 
 `comparison` and `edge_comparison` are available if the run included a reference group. Use the gene membership table to identify which genes are shared or specific to each leading edge.
 
@@ -371,7 +417,7 @@ pathway$leading_edge
 
 Use a complete differential expression table with one group label for each cell type and contrast. Choose ORA for selected genes or GSEA for a signed ranking.
 
-~~~{r cellenrich}
+```{r cellenrich}
 de <- data.frame(gene_id = c("A", "B", "A", "B"),
                  group = rep(c("NK", "T"), each = 2),
                  log2fc = c(1.2, 0.1, 0.3, 1.4),
@@ -379,7 +425,7 @@ de <- data.frame(gene_id = c("A", "B", "A", "B"),
 sets <- data.frame(term = c("T1", "T2"), gene = c("A", "B"))
 cell_fit <- cellEnrich(de, sets, scope = "all_tested", min_gset_size = 1)
 cell_fit$drivers
-~~~
+```
 
 Use `results` to select a term, `drivers` to find the source DE rows behind it, and `row_audit` to see mapping and exclusion decisions. Follow a single gene with `geneContext(cell_fit, "A")`.
 
@@ -387,12 +433,12 @@ Use `results` to select a term, `drivers` to find the source DE rows behind it, 
 
 Keep the selected list and background fixed. Use collections with the same species, gene ID system and comparable term IDs.
 
-~~~{r compareanno}
+```{r compareanno}
 old <- data.frame(term = c("T1", "T2"), gene = c("A", "B"))
 new <- rbind(old, data.frame(term = "T1", gene = "C"))
 version_check <- compareAnno("A", c("A", "B", "C"), old, new, min_gset_size = 1)
 version_check$membership_changes
-~~~
+```
 
 Use `terms` to see which calls change and `membership_changes` to inspect added or removed members. The membership table flags whether a changed gene is in the selected list.
 
@@ -400,11 +446,11 @@ Use `terms` to see which calls change and `membership_changes` to inspect added 
 
 Use semantic similarity to choose representative terms for a shorter table or plot.
 
-~~~{r simgo, eval=FALSE}
+```{r simgo, eval=FALSE}
 # ego is a human biological-process ORA table from genORA().
 short_go <- simGO(ego, org = "human", ont = "bp")
 plotEnrich(short_go, plot_type = "bar")
-~~~
+```
 
 The returned data frame contains representative GO terms with their statistics. Keep the full ORA table when reviewing individual terms.
 
@@ -414,11 +460,11 @@ The returned data frame contains representative GO terms with their statistics. 
 
 Choose `"go"` for GO ORA, `"other"` for other ORA workflows, or `"gsea"` for GSEA.
 
-~~~{r importcp, eval=FALSE}
+```{r importcp, eval=FALSE}
 # cp_go is a clusterProfiler enrichGO() result.
 ora_table <- importCP(cp_go, type = "go")
 plotEnrich(head(ora_table, 10), plot_type = "dot")
-~~~
+```
 
 ORA returns a pathway data frame for `plotEnrich()`. GSEA returns a list containing `gsea_df`, the ranking and the gene sets for `plotGSEA()`.
 
@@ -426,10 +472,10 @@ ORA returns a pathway data frame for `plotEnrich()`. GSEA returns a list contain
 
 Download the PANTHER over-representation report and supply its file path.
 
-~~~{r importpanther, eval=FALSE}
+```{r importpanther, eval=FALSE}
 panther <- importPanther("panther_results.txt")
 plotEnrich(head(panther, 10), plot_type = "dot", stats_metric = "qvalue")
-~~~
+```
 
 Each row is a term. `Count` gives the observed member count, `FoldEnrich` gives enrichment relative to the reference and `qvalue` gives reported FDR.
 
@@ -437,10 +483,10 @@ Each row is a term. `Count` gives the observed member count, `FoldEnrich` gives 
 
 Use the ShinyGO export to reuse its pathway results in Genekitr plots.
 
-~~~{r importshinygo, eval=FALSE}
+```{r importshinygo, eval=FALSE}
 shinygo <- importShinygo("shinygo_results.csv")
 plotEnrich(head(shinygo, 10), plot_type = "dot", stats_metric = "qvalue")
-~~~
+```
 
 Each row gives a pathway, its matching genes, the corresponding count, fold enrichment and reported FDR.
 
@@ -448,11 +494,11 @@ Each row gives a pathway, its matching genes, the corresponding count, fold enri
 
 Use this when your enrichment table comes from another workflow and needs standardized fields for plotting.
 
-~~~{r as-enrichdat, eval=FALSE}
+```{r as-enrichdat, eval=FALSE}
 table_for_plot <- as.enrichdat(enrichment_table)
 head(table_for_plot)
 plotEnrich(table_for_plot, plot_type = "dot")
-~~~
+```
 
 Inspect `Description`, `Count` and the available significance and ratio columns after conversion. Their interpretation comes from the original analysis.
 
@@ -460,10 +506,10 @@ Inspect `Description`, `Count` and the available significance and ratio columns 
 
 Pass selected rows of an ORA result. Use `term_metric` for the pathway measure and `stats_metric` for the significance measure.
 
-~~~{r plotenrich, eval=FALSE}
+```{r plotenrich, eval=FALSE}
 plotEnrich(head(ora, 10), plot_type = "dot",
            term_metric = "GeneRatio", stats_metric = "p.adjust")
-~~~
+```
 
 The plot displays the supplied pathways. Read the axis and legend to see which measures are encoded. For export, assign the plot to a variable and use `ggplot2::ggsave()` where supported.
 
@@ -471,10 +517,10 @@ The plot displays the supplied pathways. Read the axis and legend to see which m
 
 Run ORA separately for upregulated and downregulated genes, then pass both tables for a side-by-side overview.
 
-~~~{r plotenrichadv, eval=FALSE}
+```{r plotenrichadv, eval=FALSE}
 plotEnrichAdv(head(ora_up, 10), head(ora_down, 10), plot_type = "two",
               color = c("#B2182B", "#2166AC"))
-~~~
+```
 
 Bars show the selected `term_metric` for each pathway. Use `plot_type = "one"` for one shared panel or `"two"` for separate panels.
 
@@ -482,9 +528,9 @@ Bars show the selected `term_metric` for each pathway. Use `plot_type = "one"` f
 
 Use a bar plot to review several terms or a classic running-score plot to inspect where a pathway's genes fall in the ranking.
 
-~~~{r plotgsea, eval=FALSE}
+```{r plotgsea, eval=FALSE}
 plotGSEA(gsea, plot_type = "bar", show_pathway = 5, label_by = "description")
-~~~
+```
 
 Read the sign of NES in the bar plot to locate enrichment along the ranking. Select a pathway by its exact ID for a running-score plot.
 
@@ -492,12 +538,12 @@ Read the sign of NES in the bar plot to locate enrichment along the ranking. Sel
 
 Choose the cancer codes, sample groups and UCSC Xena atlas. Use `atlas = "toil"` to include GTEx tissue.
 
-~~~{r plotexpr, eval=FALSE}
+```{r plotexpr, eval=FALSE}
 p <- plotExpr("TFAP2A", study = c("LUAD", "LUSC"),
               group = c("tumor", "tcga_normal", "gtex_normal"), atlas = "toil")
 p
 head(p$data)
-~~~
+```
 
 Dots and lines mark the median and interquartile range. The plot's `data` contains donor-level expression values and group labels. Use the displayed scale for interpretation.
 
@@ -505,10 +551,10 @@ Dots and lines mark the median and interquartile range. The plot's `data` contai
 
 Pass a named list of genes. Select an UpSet plot with `use_venn = FALSE` when working with more groups.
 
-~~~{r plotvenn, eval=FALSE}
+```{r plotvenn, eval=FALSE}
 plotVenn(list(Tumor = c("TP53", "EGFR"), Normal = c("TP53", "BRCA1")),
          color = c("#B2182B", "#2166AC"))
-~~~
+```
 
 Each Venn region shows its member count. In an UpSet plot, connected dots identify the sets whose intersection is counted.
 
@@ -516,10 +562,10 @@ Each Venn region shows its member count. In an UpSet plot, connected dots identi
 
 Use a table with gene IDs, log2 fold changes and the chosen P-value column. Set `show_gene` to label selected genes.
 
-~~~{r plotvolcano, eval=FALSE}
+```{r plotvolcano, eval=FALSE}
 data("deg", package = "genekitr")
 plotVolcano(deg, stat_metric = "p.adjust", stat_cutoff = 0.05, logFC_cutoff = 1)
-~~~
+```
 
 The x-axis gives log2 fold change and the y-axis gives minus log10 of the selected P value. Colors mark genes that pass both cutoffs.
 
@@ -527,11 +573,11 @@ The x-axis gives log2 fold change and the y-axis gives minus log10 of the select
 
 Add the theme to a ggplot when you want to set typography, borders, grid or legend display across related figures.
 
-~~~{r plottheme, eval=FALSE}
+```{r plottheme, eval=FALSE}
 ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
   ggplot2::geom_point() +
   plot_theme(main_text_size = 10, remove_grid = TRUE)
-~~~
+```
 
 The function returns a theme. Add it with `+` to apply it to a figure.
 
@@ -541,10 +587,10 @@ The function returns a theme. Add it with `+` to apply it to a figure.
 
 Pass a list of tables and one sheet name per table.
 
-~~~{r exposheet, eval=FALSE}
+```{r exposheet, eval=FALSE}
 expoSheet(list(mtcars, ToothGrowth), c("Cars", "Teeth"),
           filename = "tables.xlsx", dir = tempdir())
-~~~
+```
 
 Open the workbook in `dir`. A `genGSEA()` result contributes its `gsea_df` table. Enrichment provenance is included when available.
 
@@ -552,10 +598,10 @@ Open the workbook in `dir`. A `genGSEA()` result contributes its `gsea_df` table
 
 Use a result from `compareORA()`, `compareGSEA()` or `cellEnrich()` and supply a new output directory.
 
-~~~{r exportenrich, eval=FALSE}
+```{r exportenrich, eval=FALSE}
 directory <- exportEnrich(grouped_ora, tempfile("grouped-ora-"))
 file.path(directory, "results.tsv")
-~~~
+```
 
 The returned directory contains result tables, diagnostics, the analysis object and a manifest. The replay script verifies the archive and reruns the saved inference.
 
@@ -563,8 +609,8 @@ The returned directory contains result tables, diagnostics, the analysis object 
 
 Use the pipe to express sequential operations.
 
-~~~{r pipe}
+```{r pipe}
 c(2, 4, 8) %>% mean()
-~~~
+```
 
 The expression returns the result of the last call. Use `.` to insert the value at another argument position.
