@@ -2,9 +2,15 @@
 % Please edit documentation in R/genReg.R
 \name{genReg}
 \alias{genReg}
-\title{Check upstream regulation against perturbation data}
+\title{Query regulatory evidence and perturbation responses}
 \usage{
-genReg(id, cell = NULL, output = c("simple", "full"), padj = 0.05)
+genReg(
+  id,
+  cell = NULL,
+  output = c("simple", "full"),
+  padj = 0.05,
+  direction = c("upstream", "downstream", "both")
+)
 }
 \arguments{
 \item{id}{Human gene symbols. Supply one symbol or a character vector.}
@@ -17,6 +23,10 @@ or \code{"full"} for one row per matching perturbation experiment.}
 
 \item{padj}{Adjusted P value cutoff for the differential expression results. Defaults to
 0.05 and includes values strictly below the cutoff.}
+
+\item{direction}{Use \code{"upstream"} (default) to query CollecTRI regulators
+of \code{id}, \code{"downstream"} to query expression responses after
+perturbing \code{id}, or \code{"both"} to return both views.}
 }
 \value{
 A data frame. The simple table gives the curated direction,
@@ -24,15 +34,19 @@ A data frame. The simple table gives the curated direction,
   supporting, opposing and other responses. The full table adds the cell
   line, tissue, regulator Ensembl ID, perturbation method, sample counts, log2 fold change,
   adjusted P value, GPSAdb dataset ID and original study accession.
+  The downstream simple table reports responding genes and gives
+  \code{changed}, the number of contrasts passing the cutoff.
+  The combined table labels each row with
+  its \code{query} and \code{direction}.
 }
 \description{
-Find curated human regulators in CollecTRI and check whether perturbing
-them changed the target's expression in GPSAdb.
+Look up candidate regulators of a human gene or genes that respond
+when the selected gene is perturbed.
 }
 \details{
 Genekitr reads a local release that combines CollecTRI
   with differential expression recalculated from GPSAdb counts using edgeR.
-  The bundled preview covers three contrasts. Set the R option
+  The bundled preview covers five contrasts. Set the R option
   \code{genekitr.reg_reference} to a local file to use another Genekitr
   regulation release. The \code{provenance} attribute records coverage
   and the model used.
@@ -43,13 +57,19 @@ Genekitr reads a local release that combines CollecTRI
   If \code{tested} is zero, the response counts are \code{NA}.
   A zero response count with \code{tested} above zero means that no
   response passed the cutoff for that category. Different contrasts
-  can share samples or a study.
+  can share samples or a study. Downstream results describe other genes
+  measured after perturbation, including genes without a CollecTRI
+  relationship. Such rows have
+  \code{NA} for \code{collectri}. They may reflect indirect responses.
+  Downstream queries require a release built with transcriptome-wide results.
 }
 \examples{
 \donttest{
 head(genReg("CDKN1A"))
 x <- genReg("CDKN1A", cell = "iPSCs", output = "full")
 subset(x, dataset == "D26005")
+head(genReg("CDKN1A", direction = "downstream"))
+head(genReg("CDKN1A", direction = "both"))
 }
 }
 \seealso{

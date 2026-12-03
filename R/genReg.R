@@ -1,7 +1,7 @@
-#' Check upstream regulation against perturbation data
+#' Query regulatory evidence and perturbation responses
 #'
-#' Find curated human regulators in CollecTRI and check whether perturbing
-#' them changed the target's expression in GPSAdb.
+#' Look up candidate regulators of a human gene or genes that respond
+#' when the selected gene is perturbed.
 #'
 #' @param id Human gene symbols. Supply one symbol or a character vector.
 #' @param cell Optional cell-line names from GPSAdb. Matching ignores
@@ -10,15 +10,22 @@
 #'   or \code{"full"} for one row per matching perturbation experiment.
 #' @param padj Adjusted P value cutoff for the differential expression results. Defaults to
 #'   0.05 and includes values strictly below the cutoff.
+#' @param direction Use \code{"upstream"} (default) to query CollecTRI regulators
+#'   of \code{id}, \code{"downstream"} to query expression responses after
+#'   perturbing \code{id}, or \code{"both"} to return both views.
 #'
 #' @return A data frame. The simple table gives the curated direction,
 #'   the number of contrasts with a tested expression result, and counts of
 #'   supporting, opposing and other responses. The full table adds the cell
 #'   line, tissue, regulator Ensembl ID, perturbation method, sample counts, log2 fold change,
 #'   adjusted P value, GPSAdb dataset ID and original study accession.
+#'   The downstream simple table reports responding genes and gives
+#'   \code{changed}, the number of contrasts passing the cutoff.
+#'   The combined table labels each row with
+#'   its \code{query} and \code{direction}.
 #' @details Genekitr reads a local release that combines CollecTRI
 #'   with differential expression recalculated from GPSAdb counts using edgeR.
-#'   The bundled preview covers three contrasts. Set the R option
+#'   The bundled preview covers five contrasts. Set the R option
 #'   \code{genekitr.reg_reference} to a local file to use another Genekitr
 #'   regulation release. The \code{provenance} attribute records coverage
 #'   and the model used.
@@ -29,7 +36,11 @@
 #'   If \code{tested} is zero, the response counts are \code{NA}.
 #'   A zero response count with \code{tested} above zero means that no
 #'   response passed the cutoff for that category. Different contrasts
-#'   can share samples or a study.
+#'   can share samples or a study. Downstream results describe other genes
+#'   measured after perturbation, including genes without a CollecTRI
+#'   relationship. Such rows have
+#'   \code{NA} for \code{collectri}. They may reflect indirect responses.
+#'   Downstream queries require a release built with transcriptome-wide results.
 #' @seealso \code{\link{genExpr}()}
 #'   \cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#genreg}{Online function guide}
@@ -39,9 +50,13 @@
 #' head(genReg("CDKN1A"))
 #' x <- genReg("CDKN1A", cell = "iPSCs", output = "full")
 #' subset(x, dataset == "D26005")
+#' head(genReg("CDKN1A", direction = "downstream"))
+#' head(genReg("CDKN1A", direction = "both"))
 #' }
-genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05) {
+genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05,
+                   direction = c("upstream", "downstream", "both")) {
   output <- match.arg(output)
+  direction <- match.arg(direction)
   if (!is.character(id) || !is.null(dim(id)) || !length(id) || anyNA(id)) {
     stop("Supply one or more human gene symbols.", call. = FALSE)
   }
@@ -60,10 +75,8 @@ genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05) {
   }
 
   reference <- regReference()
-  candidates <- reference$edges[reference$edges$gene %in% genes, , drop = FALSE]
-  missing <- setdiff(genes, candidates$gene)
-  if (length(missing)) {
-    message("No curated regulators in this release for ", toString(missing), ".")
+  if (direction != "upstream" && identical(reference$provenance$schema, 1L)) {
+    stop("Use a Genekitr regulation release with downstream responses.", call. = FALSE)
   }
   if (isTRUE(reference$provenance$preview)) {
     message("Genekitr regulation preview. ", reference$provenance$modeled, " modeled GPSAdb datasets.")
@@ -74,11 +87,50 @@ genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05) {
     cell_key <- function(label) gsub("[[:space:]]+", "", toupper(label))
     studies <- studies[cell_key(studies$cell) %in% cell_key(cell), , drop = FALSE]
   }
-  effects <- reference$effects
-  effects <- effects[effects$gene %in% genes & effects$dataset %in% studies$dataset, , drop = FALSE]
+  directions <- if (direction == "both") c("upstream", "downstream") else direction
+  tables <- lapply(directions, function(view) {
+    table <- regDirection(reference, studies, genes, padj, output, view)
+    if (direction == "both") {
+      table$query <- if (view == "upstream") table$gene else table$regulator
+      table$direction <- rep(view, nrow(table))
+      table <- table[c("query", "direction", setdiff(names(table), c("query", "direction")))]
+    }
+    table
+  })
+  result <- dplyr::bind_rows(tables)
+  rownames(result) <- NULL
+  attr(result, "provenance") <- c(reference$provenance,
+                                 list(padj = padj, cell = cell, direction = direction))
+  result
+}
+
+regDirection <- function(reference, studies, genes, padj, output, direction) {
+  upstream <- direction == "upstream"
+  if (upstream) {
+    candidates <- reference$edges[reference$edges$gene %in% genes, , drop = FALSE]
+    missing <- setdiff(genes, candidates$gene)
+    if (length(missing)) {
+      message("No curated regulators in this release for ", toString(missing), ".")
+    }
+    effects <- reference$effects[reference$effects$gene %in% genes, , drop = FALSE]
+  } else {
+    studies <- studies[studies$regulator %in% genes, , drop = FALSE]
+    missing <- setdiff(genes, studies$regulator)
+    if (length(missing)) {
+      message("No modeled perturbation in the selected cells for ", toString(missing), ".")
+    }
+    effects <- regDownstream(reference, studies$dataset)
+  }
   tested <- dplyr::inner_join(effects, studies, by = "dataset", relationship = "many-to-one")
-  tested <- dplyr::inner_join(tested, candidates, by = c("gene", "regulator"),
-                             relationship = "many-to-one")
+  if (upstream) {
+    tested <- dplyr::inner_join(tested, candidates, by = c("gene", "regulator"),
+                               relationship = "many-to-one")
+  } else {
+    tested <- tested[tested$gene != tested$regulator, , drop = FALSE]
+    tested <- dplyr::left_join(tested, reference$edges, by = c("gene", "regulator"),
+                              relationship = "many-to-one")
+    candidates <- unique(tested[c("gene", "regulator", "collectri")])
+  }
   full <- tested[!is.na(tested$padj) & tested$padj < padj, , drop = FALSE]
   loss <- full$perturbation %in% c("Knock_down", "Knock_out", "CRISPRi")
   expected <- unname(c(activation = -1L, repression = 1L)[full$collectri])
@@ -90,29 +142,54 @@ genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05) {
   )
 
   if (output == "full") {
-    result <- full[order(match(full$gene, genes), full$regulator, full$padj, full$dataset),
-                   c("gene", "regulator", "regulator_ensembl", "collectri", "evidence", "cell", "tissue",
-                     "method", "n_samples", "n_control", "n_treated", "log2fc", "padj",
-                     "dataset", "accession", "accession_url"), drop = FALSE]
-  } else {
-    denominator <- dplyr::summarise(tested, tested = sum(!is.na(.data$padj)),
-                                    .by = c("gene", "regulator"))
-    counts <- dplyr::summarise(full, supporting = sum(.data$evidence == "supporting"),
-                               opposing = sum(.data$evidence == "opposing"),
-                               other = sum(.data$evidence == "other"),
-                               .by = c("gene", "regulator"))
-    result <- dplyr::left_join(candidates, denominator, by = c("gene", "regulator"))
-    result <- dplyr::left_join(result, counts, by = c("gene", "regulator"))
-    result$tested[is.na(result$tested)] <- 0L
-    for (column in c("supporting", "opposing", "other")) {
-      result[[column]][result$tested > 0L & is.na(result[[column]])] <- 0L
-    }
-    result <- result[order(match(result$gene, genes), -result$supporting,
-                           result$opposing, -result$tested, result$regulator), , drop = FALSE]
+    by_query <- if (upstream) match(full$gene, genes) else match(full$regulator, genes)
+    sort_by <- if (upstream) order(by_query, full$regulator, full$padj, full$dataset) else
+      order(by_query, full$padj, full$gene, full$dataset)
+    return(full[sort_by,
+                c("gene", "regulator", "regulator_ensembl", "collectri", "evidence",
+                  "cell", "tissue", "method", "n_samples", "n_control", "n_treated",
+                  "log2fc", "padj", "dataset", "accession", "accession_url"), drop = FALSE])
   }
-  rownames(result) <- NULL
-  attr(result, "provenance") <- c(reference$provenance, list(padj = padj, cell = cell))
-  result
+
+  denominator <- dplyr::summarise(tested, tested = sum(!is.na(.data$padj)),
+                                  .by = c("gene", "regulator"))
+  counts <- dplyr::summarise(full, supporting = sum(.data$evidence == "supporting"),
+                             opposing = sum(.data$evidence == "opposing"),
+                             other = sum(.data$evidence == "other"),
+                             .by = c("gene", "regulator"))
+  result <- dplyr::left_join(candidates, denominator, by = c("gene", "regulator"))
+  result <- dplyr::left_join(result, counts, by = c("gene", "regulator"))
+  result$tested[is.na(result$tested)] <- 0L
+  for (column in c("supporting", "opposing", "other")) {
+    result[[column]][result$tested > 0L & is.na(result[[column]])] <- 0L
+  }
+  if (upstream) {
+    return(result[order(match(result$gene, genes), -result$supporting,
+                        result$opposing, -result$tested, result$regulator), , drop = FALSE])
+  }
+  result$changed <- result$supporting + result$opposing + result$other
+  result <- result[which(result$changed > 0L), , drop = FALSE]
+  result[order(match(result$regulator, genes), -result$changed, -result$tested,
+               result$gene), , drop = FALSE]
+}
+
+regDownstream <- function(reference, datasets) {
+  if (is.data.frame(reference$downstream)) {
+    return(reference$downstream[reference$downstream$dataset %in% datasets, , drop = FALSE])
+  }
+  empty <- reference$effects[FALSE, , drop = FALSE]
+  if (!length(datasets)) return(empty)
+  directory <- reference$provenance$downstream_dir
+  if (!is.character(directory) || length(directory) != 1L || is.na(directory) ||
+      !grepl("^downstream-[0-9a-f]{16}$", directory) ||
+      any(!grepl("^D[0-9]+$", datasets))) {
+    stop("Invalid downstream response reference.", call. = FALSE)
+  }
+  paths <- file.path(dirname(attr(reference, "path")), directory, paste0(datasets, ".rds"))
+  if (!all(file.exists(paths))) {
+    stop("The local release is missing one or more downstream response files.", call. = FALSE)
+  }
+  dplyr::bind_rows(c(list(empty), lapply(paths, readRDS)))
 }
 
 regReference <- function() {
@@ -123,9 +200,10 @@ regReference <- function() {
          call. = FALSE)
   }
   reference <- readRDS(path)
-  if (!is.list(reference) || !identical(reference$provenance$schema, 1L) ||
+  if (!is.list(reference) || !isTRUE(reference$provenance$schema %in% c(1L, 2L)) ||
       !all(vapply(reference[c("edges", "experiments", "effects")], is.data.frame, logical(1L)))) {
     stop("Unsupported Genekitr regulation reference.", call. = FALSE)
   }
+  attr(reference, "path") <- path
   reference
 }
