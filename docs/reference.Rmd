@@ -225,12 +225,12 @@ Use `atlas` to select the data that answer your question. Use `org = "mouse"` wh
 | --- | --- | --- |
 | Which human normal tissues express the gene? | `gtex` | `group` gives the tissue and `expression` the median TPM. |
 | Which human cell populations express the gene? | `immune` or `cell` | HPA blood immune populations in nTPM or HPA single-cell types in nCPM. |
-| ? does immune-cell activation change expression? | `dice` | Mean TPM by population and condition. Use `output = "activation"` for naive CD4 and CD8 comparisons. |
+| How does immune-cell activation change expression? | `dice` | Mean TPM by population and condition. Use `output = "activation"` for naive CD4 and CD8 comparisons. |
 | Which mouse immune populations express the gene? | `immune` with `org = "mouse"` | ImmGen median CPM by population. |
 | When and where is a gene expressed in the developing brain? | `dev` for human or mouse | Read the region in `group` with the developmental age in `stage`. Human BrainSpan uses RPKM and mouse Allen uses in situ hybridization expression energy. |
 | Which cell types express it in a human fetal organ? | `fetal` | Set `tissue` to select an organ. `expression` is CPM and `detected_fraction` is the proportion of cells with detectable expression. |
-| ? does expression vary among human cancer and normal cohorts? | `toil` or `tcga` | One row per gene and cancer in a simple single-atlas query. Toil includes tumor, TCGA adjacent normal and the assigned GTEx normal tissue. Xena TCGA Pan-Cancer Atlas includes tumor and TCGA adjacent normal. |
-| ? does expression vary among mouse tumor models? | `tumor` with `org = "mouse"` | Median TPM by model and treatment condition. Select a model with `study`. |
+| How does expression vary among human cancer and normal cohorts? | `toil` or `tcga` | One row per gene and cancer in a simple single-atlas query. Toil includes tumor, TCGA adjacent normal and the assigned GTEx normal tissue. Xena TCGA Pan-Cancer Atlas includes tumor and TCGA adjacent normal. |
+| How does expression vary among mouse tumor models? | `tumor` with `org = "mouse"` | Median TPM by model and treatment condition. Select a model with `study`. |
 
 ```{r genexpr, eval=FALSE}
 # Normal tissue and cancer
