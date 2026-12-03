@@ -17,12 +17,12 @@
 #'   such as `"Cerebrum"` or `c("Heart", "Lung")`. Names ignore case.
 #' @param org Species, `"human"` or `"mouse"`.
 #' @param output Use `"list"` for all results. Select `"simple"` for the
-#'   tumor-minus-normal differences, or `"data"`, `"contrast"`, `"top"`,
+#'   tumor and normal expression medians, or `"data"`, `"contrast"`, `"top"`,
 #'   `"activation"`, `"status"`, or `"sources"` to get a specific table.
 #' @return By default, a list with long-format expression values in `data`, lookup
 #'   status in `status`, source metadata in `sources`, expression peaks in
 #'   `top`, TCGA tumor and normal comparisons in `contrast`, their
-#'   differences in `simple`, and DICE
+#'   group medians in `simple`, and DICE
 #'   resting and activated T-cell expression in `activation`. Selecting a
 #'   table with `output` returns a data frame.
 #' @details GTEx v8 returns tissue median TPM. HPA returns immune-cell nTPM
@@ -46,6 +46,9 @@
 #'   the same Toil matrix for all three estimates. `direction` summarizes
 #'   the signs of the available differences, and `comparisons` gives their
 #'   number. `gtex_status` reports missing or sparse GTEx controls.
+#'   In `simple`, `consistent` compares the tumor median with the TCGA and
+#'   GTEx normal medians. It is `NA` when a median is missing or equal
+#'   to the tumor median.
 #'   Mouse tumor profiles summarize bulk TPM for 12 syngeneic models by
 #'   experimental condition. Mouse developmental profiles report sagittal
 #'   in situ hybridization expression energy by brain structure and age.

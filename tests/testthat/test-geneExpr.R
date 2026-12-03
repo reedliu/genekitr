@@ -138,10 +138,19 @@ test_that("Toil compares distinct donor groups and preserves missing controls", 
                             output = "data"), x$data)
   expect_identical(geneExpr("A", atlas = "toil", study = c("LUAD", "UVM"),
                             output = "simple"), x$simple)
-  expect_identical(names(x$simple), c("gene", "cancer", "vs_paired_normal",
-                                      "vs_tcga_normal", "vs_gtex_normal"))
-  expect_equal(x$simple$vs_gtex_normal, c(3, NA_real_))
+  expect_identical(names(x$simple), c("gene", "cancer", "tumor", "tcga_normal",
+                                      "gtex_normal", "consistent"))
+  expect_equal(x$simple$tumor, c(6, 5))
+  expect_equal(x$simple$tcga_normal, c(8, NA_real_))
+  expect_equal(x$simple$gtex_normal, c(3, NA_real_))
+  expect_identical(x$simple$consistent, c(FALSE, NA))
   expect_false(grepl("gtex_donors", paste(capture.output(print(x)), collapse = "\n"), fixed = TRUE))
+})
+
+test_that("the simple expression table handles agreement and tied medians", {
+  contrast <- data.frame(gene = "A", cancer = "LUAD", tumor_median = c(10, 1, 4, 5),
+                        normal_median = c(5, 5, 5, 5), gtex_median = c(3, 3, 3, 3))
+  expect_identical(exprSimpleContrast(contrast)$consistent, c(TRUE, TRUE, FALSE, NA))
 })
 
 test_that("empty comparison tables retain Toil columns and report provider errors", {

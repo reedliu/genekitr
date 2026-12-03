@@ -30,14 +30,14 @@ such as \code{"Cerebrum"} or \code{c("Heart", "Lung")}. Names ignore case.}
 \item{org}{Species, \code{"human"} or \code{"mouse"}.}
 
 \item{output}{Use \code{"list"} for all results. Select \code{"simple"} for the
-tumor-minus-normal differences, or \code{"data"}, \code{"contrast"}, \code{"top"},
+tumor and normal expression medians, or \code{"data"}, \code{"contrast"}, \code{"top"},
 \code{"activation"}, \code{"status"}, or \code{"sources"} to get a specific table.}
 }
 \value{
 By default, a list with long-format expression values in \code{data}, lookup
 status in \code{status}, source metadata in \code{sources}, expression peaks in
 \code{top}, TCGA tumor and normal comparisons in \code{contrast}, their
-differences in \code{simple}, and DICE
+group medians in \code{simple}, and DICE
 resting and activated T-cell expression in \code{activation}. Selecting a
 table with \code{output} returns a data frame.
 }
@@ -66,6 +66,9 @@ Toil adds a comparison with an anatomically selected GTEx tissue using
 the same Toil matrix for all three estimates. \code{direction} summarizes
 the signs of the available differences, and \code{comparisons} gives their
 number. \code{gtex_status} reports missing or sparse GTEx controls.
+In \code{simple}, \code{consistent} compares the tumor median with the TCGA and
+GTEx normal medians. It is \code{NA} when a median is missing or equal
+to the tumor median.
 Mouse tumor profiles summarize bulk TPM for 12 syngeneic models by
 experimental condition. Mouse developmental profiles report sagittal
 in situ hybridization expression energy by brain structure and age.

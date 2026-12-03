@@ -38,15 +38,22 @@ exprTop <- function(data, org = "human") {
   top[order(top$input_row, match(top$atlas, data$atlas)), , drop = FALSE]
 }
 
-exprSimpleContrast <- function(contrast, gtex = "gtex_delta" %in% names(contrast)) {
-  columns <- c(gene = "gene", cancer = "cancer", vs_paired_normal = "paired_delta",
-               vs_tcga_normal = "delta")
-  if (gtex) columns <- c(columns, vs_gtex_normal = "gtex_delta")
+exprSimpleContrast <- function(contrast, gtex = "gtex_median" %in% names(contrast)) {
+  columns <- c(gene = "gene", cancer = "cancer", tumor = "tumor_median",
+               tcga_normal = "normal_median")
+  if (gtex) columns <- c(columns, gtex_normal = "gtex_median")
   if (length(unique(contrast$atlas)) > 1L) {
     columns <- c(columns, atlas = "atlas", unit = "unit")
   }
   out <- contrast[unname(columns)]
   names(out) <- names(columns)
+  out$consistent <- rep(NA, nrow(out))
+  if (gtex) {
+    tcga_direction <- sign(out$tumor - out$tcga_normal)
+    gtex_direction <- sign(out$tumor - out$gtex_normal)
+    compared <- tcga_direction %in% c(-1, 1) & gtex_direction %in% c(-1, 1)
+    out$consistent[compared] <- tcga_direction[compared] == gtex_direction[compared]
+  }
   out
 }
 
@@ -80,16 +87,17 @@ print.genekitr_expr <- function(x, ...) {
   if (nrow(contrasts)) {
     cat("\nTCGA primary tumor vs. solid tissue normal\n")
     print(utils::head(exprSimpleContrast(contrasts, gtex = FALSE), 12L), row.names = FALSE, digits = 4)
-    cat("Differences use the Xena log2(norm_value + 1) scale.\n")
+    cat("Median expression on the Xena log2(norm_value + 1) scale.\n")
   }
   if (nrow(toil)) {
     cat("\nToil tumor expression under three normal references\n")
     print(utils::head(exprSimpleContrast(toil), 12L), row.names = FALSE, digits = 4)
-    cat("Differences use ", exprToilUnit, ".\n", sep = "")
+    cat("Median expression on the ", exprToilUnit, " scale.\n", sep = "")
+    cat("Consistent means the tumor median is higher than both normal medians or lower than both.\n")
+    cat("NA indicates a missing comparison or a tumor median equal to a normal median.\n")
   }
   if (nrow(x$contrast)) {
-    cat("Positive means higher in tumor. NA means the difference could not be calculated.\n")
-    cat("See $contrast for donor counts and control status.\n")
+    cat("See $contrast for paired comparisons, donor counts and control status.\n")
   }
   if (nrow(contrasts) > 12L || nrow(toil) > 12L) {
     cat("Console preview. Open $simple to see all ", nrow(x$contrast), " comparison rows.\n", sep = "")
