@@ -82,23 +82,23 @@
 #' @examples
 #' \donttest{
 #' # Human and mouse immune populations
-#' head(geneExpr("FOXP3", atlas = "immune"))
-#' geneExpr("IL2RA", atlas = "dice", output = "activation")
-#' head(geneExpr("Spp1", atlas = "immune", org = "mouse"))
+#' head(genExpr("FOXP3", atlas = "immune"))
+#' genExpr("IL2RA", atlas = "dice", output = "activation")
+#' head(genExpr("Spp1", atlas = "immune", org = "mouse"))
 #'
 #' # Brain regions and developmental ages
-#' head(geneExpr("MBP", atlas = "dev", output = "full"))
-#' head(geneExpr("Mbp", atlas = "dev", org = "mouse", output = "full"))
+#' head(genExpr("MBP", atlas = "dev", output = "full"))
+#' head(genExpr("Mbp", atlas = "dev", org = "mouse", output = "full"))
 #'
 #' # Cell types and detection in one fetal organ
-#' geneExpr("SPP1", atlas = "fetal", tissue = "Cerebrum", output = "top")
+#' genExpr("SPP1", atlas = "fetal", tissue = "Cerebrum", output = "top")
 #'
 #' # Normal tissue and cancer cohorts
-#' head(geneExpr("TFAP2A", atlas = "gtex"))
-#' geneExpr("TFAP2A", study = "LUAD", output = "full")
+#' head(genExpr("TFAP2A", atlas = "gtex"))
+#' genExpr("TFAP2A", study = "LUAD", output = "full")
 #' }
-geneExpr <- function(id, atlas = "toil", study = NULL, tissue = NULL, org = "human",
-                     output = "simple") {
+genExpr <- function(id, atlas = "toil", study = NULL, tissue = NULL, org = "human",
+                    output = "simple") {
   ids <- exprIds(id)
   org <- match.arg(org, c("human", "mouse"))
   if (org == "mouse" && missing(atlas)) atlas <- "immune"
@@ -220,6 +220,10 @@ geneExpr <- function(id, atlas = "toil", study = NULL, tissue = NULL, org = "hum
   )
   exprResultTable(table, multiple)
 }
+
+#' @rdname genExpr
+#' @export
+geneExpr <- genExpr
 
 exprIds <- function(id) {
   if ((!is.character(id) && !is.numeric(id)) || !is.null(dim(id)) || !length(id)) {

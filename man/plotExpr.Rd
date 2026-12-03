@@ -47,5 +47,5 @@ head(p$data)
 }
 }
 \seealso{
-\code{\link{geneExpr}()}
+\code{\link{genExpr}()}
 }

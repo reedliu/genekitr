@@ -18,7 +18,7 @@
 #'   percentiles. The median and interquartile range use all donor values.
 #'   Groups with fewer than ten donors are shown as individual points.
 #'   Cancers that use the same GTEx tissue share the reference distribution.
-#' @seealso \code{\link{geneExpr}()}
+#' @seealso \code{\link{genExpr}()}
 #' @export
 #' @examples
 #' \donttest{
