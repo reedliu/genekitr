@@ -196,31 +196,31 @@ Use `geneContext("FOXP3", atlas = "immune")` to query the Human Protein Atlas Bl
 
 #### Look up expression for a gene list
 
-Every `geneExpr()` call returns a data frame. The default `output = "simple"` gives expression values and group labels. Use `output = "full"` for available group statistics such as quartiles and sample counts. The table includes developmental stage when the atlas measures it and the original ID when it differs from the reported gene. The console reports the source and expression unit.
+Every `genExpr()` call returns a data frame. The default `output = "simple"` gives expression values and group labels. Use `output = "full"` for available group statistics such as quartiles and sample counts. The table includes developmental stage when the atlas measures it and the original ID when it differs from the reported gene. The console reports the source and expression unit.
 
 ```r
-tissues <- geneExpr("TFAP2A", atlas = "gtex")
+tissues <- genExpr("TFAP2A", atlas = "gtex")
 head(tissues)
 write.csv(tissues, "TFAP2A-gtex.csv", row.names = FALSE)
 
-geneExpr("TFAP2A", atlas = "gtex", output = "full")
+genExpr("TFAP2A", atlas = "gtex", output = "full")
 ```
 
 Update earlier scripts that read `x$data` to request `output = "full"` and use the returned table directly.
 
-With no atlas specified for human, `geneExpr("TFAP2A")` uses Toil. It returns one row per cancer with donor medians for TCGA tumor, TCGA adjacent normal and the corresponding GTEx normal tissue. The values use the same Toil `log2(TPM + 0.001)` scale as `plotExpr()`. An unavailable group is shown as `NA`.
+With no atlas specified for human, `genExpr("TFAP2A")` uses Toil. It returns one row per cancer with donor medians for TCGA tumor, TCGA adjacent normal and the corresponding GTEx normal tissue. The values use the same Toil `log2(TPM + 0.001)` scale as `plotExpr()`. An unavailable group is shown as `NA`.
 
 ```r
-geneExpr("TFAP2A")
-geneExpr(c("TFAP2A", "SFTPC"), study = c("LUAD", "LUSC"))
+genExpr("TFAP2A")
+genExpr(c("TFAP2A", "SFTPC"), study = c("LUAD", "LUSC"))
 ```
 
 **Where is the gene most strongly expressed?** Paste human gene symbols or Ensembl IDs. Use GTEx for normal tissues, HPA Immune Cell for blood immune populations, and HPA Single Cell Type for a wider set of cell types.
 
 ```r
-x <- geneExpr("FOXP3, EPCAM", atlas = c("gtex", "immune", "cell"))
+x <- genExpr("FOXP3, EPCAM", atlas = c("gtex", "immune", "cell"))
 subset(x, gene == "FOXP3" & atlas == "immune")
-geneExpr("FOXP3, EPCAM", atlas = c("gtex", "immune", "cell"), output = "top")
+genExpr("FOXP3, EPCAM", atlas = c("gtex", "immune", "cell"), output = "top")
 ```
 
 `output = "top"` shows the first three ranks with positive expression for each gene and atlas. Compare `groups_at_half_peak` with `groups_measured` to see how broadly high expression occurs in that reference. For example, FOXP3 peaks in testis in GTEx bulk tissues, T cells in HPA Single Cell Type, and regulatory T cells in the HPA Immune Cell reference. Filter by `atlas` to read each source on its own scale. [HPA Single Cell Type data](https://www.proteinatlas.org/humanproteome/single+cell/single+cell+type/data)
@@ -228,13 +228,13 @@ geneExpr("FOXP3, EPCAM", atlas = c("gtex", "immune", "cell"), output = "top")
 **Does activation change expression in T cells?** DICE reports mean expression across 15 immune cell types and conditions. For IL2RA, the reported mean rises from about 36 to 2,408 TPM in naive CD4 T cells after activation. `activation` shows the two group means, their difference and their ratio when the resting mean is positive. These are comparisons of published group means. [DICE expression downloads](https://dice-database.org/downloads)
 
 ```r
-geneExpr("IL2RA", atlas = "dice", output = "activation")
+genExpr("IL2RA", atlas = "dice", output = "activation")
 ```
 
 **When and where is a gene expressed in the developing brain?** BrainSpan gives median RPKM for each human brain region (`group`) and developmental age (`stage`). Use `full` to see how many samples and donors contribute to each row. [BrainSpan](https://www.brainspan.org/static/download.html)
 
 ```r
-brain <- geneExpr("MBP", atlas = "dev", output = "full")
+brain <- genExpr("MBP", atlas = "dev", output = "full")
 unique(brain$stage)
 head(brain)
 ```
@@ -242,7 +242,7 @@ head(brain)
 **Which cell types express the gene in a fetal organ?** The human fetal atlas provides expression (CPM) and `detected_fraction`, the proportion of cells with detectable expression in each organ and cell-type group. `top` ranks cell types by CPM within each organ. In the fetal cerebrum, SPP1 ranks highest in microglia, with expression detected in about 72% of the cells in that group. Omit `tissue` to query all 15 organs. [Human Fetal Cell Atlas](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE156793)
 
 ```r
-geneExpr("SPP1", atlas = "fetal", tissue = "Cerebrum", output = "top")
+genExpr("SPP1", atlas = "fetal", tissue = "Cerebrum", output = "top")
 ```
 
 DICE and the fetal atlas download about 13 MB and 62 MB, respectively, on the first lookup and reuse local files after that. The fetal download contains published expression and detection summaries.
@@ -250,7 +250,7 @@ DICE and the fetal atlas download about 13 MB and 62 MB, respectively, on the fi
 **Is the gene higher in tumor within the same cancer type?** The UCSC Xena TCGA Pan-Cancer Atlas covers 33 cancer types. Use `study` to focus on the cancers you are studying.
 
 ```r
-geneExpr("EPCAM", atlas = "tcga", study = c("LUAD", "LUSC", "THYM", "UVM"),
+genExpr("EPCAM", atlas = "tcga", study = c("LUAD", "LUSC", "THYM", "UVM"),
          output = "contrast")
 ```
 
@@ -263,7 +263,7 @@ Use `output = "status"` to inspect gene-by-source availability and `output = "so
 Use `output = "contrast"` for paired differences and donor counts. To open or export the expression medians, use the default Toil table.
 
 ```r
-expression <- geneExpr(c("CEACAM5", "SFTPC", "BRCA1"))
+expression <- genExpr(c("CEACAM5", "SFTPC", "BRCA1"))
 View(expression)
 write.csv(expression, "toil-expression.csv", row.names = FALSE)
 ```
@@ -272,10 +272,10 @@ write.csv(expression, "toil-expression.csv", row.names = FALSE)
 
 ```r
 genes <- c("CEACAM5", "SFTPC")
-x <- geneExpr(genes, study = "LUAD", output = "full")
+x <- genExpr(genes, study = "LUAD", output = "full")
 subset(x, sample_type %in% c("Primary Tumor", "Solid Tissue Normal", "Normal Tissue"),
        select = c(gene, cohort, sample_type, expression, q25, q75, n, donors))
-comparisons <- geneExpr(genes, study = "LUAD", output = "contrast")
+comparisons <- genExpr(genes, study = "LUAD", output = "contrast")
 comparisons[c("gene", "paired_delta", "delta", "gtex_delta", "direction")]
 ```
 
@@ -291,10 +291,10 @@ CEACAM5 encodes CEA, a tumor-associated protein observed in a subset of lung ade
 **Which genes distinguish the lung cancer subtypes in this cohort?** TTF-1 (encoded by NKX2-1) and Napsin A (encoded by NAPSA) are established immunohistochemical markers used in lung adenocarcinoma evaluation. At the RNA level, their median expression is higher in LUAD than in LUSC (6.26 vs. 1.02 for NKX2-1 and 9.99 vs. 5.17 for NAPSA). [IASLC pathology recommendations](https://doi.org/10.1016/j.jtho.2018.12.005)
 
 ```r
-lung <- geneExpr(c("NKX2-1", "NAPSA"), study = c("LUAD", "LUSC"))
+lung <- genExpr(c("NKX2-1", "NAPSA"), study = c("LUAD", "LUSC"))
 lung[c("gene", "cancer", "tumor")]
 
-comparisons <- geneExpr(c("NKX2-1", "NAPSA"), study = "LUAD", output = "contrast")
+comparisons <- genExpr(c("NKX2-1", "NAPSA"), study = "LUAD", output = "contrast")
 comparisons[c("gene", "paired_delta", "delta", "gtex_delta", "direction")]
 ```
 
@@ -322,14 +322,14 @@ Use `"tcga_normal"` for TCGA adjacent normal tissue. The violins use observation
 Set `org = "mouse"` and use one or more of `"tumor"`, `"dev"` and `"immune"`. Mouse queries default to `"immune"` when you omit `atlas`. You can also use `"tumor"` as an alias for human `"tcga"`.
 
 ```r
-geneExpr("Cd274", atlas = "tumor", org = "mouse", output = "top")
-geneExpr("Cd274", atlas = "tumor", study = "MC38", org = "mouse")
+genExpr("Cd274", atlas = "tumor", org = "mouse", output = "top")
+genExpr("Cd274", atlas = "tumor", study = "MC38", org = "mouse")
 
-brain <- geneExpr("Mbp", atlas = "dev", org = "mouse", output = "full")
+brain <- genExpr("Mbp", atlas = "dev", org = "mouse", output = "full")
 unique(brain$stage)
 subset(brain, stage == "P56" & region_acronym == "CB")
 
-geneExpr("Spp1", atlas = "immune", org = "mouse", output = "top")
+genExpr("Spp1", atlas = "immune", org = "mouse", output = "top")
 ```
 
 - **Tumor models.** Compare `Cd274` at untreated baseline across 12 same-study syngeneic models. The full table keeps day 8 untreated and lenvatinib groups separate, and `n` reports the number of profiles. [GEO GSE281579](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE281579)
@@ -399,7 +399,7 @@ Back in RStudio, run `setModel()` and pick the imported model marked as installe
 Use `help(package = "genekitr")` to find functions. Open a function's help page to see what to supply, what each key result means, and a short example.
 
 ```r
-?geneExpr   # Get a table of gene expression across tissues or cohorts
+?genExpr   # Get a table of gene expression across tissues or cohorts
 ?genGSEA    # Find the main results and read the direction of enrichment
 ?getPubmed  # Retrieve paper records, yearly counts, or an Excel export
 ```
