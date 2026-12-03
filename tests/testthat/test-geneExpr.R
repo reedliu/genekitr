@@ -161,6 +161,35 @@ test_that("empty comparison tables retain Toil columns and report provider error
   expect_true(all(c("atlas", "paired_delta", "gtex_delta", "direction") %in% names(result)))
 })
 
+test_that("plotExpr uses Toil donor values and keeps the selected groups and cancers", {
+  samples <- data.frame(
+    sample_id = letters[1:8],
+    cancer = c("LUAD", "LUAD", "LUAD", "LUSC", NA, NA, NA, NA),
+    tissue = c(rep(NA_character_, 4), "Lung", "Lung", "Lung", "Liver"),
+    sample_type = c("Primary Tumor", "Solid Tissue Normal", "Metastatic",
+                    "Primary Tumor", rep("Normal Tissue", 4)),
+    cohort = c(rep("TCGA", 4), rep("GTEx", 4)),
+    donor = c("T1", "T1", "T2", "T3", "G1", "G1", "G2", "G3")
+  )
+  values <- setNames(c(4, 6, 90, 8, 1, 3, -4, 120), samples$sample_id)
+  testthat::local_mocked_bindings(
+    exprToilSamples = function() samples,
+    exprToilGenes = function(ids) data.frame(id = "ENSG00000000001.1", gene = "A"),
+    exprXenaFetch = function(dataset, samples, fields, host) {
+      expect_false(any(c("b", "c", "h") %in% samples))
+      list(unname(values[samples]))
+    }
+  )
+  p <- plotExpr("A", study = c("LUSC", "LUAD"), group = c("tumor", "gtex_normal"))
+  expect_identical(levels(p$data$group), c("tumor", "gtex_normal"))
+  expect_equal(subset(p$data, group == "gtex_normal" & donor == "G1")$expression, c(2, 2))
+  expect_equal(subset(p$data, group == "gtex_normal" & donor == "G2")$expression, c(-4, -4))
+  expect_equal(nrow(p$data), 6L)
+  expect_true(all(subset(p$data, cancer == "LUSC")$position > subset(p$data, cancer == "LUAD")$position))
+  expect_no_warning(ggplot2::ggplot_build(p))
+  expect_equal(nrow(plotExpr("A", study = "LUAD", group = "gtex_normal")$data), 2L)
+})
+
 test_that("single-cell expression supports versioned IDs, ties and zero profiles", {
   testthat::skip_if(Sys.which("zip") == "", "The fixture requires the zip utility.")
   directory <- tempfile()

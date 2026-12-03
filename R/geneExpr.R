@@ -56,9 +56,7 @@
 #' @export
 geneExpr <- function(id, atlas = "gtex", study = NULL, tissue = NULL, org = "human",
                      output = "list") {
-  if ((!is.character(id) && !is.numeric(id)) || !is.null(dim(id)) || !length(id)) {
-    stop("Supply one or more gene IDs.", call. = FALSE)
-  }
+  ids <- exprIds(id)
   org <- match.arg(org, c("human", "mouse"))
   output <- match.arg(output, c("list", "simple", "data", "contrast", "top", "activation", "status", "sources"))
   if (org == "mouse" && missing(atlas)) atlas <- "immune"
@@ -88,11 +86,6 @@ geneExpr <- function(id, atlas = "gtex", study = NULL, tissue = NULL, org = "hum
       (!is.character(study) || !length(study) || anyNA(study) ||
        any(!grepl("^[A-Za-z]{2,5}$", study)))) {
     stop("Supply TCGA cancer codes or a cBioPortal PanCancer Atlas study ID.", call. = FALSE)
-  }
-  ids <- trimws(as.character(id))
-  if (length(ids) == 1L && !is.na(ids) && nzchar(ids)) {
-    pieces <- strsplit(ids, "[,;[:space:]，、]+")[[1L]]
-    if (any(nzchar(pieces))) ids <- pieces[nzchar(pieces)]
   }
   result <- Map(function(label, source) {
     data <- NULL
@@ -157,6 +150,18 @@ geneExpr <- function(id, atlas = "gtex", study = NULL, tissue = NULL, org = "hum
     status = status,
     sources = sources
   )
+}
+
+exprIds <- function(id) {
+  if ((!is.character(id) && !is.numeric(id)) || !is.null(dim(id)) || !length(id)) {
+    stop("Supply one or more gene IDs.", call. = FALSE)
+  }
+  ids <- trimws(as.character(id))
+  if (length(ids) == 1L && !is.na(ids) && nzchar(ids)) {
+    pieces <- strsplit(ids, "[,;[:space:]，、]+")[[1L]]
+    if (any(nzchar(pieces))) ids <- pieces[nzchar(pieces)]
+  }
+  ids
 }
 
 exprSource <- function(atlas, study = NULL) {

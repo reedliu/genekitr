@@ -89,33 +89,44 @@ exprToilGenes <- function(ids) {
   map[rows, , drop = FALSE]
 }
 
-exprToil <- function(ids, study) {
+exprToilScope <- function(study) {
   samples <- exprToilSamples()
   available <- sort(unique(samples$cancer[!is.na(samples$cancer)]))
   cancers <- if (is.null(study)) available else unique(toupper(study))
   absent <- setdiff(cancers, available)
   if (length(absent)) stop("Cancer codes absent from Toil: ", toString(absent), ".", call. = FALSE)
   tissues <- unname(exprToilTissues[cancers])
-  samples <- samples[samples$cancer %in% cancers |
-                       (!is.na(samples$tissue) & samples$tissue %in% tissues), , drop = FALSE]
+  list(cancers = cancers, samples = samples[samples$cancer %in% cancers |
+    (!is.na(samples$tissue) & samples$tissue %in% tissues), , drop = FALSE])
+}
+
+exprToilApply <- function(ids, sample_ids, summarize) {
   mapped <- exprToilGenes(ids)
   probes <- unique(mapped$id[!is.na(mapped$id)])
   batches <- split(probes, (seq_along(probes) - 1L) %/% 12L)
   results <- lapply(batches, function(batch) {
-    values <- exprXenaFetch(exprToilDataset, samples$sample_id, batch, host = exprToilHost)
+    values <- exprXenaFetch(exprToilDataset, sample_ids, batch, host = exprToilHost)
     lapply(which(mapped$id %in% batch), function(i) {
       expression <- suppressWarnings(as.numeric(values[[match(mapped$id[i], batch)]]))
-      gene <- mapped$gene[i]
-      group <- ifelse(samples$cohort == "TCGA", samples$cancer, samples$tissue)
-      summary <- exprSummary(expression, group, samples$donor, i, ids[i], gene, exprToilUnit,
-                             sample_types = samples$sample_type)
-      if (nrow(summary)) summary$cohort <- ifelse(summary$group %in% cancers, "TCGA", "GTEx")
-      contrast <- exprXenaContrast(expression, samples, i, ids[i], gene, summary,
-                                   unit = exprToilUnit, cancers = cancers)
-      list(data = summary, contrast = exprToilContrast(contrast, expression, samples))
+      summarize(i, mapped$gene[i], expression)
     })
   })
-  results <- do.call(c, results)
+  do.call(c, results)
+}
+
+exprToil <- function(ids, study) {
+  scope <- exprToilScope(study)
+  samples <- scope$samples
+  cancers <- scope$cancers
+  group <- ifelse(samples$cohort == "TCGA", samples$cancer, samples$tissue)
+  results <- exprToilApply(ids, samples$sample_id, function(i, gene, expression) {
+    summary <- exprSummary(expression, group, samples$donor, i, ids[i], gene, exprToilUnit,
+                           sample_types = samples$sample_type)
+    if (nrow(summary)) summary$cohort <- ifelse(summary$group %in% cancers, "TCGA", "GTEx")
+    contrast <- exprXenaContrast(expression, samples, i, ids[i], gene, summary,
+                                 unit = exprToilUnit, cancers = cancers)
+    list(data = summary, contrast = exprToilContrast(contrast, expression, samples))
+  })
   data <- dplyr::bind_rows(lapply(results, "[[", "data"))
   contrast <- dplyr::bind_rows(lapply(results, "[[", "contrast"))
   if (nrow(data)) data <- data[order(data$input_row), , drop = FALSE]
