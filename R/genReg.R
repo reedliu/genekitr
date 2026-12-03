@@ -192,18 +192,30 @@ regDownstream <- function(reference, datasets) {
   dplyr::bind_rows(c(list(empty), lapply(paths, readRDS)))
 }
 
-regReference <- function() {
-  path <- getOption("genekitr.reg_reference",
-                    system.file("extdata", "regulation", "reference.rds", package = "genekitr"))
-  if (!is.character(path) || length(path) != 1L || is.na(path) || !file.exists(path)) {
-    stop("Set 'genekitr.reg_reference' to the path of a Genekitr regulation reference.",
-         call. = FALSE)
+regReference <- local({
+  loaded <- NULL
+
+  function() {
+    path <- getOption("genekitr.reg_reference",
+                      system.file("extdata", "regulation", "reference.rds", package = "genekitr"))
+    if (!is.character(path) || length(path) != 1L || is.na(path) || !file.exists(path)) {
+      stop("Set 'genekitr.reg_reference' to the path of a Genekitr regulation reference.",
+           call. = FALSE)
+    }
+    # Keep downstream files relative to the reference path, including symlinks.
+    path <- file.path(normalizePath(dirname(path), mustWork = TRUE), basename(path))
+    state <- file.info(path)[c("size", "mtime", "ctime")]
+    if (identical(loaded$path, path) && identical(loaded$state, state)) {
+      return(loaded$reference)
+    }
+
+    reference <- readRDS(path)
+    if (!is.list(reference) || !isTRUE(reference$provenance$schema %in% c(1L, 2L)) ||
+        !all(vapply(reference[c("edges", "experiments", "effects")], is.data.frame, logical(1L)))) {
+      stop("Unsupported Genekitr regulation reference.", call. = FALSE)
+    }
+    attr(reference, "path") <- path
+    loaded <<- list(path = path, state = state, reference = reference)
+    reference
   }
-  reference <- readRDS(path)
-  if (!is.list(reference) || !isTRUE(reference$provenance$schema %in% c(1L, 2L)) ||
-      !all(vapply(reference[c("edges", "experiments", "effects")], is.data.frame, logical(1L)))) {
-    stop("Unsupported Genekitr regulation reference.", call. = FALSE)
-  }
-  attr(reference, "path") <- path
-  reference
-}
+})
