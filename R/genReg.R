@@ -1,9 +1,9 @@
 #' Query regulatory evidence and perturbation responses
 #'
-#' Look up candidate regulators of a human gene or genes that respond
+#' Look up candidate regulators of a gene or genes that respond
 #' when the selected gene is perturbed.
 #'
-#' @param id Human gene symbols. Supply one symbol or a character vector.
+#' @param id Gene symbols. Supply one symbol or a character vector.
 #' @param cell Optional cell-line or biosample names from the selected source. Matching ignores
 #'   case and spaces.
 #' @param output Use \code{"simple"} for one row per gene and regulator,
@@ -14,6 +14,7 @@
 #'   of \code{id}, \code{"downstream"} to query expression responses after
 #'   perturbing \code{id}, or \code{"both"} to return both views.
 #' @param source Reference data source, \code{"gpsadb"} (default) or \code{"knocktf"}.
+#' @param species Organism, \code{"human"} (default) or \code{"mouse"}. Mouse queries use KnockTF.
 #'
 #' @return A data frame. The simple table gives the curated direction,
 #'   the number of contrasts with a tested expression result, and counts of
@@ -31,6 +32,9 @@
 #'   The \code{provenance} attribute records coverage and the model used.
 #'   KnockTF uses its published statistics. Full results include the source and
 #'   the GPSAdb dataset ID for candidate overlaps with unverified control groups.
+#'   Mouse upstream results are based on measured expression responses to TF
+#'   perturbations. Full results link to the KnockTF record. Unavailable study
+#'   metadata appear as \code{NA}, and mouse biosample filtering requires an annotated release.
 #'
 #'   Lower expression after knockdown, knockout or CRISPRi supports a
 #'   curated activator. Higher expression supports a curated repressor.
@@ -57,17 +61,22 @@
 #' }
 genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05,
                    direction = c("upstream", "downstream", "both"),
-                   source = c("gpsadb", "knocktf")) {
-  source <- match.arg(source)
+                   source = c("gpsadb", "knocktf"), species = c("human", "mouse")) {
+  species <- match.arg(species)
+  source <- if (missing(source) && species == "mouse") "knocktf" else match.arg(source)
+  if (species == "mouse" && source != "knocktf") {
+    stop("Use the KnockTF source for mouse queries.", call. = FALSE)
+  }
   output <- match.arg(output)
   direction <- match.arg(direction)
   if (!is.character(id) || !is.null(dim(id)) || !length(id) || anyNA(id)) {
-    stop("Supply one or more human gene symbols.", call. = FALSE)
+    stop("Supply one or more gene symbols.", call. = FALSE)
   }
   genes <- unique(toupper(trimws(id)))
   if (any(!grepl("^[A-Z0-9][A-Z0-9._-]{0,59}$", genes) | !grepl("[A-Z]", genes)) ||
       any(grepl("^ENS[A-Z]*G[0-9]+([.][0-9]+)?$", genes))) {
-    stop("Use human gene symbols such as 'CDKN1A'.", call. = FALSE)
+    example <- if (species == "mouse") "Cdkn1a" else "CDKN1A"
+    stop("Use ", species, " gene symbols such as '", example, "'.", call. = FALSE)
   }
   if (!is.null(cell) && (!is.character(cell) || !is.null(dim(cell)) ||
       anyNA(cell) || any(!nzchar(trimws(cell))))) {
@@ -83,10 +92,18 @@ genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05,
   } else {
     endpoint <- getOption("genekitr.reg_endpoint",
                           "https://genekitgulation-lhqgnjsyas.cn-shenzhen.fcapp.run")
-    regOnlineReference(endpoint, genes, cell, direction, source)
+    regOnlineReference(endpoint, genes, cell, direction, source, species)
   }
   if (source == "knocktf" && !identical(reference$provenance$resource, "KnockTF")) {
     stop("Select a KnockTF reference for a KnockTF query.", call. = FALSE)
+  }
+  reference_species <- reference$provenance$species
+  if (is.null(reference_species)) reference_species <- "human"
+  if (!identical(reference_species, species)) {
+    stop("The reference does not match the selected species.", call. = FALSE)
+  }
+  if (species == "mouse" && length(cell) && identical(reference$provenance$metadata_experiments, 0L)) {
+    stop("Biosample names are unavailable in this mouse KnockTF release. Omit 'cell'.", call. = FALSE)
   }
   if (direction != "upstream" && identical(reference$provenance$schema, 1L)) {
     stop("Use a Genekitr regulation release with downstream responses.", call. = FALSE)
@@ -120,11 +137,13 @@ regCellKey <- function(label) gsub("[[:space:]]+", "", toupper(label))
 
 regDirection <- function(reference, studies, genes, padj, output, direction) {
   upstream <- direction == "upstream"
+  mouse <- identical(reference$provenance$species, "mouse")
   if (upstream) {
     candidates <- reference$edges[reference$edges$gene %in% genes, , drop = FALSE]
     missing <- setdiff(genes, candidates$gene)
     if (length(missing)) {
-      message("No curated regulators in this release for ", toString(missing), ".")
+      message(if (mouse) "No tested regulators in this release for " else
+        "No curated regulators in this release for ", toString(missing), ".")
     }
     effects <- reference$effects[reference$effects$gene %in% genes, , drop = FALSE]
   } else {
@@ -165,7 +184,9 @@ regDirection <- function(reference, studies, genes, padj, output, direction) {
     if (identical(reference$provenance$resource, "KnockTF")) {
       fields <- c(fields, "source", "gpsadb_candidate")
     }
-    return(full[sort_by, fields, drop = FALSE])
+    if (mouse) fields <- c(setdiff(fields, "gpsadb_candidate"), "source_url")
+    result <- full[sort_by, fields, drop = FALSE]
+    return(if (mouse) regMouseSymbols(result, tested, studies) else result)
   }
 
   denominator <- dplyr::summarise(tested, tested = sum(!is.na(.data$padj)),
@@ -181,13 +202,27 @@ regDirection <- function(reference, studies, genes, padj, output, direction) {
     result[[column]][result$tested > 0L & is.na(result[[column]])] <- 0L
   }
   if (upstream) {
+    if (mouse) {
+      result <- result[order(match(result$gene, genes), -result$other,
+                             -result$tested, result$regulator), , drop = FALSE]
+      return(regMouseSymbols(result, tested, studies))
+    }
     return(result[order(match(result$gene, genes), -result$supporting,
                         result$opposing, -result$tested, result$regulator), , drop = FALSE])
   }
   result$changed <- result$supporting + result$opposing + result$other
   result <- result[which(result$changed > 0L), , drop = FALSE]
-  result[order(match(result$regulator, genes), -result$changed, -result$tested,
-               result$gene), , drop = FALSE]
+  result <- result[order(match(result$regulator, genes), -result$changed, -result$tested,
+                         result$gene), , drop = FALSE]
+  if (mouse) regMouseSymbols(result, tested, studies) else result
+}
+
+regMouseSymbols <- function(result, tested, studies) {
+  gene_symbols <- tested$gene_symbol[match(result$gene, tested$gene)]
+  regulator_symbols <- studies$regulator_symbol[match(result$regulator, studies$regulator)]
+  result$gene <- dplyr::coalesce(gene_symbols, result$gene)
+  result$regulator <- dplyr::coalesce(regulator_symbols, result$regulator)
+  result
 }
 
 regDownstream <- function(reference, datasets) {

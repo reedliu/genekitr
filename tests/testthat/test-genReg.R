@@ -16,7 +16,7 @@ test_that("genReg joins study metadata and distinguishes absent tests from zero 
       log2fc = c(-2, 3, -1, 2, -1, -7, -2, -2), padj = c(rep(0.01, 7), 0.4))
   )
   withr::local_options(genekitr.reg_reference = NULL, genekitr.reg_endpoint = NULL)
-  local_mocked_bindings(regOnlineReference = function(endpoint, genes, cell, direction, source) {
+  local_mocked_bindings(regOnlineReference = function(endpoint, genes, cell, direction, source, species) {
     expect_identical(endpoint, "https://genekitgulation-lhqgnjsyas.cn-shenzhen.fcapp.run")
     expect_identical(source, "gpsadb")
     reference

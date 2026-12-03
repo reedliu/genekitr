@@ -10,11 +10,12 @@ genReg(
   output = c("simple", "full"),
   padj = 0.05,
   direction = c("upstream", "downstream", "both"),
-  source = c("gpsadb", "knocktf")
+  source = c("gpsadb", "knocktf"),
+  species = c("human", "mouse")
 )
 }
 \arguments{
-\item{id}{Human gene symbols. Supply one symbol or a character vector.}
+\item{id}{Gene symbols. Supply one symbol or a character vector.}
 
 \item{cell}{Optional cell-line or biosample names from the selected source. Matching ignores
 case and spaces.}
@@ -30,6 +31,8 @@ of \code{id}, \code{"downstream"} to query expression responses after
 perturbing \code{id}, or \code{"both"} to return both views.}
 
 \item{source}{Reference data source, \code{"gpsadb"} (default) or \code{"knocktf"}.}
+
+\item{species}{Organism, \code{"human"} (default) or \code{"mouse"}. Mouse queries use KnockTF.}
 }
 \value{
 A data frame. The simple table gives the curated direction,
@@ -43,7 +46,7 @@ A data frame. The simple table gives the curated direction,
   its \code{query} and \code{direction}.
 }
 \description{
-Look up candidate regulators of a human gene or genes that respond
+Look up candidate regulators of a gene or genes that respond
 when the selected gene is perturbed.
 }
 \details{
@@ -54,6 +57,9 @@ By default, queries use the Genekitr online reference, which combines
   The \code{provenance} attribute records coverage and the model used.
   KnockTF uses its published statistics. Full results include the source and
   the GPSAdb dataset ID for candidate overlaps with unverified control groups.
+  Mouse upstream results are based on measured expression responses to TF
+  perturbations. Full results link to the KnockTF record. Unavailable study
+  metadata appear as \code{NA}, and mouse biosample filtering requires an annotated release.
 
   Lower expression after knockdown, knockout or CRISPRi supports a
   curated activator. Higher expression supports a curated repressor.

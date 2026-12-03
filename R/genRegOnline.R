@@ -24,13 +24,15 @@ regReadShard <- function(value) {
 regOnlineReference <- local({
   state <- NULL
 
-  function(endpoint, genes, cell, direction, source = "gpsadb") {
+  function(endpoint, genes, cell, direction, source = "gpsadb", species = "human") {
     if (!is.character(endpoint) || length(endpoint) != 1L || is.na(endpoint) ||
         !grepl("^(https://[^/]+|http://(127[.]0[.]0[.]1|localhost):[0-9]+)(/[^?#]*)?$", endpoint)) {
       stop("Set 'genekitr.reg_endpoint' to the Genekitr HTTPS service URL.", call. = FALSE)
     }
     endpoint <- paste0(sub("/+$", "", endpoint), "/v1/regulation",
                        if (source == "knocktf") "/knocktf" else "")
+    mouse <- species == "mouse"
+    if (mouse) endpoint <- paste0(endpoint, "/mouse")
     hash <- function(gene) substr(digest::digest(gene, algo = "xxhash32", serialize = FALSE), 1L, 2L)
     partitions <- unique(vapply(genes, hash, character(1L), USE.NAMES = FALSE))
 
@@ -48,6 +50,9 @@ regOnlineReference <- local({
         state <<- list(endpoint = endpoint, index = index, expires = Sys.time() + 300, cache = cache)
       }
       index <- state$index
+      if (mouse && length(cell) && identical(index$provenance$metadata_experiments, 0L)) {
+        stop("Biosample names are unavailable in this mouse KnockTF release. Omit 'cell'.", call. = FALSE)
+      }
 
       fetch <- function(group, keys, batch_size) {
         cache <- state$cache[[group]]
@@ -68,7 +73,7 @@ regOnlineReference <- local({
       }
 
       upstream <- if (direction == "downstream") list() else
-        fetch("upstream", intersect(partitions, unlist(index$upstream)), 32L)
+        fetch("upstream", intersect(partitions, unlist(index$upstream)), if (mouse) 8L else 32L)
       regulators <- if (direction == "upstream") list() else
         fetch("downstream-index", intersect(partitions, unlist(index[["downstream-index"]])), 32L)
       if (is.null(upstream) || is.null(regulators)) {
@@ -78,6 +83,12 @@ regOnlineReference <- local({
 
       blocks <- c(upstream, regulators)
       template <- regReference()
+      if (mouse) {
+        template$effects$gene_symbol <- rep(NA_character_, nrow(template$effects))
+        for (field in c("regulator_symbol", "source_url")) {
+          template$experiments[[field]] <- rep(NA_character_, nrow(template$experiments))
+        }
+      }
       bind <- function(parts, field) dplyr::bind_rows(c(list(template[[field]][FALSE, ]),
                                                       lapply(parts, "[[", field)))
       downstream_studies <- bind(regulators, "experiments")
