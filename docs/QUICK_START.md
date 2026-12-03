@@ -396,7 +396,7 @@ Back in RStudio, run `setModel()` and pick the imported model marked as installe
 
 ## Open function help in RStudio
 
-Use `help(package = "genekitr")` to find functions. The See Also link opens each function’s chapter in the [V2 Function Guide](https://reedliu.github.io/genekitr/reference.html). Open a function's help page to see what to supply, what each key result means, and a short example.
+Use `help(package = "genekitr")` to find functions. Under See Also, select **Online function guide** to open the corresponding chapter. Open a function's help page to see what to supply, what each key result means, and a short example.
 
 ```r
 ?genExpr   # Get a table of gene expression across tissues or cohorts
