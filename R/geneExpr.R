@@ -5,11 +5,9 @@
 #' @param id One or more gene symbols or source-supported gene IDs. A single
 #'   string can contain a list separated by spaces, commas or newlines.
 #'   TCGA and BrainSpan also accept Entrez Gene IDs.
-#' @param atlas For human, one or more of \code{"gtex"}, \code{"tcga"} (or \code{"tumor"}), \code{"immune"}, \code{"dev"},
-#'   \code{"cell"} (HPA Single Cell Type), \code{"dice"} (DICE immune cells), or
-#'   \code{"fetal"} (Human Fetal Cell Atlas), or \code{"toil"} (TCGA and GTEx
-#'   expression, the default for human). For mouse, use \code{"tumor"},
-#'   \code{"dev"}, or \code{"immune"} (the default for mouse).
+#' @param atlas One or more data sources. Human defaults to \code{"toil"}.
+#'   Mouse defaults to \code{"immune"}. See Details for the available sources
+#'   and the questions each answers.
 #' @param study One or more TCGA cancer codes for UCSC Xena, such as
 #'   \code{"BRCA"} or \code{c("BRCA", "LUAD")}. The default uses all available
 #'   cancer types. A cBioPortal PanCancer Atlas study ID selects that profile.
@@ -20,39 +18,83 @@
 #' @param org Species, \code{"human"} or \code{"mouse"}.
 #' @param output \code{"simple"} (default) for expression values with group labels
 #'   or \code{"full"} for the detailed expression table. \code{"data"} is an alias for
-#'   \code{"full"}. Use \code{"contrast"} for cancer comparisons, \code{"top"} for
-#'   expression peaks, \code{"activation"} for DICE T-cell comparisons, \code{"status"} for lookup
-#'   details, or \code{"sources"} for reference metadata.
+#'   \code{"full"}. Use \code{"contrast"} for cancer comparisons, \code{"top"}
+#'   for expression peaks, \code{"activation"} for DICE T-cell comparisons,
+#'   \code{"status"} for lookup details, or \code{"sources"} for reference metadata.
 #'   The former \code{"list"} option now returns the full table.
-#' @return A data frame. \code{simple} gives expression and group labels. A single Toil
-#'   or Xena TCGA Pan-Cancer Atlas query shows donor medians by cancer, with Toil adding
-#'   the corresponding GTEx normal tissue. \code{full} adds applicable group
-#'   statistics and the original ID when it differs from the reported gene.
-#'   Only developmental atlases with stage measurements report \code{stage}.
-#'   Multi-atlas queries include \code{atlas}. The console reports units.
-#' @details GTEx tissue medians use TPM. The Toil scale is
-#'   \code{log2(TPM + 0.001)} and the TCGA Pan-Cancer Atlas scale is
-#'   \code{log2(norm_value + 1)}. A missing comparator is \code{NA}.
-#'   Use \code{output = "sources"} to retrieve units and reference links.
-#'   DICE reports source means. For sample summaries, \code{q25} and
-#'   \code{q75} bracket the middle half of observations. \code{n} counts
-#'   observations and \code{donors} counts distinct donors when available.
+#' @return A data frame. In \code{"simple"} and \code{"full"}, \code{group}
+#'   identifies the cell population for immune and single-cell atlases, the
+#'   brain region for \code{"dev"}, or the cell type within \code{tissue} for
+#'   \code{"fetal"}. For \code{"dev"}, read \code{group} with \code{stage}, the
+#'   developmental age. For \code{"fetal"}, \code{detected_fraction} is the
+#'   proportion of cells with detectable expression, on a 0 to 1 scale.
+#'   A single Toil or Xena TCGA Pan-Cancer query in \code{"simple"} gives one
+#'   row per gene and cancer with donor medians by sample type.
 #'
-#'   \code{contrast} adds descriptive differences and donor counts. \code{delta}
+#'   \code{"full"} adds available quartiles (\code{q25}, \code{q75}),
+#'   observation counts (\code{n}), distinct donor counts (\code{donors})
+#'   and the input ID when it differs from the reported gene. Multi-atlas
+#'   expression tables include \code{atlas}. The console reports the units.
+#' @details
+#'   \describe{
+#'     \item{Immune and cell types}{
+#'       For human, use \code{atlas = "immune"} for HPA blood immune
+#'       populations (nTPM), \code{"cell"} for HPA single-cell types
+#'       across tissues (nCPM), or \code{"dice"} for mean expression (TPM)
+#'       across immune populations and activation conditions. For mouse,
+#'       use \code{org = "mouse", atlas = "immune"} for ImmGen median CPM
+#'       by immune population.
+#'     }
+#'     \item{Development}{
+#'       Use \code{atlas = "dev"} for median RNA-seq expression (RPKM) across
+#'       human brain regions and ages in BrainSpan. With \code{org = "mouse"},
+#'       \code{"dev"} gives median in situ hybridization expression energy by
+#'       Allen brain region and age. Use human \code{atlas = "fetal"} to
+#'       compare cell types within fetal organs using CPM and detection
+#'       fraction. Set \code{tissue} to focus on one or more organs.
+#'     }
+#'     \item{Tissues and tumors}{
+#'       Use \code{atlas = "gtex"} for human normal tissue median TPM,
+#'       \code{"toil"} for TCGA tumor, TCGA adjacent normal and matched GTEx
+#'       tissue medians on the \code{log2(TPM + 0.001)} scale, or
+#'       \code{"tcga"} (alias \code{"tumor"}) for TCGA tumor and adjacent
+#'       normal on the Xena \code{log2(norm_value + 1)} scale. Unavailable
+#'       comparators are \code{NA}. For mouse, \code{atlas = "tumor"} gives
+#'       median TPM by syngeneic model and treatment condition.
+#'     }
+#'   }
+#'
+#'   Use \code{output = "sources"} for units and reference links. Interpret
+#'   expression values within their source and scale.
+#'
+#'   \code{"top"} shows up to three positive ranks for GTEx, HPA immune and
+#'   single-cell data, DICE, the fetal atlas (within each organ), ImmGen and
+#'   untreated baseline mouse tumors. For DICE, \code{"activation"} gives
+#'   the resting and activated means for naive CD4 and CD8 T cells, the
+#'   difference, and their ratio when the resting mean is positive.
+#'
+#'   \code{"contrast"} adds descriptive differences and donor counts. \code{delta}
 #'   subtracts the TCGA normal median from the tumor median. \code{paired_delta}
 #'   summarizes within-donor differences. For Toil, \code{gtex_delta} uses the
 #'   matched GTEx tissue. Counts below ten indicate sparse groups.
-#'
-#'   \code{top} shows up to three positive ranks per supported atlas and gene.
-#'   The fetal atlas ranks within organs and gives \code{detected_fraction},
-#'   the fraction of cells with detectable expression. DICE \code{activation}
-#'   compares resting and activated naive CD4 and CD8 T cells.
 #' @seealso \code{\link{plotExpr}()}
 #' @export
 #' @examples
 #' \donttest{
-#' x <- geneExpr("TFAP2A", atlas = "gtex")
-#' head(x)
+#' # Human and mouse immune populations
+#' head(geneExpr("FOXP3", atlas = "immune"))
+#' geneExpr("IL2RA", atlas = "dice", output = "activation")
+#' head(geneExpr("Spp1", atlas = "immune", org = "mouse"))
+#'
+#' # Brain regions and developmental ages
+#' head(geneExpr("MBP", atlas = "dev", output = "full"))
+#' head(geneExpr("Mbp", atlas = "dev", org = "mouse", output = "full"))
+#'
+#' # Cell types and detection in one fetal organ
+#' geneExpr("SPP1", atlas = "fetal", tissue = "Cerebrum", output = "top")
+#'
+#' # Normal tissue and cancer cohorts
+#' head(geneExpr("TFAP2A", atlas = "gtex"))
 #' geneExpr("TFAP2A", study = "LUAD", output = "full")
 #' }
 geneExpr <- function(id, atlas = "toil", study = NULL, tissue = NULL, org = "human",
