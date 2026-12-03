@@ -132,6 +132,18 @@ test_that("Toil compares distinct donor groups and preserves missing controls", 
   expect_identical(x$contrast$direction, c("opposite_directions", "unavailable"))
   expect_true(all(x$data$unit == exprToilUnit))
   expect_output(print(x), "Toil tumor expression under three normal references", fixed = TRUE)
+  expect_identical(geneExpr("A", atlas = "toil", study = c("LUAD", "UVM"),
+                            output = "contrast"), x$contrast)
+  expect_identical(geneExpr("A", atlas = "toil", study = c("LUAD", "UVM"),
+                            output = "data"), x$data)
+})
+
+test_that("empty comparison tables retain Toil columns and report provider errors", {
+  testthat::local_mocked_bindings(exprToil = function(...) stop("Lookup failed"))
+  expect_warning(result <- geneExpr("A", atlas = "toil", output = "contrast"), "Lookup failed")
+  expect_s3_class(result, "data.frame")
+  expect_equal(nrow(result), 0L)
+  expect_true(all(c("atlas", "paired_delta", "gtex_delta", "direction") %in% names(result)))
 })
 
 test_that("single-cell expression supports versioned IDs, ties and zero profiles", {

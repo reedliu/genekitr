@@ -16,10 +16,13 @@
 #' @param tissue For `atlas = "fetal"`, optionally focus on fetal organs
 #'   such as `"Cerebrum"` or `c("Heart", "Lung")`. Names ignore case.
 #' @param org Species, `"human"` or `"mouse"`.
-#' @return A list with long-format expression values in `data`, lookup
+#' @param output Use `"list"` for all results. Select `"data"`, `"contrast"`,
+#'   `"top"`, `"activation"`, `"status"`, or `"sources"` to get one table.
+#' @return By default, a list with long-format expression values in `data`, lookup
 #'   status in `status`, source metadata in `sources`, expression peaks in
 #'   `top`, TCGA tumor and normal comparisons in `contrast`, and DICE
-#'   resting and activated T-cell expression in `activation`.
+#'   resting and activated T-cell expression in `activation`. Selecting a
+#'   table with `output` returns a data frame.
 #' @details GTEx v8 returns tissue median TPM. HPA returns immune-cell nTPM
 #'   and cell-type nCPM from its single-cell atlas. Within each of these
 #'   sources, `top` shows up to three ranks of positive expression and the
@@ -46,11 +49,13 @@
 #'   in situ hybridization expression energy by brain structure and age.
 #'   Mouse immune profiles report median CPM by ImmGen population.
 #' @export
-geneExpr <- function(id, atlas = "gtex", study = NULL, tissue = NULL, org = "human") {
+geneExpr <- function(id, atlas = "gtex", study = NULL, tissue = NULL, org = "human",
+                     output = "list") {
   if ((!is.character(id) && !is.numeric(id)) || !is.null(dim(id)) || !length(id)) {
     stop("Supply one or more gene IDs.", call. = FALSE)
   }
   org <- match.arg(org, c("human", "mouse"))
+  output <- match.arg(output, c("list", "data", "contrast", "top", "activation", "status", "sources"))
   if (org == "mouse" && missing(atlas)) atlas <- "immune"
   choices <- if (org == "mouse") c("tumor", "dev", "immune") else
     c("gtex", "tcga", "immune", "dev", "cell", "dice", "fetal", "tumor", "toil")
@@ -122,11 +127,29 @@ geneExpr <- function(id, atlas = "gtex", study = NULL, tissue = NULL, org = "hum
   sources <- dplyr::bind_rows(lapply(providers, exprSource, study = study))
   sources$atlas <- atlas
   sources$organism <- org
-  structure(list(data = data, status = dplyr::bind_rows(lapply(result, "[[", "status")),
-                 sources = sources, top = exprTop(data, org),
-                 contrast = dplyr::bind_rows(c(list(exprEmptyContrast()), lapply(result, "[[", "contrast"))),
-                 activation = exprActivation(data)),
-            class = "genekitr_expr")
+  status <- dplyr::bind_rows(lapply(result, "[[", "status"))
+  if (output %in% c("data", "contrast", "top", "activation")) {
+    failed <- unique(status[status$status == "unavailable", c("atlas", "message")])
+    if (nrow(failed)) {
+      failures <- paste(failed$atlas, failed$message, sep = " - ")
+      warning("Expression source unavailable. ", paste(failures, collapse = "\n"), call. = FALSE)
+    }
+  }
+  if (output == "list" || output == "contrast") {
+    template <- exprEmptyContrast(toil = "toil" %in% providers)
+    contrast <- dplyr::bind_rows(c(list(template), lapply(result, "[[", "contrast")))
+    if (output == "contrast") return(contrast)
+  }
+  switch(output,
+    list = structure(list(data = data, status = status, sources = sources, top = exprTop(data, org),
+                          contrast = contrast, activation = exprActivation(data)),
+                     class = "genekitr_expr"),
+    data = data,
+    top = exprTop(data, org),
+    activation = exprActivation(data),
+    status = status,
+    sources = sources
+  )
 }
 
 exprSource <- function(atlas, study = NULL) {

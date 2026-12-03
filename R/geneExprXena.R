@@ -140,12 +140,18 @@ exprXena <- function(ids, study) {
        contrast = contrast[order(contrast$input_row), , drop = FALSE])
 }
 
-exprEmptyContrast <- function() {
-  data.frame(input_row = integer(), input_id = character(), gene = character(), cancer = character(),
-             tumor_median = numeric(), normal_median = numeric(), delta = numeric(),
-             tumor_donors = integer(), normal_donors = integer(), paired_donors = integer(),
-             paired_delta = numeric(), unit = character(), status = character(),
-             paired_status = character(), opposite_direction = logical())
+exprEmptyContrast <- function(toil = FALSE) {
+  table <- data.frame(input_row = integer(), input_id = character(), gene = character(), cancer = character(),
+                      tumor_median = numeric(), normal_median = numeric(), delta = numeric(),
+                      tumor_donors = integer(), normal_donors = integer(), paired_donors = integer(),
+                      paired_delta = numeric(), unit = character(), status = character(),
+                      paired_status = character(), opposite_direction = logical())
+  if (toil) {
+    table$gtex_tissue <- table$gtex_status <- table$direction <- table$atlas <- character()
+    table$gtex_donors <- table$comparisons <- integer()
+    table$gtex_median <- table$gtex_delta <- numeric()
+  }
+  table
 }
 
 exprXenaContrast <- function(expression, samples, row, id, gene, summary,

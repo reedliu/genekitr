@@ -4,7 +4,8 @@
 \alias{geneExpr}
 \title{Look up gene expression in human and mouse datasets}
 \usage{
-geneExpr(id, atlas = "gtex", study = NULL, tissue = NULL, org = "human")
+geneExpr(id, atlas = "gtex", study = NULL, tissue = NULL, org = "human",
+         output = "list")
 }
 \arguments{
 \item{id}{One or more gene symbols or source-supported gene IDs. A single
@@ -27,12 +28,16 @@ For mouse tumors, supply model names such as \code{"MC38"} or
 such as \code{"Cerebrum"} or \code{c("Heart", "Lung")}. Names ignore case.}
 
 \item{org}{Species, \code{"human"} or \code{"mouse"}.}
+
+\item{output}{Use \code{"list"} for all results. Select \code{"data"}, \code{"contrast"},
+\code{"top"}, \code{"activation"}, \code{"status"}, or \code{"sources"} to get one table.}
 }
 \value{
-A list with long-format expression values in \code{data}, lookup
+By default, a list with long-format expression values in \code{data}, lookup
 status in \code{status}, source metadata in \code{sources}, expression peaks in
 \code{top}, TCGA tumor and normal comparisons in \code{contrast}, and DICE
-resting and activated T-cell expression in \code{activation}.
+resting and activated T-cell expression in \code{activation}. Selecting a
+table with \code{output} returns a data frame.
 }
 \description{
 Look up gene expression in human and mouse datasets

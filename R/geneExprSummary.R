@@ -87,6 +87,9 @@ print.genekitr_expr <- function(x, ...) {
     print(utils::head(comparisons, 12L), row.names = FALSE, digits = 4)
     cat("Differences use ", exprToilUnit, ". See $contrast for tissue names and control status.\n", sep = "")
   }
+  if (nrow(contrasts) > 12L || nrow(toil) > 12L) {
+    cat("Console preview. Open $contrast to see all ", nrow(x$contrast), " comparison rows.\n", sep = "")
+  }
   unresolved <- x$status[x$status$status != "available", , drop = FALSE]
   if (nrow(unresolved)) {
     cat("\nUnresolved input and source combinations\n")
