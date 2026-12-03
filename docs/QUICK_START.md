@@ -342,15 +342,15 @@ The mouse tumor matrix and ImmGen count table each download about 6 MB once. The
 
 ### Find upstream regulators
 
-Use `genReg()` to compare CollecTRI's human regulatory directions with gene-expression responses measured after perturbation in GPSAdb.
+Use `genReg()` to compare CollecTRI's human regulatory directions with responses recalculated from GPSAdb counts. The package includes an offline preview with three contrasts.
 
 ```r
 head(genReg("CDKN1A"))
 details <- genReg("CDKN1A", cell = "iPSCs", output = "full")
-subset(details, regulator == "TP53")
+subset(details, dataset == "D26005")
 ```
 
-Read the cell line and experimental method alongside the direction. The default cutoff selects GPSAdb responses with adjusted P values below 0.05. [genReg usage guide](https://reedliu.github.io/genekitr/reference.html#genreg)
+Read the cell line, method and sample counts alongside the direction. Use `accession` and `accession_url` to identify the original experiment. The default cutoff selects responses with adjusted P values below 0.05. [genReg usage guide](https://reedliu.github.io/genekitr/reference.html#genreg)
 
 ### Count and export PubMed papers
 

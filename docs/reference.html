@@ -1841,26 +1841,29 @@ search.</p>
 <div id="genreg" class="section level2" number="2.3">
 <h2><span class="header-section-number">2.3</span> genReg — check
 upstream regulators against perturbation data</h2>
-<p>Supply one or more human gene symbols. Each candidate comes from
-CollecTRI. GPSAdb contributes experiments in which perturbing that
-candidate changed the target gene’s expression below the selected
-adjusted P value cutoff. Both sources are queried online.</p>
+<p>Supply one or more human gene symbols. Genekitr reads a local release
+containing CollecTRI candidates, GPSAdb study metadata and differential
+expression recalculated from the supplied counts with edgeR. The bundled
+preview covers three contrasts. The <code>provenance</code> attribute
+reports the release and coverage.</p>
 <div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">genReg</span>(<span class="fu">c</span>(<span class="st">&quot;CDKN1A&quot;</span>, <span class="st">&quot;MDM2&quot;</span>)))</span>
 <span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">genReg</span>(<span class="st">&quot;CDKN1A&quot;</span>, <span class="at">cell =</span> <span class="st">&quot;iPSCs&quot;</span>, <span class="at">output =</span> <span class="st">&quot;full&quot;</span>)</span>
-<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="fu">subset</span>(x, dataset <span class="sc">==</span> <span class="st">&quot;D20287&quot;</span>)</span></code></pre></div>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="fu">subset</span>(x, dataset <span class="sc">==</span> <span class="st">&quot;D26005&quot;</span>)</span></code></pre></div>
 <p>Each row of the default output is a target gene and regulator.
-<code>supporting</code> and <code>opposing</code> count knockdown,
-knockout and CRISPRi responses by agreement with the curated sign.
-<code>other</code> counts responses whose sign could not be interpreted
-in this way. Zero means the query returned no qualifying response in
-that category and cell selection. <code>NA</code> means the GPSAdb
-request failed.</p>
+<code>tested</code> counts contrasts with an estimated adjusted P value.
+<code>supporting</code> and <code>opposing</code> count qualifying
+knockdown, knockout and CRISPRi responses by agreement with the curated
+sign. <code>other</code> counts qualifying responses with an unresolved
+direction. The three response counts are <code>NA</code> when no result
+was tested in the selected cells.</p>
 <p><code>full</code> shows each qualifying experiment’s cell line,
-method, log2 fold change, adjusted P value and dataset ID. In
-<code>D20287</code>, CDKN1A expression decreased after TP53 knockdown in
-iPSCs, consistent with CollecTRI’s activation annotation. A perturbation
-response can include indirect effects. <a href="https://doi.org/10.1093/nar/gkad841">CollecTRI</a> · <a href="https://gpsadb.gzdlab.com/v1/datasets/D20287">GPSAdb
-example</a></p>
+tissue, method, sample counts, log2 fold change, adjusted P value and
+original study accession. <code>D26005</code> links the CREBBP siRNA
+contrast to <code>GSE250567</code>. The GPSAdb catalog labels its cell
+line as iPSCs and the GEO record provides the sample descriptions. The
+log2 fold change compares treated with control. <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE250567">GSE250567</a>
+· <a href="https://doi.org/10.1093/nar/gkad841">CollecTRI</a> · <a href="https://doi.org/10.5281/zenodo.23585244">GPSAdb archive, CC BY
+4.0</a></p>
 </div>
 <div id="getpubmed" class="section level2" number="2.4">
 <h2><span class="header-section-number">2.4</span> getPubmed — find

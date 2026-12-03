@@ -267,17 +267,17 @@ For `cellEnrich()` input, inspect `coverage` for observed and unresolved groups 
 
 ## genReg — check upstream regulators against perturbation data {#genreg}
 
-Supply one or more human gene symbols. Each candidate comes from CollecTRI. GPSAdb contributes experiments in which perturbing that candidate changed the target gene's expression below the selected adjusted P value cutoff. Both sources are queried online.
+Supply one or more human gene symbols. Genekitr reads a local release containing CollecTRI candidates, GPSAdb study metadata and differential expression recalculated from the supplied counts with edgeR. The bundled preview covers three contrasts. The `provenance` attribute reports the release and coverage.
 
 ```{r genreg, eval=FALSE}
 head(genReg(c("CDKN1A", "MDM2")))
 x <- genReg("CDKN1A", cell = "iPSCs", output = "full")
-subset(x, dataset == "D20287")
+subset(x, dataset == "D26005")
 ```
 
-Each row of the default output is a target gene and regulator. `supporting` and `opposing` count knockdown, knockout and CRISPRi responses by agreement with the curated sign. `other` counts responses whose sign could not be interpreted in this way. Zero means the query returned no qualifying response in that category and cell selection. `NA` means the GPSAdb request failed.
+Each row of the default output is a target gene and regulator. `tested` counts contrasts with an estimated adjusted P value. `supporting` and `opposing` count qualifying knockdown, knockout and CRISPRi responses by agreement with the curated sign. `other` counts qualifying responses with an unresolved direction. The three response counts are `NA` when no result was tested in the selected cells.
 
-`full` shows each qualifying experiment's cell line, method, log2 fold change, adjusted P value and dataset ID. In `D20287`, CDKN1A expression decreased after TP53 knockdown in iPSCs, consistent with CollecTRI's activation annotation. A perturbation response can include indirect effects. [CollecTRI](https://doi.org/10.1093/nar/gkad841) · [GPSAdb example](https://gpsadb.gzdlab.com/v1/datasets/D20287)
+`full` shows each qualifying experiment's cell line, tissue, method, sample counts, log2 fold change, adjusted P value and original study accession. `D26005` links the CREBBP siRNA contrast to `GSE250567`. The GPSAdb catalog labels its cell line as iPSCs and the GEO record provides the sample descriptions. The log2 fold change compares treated with control. [GSE250567](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE250567) · [CollecTRI](https://doi.org/10.1093/nar/gkad841) · [GPSAdb archive, CC BY 4.0](https://doi.org/10.5281/zenodo.23585244)
 
 ## getPubmed — find articles and track research activity {#getpubmed}
 
