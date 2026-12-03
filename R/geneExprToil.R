@@ -114,6 +114,45 @@ exprToilApply <- function(ids, sample_ids, summarize) {
   do.call(c, results)
 }
 
+exprToilMedians <- function(ids, study) {
+  empty <- data.frame(gene = character(), cancer = character(), tumor = numeric(),
+                      tcga_normal = numeric(), gtex_normal = numeric())
+  requested <- which(!is.na(ids) & nzchar(ids))
+  if (!length(requested)) return(empty)
+
+  scope <- exprToilScope(study)
+  samples <- scope$samples
+  eligible <- samples$sample_type %in% c("Primary Tumor", "Solid Tissue Normal", "Normal Tissue") &
+    !is.na(samples$donor) & nzchar(samples$donor)
+  samples <- samples[eligible, , drop = FALSE]
+  if (!nrow(samples)) return(empty)
+  tissues <- unname(exprToilTissues[scope$cancers])
+  tumors <- which(samples$sample_type == "Primary Tumor")
+  normals <- which(samples$sample_type == "Solid Tissue Normal")
+  gtex <- which(samples$sample_type == "Normal Tissue")
+  tumors <- split(tumors, samples$cancer[tumors])
+  normals <- split(normals, samples$cancer[normals])
+  gtex <- split(gtex, samples$tissue[gtex])
+  profiles <- exprToilApply(ids, samples$sample_id, function(i, gene, expression) {
+    medians <- function(groups, labels) {
+      vapply(labels, function(label) {
+        rows <- groups[[label]]
+        rows <- rows[is.finite(expression[rows])]
+        stats::median(exprDonorMedians(expression, samples$donor, rows))
+      }, numeric(1L), USE.NAMES = FALSE)
+    }
+    data.frame(input_row = i, gene = gene, cancer = scope$cancers,
+               tumor = medians(tumors, scope$cancers),
+               tcga_normal = medians(normals, scope$cancers),
+               gtex_normal = medians(gtex, tissues))
+  })
+  table <- dplyr::bind_rows(profiles)
+  missing <- setdiff(requested, table$input_row)
+  if (length(missing)) message("No Toil expression profile found for ", toString(unique(ids[missing])), ".")
+  if (!nrow(table)) return(empty)
+  table[order(table$input_row), names(empty), drop = FALSE]
+}
+
 exprToil <- function(ids, study) {
   scope <- exprToilScope(study)
   samples <- scope$samples

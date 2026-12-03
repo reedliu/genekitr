@@ -7,7 +7,7 @@ test_that("GTEx batches preserve row order, duplicates, and source values", {
                "ENSG00000000002.4\tB\t5.25\t1"), gz)
   close(gz)
   testthat::local_mocked_bindings(exprArchive = function(atlas) path)
-  x <- geneExpr(c("b", "ENSG00000000001.6", "unknown", NA, "B"))
+  x <- geneExpr(c("b", "ENSG00000000001.6", "unknown", NA, "B"), atlas = "gtex")
   expect_identical(x$status$status, c("available", "available", "not_found", "missing_input", "available"))
   expect_identical(x$data$input_row, c(1L, 1L, 2L, 2L, 5L, 5L))
   expect_equal(x$data$expression, c(5.25, 1, 0, 3.5, 5.25, 1))
@@ -121,7 +121,7 @@ test_that("Toil compares distinct donor groups and preserves missing controls", 
       list(unname(values[samples]))
     }
   )
-  x <- geneExpr("A", atlas = "toil", study = c("LUAD", "UVM"))
+  x <- geneExpr("A", atlas = "toil", study = c("LUAD", "UVM"), output = "list")
   expect_identical(x$status$status, "available")
   expect_identical(x$contrast$gtex_tissue, c("Lung", NA_character_))
   expect_equal(x$contrast$delta, c(-2, NA_real_))
@@ -131,26 +131,20 @@ test_that("Toil compares distinct donor groups and preserves missing controls", 
   expect_identical(x$contrast$gtex_status, c("few_donors", "no_gtex_tissue"))
   expect_identical(x$contrast$direction, c("opposite_directions", "unavailable"))
   expect_true(all(x$data$unit == exprToilUnit))
-  expect_output(print(x), "Toil tumor expression under three normal references", fixed = TRUE)
+  expect_output(print(x), "Toil expression in tumor, adjacent normal and GTEx normal tissue", fixed = TRUE)
   expect_identical(geneExpr("A", atlas = "toil", study = c("LUAD", "UVM"),
                             output = "contrast"), x$contrast)
   expect_identical(geneExpr("A", atlas = "toil", study = c("LUAD", "UVM"),
                             output = "data"), x$data)
   expect_identical(geneExpr("A", atlas = "toil", study = c("LUAD", "UVM"),
                             output = "simple"), x$simple)
+  expect_identical(geneExpr("A"), x$simple)
   expect_identical(names(x$simple), c("gene", "cancer", "tumor", "tcga_normal",
-                                      "gtex_normal", "consistent"))
+                                      "gtex_normal"))
   expect_equal(x$simple$tumor, c(6, 5))
   expect_equal(x$simple$tcga_normal, c(8, NA_real_))
   expect_equal(x$simple$gtex_normal, c(3, NA_real_))
-  expect_identical(x$simple$consistent, c(FALSE, NA))
   expect_false(grepl("gtex_donors", paste(capture.output(print(x)), collapse = "\n"), fixed = TRUE))
-})
-
-test_that("the simple expression table handles agreement and tied medians", {
-  contrast <- data.frame(gene = "A", cancer = "LUAD", tumor_median = c(10, 1, 4, 5),
-                        normal_median = c(5, 5, 5, 5), gtex_median = c(3, 3, 3, 3))
-  expect_identical(exprSimpleContrast(contrast)$consistent, c(TRUE, TRUE, FALSE, NA))
 })
 
 test_that("empty comparison tables retain Toil columns and report provider errors", {

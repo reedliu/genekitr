@@ -47,13 +47,6 @@ exprSimpleContrast <- function(contrast, gtex = "gtex_median" %in% names(contras
   }
   out <- contrast[unname(columns)]
   names(out) <- names(columns)
-  out$consistent <- rep(NA, nrow(out))
-  if (gtex) {
-    tcga_direction <- sign(out$tumor - out$tcga_normal)
-    gtex_direction <- sign(out$tumor - out$gtex_normal)
-    compared <- tcga_direction %in% c(-1, 1) & gtex_direction %in% c(-1, 1)
-    out$consistent[compared] <- tcga_direction[compared] == gtex_direction[compared]
-  }
   out
 }
 
@@ -90,11 +83,9 @@ print.genekitr_expr <- function(x, ...) {
     cat("Median expression on the Xena log2(norm_value + 1) scale.\n")
   }
   if (nrow(toil)) {
-    cat("\nToil tumor expression under three normal references\n")
+    cat("\nToil expression in tumor, adjacent normal and GTEx normal tissue\n")
     print(utils::head(exprSimpleContrast(toil), 12L), row.names = FALSE, digits = 4)
     cat("Median expression on the ", exprToilUnit, " scale.\n", sep = "")
-    cat("Consistent means the tumor median is higher than both normal medians or lower than both.\n")
-    cat("NA indicates a missing comparison or a tumor median equal to a normal median.\n")
   }
   if (nrow(x$contrast)) {
     cat("See $contrast for paired comparisons, donor counts and control status.\n")

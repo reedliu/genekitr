@@ -6,7 +6,7 @@
 #' @param atlas For human, one or more of `"gtex"`, `"tcga"` (or `"tumor"`), `"immune"`, `"dev"`,
 #'   `"cell"` (HPA Single Cell Type), `"dice"` (DICE immune cells), or
 #'   `"fetal"` (Human Fetal Cell Atlas), or `"toil"` (TCGA and GTEx
-#'   control sensitivity). For mouse, use `"tumor"`,
+#'   expression, the default for human). For mouse, use `"tumor"`,
 #'   `"dev"`, or `"immune"` (the default for mouse).
 #' @param study One or more TCGA cancer codes for UCSC Xena, such as
 #'   `"BRCA"` or `c("BRCA", "LUAD")`. The default uses all available
@@ -16,10 +16,14 @@
 #' @param tissue For `atlas = "fetal"`, optionally focus on fetal organs
 #'   such as `"Cerebrum"` or `c("Heart", "Lung")`. Names ignore case.
 #' @param org Species, `"human"` or `"mouse"`.
-#' @param output Use `"list"` for all results. Select `"simple"` for the
+#' @param output The default is `"simple"` for Toil alone and `"list"`
+#'   for other queries. Select `"simple"` for the
 #'   tumor and normal expression medians, or `"data"`, `"contrast"`, `"top"`,
 #'   `"activation"`, `"status"`, or `"sources"` to get a specific table.
-#' @return By default, a list with long-format expression values in `data`, lookup
+#'   Use `"list"` to get all results.
+#' @return The simple Toil output is a data frame with one row per gene and
+#'   cancer. The three expression columns contain donor medians on the
+#'   published `log2(TPM + 0.001)` scale. The full list contains expression values in `data`, lookup
 #'   status in `status`, source metadata in `sources`, expression peaks in
 #'   `top`, TCGA tumor and normal comparisons in `contrast`, their
 #'   group medians in `simple`, and DICE
@@ -42,23 +46,19 @@
 #'   flag limited group or paired evidence. `opposite_direction` flags
 #'   disagreement between the paired and overall directions. Differences
 #'   are descriptive.
-#'   Toil adds a comparison with an anatomically selected GTEx tissue using
-#'   the same Toil matrix for all three estimates. `direction` summarizes
+#'   Toil also provides detailed comparisons with an anatomically selected
+#'   GTEx tissue in `contrast`. `direction` summarizes
 #'   the signs of the available differences, and `comparisons` gives their
 #'   number. `gtex_status` reports missing or sparse GTEx controls.
-#'   In `simple`, `consistent` compares the tumor median with the TCGA and
-#'   GTEx normal medians. It is `NA` when a median is missing or equal
-#'   to the tumor median.
 #'   Mouse tumor profiles summarize bulk TPM for 12 syngeneic models by
 #'   experimental condition. Mouse developmental profiles report sagittal
 #'   in situ hybridization expression energy by brain structure and age.
 #'   Mouse immune profiles report median CPM by ImmGen population.
 #' @export
-geneExpr <- function(id, atlas = "gtex", study = NULL, tissue = NULL, org = "human",
-                     output = "list") {
+geneExpr <- function(id, atlas = "toil", study = NULL, tissue = NULL, org = "human",
+                     output = NULL) {
   ids <- exprIds(id)
   org <- match.arg(org, c("human", "mouse"))
-  output <- match.arg(output, c("list", "simple", "data", "contrast", "top", "activation", "status", "sources"))
   if (org == "mouse" && missing(atlas)) atlas <- "immune"
   choices <- if (org == "mouse") c("tumor", "dev", "immune") else
     c("gtex", "tcga", "immune", "dev", "cell", "dice", "fetal", "tumor", "toil")
@@ -69,6 +69,8 @@ geneExpr <- function(id, atlas = "gtex", study = NULL, tissue = NULL, org = "hum
   keep <- !duplicated(providers)
   atlas <- atlas[keep]
   providers <- providers[keep]
+  if (is.null(output)) output <- if (identical(providers, "toil")) "simple" else "list"
+  output <- match.arg(output, c("list", "simple", "data", "contrast", "top", "activation", "status", "sources"))
   if (!is.null(tissue) && (!"fetal" %in% atlas || !is.character(tissue) ||
       !length(tissue) || anyNA(tissue) || any(!nzchar(trimws(tissue))))) {
     stop("Use 'tissue' with atlas = \"fetal\" and supply organ names.", call. = FALSE)
@@ -86,6 +88,9 @@ geneExpr <- function(id, atlas = "gtex", study = NULL, tissue = NULL, org = "hum
       (!is.character(study) || !length(study) || anyNA(study) ||
        any(!grepl("^[A-Za-z]{2,5}$", study)))) {
     stop("Supply TCGA cancer codes or a cBioPortal PanCancer Atlas study ID.", call. = FALSE)
+  }
+  if (identical(providers, "toil") && output == "simple") {
+    return(exprToilMedians(ids, study))
   }
   result <- Map(function(label, source) {
     data <- NULL

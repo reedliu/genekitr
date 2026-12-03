@@ -4,8 +4,8 @@
 \alias{geneExpr}
 \title{Look up gene expression in human and mouse datasets}
 \usage{
-geneExpr(id, atlas = "gtex", study = NULL, tissue = NULL, org = "human",
-         output = "list")
+geneExpr(id, atlas = "toil", study = NULL, tissue = NULL, org = "human",
+         output = NULL)
 }
 \arguments{
 \item{id}{One or more gene symbols or source-supported gene IDs. A single
@@ -15,7 +15,7 @@ TCGA and BrainSpan also accept Entrez Gene IDs.}
 \item{atlas}{For human, one or more of \code{"gtex"}, \code{"tcga"} (or \code{"tumor"}), \code{"immune"}, \code{"dev"},
 \code{"cell"} (HPA Single Cell Type), \code{"dice"} (DICE immune cells), or
 \code{"fetal"} (Human Fetal Cell Atlas), or \code{"toil"} (TCGA and GTEx
-control sensitivity). For mouse, use \code{"tumor"},
+expression, the default for human). For mouse, use \code{"tumor"},
 \code{"dev"}, or \code{"immune"} (the default for mouse).}
 
 \item{study}{One or more TCGA cancer codes for UCSC Xena, such as
@@ -29,12 +29,16 @@ such as \code{"Cerebrum"} or \code{c("Heart", "Lung")}. Names ignore case.}
 
 \item{org}{Species, \code{"human"} or \code{"mouse"}.}
 
-\item{output}{Use \code{"list"} for all results. Select \code{"simple"} for the
+\item{output}{The default is \code{"simple"} for Toil alone and \code{"list"}
+for other queries. Select \code{"simple"} for the
 tumor and normal expression medians, or \code{"data"}, \code{"contrast"}, \code{"top"},
-\code{"activation"}, \code{"status"}, or \code{"sources"} to get a specific table.}
+\code{"activation"}, \code{"status"}, or \code{"sources"} to get a specific table.
+Use \code{"list"} to get all results.}
 }
 \value{
-By default, a list with long-format expression values in \code{data}, lookup
+The simple Toil output is a data frame with one row per gene and
+cancer. The three expression columns contain donor medians on the
+published \code{log2(TPM + 0.001)} scale. The full list contains expression values in \code{data}, lookup
 status in \code{status}, source metadata in \code{sources}, expression peaks in
 \code{top}, TCGA tumor and normal comparisons in \code{contrast}, their
 group medians in \code{simple}, and DICE
@@ -62,13 +66,10 @@ it also gives the median within-donor difference. Counts below ten
 flag limited group or paired evidence. \code{opposite_direction} flags
 disagreement between the paired and overall directions. Differences
 are descriptive.
-Toil adds a comparison with an anatomically selected GTEx tissue using
-the same Toil matrix for all three estimates. \code{direction} summarizes
+Toil also provides detailed comparisons with an anatomically selected
+GTEx tissue in \code{contrast}. \code{direction} summarizes
 the signs of the available differences, and \code{comparisons} gives their
 number. \code{gtex_status} reports missing or sparse GTEx controls.
-In \code{simple}, \code{consistent} compares the tumor median with the TCGA and
-GTEx normal medians. It is \code{NA} when a median is missing or equal
-to the tumor median.
 Mouse tumor profiles summarize bulk TPM for 12 syngeneic models by
 experimental condition. Mouse developmental profiles report sagittal
 in situ hybridization expression energy by brain structure and age.
