@@ -233,7 +233,7 @@ In the current Xena release, LUAD has 58 donors with both sample types. EPCAM ha
 
 `data` contains the full lookup with units, `status` records gene-by-source availability, and `sources` provides the reference links. Xena fetches only the requested genes. GTEx v8, HPA Immune Cell, HPA Single Cell Type and BrainSpan first download approximately 7, 3, 16 and 62 MB, respectively, then reuse the local archives. To use a cBioPortal expression profile, pass its full study ID, such as `"brca_tcga_pan_can_atlas_2018"`. Those profiles provide expression summaries in `data`. [UCSC Xena TCGA Pan-Cancer Atlas](https://xenabrowser.net/datapages/?hub=https%3A%2F%2Fpancanatlas.xenahubs.net)
 
-Use `output = "simple"` for a table with one row per gene and cancer within each atlas. The Toil table shows the tumor-minus-normal difference for each of the three references. Positive values mean higher expression in tumor, negative values mean lower expression, and `NA` marks an unavailable comparison. Use `output = "data"` for expression levels or `output = "contrast"` for donor counts and details.
+Use `output = "simple"` to see the tumor, TCGA normal and GTEx normal expression medians on the Toil scale. `consistent` is `TRUE` when tumor expression is higher than both normal medians or lower than both, and `FALSE` when it falls between them. A missing or tied comparison yields `NA`. Use `output = "contrast"` for paired differences and donor counts.
 
 ```r
 comparison <- geneExpr(c("CEACAM5", "SFTPC", "BRCA1"),
