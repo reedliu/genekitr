@@ -267,7 +267,7 @@ For `cellEnrich()` input, inspect `coverage` for observed and unresolved groups 
 
 ## genReg — look up upstream regulators and downstream responses {#genreg}
 
-Use one or more gene symbols. Human queries combine GPSAdb and KnockTF with CollecTRI evidence. Mouse queries use KnockTF with TRRUST citations where available.
+After identifying a candidate gene, you can look for perturbations that change its expression or check what others observed when they perturbed the gene itself. Human queries compare GPSAdb and KnockTF experiments with CollecTRI evidence. Mouse queries link KnockTF experiments with TRRUST citations where available.
 
 ```{r genreg, eval=FALSE}
 x <- genReg("TP53")
