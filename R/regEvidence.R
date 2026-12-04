@@ -12,6 +12,8 @@
 #'   GPSAdb rows also include a link to the dataset view. TRRUST references
 #'   come from the Genekitr release. CollecTRI PubMed links are looked up in
 #'   OmniPath when you request the pair, including self-regulatory relationships.
+#'   For expanded human upstream results, \code{same_study} flags records
+#'   linked by accession, PMID or a cross-database match.
 #' @seealso \code{\link{genReg}()}
 #'   \cr
 #'   \href{https://reedliu.github.io/genekitr/genreg.html#evidence}{Online function guide}
@@ -44,7 +46,8 @@ regEvidence <- function(x, gene, regulator) {
                  padj = info$padj, direction = if (upstream) "upstream" else "downstream",
                  source = source, species = species)
   current <- attr(full, "provenance")
-  if (!identical(info$version, current$version) || !identical(info$sources, current$sources)) {
+  if (!identical(info$version, current$version) || !identical(info$sources, current$sources) ||
+      (upstream && !identical(info$reverse_version, current$reverse_version))) {
     stop("The regulation release changed. Run genReg() again before retrieving evidence.", call. = FALSE)
   }
   full <- full[which(toupper(full$gene) == gene & toupper(full$regulator) == regulator), , drop = FALSE]
@@ -77,6 +80,11 @@ regEvidence <- function(x, gene, regulator) {
     cell = study_value("cell"), method = study_value("method"), log2fc = full$log2fc, padj = full$padj,
     evidence = full$evidence, original_url = original_url, dataset_url = dataset_url)
   if ("overlap_candidate" %in% names(full)) experiments$overlap_candidate <- full$overlap_candidate
+  groups <- study_value("study_group")
+  if (any(!is.na(groups))) {
+    shared <- duplicated(groups) | duplicated(groups, fromLast = TRUE)
+    experiments$same_study <- ifelse(is.na(groups), NA, shared)
+  }
 
   literature <- dplyr::bind_rows(lapply(full$metadata, function(study) {
     dplyr::bind_rows(lapply(study$trrust$citations, function(citation) {

@@ -37,6 +37,10 @@
 #'   \code{query}. Use \code{regEvidence()} to open a selected pair's studies.
 #' @details Human queries combine GPSAdb differential expression recalculated
 #'   with edgeR, published KnockTF results, and CollecTRI literature directions.
+#'   The expanded online human upstream release also finds regulators whose
+#'   perturbation significantly changed the queried gene in the selected experiments.
+#'   These responses may be indirect. A blank literature field indicates that the
+#'   pair has no CollecTRI annotation in this release.
 #'   Response counts describe database contrasts. Candidate overlaps are kept
 #'   for comparison because the original sample groups may differ.
 #'   Set the R option \code{genekitr.reg_reference} to a local reference file for offline
@@ -114,6 +118,7 @@ genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05,
   }
 
   bar <- NULL
+  reverse <- NULL
   if (!is.null(getOption("genekitr.reg_reference"))) {
     reference <- regReference()
     local_source <- if (identical(reference$provenance$resource, "KnockTF")) "knocktf" else "gpsadb"
@@ -157,6 +162,16 @@ genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05,
       ref
     })
     reference <- if (length(sources) == 1L) references[[1L]] else regCombineReferences(references)
+    if (species == "human" && direction != "downstream") {
+      versions <- stats::setNames(lapply(references, function(ref) ref$provenance$version), sources)
+      version_pattern <- "^[0-9]{4}[.][0-9]{2}[.][0-9]{2}-[0-9a-f]{12}$"
+      if (all(vapply(versions, function(version) is.character(version) &&
+                     length(version) == 1L && grepl(version_pattern, version), logical(1L)))) {
+        reverse <- regReverseReference(endpoint, genes, versions, on_retry, function(fraction) {
+          if (!is.null(bar)) utils::setTxtProgressBar(bar, length(sources) + 0.15 * fraction)
+        })
+      }
+    }
   }
   reference_species <- reference$provenance$species
   if (is.null(reference_species)) reference_species <- "human"
@@ -175,14 +190,20 @@ genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05,
 
   source_labels <- unname(c(gpsadb = "GPSAdb", knocktf = "knockTF")[sources])
   combined <- length(source_labels) > 1L
-  studies <- reference$experiments[reference$experiments$status == "modeled", , drop = FALSE]
-  if (!combined) studies$source <- rep(source_labels, nrow(studies))
-  if (length(cell)) {
-    studies <- studies[regCellKey(studies$cell) %in% regCellKey(cell), , drop = FALSE]
-  }
   directions <- if (direction == "both") c("upstream", "downstream") else direction
   tables <- lapply(directions, function(view) {
-    table <- regDirection(reference, studies, genes, padj, output, view, combined)
+    expanded <- view == "upstream" && !is.null(reverse)
+    selected <- reference
+    if (expanded) {
+      selected$experiments <- reverse$experiments[reverse$experiments$source %in% source_labels, , drop = FALSE]
+      selected$effects <- reverse$effects
+    }
+    studies <- selected$experiments[selected$experiments$status == "modeled", , drop = FALSE]
+    if (!combined) studies$source <- rep(source_labels, nrow(studies))
+    if (length(cell)) {
+      studies <- studies[regCellKey(studies$cell) %in% regCellKey(cell), , drop = FALSE]
+    }
+    table <- regDirection(selected, studies, genes, padj, output, view, combined, expanded)
     if (direction == "both") {
       table$query <- if (view == "upstream") table$gene else table$regulator
       table$direction <- rep(view, nrow(table))
@@ -201,6 +222,7 @@ genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05,
                     accession = result$accession, accession_url = result$accession_url)
     matches <- which(lengths(result$trrust) > 0L)
     for (i in matches) metadata[[i]]$trrust <- result$trrust[[i]]
+    for (i in which(!is.na(result$study_group))) metadata[[i]]$study_group <- result$study_group[[i]]
     study_fields <- c("regulator_ensembl", "cell", "tissue", "method",
                       "n_samples", "n_control", "n_treated")
     for (field in study_fields) {
@@ -210,7 +232,7 @@ genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05,
         result[[field]] <- NULL
       }
     }
-    result[intersect(c("pmid", "platform", "accession", "accession_url", "trrust"), names(result))] <- NULL
+    result[intersect(c("pmid", "platform", "accession", "accession_url", "trrust", "study_group"), names(result))] <- NULL
     result$metadata <- metadata
   } else {
     result <- regSimple(result)
@@ -220,7 +242,8 @@ genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05,
   }
   attr(result, "provenance") <- c(reference$provenance,
                                  list(query_source = source_labels, padj = padj,
-                                      cell = cell, direction = direction))
+                                      cell = cell, direction = direction),
+                                 if (!is.null(reverse)) list(reverse_version = reverse$version))
   if (!is.null(bar)) utils::setTxtProgressBar(bar, length(sources) + 0.15)
   result
 }
@@ -275,16 +298,12 @@ regCombineReferences <- function(references) {
        downstream = dplyr::bind_rows(gpsadb$downstream, knocktf$downstream))
 }
 
-regDirection <- function(reference, studies, genes, padj, output, direction, combined) {
+regDirection <- function(reference, studies, genes, padj, output, direction, combined,
+                         expanded = FALSE) {
   upstream <- direction == "upstream"
   mouse <- identical(reference$provenance$species, "mouse")
   if (upstream) {
     candidates <- reference$edges[reference$edges$gene %in% genes, , drop = FALSE]
-    missing <- setdiff(genes, candidates$gene)
-    if (length(missing)) {
-      message(if (mouse) "No tested regulators in this release for " else
-        "No curated regulators in this release for ", toString(missing), ".")
-    }
     effects <- reference$effects[reference$effects$gene %in% genes, , drop = FALSE]
   } else {
     studies <- studies[studies$regulator %in% genes, , drop = FALSE]
@@ -300,6 +319,17 @@ regDirection <- function(reference, studies, genes, padj, output, direction, com
   }
   tested <- dplyr::inner_join(effects, studies, by = "dataset", relationship = "many-to-one")
   if (upstream) {
+    if (expanded) {
+      pairs <- unique(tested[which(tested$gene != tested$regulator & tested$padj < padj),
+                             c("gene", "regulator")])
+      added <- dplyr::anti_join(pairs, candidates, by = c("gene", "regulator"))
+      candidates <- dplyr::bind_rows(candidates, added)
+    }
+    missing <- setdiff(genes, candidates$gene)
+    if (length(missing)) {
+      message(if (mouse || expanded) "No candidate regulators for " else
+        "No curated regulators in this release for ", toString(missing), ".")
+    }
     tested <- dplyr::inner_join(tested, candidates, by = c("gene", "regulator"),
                                relationship = "many-to-one")
   } else {
@@ -345,7 +375,7 @@ regDirection <- function(reference, studies, genes, padj, output, direction, com
                   "regulator_ensembl",
                   "cell", "tissue", "method", "n_samples", "n_control", "n_treated",
                   "dataset", "pmid", "platform", "accession", "accession_url",
-                  intersect("trrust", names(full)))
+                  intersect(c("trrust", "study_group"), names(full)))
     for (column in setdiff(c("pmid", "platform", "accession", "accession_url"), names(full))) {
       full[[column]] <- rep(NA_character_, nrow(full))
     }

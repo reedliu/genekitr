@@ -37,7 +37,8 @@ regSendWave <- function(endpoint, action, payloads, attempt, pool) {
   replies
 }
 
-regTransfer <- function(endpoint, action, payloads, accept, on_retry, label, pool) {
+regTransfer <- function(endpoint, action, payloads, accept, on_retry, label, pool,
+                        allow_missing = FALSE) {
   indices <- seq_along(payloads)
   for (wave in split(indices, ceiling(indices / 3L))) {
     pending <- wave
@@ -51,6 +52,7 @@ regTransfer <- function(endpoint, action, payloads, accept, on_retry, label, poo
         if (is.null(reply$response)) NA_integer_ else as.integer(reply$response$status_code)
       }, integer(1L))
       if (any(status == 409L, na.rm = TRUE)) return(FALSE)
+      if (allow_missing && identical(status, 404L)) return(FALSE)
       retry <- is.na(status) | status %in% c(408L, 500L, 502L, 503L, 504L)
       for (i in which(!retry & status == 200L)) {
         accept(pending[i], regDecode(replies[[i]]$response))
@@ -184,5 +186,84 @@ regOnlineReference <- local({
                   downstream = dplyr::bind_rows(c(list(template$effects[FALSE, ]), responses))))
     }
     stop("The online regulation release changed during the query. Try again.", call. = FALSE)
+  }
+})
+
+regReverseReference <- local({
+  states <- list()
+
+  function(endpoint, genes, versions, on_retry, progress) {
+    endpoint <- paste0(sub("/+$", "", endpoint), "/v1/regulation/reverse")
+    state <- states[[endpoint]]
+    pool <- curl::new_pool(total_con = 3L, host_con = 3L)
+    save_state <- function() {
+      recent <- c(states[setdiff(names(states), endpoint)], stats::setNames(list(state), endpoint))
+      states <<- utils::tail(recent, 3L)
+    }
+    for (attempt in seq_len(2L)) {
+      if (is.null(state) || Sys.time() >= state$expires) {
+        index <- NULL
+        available <- regTransfer(endpoint, "manifest", list(NULL),
+          function(i, response) index <<- response, on_retry, "expanded upstream release", pool,
+          allow_missing = TRUE)
+        if (!available) return(NULL)
+        if (!identical(index$schema, 1L) || !is.character(index$version) ||
+            length(index$version) != 1L ||
+            !grepl("^[0-9]{4}[.][0-9]{2}[.][0-9]{2}-[0-9a-f]{12}$", index$version)) {
+          stop("The expanded upstream release has an invalid manifest.", call. = FALSE)
+        }
+        if (!identical(state$index$version, index$version)) state <- list()
+        state$index <- index
+        state$expires <- Sys.time() + 300
+        save_state()
+      }
+      if (!identical(state$index$sources[names(versions)], versions)) {
+        message("Expanded upstream data are unavailable for the current source versions.")
+        return(NULL)
+      }
+      collected <- state$cache[intersect(genes, names(state$cache))]
+      pending <- setdiff(genes, names(collected))
+      batches <- split(pending, ceiling(seq_along(pending) / 12L))
+      payloads <- lapply(seq_along(batches), function(i) {
+        list(version = state$index$version, genes = as.list(batches[[i]]),
+             metadata = i == 1L && is.null(state$experiments))
+      })
+      complete <- 0L
+      accept <- function(i, response) {
+        if (!setequal(names(response$records), batches[[i]]) ||
+            (payloads[[i]]$metadata && is.null(response$experiments))) {
+          stop("The online regulation service returned an incomplete upstream batch.", call. = FALSE)
+        }
+        if (!is.null(response$experiments)) state$experiments <<- regReadShard(response$experiments)
+        blocks <- lapply(response$records, function(value) {
+          if (!is.null(value)) {
+            unserialize(memDecompress(jsonlite::base64_dec(value), type = "gzip"))
+          }
+        })
+        collected <<- c(collected, blocks)
+        state$cache <<- utils::tail(c(state$cache[setdiff(names(state$cache), genes)], collected), 128L)
+        save_state()
+        complete <<- complete + 1L
+        progress(complete / length(batches))
+      }
+      if (regTransfer(endpoint, "records", payloads, accept, on_retry,
+                      "expanded upstream data", pool)) {
+        studies <- state$experiments
+        parts <- lapply(genes, function(gene) {
+          rows <- collected[[gene]]
+          if (is.null(rows)) return(NULL)
+          data.frame(gene = gene, dataset = studies$dataset[rows$experiment],
+                     log2fc = rows$log2fc, padj = rows$padj)
+        })
+        progress(1)
+        empty <- data.frame(gene = character(), dataset = character(), log2fc = numeric(),
+                            padj = numeric())
+        return(list(version = state$index$version, sources = state$index$sources,
+                    experiments = studies, effects = dplyr::bind_rows(c(list(empty), parts))))
+      }
+      state <- NULL
+      states[[endpoint]] <<- NULL
+    }
+    stop("The expanded upstream release changed during the query. Try again.", call. = FALSE)
   }
 })

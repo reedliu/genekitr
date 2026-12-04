@@ -20,6 +20,8 @@ A data frame of experiments and literature references. Experiment
   GPSAdb rows also include a link to the dataset view. TRRUST references
   come from the Genekitr release. CollecTRI PubMed links are looked up in
   OmniPath when you request the pair, including self-regulatory relationships.
+  For expanded human upstream results, \code{same_study} flags records
+  linked by accession, PMID or a cross-database match.
 }
 \description{
 Retrieve the relevant perturbation contrasts and literature for one pair from

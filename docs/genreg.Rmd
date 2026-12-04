@@ -136,7 +136,7 @@ library(genekitr)
 
 # 想改变 TP53 的表达，先看哪些上游因子？ {#summary}
 
-从 `TP53` 往上查。在 `up` 里，`gene` 是你关心的响应基因，`regulator` 是在实验中被扰动的因子。人类上游查询从 CollecTRI 收录的候选关系出发，再查扰动响应。
+从 `TP53` 往上查。在 `up` 里，`gene` 是你关心的响应基因，`regulator` 是在实验中被扰动的因子。扩展版人类上游数据会同时返回 CollecTRI 收录的关系，以及扰动后显著改变 TP53 表达的其他候选。后者也可能通过间接途径影响 TP53。
 
 ```{r human}
 up <- genReg("TP53", direction = "upstream")
@@ -162,6 +162,15 @@ head(subset(e, source == "CollecTRI", select = c(pmid, original_url)), 3)
 ```
 
 `regEvidence()` 的 `Perturbation` 行带有实验模型、方法和效应量，`Literature` 行带有关系引文。点 `original_url` 可查原始数据或论文。GPSAdb 行还带有 `dataset_url`，可打开对应的对比页。
+
+## 多个 GEO 编号是否代表多项研究？ {#shared-study}
+
+扩展版上线后，可以查到 CollecTRI 未收录的 `RBMX` 候选。两个乳腺癌细胞的 GPSAdb 对比来自不同 GEO 编号，但共用 PMID 39356106，且效应量和校正 P 值相同。`same_study = TRUE` 提醒你核对原始样本，再判断证据是否独立。 [原始研究](https://pubmed.ncbi.nlm.nih.gov/39356106/)
+
+```{r human-shared-study, eval=FALSE}
+rbmx <- regEvidence(up, gene = "TP53", regulator = "RBMX")
+subset(rbmx, cell == "MDA-MB-231", select = c(accession, pmid, log2fc, same_study))
+```
 
 # 准备扰动 SRSF7，哪些下游基因值得留意？ {#downstream}
 

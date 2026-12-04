@@ -64,6 +64,10 @@ when the selected gene is perturbed.
 \details{
 Human queries combine GPSAdb differential expression recalculated
   with edgeR, published KnockTF results, and CollecTRI literature directions.
+  The expanded online human upstream release also finds regulators whose
+  perturbation significantly changed the queried gene in the selected experiments.
+  These responses may be indirect. A blank literature field indicates that the
+  pair has no CollecTRI annotation in this release.
   Response counts describe database contrasts. Candidate overlaps are kept
   for comparison because the original sample groups may differ.
   Set the R option \code{genekitr.reg_reference} to a local reference file for offline
