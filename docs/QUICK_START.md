@@ -196,6 +196,16 @@ context$atlas$tcga$summary
 
 Use `genContext("FOXP3", atlas = "immune")` to query the Human Protein Atlas Blood Atlas.
 
+#### Find tissue and cell names
+
+```r
+listBiosamples("liver")
+listBiosamples("T cell", source = "immune")
+genExpr("FADS1", atlas = "gtex", tissue = "liver")
+```
+
+Use the same source as your analysis and copy the label from the `name` column. [Online function guide](https://reedliu.github.io/genekitr/reference.html#listbiosamples)
+
 #### Compare tissue eQTLs for a gene
 
 Check whether the same allele has similar effects in the tissues you plan to study. Run `genQtl()` to see the supported names. Short names such as `"blood"` work directly. A broad name such as `"brain"` lists the matching regions.

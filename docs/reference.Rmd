@@ -217,6 +217,23 @@ compareId(benchmark, tool_a = "genekitr-v2", tool_b = "genekitr-v1")
 
 # Gene expression and evidence {#gene-expression-and-evidence}
 
+## listBiosamples — find tissue and cell names {#listbiosamples}
+
+Search the labels used by a data source. Copy the `name` column into `tissue` or `cell`.
+
+```{r listbiosamples, eval=FALSE}
+listBiosamples("liver")
+listBiosamples("brain", source = "qtl")
+listBiosamples("T cell", source = "immune")
+listBiosamples("C2C12", source = "bind", org = "mouse", id = "Yy1")
+
+genExpr("FADS1", atlas = "gtex", tissue = "liver")
+```
+
+Omit the search term to browse a source. Use `source = "reg"` and a regulator symbol to list its perturbation biosamples. For binding, set `id` to the regulator and match the TSS `window` used in `genBind()`. For developmental mouse brain, set `id` to the gene measured.
+
+The analysis functions accept case-insensitive labels and unique partial names. If a phrase matches multiple labels, enter the one you want. If the spelling is close, use the suggested label. `genExpr()` accepts `tissue` for GTEx, developmental or fetal data and `cell` for immune, single-cell, DICE or fetal data.
+
 ## genExpr — look up expression across tissues, cell types or cohorts {#genexpr}
 
 Use `atlas` to select the data that answer your question. Use `org = "mouse"` when querying mouse data. Calls return data frames.
