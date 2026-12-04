@@ -102,6 +102,7 @@ regOnlineReference <- local({
                   effects = bind(upstream, "effects"),
                   edges = unique(bind(blocks, "edges")),
                   experiments = unique(bind(blocks, "experiments")),
+                  trrust = unique(dplyr::bind_rows(lapply(blocks, "[[", "trrust"))),
                   downstream = dplyr::bind_rows(c(list(template$effects[FALSE, ]), responses))))
     }
     stop("The online regulation release changed during the query. Try again.", call. = FALSE)

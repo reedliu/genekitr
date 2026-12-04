@@ -10,7 +10,7 @@
 #'   or \code{"full"} for one row per matching perturbation experiment.
 #' @param padj Adjusted P value cutoff for the differential expression results. Defaults to
 #'   0.05 and includes values strictly below the cutoff.
-#' @param direction Use \code{"upstream"} (default) to query CollecTRI regulators
+#' @param direction Use \code{"upstream"} (default) to query candidate regulators
 #'   of \code{id}, \code{"downstream"} to query expression responses after
 #'   perturbing \code{id}, or \code{"both"} to return both views.
 #' @param source Reference data source, \code{"gpsadb"} (default) or \code{"knocktf"}.
@@ -23,7 +23,11 @@
 #'   and adjusted P value. Columns with only missing values are omitted from
 #'   nonempty results. The \code{metadata} list-column contains the source and,
 #'   in the full table, the original study accession, PubMed ID and platform.
-#'   Use \code{tidyr::unnest_wider(x, metadata)} to expand it for a join.
+#'   Matched mouse rows also include \code{metadata$trrust} with the curated
+#'   direction and citations. Each citation gives its review status and records
+#'   whether it cites the same study when the experiment's PMID is available.
+#'   Reviewed citations include the species, model and condition.
+#'   Use \code{tidyr::unnest_wider(x, metadata)} to expand the study metadata.
 #'   The downstream simple table reports responding genes and gives
 #'   \code{changed}, the number of contrasts passing the cutoff.
 #'   The combined table labels each row with
@@ -34,13 +38,16 @@
 #'   queries, or \code{genekitr.reg_endpoint} to use a different query service.
 #'   The \code{provenance} attribute records coverage and the model used.
 #'   KnockTF results record \code{"knockTF"} as the source in \code{metadata}.
-#'   Mouse upstream results are based on measured expression responses to TF
-#'   perturbations. Unavailable study
-#'   metadata appear as \code{NA}, and mouse biosample filtering requires an annotated release.
+#'   Mouse candidates come from measured KnockTF responses, with literature
+#'   annotations from TRRUST v2 where available. Unavailable study metadata
+#'   appear as \code{NA}.
 #'
-#'   Lower expression after knockdown, knockout or CRISPRi supports a
-#'   curated activator. Higher expression supports a curated repressor.
-#'   Other methods and conflicting curated signs are counted as \code{other}.
+#'   \code{supporting} and \code{opposing} compare the expression response
+#'   after knockdown, knockout or CRISPRi with the curated direction. Lower
+#'   expression agrees with activation and higher expression agrees with repression.
+#'   The citation context describes the underlying model. A shared PMID
+#'   identifies evidence from the same study.
+#'   Responses without a comparable curated direction are counted as \code{other}.
 #'   If \code{tested} is zero, the response counts are \code{NA}.
 #'   A zero response count with \code{tested} above zero means that no
 #'   response passed the cutoff for that category. Different contrasts
@@ -60,6 +67,9 @@
 #' subset(x, dataset == "D26005")
 #' head(genReg("CDKN1A", direction = "downstream"))
 #' head(genReg("CDKN1A", direction = "both"))
+#' x <- genReg("Yy1", species = "mouse", cell = "Skeletal muscle",
+#'             direction = "downstream", output = "full")
+#' x$metadata[[match("Id4", x$gene)]]$trrust
 #' }
 genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05,
                    direction = c("upstream", "downstream", "both"),
@@ -134,7 +144,9 @@ genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05,
   if (output == "full") {
     metadata <- Map(list, source = rep(source_label, nrow(result)), pmid = result$pmid,
                     platform = result$platform, accession = result$accession)
-    result[c("pmid", "platform", "accession")] <- NULL
+    matches <- which(lengths(result$trrust) > 0L)
+    for (i in matches) metadata[[i]]$trrust <- result$trrust[[i]]
+    result[intersect(c("pmid", "platform", "accession", "trrust"), names(result))] <- NULL
   } else {
     metadata <- rep(list(list(source = source_label)), nrow(result))
   }
@@ -179,11 +191,17 @@ regDirection <- function(reference, studies, genes, padj, output, direction) {
     candidates <- unique(tested[c("gene", "regulator", "collectri")])
   }
   full <- tested[!is.na(tested$padj) & tested$padj < padj, , drop = FALSE]
+  curated <- full$collectri
+  if (mouse && NROW(reference$trrust)) {
+    full <- dplyr::left_join(full, reference$trrust, by = c("dataset", "regulator", "gene"),
+                             relationship = "many-to-one")
+    curated <- full$trrust_direction
+  }
   loss <- full$perturbation %in% c("Knock_down", "Knock_out", "CRISPRi")
-  expected <- unname(c(activation = -1L, repression = 1L)[full$collectri])
+  expected <- unname(c(activation = -1L, repression = 1L)[curated])
   agrees <- sign(full$log2fc) == expected
   full$evidence <- dplyr::case_when(
-    !loss | is.na(expected) | full$log2fc == 0 ~ "other",
+    !loss | is.na(expected) | !is.finite(full$log2fc) | full$log2fc == 0 ~ "other",
     agrees ~ "supporting",
     TRUE ~ "opposing"
   )
@@ -194,7 +212,8 @@ regDirection <- function(reference, studies, genes, padj, output, direction) {
       order(by_query, full$padj, full$gene, full$dataset)
     fields <- c("gene", "regulator", "regulator_ensembl", "collectri", "evidence",
                   "cell", "tissue", "method", "n_samples", "n_control", "n_treated",
-                  "log2fc", "padj", "dataset", "pmid", "platform", "accession")
+                  "log2fc", "padj", "dataset", "pmid", "platform", "accession",
+                  intersect("trrust", names(full)))
     for (column in setdiff(c("pmid", "platform", "accession"), names(full))) {
       full[[column]] <- rep(NA_character_, nrow(full))
     }
@@ -219,7 +238,8 @@ regDirection <- function(reference, studies, genes, padj, output, direction) {
   }
   if (upstream) {
     if (mouse) {
-      result <- result[order(match(result$gene, genes), -result$other,
+      changed <- result$supporting + result$opposing + result$other
+      result <- result[order(match(result$gene, genes), -changed,
                              -result$tested, result$regulator), , drop = FALSE]
       return(regMouseSymbols(result, tested, studies))
     }

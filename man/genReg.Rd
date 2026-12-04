@@ -26,7 +26,7 @@ or \code{"full"} for one row per matching perturbation experiment.}
 \item{padj}{Adjusted P value cutoff for the differential expression results. Defaults to
 0.05 and includes values strictly below the cutoff.}
 
-\item{direction}{Use \code{"upstream"} (default) to query CollecTRI regulators
+\item{direction}{Use \code{"upstream"} (default) to query candidate regulators
 of \code{id}, \code{"downstream"} to query expression responses after
 perturbing \code{id}, or \code{"both"} to return both views.}
 
@@ -42,7 +42,11 @@ A data frame. The simple table gives the curated direction,
   and adjusted P value. Columns with only missing values are omitted from
   nonempty results. The \code{metadata} list-column contains the source and,
   in the full table, the original study accession, PubMed ID and platform.
-  Use \code{tidyr::unnest_wider(x, metadata)} to expand it for a join.
+  Matched mouse rows also include \code{metadata$trrust} with the curated
+  direction and citations. Each citation gives its review status and records
+  whether it cites the same study when the experiment's PMID is available.
+  Reviewed citations include the species, model and condition.
+  Use \code{tidyr::unnest_wider(x, metadata)} to expand the study metadata.
   The downstream simple table reports responding genes and gives
   \code{changed}, the number of contrasts passing the cutoff.
   The combined table labels each row with
@@ -59,13 +63,16 @@ By default, queries use the Genekitr online reference, which combines
   queries, or \code{genekitr.reg_endpoint} to use a different query service.
   The \code{provenance} attribute records coverage and the model used.
   KnockTF results record \code{"knockTF"} as the source in \code{metadata}.
-  Mouse upstream results are based on measured expression responses to TF
-  perturbations. Unavailable study
-  metadata appear as \code{NA}, and mouse biosample filtering requires an annotated release.
+  Mouse candidates come from measured KnockTF responses, with literature
+  annotations from TRRUST v2 where available. Unavailable study metadata
+  appear as \code{NA}.
 
-  Lower expression after knockdown, knockout or CRISPRi supports a
-  curated activator. Higher expression supports a curated repressor.
-  Other methods and conflicting curated signs are counted as \code{other}.
+  \code{supporting} and \code{opposing} compare the expression response
+  after knockdown, knockout or CRISPRi with the curated direction. Lower
+  expression agrees with activation and higher expression agrees with repression.
+  The citation context describes the underlying model. A shared PMID
+  identifies evidence from the same study.
+  Responses without a comparable curated direction are counted as \code{other}.
   If \code{tested} is zero, the response counts are \code{NA}.
   A zero response count with \code{tested} above zero means that no
   response passed the cutoff for that category. Different contrasts
@@ -82,6 +89,9 @@ x <- genReg("CDKN1A", cell = "iPSCs", output = "full")
 subset(x, dataset == "D26005")
 head(genReg("CDKN1A", direction = "downstream"))
 head(genReg("CDKN1A", direction = "both"))
+x <- genReg("Yy1", species = "mouse", cell = "Skeletal muscle",
+            direction = "downstream", output = "full")
+x$metadata[[match("Id4", x$gene)]]$trrust
 }
 }
 \seealso{
