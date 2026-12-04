@@ -21,7 +21,7 @@ test_that("genReg joins study metadata and distinguishes absent tests from zero 
     expect_identical(source, "gpsadb")
     reference
   })
-  simple <- genReg(" a ", cell = "hct116")
+  simple <- genReg(" a ", cell = "hct116", source = "gpsadb", direction = "upstream")
   expect_equal(unlist(subset(simple, regulator == "ACT")[c("tested", "supporting", "opposing", "other")],
                       use.names = FALSE),
                c(3L, 1L, 1L, 1L))
@@ -30,7 +30,7 @@ test_that("genReg joins study metadata and distinguishes absent tests from zero 
   expect_identical(subset(simple, regulator == "MIX")$other, 1L)
   expect_identical(subset(simple, regulator == "NONE")$tested, 0L)
   expect_identical(subset(simple, regulator == "NONE")$supporting, NA_integer_)
-  full <- genReg("A", cell = "hct116", output = "full")
+  full <- genReg("A", cell = "hct116", source = "gpsadb", direction = "upstream", output = "full")
   expect_equal(nrow(full), 5L)
   expect_true(all(vapply(full$metadata, function(study) {
     identical(study$cell, "HCT 116") && identical(study$n_treated, 2L)
@@ -46,7 +46,8 @@ test_that("genReg joins study metadata and distinguishes absent tests from zero 
 test_that("the bundled Genekitr preview resolves D26005 offline", {
   path <- system.file("extdata", "regulation", "reference.rds", package = "genekitr")
   withr::local_options(genekitr.reg_reference = path)
-  expect_message(x <- genReg("CDKN1A", cell = "iPSCs", output = "full"), "5 modeled GPSAdb datasets")
+  expect_message(x <- genReg("CDKN1A", cell = "iPSCs", direction = "upstream", output = "full"),
+                 "5 modeled GPSAdb datasets")
   row <- subset(x, dataset == "D26005")
   expect_identical(row$regulator, "CREBBP")
   expect_identical(row$metadata[[1L]]$accession, "GSE250567")
@@ -69,4 +70,37 @@ test_that("genReg finds downstream responses without curated edges", {
   both <- suppressMessages(genReg("CDKN1A", direction = "both"))
   expect_setequal(both$direction, c("upstream", "downstream"))
   expect_true(all(both$query == "CDKN1A"))
+})
+
+test_that("genReg combines database responses and flags overlapping contrasts", {
+  reference <- function(dataset, effect, padj, knocktf = FALSE) {
+    effects <- data.frame(gene = "A", dataset = dataset, log2fc = effect, padj = padj)
+    list(provenance = list(schema = 2L, resource = if (knocktf) "KnockTF" else "GPSAdb",
+                           version = paste0("release-", dataset)),
+         edges = data.frame(gene = "A", regulator = "B", collectri = "activation"),
+         experiments = data.frame(dataset = dataset, regulator = "B", status = "modeled",
+           cell = "HepG2", tissue = NA_character_, regulator_ensembl = "ENSG00000000001",
+           method = "shRNA", perturbation = "Knock_down", n_samples = 6L, n_control = 3L,
+           n_treated = 3L, gpsadb_candidate = if (knocktf) "D1;D99" else NA_character_),
+         effects = effects, downstream = effects)
+  }
+  withr::local_options(genekitr.reg_reference = NULL)
+  local_mocked_bindings(regOnlineReference = function(endpoint, genes, cell, direction, source, species) {
+    expect_identical(direction, "both")
+    if (source == "gpsadb") reference("D1", -2, 0.02) else reference("DataSet_02_01", 1, 0.01, TRUE)
+  })
+  result <- suppressMessages(genReg(c("b", "a")))
+  expect_identical(result$query, c("B", "A"))
+  expect_identical(result$direction, c("downstream", "upstream"))
+  expect_identical(result$source, rep("GPSAdb | knockTF", 2L))
+  expect_identical(result$top_source, rep("knockTF", 2L))
+  expect_equal(result$top_log2fc, c(1, 1))
+  expect_identical(result$supporting, c(1L, 1L))
+  expect_identical(result$opposing, c(1L, 1L))
+  expect_identical(result$overlap_candidate, c(TRUE, TRUE))
+  expect_named(attr(result, "provenance")$sources, c("GPSAdb", "knockTF"))
+  full <- suppressMessages(genReg(c("B", "A"), output = "full"))
+  expect_identical(full$source, rep(c("knockTF", "GPSAdb"), 2L))
+  expect_identical(full$overlap_candidate, rep(TRUE, 4L))
+  expect_identical(full$dataset, rep(c(NA_character_, "D1"), 2L))
 })

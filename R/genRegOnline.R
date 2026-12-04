@@ -22,7 +22,7 @@ regReadShard <- function(value) {
 }
 
 regOnlineReference <- local({
-  state <- NULL
+  states <- list()
 
   function(endpoint, genes, cell, direction, source = "gpsadb", species = "human") {
     if (!is.character(endpoint) || length(endpoint) != 1L || is.na(endpoint) ||
@@ -33,21 +33,22 @@ regOnlineReference <- local({
                        if (source == "knocktf") "/knocktf" else "")
     mouse <- species == "mouse"
     if (mouse) endpoint <- paste0(endpoint, "/mouse")
+    state <- states[[endpoint]]
     hash <- function(gene) substr(digest::digest(gene, algo = "xxhash32", serialize = FALSE), 1L, 2L)
     partitions <- unique(vapply(genes, hash, character(1L), USE.NAMES = FALSE))
 
     for (attempt in seq_len(2L)) {
-      if (!identical(state$endpoint, endpoint) || Sys.time() >= state$expires) {
+      if (is.null(state) || Sys.time() >= state$expires) {
         index <- regRequest(endpoint, "manifest")
         if (!is.character(index$version) || length(index$version) != 1L ||
             !grepl("^[0-9]{4}[.][0-9]{2}[.][0-9]{2}-[0-9a-f]{12}$", index$version) ||
             !identical(index$provenance$schema, 2L)) {
           stop("The online regulation release has an invalid manifest.", call. = FALSE)
         }
-        cache <- if (identical(state$endpoint, endpoint) && identical(state$index$version, index$version)) {
+        cache <- if (identical(state$index$version, index$version)) {
           state$cache
         } else list()
-        state <<- list(endpoint = endpoint, index = index, expires = Sys.time() + 300, cache = cache)
+        state <- list(index = index, expires = Sys.time() + 300, cache = cache)
       }
       index <- state$index
       if (mouse && length(cell) && identical(index$provenance$metadata_experiments, 0L)) {
@@ -77,7 +78,8 @@ regOnlineReference <- local({
       regulators <- if (direction == "upstream") list() else
         fetch("downstream-index", intersect(partitions, unlist(index[["downstream-index"]])), 32L)
       if (is.null(upstream) || is.null(regulators)) {
-        state <<- NULL
+        state <- NULL
+        states[[endpoint]] <<- NULL
         next
       }
 
@@ -95,9 +97,12 @@ regOnlineReference <- local({
       datasets <- unique(downstream_studies$dataset[selected])
       responses <- fetch("downstream", datasets, 4L)
       if (is.null(responses)) {
-        state <<- NULL
+        state <- NULL
+        states[[endpoint]] <<- NULL
         next
       }
+      recent <- c(states[setdiff(names(states), endpoint)], stats::setNames(list(state), endpoint))
+      states <<- utils::tail(recent, 3L)
       return(list(provenance = c(index$provenance, list(version = index$version)),
                   effects = bind(upstream, "effects"),
                   edges = unique(bind(blocks, "edges")),

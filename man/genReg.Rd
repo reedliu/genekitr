@@ -9,8 +9,8 @@ genReg(
   cell = NULL,
   output = c("simple", "full"),
   padj = 0.05,
-  direction = c("upstream", "downstream", "both"),
-  source = c("gpsadb", "knocktf"),
+  direction = c("both", "upstream", "downstream"),
+  source = c("all", "gpsadb", "knocktf"),
   species = c("human", "mouse")
 )
 }
@@ -26,11 +26,13 @@ or \code{"full"} for one row per matching perturbation experiment.}
 \item{padj}{Adjusted P value cutoff for the differential expression results. Defaults to
 0.05 and includes values strictly below the cutoff.}
 
-\item{direction}{Use \code{"upstream"} (default) to query candidate regulators
+\item{direction}{Use \code{"upstream"} to query candidate regulators
 of \code{id}, \code{"downstream"} to query expression responses after
-perturbing \code{id}, or \code{"both"} to return both views.}
+perturbing \code{id}, or \code{"both"} (default) to return both views.}
 
-\item{source}{Reference data source, \code{"gpsadb"} (default) or \code{"knocktf"}.}
+\item{source}{Use \code{"all"} (default), \code{"gpsadb"}, or \code{"knocktf"}.
+Human queries can combine both sources. A configured local reference
+supplies its own source.}
 
 \item{species}{Organism, \code{"human"} (default) or \code{"mouse"}. Mouse queries use KnockTF.}
 }
@@ -40,6 +42,11 @@ A data frame. \code{"simple"} summarizes each gene and regulator pair.
   adjusted P value among contrasts passing the cutoff. \code{tested} and
   \code{changed} count tested and significant contrasts. \code{"full"}
   gives individual effects, adjusted P values and study metadata.
+  When sources are combined, \code{source} lists databases with a significant
+  response in the simple table and identifies each database in the full table.
+  \code{top_source} identifies the database for \code{top_log2fc} when both
+  sources have a significant response. \code{overlap_candidate} flags known
+  candidate matches between returned GPSAdb and KnockTF contrasts.
   Both tables prioritize pairs with a significant response and a literature
   reference within each query, then order by adjusted P value.
   Matched mouse rows expose TRRUST direction, PMID and reviewed model in
@@ -55,8 +62,10 @@ Look up candidate regulators of a gene or genes that respond
 when the selected gene is perturbed.
 }
 \details{
-By default, queries use the Genekitr online reference, which combines
-  CollecTRI with differential expression recalculated from GPSAdb counts using edgeR.
+Human queries combine GPSAdb differential expression recalculated
+  with edgeR, published KnockTF results, and CollecTRI literature directions.
+  Response counts describe database contrasts. Candidate overlaps are kept
+  for comparison because the original sample groups may differ.
   Set the R option \code{genekitr.reg_reference} to a local reference file for offline
   queries, or \code{genekitr.reg_endpoint} to use a different query service.
   The \code{provenance} attribute records coverage and the model used.
@@ -84,11 +93,12 @@ By default, queries use the Genekitr online reference, which combines
 }
 \examples{
 \donttest{
-head(genReg("CDKN1A"))
-x <- genReg("CDKN1A", cell = "iPSCs", output = "full")
+x <- genReg(c("CDKN1A", "TP53"))
+head(subset(x, query == "TP53" & direction == "upstream"))
+x <- genReg("CDKN1A", cell = "iPSCs", direction = "upstream",
+            source = "gpsadb", output = "full")
 subset(x, dataset == "D26005")
 head(genReg("CDKN1A", direction = "downstream"))
-head(genReg("CDKN1A", direction = "both"))
 x <- genReg("Yy1", species = "mouse", cell = "Skeletal muscle",
             direction = "downstream")
 head(subset(x, !is.na(literature_pmid)))

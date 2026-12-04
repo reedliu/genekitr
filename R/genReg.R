@@ -10,10 +10,12 @@
 #'   or \code{"full"} for one row per matching perturbation experiment.
 #' @param padj Adjusted P value cutoff for the differential expression results. Defaults to
 #'   0.05 and includes values strictly below the cutoff.
-#' @param direction Use \code{"upstream"} (default) to query candidate regulators
+#' @param direction Use \code{"upstream"} to query candidate regulators
 #'   of \code{id}, \code{"downstream"} to query expression responses after
-#'   perturbing \code{id}, or \code{"both"} to return both views.
-#' @param source Reference data source, \code{"gpsadb"} (default) or \code{"knocktf"}.
+#'   perturbing \code{id}, or \code{"both"} (default) to return both views.
+#' @param source Use \code{"all"} (default), \code{"gpsadb"}, or \code{"knocktf"}.
+#'   Human queries can combine both sources. A configured local reference
+#'   supplies its own source.
 #' @param species Organism, \code{"human"} (default) or \code{"mouse"}. Mouse queries use KnockTF.
 #'
 #' @return A data frame. \code{"simple"} summarizes each gene and regulator pair.
@@ -21,6 +23,11 @@
 #'   adjusted P value among contrasts passing the cutoff. \code{tested} and
 #'   \code{changed} count tested and significant contrasts. \code{"full"}
 #'   gives individual effects, adjusted P values and study metadata.
+#'   When sources are combined, \code{source} lists databases with a significant
+#'   response in the simple table and identifies each database in the full table.
+#'   \code{top_source} identifies the database for \code{top_log2fc} when both
+#'   sources have a significant response. \code{overlap_candidate} flags known
+#'   candidate matches between returned GPSAdb and KnockTF contrasts.
 #'   Both tables prioritize pairs with a significant response and a literature
 #'   reference within each query, then order by adjusted P value.
 #'   Matched mouse rows expose TRRUST direction, PMID and reviewed model in
@@ -30,8 +37,10 @@
 #'   Varying cell and method labels stay visible in the full table. Use
 #'   \code{tidyr::unnest_wider(x, metadata)} to expand the study metadata.
 #'   Combined queries label each row with its \code{query} and \code{direction}.
-#' @details By default, queries use the Genekitr online reference, which combines
-#'   CollecTRI with differential expression recalculated from GPSAdb counts using edgeR.
+#' @details Human queries combine GPSAdb differential expression recalculated
+#'   with edgeR, published KnockTF results, and CollecTRI literature directions.
+#'   Response counts describe database contrasts. Candidate overlaps are kept
+#'   for comparison because the original sample groups may differ.
 #'   Set the R option \code{genekitr.reg_reference} to a local reference file for offline
 #'   queries, or \code{genekitr.reg_endpoint} to use a different query service.
 #'   The \code{provenance} attribute records coverage and the model used.
@@ -62,24 +71,26 @@
 #' @export
 #' @examples
 #' \donttest{
-#' head(genReg("CDKN1A"))
-#' x <- genReg("CDKN1A", cell = "iPSCs", output = "full")
+#' x <- genReg(c("CDKN1A", "TP53"))
+#' head(subset(x, query == "TP53" & direction == "upstream"))
+#' x <- genReg("CDKN1A", cell = "iPSCs", direction = "upstream",
+#'             source = "gpsadb", output = "full")
 #' subset(x, dataset == "D26005")
 #' head(genReg("CDKN1A", direction = "downstream"))
-#' head(genReg("CDKN1A", direction = "both"))
 #' x <- genReg("Yy1", species = "mouse", cell = "Skeletal muscle",
 #'             direction = "downstream")
 #' head(subset(x, !is.na(literature_pmid)))
 #' }
 genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05,
-                   direction = c("upstream", "downstream", "both"),
-                   source = c("gpsadb", "knocktf"), species = c("human", "mouse")) {
+                   direction = c("both", "upstream", "downstream"),
+                   source = c("all", "gpsadb", "knocktf"), species = c("human", "mouse")) {
   species <- match.arg(species)
-  source <- if (missing(source) && species == "mouse") "knocktf" else match.arg(source)
-  if (species == "mouse" && source != "knocktf") {
+  source <- match.arg(source)
+  if (species == "mouse" && source == "gpsadb") {
     stop("Use the KnockTF source for mouse queries.", call. = FALSE)
   }
   output <- match.arg(output)
+  default_direction <- missing(direction)
   direction <- match.arg(direction)
   if (!is.character(id) || !is.null(dim(id)) || !length(id) || anyNA(id)) {
     stop("Supply one or more gene symbols.", call. = FALSE)
@@ -99,15 +110,28 @@ genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05,
     stop("'padj' must be a number greater than 0 and at most 1.", call. = FALSE)
   }
 
-  reference <- if (!is.null(getOption("genekitr.reg_reference"))) {
-    regReference()
+  if (!is.null(getOption("genekitr.reg_reference"))) {
+    reference <- regReference()
+    local_source <- if (identical(reference$provenance$resource, "KnockTF")) "knocktf" else "gpsadb"
+    if (source != "all" && source != local_source) {
+      stop("The local regulation reference uses source '", local_source, "'.", call. = FALSE)
+    }
+    if (default_direction && identical(reference$provenance$schema, 1L)) direction <- "upstream"
+    sources <- local_source
   } else {
+    sources <- if (species == "mouse") "knocktf" else
+      if (source == "all") c("gpsadb", "knocktf") else source
     endpoint <- getOption("genekitr.reg_endpoint",
                           "https://genekitgulation-lhqgnjsyas.cn-shenzhen.fcapp.run")
-    regOnlineReference(endpoint, genes, cell, direction, source, species)
-  }
-  if (source == "knocktf" && !identical(reference$provenance$resource, "KnockTF")) {
-    stop("Select a KnockTF reference for a KnockTF query.", call. = FALSE)
+    if (length(sources) > 1L) message("Looking up regulation evidence in GPSAdb and KnockTF.")
+    references <- lapply(sources, function(database) {
+      ref <- regOnlineReference(endpoint, genes, cell, direction, database, species)
+      if (database == "knocktf" && !identical(ref$provenance$resource, "KnockTF")) {
+        stop("The online reference does not match source 'knocktf'.", call. = FALSE)
+      }
+      ref
+    })
+    reference <- if (length(sources) == 1L) references[[1L]] else regCombineReferences(references)
   }
   reference_species <- reference$provenance$species
   if (is.null(reference_species)) reference_species <- "human"
@@ -124,13 +148,16 @@ genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05,
     message("Genekitr regulation preview. ", reference$provenance$modeled, " modeled GPSAdb datasets.")
   }
 
+  source_labels <- unname(c(gpsadb = "GPSAdb", knocktf = "knockTF")[sources])
+  combined <- length(source_labels) > 1L
   studies <- reference$experiments[reference$experiments$status == "modeled", , drop = FALSE]
+  if (!combined) studies$source <- rep(source_labels, nrow(studies))
   if (length(cell)) {
     studies <- studies[regCellKey(studies$cell) %in% regCellKey(cell), , drop = FALSE]
   }
   directions <- if (direction == "both") c("upstream", "downstream") else direction
   tables <- lapply(directions, function(view) {
-    table <- regDirection(reference, studies, genes, padj, output, view)
+    table <- regDirection(reference, studies, genes, padj, output, view, combined)
     if (direction == "both") {
       table$query <- if (view == "upstream") table$gene else table$regulator
       table$direction <- rep(view, nrow(table))
@@ -139,10 +166,13 @@ genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05,
     table
   })
   result <- dplyr::bind_rows(tables)
+  if (direction == "both") {
+    result <- result[order(match(toupper(result$query), genes), match(result$direction, directions)), , drop = FALSE]
+  }
   rownames(result) <- NULL
-  source_label <- if (identical(reference$provenance$resource, "KnockTF")) "knockTF" else "GPSAdb"
   if (output == "full") {
-    metadata <- Map(list, source = rep(source_label, nrow(result)), pmid = result$pmid,
+    row_source <- if (combined) result$source else rep(source_labels, nrow(result))
+    metadata <- Map(list, source = row_source, pmid = result$pmid,
                     platform = result$platform, accession = result$accession)
     matches <- which(lengths(result$trrust) > 0L)
     for (i in matches) metadata[[i]]$trrust <- result$trrust[[i]]
@@ -162,14 +192,37 @@ genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05,
     result <- result[!vapply(result, function(column) all(is.na(column)), logical(1L))]
   }
   attr(result, "provenance") <- c(reference$provenance,
-                                 list(query_source = source_label, padj = padj,
+                                 list(query_source = source_labels, padj = padj,
                                       cell = cell, direction = direction))
   result
 }
 
 regCellKey <- function(label) gsub("[[:space:]]+", "", toupper(label))
 
-regDirection <- function(reference, studies, genes, padj, output, direction) {
+regCombineReferences <- function(references) {
+  gpsadb <- references[[1L]]
+  knocktf <- references[[2L]]
+  gpsadb$experiments$source <- rep("GPSAdb", nrow(gpsadb$experiments))
+  knocktf$experiments$source <- rep("knockTF", nrow(knocktf$experiments))
+  experiments <- dplyr::bind_rows(gpsadb$experiments, knocktf$experiments)
+  if (anyDuplicated(experiments$dataset)) {
+    stop("The combined regulation references have duplicate contrast IDs.", call. = FALSE)
+  }
+  edges <- unique(dplyr::bind_rows(gpsadb$edges, knocktf$edges))
+  if (anyDuplicated(edges[c("gene", "regulator")])) {
+    edges <- dplyr::summarise(edges, collectri = {
+      signs <- unique(.data$collectri[!is.na(.data$collectri)])
+      if (length(signs) > 1L) "mixed" else signs[1L]
+    }, .by = c("gene", "regulator"))
+  }
+  list(provenance = list(species = "human", sources = list(GPSAdb = gpsadb$provenance,
+                                                           knockTF = knocktf$provenance)),
+       experiments = experiments, edges = edges,
+       effects = dplyr::bind_rows(gpsadb$effects, knocktf$effects),
+       downstream = dplyr::bind_rows(gpsadb$downstream, knocktf$downstream))
+}
+
+regDirection <- function(reference, studies, genes, padj, output, direction, combined) {
   upstream <- direction == "upstream"
   mouse <- identical(reference$provenance$species, "mouse")
   if (upstream) {
@@ -214,6 +267,9 @@ regDirection <- function(reference, studies, genes, padj, output, direction) {
     agrees ~ "supporting",
     TRUE ~ "opposing"
   )
+  if (combined) {
+    full$overlap_candidate <- regOverlapCandidates(full)
+  }
   annotated <- which(lengths(full$trrust) > 0L)
   by_query <- if (upstream) match(full$gene, genes) else match(full$regulator, genes)
 
@@ -236,7 +292,10 @@ regDirection <- function(reference, studies, genes, padj, output, direction) {
     for (column in setdiff(c("pmid", "platform", "accession"), names(full))) {
       full[[column]] <- rep(NA_character_, nrow(full))
     }
-    if (identical(reference$provenance$resource, "KnockTF")) {
+    if (combined) {
+      fields <- append(fields, c("source", "overlap_candidate"), after = 2L)
+      full$dataset[full$source == "knockTF"] <- NA_character_
+    } else if (identical(reference$provenance$resource, "KnockTF")) {
       fields <- setdiff(fields, "dataset")
     }
     result <- full[sort_by, fields, drop = FALSE]
@@ -252,6 +311,14 @@ regDirection <- function(reference, studies, genes, padj, output, direction) {
                              top_log2fc = dplyr::first(.data$log2fc),
                              min_padj = dplyr::first(.data$padj),
                              .by = c("gene", "regulator"))
+  if (combined) {
+    sources <- dplyr::summarise(full,
+      top_source = if (dplyr::n_distinct(.data$source) > 1L) dplyr::first(.data$source) else NA_character_,
+      overlap_candidate = if (any(.data$overlap_candidate, na.rm = TRUE)) TRUE else NA,
+      source = paste(sort(unique(.data$source)), collapse = " | "),
+      .by = c("gene", "regulator"))
+    counts <- dplyr::left_join(counts, sources, by = c("gene", "regulator"))
+  }
   result <- dplyr::left_join(candidates, denominator, by = c("gene", "regulator"))
   result <- dplyr::left_join(result, counts, by = c("gene", "regulator"))
   result$tested[is.na(result$tested)] <- 0L
@@ -273,10 +340,28 @@ regDirection <- function(reference, studies, genes, padj, output, direction) {
   query <- if (upstream) result$gene else result$regulator
   result <- result[order(match(query, genes), is.na(result$min_padj), !curated_pair,
                          result$min_padj, -abs(result$top_log2fc), result$gene, result$regulator), , drop = FALSE]
-  front <- c("gene", "regulator", "top_log2fc", "min_padj", "supporting", "opposing", "collectri",
+  front <- c("gene", "regulator", intersect(c("source", "overlap_candidate"), names(result)),
+             "top_log2fc", "min_padj", intersect("top_source", names(result)), "supporting", "opposing", "collectri",
              intersect(c("trrust_direction", "literature_pmid", "literature_context", "shared_pmid"), names(result)))
   result <- result[c(front, setdiff(names(result), front))]
   if (mouse) regMouseSymbols(result, tested, studies) else result
+}
+
+regOverlapCandidates <- function(responses) {
+  marked <- rep(NA, nrow(responses))
+  if (!"gpsadb_candidate" %in% names(responses)) return(marked)
+  knocktf <- which(responses$source == "knockTF" & !is.na(responses$gpsadb_candidate))
+  gpsadb <- which(responses$source == "GPSAdb")
+  if (!length(knocktf) || !length(gpsadb)) return(marked)
+
+  keys <- with(responses[gpsadb, ], paste(gene, regulator, dataset))
+  candidates <- strsplit(responses$gpsadb_candidate[knocktf], ";", fixed = TRUE)
+  candidate_rows <- rep(knocktf, lengths(candidates))
+  candidate_keys <- paste(responses$gene[candidate_rows], responses$regulator[candidate_rows],
+                          unlist(candidates, use.names = FALSE))
+  matching <- match(candidate_keys, keys, nomatch = 0L)
+  marked[c(candidate_rows[matching > 0L], gpsadb[matching])] <- TRUE
+  marked
 }
 
 regLiterature <- function(annotations) {
