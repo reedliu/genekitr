@@ -145,7 +145,7 @@ subset(up, regulator == "JUN")
 
 以 `JUN` 为例，`5/16` 表示 16 个有校正 P 值的对比中，有 5 个达到默认阈值 `padj < 0.05`。在这 5 个对比里，TP53 表达有 3 次上升、2 次下降。`source` 显示这些显著响应来自 GPSAdb 和 KnockTF。
 
-CollecTRI 给 `JUN → TP53` 的文献方向标为抑制。按这个预期，削弱 JUN 后，TP53 应会上调。`literature_fit` 把可比较的失活扰动按响应方向计数，这里是 3 次一致、2 次相反。要判断哪次实验适合做参照，可以接着按细胞和方法筛选。
+CollecTRI 给 `JUN → TP53` 的文献方向标为抑制。按这个预期，削弱 JUN 后，TP53 应会上调。`direction_agreement`（早期内测版叫 `literature_fit`）按显著且可比较的扰动对比计数，这里是 3 个方向一致、2 个方向相反。要判断哪个对比适合做参照，可以接着按细胞和方法筛选。
 
 ## 打开原始实验，看看方向在哪里变了 {#evidence}
 
@@ -161,7 +161,7 @@ subset(e, evidence_type == "Perturbation",
 head(subset(e, source == "CollecTRI", select = c(pmid, original_url)), 3)
 ```
 
-`regEvidence()` 的 `Perturbation` 行带有实验模型、方法和效应量，`Literature` 行带有关系引文。点 `original_url` 可查原始数据或论文。GPSAdb 行还带有 `dataset_url`，可打开对应的对比页。
+`regEvidence()` 的 `Perturbation` 行带有实验模型、方法和效应量，其中 `supporting` 和 `opposing` 对应简表中的 `agree` 和 `disagree`。`Literature` 行列出数据库为该关系关联的文献。点 `original_url` 可查原始数据或论文。GPSAdb 行还带有 `dataset_url`，可打开对应的对比页。
 
 ## 多个 GEO 编号是否代表多项研究？ {#shared-study}
 

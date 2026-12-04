@@ -1554,7 +1554,7 @@ GPSAdb 和 KnockTF 的实验记录放到一起，再拿 CollecTRI
 <span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">subset</span>(up, regulator <span class="sc">==</span> <span class="st">&quot;JUN&quot;</span>)</span></code></pre></div>
 <div data-pagedtable="false">
 <script data-pagedtable-source type="application/json">
-{"columns":[{"label":[""],"name":["_rn_"],"type":[""],"align":["left"]},{"label":["gene"],"name":[1],"type":["chr"],"align":["left"]},{"label":["regulator"],"name":[2],"type":["chr"],"align":["left"]},{"label":["response"],"name":[3],"type":["chr"],"align":["left"]},{"label":["significant"],"name":[4],"type":["chr"],"align":["left"]},{"label":["source"],"name":[5],"type":["chr"],"align":["left"]},{"label":["literature"],"name":[6],"type":["chr"],"align":["left"]},{"label":["literature_fit"],"name":[7],"type":["chr"],"align":["left"]}],"data":[{"1":"TP53","2":"JUN","3":"3 up / 2 down","4":"5/16","5":"GPSAdb | knockTF","6":"CollecTRI / repression","7":"3 agree / 2 disagree","_rn_":"3"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+{"columns":[{"label":[""],"name":["_rn_"],"type":[""],"align":["left"]},{"label":["gene"],"name":[1],"type":["chr"],"align":["left"]},{"label":["regulator"],"name":[2],"type":["chr"],"align":["left"]},{"label":["response"],"name":[3],"type":["chr"],"align":["left"]},{"label":["significant"],"name":[4],"type":["chr"],"align":["left"]},{"label":["source"],"name":[5],"type":["chr"],"align":["left"]},{"label":["literature"],"name":[6],"type":["chr"],"align":["left"]},{"label":["direction_agreement"],"name":[7],"type":["chr"],"align":["left"]}],"data":[{"1":"TP53","2":"JUN","3":"3 up / 2 down","4":"5/16","5":"GPSAdb | knockTF","6":"CollecTRI / repression","7":"3 agree / 2 disagree","_rn_":"3"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
   </script>
 </div>
 <p>以 <code>JUN</code> 为例，<code>5/16</code> 表示 16 个有校正 P
@@ -1563,9 +1563,7 @@ GPSAdb 和 KnockTF 的实验记录放到一起，再拿 CollecTRI
 显示这些显著响应来自 GPSAdb 和 KnockTF。</p>
 <p>CollecTRI 给 <code>JUN → TP53</code>
 的文献方向标为抑制。按这个预期，削弱 JUN 后，TP53
-应会上调。<code>literature_fit</code>
-把可比较的失活扰动按响应方向计数，这里是 3 次一致、2
-次相反。要判断哪次实验适合做参照，可以接着按细胞和方法筛选。</p>
+应会上调。<code>direction_agreement</code>（早期内测版叫 <code>literature_fit</code>）按显著且可比较的扰动对比计数，这里是 3 个方向一致、2 个方向相反。要判断哪个对比适合做参照，可以接着按细胞和方法筛选。</p>
 <div id="evidence" class="section level2" number="2.1">
 <h2><span class="header-section-number">2.1</span>
 打开原始实验，看看方向在哪里变了</h2>
@@ -1590,7 +1588,7 @@ T 细胞对比 GSE46333</a></p>
   </script>
 </div>
 <p><code>regEvidence()</code> 的 <code>Perturbation</code>
-行带有实验模型、方法和效应量，<code>Literature</code> 行带有关系引文。点
+行带有实验模型、方法和效应量，其中 <code>supporting</code> 和 <code>opposing</code> 对应简表中的 <code>agree</code> 和 <code>disagree</code>。<code>Literature</code> 行列出数据库为该关系关联的文献。点
 <code>original_url</code> 可查原始数据或论文。GPSAdb 行还带有
 <code>dataset_url</code>，可打开对应的对比页。</p>
 </div>
@@ -1654,7 +1652,7 @@ ENCSR017PRS</a></p>
 <span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="fu">subset</span>(m, regulator <span class="sc">==</span> <span class="st">&quot;Yy1&quot;</span>)</span></code></pre></div>
 <div data-pagedtable="false">
 <script data-pagedtable-source type="application/json">
-{"columns":[{"label":[""],"name":["_rn_"],"type":[""],"align":["left"]},{"label":["gene"],"name":[1],"type":["chr"],"align":["left"]},{"label":["regulator"],"name":[2],"type":["chr"],"align":["left"]},{"label":["response"],"name":[3],"type":["chr"],"align":["left"]},{"label":["significant"],"name":[4],"type":["chr"],"align":["left"]},{"label":["literature"],"name":[5],"type":["chr"],"align":["left"]},{"label":["literature_fit"],"name":[6],"type":["chr"],"align":["left"]},{"label":["literature_pmid"],"name":[7],"type":["chr"],"align":["left"]},{"label":["literature_context"],"name":[8],"type":["chr"],"align":["left"]}],"data":[{"1":"Id4","2":"Yy1","3":"1 up / 0 down","4":"1/1","5":"TRRUST / repression","6":"1 agree / 0 disagree","7":"17640524","8":"Oligodendrocyte lineage (different model)","_rn_":"1"},{"1":"Tcf4","2":"Yy1","3":"0 up / 1 down","4":"1/1","5":"TRRUST / repression","6":"0 agree / 1 disagree","7":"17640524","8":"Oligodendrocyte lineage (different model)","_rn_":"94"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+{"columns":[{"label":[""],"name":["_rn_"],"type":[""],"align":["left"]},{"label":["gene"],"name":[1],"type":["chr"],"align":["left"]},{"label":["regulator"],"name":[2],"type":["chr"],"align":["left"]},{"label":["response"],"name":[3],"type":["chr"],"align":["left"]},{"label":["significant"],"name":[4],"type":["chr"],"align":["left"]},{"label":["literature"],"name":[5],"type":["chr"],"align":["left"]},{"label":["direction_agreement"],"name":[6],"type":["chr"],"align":["left"]},{"label":["literature_pmid"],"name":[7],"type":["chr"],"align":["left"]},{"label":["literature_context"],"name":[8],"type":["chr"],"align":["left"]}],"data":[{"1":"Id4","2":"Yy1","3":"1 up / 0 down","4":"1/1","5":"TRRUST / repression","6":"1 agree / 0 disagree","7":"17640524","8":"Oligodendrocyte lineage (different model)","_rn_":"1"},{"1":"Tcf4","2":"Yy1","3":"0 up / 1 down","4":"1/1","5":"TRRUST / repression","6":"0 agree / 1 disagree","7":"17640524","8":"Oligodendrocyte lineage (different model)","_rn_":"94"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
   </script>
 </div>
 <p>同一个骨骼肌敲除对比中，<code>Id4</code> 上调，<code>Tcf4</code>
