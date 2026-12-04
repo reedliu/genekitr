@@ -9,7 +9,7 @@ genQtl(
   tissue,
   rsid = NULL,
   n = 10,
-  output = c("simple", "full"),
+  output = c("simple", "full", "compare"),
   org = c("human", "mouse")
 )
 }
@@ -24,10 +24,14 @@ or \code{"Whole_Blood"}. For mouse use \code{"Liver"}.}
 
 \item{n}{Number of variants per tissue, ranked by nominal P value.
 Use \code{Inf} for all records. With \code{rsid}, all matching alleles
-are shown. Mouse rows are transcript traits ordered by reported LRS.}
+are shown. For \code{output = "compare"}, this is the total number of
+variants, ranked by tissue coverage and then smallest nominal P value.
+Mouse rows are transcript traits ordered by reported LRS.}
 
 \item{output}{Use \code{"simple"} for the association table or
-\code{"full"} for additional source identifiers and coordinates.}
+\code{"full"} for additional source identifiers and coordinates.
+Human \code{"compare"} aligns the same GRCh38 variant and alleles
+across all requested tissues.}
 
 \item{org}{Use \code{"human"} for GTEx v8 or \code{"mouse"} for GeneNetwork
 BXD liver RNA-seq under chow diet.}
@@ -41,8 +45,10 @@ A data frame. \code{nes} is the normalized effect size for the
   records the dataset, assembly and source endpoints.
   For mouse, the table reports the peak marker, its likelihood ratio
   statistic (\code{lrs}), the source additive effect and the mean expression
-  in log2 RPKM. The first mouse query downloads the trait catalogue and
-  caches the required columns.
+  in log2 RPKM. \code{peak_location} describes chromosome agreement and
+  \code{distance_mb} gives the absolute difference from the reported
+  gene position for same-chromosome peaks. The first mouse query downloads
+  and caches the required trait data.
 }
 \description{
 Query human cis-eQTLs from GTEx v8 or mouse linkage peaks from BXD liver.
@@ -52,17 +58,19 @@ A tissue with no matching significant record has missing effect
   and P values. An API error stops the query. The reported tissue median
   summarizes expression across genotypes. The effect estimates are fitted
   separately for each tissue.
-  Mouse rows summarize the linkage peak reported for each transcript trait.
-  Interpret its LRS and additive effect on the GeneNetwork scale.
+  GTEx queries cover significant cis-eQTLs. Mouse labels describe the
+  location of reported peaks. Use a study-specific significance threshold
+  and distance rule to classify mouse eQTLs as cis or trans.
 }
 \examples{
 \donttest{
 genQtl("FADS1", c("Liver", "Whole Blood"), n = 3)
 genQtl("FADS1", c("Liver", "Whole Blood"), rsid = "rs174546")
+genQtl("FADS1", c("Liver", "Whole Blood"), output = "compare")
 genQtl("Fads1", "Liver", org = "mouse", output = "full")
 }
 }
 \seealso{
-\code{\link{genExpr}()}, \code{\link{annotateSnp}()}\cr
+\code{\link{plotQtl}()}, \code{\link{genExpr}()}, \code{\link{annotateSnp}()}\cr
   \href{https://reedliu.github.io/genekitr/reference.html#genqtl}{Online function guide}
 }

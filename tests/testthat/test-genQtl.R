@@ -41,6 +41,40 @@ test_that("genQtl ranks across pages and preserves tissue and allele evidence", 
   expect_error(genQtl("FADS1", "unknown tissue"), "Unknown GTEx v8 tissue")
 })
 
+test_that("genQtl comparison matches alleles and retains unreported tissue pairs", {
+  shared <- "chr11_10_C_T_b38"
+  second_allele <- "chr11_10_C_G_b38"
+  variants <- data.frame(gencodeId = "ENSG00000149485.18",
+    tissueSiteDetailId = c("Liver", "Whole_Blood", "Liver"),
+    variantId = c(shared, shared, second_allele), snpId = "rs174546",
+    pValue = c(1e-4, 1e-3, 1e-12), nes = c(-0.4, 0.2, 0.8))
+  local_mocked_bindings(
+    contextGtexGene = function(...) data.frame(gencodeId = "ENSG00000149485.18", geneSymbol = "FADS1"),
+    qtlGtexRows = function(endpoint, query = NULL) {
+      switch(endpoint,
+        "dataset/tissueSiteDetail" = data.frame(tissueSiteDetailId = c("Liver", "Whole_Blood"),
+                                               tissueSiteDetail = c("Liver", "Whole Blood")),
+        "expression/medianGeneExpression" = data.frame(),
+        "dataset/variant" = unique(variants[c("snpId", "variantId")]),
+        "association/singleTissueEqtl" = variants)
+    }
+  )
+  x <- genQtl("FADS1", c("Liver", "Whole Blood"), n = 1, output = "compare")
+  expect_identical(x$variant, rep(shared, 2L))
+  expect_equal(x$nes, c(-0.4, 0.2))
+  y <- genQtl("FADS1", c("Liver", "Whole Blood"), output = "compare")
+  expect_identical(y$variant, rep(c(shared, second_allele), each = 2L))
+  expect_identical(y$rsid, rep("rs174546", 4L))
+  expect_identical(y$effect_allele, c("T", "T", "G", "G"))
+  expect_equal(y$nes, c(-0.4, 0.2, 0.8, NA_real_))
+  expect_true(is.na(y$p[4L]))
+  expect_identical(y$status[4L], "no_significant_record")
+  exact <- genQtl("FADS1", c("Liver", "Whole Blood"), rsid = "rs174546", n = 1, output = "compare")
+  expect_identical(exact, y)
+  expect_no_warning(ggplot2::ggplot_build(plotQtl(y)))
+  expect_no_warning(ggplot2::ggplot_build(plotQtl(y, type = "locus")))
+})
+
 test_that("genQtl checks that a paginated result is complete", {
   local_mocked_bindings(contextJson = function(...) list(
     data = data.frame(x = 1L), paging_info = list(page = 0L, numberOfPages = 1L, totalNumberOfItems = 2L)
@@ -65,6 +99,12 @@ test_that("mouse genQtl preserves transcript-specific BXD linkage evidence", {
   expect_identical(x$transcript, traits$transcript[1:2])
   expect_identical(x$status, c("peak_reported", "no_peak_reported"))
   expect_equal(x$marker_mb, c(32.43, NA))
+  expect_identical(x$peak_location, c("same_chromosome", "no_peak_reported"))
+  expect_equal(x$distance_mb, c(22.25, NA_real_))
+  different <- genQtl("Fads2", "Liver", org = "mouse")
+  expect_identical(different$peak_location, "different_chromosomes")
+  expect_true(is.na(different$distance_mb))
+  expect_no_warning(ggplot2::ggplot_build(plotQtl(x)))
   expect_identical(attr(x, "provenance")$dataset, "NIA-AgBXD-Liv_CD-rna-seq-0818")
   one <- genQtl("ENSMUST00000010807.1", "liver", org = "mouse")
   expect_identical(one$peak_marker, "rsm10000014140")

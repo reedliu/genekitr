@@ -15,8 +15,17 @@ qtlBxd <- function(gene, tissue, n, output) {
   result <- traits[found[seq_len(min(n, length(found)))], , drop = FALSE]
   result$tissue <- "Liver"
   result$status <- ifelse(is.na(result$lrs), "no_peak_reported", "peak_reported")
+  chromosomes <- c(as.character(seq_len(19L)), "X", "Y")
+  known_chr <- result$gene_chr %in% chromosomes & result$marker_chr %in% chromosomes
+  same_chr <- result$status == "peak_reported" & known_chr & result$gene_chr == result$marker_chr
+  result$peak_location <- ifelse(
+    result$status == "no_peak_reported", "no_peak_reported",
+    ifelse(!known_chr, "chromosome_unavailable",
+           ifelse(same_chr, "same_chromosome", "different_chromosomes"))
+  )
+  result$distance_mb <- ifelse(same_chr, abs(result$marker_mb - result$gene_mb), NA_real_)
   columns <- c("gene", "tissue", "transcript", "peak_marker", "lrs",
-               "additive", "mean_log2_rpkm", "status")
+               "additive", "mean_log2_rpkm", "status", "peak_location", "distance_mb")
   if (output == "full") columns <- c(columns, "gene_chr", "gene_mb", "marker_chr", "marker_mb")
   result <- result[columns]
   rownames(result) <- NULL

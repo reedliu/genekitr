@@ -9,9 +9,13 @@
 #' @param rsid Optional human dbSNP rsID to check in the selected tissues.
 #' @param n Number of variants per tissue, ranked by nominal P value.
 #'   Use \code{Inf} for all records. With \code{rsid}, all matching alleles
-#'   are shown. Mouse rows are transcript traits ordered by reported LRS.
+#'   are shown. For \code{output = "compare"}, this is the total number of
+#'   variants, ranked by tissue coverage and then smallest nominal P value.
+#'   Mouse rows are transcript traits ordered by reported LRS.
 #' @param output Use \code{"simple"} for the association table or
 #'   \code{"full"} for additional source identifiers and coordinates.
+#'   Human \code{"compare"} aligns the same GRCh38 variant and alleles
+#'   across all requested tissues.
 #' @param org Use \code{"human"} for GTEx v8 or \code{"mouse"} for GeneNetwork
 #'   BXD liver RNA-seq under chow diet.
 #' @return A data frame. \code{nes} is the normalized effect size for the
@@ -22,24 +26,28 @@
 #'   records the dataset, assembly and source endpoints.
 #'   For mouse, the table reports the peak marker, its likelihood ratio
 #'   statistic (\code{lrs}), the source additive effect and the mean expression
-#'   in log2 RPKM. The first mouse query downloads the trait catalogue and
-#'   caches the required columns.
+#'   in log2 RPKM. \code{peak_location} describes chromosome agreement and
+#'   \code{distance_mb} gives the absolute difference from the reported
+#'   gene position for same-chromosome peaks. The first mouse query downloads
+#'   and caches the required trait data.
 #' @details A tissue with no matching significant record has missing effect
 #'   and P values. An API error stops the query. The reported tissue median
 #'   summarizes expression across genotypes. The effect estimates are fitted
 #'   separately for each tissue.
-#'   Mouse rows summarize the linkage peak reported for each transcript trait.
-#'   Interpret its LRS and additive effect on the GeneNetwork scale.
-#' @seealso \code{\link{genExpr}()}, \code{\link{annotateSnp}()}\cr
+#'   GTEx queries cover significant cis-eQTLs. Mouse labels describe the
+#'   location of reported peaks. Use a study-specific significance threshold
+#'   and distance rule to classify mouse eQTLs as cis or trans.
+#' @seealso \code{\link{plotQtl}()}, \code{\link{genExpr}()}, \code{\link{annotateSnp}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#genqtl}{Online function guide}
 #' @examples
 #' \donttest{
 #' genQtl("FADS1", c("Liver", "Whole Blood"), n = 3)
 #' genQtl("FADS1", c("Liver", "Whole Blood"), rsid = "rs174546")
+#' genQtl("FADS1", c("Liver", "Whole Blood"), output = "compare")
 #' genQtl("Fads1", "Liver", org = "mouse", output = "full")
 #' }
 #' @export
-genQtl <- function(gene, tissue, rsid = NULL, n = 10, output = c("simple", "full"),
+genQtl <- function(gene, tissue, rsid = NULL, n = 10, output = c("simple", "full", "compare"),
                    org = c("human", "mouse")) {
   org <- match.arg(org)
   if (!is.character(gene) || length(gene) != 1L || !is.null(dim(gene)) || anyNA(gene) || !nzchar(trimws(gene))) {
@@ -60,6 +68,7 @@ genQtl <- function(gene, tissue, rsid = NULL, n = 10, output = c("simple", "full
   output <- match.arg(output)
   if (org == "mouse") {
     if (!is.null(rsid)) stop("The 'rsid' filter is available for human GTEx queries.", call. = FALSE)
+    if (output == "compare") stop("Use 'simple' or 'full' for BXD liver queries.", call. = FALSE)
     return(qtlBxd(trimws(gene), tissue, n, output))
   }
   annotation <- contextGtexGene(trimws(gene))
@@ -108,9 +117,17 @@ genQtl <- function(gene, tissue, rsid = NULL, n = 10, output = c("simple", "full
     stop("GTEx returned unexpected association records.", call. = FALSE)
   }
 
+  if (output == "compare" && is.null(requested) && nrow(hits)) {
+    joined <- split(seq_len(nrow(hits)), hits$variantId)
+    coverage <- lengths(joined)
+    min_p <- vapply(joined, function(i) min(hits$pValue[i]), numeric(1L))
+    ranked <- order(-coverage, min_p, names(joined))
+    requested <- names(joined)[utils::head(ranked, min(n, length(ranked)))]
+  }
+
   result <- dplyr::bind_rows(lapply(seq_along(tissue_ids), function(i) {
     selected <- which(hits$tissueSiteDetailId == tissue_ids[i])
-    if (is.null(rsid)) {
+    if (is.null(requested)) {
       ranked <- selected[order(hits$pValue[selected], hits$variantId[selected])]
       ranked <- ranked[seq_len(min(n, length(ranked)))]
       variant <- if (length(ranked)) hits$variantId[ranked] else NA_character_
@@ -123,8 +140,12 @@ genQtl <- function(gene, tissue, rsid = NULL, n = 10, output = c("simple", "full
     if (any(!is.na(variant) & (lengths(alleles) != 5L | !endsWith(variant, "_b38")))) {
       stop("GTEx returned unexpected GRCh38 variant IDs.", call. = FALSE)
     }
+    identifiers <- as.character(hits$snpId %||% NA_character_)[ranked]
+    if (output == "compare" && is.null(rsid) && length(requested)) {
+      identifiers <- as.character(hits$snpId %||% NA_character_)[match(variant, hits$variantId)]
+    }
     data.frame(gene = annotation$geneSymbol, tissue = tissues$tissueSiteDetail[i],
-               rsid = if (!is.null(rsid)) rsid else as.character(hits$snpId %||% NA_character_)[ranked],
+               rsid = if (!is.null(rsid)) rsid else identifiers,
                effect_allele = vapply(alleles, "[", character(1L), 4L),
                nes = as.numeric(hits$nes %||% NA_real_)[ranked],
                p = as.numeric(hits$pValue %||% NA_real_)[ranked], median_tpm = median_tpm[i],
@@ -132,6 +153,11 @@ genQtl <- function(gene, tissue, rsid = NULL, n = 10, output = c("simple", "full
                ref = vapply(alleles, "[", character(1L), 3L),
                variant = variant, gene_id = annotation$gencodeId)
   }))
+  if (output == "compare") {
+    result <- result[order(match(result$variant, requested),
+                           match(result$tissue, tissues$tissueSiteDetail)), , drop = FALSE]
+    rownames(result) <- NULL
+  }
   if (output == "simple") result[c("ref", "variant", "gene_id")] <- NULL
   attr(result, "provenance") <- list(dataset = "gtex_v8", assembly = "GRCh38",
                                     associations = "https://gtexportal.org/api/v2/association/singleTissueEqtl",
