@@ -13,6 +13,8 @@
 #'   come from the Genekitr release. CollecTRI PubMed links are looked up in
 #'   OmniPath when you request the pair, including self-regulatory relationships.
 #' @seealso \code{\link{genReg}()}
+#'   \cr
+#'   \href{https://reedliu.github.io/genekitr/genreg.html#evidence}{Online function guide}
 #' @export
 #' @examples
 #' \donttest{

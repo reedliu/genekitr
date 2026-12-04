@@ -33,4 +33,6 @@ regEvidence(x, gene = "TP53", regulator = "JUN")
 }
 \seealso{
 \code{\link{genReg}()}
+  \cr
+  \href{https://reedliu.github.io/genekitr/genreg.html#evidence}{Online function guide}
 }

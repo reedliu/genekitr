@@ -65,7 +65,7 @@
 #'   Downstream queries require a release built with transcriptome-wide results.
 #' @seealso \code{\link{regEvidence}()}, \code{\link{genExpr}()}
 #'   \cr
-#'   \href{https://reedliu.github.io/genekitr/reference.html#genreg}{Online function guide}
+#'   \href{https://reedliu.github.io/genekitr/genreg.html}{Online function guide}
 #' @export
 #' @examples
 #' \donttest{

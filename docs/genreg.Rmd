@@ -1,0 +1,173 @@
+---
+title: "genReg() 基因调控查询"
+subtitle: "从候选调控因子到原始扰动实验"
+author: "Yunze"
+date: "`r format(Sys.Date(), '%Y-%m-%d')`"
+output:
+  html_document:
+    theme: flatly
+    highlight: tango
+    toc: true
+    toc_depth: 3
+    toc_float:
+      collapsed: false
+      smooth_scroll: true
+    number_sections: true
+    code_folding: hide
+    df_print: paged
+    fig_caption: true
+    self_contained: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  fig.align = "center",
+  fig.width = 8,
+  fig.height = 5.5,
+  dpi = 300,
+  comment = "#>"
+)
+```
+
+```{css, echo=FALSE}
+.main-container {
+  max-width: 1180px !important;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 15px;
+  line-height: 1.75;
+  color: #2c3e50;
+}
+
+h1.title {
+  font-weight: 700;
+  color: #1a252f;
+  margin-top: 20px;
+}
+
+h1, h2, h3 {
+  font-weight: 600;
+  color: #1f4e78;
+  margin-top: 1.4em;
+}
+
+.callout-box {
+  padding: 14px 18px;
+  margin: 16px 0;
+  border-left: 4px solid #2b7bba;
+  background-color: #f4f8fb;
+  border-radius: 4px;
+}
+
+pre {
+  border-radius: 6px;
+  border: 1px solid #e1e8ed;
+}
+```
+
+# 开始查询 {#start}
+
+用 `genReg()` 查一个基因的候选调控因子，或查看扰动该基因后哪些基因的表达发生变化。给候选关系加上样本条件后，可用 `regEvidence()` 追到实验、数据集和论文。
+
+```{r install, eval=FALSE}
+# 已用 CRAN 版的用户可在单独的 R 项目库中安装内测版
+remotes::install_github("reedliu/genekitr", ref = "feat/gene-context-evidence",
+                        upgrade = "never")
+```
+
+```{r load}
+library(genekitr)
+```
+
+| 想回答的问题 | `direction` | 输入基因的位置 |
+| --- | --- | --- |
+| 哪些因子可能调控我的基因？ | `"upstream"` | `gene` |
+| 扰动我的基因后，哪些基因表达改变？ | `"downstream"` | `regulator` |
+| 同时看这两组结果 | `"both"`（默认） | 结合 `direction` 读取 |
+
+```{r both}
+x <- genReg("TP53", direction = "both", progress = FALSE)
+as.data.frame(table(direction = x$direction))
+```
+
+可把单个符号换成向量，如 `genReg(c("CDKN1A", "TP53"))`。人类默认读取 GPSAdb 与 KnockTF，参考 CollecTRI 方向。小鼠通过 `species = "mouse"` 使用 KnockTF 和已匹配的 TRRUST 文献。输入使用该物种的基因符号。[GPSAdb](https://gpsadb.gzdlab.com/) · [KnockTF](https://doi.org/10.1093/nar/gkad1016) · [CollecTRI](https://doi.org/10.1093/nar/gkad841) · [TRRUST](https://doi.org/10.1093/nar/gkx1013)
+
+# 读懂简表 {#summary}
+
+```{r human}
+up <- subset(x, direction == "upstream" & gene == "TP53")
+head(up, 6)
+```
+
+| 字段 | 含义 |
+| --- | --- |
+| `gene`、`regulator` | 响应基因和被扰动的候选调控因子。 |
+| `response` | 显著对比中，响应基因表达上调和下调的次数。 |
+| `significant` | 显著对比数 / 有校正 P 值的对比数。默认阈值为 `padj < 0.05`。 |
+| `source` | 多库查询时，显示有显著响应的扰动数据库。 |
+| `literature` | 文献库整理的激活、抑制或混合方向。 |
+| `literature_fit` | 可比较的失活扰动中，响应方向与文献预期一致或相反的次数。 |
+| `literature_pmid`、`literature_context` | 小鼠匹配到 TRRUST 时提供引文和可用的实验背景。 |
+
+`EZH2` 与 `TP53` 这一行的 `20/37` 表示 37 个可检验的实验对比中有 20 个显著。TP53 上调 8 次、下调 12 次。CollecTRI 整理的方向为抑制，因而在可比较的失活扰动中，TP53 上调与文献预期一致。
+
+<div class="callout-box">
+人类上游查询先从 CollecTRI 收录的关系中选候选因子。下游表达变化可能来自直接或间接响应。同一研究可包含多个对比，或同时收录在两个库中。用样本、方法和原始研究编号判断结果是否适用于自己的研究。
+</div>
+
+# 按样本查看小鼠结果 {#mouse}
+
+```{r mouse}
+m <- suppressMessages(genReg(c("Yy1", "Id4", "Tcf4"), species = "mouse",
+                             cell = "Skeletal muscle", progress = FALSE))
+subset(m, direction == "upstream" & regulator == "Yy1" & gene %in% c("Id4", "Tcf4"))
+```
+
+骨骼肌里的 `Yy1` 敲除使 `Id4` 上调，方向与整理的抑制关系一致。`Tcf4` 下调，方向与文献预期相反。两条关系都引用少突胶质细胞研究，`different model` 标出了实验背景的差异。[骨骼肌实验 GSE39009](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE39009) · [少突胶质细胞研究](https://pubmed.ncbi.nlm.nih.gov/17640524/)
+
+# 追到原始实验和论文 {#evidence}
+
+用 `regEvidence(x, gene, regulator)` 打开选定关系。表中的 `Perturbation` 行是实验对比，`Literature` 行是关系引文。`original_url` 指向原始数据或论文，GPSAdb 的 `dataset_url` 还可打开该库的对比详情。
+
+```{r evidence}
+e <- regEvidence(x, gene = "TP53", regulator = "TP53")
+subset(e, dataset == "D21900",
+       select = c(source, dataset, accession, pmid, log2fc, padj))
+head(subset(e, source == "CollecTRI", select = c(source, pmid, original_url)), 3)
+```
+
+`D21900` 是 MDA-MB-231 的 TP53 siRNA 对比。其 GEO 原始编号是 `GSE68248`，实验论文 PMID 是 `27347849`。按 `source == "CollecTRI"` 可查看该基因对的文献记录。[GPSAdb D21900](https://gpsadb.gzdlab.com/dataset/D21900) · [GEO GSE68248](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE68248)
+
+```{r mouse-evidence}
+em <- regEvidence(m, gene = "Id4", regulator = "Yy1")
+em[c("evidence_type", "source", "pmid", "log2fc", "context", "original_url")]
+```
+
+# 查看实验明细或导出 {#export}
+
+| 目的 | 设置 |
+| --- | --- |
+| 按基因对筛选结果 | `output = "simple"`，默认 |
+| 每条显著实验对比一行 | `output = "full"` |
+| 只查一种样本 | 例如 `cell = "IMR-90"` |
+| 只查一个扰动库 | `source = "gpsadb"` 或 `"knocktf"` |
+| 调整显著阈值 | 例如 `padj = 0.01` |
+| 在脚本中隐藏下载进度 | `progress = FALSE` |
+
+```{r export, eval=FALSE}
+full <- genReg("TP53", direction = "upstream", output = "full")
+attr(full, "provenance")
+write.csv(up, "TP53-upstream.csv", row.names = FALSE)
+write.csv(e, "TP53-evidence.csv", row.names = FALSE)
+```
+
+明细的 `log2fc` 比较扰动组与对照组。`overlap_candidate` 标出两个数据库可能重复收录的对比。`metadata` 保留原始编号等信息，可用 `tidyr::unnest_wider(full, metadata, names_sep = "_")` 展开。遇到暂时的网络中断，可在同一 R 会话重跑以复用已下载的数据。
+
+[返回 Genekitr 函数索引](https://reedliu.github.io/genekitr/reference.html) · [V2 快速入门](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md)

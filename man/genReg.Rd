@@ -108,5 +108,5 @@ head(subset(x, !is.na(literature_pmid)))
 \seealso{
 \code{\link{regEvidence}()}, \code{\link{genExpr}()}
   \cr
-  \href{https://reedliu.github.io/genekitr/reference.html#genreg}{Online function guide}
+  \href{https://reedliu.github.io/genekitr/genreg.html}{Online function guide}
 }
