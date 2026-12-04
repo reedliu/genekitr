@@ -26,6 +26,12 @@
 #'   counts significant, comparable perturbation contrasts whose response
 #'   agrees or disagrees with the direction expected from that annotation.
 #'   This column was named \code{literature_fit} in earlier V2 previews.
+#'   For EZH2 and TP53, \code{response} shows 8 up and 12 down. CollecTRI
+#'   annotates repression, so weakening EZH2 is expected to increase TP53
+#'   expression. The 8 up and 12 down contrasts therefore give 8 agree and
+#'   12 disagree in \code{direction_agreement}. For an annotated activator,
+#'   a decrease after weakening the regulator counts as agreement.
+#'   \code{direction_agreement} is missing when no contrasts can be compared.
 #'   \code{"full"} gives individual effects, adjusted P values and study metadata.
 #'   \code{source} lists databases with significant responses in the simple
 #'   table and identifies each database in the full table for combined queries.
