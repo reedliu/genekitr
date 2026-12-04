@@ -16,7 +16,7 @@ test_that("genReg joins study metadata and distinguishes absent tests from zero 
       log2fc = c(-2, 3, -1, 2, -1, -7, -2, -2), padj = c(rep(0.01, 7), 0.4))
   )
   withr::local_options(genekitr.reg_reference = NULL, genekitr.reg_endpoint = NULL)
-  local_mocked_bindings(regOnlineReference = function(endpoint, genes, cell, direction, source, species, progress) {
+  local_mocked_bindings(regOnlineReference = function(endpoint, genes, cell, direction, source, species, ...) {
     expect_identical(endpoint, "https://genekitgulation-lhqgnjsyas.cn-shenzhen.fcapp.run")
     expect_identical(source, "gpsadb")
     reference
@@ -87,7 +87,7 @@ test_that("genReg combines database responses and flags overlapping contrasts", 
          effects = effects, downstream = effects)
   }
   withr::local_options(genekitr.reg_reference = NULL)
-  local_mocked_bindings(regOnlineReference = function(endpoint, genes, cell, direction, source, species, progress) {
+  local_mocked_bindings(regOnlineReference = function(endpoint, genes, cell, direction, source, species, ...) {
     expect_identical(direction, "both")
     if (source == "gpsadb") reference("D1", -2, 0.02) else reference("DataSet_02_01", 1, 0.01, TRUE)
   })
@@ -103,4 +103,79 @@ test_that("genReg combines database responses and flags overlapping contrasts", 
   expect_identical(full$source, rep(c("knockTF", "GPSAdb"), 2L))
   expect_identical(full$overlap_candidate, rep(TRUE, 4L))
   expect_identical(full$dataset, rep(c(NA_character_, "D1"), 2L))
+})
+
+test_that("regulation downloads retry only failed requests and keep validated replies", {
+  seen <- list()
+  accepted <- integer()
+  retries <- 0L
+  local_mocked_bindings(regSendWave = function(endpoint, action, payloads, attempt, pool) {
+    seen[[length(seen) + 1L]] <<- unlist(payloads)
+    lapply(payloads, function(key) {
+      if (key == 2L && attempt == 1L) return(list(error = "Timeout with 0 bytes received"))
+      if (key == 3L && attempt < 3L) return(list(response = list(status_code = 503L)))
+      list(response = list(status_code = 200L, content = charToRaw(sprintf('{"key":%d}', key))))
+    })
+  })
+  accept <- function(i, response) {
+    expect_identical(i, response$key)
+    accepted <<- c(accepted, i)
+  }
+  expect_true(regTransfer("unused", "shards", as.list(1:4), accept,
+                          function() retries <<- retries + 1L, "downstream", NULL))
+  expect_identical(seen, list(1:3, 2:3, 3L, 4L))
+  expect_identical(accepted, 1:4)
+  expect_identical(retries, 2L)
+})
+
+test_that("regulation downloads stop at the quota and request a refresh on version changes", {
+  status <- 429L
+  calls <- 0L
+  local_mocked_bindings(regSendWave = function(...) {
+    calls <<- calls + 1L
+    list(list(response = list(status_code = status)))
+  })
+  fetch <- function() regTransfer("unused", "manifest", list(NULL), function(...) stop("accept"),
+                                  function() stop("retry"), "manifest", NULL)
+  expect_error(fetch(), "monthly download limit")
+  status <- 409L
+  expect_false(fetch())
+  expect_identical(calls, 2L)
+})
+
+test_that("genReg online requests resume from validated shards in the same session", {
+  genes <- paste0("GENE", 1:24)
+  keys <- unique(vapply(genes, function(gene) {
+    substr(digest::digest(gene, algo = "xxhash32", serialize = FALSE), 1L, 2L)
+  }, character(1L)))
+  seen <- character()
+  interrupted <- FALSE
+  template <- regReference()
+  shard <- lapply(template[c("edges", "effects", "experiments")], function(table) table[FALSE, ])
+  local_mocked_bindings(
+    regReadShard = function(value) shard,
+    regTransfer = function(endpoint, action, payloads, accept, on_retry, label, pool) {
+      if (action == "manifest") {
+        accept(1L, list(version = "2026.12.04-abcdef123456", provenance = list(schema = 2L),
+                        upstream = as.list(keys)))
+      } else {
+        for (i in seq_along(payloads)) {
+          request <- unlist(payloads[[i]]$keys, use.names = FALSE)
+          seen <<- c(seen, request)
+          accept(i, list(shards = stats::setNames(as.list(request), request)))
+          if (!interrupted) {
+            interrupted <<- TRUE
+            stop("Connection interrupted")
+          }
+        }
+      }
+      TRUE
+    }
+  )
+  download <- function() regOnlineReference("https://cache-resume.example", genes, NULL,
+                                              "upstream", "knocktf", "mouse")
+  expect_error(download(), "Connection interrupted")
+  expect_length(seen, 8L)
+  expect_equal(nrow(download()$effects), 0L)
+  expect_identical(seen, keys)
 })

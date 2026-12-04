@@ -68,6 +68,8 @@ Human queries combine GPSAdb differential expression recalculated
   for comparison because the original sample groups may differ.
   Set the R option \code{genekitr.reg_reference} to a local reference file for offline
   queries, or \code{genekitr.reg_endpoint} to use a different query service.
+  Online queries retry temporary download failures. Run the same query
+  again in the current R session to reuse downloaded data after an interruption.
   The \code{provenance} attribute records coverage and the model used.
   KnockTF results record \code{"knockTF"} as the source in \code{metadata}.
   Mouse candidates come from measured KnockTF responses, with literature

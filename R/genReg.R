@@ -41,6 +41,8 @@
 #'   for comparison because the original sample groups may differ.
 #'   Set the R option \code{genekitr.reg_reference} to a local reference file for offline
 #'   queries, or \code{genekitr.reg_endpoint} to use a different query service.
+#'   Online queries retry temporary download failures. Run the same query
+#'   again in the current R session to reuse downloaded data after an interruption.
 #'   The \code{provenance} attribute records coverage and the model used.
 #'   KnockTF results record \code{"knockTF"} as the source in \code{metadata}.
 #'   Mouse candidates come from measured KnockTF responses, with literature
@@ -131,6 +133,13 @@ genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05,
       on.exit(close(bar), add = TRUE)
     }
     shown <- 0
+    retry_shown <- FALSE
+    on_retry <- function() {
+      if (!is.null(bar) && !retry_shown) {
+        message("\nConnection interrupted. Retrying the affected requests.")
+        retry_shown <<- TRUE
+      }
+    }
     references <- lapply(seq_along(sources), function(i) {
       database <- sources[[i]]
       update <- function(fraction) {
@@ -140,7 +149,8 @@ genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05,
           shown <<- value
         }
       }
-      ref <- regOnlineReference(endpoint, genes, cell, direction, database, species, progress = update)
+      ref <- regOnlineReference(endpoint, genes, cell, direction, database, species,
+                                progress = update, on_retry = on_retry)
       if (database == "knocktf" && !identical(ref$provenance$resource, "KnockTF")) {
         stop("The online reference does not match source 'knocktf'.", call. = FALSE)
       }

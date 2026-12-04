@@ -1,5 +1,5 @@
-regHandle <- function(endpoint, action, payload) {
-  handle <- curl::new_handle(connecttimeout = 10, timeout = 45)
+regHandle <- function(endpoint, action, payload, attempt) {
+  handle <- curl::new_handle(connecttimeout = c(10, 15, 20)[attempt], timeout = 45)
   curl::handle_setopt(handle, url = paste0(endpoint, "/", action))
   if (!is.null(payload)) {
     curl::handle_setheaders(handle, "Content-Type" = "application/json")
@@ -19,53 +19,55 @@ regDecode <- function(response) {
   jsonlite::fromJSON(rawToChar(response$content), simplifyVector = FALSE)
 }
 
-regRequest <- function(endpoint, action, payload = NULL) {
-  regDecode(curl::curl_fetch_memory(paste0(endpoint, "/", action),
-                                   regHandle(endpoint, action, payload)))
-}
-
-regFetchBatches <- function(endpoint, version, group, batches, update) {
-  if (!length(batches)) return(list())
-  payload <- function(keys) list(version = version, group = group, keys = as.list(keys))
-  decode <- function(response, keys) {
-    if (is.null(response)) return(NULL)
-    if (!setequal(names(response$shards), keys)) {
-      stop("The online regulation service returned an incomplete batch.", call. = FALSE)
-    }
-    lapply(response$shards, regReadShard)
-  }
-  if (length(batches) == 1L) {
-    result <- decode(regRequest(endpoint, "shards", payload(batches[[1L]])), batches[[1L]])
-    update(1)
-    return(result)
-  }
-  pool <- curl::new_pool(total_con = 3L, host_con = 3L)
-  handles <- lapply(batches, function(keys) regHandle(endpoint, "shards", payload(keys)))
-  finished <- FALSE
-  on.exit(if (!finished) invisible(lapply(handles, curl::multi_cancel)), add = TRUE)
-  responses <- vector("list", length(batches))
-  errors <- character(length(batches))
-  completed <- 0L
-  for (i in seq_along(batches)) {
+regSendWave <- function(endpoint, action, payloads, attempt, pool) {
+  handles <- lapply(payloads, function(payload) regHandle(endpoint, action, payload, attempt))
+  on.exit(if (length(handles)) invisible(lapply(handles, curl::multi_cancel)))
+  replies <- vector("list", length(handles))
+  for (i in seq_along(handles)) {
     local({
       index <- i
-      done <- function(response) {
-        responses[[index]] <<- response
-        completed <<- completed + 1L
-        update(completed / length(batches))
-      }
-      fail <- function(message) errors[[index]] <<- message
-      curl::multi_add(handles[[index]], done = done, fail = fail, pool = pool)
+      curl::multi_add(handles[[index]],
+        done = function(response) replies[[index]] <<- list(response = response),
+        fail = function(message) replies[[index]] <<- list(error = message),
+        pool = pool)
     })
   }
   curl::multi_run(pool = pool)
-  finished <- TRUE
-  if (any(nzchar(errors))) stop(errors[which(nzchar(errors))[1L]], call. = FALSE)
-  if (any(vapply(responses, function(response) identical(response$status_code, 409L), logical(1L)))) {
-    return(NULL)
+  handles <- list()
+  replies
+}
+
+regTransfer <- function(endpoint, action, payloads, accept, on_retry, label, pool) {
+  indices <- seq_along(payloads)
+  for (wave in split(indices, ceiling(indices / 3L))) {
+    pending <- wave
+    for (attempt in seq_len(3L)) {
+      if (attempt > 1L) {
+        on_retry()
+        Sys.sleep(c(0.4, 1)[attempt - 1L])
+      }
+      replies <- regSendWave(endpoint, action, payloads[pending], attempt, pool)
+      status <- vapply(replies, function(reply) {
+        if (is.null(reply$response)) NA_integer_ else as.integer(reply$response$status_code)
+      }, integer(1L))
+      if (any(status == 409L, na.rm = TRUE)) return(FALSE)
+      retry <- is.na(status) | status %in% c(408L, 500L, 502L, 503L, 504L)
+      for (i in which(!retry & status == 200L)) {
+        accept(pending[i], regDecode(replies[[i]]$response))
+      }
+      rejected <- which(!retry & status != 200L)
+      if (length(rejected)) regDecode(replies[[rejected[1L]]]$response)
+      if (!any(retry)) break
+      if (attempt == 3L) {
+        failed <- which(retry)[1L]
+        reason <- if (is.na(status[failed])) replies[[failed]]$error else paste("HTTP", status[failed])
+        stop("Could not load ", label, " from the Genekitr service after 3 attempts (",
+             reason, "). Run the same query again to resume.", call. = FALSE)
+      }
+      pending <- pending[retry]
+    }
   }
-  blocks <- Map(function(response, keys) decode(regDecode(response), keys), responses, batches)
-  do.call(c, unname(blocks))
+  TRUE
 }
 
 regReadShard <- function(value) {
@@ -78,7 +80,7 @@ regOnlineReference <- local({
   states <- list()
 
   function(endpoint, genes, cell, direction, source = "gpsadb", species = "human",
-           progress = function(value) NULL) {
+           progress = function(value) NULL, on_retry = function() NULL) {
     if (!is.character(endpoint) || length(endpoint) != 1L || is.na(endpoint) ||
         !grepl("^(https://[^/]+|http://(127[.]0[.]0[.]1|localhost):[0-9]+)(/[^?#]*)?$", endpoint)) {
       stop("Set 'genekitr.reg_endpoint' to the Genekitr HTTPS service URL.", call. = FALSE)
@@ -88,12 +90,19 @@ regOnlineReference <- local({
     mouse <- species == "mouse"
     if (mouse) endpoint <- paste0(endpoint, "/mouse")
     state <- states[[endpoint]]
+    pool <- curl::new_pool(total_con = 3L, host_con = 3L)
+    save_state <- function() {
+      recent <- c(states[setdiff(names(states), endpoint)], stats::setNames(list(state), endpoint))
+      states <<- utils::tail(recent, 3L)
+    }
     hash <- function(gene) substr(digest::digest(gene, algo = "xxhash32", serialize = FALSE), 1L, 2L)
     partitions <- unique(vapply(genes, hash, character(1L), USE.NAMES = FALSE))
 
     for (attempt in seq_len(2L)) {
       if (is.null(state) || Sys.time() >= state$expires) {
-        index <- regRequest(endpoint, "manifest")
+        index <- NULL
+        regTransfer(endpoint, "manifest", list(NULL), function(i, response) index <<- response,
+                    on_retry, paste(source, "release information"), pool)
         if (!is.character(index$version) || length(index$version) != 1L ||
             !grepl("^[0-9]{4}[.][0-9]{2}[.][0-9]{2}-[0-9a-f]{12}$", index$version) ||
             !identical(index$provenance$schema, 2L)) {
@@ -103,6 +112,7 @@ regOnlineReference <- local({
           state$cache
         } else list()
         state <- list(index = index, expires = Sys.time() + 300, cache = cache)
+        save_state()
       }
       index <- state$index
       if (mouse && length(cell) && identical(index$provenance$metadata_experiments, 0L)) {
@@ -114,11 +124,25 @@ regOnlineReference <- local({
         collected <- cache[intersect(keys, names(cache))]
         pending <- setdiff(keys, names(collected))
         batches <- split(pending, ceiling(seq_along(pending) / batch_size))
-        blocks <- regFetchBatches(endpoint, index$version, group, batches, update)
-        if (is.null(blocks)) return(NULL)
-        collected <- c(collected, blocks)
-        keep <- c(cache[setdiff(names(cache), keys)], collected)
-        state$cache[[group]] <<- utils::tail(keep, if (group == "downstream") 96L else 128L)
+        payloads <- lapply(batches, function(batch) {
+          list(version = index$version, group = group, keys = as.list(batch))
+        })
+        completed <- 0L
+        accept <- function(i, response) {
+          if (!setequal(names(response$shards), batches[[i]])) {
+            stop("The online regulation service returned an incomplete batch.", call. = FALSE)
+          }
+          blocks <- lapply(response$shards, regReadShard)
+          collected <<- c(collected, blocks)
+          keep <- c(cache[setdiff(names(cache), keys)], collected)
+          state$cache[[group]] <<- utils::tail(keep, if (group == "downstream") 96L else 128L)
+          save_state()
+          completed <<- completed + 1L
+          update(completed / length(batches))
+        }
+        if (!regTransfer(endpoint, "shards", payloads, accept, on_retry, paste(source, group), pool)) {
+          return(NULL)
+        }
         as.list(collected[keys])
       }
 
@@ -152,8 +176,6 @@ regOnlineReference <- local({
         next
       }
       progress(1)
-      recent <- c(states[setdiff(names(states), endpoint)], stats::setNames(list(state), endpoint))
-      states <<- utils::tail(recent, 3L)
       return(list(provenance = c(index$provenance, list(version = index$version)),
                   effects = bind(upstream, "effects"),
                   edges = unique(bind(blocks, "edges")),
