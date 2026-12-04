@@ -22,7 +22,8 @@ test_that("genReg joins study metadata and distinguishes absent tests from zero 
     reference
   })
   simple <- genReg(" a ", cell = "hct116")
-  expect_equal(unlist(subset(simple, regulator == "ACT")[4:7], use.names = FALSE),
+  expect_equal(unlist(subset(simple, regulator == "ACT")[c("tested", "supporting", "opposing", "other")],
+                      use.names = FALSE),
                c(3L, 1L, 1L, 1L))
   expect_identical(subset(simple, regulator == "REP")$tested, 2L)
   expect_identical(subset(simple, regulator == "REP")$opposing, 0L)
@@ -31,13 +32,14 @@ test_that("genReg joins study metadata and distinguishes absent tests from zero 
   expect_identical(subset(simple, regulator == "NONE")$supporting, NA_integer_)
   full <- genReg("A", cell = "hct116", output = "full")
   expect_equal(nrow(full), 5L)
-  expect_true(all(full$cell == "HCT 116" & full$n_treated == 2L))
-  expect_identical(full$metadata[[1L]], list(source = "GPSAdb", pmid = NA_character_,
-                                            platform = NA_character_, accession = "GSE123"))
-  expect_identical(simple$metadata[[1L]], list(source = "GPSAdb"))
-  expect_false(any(c("accession", "accession_url", "study_title") %in% names(full)))
+  expect_true(all(vapply(full$metadata, function(study) {
+    identical(study$cell, "HCT 116") && identical(study$n_treated, 2L)
+  }, logical(1L))))
+  expect_identical(full$metadata[[1L]]$accession, "GSE123")
+  expect_identical(attr(simple, "provenance")$query_source, "GPSAdb")
+  expect_false(any(c("accession", "accession_url", "study_title", "regulator_ensembl", "cell") %in% names(full)))
   expect_identical(full$evidence[match(c("D1", "D2", "D3"), full$dataset)],
-                   c("supporting", "opposing", "other"))
+                   c("supporting", "opposing", "not_comparable"))
   expect_error(genReg("ENSG00000141510"), "human gene symbols")
 })
 
@@ -48,7 +50,8 @@ test_that("the bundled Genekitr preview resolves D26005 offline", {
   row <- subset(x, dataset == "D26005")
   expect_identical(row$regulator, "CREBBP")
   expect_identical(row$metadata[[1L]]$accession, "GSE250567")
-  expect_identical(as.integer(c(row$n_control, row$n_treated)), c(5L, 6L))
+  expect_identical(as.integer(c(row$n_control, row$metadata[[1L]]$n_control,
+                                row$n_treated, row$metadata[[1L]]$n_treated)), c(5L, 6L))
   expect_equal(row$log2fc, -1.7425, tolerance = 1e-4)
 })
 
@@ -59,7 +62,7 @@ test_that("genReg finds downstream responses without curated edges", {
   expect_setequal(down$dataset, c("D22430", "D25875"))
   expect_true(all(down$regulator == "CDKN1A" & down$gene != "CDKN1A"))
   expect_false("collectri" %in% names(down))
-  expect_true(all(down$evidence == "other"))
+  expect_true(all(down$evidence == "no_reference"))
   filtered <- suppressMessages(genReg("CDKN1A", cell = "IMR-90", direction = "downstream"))
   expect_true(nrow(filtered) > 0L && all(filtered$changed == 1L))
   expect_setequal(filtered$gene, down$gene[down$cell == "IMR-90"])

@@ -35,22 +35,20 @@ perturbing \code{id}, or \code{"both"} to return both views.}
 \item{species}{Organism, \code{"human"} (default) or \code{"mouse"}. Mouse queries use KnockTF.}
 }
 \value{
-A data frame. The simple table gives the curated direction,
-  the number of contrasts with a tested expression result, and counts of
-  supporting, opposing and other responses. The full table adds the cell
-  line, tissue, regulator Ensembl ID, perturbation method, sample counts, log2 fold change,
-  and adjusted P value. Columns with only missing values are omitted from
-  nonempty results. The \code{metadata} list-column contains the source and,
-  in the full table, the original study accession, PubMed ID and platform.
-  Matched mouse rows also include \code{metadata$trrust} with the curated
-  direction and citations. Each citation gives its review status and records
-  whether it cites the same study when the experiment's PMID is available.
-  Reviewed citations include the species, model and condition.
-  Use \code{tidyr::unnest_wider(x, metadata)} to expand the study metadata.
-  The downstream simple table reports responding genes and gives
-  \code{changed}, the number of contrasts passing the cutoff.
-  The combined table labels each row with
-  its \code{query} and \code{direction}.
+A data frame. \code{"simple"} summarizes each gene and regulator pair.
+  \code{top_log2fc} is the observed effect at \code{min_padj}, the lowest
+  adjusted P value among contrasts passing the cutoff. \code{tested} and
+  \code{changed} count tested and significant contrasts. \code{"full"}
+  gives individual effects, adjusted P values and study metadata.
+  Both tables prioritize pairs with a significant response and a literature
+  reference within each query, then order by adjusted P value.
+  Matched mouse rows expose TRRUST direction, PMID and reviewed model in
+  the main table. \code{shared_pmid} lists citations shared with the
+  perturbation study when present. The full table keeps original study
+  IDs, constant experiment fields and citation details in \code{metadata}.
+  Varying cell and method labels stay visible in the full table. Use
+  \code{tidyr::unnest_wider(x, metadata)} to expand the study metadata.
+  Combined queries label each row with its \code{query} and \code{direction}.
 }
 \description{
 Look up candidate regulators of a gene or genes that respond
@@ -72,7 +70,9 @@ By default, queries use the Genekitr online reference, which combines
   expression agrees with activation and higher expression agrees with repression.
   The citation context describes the underlying model. A shared PMID
   identifies evidence from the same study.
-  Responses without a comparable curated direction are counted as \code{other}.
+  \code{no_reference} marks responses without a curated relationship and
+  \code{not_comparable} marks curated responses without a comparable direction.
+  The simple table counts both as \code{other}.
   If \code{tested} is zero, the response counts are \code{NA}.
   A zero response count with \code{tested} above zero means that no
   response passed the cutoff for that category. Different contrasts
@@ -90,8 +90,8 @@ subset(x, dataset == "D26005")
 head(genReg("CDKN1A", direction = "downstream"))
 head(genReg("CDKN1A", direction = "both"))
 x <- genReg("Yy1", species = "mouse", cell = "Skeletal muscle",
-            direction = "downstream", output = "full")
-x$metadata[[match("Id4", x$gene)]]$trrust
+            direction = "downstream")
+head(subset(x, !is.na(literature_pmid)))
 }
 }
 \seealso{

@@ -16,22 +16,20 @@
 #' @param source Reference data source, \code{"gpsadb"} (default) or \code{"knocktf"}.
 #' @param species Organism, \code{"human"} (default) or \code{"mouse"}. Mouse queries use KnockTF.
 #'
-#' @return A data frame. The simple table gives the curated direction,
-#'   the number of contrasts with a tested expression result, and counts of
-#'   supporting, opposing and other responses. The full table adds the cell
-#'   line, tissue, regulator Ensembl ID, perturbation method, sample counts, log2 fold change,
-#'   and adjusted P value. Columns with only missing values are omitted from
-#'   nonempty results. The \code{metadata} list-column contains the source and,
-#'   in the full table, the original study accession, PubMed ID and platform.
-#'   Matched mouse rows also include \code{metadata$trrust} with the curated
-#'   direction and citations. Each citation gives its review status and records
-#'   whether it cites the same study when the experiment's PMID is available.
-#'   Reviewed citations include the species, model and condition.
-#'   Use \code{tidyr::unnest_wider(x, metadata)} to expand the study metadata.
-#'   The downstream simple table reports responding genes and gives
-#'   \code{changed}, the number of contrasts passing the cutoff.
-#'   The combined table labels each row with
-#'   its \code{query} and \code{direction}.
+#' @return A data frame. \code{"simple"} summarizes each gene and regulator pair.
+#'   \code{top_log2fc} is the observed effect at \code{min_padj}, the lowest
+#'   adjusted P value among contrasts passing the cutoff. \code{tested} and
+#'   \code{changed} count tested and significant contrasts. \code{"full"}
+#'   gives individual effects, adjusted P values and study metadata.
+#'   Both tables prioritize pairs with a significant response and a literature
+#'   reference within each query, then order by adjusted P value.
+#'   Matched mouse rows expose TRRUST direction, PMID and reviewed model in
+#'   the main table. \code{shared_pmid} lists citations shared with the
+#'   perturbation study when present. The full table keeps original study
+#'   IDs, constant experiment fields and citation details in \code{metadata}.
+#'   Varying cell and method labels stay visible in the full table. Use
+#'   \code{tidyr::unnest_wider(x, metadata)} to expand the study metadata.
+#'   Combined queries label each row with its \code{query} and \code{direction}.
 #' @details By default, queries use the Genekitr online reference, which combines
 #'   CollecTRI with differential expression recalculated from GPSAdb counts using edgeR.
 #'   Set the R option \code{genekitr.reg_reference} to a local reference file for offline
@@ -47,7 +45,9 @@
 #'   expression agrees with activation and higher expression agrees with repression.
 #'   The citation context describes the underlying model. A shared PMID
 #'   identifies evidence from the same study.
-#'   Responses without a comparable curated direction are counted as \code{other}.
+#'   \code{no_reference} marks responses without a curated relationship and
+#'   \code{not_comparable} marks curated responses without a comparable direction.
+#'   The simple table counts both as \code{other}.
 #'   If \code{tested} is zero, the response counts are \code{NA}.
 #'   A zero response count with \code{tested} above zero means that no
 #'   response passed the cutoff for that category. Different contrasts
@@ -68,8 +68,8 @@
 #' head(genReg("CDKN1A", direction = "downstream"))
 #' head(genReg("CDKN1A", direction = "both"))
 #' x <- genReg("Yy1", species = "mouse", cell = "Skeletal muscle",
-#'             direction = "downstream", output = "full")
-#' x$metadata[[match("Id4", x$gene)]]$trrust
+#'             direction = "downstream")
+#' head(subset(x, !is.na(literature_pmid)))
 #' }
 genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05,
                    direction = c("upstream", "downstream", "both"),
@@ -146,16 +146,24 @@ genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05,
                     platform = result$platform, accession = result$accession)
     matches <- which(lengths(result$trrust) > 0L)
     for (i in matches) metadata[[i]]$trrust <- result$trrust[[i]]
+    study_fields <- c("regulator_ensembl", "cell", "tissue", "method",
+                      "n_samples", "n_control", "n_treated")
+    for (field in study_fields) {
+      values <- result[[field]]
+      if (!is.null(values) && (field == "regulator_ensembl" || length(unique(values)) <= 1L)) {
+        for (i in which(!is.na(values))) metadata[[i]][[field]] <- values[[i]]
+        result[[field]] <- NULL
+      }
+    }
     result[intersect(c("pmid", "platform", "accession", "trrust"), names(result))] <- NULL
-  } else {
-    metadata <- rep(list(list(source = source_label)), nrow(result))
+    result$metadata <- metadata
   }
   if (nrow(result)) {
     result <- result[!vapply(result, function(column) all(is.na(column)), logical(1L))]
   }
-  result$metadata <- metadata
   attr(result, "provenance") <- c(reference$provenance,
-                                 list(padj = padj, cell = cell, direction = direction))
+                                 list(query_source = source_label, padj = padj,
+                                      cell = cell, direction = direction))
   result
 }
 
@@ -201,18 +209,29 @@ regDirection <- function(reference, studies, genes, padj, output, direction) {
   expected <- unname(c(activation = -1L, repression = 1L)[curated])
   agrees <- sign(full$log2fc) == expected
   full$evidence <- dplyr::case_when(
-    !loss | is.na(expected) | !is.finite(full$log2fc) | full$log2fc == 0 ~ "other",
+    is.na(curated) ~ "no_reference",
+    !loss | is.na(expected) | !is.finite(full$log2fc) | full$log2fc == 0 ~ "not_comparable",
     agrees ~ "supporting",
     TRUE ~ "opposing"
   )
+  annotated <- which(lengths(full$trrust) > 0L)
+  by_query <- if (upstream) match(full$gene, genes) else match(full$regulator, genes)
 
   if (output == "full") {
-    by_query <- if (upstream) match(full$gene, genes) else match(full$regulator, genes)
-    sort_by <- if (upstream) order(by_query, full$regulator, full$padj, full$dataset) else
-      order(by_query, full$padj, full$gene, full$dataset)
-    fields <- c("gene", "regulator", "regulator_ensembl", "collectri", "evidence",
+    if (length(annotated)) {
+      literature <- dplyr::bind_rows(lapply(full$trrust[annotated], function(annotation) {
+        regLiterature(list(annotation))
+      }))
+      literature <- literature[match(seq_len(nrow(full)), annotated), , drop = FALSE]
+      full[names(literature)] <- literature
+    }
+    sort_by <- order(by_query, is.na(curated), full$padj, -abs(full$log2fc),
+                     full$gene, full$regulator, full$dataset)
+    fields <- c("gene", "regulator", "log2fc", "padj", "evidence", "collectri",
+                  intersect(c("trrust_direction", "literature_pmid", "literature_context", "shared_pmid"), names(full)),
+                  "regulator_ensembl",
                   "cell", "tissue", "method", "n_samples", "n_control", "n_treated",
-                  "log2fc", "padj", "dataset", "pmid", "platform", "accession",
+                  "dataset", "pmid", "platform", "accession",
                   intersect("trrust", names(full)))
     for (column in setdiff(c("pmid", "platform", "accession"), names(full))) {
       full[[column]] <- rep(NA_character_, nrow(full))
@@ -226,9 +245,12 @@ regDirection <- function(reference, studies, genes, padj, output, direction) {
 
   denominator <- dplyr::summarise(tested, tested = sum(!is.na(.data$padj)),
                                   .by = c("gene", "regulator"))
+  full <- full[order(full$padj, -abs(full$log2fc), full$dataset), , drop = FALSE]
   counts <- dplyr::summarise(full, supporting = sum(.data$evidence == "supporting"),
                              opposing = sum(.data$evidence == "opposing"),
-                             other = sum(.data$evidence == "other"),
+                             other = sum(.data$evidence %in% c("no_reference", "not_comparable")),
+                             top_log2fc = dplyr::first(.data$log2fc),
+                             min_padj = dplyr::first(.data$padj),
                              .by = c("gene", "regulator"))
   result <- dplyr::left_join(candidates, denominator, by = c("gene", "regulator"))
   result <- dplyr::left_join(result, counts, by = c("gene", "regulator"))
@@ -236,21 +258,41 @@ regDirection <- function(reference, studies, genes, padj, output, direction) {
   for (column in c("supporting", "opposing", "other")) {
     result[[column]][result$tested > 0L & is.na(result[[column]])] <- 0L
   }
-  if (upstream) {
-    if (mouse) {
-      changed <- result$supporting + result$opposing + result$other
-      result <- result[order(match(result$gene, genes), -changed,
-                             -result$tested, result$regulator), , drop = FALSE]
-      return(regMouseSymbols(result, tested, studies))
-    }
-    return(result[order(match(result$gene, genes), -result$supporting,
-                        result$opposing, -result$tested, result$regulator), , drop = FALSE])
+  if (length(annotated)) {
+    evidence <- full[lengths(full$trrust) > 0L, , drop = FALSE]
+    literature <- dplyr::summarise(evidence, literature = list(regLiterature(.data$trrust)),
+                                   .by = c("gene", "regulator"))
+    literature <- dplyr::bind_cols(literature[c("gene", "regulator")],
+                                   dplyr::bind_rows(literature$literature))
+    result <- dplyr::left_join(result, literature, by = c("gene", "regulator"))
   }
   result$changed <- result$supporting + result$opposing + result$other
-  result <- result[which(result$changed > 0L), , drop = FALSE]
-  result <- result[order(match(result$regulator, genes), -result$changed, -result$tested,
-                         result$gene), , drop = FALSE]
+  if (!upstream) result <- result[which(result$changed > 0L), , drop = FALSE]
+  curated_pair <- !is.na(result$collectri)
+  if ("trrust_direction" %in% names(result)) curated_pair <- curated_pair | !is.na(result$trrust_direction)
+  query <- if (upstream) result$gene else result$regulator
+  result <- result[order(match(query, genes), is.na(result$min_padj), !curated_pair,
+                         result$min_padj, -abs(result$top_log2fc), result$gene, result$regulator), , drop = FALSE]
+  front <- c("gene", "regulator", "top_log2fc", "min_padj", "supporting", "opposing", "collectri",
+             intersect(c("trrust_direction", "literature_pmid", "literature_context", "shared_pmid"), names(result)))
+  result <- result[c(front, setdiff(names(result), front))]
   if (mouse) regMouseSymbols(result, tested, studies) else result
+}
+
+regLiterature <- function(annotations) {
+  citations <- unique(do.call(c, lapply(annotations, "[[", "citations")))
+  pmids <- vapply(citations, "[[", character(1L), "pmid")
+  shared <- vapply(citations, function(citation) isTRUE(citation$same_study), logical(1L))
+  collapse <- function(values) if (length(values)) paste(unique(values), collapse = " | ") else NA_character_
+  contexts <- vapply(citations, function(citation) {
+    if (is.null(citation$model)) return("Unreviewed")
+    status <- gsub("_", " ", citation$context, fixed = TRUE)
+    paste0(citation$model, " (", status, ")")
+  }, character(1L))
+  if (length(unique(contexts)) > 1L) contexts <- paste0(pmids, " ", contexts)
+  list(trrust_direction = collapse(vapply(annotations, "[[", character(1L), "direction")),
+       literature_pmid = collapse(pmids), literature_context = collapse(contexts),
+       shared_pmid = collapse(pmids[shared]))
 }
 
 regMouseSymbols <- function(result, tested, studies) {
