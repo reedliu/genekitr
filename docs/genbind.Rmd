@@ -129,6 +129,20 @@ genBind("TP53", "CDKN1A", cell = "HCT 116")
 
 `experiments` 是所选样本中收录的实验数，`with_peak` 是其中报告了峰的实验数。多个编号可能来自同一个研究。
 
+# 有多少个原始项目报告了结合峰？ {#projects}
+
+加上 `projects = TRUE`，按 ENA 的 BioProject 编号汇总实验来源。查看 `projects_with_peak` 和 `projects`，同时看有多少实验缺少编号（`unmapped_experiments`）。
+
+```{r projects-human}
+genBind("TP53", "CDKN1A", cell = "HCT 116", projects = TRUE)
+```
+
+```{r projects-mouse}
+genBind("Yy1", "Tcf4", cell = "C2C12", species = "mouse", projects = TRUE)
+```
+
+在本次示例中，HCT 116 的 39 个阳性实验来自 14 个 BioProject，C2C12 的两个阳性实验来自同一个 BioProject。复核支持来源时，可用 `output = "full"` 查看每个实验的 `bioproject` 和 `source_url`。项目计数基于已匹配的实验，样本独立性还需核对原始实验设计。
+
 # 如何看出实验覆盖缺口？ {#mouse}
 
 ```{r mouse}
@@ -136,7 +150,7 @@ genBind("Yy1", c("Id4", "Tcf4"),
         cell = c("C2C12", "Skeletal muscle"), species = "mouse")
 ```
 
-在当前示例里，`Id4` 在 C2C12 有 4 个已收录实验，峰数为 0。骨骼肌标签下没有可用实验，显示 `no_experiments`。目标基因在表中缺行时，显示 `target_not_listed`。这些状态随数据源更新。
+在当前示例里，`Id4` 在 C2C12 有 4 个已收录实验，峰数为 0。骨骼肌标签下没有可用实验，显示 `no_experiments`。提示会列出其他可用标签和各自的实验数，例如 `Muscle_satellite_cells`。可根据研究问题选择是否查卫星细胞。目标基因在表中缺行时，显示 `target_not_listed`。
 
 # 按研究问题选择窗口 {#window}
 

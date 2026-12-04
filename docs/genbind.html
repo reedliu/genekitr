@@ -1439,9 +1439,11 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; }
 <div id="TOC">
 <ul>
 <li><a href="#human" id="toc-human"><span class="toc-section-number">1</span> 在指定细胞里有没有结合峰？</a></li>
-<li><a href="#mouse" id="toc-mouse"><span class="toc-section-number">2</span> 如何看出实验覆盖缺口？</a></li>
-<li><a href="#window" id="toc-window"><span class="toc-section-number">3</span> 按研究问题选择窗口</a></li>
-<li><a href="#evidence" id="toc-evidence"><span class="toc-section-number">4</span> 回查原始实验</a></li>
+<li><a href="#projects" id="toc-projects"><span class="toc-section-number">2</span>
+有多少个原始项目报告了结合峰？</a></li>
+<li><a href="#mouse" id="toc-mouse"><span class="toc-section-number">3</span> 如何看出实验覆盖缺口？</a></li>
+<li><a href="#window" id="toc-window"><span class="toc-section-number">4</span> 按研究问题选择窗口</a></li>
+<li><a href="#evidence" id="toc-evidence"><span class="toc-section-number">5</span> 回查原始实验</a></li>
 </ul>
 </div>
 
@@ -1534,11 +1536,34 @@ ChIP-Atlas 峰。人类查询使用 hg38，小鼠查询使用 mm10。 <a href="h
 是所选样本中收录的实验数，<code>with_peak</code>
 是其中报告了峰的实验数。多个编号可能来自同一个研究。</p>
 </div>
-<div id="mouse" class="section level1" number="2">
+<div id="projects" class="section level1" number="2">
 <h1><span class="header-section-number">2</span>
+有多少个原始项目报告了结合峰？</h1>
+<p>加上 <code>projects = TRUE</code>，按 ENA 的 BioProject
+编号汇总实验来源。查看 <code>projects_with_peak</code> 和
+<code>projects</code>，同时看有多少实验缺少编号（<code>unmapped_experiments</code>）。</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">genBind</span>(<span class="st">&quot;TP53&quot;</span>, <span class="st">&quot;CDKN1A&quot;</span>, <span class="at">cell =</span> <span class="st">&quot;HCT 116&quot;</span>, <span class="at">projects =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<div data-pagedtable="false">
+<script data-pagedtable-source type="application/json">
+{"columns":[{"label":["regulator"],"name":[1],"type":["chr"],"align":["left"]},{"label":["target"],"name":[2],"type":["chr"],"align":["left"]},{"label":["cell"],"name":[3],"type":["chr"],"align":["left"]},{"label":["experiments"],"name":[4],"type":["int"],"align":["right"]},{"label":["with_peak"],"name":[5],"type":["int"],"align":["right"]},{"label":["status"],"name":[6],"type":["chr"],"align":["left"]},{"label":["unmapped_experiments"],"name":[7],"type":["int"],"align":["right"]},{"label":["projects"],"name":[8],"type":["int"],"align":["right"]},{"label":["projects_with_peak"],"name":[9],"type":["int"],"align":["right"]}],"data":[{"1":"TP53","2":"CDKN1A","3":"HCT 116","4":"48","5":"39","6":"peak_reported","7":"0","8":"15","9":"14"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">genBind</span>(<span class="st">&quot;Yy1&quot;</span>, <span class="st">&quot;Tcf4&quot;</span>, <span class="at">cell =</span> <span class="st">&quot;C2C12&quot;</span>, <span class="at">species =</span> <span class="st">&quot;mouse&quot;</span>, <span class="at">projects =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<div data-pagedtable="false">
+<script data-pagedtable-source type="application/json">
+{"columns":[{"label":["regulator"],"name":[1],"type":["chr"],"align":["left"]},{"label":["target"],"name":[2],"type":["chr"],"align":["left"]},{"label":["cell"],"name":[3],"type":["chr"],"align":["left"]},{"label":["experiments"],"name":[4],"type":["int"],"align":["right"]},{"label":["with_peak"],"name":[5],"type":["int"],"align":["right"]},{"label":["status"],"name":[6],"type":["chr"],"align":["left"]},{"label":["unmapped_experiments"],"name":[7],"type":["int"],"align":["right"]},{"label":["projects"],"name":[8],"type":["int"],"align":["right"]},{"label":["projects_with_peak"],"name":[9],"type":["int"],"align":["right"]}],"data":[{"1":"Yy1","2":"Tcf4","3":"C2C12","4":"4","5":"2","6":"peak_reported","7":"0","8":"2","9":"1"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+<p>在本次示例中，HCT 116 的 39 个阳性实验来自 14 个 BioProject，C2C12
+的两个阳性实验来自同一个 BioProject。复核支持来源时，可用
+<code>output = &quot;full&quot;</code> 查看每个实验的 <code>bioproject</code> 和
+<code>source_url</code>。项目计数基于已匹配的实验，样本独立性还需核对原始实验设计。</p>
+</div>
+<div id="mouse" class="section level1" number="3">
+<h1><span class="header-section-number">3</span>
 如何看出实验覆盖缺口？</h1>
-<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">genBind</span>(<span class="st">&quot;Yy1&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;Id4&quot;</span>, <span class="st">&quot;Tcf4&quot;</span>),</span>
-<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>        <span class="at">cell =</span> <span class="fu">c</span>(<span class="st">&quot;C2C12&quot;</span>, <span class="st">&quot;Skeletal muscle&quot;</span>), <span class="at">species =</span> <span class="st">&quot;mouse&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">genBind</span>(<span class="st">&quot;Yy1&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;Id4&quot;</span>, <span class="st">&quot;Tcf4&quot;</span>),</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>        <span class="at">cell =</span> <span class="fu">c</span>(<span class="st">&quot;C2C12&quot;</span>, <span class="st">&quot;Skeletal muscle&quot;</span>), <span class="at">species =</span> <span class="st">&quot;mouse&quot;</span>)</span></code></pre></div>
 <div data-pagedtable="false">
 <script data-pagedtable-source type="application/json">
 {"columns":[{"label":["regulator"],"name":[1],"type":["chr"],"align":["left"]},{"label":["target"],"name":[2],"type":["chr"],"align":["left"]},{"label":["cell"],"name":[3],"type":["chr"],"align":["left"]},{"label":["experiments"],"name":[4],"type":["int"],"align":["right"]},{"label":["with_peak"],"name":[5],"type":["int"],"align":["right"]},{"label":["status"],"name":[6],"type":["chr"],"align":["left"]}],"data":[{"1":"Yy1","2":"Id4","3":"C2C12","4":"4","5":"0","6":"no_peak_reported"},{"1":"Yy1","2":"Id4","3":"Skeletal muscle","4":"0","5":"0","6":"no_experiments"},{"1":"Yy1","2":"Tcf4","3":"C2C12","4":"4","5":"2","6":"peak_reported"},{"1":"Yy1","2":"Tcf4","3":"Skeletal muscle","4":"0","5":"0","6":"no_experiments"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
@@ -1546,16 +1571,17 @@ ChIP-Atlas 峰。人类查询使用 hg38，小鼠查询使用 mm10。 <a href="h
 </div>
 <p>在当前示例里，<code>Id4</code> 在 C2C12 有 4 个已收录实验，峰数为
 0。骨骼肌标签下没有可用实验，显示
-<code>no_experiments</code>。目标基因在表中缺行时，显示
-<code>target_not_listed</code>。这些状态随数据源更新。</p>
+<code>no_experiments</code>。提示会列出其他可用标签和各自的实验数，例如
+<code>Muscle_satellite_cells</code>。可根据研究问题选择是否查卫星细胞。目标基因在表中缺行时，显示
+<code>target_not_listed</code>。</p>
 </div>
-<div id="window" class="section level1" number="3">
-<h1><span class="header-section-number">3</span> 按研究问题选择窗口</h1>
+<div id="window" class="section level1" number="4">
+<h1><span class="header-section-number">4</span> 按研究问题选择窗口</h1>
 <p><code>window</code> 表示 TSS 上下游各查多少 kb，默认
 <code>1</code>。ChIP-Atlas 同时提供 <code>5</code> 和
 <code>10</code>。扩大窗口时，可固定同一批实验，查看是否新增峰。</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">genBind</span>(<span class="st">&quot;Yy1&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;Tcf4&quot;</span>, <span class="st">&quot;Tcf7l2&quot;</span>), <span class="at">cell =</span> <span class="st">&quot;C2C12&quot;</span>,</span>
-<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>        <span class="at">species =</span> <span class="st">&quot;mouse&quot;</span>, <span class="at">window =</span> <span class="dv">5</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">genBind</span>(<span class="st">&quot;Yy1&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;Tcf4&quot;</span>, <span class="st">&quot;Tcf7l2&quot;</span>), <span class="at">cell =</span> <span class="st">&quot;C2C12&quot;</span>,</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>        <span class="at">species =</span> <span class="st">&quot;mouse&quot;</span>, <span class="at">window =</span> <span class="dv">5</span>)</span></code></pre></div>
 <div data-pagedtable="false">
 <script data-pagedtable-source type="application/json">
 {"columns":[{"label":["regulator"],"name":[1],"type":["chr"],"align":["left"]},{"label":["target"],"name":[2],"type":["chr"],"align":["left"]},{"label":["cell"],"name":[3],"type":["chr"],"align":["left"]},{"label":["experiments"],"name":[4],"type":["int"],"align":["right"]},{"label":["with_peak"],"name":[5],"type":["int"],"align":["right"]},{"label":["status"],"name":[6],"type":["chr"],"align":["left"]}],"data":[{"1":"Yy1","2":"Tcf4","3":"C2C12","4":"4","5":"2","6":"peak_reported"},{"1":"Yy1","2":"Tcf7l2","3":"C2C12","4":"4","5":"0","6":"no_peak_reported"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
@@ -1565,10 +1591,10 @@ ChIP-Atlas 峰。人类查询使用 hg38，小鼠查询使用 mm10。 <a href="h
 <code>Tcf7l2</code>（Entrez
 21416）分别返回自己的结果。阅读使用历史符号的研究时，先核对基因身份。 <a href="https://www.ncbi.nlm.nih.gov/gene/21413">NCBI Gene 21413</a> · <a href="https://www.ncbi.nlm.nih.gov/gene/21416">NCBI Gene 21416</a></p>
 </div>
-<div id="evidence" class="section level1" number="4">
-<h1><span class="header-section-number">4</span> 回查原始实验</h1>
-<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">genBind</span>(<span class="st">&quot;Yy1&quot;</span>, <span class="st">&quot;Tcf4&quot;</span>, <span class="at">cell =</span> <span class="st">&quot;C2C12&quot;</span>, <span class="at">species =</span> <span class="st">&quot;mouse&quot;</span>, <span class="at">output =</span> <span class="st">&quot;full&quot;</span>)</span>
-<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>x</span></code></pre></div>
+<div id="evidence" class="section level1" number="5">
+<h1><span class="header-section-number">5</span> 回查原始实验</h1>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">genBind</span>(<span class="st">&quot;Yy1&quot;</span>, <span class="st">&quot;Tcf4&quot;</span>, <span class="at">cell =</span> <span class="st">&quot;C2C12&quot;</span>, <span class="at">species =</span> <span class="st">&quot;mouse&quot;</span>, <span class="at">output =</span> <span class="st">&quot;full&quot;</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>x</span></code></pre></div>
 <div data-pagedtable="false">
 <script data-pagedtable-source type="application/json">
 {"columns":[{"label":["regulator"],"name":[1],"type":["chr"],"align":["left"]},{"label":["target"],"name":[2],"type":["chr"],"align":["left"]},{"label":["cell"],"name":[3],"type":["chr"],"align":["left"]},{"label":["accession"],"name":[4],"type":["chr"],"align":["left"]},{"label":["score"],"name":[5],"type":["dbl"],"align":["right"]},{"label":["source_url"],"name":[6],"type":["chr"],"align":["left"]}],"data":[{"1":"Yy1","2":"Tcf4","3":"C2C12","4":"SRX1337891","5":"0","6":"https://chip-atlas.org/view?id=SRX1337891"},{"1":"Yy1","2":"Tcf4","3":"C2C12","4":"SRX262221","5":"240","6":"https://chip-atlas.org/view?id=SRX262221"},{"1":"Yy1","2":"Tcf4","3":"C2C12","4":"SRX262222","5":"156","6":"https://chip-atlas.org/view?id=SRX262222"},{"1":"Yy1","2":"Tcf4","3":"C2C12","4":"SRX262223","5":"0","6":"https://chip-atlas.org/view?id=SRX262223"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
