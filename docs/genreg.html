@@ -1597,12 +1597,18 @@ T 细胞对比 GSE46333</a></p>
 <div id="shared-study" class="section level2" number="2.2">
 <h2><span class="header-section-number">2.2</span> 多个 GEO
 编号是否代表多项研究？</h2>
-<p>扩展版上线后，可以查到 CollecTRI 未收录的 <code>RBMX</code>
-候选。两个乳腺癌细胞的 GPSAdb 对比来自不同 GEO 编号，但共用 PMID
-39356106，且效应量和校正 P 值相同。<code>same_study = TRUE</code>
-提醒你核对原始样本，再判断证据是否独立。 <a href="https://pubmed.ncbi.nlm.nih.gov/39356106/">原始研究</a></p>
+<p>上游结果包含 CollecTRI 未收录的 <code>RBMX</code> 候选。在 MDA-MB-231
+细胞中，两个 GPSAdb 对比来自不同的 GEO 编号，效应量和校正 P
+值相同。<code>same_study = TRUE</code> 提醒你回查两条记录。GEO
+显示其中一个编号是另一个的总项目，两者引用同一篇论文。 <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE233498">GEO
+总项目</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/39356106/">原始研究</a></p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>rbmx <span class="ot">&lt;-</span> <span class="fu">regEvidence</span>(up, <span class="at">gene =</span> <span class="st">&quot;TP53&quot;</span>, <span class="at">regulator =</span> <span class="st">&quot;RBMX&quot;</span>)</span>
 <span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="fu">subset</span>(rbmx, cell <span class="sc">==</span> <span class="st">&quot;MDA-MB-231&quot;</span>, <span class="at">select =</span> <span class="fu">c</span>(accession, pmid, log2fc, same_study))</span></code></pre></div>
+<div data-pagedtable="false">
+<script data-pagedtable-source type="application/json">
+{"columns":[{"label":[""],"name":["_rn_"],"type":[""],"align":["left"]},{"label":["accession"],"name":[1],"type":["chr"],"align":["left"]},{"label":["pmid"],"name":[2],"type":["chr"],"align":["left"]},{"label":["log2fc"],"name":[3],"type":["dbl"],"align":["right"]},{"label":["same_study"],"name":[4],"type":["lgl"],"align":["right"]}],"data":[{"1":"GSE158770","2":"39356106","3":"-1.246531","4":"TRUE","_rn_":"1"},{"1":"GSE233498","2":"39356106","3":"-1.246531","4":"TRUE","_rn_":"2"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
 </div>
 </div>
 <div id="downstream" class="section level1" number="3">
