@@ -207,6 +207,12 @@ genQtl("FADS1", c("Liver", "Whole Blood"), rsid = "rs174546")
 
 [Online function guide](https://reedliu.github.io/genekitr/reference.html#genqtl)
 
+Mouse queries use GeneNetwork BXD liver RNA-seq under chow diet. The result shows each transcript's reported peak marker, LRS, additive effect and mean log2 RPKM. Full output adds mm10 positions. The first query downloads the trait catalogue and caches the required fields.
+
+```r
+genQtl("Fads1", "Liver", org = "mouse", output = "full")
+```
+
 #### Look up expression for a gene list
 
 Every `genExpr()` call returns a data frame. The default `output = "simple"` gives expression values and group labels. Use `output = "full"` for available group statistics such as quartiles and sample counts. The table includes developmental stage when the atlas measures it and the original ID when it differs from the reported gene. The console reports the source and expression unit.

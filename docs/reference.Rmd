@@ -276,6 +276,12 @@ genQtl("FADS1", c("Liver", "Whole Blood"), rsid = "rs174546", output = "full")
 
 GTEx v8 reports a negative normalized effect size (`nes`) for the T allele of rs174546 in liver and a positive effect in whole blood. `median_tpm` gives expression across samples within each tissue. `no_significant_record` indicates no matching significant record in the source table. Use `attr(x, "provenance")` to see the dataset, assembly and endpoint URLs. [GTEx Portal](https://gtexportal.org/home/)
 
+Mouse queries use GeneNetwork BXD liver RNA-seq under chow diet. The result shows each transcript's reported peak marker, LRS, additive effect and mean log2 RPKM. Full output adds mm10 positions. The first query downloads the trait catalogue and caches the required fields.
+
+```{r genqtl-mouse, eval=FALSE}
+genQtl("Fads1", "Liver", org = "mouse", output = "full")
+```
+
 ## genReg — look up upstream regulators and downstream responses {#genreg}
 
 After identifying a candidate gene, you can look for perturbations that change its expression or check what others observed when they perturbed the gene itself. Human queries compare GPSAdb and KnockTF experiments with CollecTRI evidence. Mouse queries link KnockTF experiments with TRRUST citations where available.
