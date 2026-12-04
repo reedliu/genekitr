@@ -1,6 +1,6 @@
 ---
 title: "genReg() 基因调控查询"
-subtitle: "从候选调控因子到原始扰动实验"
+subtitle: "从手里的候选基因查到能用的实验依据"
 author: "Yunze"
 date: "`r format(Sys.Date(), '%Y-%m-%d')`"
 output:
@@ -118,12 +118,14 @@ th[align="right"], td[align="right"] {
 }
 ```
 
-# 开始查询 {#start}
+# 手里有个候选基因，下一步查什么？ {#start}
 
-用 `genReg()` 查一个基因的候选调控因子，或查看扰动该基因后哪些基因的表达发生变化。给候选关系加上样本条件后，可用 `regEvidence()` 追到实验、数据集和论文。
+假设你做完差异分析，发现 `TP53` 变了。你想知道，动哪个因子会让 `TP53` 上调或下调？如果你已经准备做敲低实验，也可以先查别人扰动这个因子后，哪些基因的表达发生过变化。
+
+`genReg()` 把这两种查询放在同一个 R 接口里。人类结果可以把 GPSAdb 和 KnockTF 的实验记录放到一起，再拿 CollecTRI 的文献方向对照。小鼠可以查 KnockTF 实验，匹配到 TRRUST 时还能看引文和已核对的模型。找到想追的基因对以后，用 `regEvidence()` 打开原始实验和论文。[GPSAdb](https://gpsadb.gzdlab.com/) · [KnockTF](https://doi.org/10.1093/nar/gkad1016) · [CollecTRI](https://doi.org/10.1093/nar/gkad841) · [TRRUST](https://doi.org/10.1093/nar/gkx1013)
 
 ```{r install, eval=FALSE}
-# 已用 CRAN 版的用户可在单独的 R 项目库中安装内测版
+# 在 R 项目库中安装 Genekitr V2 内测版
 remotes::install_github("reedliu/genekitr", ref = "feat/gene-context-evidence",
                         upgrade = "never")
 ```
@@ -132,86 +134,85 @@ remotes::install_github("reedliu/genekitr", ref = "feat/gene-context-evidence",
 library(genekitr)
 ```
 
-| 想回答的问题 | `direction` | 输入基因的位置 |
-| --- | --- | --- |
-| 哪些因子可能调控我的基因？ | `"upstream"` | `gene` |
-| 扰动我的基因后，哪些基因表达改变？ | `"downstream"` | `regulator` |
-| 同时看这两组结果 | `"both"`（默认） | 结合 `direction` 读取 |
+# 想改变 TP53 的表达，先看哪些上游因子？ {#summary}
 
-```{r both}
-x <- genReg("TP53", direction = "both", progress = FALSE)
-as.data.frame(table(direction = x$direction))
-```
-
-可把单个符号换成向量，如 `genReg(c("CDKN1A", "TP53"))`。人类默认读取 GPSAdb 与 KnockTF，参考 CollecTRI 方向。小鼠通过 `species = "mouse"` 使用 KnockTF 和已匹配的 TRRUST 文献。输入使用该物种的基因符号。[GPSAdb](https://gpsadb.gzdlab.com/) · [KnockTF](https://doi.org/10.1093/nar/gkad1016) · [CollecTRI](https://doi.org/10.1093/nar/gkad841) · [TRRUST](https://doi.org/10.1093/nar/gkx1013)
-
-# 读懂简表 {#summary}
+从 `TP53` 往上查。在 `up` 里，`gene` 是你关心的响应基因，`regulator` 是在实验中被扰动的因子。人类上游查询从 CollecTRI 收录的候选关系出发，再查扰动响应。
 
 ```{r human}
-up <- subset(x, direction == "upstream" & gene == "TP53")
-head(up, 6)
+up <- genReg("TP53", direction = "upstream")
+subset(up, regulator == "JUN")
 ```
 
-| 字段 | 含义 |
-| --- | --- |
-| `gene`、`regulator` | 响应基因和被扰动的候选调控因子。 |
-| `response` | 显著对比中，响应基因表达上调和下调的次数。 |
-| `significant` | 显著对比数 / 有校正 P 值的对比数。默认阈值为 `padj < 0.05`。 |
-| `source` | 多库查询时，显示有显著响应的扰动数据库。 |
-| `literature` | 文献库整理的激活、抑制或混合方向。 |
-| `literature_fit` | 可比较的失活扰动中，响应方向与文献预期一致或相反的次数。 |
-| `literature_pmid`、`literature_context` | 小鼠匹配到 TRRUST 时提供引文和可用的实验背景。 |
+以 `JUN` 为例，`5/16` 表示 16 个有校正 P 值的对比中，有 5 个达到默认阈值 `padj < 0.05`。在这 5 个对比里，TP53 表达有 3 次上升、2 次下降。`source` 显示这些显著响应来自 GPSAdb 和 KnockTF。
 
-`EZH2` 与 `TP53` 这一行的 `20/37` 表示 37 个可检验的实验对比中有 20 个显著。TP53 上调 8 次、下调 12 次。CollecTRI 整理的方向为抑制，因而在可比较的失活扰动中，TP53 上调与文献预期一致。
+CollecTRI 给 `JUN → TP53` 的文献方向标为抑制。按这个预期，削弱 JUN 后，TP53 应会上调。`literature_fit` 把可比较的失活扰动按响应方向计数，这里是 3 次一致、2 次相反。要判断哪次实验适合做参照，可以接着按细胞和方法筛选。
 
-> 人类上游查询先从 CollecTRI 收录的关系中选候选因子。下游表达变化可能来自直接或间接响应。同一研究可包含多个对比，或同时收录在两个库中。用样本、方法和原始研究编号判断结果是否适用于自己的研究。
-
-# 按样本查看小鼠结果 {#mouse}
-
-```{r mouse}
-m <- suppressMessages(genReg(c("Yy1", "Id4", "Tcf4"), species = "mouse",
-                             cell = "Skeletal muscle", progress = FALSE))
-subset(m, direction == "upstream" & regulator == "Yy1" & gene %in% c("Id4", "Tcf4"))
-```
-
-骨骼肌里的 `Yy1` 敲除使 `Id4` 上调，方向与整理的抑制关系一致。`Tcf4` 下调，方向与文献预期相反。两条关系都引用少突胶质细胞研究，`different model` 标出了实验背景的差异。[骨骼肌实验 GSE39009](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE39009) · [少突胶质细胞研究](https://pubmed.ncbi.nlm.nih.gov/17640524/)
-
-# 追到原始实验和论文 {#evidence}
-
-用 `regEvidence(x, gene, regulator)` 打开选定关系。表中的 `Perturbation` 行是实验对比，`Literature` 行是关系引文。`original_url` 指向原始数据或论文，GPSAdb 的 `dataset_url` 还可打开该库的对比详情。
+## 打开原始实验，看看方向在哪里变了 {#evidence}
 
 ```{r evidence}
-e <- regEvidence(x, gene = "TP53", regulator = "TP53")
-subset(e, dataset == "D21900",
-       select = c(source, dataset, accession, pmid, log2fc, padj))
-head(subset(e, source == "CollecTRI", select = c(source, pmid, original_url)), 3)
+e <- regEvidence(up, gene = "TP53", regulator = "JUN")
+subset(e, evidence_type == "Perturbation",
+       select = c(source, accession, cell, method, log2fc, evidence))
 ```
 
-`D21900` 是 MDA-MB-231 的 TP53 siRNA 对比。其 GEO 原始编号是 `GSE68248`，实验论文 PMID 是 `27347849`。按 `source == "CollecTRI"` 可查看该基因对的文献记录。[GPSAdb D21900](https://gpsadb.gzdlab.com/dataset/D21900) · [GEO GSE68248](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE68248)
+在 GPSAdb 的 MCF7 对比中，shRNA 扰动 JUN 后，TP53 的 `log2fc` 约为 −1.46。在 KnockTF 的 CD4+ T 细胞对比中，siRNA 扰动 JUN 后，TP53 的 `log2fc` 约为 +1.00。读到这两个方向，可以先追与自己实验更接近的细胞和扰动方式，再看原始样本与对照组。[MCF7 对比 GSE128458](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE128458) · [CD4+ T 细胞对比 GSE46333](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE46333)
+
+```{r references}
+head(subset(e, source == "CollecTRI", select = c(pmid, original_url)), 3)
+```
+
+`regEvidence()` 的 `Perturbation` 行带有实验模型、方法和效应量，`Literature` 行带有关系引文。点 `original_url` 可查原始数据或论文。GPSAdb 行还带有 `dataset_url`，可打开对应的对比页。
+
+# 准备扰动 SRSF7，哪些下游基因值得留意？ {#downstream}
+
+假设你的样本是 HepG2，想知道扰动 SRSF7 后，`APOC3` 的表达曾怎么变。用 `downstream` 向下查，输入基因对应结果中的 `regulator`。
+
+```{r downstream}
+down <- genReg("SRSF7", cell = "HepG2", direction = "downstream")
+subset(down, gene == "APOC3")
+```
+
+```{r overlap}
+apoc3 <- regEvidence(down, gene = "APOC3", regulator = "SRSF7")
+apoc3[c("source", "accession", "method", "log2fc", "overlap_candidate")]
+```
+
+简表里 `4/4` 计的是数据库中的对比记录。展开以后可以看到，这 4 条记录对应 2 个 ENCODE 实验编号，每个编号在 GPSAdb 和 KnockTF 各出现一次。`overlap_candidate = TRUE` 提醒你回查两库采用的处理组与对照组。这个例子里，两个库都看到 `ENCSR845MNM` 的 APOC3 上调、`ENCSR017PRS` 的 APOC3 下调。读完原始对照和扰动方式，再决定如何把这两组结果用作实验依据。[ENCODE ENCSR845MNM](https://www.encodeproject.org/experiments/ENCSR845MNM/) · [ENCODE ENCSR017PRS](https://www.encodeproject.org/experiments/ENCSR017PRS/)
+
+# 小鼠文献的细胞模型和我的样本一致吗？ {#mouse}
+
+假设你在骨骼肌里关注 `Id4` 和 `Tcf4`，想查 `Yy1` 扰动后这两个基因怎么变。用 `species = "mouse"` 并指定 `cell`，再从上游结果找 `Yy1`。
+
+```{r mouse}
+m <- genReg(c("Id4", "Tcf4"), species = "mouse",
+            cell = "Skeletal muscle", direction = "upstream")
+subset(m, regulator == "Yy1")
+```
+
+同一个骨骼肌敲除对比中，`Id4` 上调，`Tcf4` 下调。TRRUST 对两条关系都整理为抑制，因此 `Id4` 的响应符合文献预期，`Tcf4` 的响应方向相反。`literature_context` 显示两条引文都来自少突胶质细胞研究。这个差异给出了下一步该核对的条件，即组织和细胞谱系。[骨骼肌实验 GSE39009](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE39009) · [少突胶质细胞研究](https://pubmed.ncbi.nlm.nih.gov/17640524/)
 
 ```{r mouse-evidence}
 em <- regEvidence(m, gene = "Id4", regulator = "Yy1")
 em[c("evidence_type", "source", "pmid", "log2fc", "context", "original_url")]
 ```
 
-# 查看实验明细或导出 {#export}
+# 把同样的查法用到自己的基因 {#export}
 
-| 目的 | 设置 |
+| 需求 | 写法 |
 | --- | --- |
-| 按基因对筛选结果 | `output = "simple"`，默认 |
+| 同时查多个基因的上下游 | `genReg(c("CDKN1A", "TP53"))` |
+| 查特定细胞或样本 | 例如 `cell = "HepG2"` |
+| 只看一个扰动数据库 | `source = "gpsadb"` 或 `"knocktf"` |
 | 每条显著实验对比一行 | `output = "full"` |
-| 只查一种样本 | 例如 `cell = "IMR-90"` |
-| 只查一个扰动库 | `source = "gpsadb"` 或 `"knocktf"` |
-| 调整显著阈值 | 例如 `padj = 0.01` |
-| 在脚本中隐藏下载进度 | `progress = FALSE` |
+| 调整校正 P 值阈值 | 例如 `padj = 0.01` |
+| 在脚本中隐藏进度 | `progress = FALSE` |
 
 ```{r export, eval=FALSE}
-full <- genReg("TP53", direction = "upstream", output = "full")
-attr(full, "provenance")
 write.csv(up, "TP53-upstream.csv", row.names = FALSE)
-write.csv(e, "TP53-evidence.csv", row.names = FALSE)
+write.csv(e, "JUN-TP53-evidence.csv", row.names = FALSE)
+attr(up, "provenance")
 ```
 
-明细的 `log2fc` 比较扰动组与对照组。`overlap_candidate` 标出两个数据库可能重复收录的对比。`metadata` 保留原始编号等信息，可用 `tidyr::unnest_wider(full, metadata, names_sep = "_")` 展开。遇到暂时的网络中断，可在同一 R 会话重跑以复用已下载的数据。
+延伸阅读可看 YGC 如何从 GPSAdb 的扰动数据追到原始样本和对照组。 [GPSAdb，进了 R](https://yulab-smu.top/ygc-blog/09_%E5%85%AC%E4%BC%97%E5%8F%B7%E6%96%87%E7%AB%A0/gpsadb_%E6%8A%8A%E6%89%B0%E5%8A%A8%E5%AE%9E%E9%AA%8C%E6%8E%A5%E8%BF%9BR)
 
-[返回 Genekitr 函数索引](https://reedliu.github.io/genekitr/reference.html) · [V2 快速入门](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md)
+[返回 Genekitr 函数索引](https://reedliu.github.io/genekitr/reference.html#genreg) · [V2 快速入门](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md)
