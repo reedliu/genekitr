@@ -5,15 +5,12 @@ author: "Yunze"
 date: "`r format(Sys.Date(), '%Y-%m-%d')`"
 output:
   html_document:
-    theme: flatly
+    theme: null
     highlight: tango
     toc: true
-    toc_depth: 3
-    toc_float:
-      collapsed: false
-      smooth_scroll: true
+    toc_depth: 2
     number_sections: true
-    code_folding: hide
+    mathjax: null
     df_print: paged
     fig_caption: true
     self_contained: true
@@ -22,6 +19,8 @@ output:
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(
   echo = TRUE,
+  collapse = TRUE,
+  error = FALSE,
   warning = FALSE,
   message = FALSE,
   fig.align = "center",
@@ -30,45 +29,92 @@ knitr::opts_chunk$set(
   dpi = 300,
   comment = "#>"
 )
+options(width = 80)
 ```
 
 ```{css, echo=FALSE}
-.main-container {
-  max-width: 1180px !important;
-  margin-left: auto;
-  margin-right: auto;
+:root {
+  color-scheme: light;
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  color: #1e2936;
+  background: #fff;
+  line-height: 1.6;
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-  font-size: 15px;
-  line-height: 1.75;
-  color: #2c3e50;
-}
-
-h1.title {
-  font-weight: 700;
-  color: #1a252f;
-  margin-top: 20px;
+  width: min(100% - 2.5rem, 50rem);
+  margin: 2.5rem auto 4rem;
 }
 
 h1, h2, h3 {
-  font-weight: 600;
-  color: #1f4e78;
-  margin-top: 1.4em;
+  line-height: 1.24;
 }
 
-.callout-box {
-  padding: 14px 18px;
-  margin: 16px 0;
-  border-left: 4px solid #2b7bba;
-  background-color: #f4f8fb;
-  border-radius: 4px;
+h1.title { font-size: clamp(2rem, 6vw, 2.8rem); }
+h2 { margin-top: 2.4rem; }
+h3 { margin-top: 1.6rem; }
+
+a { color: #135d83; text-underline-offset: 0.14em; }
+a:focus-visible { outline: 2px solid #135d83; outline-offset: 3px; }
+
+#TOC {
+  padding: 0.7rem 1rem;
+  background: #f3f7fa;
+  border-left: 3px solid #346682;
+}
+#TOC ul { padding-left: 1.35rem; }
+#TOC > ul { margin: 0.3rem 0; }
+
+code, pre { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+code { font-size: 0.88em; }
+
+pre, div.sourceCode {
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 pre {
-  border-radius: 6px;
-  border: 1px solid #e1e8ed;
+  padding: 0.9rem 1rem;
+  border: 1px solid #d8e0e5;
+  border-radius: 0.35rem;
+  background: #f6f8fa;
+  line-height: 1.5;
+}
+
+div.sourceCode pre { margin: 0; }
+
+table {
+  width: 100%;
+  margin: 1rem 0 1.5rem;
+  border: 1px solid #d8e0e5;
+  border-spacing: 0;
+  border-radius: 0.45rem;
+  overflow: hidden;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+th, td {
+  padding: 0.65em clamp(0.55rem, 2vw, 1rem);
+  text-align: start;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+thead th {
+  background: #edf4f8;
+  color: #1f4e78;
+  font-weight: 650;
+  border-bottom: 1px solid #d8e0e5;
+}
+
+tbody tr + tr td { border-top: 1px solid #e6edf2; }
+tbody tr:nth-child(even) { background: #f7f9fb; }
+
+th[align="right"], td[align="right"] {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 ```
 
@@ -118,9 +164,7 @@ head(up, 6)
 
 `EZH2` 与 `TP53` 这一行的 `20/37` 表示 37 个可检验的实验对比中有 20 个显著。TP53 上调 8 次、下调 12 次。CollecTRI 整理的方向为抑制，因而在可比较的失活扰动中，TP53 上调与文献预期一致。
 
-<div class="callout-box">
-人类上游查询先从 CollecTRI 收录的关系中选候选因子。下游表达变化可能来自直接或间接响应。同一研究可包含多个对比，或同时收录在两个库中。用样本、方法和原始研究编号判断结果是否适用于自己的研究。
-</div>
+> 人类上游查询先从 CollecTRI 收录的关系中选候选因子。下游表达变化可能来自直接或间接响应。同一研究可包含多个对比，或同时收录在两个库中。用样本、方法和原始研究编号判断结果是否适用于自己的研究。
 
 # 按样本查看小鼠结果 {#mouse}
 
