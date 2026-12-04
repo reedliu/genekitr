@@ -22,8 +22,10 @@
 #' @return A data frame. \code{"simple"} summarizes each gene and regulator pair.
 #'   \code{response} counts up and down changes among significant contrasts.
 #'   \code{significant} gives significant versus tested contrasts, e.g. 20/37.
-#'   \code{literature} gives the curated direction and \code{literature_fit}
-#'   counts comparable contrasts that agree or disagree with it.
+#'   \code{literature} gives the curated direction. \code{direction_agreement}
+#'   counts significant, comparable perturbation contrasts whose response
+#'   agrees or disagrees with the direction expected from that annotation.
+#'   This column was named \code{literature_fit} in earlier V2 previews.
 #'   \code{"full"} gives individual effects, adjusted P values and study metadata.
 #'   \code{source} lists databases with significant responses in the simple
 #'   table and identifies each database in the full table for combined queries.
@@ -267,11 +269,12 @@ regSimple <- function(result) {
     result$literature[annotated] <- paste("TRRUST", result$trrust_direction[annotated], sep = " / ")
   }
   comparable <- which(dplyr::coalesce(result$supporting + result$opposing, 0L) > 0L)
-  result$literature_fit <- rep(NA_character_, nrow(result))
-  result$literature_fit[comparable] <- paste(result$supporting[comparable], "agree /",
-                                            result$opposing[comparable], "disagree")
+  result$direction_agreement <- rep(NA_character_, nrow(result))
+  result$direction_agreement[comparable] <- paste(
+    result$supporting[comparable], "agree /", result$opposing[comparable], "disagree"
+  )
   columns <- c("direction", "gene", "regulator", "response", "significant", "source",
-               "literature", "literature_fit", "literature_pmid", "literature_context")
+               "literature", "direction_agreement", "literature_pmid", "literature_context")
   result[intersect(columns, names(result))]
 }
 

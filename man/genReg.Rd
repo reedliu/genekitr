@@ -43,8 +43,10 @@ supplies its own source.}
 A data frame. \code{"simple"} summarizes each gene and regulator pair.
   \code{response} counts up and down changes among significant contrasts.
   \code{significant} gives significant versus tested contrasts, e.g. 20/37.
-  \code{literature} gives the curated direction and \code{literature_fit}
-  counts comparable contrasts that agree or disagree with it.
+  \code{literature} gives the curated direction. \code{direction_agreement}
+  counts significant, comparable perturbation contrasts whose response
+  agrees or disagrees with the direction expected from that annotation.
+  This column was named \code{literature_fit} in earlier V2 previews.
   \code{"full"} gives individual effects, adjusted P values and study metadata.
   \code{source} lists databases with significant responses in the simple
   table and identifies each database in the full table for combined queries.
