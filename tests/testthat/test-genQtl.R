@@ -39,6 +39,33 @@ test_that("genQtl ranks across pages and preserves tissue and allele evidence", 
   expect_identical(exact$variant, rep(late$variantId, 2L))
   expect_equal(exact$nes, c(-0.38, NA_real_))
   expect_error(genQtl("FADS1", "unknown tissue"), "Unknown GTEx v8 tissue")
+  expect_message(alias <- genQtl("FADS1", c("liver", "blood"), rsid = "rs174546", output = "full"),
+                 "matched.*Whole Blood")
+  expect_identical(alias, exact)
+})
+
+test_that("genQtl lists tissues and helps resolve partial or misspelled names", {
+  tissues <- data.frame(
+    tissueSiteDetailId = c("Liver", "Brain_Cortex", "Brain_Hippocampus", "Whole_Blood", "Bladder"),
+    tissueSiteDetail = c("Liver", "Brain - Cortex", "Brain - Hippocampus", "Whole Blood", "Bladder"),
+    hasEGenes = c(TRUE, TRUE, TRUE, TRUE, FALSE)
+  )
+  local_mocked_bindings(
+    qtlGtexRows = function(endpoint, ...) {
+      stopifnot(endpoint == "dataset/tissueSiteDetail")
+      tissues
+    },
+    contextGtexGene = function(...) stop("Listing tissues needs no gene lookup.")
+  )
+  expect_message(catalogue <- genQtl(), "GTEx v8 tissues")
+  expect_named(catalogue, c("tissue", "tissue_id"))
+  expect_identical(catalogue$tissue, head(tissues$tissueSiteDetail, 4L))
+  expect_message(mouse <- genQtl(org = "mouse"), "GeneNetwork BXD eQTL tissue")
+  expect_identical(mouse$tissue, "Liver")
+  expect_message(hit <- qtlMatchTissues(c("hippocampus", "WHOLE-BLOOD"), tissues), "matched.*Brain - Hippocampus")
+  expect_identical(hit$tissueSiteDetailId, c("Brain_Hippocampus", "Whole_Blood"))
+  expect_error(qtlMatchTissues("brain", tissues), "  Brain - Cortex\n  Brain - Hippocampus", fixed = TRUE)
+  expect_error(qtlMatchTissues("livre", tissues), "Did you mean Liver", fixed = TRUE)
 })
 
 test_that("genQtl comparison matches alleles and retains unreported tissue pairs", {

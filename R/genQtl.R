@@ -5,7 +5,10 @@
 #' @param gene One gene symbol. Human queries also accept an Ensembl gene ID,
 #'   and mouse queries accept an Ensembl transcript ID.
 #' @param tissue One or more GTEx tissue names or IDs, such as \code{"Liver"}
-#'   or \code{"Whole_Blood"}. For mouse use \code{"Liver"}.
+#'   or \code{"Whole_Blood"}. Omit to list the tissues. GTEx queries also
+#'   accept unique partial names and \code{"blood"} for Whole Blood.
+#'   Ambiguous names and close spellings give suggestions. For mouse use
+#'   \code{"Liver"}.
 #' @param rsid Optional human dbSNP rsID to check in the selected tissues.
 #'   Required for \code{output = "genotype"}, which uses one variant.
 #' @param n Number of variants per tissue, ranked by nominal P value.
@@ -20,7 +23,9 @@
 #'   GTEx normalized expression values grouped by genotype for plotting.
 #' @param org Use \code{"human"} for GTEx v8 or \code{"mouse"} for GeneNetwork
 #'   BXD liver RNA-seq under chow diet.
-#' @return A data frame. \code{nes} is the normalized effect size for the
+#' @return A data frame. Without \code{tissue}, the table lists names and
+#'   IDs for the tissues with published eQTL results. In an association
+#'   table, \code{nes} is the normalized effect size for the
 #'   alternative allele relative to the reference allele. \code{p} is the
 #'   source nominal P value. \code{median_tpm} is that tissue's median
 #'   expression across GTEx samples. \code{status} indicates whether GTEx
@@ -48,6 +53,8 @@
 #'   \href{https://reedliu.github.io/genekitr/reference.html#genqtl}{Online function guide}
 #' @examples
 #' \donttest{
+#' genQtl()
+#' genQtl("FADS1", c("liver", "blood"), rsid = "rs174546")
 #' genQtl("FADS1", c("Liver", "Whole Blood"), n = 3)
 #' genQtl("FADS1", c("Liver", "Whole Blood"), rsid = "rs174546")
 #' genQtl("FADS1", c("Liver", "Whole Blood"), output = "compare")
@@ -55,14 +62,25 @@
 #' genQtl("Fads1", "Liver", org = "mouse", output = "full")
 #' }
 #' @export
-genQtl <- function(gene, tissue, rsid = NULL, n = 10,
+genQtl <- function(gene, tissue = NULL, rsid = NULL, n = 10,
                    output = c("simple", "full", "compare", "genotype"),
                    org = c("human", "mouse")) {
   org <- match.arg(org)
-  if (!is.character(gene) || length(gene) != 1L || !is.null(dim(gene)) || anyNA(gene) || !nzchar(trimws(gene))) {
+  if (is.null(tissue)) {
+    if (org == "mouse") {
+      message("GeneNetwork BXD eQTL tissue. Use tissue = 'Liver'.")
+      return(data.frame(tissue = "Liver", tissue_id = "Liver"))
+    }
+    tissues <- qtlGtexRows("dataset/tissueSiteDetail")
+    if ("hasEGenes" %in% names(tissues)) tissues <- tissues[tissues$hasEGenes %in% TRUE, ]
+    message("GTEx v8 tissues with published cis-eQTLs. Use a name or ID in 'tissue'.")
+    return(data.frame(tissue = tissues$tissueSiteDetail, tissue_id = tissues$tissueSiteDetailId))
+  }
+  if (missing(gene) || !is.character(gene) || length(gene) != 1L || !is.null(dim(gene)) ||
+      anyNA(gene) || !nzchar(trimws(gene))) {
     stop("Supply one gene symbol or a supported Ensembl ID.", call. = FALSE)
   }
-  if (missing(tissue) || !is.character(tissue) || !length(tissue) || !is.null(dim(tissue)) ||
+  if (!is.character(tissue) || !length(tissue) || !is.null(dim(tissue)) ||
       anyNA(tissue) || any(!nzchar(trimws(tissue)))) {
     stop("Supply one or more tissue names, such as 'Liver'.", call. = FALSE)
   }
@@ -87,14 +105,7 @@ genQtl <- function(gene, tissue, rsid = NULL, n = 10,
   if (is.null(annotation)) stop("The gene was not found in GTEx v8.", call. = FALSE)
 
   tissues <- qtlGtexRows("dataset/tissueSiteDetail")
-  tissue_key <- function(x) gsub("[^[:alnum:]]", "", tolower(x))
-  index <- match(tissue_key(tissue), tissue_key(tissues$tissueSiteDetailId))
-  missing_labels <- is.na(index)
-  index[missing_labels] <- match(tissue_key(tissue[missing_labels]), tissue_key(tissues$tissueSiteDetail))
-  if (anyNA(index)) {
-    stop("Unknown GTEx v8 tissue: ", paste(tissue[is.na(index)], collapse = ", "), ".", call. = FALSE)
-  }
-  tissues <- tissues[unique(index), ]
+  tissues <- qtlMatchTissues(tissue, tissues)
   tissue_ids <- tissues$tissueSiteDetailId
   requested <- NULL
   if (!is.null(rsid)) {
@@ -178,6 +189,48 @@ genQtl <- function(gene, tissue, rsid = NULL, n = 10,
                                     associations = "https://gtexportal.org/api/v2/association/singleTissueEqtl",
                                     expression = "https://gtexportal.org/api/v2/expression/medianGeneExpression")
   result
+}
+
+qtlMatchTissues <- function(tissue, choices) {
+  key <- function(x) gsub("[^[:alnum:]]", "", tolower(x))
+  ids <- key(choices$tissueSiteDetailId)
+  labels <- choices$tissueSiteDetail
+  label_keys <- key(labels)
+  short_keys <- key(sub("^[^-]+ - ", "", labels))
+  short_keys[ids == "wholeblood"] <- "blood"
+  queries <- key(tissue)
+  index <- match(queries, ids)
+  unmatched <- which(is.na(index))
+  index[unmatched] <- match(queries[unmatched], label_keys)
+  matched <- index
+  for (i in which(is.na(index))) {
+    query <- queries[i]
+    candidates <- if (query == "blood") {
+      which(ids == "wholeblood")
+    } else if (nchar(query) >= 3L) {
+      which(grepl(query, ids, fixed = TRUE) | grepl(query, label_keys, fixed = TRUE))
+    } else integer()
+    if (length(candidates) > 1L) {
+      stop("GTEx v8 tissue '", tissue[i], "' matches multiple tissues. Enter one of these names.\n  ",
+           paste(labels[candidates], collapse = "\n  "), call. = FALSE)
+    }
+    if (length(candidates) == 1L) {
+      index[i] <- candidates
+      next
+    }
+    distance <- pmin(utils::adist(query, ids), utils::adist(query, label_keys), utils::adist(query, short_keys))
+    close <- which(nchar(query) >= 3L & distance <= min(2L, nchar(query) %/% 2L))
+    suggestions <- utils::head(close[order(distance[close], labels[close])], 5L)
+    hint <- if (length(suggestions)) paste0(" Did you mean ", paste(labels[suggestions], collapse = ", "), "?")
+    stop("Unknown GTEx v8 tissue '", tissue[i], "'.", hint,
+         " Run genQtl() to see the tissue list.", call. = FALSE)
+  }
+  resolved <- is.na(matched) & !duplicated(index)
+  if (any(resolved)) {
+    message("GTEx v8 tissue matched ",
+            paste(sQuote(tissue[resolved]), "to", sQuote(labels[index[resolved]]), collapse = ", "), ".")
+  }
+  choices[unique(index), , drop = FALSE]
 }
 
 qtlGtexGenotypes <- function(gene, tissues, rsid, variant) {

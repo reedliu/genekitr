@@ -6,7 +6,7 @@
 \usage{
 genQtl(
   gene,
-  tissue,
+  tissue = NULL,
   rsid = NULL,
   n = 10,
   output = c("simple", "full", "compare", "genotype"),
@@ -18,7 +18,10 @@ genQtl(
 and mouse queries accept an Ensembl transcript ID.}
 
 \item{tissue}{One or more GTEx tissue names or IDs, such as \code{"Liver"}
-or \code{"Whole_Blood"}. For mouse use \code{"Liver"}.}
+or \code{"Whole_Blood"}. Omit to list the tissues. GTEx queries also
+accept unique partial names and \code{"blood"} for Whole Blood.
+Ambiguous names and close spellings give suggestions. For mouse use
+\code{"Liver"}.}
 
 \item{rsid}{Optional human dbSNP rsID to check in the selected tissues.
 Required for \code{output = "genotype"}, which uses one variant.}
@@ -39,7 +42,9 @@ GTEx normalized expression values grouped by genotype for plotting.}
 BXD liver RNA-seq under chow diet.}
 }
 \value{
-A data frame. \code{nes} is the normalized effect size for the
+A data frame. Without \code{tissue}, the table lists names and
+  IDs for the tissues with published eQTL results. In an association
+  table, \code{nes} is the normalized effect size for the
   alternative allele relative to the reference allele. \code{p} is the
   source nominal P value. \code{median_tpm} is that tissue's median
   expression across GTEx samples. \code{status} indicates whether GTEx
@@ -71,6 +76,8 @@ A tissue with no matching significant record has missing effect
 }
 \examples{
 \donttest{
+genQtl()
+genQtl("FADS1", c("liver", "blood"), rsid = "rs174546")
 genQtl("FADS1", c("Liver", "Whole Blood"), n = 3)
 genQtl("FADS1", c("Liver", "Whole Blood"), rsid = "rs174546")
 genQtl("FADS1", c("Liver", "Whole Blood"), output = "compare")
