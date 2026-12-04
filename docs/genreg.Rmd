@@ -147,6 +147,8 @@ subset(up, regulator == "JUN")
 
 CollecTRI 给 `JUN → TP53` 的文献方向标为抑制。按这个预期，削弱 JUN 后，TP53 应会上调。`direction_agreement`（早期内测版叫 `literature_fit`）按显著且可比较的扰动对比计数，这里是 3 个方向一致、2 个方向相反。要判断哪个对比适合做参照，可以接着按细胞和方法筛选。
 
+以 `EZH2 → TP53` 为例，`response` 的 `8 up / 12 down` 统计 TP53 在显著扰动对比中的上下调次数。CollecTRI 将这条关系标为抑制，因此削弱 EZH2 后，预期 TP53 上调。这里的 8 个上调和 12 个下调分别计入 `direction_agreement` 的 `8 agree / 12 disagree`。如果标注的是激活，削弱调控因子后预期靶基因下调。缺少可比较的对比时，`direction_agreement` 留空。
+
 ## 打开原始实验，看看方向在哪里变了 {#evidence}
 
 ```{r evidence}

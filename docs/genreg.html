@@ -1564,6 +1564,7 @@ GPSAdb 和 KnockTF 的实验记录放到一起，再拿 CollecTRI
 <p>CollecTRI 给 <code>JUN → TP53</code>
 的文献方向标为抑制。按这个预期，削弱 JUN 后，TP53
 应会上调。<code>direction_agreement</code>（早期内测版叫 <code>literature_fit</code>）按显著且可比较的扰动对比计数，这里是 3 个方向一致、2 个方向相反。要判断哪个对比适合做参照，可以接着按细胞和方法筛选。</p>
+<p>以 <code>EZH2 → TP53</code> 为例，<code>response</code> 的 <code>8 up / 12 down</code> 统计 TP53 在显著扰动对比中的上下调次数。CollecTRI 将这条关系标为抑制，因此削弱 EZH2 后，预期 TP53 上调。这里的 8 个上调和 12 个下调分别计入 <code>direction_agreement</code> 的 <code>8 agree / 12 disagree</code>。如果标注的是激活，削弱调控因子后预期靶基因下调。缺少可比较的对比时，<code>direction_agreement</code> 留空。</p>
 <div id="evidence" class="section level2" number="2.1">
 <h2><span class="header-section-number">2.1</span>
 打开原始实验，看看方向在哪里变了</h2>
