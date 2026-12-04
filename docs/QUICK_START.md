@@ -207,6 +207,13 @@ plotQtl(x)
 genQtl("FADS1", tissues, n = 3, output = "compare")
 ```
 
+To show the distribution and sample count for each genotype, request the expression observations.
+
+```r
+obs <- genQtl("FADS1", tissues, rsid = "rs174546", output = "genotype")
+plotQtl(obs)
+```
+
 `compare` aligns the same variant and alleles across tissues. For mouse BXD liver, pass the reported transcript peaks to the same plotting function.
 
 ```r

@@ -287,6 +287,19 @@ genQtl("Fads1", "Liver", org = "mouse", output = "full")
 
 ## plotQtl — display tissue effects and mouse linkage peaks {#plotqtl}
 
+Use a genotype plot to see the distribution and sample count behind a published eQTL.
+
+```{r plotqtl-genotype, eval=FALSE}
+observations <- genQtl("FADS1", c("Liver", "Whole Blood"),
+                       rsid = "rs174546", output = "genotype")
+plotQtl(observations)
+attr(observations, "association")
+```
+
+![Normalized FADS1 expression grouped by rs174546 genotype in GTEx v8.](fads1-genotype.png)
+
+Points show individual GTEx expression observations. Boxes show the median and middle 50%, with whiskers extending to the furthest points within 1.5 times the interquartile range. Labels give the sample count per group. Expression values use the GTEx normalized scale for each tissue. Compare genotypes within each tissue and use the source model estimates to report association direction. This view uses one rsID with a unique GTEx variant mapping. [GTEx API](https://gtexportal.org/api/v2/docs)
+
 For a liver study, the FADS1 example makes the validation choice concrete. GTEx v8 estimates a negative effect of the T allele of rs174546 in liver (NES −0.384) and a positive effect in whole blood (NES +0.191). The plot shows each tissue's fitted point estimate. A formal comparison needs effect uncertainty and the corresponding cross-tissue model.
 
 ```{r plotqtl, eval=FALSE}
