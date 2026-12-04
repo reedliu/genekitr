@@ -1,10 +1,14 @@
-regRequest <- function(endpoint, action, payload = NULL) {
+regHandle <- function(endpoint, action, payload) {
   handle <- curl::new_handle(connecttimeout = 10, timeout = 45)
+  curl::handle_setopt(handle, url = paste0(endpoint, "/", action))
   if (!is.null(payload)) {
     curl::handle_setheaders(handle, "Content-Type" = "application/json")
     curl::handle_setopt(handle, postfields = jsonlite::toJSON(payload, auto_unbox = TRUE))
   }
-  response <- curl::curl_fetch_memory(paste0(endpoint, "/", action), handle)
+  handle
+}
+
+regDecode <- function(response) {
   if (response$status_code == 409L) return(NULL)
   if (response$status_code == 429L) {
     stop("The Genekitr online regulation service reached its monthly download limit.", call. = FALSE)
@@ -13,6 +17,55 @@ regRequest <- function(endpoint, action, payload = NULL) {
     stop("The Genekitr regulation query failed (HTTP ", response$status_code, ").", call. = FALSE)
   }
   jsonlite::fromJSON(rawToChar(response$content), simplifyVector = FALSE)
+}
+
+regRequest <- function(endpoint, action, payload = NULL) {
+  regDecode(curl::curl_fetch_memory(paste0(endpoint, "/", action),
+                                   regHandle(endpoint, action, payload)))
+}
+
+regFetchBatches <- function(endpoint, version, group, batches, update) {
+  if (!length(batches)) return(list())
+  payload <- function(keys) list(version = version, group = group, keys = as.list(keys))
+  decode <- function(response, keys) {
+    if (is.null(response)) return(NULL)
+    if (!setequal(names(response$shards), keys)) {
+      stop("The online regulation service returned an incomplete batch.", call. = FALSE)
+    }
+    lapply(response$shards, regReadShard)
+  }
+  if (length(batches) == 1L) {
+    result <- decode(regRequest(endpoint, "shards", payload(batches[[1L]])), batches[[1L]])
+    update(1)
+    return(result)
+  }
+  pool <- curl::new_pool(total_con = 3L, host_con = 3L)
+  handles <- lapply(batches, function(keys) regHandle(endpoint, "shards", payload(keys)))
+  finished <- FALSE
+  on.exit(if (!finished) invisible(lapply(handles, curl::multi_cancel)), add = TRUE)
+  responses <- vector("list", length(batches))
+  errors <- character(length(batches))
+  completed <- 0L
+  for (i in seq_along(batches)) {
+    local({
+      index <- i
+      done <- function(response) {
+        responses[[index]] <<- response
+        completed <<- completed + 1L
+        update(completed / length(batches))
+      }
+      fail <- function(message) errors[[index]] <<- message
+      curl::multi_add(handles[[index]], done = done, fail = fail, pool = pool)
+    })
+  }
+  curl::multi_run(pool = pool)
+  finished <- TRUE
+  if (any(nzchar(errors))) stop(errors[which(nzchar(errors))[1L]], call. = FALSE)
+  if (any(vapply(responses, function(response) identical(response$status_code, 409L), logical(1L)))) {
+    return(NULL)
+  }
+  blocks <- Map(function(response, keys) decode(regDecode(response), keys), responses, batches)
+  do.call(c, unname(blocks))
 }
 
 regReadShard <- function(value) {
@@ -24,7 +77,8 @@ regReadShard <- function(value) {
 regOnlineReference <- local({
   states <- list()
 
-  function(endpoint, genes, cell, direction, source = "gpsadb", species = "human") {
+  function(endpoint, genes, cell, direction, source = "gpsadb", species = "human",
+           progress = function(value) NULL) {
     if (!is.character(endpoint) || length(endpoint) != 1L || is.na(endpoint) ||
         !grepl("^(https://[^/]+|http://(127[.]0[.]0[.]1|localhost):[0-9]+)(/[^?#]*)?$", endpoint)) {
       stop("Set 'genekitr.reg_endpoint' to the Genekitr HTTPS service URL.", call. = FALSE)
@@ -55,21 +109,16 @@ regOnlineReference <- local({
         stop("Biosample names are unavailable in this mouse KnockTF release. Omit 'cell'.", call. = FALSE)
       }
 
-      fetch <- function(group, keys, batch_size) {
+      fetch <- function(group, keys, batch_size, update = function(value) NULL) {
         cache <- state$cache[[group]]
         collected <- cache[intersect(keys, names(cache))]
         pending <- setdiff(keys, names(collected))
-        for (batch in split(pending, ceiling(seq_along(pending) / batch_size))) {
-          response <- regRequest(endpoint, "shards", list(version = index$version, group = group,
-                                                         keys = as.list(batch)))
-          if (is.null(response)) return(NULL)
-          if (!setequal(names(response$shards), batch)) {
-            stop("The online regulation service returned an incomplete batch.", call. = FALSE)
-          }
-          collected <- c(collected, lapply(response$shards, regReadShard))
-        }
+        batches <- split(pending, ceiling(seq_along(pending) / batch_size))
+        blocks <- regFetchBatches(endpoint, index$version, group, batches, update)
+        if (is.null(blocks)) return(NULL)
+        collected <- c(collected, blocks)
         keep <- c(cache[setdiff(names(cache), keys)], collected)
-        state$cache[[group]] <<- utils::tail(keep, if (group == "downstream") 16L else 128L)
+        state$cache[[group]] <<- utils::tail(keep, if (group == "downstream") 96L else 128L)
         as.list(collected[keys])
       }
 
@@ -95,12 +144,14 @@ regOnlineReference <- local({
       selected <- downstream_studies$regulator %in% genes
       if (length(cell)) selected <- selected & regCellKey(downstream_studies$cell) %in% regCellKey(cell)
       datasets <- unique(downstream_studies$dataset[selected])
-      responses <- fetch("downstream", datasets, 4L)
+      progress(0.15)
+      responses <- fetch("downstream", datasets, 4L, function(value) progress(0.15 + 0.80 * value))
       if (is.null(responses)) {
         state <- NULL
         states[[endpoint]] <<- NULL
         next
       }
+      progress(1)
       recent <- c(states[setdiff(names(states), endpoint)], stats::setNames(list(state), endpoint))
       states <<- utils::tail(recent, 3L)
       return(list(provenance = c(index$provenance, list(version = index$version)),

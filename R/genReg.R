@@ -17,26 +17,24 @@
 #'   Human queries can combine both sources. A configured local reference
 #'   supplies its own source.
 #' @param species Organism, \code{"human"} (default) or \code{"mouse"}. Mouse queries use KnockTF.
+#' @param progress Show download progress. Defaults to interactive R sessions.
 #'
 #' @return A data frame. \code{"simple"} summarizes each gene and regulator pair.
-#'   \code{top_log2fc} is the observed effect at \code{min_padj}, the lowest
-#'   adjusted P value among contrasts passing the cutoff. \code{tested} and
-#'   \code{changed} count tested and significant contrasts. \code{"full"}
-#'   gives individual effects, adjusted P values and study metadata.
-#'   When sources are combined, \code{source} lists databases with a significant
-#'   response in the simple table and identifies each database in the full table.
-#'   \code{top_source} identifies the database for \code{top_log2fc} when both
-#'   sources have a significant response. \code{overlap_candidate} flags known
-#'   candidate matches between returned GPSAdb and KnockTF contrasts.
+#'   \code{response} counts up and down changes among significant contrasts.
+#'   \code{significant} gives significant versus tested contrasts, e.g. 20/37.
+#'   \code{literature} gives the curated direction and \code{literature_fit}
+#'   counts comparable contrasts that agree or disagree with it.
+#'   \code{"full"} gives individual effects, adjusted P values and study metadata.
+#'   \code{source} lists databases with significant responses in the simple
+#'   table and identifies each database in the full table for combined queries.
+#'   \code{overlap_candidate} in the full table flags potential matches between
+#'   GPSAdb and KnockTF contrasts.
 #'   Both tables prioritize pairs with a significant response and a literature
 #'   reference within each query, then order by adjusted P value.
-#'   Matched mouse rows expose TRRUST direction, PMID and reviewed model in
-#'   the main table. \code{shared_pmid} lists citations shared with the
-#'   perturbation study when present. The full table keeps original study
-#'   IDs, constant experiment fields and citation details in \code{metadata}.
-#'   Varying cell and method labels stay visible in the full table. Use
-#'   \code{tidyr::unnest_wider(x, metadata)} to expand the study metadata.
-#'   Combined queries label each row with its \code{query} and \code{direction}.
+#'   Matched mouse rows show TRRUST PMIDs and reviewed models. In a dual
+#'   query, the input symbol is in \code{gene} for upstream and
+#'   \code{regulator} for downstream results. The full table also keeps
+#'   \code{query}. Use \code{regEvidence()} to open a selected pair's studies.
 #' @details Human queries combine GPSAdb differential expression recalculated
 #'   with edgeR, published KnockTF results, and CollecTRI literature directions.
 #'   Response counts describe database contrasts. Candidate overlaps are kept
@@ -56,23 +54,22 @@
 #'   identifies evidence from the same study.
 #'   \code{no_reference} marks responses without a curated relationship and
 #'   \code{not_comparable} marks curated responses without a comparable direction.
-#'   The simple table counts both as \code{other}.
-#'   If \code{tested} is zero, the response counts are \code{NA}.
-#'   A zero response count with \code{tested} above zero means that no
-#'   response passed the cutoff for that category. Different contrasts
+#'   Up and down counts refer to changes in the responding gene.
+#'   Different contrasts
 #'   can share samples or a study. Downstream results describe other genes
 #'   measured after perturbation, including genes without a CollecTRI
 #'   relationship. Such rows have
 #'   \code{NA} for \code{collectri}. They may reflect indirect responses.
 #'   Downstream queries require a release built with transcriptome-wide results.
-#' @seealso \code{\link{genExpr}()}
+#' @seealso \code{\link{regEvidence}()}, \code{\link{genExpr}()}
 #'   \cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#genreg}{Online function guide}
 #' @export
 #' @examples
 #' \donttest{
 #' x <- genReg(c("CDKN1A", "TP53"))
-#' head(subset(x, query == "TP53" & direction == "upstream"))
+#' head(subset(x, gene == "TP53" & direction == "upstream"))
+#' regEvidence(x, gene = "TP53", regulator = "JUN")
 #' x <- genReg("CDKN1A", cell = "iPSCs", direction = "upstream",
 #'             source = "gpsadb", output = "full")
 #' subset(x, dataset == "D26005")
@@ -83,7 +80,8 @@
 #' }
 genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05,
                    direction = c("both", "upstream", "downstream"),
-                   source = c("all", "gpsadb", "knocktf"), species = c("human", "mouse")) {
+                   source = c("all", "gpsadb", "knocktf"), species = c("human", "mouse"),
+                   progress = interactive()) {
   species <- match.arg(species)
   source <- match.arg(source)
   if (species == "mouse" && source == "gpsadb") {
@@ -109,7 +107,11 @@ genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05,
       !is.finite(padj) || padj <= 0 || padj > 1) {
     stop("'padj' must be a number greater than 0 and at most 1.", call. = FALSE)
   }
+  if (!is.logical(progress) || length(progress) != 1L || is.na(progress)) {
+    stop("'progress' must be TRUE or FALSE.", call. = FALSE)
+  }
 
+  bar <- NULL
   if (!is.null(getOption("genekitr.reg_reference"))) {
     reference <- regReference()
     local_source <- if (identical(reference$provenance$resource, "KnockTF")) "knocktf" else "gpsadb"
@@ -123,9 +125,22 @@ genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05,
       if (source == "all") c("gpsadb", "knocktf") else source
     endpoint <- getOption("genekitr.reg_endpoint",
                           "https://genekitgulation-lhqgnjsyas.cn-shenzhen.fcapp.run")
-    if (length(sources) > 1L) message("Looking up regulation evidence in GPSAdb and KnockTF.")
-    references <- lapply(sources, function(database) {
-      ref <- regOnlineReference(endpoint, genes, cell, direction, database, species)
+    if (progress) {
+      message("Loading regulation data")
+      bar <- utils::txtProgressBar(max = length(sources) + 0.15, width = 35, style = 3L)
+      on.exit(close(bar), add = TRUE)
+    }
+    shown <- 0
+    references <- lapply(seq_along(sources), function(i) {
+      database <- sources[[i]]
+      update <- function(fraction) {
+        value <- i - 1 + fraction
+        if (!is.null(bar) && value > shown) {
+          utils::setTxtProgressBar(bar, value)
+          shown <<- value
+        }
+      }
+      ref <- regOnlineReference(endpoint, genes, cell, direction, database, species, progress = update)
       if (database == "knocktf" && !identical(ref$provenance$resource, "KnockTF")) {
         stop("The online reference does not match source 'knocktf'.", call. = FALSE)
       }
@@ -172,8 +187,8 @@ genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05,
   rownames(result) <- NULL
   if (output == "full") {
     row_source <- if (combined) result$source else rep(source_labels, nrow(result))
-    metadata <- Map(list, source = row_source, pmid = result$pmid,
-                    platform = result$platform, accession = result$accession)
+    metadata <- Map(list, source = row_source, pmid = result$pmid, platform = result$platform,
+                    accession = result$accession, accession_url = result$accession_url)
     matches <- which(lengths(result$trrust) > 0L)
     for (i in matches) metadata[[i]]$trrust <- result$trrust[[i]]
     study_fields <- c("regulator_ensembl", "cell", "tissue", "method",
@@ -185,8 +200,10 @@ genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05,
         result[[field]] <- NULL
       }
     }
-    result[intersect(c("pmid", "platform", "accession", "trrust"), names(result))] <- NULL
+    result[intersect(c("pmid", "platform", "accession", "accession_url", "trrust"), names(result))] <- NULL
     result$metadata <- metadata
+  } else {
+    result <- regSimple(result)
   }
   if (nrow(result)) {
     result <- result[!vapply(result, function(column) all(is.na(column)), logical(1L))]
@@ -194,10 +211,36 @@ genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05,
   attr(result, "provenance") <- c(reference$provenance,
                                  list(query_source = source_labels, padj = padj,
                                       cell = cell, direction = direction))
+  if (!is.null(bar)) utils::setTxtProgressBar(bar, length(sources) + 0.15)
   result
 }
 
 regCellKey <- function(label) gsub("[[:space:]]+", "", toupper(label))
+
+regSimple <- function(result) {
+  changed <- dplyr::coalesce(result$changed, 0L)
+  remaining <- changed - dplyr::coalesce(result$up, 0L) - dplyr::coalesce(result$down, 0L)
+  result$response <- dplyr::case_when(
+    result$tested == 0L ~ "Not tested",
+    changed == 0L ~ "No significant response",
+    remaining > 0L ~ paste(result$up, "up /", result$down, "down /", remaining, "unclassified"),
+    TRUE ~ paste(result$up, "up /", result$down, "down")
+  )
+  result$significant <- sprintf("%d/%d", changed, result$tested)
+  result$literature <- ifelse(is.na(result$collectri), NA_character_,
+                              paste("CollecTRI", result$collectri, sep = " / "))
+  if ("trrust_direction" %in% names(result)) {
+    annotated <- !is.na(result$trrust_direction)
+    result$literature[annotated] <- paste("TRRUST", result$trrust_direction[annotated], sep = " / ")
+  }
+  comparable <- which(dplyr::coalesce(result$supporting + result$opposing, 0L) > 0L)
+  result$literature_fit <- rep(NA_character_, nrow(result))
+  result$literature_fit[comparable] <- paste(result$supporting[comparable], "agree /",
+                                            result$opposing[comparable], "disagree")
+  columns <- c("direction", "gene", "regulator", "response", "significant", "source",
+               "literature", "literature_fit", "literature_pmid", "literature_context")
+  result[intersect(columns, names(result))]
+}
 
 regCombineReferences <- function(references) {
   gpsadb <- references[[1L]]
@@ -241,6 +284,10 @@ regDirection <- function(reference, studies, genes, padj, output, direction, com
     }
     effects <- regDownstream(reference, studies$dataset)
   }
+  if (output == "simple") {
+    fields <- c("dataset", "regulator", "regulator_symbol", "perturbation", "source")
+    studies <- studies[intersect(fields, names(studies))]
+  }
   tested <- dplyr::inner_join(effects, studies, by = "dataset", relationship = "many-to-one")
   if (upstream) {
     tested <- dplyr::inner_join(tested, candidates, by = c("gene", "regulator"),
@@ -267,7 +314,7 @@ regDirection <- function(reference, studies, genes, padj, output, direction, com
     agrees ~ "supporting",
     TRUE ~ "opposing"
   )
-  if (combined) {
+  if (combined && output == "full") {
     full$overlap_candidate <- regOverlapCandidates(full)
   }
   annotated <- which(lengths(full$trrust) > 0L)
@@ -287,9 +334,9 @@ regDirection <- function(reference, studies, genes, padj, output, direction, com
                   intersect(c("trrust_direction", "literature_pmid", "literature_context", "shared_pmid"), names(full)),
                   "regulator_ensembl",
                   "cell", "tissue", "method", "n_samples", "n_control", "n_treated",
-                  "dataset", "pmid", "platform", "accession",
+                  "dataset", "pmid", "platform", "accession", "accession_url",
                   intersect("trrust", names(full)))
-    for (column in setdiff(c("pmid", "platform", "accession"), names(full))) {
+    for (column in setdiff(c("pmid", "platform", "accession", "accession_url"), names(full))) {
       full[[column]] <- rep(NA_character_, nrow(full))
     }
     if (combined) {
@@ -305,26 +352,31 @@ regDirection <- function(reference, studies, genes, padj, output, direction, com
   denominator <- dplyr::summarise(tested, tested = sum(!is.na(.data$padj)),
                                   .by = c("gene", "regulator"))
   full <- full[order(full$padj, -abs(full$log2fc), full$dataset), , drop = FALSE]
-  counts <- dplyr::summarise(full, supporting = sum(.data$evidence == "supporting"),
-                             opposing = sum(.data$evidence == "opposing"),
-                             other = sum(.data$evidence %in% c("no_reference", "not_comparable")),
-                             top_log2fc = dplyr::first(.data$log2fc),
-                             min_padj = dplyr::first(.data$padj),
-                             .by = c("gene", "regulator"))
+  pair <- paste(full$gene, full$regulator)
+  first <- !duplicated(pair)
+  indicators <- cbind(supporting = as.integer(full$evidence == "supporting"),
+                      opposing = as.integer(full$evidence == "opposing"),
+                      up = as.integer(is.finite(full$log2fc) & full$log2fc > 0),
+                      down = as.integer(is.finite(full$log2fc) & full$log2fc < 0),
+                      changed = rep(1L, nrow(full)))
   if (combined) {
-    sources <- dplyr::summarise(full,
-      top_source = if (dplyr::n_distinct(.data$source) > 1L) dplyr::first(.data$source) else NA_character_,
-      overlap_candidate = if (any(.data$overlap_candidate, na.rm = TRUE)) TRUE else NA,
-      source = paste(sort(unique(.data$source)), collapse = " | "),
-      .by = c("gene", "regulator"))
-    counts <- dplyr::left_join(counts, sources, by = c("gene", "regulator"))
+    indicators <- cbind(indicators, gpsadb = as.integer(full$source == "GPSAdb"),
+                        knocktf = as.integer(full$source == "knockTF"))
+  }
+  totals <- if (length(pair)) rowsum(indicators, pair, reorder = FALSE) else indicators
+  counts <- dplyr::bind_cols(full[first, c("gene", "regulator", "log2fc", "padj")],
+                             as.data.frame(totals))
+  if (combined) {
+    counts$source <- dplyr::case_when(
+      counts$gpsadb > 0L & counts$knocktf > 0L ~ "GPSAdb | knockTF",
+      counts$gpsadb > 0L ~ "GPSAdb",
+      TRUE ~ "knockTF"
+    )
+    counts[c("gpsadb", "knocktf")] <- NULL
   }
   result <- dplyr::left_join(candidates, denominator, by = c("gene", "regulator"))
   result <- dplyr::left_join(result, counts, by = c("gene", "regulator"))
   result$tested[is.na(result$tested)] <- 0L
-  for (column in c("supporting", "opposing", "other")) {
-    result[[column]][result$tested > 0L & is.na(result[[column]])] <- 0L
-  }
   if (length(annotated)) {
     evidence <- full[lengths(full$trrust) > 0L, , drop = FALSE]
     literature <- dplyr::summarise(evidence, literature = list(regLiterature(.data$trrust)),
@@ -333,17 +385,12 @@ regDirection <- function(reference, studies, genes, padj, output, direction, com
                                    dplyr::bind_rows(literature$literature))
     result <- dplyr::left_join(result, literature, by = c("gene", "regulator"))
   }
-  result$changed <- result$supporting + result$opposing + result$other
   if (!upstream) result <- result[which(result$changed > 0L), , drop = FALSE]
   curated_pair <- !is.na(result$collectri)
   if ("trrust_direction" %in% names(result)) curated_pair <- curated_pair | !is.na(result$trrust_direction)
   query <- if (upstream) result$gene else result$regulator
-  result <- result[order(match(query, genes), is.na(result$min_padj), !curated_pair,
-                         result$min_padj, -abs(result$top_log2fc), result$gene, result$regulator), , drop = FALSE]
-  front <- c("gene", "regulator", intersect(c("source", "overlap_candidate"), names(result)),
-             "top_log2fc", "min_padj", intersect("top_source", names(result)), "supporting", "opposing", "collectri",
-             intersect(c("trrust_direction", "literature_pmid", "literature_context", "shared_pmid"), names(result)))
-  result <- result[c(front, setdiff(names(result), front))]
+  result <- result[order(match(query, genes), is.na(result$padj), !curated_pair,
+                         result$padj, -abs(result$log2fc), result$gene, result$regulator), , drop = FALSE]
   if (mouse) regMouseSymbols(result, tested, studies) else result
 }
 

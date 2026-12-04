@@ -11,7 +11,8 @@ genReg(
   padj = 0.05,
   direction = c("both", "upstream", "downstream"),
   source = c("all", "gpsadb", "knocktf"),
-  species = c("human", "mouse")
+  species = c("human", "mouse"),
+  progress = interactive()
 )
 }
 \arguments{
@@ -35,27 +36,26 @@ Human queries can combine both sources. A configured local reference
 supplies its own source.}
 
 \item{species}{Organism, \code{"human"} (default) or \code{"mouse"}. Mouse queries use KnockTF.}
+
+\item{progress}{Show download progress. Defaults to interactive R sessions.}
 }
 \value{
 A data frame. \code{"simple"} summarizes each gene and regulator pair.
-  \code{top_log2fc} is the observed effect at \code{min_padj}, the lowest
-  adjusted P value among contrasts passing the cutoff. \code{tested} and
-  \code{changed} count tested and significant contrasts. \code{"full"}
-  gives individual effects, adjusted P values and study metadata.
-  When sources are combined, \code{source} lists databases with a significant
-  response in the simple table and identifies each database in the full table.
-  \code{top_source} identifies the database for \code{top_log2fc} when both
-  sources have a significant response. \code{overlap_candidate} flags known
-  candidate matches between returned GPSAdb and KnockTF contrasts.
+  \code{response} counts up and down changes among significant contrasts.
+  \code{significant} gives significant versus tested contrasts, e.g. 20/37.
+  \code{literature} gives the curated direction and \code{literature_fit}
+  counts comparable contrasts that agree or disagree with it.
+  \code{"full"} gives individual effects, adjusted P values and study metadata.
+  \code{source} lists databases with significant responses in the simple
+  table and identifies each database in the full table for combined queries.
+  \code{overlap_candidate} in the full table flags potential matches between
+  GPSAdb and KnockTF contrasts.
   Both tables prioritize pairs with a significant response and a literature
   reference within each query, then order by adjusted P value.
-  Matched mouse rows expose TRRUST direction, PMID and reviewed model in
-  the main table. \code{shared_pmid} lists citations shared with the
-  perturbation study when present. The full table keeps original study
-  IDs, constant experiment fields and citation details in \code{metadata}.
-  Varying cell and method labels stay visible in the full table. Use
-  \code{tidyr::unnest_wider(x, metadata)} to expand the study metadata.
-  Combined queries label each row with its \code{query} and \code{direction}.
+  Matched mouse rows show TRRUST PMIDs and reviewed models. In a dual
+  query, the input symbol is in \code{gene} for upstream and
+  \code{regulator} for downstream results. The full table also keeps
+  \code{query}. Use \code{regEvidence()} to open a selected pair's studies.
 }
 \description{
 Look up candidate regulators of a gene or genes that respond
@@ -81,10 +81,8 @@ Human queries combine GPSAdb differential expression recalculated
   identifies evidence from the same study.
   \code{no_reference} marks responses without a curated relationship and
   \code{not_comparable} marks curated responses without a comparable direction.
-  The simple table counts both as \code{other}.
-  If \code{tested} is zero, the response counts are \code{NA}.
-  A zero response count with \code{tested} above zero means that no
-  response passed the cutoff for that category. Different contrasts
+  Up and down counts refer to changes in the responding gene.
+  Different contrasts
   can share samples or a study. Downstream results describe other genes
   measured after perturbation, including genes without a CollecTRI
   relationship. Such rows have
@@ -94,7 +92,8 @@ Human queries combine GPSAdb differential expression recalculated
 \examples{
 \donttest{
 x <- genReg(c("CDKN1A", "TP53"))
-head(subset(x, query == "TP53" & direction == "upstream"))
+head(subset(x, gene == "TP53" & direction == "upstream"))
+regEvidence(x, gene = "TP53", regulator = "JUN")
 x <- genReg("CDKN1A", cell = "iPSCs", direction = "upstream",
             source = "gpsadb", output = "full")
 subset(x, dataset == "D26005")
@@ -105,7 +104,7 @@ head(subset(x, !is.na(literature_pmid)))
 }
 }
 \seealso{
-\code{\link{genExpr}()}
+\code{\link{regEvidence}()}, \code{\link{genExpr}()}
   \cr
   \href{https://reedliu.github.io/genekitr/reference.html#genreg}{Online function guide}
 }

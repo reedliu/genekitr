@@ -1,0 +1,116 @@
+#' Trace a regulatory result to its original study
+#'
+#' Retrieve the relevant perturbation contrasts and literature for one pair from
+#' \code{genReg()}. The query uses the same organisms, sources, cells and cutoff.
+#'
+#' @param x A data frame returned by \code{genReg()}.
+#' @param gene The responding gene.
+#' @param regulator The candidate regulator.
+#' @return A data frame of experiments and literature references. Experiment
+#'   rows include expression changes and links to original studies when known.
+#'   GPSAdb rows also include a link to the dataset view. TRRUST references
+#'   come from the Genekitr release. CollecTRI PubMed links are looked up in
+#'   OmniPath when you request the pair.
+#' @seealso \code{\link{genReg}()}
+#' @export
+#' @examples
+#' \donttest{
+#' x <- genReg("TP53", direction = "upstream")
+#' regEvidence(x, gene = "TP53", regulator = "JUN")
+#' }
+regEvidence <- function(x, gene, regulator) {
+  info <- attr(x, "provenance")
+  if (!is.data.frame(x) || !all(c("gene", "regulator") %in% names(x)) ||
+      is.null(info$query_source)) {
+    stop("Supply a result from genReg().", call. = FALSE)
+  }
+  if (!is.character(gene) || length(gene) != 1L || is.na(gene) ||
+      !is.character(regulator) || length(regulator) != 1L || is.na(regulator)) {
+    stop("Supply one responding gene and one regulator.", call. = FALSE)
+  }
+  gene <- toupper(trimws(gene))
+  regulator <- toupper(trimws(regulator))
+  matches <- toupper(x$gene) == gene & toupper(x$regulator) == regulator
+  selected <- x[which(matches), , drop = FALSE]
+  if (!nrow(selected)) stop("Choose a gene and regulator pair from the result.", call. = FALSE)
+
+  upstream <- identical(info$direction, "upstream") || "upstream" %in% selected$direction
+  species <- if (is.null(info$species)) "human" else info$species
+  source <- if (length(info$query_source) > 1L) "all" else tolower(info$query_source)
+  full <- genReg(if (upstream) gene else regulator, cell = info$cell, output = "full",
+                 padj = info$padj, direction = if (upstream) "upstream" else "downstream",
+                 source = source, species = species)
+  current <- attr(full, "provenance")
+  if (!identical(info$version, current$version) || !identical(info$sources, current$sources)) {
+    stop("The regulation release changed. Run genReg() again before retrieving evidence.", call. = FALSE)
+  }
+  full <- full[which(toupper(full$gene) == gene & toupper(full$regulator) == regulator), , drop = FALSE]
+
+  study_value <- function(field) {
+    if (field %in% names(full)) return(full[[field]])
+    vapply(full$metadata, function(study) {
+      if (is.null(study[[field]])) NA_character_ else as.character(study[[field]])
+    }, character(1L))
+  }
+  databases <- study_value("source")
+  datasets <- study_value("dataset")
+  gpsadb <- databases == "GPSAdb" & !is.na(datasets)
+  dataset_url <- rep(NA_character_, nrow(full))
+  dataset_url[gpsadb] <- paste0("https://gpsadb.gzdlab.com/dataset/", datasets[gpsadb])
+  original_url <- study_value("accession_url")
+  pmid <- study_value("pmid")
+  has_study <- is.na(original_url) & !is.na(pmid) & grepl("^[0-9]+$", pmid)
+  original_url[has_study] <- paste0("https://pubmed.ncbi.nlm.nih.gov/", pmid[has_study], "/")
+  experiments <- data.frame(evidence_type = rep("Perturbation", nrow(full)), source = databases,
+    dataset = datasets, accession = study_value("accession"), pmid = pmid,
+    cell = study_value("cell"), method = study_value("method"), log2fc = full$log2fc, padj = full$padj,
+    evidence = full$evidence, original_url = original_url, dataset_url = dataset_url)
+  if ("overlap_candidate" %in% names(full)) experiments$overlap_candidate <- full$overlap_candidate
+
+  literature <- dplyr::bind_rows(lapply(full$metadata, function(study) {
+    dplyr::bind_rows(lapply(study$trrust$citations, function(citation) {
+      data.frame(evidence_type = "Literature", source = "TRRUST", pmid = citation$pmid,
+        literature_direction = study$trrust$direction, context = citation$context,
+        model = if (is.null(citation$model)) NA_character_ else citation$model,
+        condition = if (is.null(citation$condition)) NA_character_ else citation$condition,
+        same_study = if (is.null(citation$same_study)) NA else citation$same_study,
+        original_url = paste0("https://pubmed.ncbi.nlm.nih.gov/", citation$pmid, "/"))
+    }))
+  }))
+  signs <- unique(stats::na.omit(c(full$collectri, sub("^CollecTRI / ", "",
+    grep("^CollecTRI / ", selected$literature, value = TRUE)))))
+  if (length(signs)) {
+    pmids <- if (is.null(getOption("genekitr.reg_reference"))) regCollectriPmids(gene, regulator) else character()
+    urls <- if (length(pmids)) paste0("https://pubmed.ncbi.nlm.nih.gov/", pmids, "/") else
+      "https://doi.org/10.1093/nar/gkad841"
+    literature <- dplyr::bind_rows(literature, data.frame(
+      evidence_type = "Literature", source = "CollecTRI", pmid = if (length(pmids)) pmids else NA_character_,
+      literature_direction = paste(signs, collapse = " / "), original_url = urls))
+  }
+  result <- dplyr::bind_rows(experiments, unique(literature))
+  if (nrow(result)) {
+    result <- result[!vapply(result, function(column) all(is.na(column)), logical(1L))]
+  }
+  attr(result, "gene") <- gene
+  attr(result, "regulator") <- regulator
+  attr(result, "provenance") <- current
+  result
+}
+
+regCollectriPmids <- function(gene, regulator) {
+  url <- paste0("https://omnipathdb.org/interactions?datasets=collectri&resources=CollecTRI",
+                "&genesymbols=1&fields=references&sources=", curl::curl_escape(regulator),
+                "&targets=", curl::curl_escape(gene))
+  records <- tryCatch({
+    response <- curl::curl_fetch_memory(url, curl::new_handle(connecttimeout = 3L, timeout = 6L))
+    if (response$status_code != 200L) return(character())
+    utils::read.delim(text = rawToChar(response$content), quote = "", colClasses = "character")
+  }, error = function(error) NULL)
+  if (!all(c("source_genesymbol", "target_genesymbol", "references") %in% names(records))) {
+    return(character())
+  }
+  references <- records$references[which(toupper(records$source_genesymbol) == regulator &
+                                           toupper(records$target_genesymbol) == gene)]
+  citations <- unlist(strsplit(stats::na.omit(references), ";", fixed = TRUE), use.names = FALSE)
+  unique(sub("^CollecTRI:", "", grep("^CollecTRI:[0-9]+$", citations, value = TRUE)))
+}
