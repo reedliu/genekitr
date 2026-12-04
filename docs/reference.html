@@ -1847,11 +1847,20 @@ search.</p>
 variants associated with expression</h2>
 <p>Use GTEx v8 to ask whether the same allele is associated with
 expression in tissues relevant to your experiment.</p>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>tissues <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;Liver&quot;</span>, <span class="st">&quot;Whole Blood&quot;</span>)</span>
-<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="fu">genQtl</span>(<span class="st">&quot;FADS1&quot;</span>, tissues, <span class="at">n =</span> <span class="dv">3</span>)</span>
-<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>shared <span class="ot">&lt;-</span> <span class="fu">genQtl</span>(<span class="st">&quot;FADS1&quot;</span>, tissues, <span class="at">n =</span> <span class="dv">3</span>, <span class="at">output =</span> <span class="st">&quot;compare&quot;</span>)</span>
-<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">genQtl</span>(<span class="st">&quot;FADS1&quot;</span>, tissues, <span class="at">rsid =</span> <span class="st">&quot;rs174546&quot;</span>, <span class="at">output =</span> <span class="st">&quot;full&quot;</span>)</span>
-<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a>x</span></code></pre></div>
+<p>Run <code>genQtl()</code> to list tissue names and IDs. The query
+accepts <code>&quot;Whole Blood&quot;</code>, <code>&quot;Whole_Blood&quot;</code> and
+<code>&quot;blood&quot;</code>. A unique partial name such as
+<code>&quot;hippocampus&quot;</code> resolves to the official name and prints a
+message. For a broad name such as <code>&quot;brain&quot;</code>, the function
+lists matching regions. Close spellings are suggested for you to
+confirm. Run <code>genQtl(org = &quot;mouse&quot;)</code> for the mouse tissue
+list.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">genQtl</span>()</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>tissues <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;liver&quot;</span>, <span class="st">&quot;blood&quot;</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="fu">genQtl</span>(<span class="st">&quot;FADS1&quot;</span>, tissues, <span class="at">n =</span> <span class="dv">3</span>)</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a>shared <span class="ot">&lt;-</span> <span class="fu">genQtl</span>(<span class="st">&quot;FADS1&quot;</span>, tissues, <span class="at">n =</span> <span class="dv">3</span>, <span class="at">output =</span> <span class="st">&quot;compare&quot;</span>)</span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">genQtl</span>(<span class="st">&quot;FADS1&quot;</span>, tissues, <span class="at">rsid =</span> <span class="st">&quot;rs174546&quot;</span>, <span class="at">output =</span> <span class="st">&quot;full&quot;</span>)</span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a>x</span></code></pre></div>
 <p>The default returns the top cis-eQTL records for each tissue. Use
 <code>output = &quot;compare&quot;</code> to match the same variant and alleles
 across tissues. It ranks variants by the number of tissues with a

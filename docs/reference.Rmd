@@ -269,8 +269,11 @@ For `cellEnrich()` input, inspect `coverage` for observed and unresolved groups 
 
 Use GTEx v8 to ask whether the same allele is associated with expression in tissues relevant to your experiment.
 
+Run `genQtl()` to list tissue names and IDs. The query accepts `"Whole Blood"`, `"Whole_Blood"` and `"blood"`. A unique partial name such as `"hippocampus"` resolves to the official name and prints a message. For a broad name such as `"brain"`, the function lists matching regions. Close spellings are suggested for you to confirm. Run `genQtl(org = "mouse")` for the mouse tissue list.
+
 ```{r genqtl, eval=FALSE}
-tissues <- c("Liver", "Whole Blood")
+genQtl()
+tissues <- c("liver", "blood")
 genQtl("FADS1", tissues, n = 3)
 shared <- genQtl("FADS1", tissues, n = 3, output = "compare")
 x <- genQtl("FADS1", tissues, rsid = "rs174546", output = "full")

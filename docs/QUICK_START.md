@@ -198,10 +198,11 @@ Use `genContext("FOXP3", atlas = "immune")` to query the Human Protein Atlas Blo
 
 #### Compare tissue eQTLs for a gene
 
-Check whether the same allele has similar effects in the tissues you plan to study.
+Check whether the same allele has similar effects in the tissues you plan to study. Run `genQtl()` to see the supported names. Short names such as `"blood"` work directly. A broad name such as `"brain"` lists the matching regions.
 
 ```r
-tissues <- c("Liver", "Whole Blood")
+genQtl()
+tissues <- c("liver", "blood")
 x <- genQtl("FADS1", tissues, rsid = "rs174546", output = "full")
 plotQtl(x)
 genQtl("FADS1", tissues, n = 3, output = "compare")
