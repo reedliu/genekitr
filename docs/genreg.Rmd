@@ -165,9 +165,9 @@ head(subset(e, source == "CollecTRI", select = c(pmid, original_url)), 3)
 
 ## 多个 GEO 编号是否代表多项研究？ {#shared-study}
 
-扩展版上线后，可以查到 CollecTRI 未收录的 `RBMX` 候选。两个乳腺癌细胞的 GPSAdb 对比来自不同 GEO 编号，但共用 PMID 39356106，且效应量和校正 P 值相同。`same_study = TRUE` 提醒你核对原始样本，再判断证据是否独立。 [原始研究](https://pubmed.ncbi.nlm.nih.gov/39356106/)
+上游结果包含 CollecTRI 未收录的 `RBMX` 候选。在 MDA-MB-231 细胞中，两个 GPSAdb 对比来自不同的 GEO 编号，效应量和校正 P 值相同。`same_study = TRUE` 提醒你回查两条记录。GEO 显示其中一个编号是另一个的总项目，两者引用同一篇论文。 [GEO 总项目](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE233498) · [原始研究](https://pubmed.ncbi.nlm.nih.gov/39356106/)
 
-```{r human-shared-study, eval=FALSE}
+```{r human-shared-study}
 rbmx <- regEvidence(up, gene = "TP53", regulator = "RBMX")
 subset(rbmx, cell == "MDA-MB-231", select = c(accession, pmid, log2fc, same_study))
 ```
