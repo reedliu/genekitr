@@ -179,3 +179,33 @@ test_that("genReg online requests resume from validated shards in the same sessi
   expect_equal(nrow(download()$effects), 0L)
   expect_identical(seen, keys)
 })
+
+test_that("regEvidence fetches the original study and the self-regulation citations", {
+  provenance <- list(query_source = "GPSAdb", direction = "upstream", padj = 0.05)
+  input <- structure(data.frame(gene = "TP53", regulator = "TP53"), provenance = provenance)
+  full <- input
+  full$dataset <- "D21900"
+  full$collectri <- "activation"
+  full$log2fc <- -3
+  full$padj <- 0.001
+  full$evidence <- "supporting"
+  full$metadata <- list(list(source = "GPSAdb", accession = "GSE68248"))
+  local_mocked_bindings(genReg = function(...) full)
+  withr::local_options(genekitr.reg_reference = NULL)
+  local_mocked_bindings(curl_fetch_memory = function(url, handle) {
+    if (grepl("eutils.ncbi.nlm.nih.gov", url, fixed = TRUE)) {
+      expect_match(url, "id=200068248", fixed = TRUE)
+      body <- '{"result":{"200068248":{"accession":"GSE68248","pubmedids":["27347849"]}}}'
+    } else {
+      expect_match(url, "&loops=1&sources=TP53&targets=TP53", fixed = TRUE)
+      body <- paste("source_genesymbol\ttarget_genesymbol\treferences",
+                    "TP53\tTP53\tCollecTRI:12164786",
+                    "TP53\tJUN\tCollecTRI:15496412", sep = "\n")
+    }
+    list(status_code = 200L, content = charToRaw(body))
+  }, .package = "curl")
+  evidence <- regEvidence(input, "TP53", "TP53")
+  expect_identical(evidence$pmid, c("27347849", "12164786"))
+  expect_identical(evidence$dataset, c("D21900", NA_character_))
+  expect_identical(evidence$source, c("GPSAdb", "CollecTRI"))
+})

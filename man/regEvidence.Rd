@@ -16,9 +16,10 @@ regEvidence(x, gene, regulator)
 \value{
 A data frame of experiments and literature references. Experiment
   rows include expression changes and links to original studies when known.
+  Online queries fill missing study PMIDs from GEO when available.
   GPSAdb rows also include a link to the dataset view. TRRUST references
   come from the Genekitr release. CollecTRI PubMed links are looked up in
-  OmniPath when you request the pair.
+  OmniPath when you request the pair, including self-regulatory relationships.
 }
 \description{
 Retrieve the relevant perturbation contrasts and literature for one pair from

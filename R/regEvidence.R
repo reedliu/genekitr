@@ -8,9 +8,10 @@
 #' @param regulator The candidate regulator.
 #' @return A data frame of experiments and literature references. Experiment
 #'   rows include expression changes and links to original studies when known.
+#'   Online queries fill missing study PMIDs from GEO when available.
 #'   GPSAdb rows also include a link to the dataset view. TRRUST references
 #'   come from the Genekitr release. CollecTRI PubMed links are looked up in
-#'   OmniPath when you request the pair.
+#'   OmniPath when you request the pair, including self-regulatory relationships.
 #' @seealso \code{\link{genReg}()}
 #' @export
 #' @examples
@@ -58,11 +59,19 @@ regEvidence <- function(x, gene, regulator) {
   dataset_url <- rep(NA_character_, nrow(full))
   dataset_url[gpsadb] <- paste0("https://gpsadb.gzdlab.com/dataset/", datasets[gpsadb])
   original_url <- study_value("accession_url")
+  accession <- study_value("accession")
   pmid <- study_value("pmid")
+  online <- is.null(getOption("genekitr.reg_reference"))
+  if (online) {
+    missing <- which((is.na(pmid) | pmid == "") & grepl("^GSE[0-9]+$", accession))
+    if (length(missing)) {
+      pmid[missing] <- unname(regGeoPmids(accession[missing]))
+    }
+  }
   has_study <- is.na(original_url) & !is.na(pmid) & grepl("^[0-9]+$", pmid)
   original_url[has_study] <- paste0("https://pubmed.ncbi.nlm.nih.gov/", pmid[has_study], "/")
   experiments <- data.frame(evidence_type = rep("Perturbation", nrow(full)), source = databases,
-    dataset = datasets, accession = study_value("accession"), pmid = pmid,
+    dataset = datasets, accession = accession, pmid = pmid,
     cell = study_value("cell"), method = study_value("method"), log2fc = full$log2fc, padj = full$padj,
     evidence = full$evidence, original_url = original_url, dataset_url = dataset_url)
   if ("overlap_candidate" %in% names(full)) experiments$overlap_candidate <- full$overlap_candidate
@@ -80,7 +89,7 @@ regEvidence <- function(x, gene, regulator) {
   signs <- unique(stats::na.omit(c(full$collectri, sub("^CollecTRI / ", "",
     grep("^CollecTRI / ", selected$literature, value = TRUE)))))
   if (length(signs)) {
-    pmids <- if (is.null(getOption("genekitr.reg_reference"))) regCollectriPmids(gene, regulator) else character()
+    pmids <- if (online) regCollectriPmids(gene, regulator) else character()
     urls <- if (length(pmids)) paste0("https://pubmed.ncbi.nlm.nih.gov/", pmids, "/") else
       "https://doi.org/10.1093/nar/gkad841"
     literature <- dplyr::bind_rows(literature, data.frame(
@@ -99,7 +108,7 @@ regEvidence <- function(x, gene, regulator) {
 
 regCollectriPmids <- function(gene, regulator) {
   url <- paste0("https://omnipathdb.org/interactions?datasets=collectri&resources=CollecTRI",
-                "&genesymbols=1&fields=references&sources=", curl::curl_escape(regulator),
+                "&genesymbols=1&fields=references&loops=1&sources=", curl::curl_escape(regulator),
                 "&targets=", curl::curl_escape(gene))
   records <- tryCatch({
     response <- curl::curl_fetch_memory(url, curl::new_handle(connecttimeout = 3L, timeout = 6L))
@@ -113,4 +122,28 @@ regCollectriPmids <- function(gene, regulator) {
                                            toupper(records$target_genesymbol) == gene)]
   citations <- unlist(strsplit(stats::na.omit(references), ";", fixed = TRUE), use.names = FALSE)
   unique(sub("^CollecTRI:", "", grep("^CollecTRI:[0-9]+$", citations, value = TRUE)))
+}
+
+regGeoPmids <- function(accessions) {
+  series <- unique(accessions)
+  pmids <- stats::setNames(rep(NA_character_, length(series)), series)
+  for (batch in split(series, ceiling(seq_along(series) / 100L))) {
+    ids <- sprintf("%.0f", 200000000 + as.numeric(sub("^GSE", "", batch)))
+    url <- paste0("https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi",
+                  "?db=gds&retmode=json&tool=genekitr&id=", paste(ids, collapse = ","))
+    records <- tryCatch({
+      response <- curl::curl_fetch_memory(url, curl::new_handle(connecttimeout = 3L, timeout = 6L))
+      if (response$status_code != 200L) NULL else
+        jsonlite::fromJSON(rawToChar(response$content), simplifyVector = FALSE)$result
+    }, error = function(error) NULL)
+    for (id in ids) {
+      record <- records[[id]]
+      accession <- record$accession
+      if (length(accession) != 1L || !accession %in% batch) next
+      references <- unlist(record$pubmedids, use.names = FALSE)
+      references <- unique(references[grepl("^[0-9]+$", references)])
+      if (length(references)) pmids[[accession]] <- paste(references, collapse = ";")
+    }
+  }
+  pmids[accessions]
 }
