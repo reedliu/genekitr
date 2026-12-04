@@ -13,8 +13,10 @@
 #'   cancer types. A cBioPortal PanCancer Atlas study ID selects that profile.
 #'   For mouse tumors, supply model names such as \code{"MC38"} or
 #'   \code{c("MC38", "CT26")}.
-#' @param tissue For \code{atlas = "fetal"}, optionally focus on fetal organs
-#'   such as \code{"Cerebrum"} or \code{c("Heart", "Lung")}. Names ignore case.
+#' @param tissue Optional GTEx tissue, developmental brain region or fetal organ.
+#'   Names ignore case and accept unique partial matches.
+#' @param cell Optional cell names for \code{"immune"}, \code{"cell"},
+#'   \code{"dice"} or \code{"fetal"}. Use \code{listBiosamples()} to find labels.
 #' @param org Species, \code{"human"} or \code{"mouse"}.
 #' @param output \code{"simple"} (default) for expression values with group labels
 #'   or \code{"full"} for the detailed expression table. \code{"data"} is an alias for
@@ -77,7 +79,7 @@
 #'   subtracts the TCGA normal median from the tumor median. \code{paired_delta}
 #'   summarizes within-donor differences. For Toil, \code{gtex_delta} uses the
 #'   matched GTEx tissue. Counts below ten indicate sparse groups.
-#' @seealso \code{\link{plotExpr}()}
+#' @seealso \code{\link{plotExpr}()}, \code{\link{listBiosamples}()}
 #'   \cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#genexpr}{Online function guide}
 #' @export
@@ -100,7 +102,7 @@
 #' genExpr("TFAP2A", study = "LUAD", output = "full")
 #' }
 genExpr <- function(id, atlas = "toil", study = NULL, tissue = NULL, org = "human",
-                    output = "simple") {
+                    output = "simple", cell = NULL) {
   ids <- exprIds(id)
   org <- match.arg(org, c("human", "mouse"))
   if (org == "mouse" && missing(atlas)) atlas <- "immune"
@@ -119,9 +121,15 @@ genExpr <- function(id, atlas = "toil", study = NULL, tissue = NULL, org = "huma
     message('output = "list" now returns the full expression data frame. Use output = "full".')
   }
   if (output %in% c("data", "list")) output <- "full"
-  if (!is.null(tissue) && (!"fetal" %in% atlas || !is.character(tissue) ||
-      !length(tissue) || anyNA(tissue) || any(!nzchar(trimws(tissue))))) {
-    stop("Use 'tissue' with atlas = \"fetal\" and supply organ names.", call. = FALSE)
+  tissue_atlases <- c("fetal", "gtex", "dev")
+  cell_atlases <- c("immune", "cell", "dice", "fetal")
+  if (!is.null(tissue) && (!any(atlas %in% tissue_atlases) || !is.character(tissue) ||
+      !length(tissue) || !is.null(dim(tissue)) || anyNA(tissue) || any(!nzchar(trimws(tissue))))) {
+    stop("Use 'tissue' with the GTEx, developmental or fetal atlas.", call. = FALSE)
+  }
+  if (!is.null(cell) && (!any(atlas %in% cell_atlases) || !is.character(cell) ||
+      !length(cell) || !is.null(dim(cell)) || anyNA(cell) || any(!nzchar(trimws(cell))))) {
+    stop("Use 'cell' with an immune, single-cell, DICE or fetal atlas.", call. = FALSE)
   }
   if (org == "mouse" && !is.null(study) &&
       (!"tumor" %in% atlas || !is.character(study) || !length(study) ||
@@ -155,14 +163,27 @@ genExpr <- function(id, atlas = "toil", study = NULL, tissue = NULL, org = "huma
     error <- NULL
     contrast <- NULL
     if (any(valid)) {
-      data <- tryCatch(switch(source, gtex = exprGtex(ids), tcga = {
+      data <- tryCatch({
+        rows <- switch(source, gtex = exprGtex(ids), tcga = {
                                 if (portal) exprTcga(ids, study) else exprXena(ids, study)
                               },
                               toil = if (toil_simple) exprToilMedians(ids, study) else exprToil(ids, study),
                               immune = exprImmune(ids), dev = exprBrainSpan(ids),
                               cell = exprSingleCell(ids), dice = exprDice(ids),
                               fetal = exprFetal(ids, tissue), mouse_tumor = exprMouseTumor(ids, study),
-                              mouse_dev = exprMouseDev(ids), mouse_immune = exprMouseImmune(ids)),
+                              mouse_dev = exprMouseDev(ids), mouse_immune = exprMouseImmune(ids))
+        filter <- if (label %in% c("gtex", "dev")) tissue else if (label %in% cell_atlases) cell
+        if (length(filter) && NROW(rows)) {
+          field <- if (label %in% tissue_atlases && label != "fetal") "tissue or region" else "cell"
+          guide <- paste0("listBiosamples(source = '", label, "', org = '", org, "')")
+          if (source == "mouse_dev") {
+            guide <- paste0("listBiosamples(source = 'dev', org = 'mouse', id = <gene>)")
+          }
+          selected <- biosampleMatch(filter, rows$group, field, guide)
+          rows <- rows[rows$group %in% selected, , drop = FALSE]
+        }
+        rows
+      },
                        error = function(e) {
                          error <<- conditionMessage(e)
                          NULL

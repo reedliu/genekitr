@@ -11,7 +11,8 @@ genExpr(
   study = NULL,
   tissue = NULL,
   org = "human",
-  output = "simple"
+  output = "simple",
+  cell = NULL
 )
 
 geneExpr(
@@ -20,7 +21,8 @@ geneExpr(
   study = NULL,
   tissue = NULL,
   org = "human",
-  output = "simple"
+  output = "simple",
+  cell = NULL
 )
 }
 \arguments{
@@ -38,8 +40,8 @@ cancer types. A cBioPortal PanCancer Atlas study ID selects that profile.
 For mouse tumors, supply model names such as \code{"MC38"} or
 \code{c("MC38", "CT26")}.}
 
-\item{tissue}{For \code{atlas = "fetal"}, optionally focus on fetal organs
-such as \code{"Cerebrum"} or \code{c("Heart", "Lung")}. Names ignore case.}
+\item{tissue}{Optional GTEx tissue, developmental brain region or fetal organ.
+Names ignore case and accept unique partial matches.}
 
 \item{org}{Species, \code{"human"} or \code{"mouse"}.}
 
@@ -49,6 +51,9 @@ or \code{"full"} for the detailed expression table. \code{"data"} is an alias fo
 for expression peaks, \code{"activation"} for DICE T-cell comparisons,
 \code{"status"} for lookup details, or \code{"sources"} for reference metadata.
 The former \code{"list"} option now returns the full table.}
+
+\item{cell}{Optional cell names for \code{"immune"}, \code{"cell"},
+\code{"dice"} or \code{"fetal"}. Use \code{listBiosamples()} to find labels.}
 }
 \value{
 A data frame. In \code{"simple"} and \code{"full"}, \code{group}
@@ -132,7 +137,7 @@ genExpr("TFAP2A", study = "LUAD", output = "full")
 }
 }
 \seealso{
-\code{\link{plotExpr}()}
+\code{\link{plotExpr}()}, \code{\link{listBiosamples}()}
   \cr
   \href{https://reedliu.github.io/genekitr/reference.html#genexpr}{Online function guide}
 }

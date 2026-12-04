@@ -49,7 +49,7 @@
 #'   Mouse labels describe the
 #'   location of reported peaks. Use a study-specific significance threshold
 #'   and distance rule to classify mouse eQTLs as cis or trans.
-#' @seealso \code{\link{plotQtl}()}, \code{\link{genExpr}()}, \code{\link{annotateSnp}()}\cr
+#' @seealso \code{\link{listBiosamples}()}, \code{\link{plotQtl}()}, \code{\link{genExpr}()}, \code{\link{annotateSnp}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#genqtl}{Online function guide}
 #' @examples
 #' \donttest{
@@ -193,44 +193,12 @@ genQtl <- function(gene, tissue = NULL, rsid = NULL, n = 10,
 
 qtlMatchTissues <- function(tissue, choices) {
   key <- function(x) gsub("[^[:alnum:]]", "", tolower(x))
-  ids <- key(choices$tissueSiteDetailId)
-  labels <- choices$tissueSiteDetail
-  label_keys <- key(labels)
-  short_keys <- key(sub("^[^-]+ - ", "", labels))
-  short_keys[ids == "wholeblood"] <- "blood"
-  queries <- key(tissue)
-  index <- match(queries, ids)
-  unmatched <- which(is.na(index))
-  index[unmatched] <- match(queries[unmatched], label_keys)
-  matched <- index
-  for (i in which(is.na(index))) {
-    query <- queries[i]
-    candidates <- if (query == "blood") {
-      which(ids == "wholeblood")
-    } else if (nchar(query) >= 3L) {
-      which(grepl(query, ids, fixed = TRUE) | grepl(query, label_keys, fixed = TRUE))
-    } else integer()
-    if (length(candidates) > 1L) {
-      stop("GTEx v8 tissue '", tissue[i], "' matches multiple tissues. Enter one of these names.\n  ",
-           paste(labels[candidates], collapse = "\n  "), call. = FALSE)
-    }
-    if (length(candidates) == 1L) {
-      index[i] <- candidates
-      next
-    }
-    distance <- pmin(utils::adist(query, ids), utils::adist(query, label_keys), utils::adist(query, short_keys))
-    close <- which(nchar(query) >= 3L & distance <= min(2L, nchar(query) %/% 2L))
-    suggestions <- utils::head(close[order(distance[close], labels[close])], 5L)
-    hint <- if (length(suggestions)) paste0(" Did you mean ", paste(labels[suggestions], collapse = ", "), "?")
-    stop("Unknown GTEx v8 tissue '", tissue[i], "'.", hint,
-         " Run genQtl() to see the tissue list.", call. = FALSE)
-  }
-  resolved <- is.na(matched) & !duplicated(index)
-  if (any(resolved)) {
-    message("GTEx v8 tissue matched ",
-            paste(sQuote(tissue[resolved]), "to", sQuote(labels[index[resolved]]), collapse = ", "), ".")
-  }
-  choices[unique(index), , drop = FALSE]
+  short_keys <- key(sub("^[^-]+ - ", "", choices$tissueSiteDetail))
+  short_keys[choices$tissueSiteDetailId == "Whole_Blood"] <- "blood"
+  matches <- biosampleMatch(tissue, choices$tissueSiteDetail, "GTEx v8 tissue",
+                            "listBiosamples(source = 'qtl')", ids = choices$tissueSiteDetailId,
+                            aliases = c(blood = "Whole Blood"), key = key, short_keys = short_keys)
+  choices[match(unique(matches), choices$tissueSiteDetail), , drop = FALSE]
 }
 
 qtlGtexGenotypes <- function(gene, tissues, rsid, variant) {

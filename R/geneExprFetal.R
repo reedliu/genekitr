@@ -19,11 +19,10 @@ exprFetal <- function(ids, tissue) {
     stop("The fetal atlas organ and cell-type labels have changed.", call. = FALSE)
   }
   if (!is.null(tissue)) {
-    scope <- toupper(trimws(tissue))
-    if (any(!scope %in% toupper(organs))) {
-      stop("Available fetal organs: ", toString(sort(unique(organs))), ".", call. = FALSE)
-    }
-    groups <- groups[toupper(organs) %in% scope]
+    scope <- tryCatch(biosampleMatch(tissue, organs, "fetal organ", "listBiosamples(source = 'fetal')"),
+      error = function(e) stop(conditionMessage(e), "\nAvailable fetal organs: ",
+                               toString(sort(unique(organs))), ".", call. = FALSE))
+    groups <- groups[organs %in% scope]
   }
   detection <- exprFetalMatrix(exprArchive("fetal_detection"), selected)
   if (!setequal(names(expression), names(detection)) || anyDuplicated(names(detection))) {

@@ -34,11 +34,28 @@ test_that("genReg joins study metadata and distinguishes absent tests from zero 
     identical(study$cell, "HCT 116") && identical(study$n_treated, 2L)
   }, logical(1L))))
   expect_identical(full$metadata[[1L]]$accession, "GSE123")
+  expect_message(partial <- genReg("A", cell = "hct", source = "gpsadb", direction = "upstream", output = "full"),
+                 "matched.*HCT 116")
+  expect_identical(lapply(partial, identity), lapply(full, identity))
   expect_identical(attr(simple, "provenance")$query_source, "GPSAdb")
   expect_false(any(c("accession", "accession_url", "study_title", "regulator_ensembl", "cell") %in% names(full)))
   expect_identical(full$evidence[match(c("D1", "D2", "D3"), full$dataset)],
                    c("supporting", "opposing", "not_comparable"))
   expect_error(genReg("ENSG00000141510"), "human gene symbols")
+})
+
+test_that("regulation biosample discovery reads the selected regulator's index", {
+  withr::local_options(genekitr.reg_reference = NULL)
+  local_mocked_bindings(regOnlineReference = function(endpoint, genes, cell, direction, source, species,
+                                                     catalogue) {
+    expect_true(catalogue)
+    expect_identical(direction, "downstream")
+    expect_identical(genes, "YY1")
+    expect_identical(source, "knocktf")
+    data.frame(cell = c("C2C12", "Skeletal muscle", "Liver"),
+               status = c("modeled", "modeled", "unsupported"))
+  })
+  expect_identical(listBiosamples("muscle", "reg", org = "mouse", id = "Yy1")$name, "Skeletal muscle")
 })
 
 test_that("the bundled Genekitr preview resolves D26005 offline", {

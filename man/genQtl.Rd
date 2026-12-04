@@ -86,6 +86,6 @@ genQtl("Fads1", "Liver", org = "mouse", output = "full")
 }
 }
 \seealso{
-\code{\link{plotQtl}()}, \code{\link{genExpr}()}, \code{\link{annotateSnp}()}\cr
+\code{\link{listBiosamples}()}, \code{\link{plotQtl}()}, \code{\link{genExpr}()}, \code{\link{annotateSnp}()}\cr
   \href{https://reedliu.github.io/genekitr/reference.html#genqtl}{Online function guide}
 }

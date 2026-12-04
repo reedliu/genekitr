@@ -3,9 +3,11 @@
 #' Look up ChIP-Atlas peaks for one regulator and one or more target genes.
 #'
 #' @param regulator One official gene symbol as listed in ChIP-Atlas.
-#' @param target One or more target gene symbols. Matching ignores case.
+#' @param target One or more target gene symbols. Matching ignores case. Omit
+#'   to list the regulator's biosamples and experiment counts.
 #' @param cell Optional ChIP-Atlas biosample labels. Matching ignores case,
-#'   spaces, hyphens and underscores. Omit to use all available experiments.
+#'   spaces, hyphens and underscores and accepts unique partial names.
+#'   Omit to use all available experiments.
 #' @param species Use \code{"human"} (hg38) or \code{"mouse"} (mm10).
 #' @param output Use \code{"simple"} for counts or \code{"full"} for
 #'   individual experiments, scores and links.
@@ -29,11 +31,12 @@
 #'   mapping or a temporary ENA outage gives \code{NA} in the experiment
 #'   detail. Summary project counts cover mapped experiments and are
 #'   \code{NA} when experiments exist and none can be mapped.
-#'   For an unavailable biosample, the message shows available labels and counts.
+#'   For an unavailable biosample, use the suggestions or browse the
+#'   regulator's biosamples with \code{listBiosamples()}.
 #'   Use the biosample
 #'   labels and source links to check the context. Use \code{genReg()} to
 #'   check how expression responds after perturbation.
-#' @seealso \code{\link{genReg}()}\cr
+#' @seealso \code{\link{genReg}()}, \code{\link{listBiosamples}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/genbind.html}{Online function guide}
 #' @examples
 #' \donttest{
@@ -44,7 +47,7 @@
 #'         species = "mouse", output = "full", window = 5)
 #' }
 #' @export
-genBind <- function(regulator, target, cell = NULL, species = c("human", "mouse"),
+genBind <- function(regulator, target = NULL, cell = NULL, species = c("human", "mouse"),
                     output = c("simple", "full"), window = 1, projects = FALSE) {
   species <- match.arg(species)
   output <- match.arg(output)
@@ -58,8 +61,10 @@ genBind <- function(regulator, target, cell = NULL, species = c("human", "mouse"
   regulator <- bindSymbols(regulator, "regulator")
   if (length(regulator) != 1L) stop("Supply one regulator symbol.", call. = FALSE)
   if (species == "human") regulator <- toupper(regulator)
-  target <- bindSymbols(target, "target")
-  target <- target[!duplicated(toupper(target))]
+  if (!is.null(target)) {
+    target <- bindSymbols(target, "target")
+    target <- target[!duplicated(toupper(target))]
+  }
   if (!is.null(cell) && (!is.character(cell) || !is.null(dim(cell)) || !length(cell) ||
                         anyNA(cell) || any(!nzchar(trimws(cell))))) {
     stop("Supply ChIP-Atlas biosample labels in 'cell'.", call. = FALSE)
@@ -75,17 +80,21 @@ genBind <- function(regulator, target, cell = NULL, species = c("human", "mouse"
       !length(experiments) || anyDuplicated(experiments)) {
     stop("ChIP-Atlas returned an unexpected target-gene table.", call. = FALSE)
   }
-  cell_key <- function(x) gsub("[[:space:]_-]+", "", toupper(x))
-  biosample_keys <- cell_key(biosamples)
+  if (is.null(target)) {
+    counts <- table(biosamples)
+    return(data.frame(cell = names(counts), experiments = as.integer(counts)))
+  }
+  guide <- paste0("listBiosamples(source = 'bind', org = '", species,
+                  "', id = '", regulator, "', window = ", window, ")")
   groups <- if (is.null(cell)) {
     list(All = seq_along(experiments))
   } else {
     cell <- trimws(cell)
-    cell <- cell[!duplicated(cell_key(cell))]
-    stats::setNames(lapply(cell_key(cell), function(key) which(biosample_keys == key)), cell)
+    matched <- biosampleMatch(cell, biosamples, "ChIP-Atlas biosample", guide, strict = FALSE)
+    labels <- ifelse(is.na(matched), cell, matched)
+    groups <- lapply(matched, function(label) which(biosampleKey(biosamples) == biosampleKey(label)))
+    stats::setNames(groups, labels)[!duplicated(labels)]
   }
-  missing_cells <- names(groups)[lengths(groups) == 0L]
-  if (length(missing_cells)) bindSuggestCells(missing_cells, biosamples)
 
   data <- atlas$lines[-1L]
   symbols <- sub("\t.*$", "", data)
@@ -149,24 +158,6 @@ genBind <- function(regulator, target, cell = NULL, species = c("human", "mouse"
   attr(result, "provenance") <- atlas$provenance
   if (projects) attr(result, "provenance")$project_source <- "European Nucleotide Archive (ENA)"
   result
-}
-
-bindSuggestCells <- function(missing, biosamples) {
-  counts <- sort(table(biosamples), decreasing = TRUE)
-  labels <- names(counts)
-  keys <- gsub("[[:space:]_-]+", "", tolower(labels))
-  suggestions <- vapply(missing, function(cell) {
-    words <- strsplit(tolower(cell), "[^a-z0-9]+")[[1L]]
-    words <- words[nchar(words) >= 3L & !words %in% c("cell", "cells", "tissue", "tissues")]
-    related <- vapply(words, function(word) grepl(word, keys, fixed = TRUE),
-                      logical(length(labels)))
-    candidates <- labels[rowSums(matrix(related, nrow = length(labels))) > 0L]
-    if (!length(candidates)) candidates <- labels
-    examples <- utils::head(candidates, 3L)
-    paste0(cell, " (try ", paste0(examples, " [", counts[examples], "]", collapse = ", "), ")")
-  }, character(1L))
-  message("No ChIP-Atlas experiments for ", paste(suggestions, collapse = "; "),
-          ". Brackets show experiment counts.")
 }
 
 bindProjects <- local({

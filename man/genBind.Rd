@@ -6,7 +6,7 @@
 \usage{
 genBind(
   regulator,
-  target,
+  target = NULL,
   cell = NULL,
   species = c("human", "mouse"),
   output = c("simple", "full"),
@@ -17,10 +17,12 @@ genBind(
 \arguments{
 \item{regulator}{One official gene symbol as listed in ChIP-Atlas.}
 
-\item{target}{One or more target gene symbols. Matching ignores case.}
+\item{target}{One or more target gene symbols. Matching ignores case. Omit
+to list the regulator's biosamples and experiment counts.}
 
 \item{cell}{Optional ChIP-Atlas biosample labels. Matching ignores case,
-spaces, hyphens and underscores. Omit to use all available experiments.}
+spaces, hyphens and underscores and accepts unique partial names.
+Omit to use all available experiments.}
 
 \item{species}{Use \code{"human"} (hg38) or \code{"mouse"} (mm10).}
 
@@ -55,7 +57,8 @@ For each experiment, ChIP-Atlas reports the highest MACS2 peak
   mapping or a temporary ENA outage gives \code{NA} in the experiment
   detail. Summary project counts cover mapped experiments and are
   \code{NA} when experiments exist and none can be mapped.
-  For an unavailable biosample, the message shows available labels and counts.
+  For an unavailable biosample, use the suggestions or browse the
+  regulator's biosamples with \code{listBiosamples()}.
   Use the biosample
   labels and source links to check the context. Use \code{genReg()} to
   check how expression responds after perturbation.
@@ -70,6 +73,6 @@ genBind("Yy1", c("Tcf4", "Tcf7l2"), cell = "C2C12",
 }
 }
 \seealso{
-\code{\link{genReg}()}\cr
+\code{\link{genReg}()}, \code{\link{listBiosamples}()}\cr
   \href{https://reedliu.github.io/genekitr/genbind.html}{Online function guide}
 }

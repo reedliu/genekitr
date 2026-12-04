@@ -4,7 +4,8 @@
 #' when the selected gene is perturbed.
 #'
 #' @param id Gene symbols. Supply one symbol or a character vector.
-#' @param cell Optional cell-line or biosample names from the selected source. Matching ignores
+#' @param cell Optional cell-line or biosample names from the selected source.
+#'   Unique partial names are accepted. Use \code{listBiosamples()} to find labels. Matching ignores
 #'   case and spaces.
 #' @param output Use \code{"simple"} for one row per gene and regulator,
 #'   or \code{"full"} for one row per matching perturbation experiment.
@@ -75,7 +76,7 @@
 #'   relationship. Such rows have
 #'   \code{NA} for \code{collectri}. They may reflect indirect responses.
 #'   Downstream queries require a release built with transcriptome-wide results.
-#' @seealso \code{\link{regEvidence}()}, \code{\link{genExpr}()}
+#' @seealso \code{\link{regEvidence}()}, \code{\link{genExpr}()}, \code{\link{listBiosamples}()}
 #'   \cr
 #'   \href{https://reedliu.github.io/genekitr/genreg.html}{Online function guide}
 #' @export
@@ -197,6 +198,24 @@ genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05,
   }
 
   source_labels <- unname(c(gpsadb = "GPSAdb", knocktf = "knockTF")[sources])
+  selected_cells <- NULL
+  if (length(cell)) {
+    studies <- reference$experiments
+    tested <- if (direction != "downstream" && is.null(reverse)) {
+      reference$effects$dataset[reference$effects$gene %in% genes]
+    }
+    relevant <- studies$dataset %in% tested | (direction != "upstream" & studies$regulator %in% genes)
+    available <- studies$cell[relevant & studies$status %in% "modeled"]
+    if (!is.null(reverse)) {
+      studies <- reverse$experiments
+      tested <- reverse$effects$dataset[reverse$effects$gene %in% genes]
+      available <- c(available, studies$cell[studies$dataset %in% tested &
+        studies$status %in% "modeled" & studies$source %in% source_labels])
+    }
+    guide <- paste0("listBiosamples(source = 'reg', id = '", genes[1L], "', org = '", species, "')")
+    selected_cells <- biosampleKey(stats::na.omit(biosampleMatch(cell, available, "regulation biosample",
+                                                               guide, strict = FALSE)))
+  }
   combined <- length(source_labels) > 1L
   directions <- if (direction == "both") c("upstream", "downstream") else direction
   tables <- lapply(directions, function(view) {
@@ -209,7 +228,7 @@ genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05,
     studies <- selected$experiments[selected$experiments$status == "modeled", , drop = FALSE]
     if (!combined) studies$source <- rep(source_labels, nrow(studies))
     if (length(cell)) {
-      studies <- studies[regCellKey(studies$cell) %in% regCellKey(cell), , drop = FALSE]
+      studies <- studies[biosampleKey(studies$cell) %in% selected_cells, , drop = FALSE]
     }
     table <- regDirection(selected, studies, genes, padj, output, view, combined, expanded)
     if (direction == "both") {
@@ -255,8 +274,6 @@ genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05,
   if (!is.null(bar)) utils::setTxtProgressBar(bar, length(sources) + 0.15)
   result
 }
-
-regCellKey <- function(label) gsub("[[:space:]]+", "", toupper(label))
 
 regSimple <- function(result) {
   changed <- dplyr::coalesce(result$changed, 0L)

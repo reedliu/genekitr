@@ -12,7 +12,7 @@ test_that("genBind reports peaks, unavailable biosamples and absent target rows"
   expect_message(
     summary <- genBind("Yy1", c("TCF4", "Id4", "Unlisted"),
                        cell = c("C2C12", "Skeletal muscle"), species = "mouse"),
-    "Muscle_satellite_cells [1]", fixed = TRUE
+    "listBiosamples(source = 'bind'", fixed = TRUE
   )
   expect_identical(summary$target, rep(c("Tcf4", "Id4", "Unlisted"), each = 2L))
   expect_identical(summary$experiments, c(2L, 0L, 2L, 0L, NA_integer_, NA_integer_))
@@ -22,6 +22,10 @@ test_that("genBind reports peaks, unavailable biosamples and absent target rows"
   detail <- genBind("Yy1", "Id4", "Muscle satellite cells", "mouse", "full")
   expect_identical(detail$accession, "ERX3")
   expect_identical(detail$score, 75)
+  partial <- suppressMessages(genBind("Yy1", "Id4", "satellite", "mouse", "full"))
+  expect_identical(partial, detail)
+  catalogue <- listBiosamples("satellite", "bind", org = "mouse", id = "Yy1")
+  expect_identical(catalogue$name, "Muscle_satellite_cells")
   expect_identical(attr(detail, "provenance")$assembly, "mm10")
   expect_equal(nrow(suppressMessages(genBind("Yy1", "Id4", "Unknown cell", "mouse", "full"))), 0L)
   expect_error(genBind("../Yy1", "Id4"), "gene symbols")

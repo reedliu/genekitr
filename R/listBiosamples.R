@@ -1,0 +1,173 @@
+#' List available tissues and cell types
+#'
+#' Find labels to use in expression, eQTL, binding and perturbation queries.
+#' @param query Optional name or name fragment, such as \code{"liver"} or
+#'   \code{"T cell"}. Omit to list all names for the selected source.
+#' @param source Use \code{"gtex"}, \code{"fetal"}, \code{"immune"},
+#'   \code{"cell"}, \code{"dice"}, or \code{"dev"} for expression atlases.
+#'   Use \code{"qtl"} for eQTLs, \code{"bind"} for ChIP-Atlas, or
+#'   \code{"reg"} for perturbations of a regulator.
+#' @param org Species, \code{"human"} or \code{"mouse"}.
+#' @param id Regulator symbol for \code{"bind"} or \code{"reg"}. For mouse
+#'   \code{"dev"}, supply a gene to list regions measured for it.
+#' @param window ChIP-Atlas TSS window in kb, one of 1, 5 or 10.
+#' @return A data frame with the label (\code{name}), sample type and source.
+#'   Fetal atlas cell rows also identify their organ. Close spellings return
+#'   suggestions with a message. Some atlases download their reference on first use.
+#' @seealso \code{\link{genExpr}()}, \code{\link{genQtl}()},
+#'   \code{\link{genBind}()}, \code{\link{genReg}()}\cr
+#'   \href{https://reedliu.github.io/genekitr/reference.html#listbiosamples}{Online function guide}
+#' @examples
+#' \donttest{
+#' listBiosamples("liver")
+#' listBiosamples("brain", source = "qtl")
+#' listBiosamples("T cell", source = "immune")
+#' }
+#' @export
+listBiosamples <- function(query = NULL, source = "gtex", org = c("human", "mouse"),
+                           id = NULL, window = 1) {
+  org <- match.arg(org)
+  choices <- c("gtex", "fetal", "immune", "cell", "dice", "dev", "qtl", "bind", "reg")
+  source <- match.arg(source, choices)
+  if (!is.null(query) && (!is.character(query) || !length(query) || !is.null(dim(query)) ||
+                         anyNA(query) || any(!nzchar(trimws(query))))) {
+    stop("Supply a tissue or cell name in 'query'.", call. = FALSE)
+  }
+  if (org == "mouse" && !source %in% c("immune", "dev", "qtl", "bind", "reg")) {
+    stop("For mouse, choose 'immune', 'dev', 'qtl', 'bind' or 'reg'.", call. = FALSE)
+  }
+  table <- switch(source,
+    qtl = biosampleRows(suppressMessages(genQtl(org = org))$tissue, "tissue", source),
+    bind = biosampleRows(genBind(id, species = org, window = window)$cell, "biosample", source),
+    reg = biosampleRows(regBiosamples(id, org), "biosample", source),
+    exprBiosamples(source, org, id)
+  )
+  if (!is.null(query)) {
+    keys <- biosampleKey(table$name)
+    labels <- unique(table$name)
+    matches <- lapply(query, function(value) {
+      key <- biosampleKey(value)
+      found <- if (nzchar(key)) which(grepl(key, keys, fixed = TRUE)) else integer()
+      if (length(found)) return(found)
+      suggestions <- biosampleSuggestions(key, labels, biosampleKey(labels))
+      if (length(suggestions)) message("Showing close names for ", sQuote(value), ".")
+      which(table$name %in% suggestions)
+    })
+    table <- table[unique(unlist(matches)), , drop = FALSE]
+  }
+  rownames(table) <- NULL
+  table
+}
+
+biosampleRows <- function(labels, type, source) {
+  labels <- sort(unique(labels[!is.na(labels) & nzchar(trimws(labels))]))
+  data.frame(name = labels, type = rep(type, length(labels)), source = rep(source, length(labels)))
+}
+
+biosampleKey <- function(x) {
+  gsub("[[:space:]_]+|(?<=[[:alnum:]])-(?=[[:alnum:]])", "", tolower(trimws(x)), perl = TRUE)
+}
+
+biosampleSuggestions <- function(query, labels, keys, short_keys = keys) {
+  if (nchar(query) < 3L || !length(labels)) return(character())
+  distance <- pmin(utils::adist(query, keys), utils::adist(query, short_keys))
+  close <- which(distance <= min(2L, nchar(query) %/% 2L))
+  labels[utils::head(close[order(distance[close], labels[close])], 5L)]
+}
+
+biosampleMatch <- function(input, labels, context, guide, ids = labels, aliases = NULL,
+                           key = biosampleKey, strict = TRUE, short_keys = key(labels)) {
+  keep <- !is.na(labels) & nzchar(trimws(labels)) & !duplicated(labels)
+  ids <- ids[keep]
+  short_keys <- short_keys[keep]
+  labels <- labels[keep]
+  label_keys <- key(labels)
+  id_keys <- key(ids)
+  literal_labels <- tolower(labels)
+  literal_ids <- tolower(ids)
+  results <- rep(NA_character_, length(input))
+  for (i in seq_along(input)) {
+    value <- input[i]
+    literal <- tolower(trimws(value))
+    search <- key(value)
+    candidates <- which(literal_ids == literal | literal_labels == literal)
+    if (!length(candidates) && nzchar(search)) {
+      candidates <- which(id_keys == search | label_keys == search)
+    }
+    if (!length(candidates) && search %in% names(aliases)) {
+      candidates <- which(labels == aliases[[search]])
+    }
+    if (!length(candidates) && nchar(search) >= 3L) {
+      candidates <- which(grepl(search, label_keys, fixed = TRUE) | grepl(search, id_keys, fixed = TRUE))
+    }
+    candidates <- candidates[!duplicated(label_keys[candidates])]
+    if (length(candidates) == 1L) {
+      results[i] <- labels[candidates]
+      if (!search %in% c(label_keys[candidates], id_keys[candidates])) {
+        message(context, " matched ", sQuote(value), " to ", sQuote(results[i]), ".")
+      }
+      next
+    }
+    issue <- if (length(candidates)) {
+      paste0(context, " '", value, "' matches multiple names. Choose one.\n  ",
+             paste(labels[candidates], collapse = "\n  "))
+    } else {
+      suggestions <- biosampleSuggestions(search, labels, id_keys, short_keys)
+      hint <- if (length(suggestions)) paste0(" Did you mean ", paste(suggestions, collapse = ", "), "?")
+      paste0("Unknown ", context, " '", value, "'.", hint)
+    }
+    issue <- paste0(issue, "\nRun ", guide, " to see available names.")
+    if (strict) stop(issue, call. = FALSE)
+    message(issue)
+  }
+  results
+}
+
+exprBiosamples <- function(source, org, id) {
+  if (source == "fetal") {
+    groups <- names(exprBiosampleHeader("fetal", ","))[-1L]
+    organ <- sub("-.*$", "", groups)
+    cells <- unique(data.frame(name = sub("^[^-]+-", "", groups), type = "cell",
+                               source = source, tissue = organ))
+    return(dplyr::bind_rows(biosampleRows(organ, "tissue", source), cells))
+  }
+  if (source == "gtex") {
+    return(biosampleRows(names(exprBiosampleHeader("gtex", "\t", skip = 2L))[-c(1L, 2L)], "tissue", source))
+  }
+  if (source == "dev") {
+    labels <- if (org == "mouse") {
+      exprMouseDev(exprIds(id))$group
+    } else {
+      con <- unz(exprArchive("dev"), "columns_metadata.csv", open = "r")
+      on.exit(close(con))
+      utils::read.csv(con)$structure_name
+    }
+    return(biosampleRows(labels, "region", source))
+  }
+  if (source == "dice" || org == "mouse") {
+    atlas <- if (org == "mouse") "mouse_immune" else "dice"
+    groups <- sub("#[0-9]+$", "", names(exprBiosampleHeader(atlas, ","))[-1L])
+    return(biosampleRows(groups, "cell", source))
+  }
+  member <- if (source == "cell") "rna_single_cell_type.tsv" else "rna_immune_cell.tsv"
+  con <- unz(exprArchive(source), member, open = "r")
+  on.exit(close(con))
+  header <- strsplit(readLines(con, n = 1L), "\t", fixed = TRUE)[[1L]]
+  field <- match(if (source == "cell") "Cell type" else "Immune cell", header)
+  if (is.na(field)) stop("The HPA cell label field has changed.", call. = FALSE)
+  labels <- character()
+  repeat {
+    lines <- readLines(con, n = 32768L)
+    if (!length(lines)) break
+    labels <- union(labels, vapply(strsplit(lines, "\t", fixed = TRUE), `[`, character(1L), field))
+  }
+  biosampleRows(labels, "cell", source)
+}
+
+exprBiosampleHeader <- function(atlas, sep, skip = 0L) {
+  # Only the header is needed to list the groups in a wide expression table.
+  path <- exprArchive(atlas)
+  con <- if (atlas == "dice") file(path, open = "rt") else gzfile(path, open = "rt")
+  on.exit(close(con))
+  utils::read.table(con, header = TRUE, nrows = 0L, skip = skip, sep = sep, check.names = FALSE)
+}

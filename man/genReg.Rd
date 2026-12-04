@@ -18,7 +18,8 @@ genReg(
 \arguments{
 \item{id}{Gene symbols. Supply one symbol or a character vector.}
 
-\item{cell}{Optional cell-line or biosample names from the selected source. Matching ignores
+\item{cell}{Optional cell-line or biosample names from the selected source.
+Unique partial names are accepted. Use \code{listBiosamples()} to find labels. Matching ignores
 case and spaces.}
 
 \item{output}{Use \code{"simple"} for one row per gene and regulator,
@@ -118,7 +119,7 @@ head(subset(x, !is.na(literature_pmid)))
 }
 }
 \seealso{
-\code{\link{regEvidence}()}, \code{\link{genExpr}()}
+\code{\link{regEvidence}()}, \code{\link{genExpr}()}, \code{\link{listBiosamples}()}
   \cr
   \href{https://reedliu.github.io/genekitr/genreg.html}{Online function guide}
 }

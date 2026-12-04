@@ -82,7 +82,7 @@ regOnlineReference <- local({
   states <- list()
 
   function(endpoint, genes, cell, direction, source = "gpsadb", species = "human",
-           progress = function(value) NULL, on_retry = function() NULL) {
+           progress = function(value) NULL, on_retry = function() NULL, catalogue = FALSE) {
     if (!is.character(endpoint) || length(endpoint) != 1L || is.na(endpoint) ||
         !grepl("^(https://[^/]+|http://(127[.]0[.]0[.]1|localhost):[0-9]+)(/[^?#]*)?$", endpoint)) {
       stop("Set 'genekitr.reg_endpoint' to the Genekitr HTTPS service URL.", call. = FALSE)
@@ -168,7 +168,17 @@ regOnlineReference <- local({
                                                       lapply(parts, "[[", field)))
       downstream_studies <- bind(regulators, "experiments")
       selected <- downstream_studies$regulator %in% genes
-      if (length(cell)) selected <- selected & regCellKey(downstream_studies$cell) %in% regCellKey(cell)
+      if (catalogue) return(unique(downstream_studies[selected, , drop = FALSE]))
+      if (length(cell)) {
+        labels <- biosampleKey(downstream_studies$cell)
+        # Fetch candidates here. The caller resolves the name across its sources.
+        keys <- biosampleKey(cell)
+        matches <- labels %in% keys
+        for (key in unique(keys[nchar(keys) >= 3L])) {
+          matches <- matches | grepl(key, labels, fixed = TRUE)
+        }
+        selected <- selected & matches
+      }
       datasets <- unique(downstream_studies$dataset[selected])
       progress(0.15)
       responses <- fetch("downstream", datasets, 4L, function(value) progress(0.15 + 0.80 * value))
@@ -188,6 +198,28 @@ regOnlineReference <- local({
     stop("The online regulation release changed during the query. Try again.", call. = FALSE)
   }
 })
+
+regBiosamples <- function(id, org) {
+  if (!is.character(id) || !length(id) || anyNA(id) ||
+      any(!grepl("^[A-Z0-9][A-Z0-9._-]{0,59}$", toupper(trimws(id))))) {
+    stop("Supply a regulator symbol in 'id' to list its perturbation biosamples.", call. = FALSE)
+  }
+  genes <- unique(toupper(trimws(id)))
+  if (!is.null(getOption("genekitr.reg_reference"))) {
+    ref <- regReference()
+    if (!identical(ref$provenance$species %||% "human", org)) {
+      stop("The reference does not match the selected species.", call. = FALSE)
+    }
+    studies <- ref$experiments[ref$experiments$regulator %in% genes, , drop = FALSE]
+  } else {
+    endpoint <- getOption("genekitr.reg_endpoint", "https://genekitgulation-lhqgnjsyas.cn-shenzhen.fcapp.run")
+    sources <- if (org == "mouse") "knocktf" else c("gpsadb", "knocktf")
+    studies <- dplyr::bind_rows(lapply(sources, function(source) {
+      regOnlineReference(endpoint, genes, NULL, "downstream", source, org, catalogue = TRUE)
+    }))
+  }
+  studies$cell[studies$status %in% "modeled"]
+}
 
 regReverseReference <- local({
   states <- list()
