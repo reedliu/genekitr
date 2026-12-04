@@ -85,9 +85,7 @@ regOnlineReference <- local({
       template <- regReference()
       if (mouse) {
         template$effects$gene_symbol <- rep(NA_character_, nrow(template$effects))
-        for (field in c("regulator_symbol", "source_url")) {
-          template$experiments[[field]] <- rep(NA_character_, nrow(template$experiments))
-        }
+        template$experiments$regulator_symbol <- rep(NA_character_, nrow(template$experiments))
       }
       bind <- function(parts, field) dplyr::bind_rows(c(list(template[[field]][FALSE, ]),
                                                       lapply(parts, "[[", field)))

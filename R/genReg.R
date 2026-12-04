@@ -20,7 +20,7 @@
 #'   the number of contrasts with a tested expression result, and counts of
 #'   supporting, opposing and other responses. The full table adds the cell
 #'   line, tissue, regulator Ensembl ID, perturbation method, sample counts, log2 fold change,
-#'   adjusted P value, source dataset ID and original study accession.
+#'   adjusted P value and original study accession.
 #'   The downstream simple table reports responding genes and gives
 #'   \code{changed}, the number of contrasts passing the cutoff.
 #'   The combined table labels each row with
@@ -30,10 +30,10 @@
 #'   Set the R option \code{genekitr.reg_reference} to a local reference file for offline
 #'   queries, or \code{genekitr.reg_endpoint} to use a different query service.
 #'   The \code{provenance} attribute records coverage and the model used.
-#'   KnockTF uses its published statistics. Full results include the source and
-#'   the GPSAdb dataset ID for candidate overlaps with unverified control groups.
+#'   KnockTF results use \code{source = "knockTF"}. Full results include original
+#'   study accessions, titles, platforms and PubMed IDs when available.
 #'   Mouse upstream results are based on measured expression responses to TF
-#'   perturbations. Full results link to the KnockTF record. Unavailable study
+#'   perturbations. Unavailable study
 #'   metadata appear as \code{NA}, and mouse biosample filtering requires an annotated release.
 #'
 #'   Lower expression after knockdown, knockout or CRISPRi supports a
@@ -128,6 +128,9 @@ genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05,
   })
   result <- dplyr::bind_rows(tables)
   rownames(result) <- NULL
+  if (identical(reference$provenance$resource, "KnockTF")) {
+    result$source <- rep("knockTF", nrow(result))
+  }
   attr(result, "provenance") <- c(reference$provenance,
                                  list(padj = padj, cell = cell, direction = direction))
   result
@@ -182,9 +185,12 @@ regDirection <- function(reference, studies, genes, padj, output, direction) {
                   "cell", "tissue", "method", "n_samples", "n_control", "n_treated",
                   "log2fc", "padj", "dataset", "accession", "accession_url")
     if (identical(reference$provenance$resource, "KnockTF")) {
-      fields <- c(fields, "source", "gpsadb_candidate")
+      metadata <- c("study_title", "platform", "pmid")
+      for (column in setdiff(metadata, names(full))) {
+        full[[column]] <- rep(NA_character_, nrow(full))
+      }
+      fields <- c(setdiff(fields, "dataset"), metadata)
     }
-    if (mouse) fields <- c(setdiff(fields, "gpsadb_candidate"), "source_url")
     result <- full[sort_by, fields, drop = FALSE]
     return(if (mouse) regMouseSymbols(result, tested, studies) else result)
   }

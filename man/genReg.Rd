@@ -39,7 +39,7 @@ A data frame. The simple table gives the curated direction,
   the number of contrasts with a tested expression result, and counts of
   supporting, opposing and other responses. The full table adds the cell
   line, tissue, regulator Ensembl ID, perturbation method, sample counts, log2 fold change,
-  adjusted P value, source dataset ID and original study accession.
+  adjusted P value and original study accession.
   The downstream simple table reports responding genes and gives
   \code{changed}, the number of contrasts passing the cutoff.
   The combined table labels each row with
@@ -55,10 +55,10 @@ By default, queries use the Genekitr online reference, which combines
   Set the R option \code{genekitr.reg_reference} to a local reference file for offline
   queries, or \code{genekitr.reg_endpoint} to use a different query service.
   The \code{provenance} attribute records coverage and the model used.
-  KnockTF uses its published statistics. Full results include the source and
-  the GPSAdb dataset ID for candidate overlaps with unverified control groups.
+  KnockTF results use \code{source = "knockTF"}. Full results include original
+  study accessions, titles, platforms and PubMed IDs when available.
   Mouse upstream results are based on measured expression responses to TF
-  perturbations. Full results link to the KnockTF record. Unavailable study
+  perturbations. Unavailable study
   metadata appear as \code{NA}, and mouse biosample filtering requires an annotated release.
 
   Lower expression after knockdown, knockout or CRISPRi supports a
