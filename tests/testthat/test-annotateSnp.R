@@ -82,3 +82,26 @@ test_that("merged IDs are requeried on the correct assembly and cached independe
   expect_error(annotateSnp("rs13475749", cache, org = "mouse", hgVersion = "v19"), "human SNPs only")
   expect_error(genInfo("rs429358", org = "rat"), "available for human and mouse")
 })
+
+test_that("the pilot preserves rsID rows and labels valid IDs outside its scope", {
+  skip_if_not(exists("local_mocked_bindings", asNamespace("testthat"), inherits = FALSE))
+  skip_if_not(requireNamespace("genekitr", quietly = TRUE))
+  rows <- genekitr:::snpResultRow(1L, "rs630496", "GRCh38", current = "rs429358",
+    variant = list(start = 44908684L, end = 44908684L), release = 116L)
+  testthat::local_mocked_bindings(
+    loadSnpPilot = function(assembly) {
+      expect_identical(assembly, "GRCh38")
+      list(table = rows[setdiff(names(rows), "input_row")],
+           rows = list(rs630496 = 1L), version = list(ensembl_release = 116L))
+    },
+    snpJson = function(...) stop("Upstream request attempted"),
+    .package = "genekitr"
+  )
+  withr::local_options(genekitr.snp_pilot = TRUE)
+  ids <- c("rs630496", "rs1", " rs630496 ", NA)
+  result <- genekitr::genInfo(ids)
+  expect_identical(result$input_row, seq_along(ids))
+  expect_identical(result$input_rsid, ids)
+  expect_identical(result$status, c("annotated", "not_covered", "annotated", "invalid_id"))
+  expect_identical(genekitr::genInfo(ids, keepNA = FALSE)$input_row, c(1L, 3L))
+})
