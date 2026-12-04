@@ -9,7 +9,7 @@ genQtl(
   tissue,
   rsid = NULL,
   n = 10,
-  output = c("simple", "full", "compare"),
+  output = c("simple", "full", "compare", "genotype"),
   org = c("human", "mouse")
 )
 }
@@ -20,7 +20,8 @@ and mouse queries accept an Ensembl transcript ID.}
 \item{tissue}{One or more GTEx tissue names or IDs, such as \code{"Liver"}
 or \code{"Whole_Blood"}. For mouse use \code{"Liver"}.}
 
-\item{rsid}{Optional human dbSNP rsID to check in the selected tissues.}
+\item{rsid}{Optional human dbSNP rsID to check in the selected tissues.
+Required for \code{output = "genotype"}, which uses one variant.}
 
 \item{n}{Number of variants per tissue, ranked by nominal P value.
 Use \code{Inf} for all records. With \code{rsid}, all matching alleles
@@ -31,7 +32,8 @@ Mouse rows are transcript traits ordered by reported LRS.}
 \item{output}{Use \code{"simple"} for the association table or
 \code{"full"} for additional source identifiers and coordinates.
 Human \code{"compare"} aligns the same GRCh38 variant and alleles
-across all requested tissues.}
+across all requested tissues. Human \code{"genotype"} retrieves
+GTEx normalized expression values grouped by genotype for plotting.}
 
 \item{org}{Use \code{"human"} for GTEx v8 or \code{"mouse"} for GeneNetwork
 BXD liver RNA-seq under chow diet.}
@@ -43,6 +45,9 @@ A data frame. \code{nes} is the normalized effect size for the
   expression across GTEx samples. \code{status} indicates whether GTEx
   reported a significant association. The \code{provenance} attribute
   records the dataset, assembly and source endpoints.
+  For \code{"genotype"}, each row is one published expression observation.
+  The \code{association} attribute contains the GTEx effect and nominal
+  P value for each tissue. Expression is on the GTEx normalized scale.
   For mouse, the table reports the peak marker, its likelihood ratio
   statistic (\code{lrs}), the source additive effect and the mean expression
   in log2 RPKM. \code{peak_location} describes chromosome agreement and
@@ -58,7 +63,9 @@ A tissue with no matching significant record has missing effect
   and P values. An API error stops the query. The reported tissue median
   summarizes expression across genotypes. The effect estimates are fitted
   separately for each tissue.
-  GTEx queries cover significant cis-eQTLs. Mouse labels describe the
+  The GTEx association table covers significant cis-eQTLs. Genotype
+  queries use the dynamic GTEx endpoint for the requested variant.
+  Mouse labels describe the
   location of reported peaks. Use a study-specific significance threshold
   and distance rule to classify mouse eQTLs as cis or trans.
 }
@@ -67,6 +74,7 @@ A tissue with no matching significant record has missing effect
 genQtl("FADS1", c("Liver", "Whole Blood"), n = 3)
 genQtl("FADS1", c("Liver", "Whole Blood"), rsid = "rs174546")
 genQtl("FADS1", c("Liver", "Whole Blood"), output = "compare")
+genQtl("FADS1", "Liver", rsid = "rs174546", output = "genotype")
 genQtl("Fads1", "Liver", org = "mouse", output = "full")
 }
 }

@@ -2,16 +2,17 @@
 % Please edit documentation in R/plotQtl.R
 \name{plotQtl}
 \alias{plotQtl}
-\title{Plot tissue eQTL effects and mouse linkage peaks}
+\title{Plot genotype expression, tissue eQTL effects and mouse linkage peaks}
 \usage{
 plotQtl(x, type = NULL)
 }
 \arguments{
 \item{x}{A data frame returned by \code{genQtl()} for one gene.}
 
-\item{type}{Use \code{"effect"} for human tissue effects, \code{"locus"}
-for human regional associations, or \code{"peak"} for mouse linkage
-peaks. By default, choose an effect or peak plot from the input.}
+\item{type}{Use \code{"genotype"} for expression by genotype,
+\code{"effect"} for tissue effects, \code{"locus"} for regional
+associations, or \code{"peak"} for mouse linkage peaks. The default
+follows the input table.}
 }
 \value{
 A ggplot object that can be styled or saved with \code{ggsave()}.
@@ -25,11 +26,15 @@ Effect plots show reported normalized effect sizes relative to the
   Regional plots require \code{output = "full"} or \code{"compare"} and
   display the significant associations returned by the query. Use
   \code{n = Inf} to plot all reported associations for the selected tissues.
-  Mouse plots show one reported peak per transcript trait.
+  For genotype plots, use \code{genQtl(..., output = "genotype")}.
+  Points show individual normalized GTEx expression observations. Boxes
+  show the median and middle 50\%, with 1.5 IQR whiskers. Group counts
+  are shown per tissue. Mouse plots show one reported peak per transcript.
 }
 \examples{
 \donttest{
-x <- genQtl("FADS1", c("Liver", "Whole Blood"), rsid = "rs174546")
+x <- genQtl("FADS1", c("Liver", "Whole Blood"), rsid = "rs174546",
+            output = "genotype")
 plotQtl(x)
 plotQtl(genQtl("Fads1", "Liver", org = "mouse"))
 }

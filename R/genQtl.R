@@ -7,6 +7,7 @@
 #' @param tissue One or more GTEx tissue names or IDs, such as \code{"Liver"}
 #'   or \code{"Whole_Blood"}. For mouse use \code{"Liver"}.
 #' @param rsid Optional human dbSNP rsID to check in the selected tissues.
+#'   Required for \code{output = "genotype"}, which uses one variant.
 #' @param n Number of variants per tissue, ranked by nominal P value.
 #'   Use \code{Inf} for all records. With \code{rsid}, all matching alleles
 #'   are shown. For \code{output = "compare"}, this is the total number of
@@ -15,7 +16,8 @@
 #' @param output Use \code{"simple"} for the association table or
 #'   \code{"full"} for additional source identifiers and coordinates.
 #'   Human \code{"compare"} aligns the same GRCh38 variant and alleles
-#'   across all requested tissues.
+#'   across all requested tissues. Human \code{"genotype"} retrieves
+#'   GTEx normalized expression values grouped by genotype for plotting.
 #' @param org Use \code{"human"} for GTEx v8 or \code{"mouse"} for GeneNetwork
 #'   BXD liver RNA-seq under chow diet.
 #' @return A data frame. \code{nes} is the normalized effect size for the
@@ -24,6 +26,9 @@
 #'   expression across GTEx samples. \code{status} indicates whether GTEx
 #'   reported a significant association. The \code{provenance} attribute
 #'   records the dataset, assembly and source endpoints.
+#'   For \code{"genotype"}, each row is one published expression observation.
+#'   The \code{association} attribute contains the GTEx effect and nominal
+#'   P value for each tissue. Expression is on the GTEx normalized scale.
 #'   For mouse, the table reports the peak marker, its likelihood ratio
 #'   statistic (\code{lrs}), the source additive effect and the mean expression
 #'   in log2 RPKM. \code{peak_location} describes chromosome agreement and
@@ -34,7 +39,9 @@
 #'   and P values. An API error stops the query. The reported tissue median
 #'   summarizes expression across genotypes. The effect estimates are fitted
 #'   separately for each tissue.
-#'   GTEx queries cover significant cis-eQTLs. Mouse labels describe the
+#'   The GTEx association table covers significant cis-eQTLs. Genotype
+#'   queries use the dynamic GTEx endpoint for the requested variant.
+#'   Mouse labels describe the
 #'   location of reported peaks. Use a study-specific significance threshold
 #'   and distance rule to classify mouse eQTLs as cis or trans.
 #' @seealso \code{\link{plotQtl}()}, \code{\link{genExpr}()}, \code{\link{annotateSnp}()}\cr
@@ -44,10 +51,12 @@
 #' genQtl("FADS1", c("Liver", "Whole Blood"), n = 3)
 #' genQtl("FADS1", c("Liver", "Whole Blood"), rsid = "rs174546")
 #' genQtl("FADS1", c("Liver", "Whole Blood"), output = "compare")
+#' genQtl("FADS1", "Liver", rsid = "rs174546", output = "genotype")
 #' genQtl("Fads1", "Liver", org = "mouse", output = "full")
 #' }
 #' @export
-genQtl <- function(gene, tissue, rsid = NULL, n = 10, output = c("simple", "full", "compare"),
+genQtl <- function(gene, tissue, rsid = NULL, n = 10,
+                   output = c("simple", "full", "compare", "genotype"),
                    org = c("human", "mouse")) {
   org <- match.arg(org)
   if (!is.character(gene) || length(gene) != 1L || !is.null(dim(gene)) || anyNA(gene) || !nzchar(trimws(gene))) {
@@ -68,8 +77,11 @@ genQtl <- function(gene, tissue, rsid = NULL, n = 10, output = c("simple", "full
   output <- match.arg(output)
   if (org == "mouse") {
     if (!is.null(rsid)) stop("The 'rsid' filter is available for human GTEx queries.", call. = FALSE)
-    if (output == "compare") stop("Use 'simple' or 'full' for BXD liver queries.", call. = FALSE)
+    if (!output %in% c("simple", "full")) stop("Use 'simple' or 'full' for BXD liver queries.", call. = FALSE)
     return(qtlBxd(trimws(gene), tissue, n, output))
+  }
+  if (output == "genotype" && is.null(rsid)) {
+    stop("Supply an rsID for genotype-level expression.", call. = FALSE)
   }
   annotation <- contextGtexGene(trimws(gene))
   if (is.null(annotation)) stop("The gene was not found in GTEx v8.", call. = FALSE)
@@ -84,6 +96,16 @@ genQtl <- function(gene, tissue, rsid = NULL, n = 10, output = c("simple", "full
   }
   tissues <- tissues[unique(index), ]
   tissue_ids <- tissues$tissueSiteDetailId
+  requested <- NULL
+  if (!is.null(rsid)) {
+    variants <- qtlGtexRows("dataset/variant", c(snpId = rsid))
+    if (!nrow(variants)) stop("The rsID was not found in GTEx v8.", call. = FALSE)
+    if (any(variants$snpId != rsid) || anyNA(variants$variantId) || anyDuplicated(variants$variantId)) {
+      stop("GTEx returned unexpected variant mappings.", call. = FALSE)
+    }
+    requested <- variants$variantId
+    if (output == "genotype") return(qtlGtexGenotypes(annotation, tissues, rsid, requested))
+  }
   query <- c(gencodeId = annotation$gencodeId,
              stats::setNames(tissue_ids, rep("tissueSiteDetailId", length(tissue_ids))))
   expression <- qtlGtexRows("expression/medianGeneExpression", query)
@@ -97,14 +119,7 @@ genQtl <- function(gene, tissue, rsid = NULL, n = 10, output = c("simple", "full
   median_tpm <- rep(NA_real_, length(tissue_ids))
   if (nrow(expression)) median_tpm <- expression$median[match(tissue_ids, expression$tissueSiteDetailId)]
 
-  requested <- NULL
-  if (!is.null(rsid)) {
-    variants <- qtlGtexRows("dataset/variant", c(snpId = rsid))
-    if (!nrow(variants)) stop("The rsID was not found in GTEx v8.", call. = FALSE)
-    if (any(variants$snpId != rsid) || anyNA(variants$variantId) || anyDuplicated(variants$variantId)) {
-      stop("GTEx returned unexpected variant mappings.", call. = FALSE)
-    }
-    requested <- variants$variantId
+  if (length(requested)) {
     query <- c(query, stats::setNames(requested, rep("variantId", length(requested))))
   }
   hits <- qtlGtexRows("association/singleTissueEqtl", query)
@@ -162,6 +177,46 @@ genQtl <- function(gene, tissue, rsid = NULL, n = 10, output = c("simple", "full
   attr(result, "provenance") <- list(dataset = "gtex_v8", assembly = "GRCh38",
                                     associations = "https://gtexportal.org/api/v2/association/singleTissueEqtl",
                                     expression = "https://gtexportal.org/api/v2/expression/medianGeneExpression")
+  result
+}
+
+qtlGtexGenotypes <- function(gene, tissues, rsid, variant) {
+  if (length(variant) != 1L) {
+    stop("This rsID maps to multiple GTEx variants. Use 'full' to inspect the alleles.", call. = FALSE)
+  }
+  alleles <- strsplit(variant, "_", fixed = TRUE)[[1L]]
+  if (length(alleles) != 5L || alleles[5L] != "b38") {
+    stop("GTEx returned an unexpected GRCh38 variant ID.", call. = FALSE)
+  }
+  ref <- alleles[3L]
+  alt <- alleles[4L]
+  genotypes <- paste(c(ref, ref, alt), c(ref, alt, alt), sep = "/")
+  url <- "https://gtexportal.org/api/v2/association/dyneqtl"
+  records <- lapply(seq_len(nrow(tissues)), function(i) {
+    tissue <- tissues$tissueSiteDetail[i]
+    tissue_id <- tissues$tissueSiteDetailId[i]
+    response <- tryCatch(contextJson(url, c(datasetId = "gtex_v8", gencodeId = gene$gencodeId,
+      variantId = variant, tissueSiteDetailId = tissue_id)), error = function(e) {
+      stop("GTEx genotype query failed for ", tissue, ". ", conditionMessage(e), call. = FALSE)
+    })
+    dosage <- response$genotypes
+    expression <- response$data
+    counts <- c(response$homoRefCount, response$hetCount, response$homoAltCount)
+    if (!identical(response$gencodeId, gene$gencodeId) || !identical(response$variantId, variant) ||
+        !identical(response$tissueSiteDetailId, tissue_id) || !is.numeric(expression) ||
+        !length(expression) || any(!is.finite(expression)) || !is.numeric(dosage) ||
+        length(dosage) != length(expression) ||
+        !all(dosage %in% 0:2) || !identical(as.numeric(table(factor(dosage, levels = 0:2))), as.numeric(counts))) {
+      stop("GTEx returned unexpected genotype-expression records for ", tissue, ".", call. = FALSE)
+    }
+    list(data = data.frame(gene = gene$geneSymbol, tissue = tissue, rsid = rsid,
+                           genotype = genotypes[dosage + 1L], dosage = dosage, expression = expression),
+         association = data.frame(tissue = tissue, nes = response$nes, p = response$pValue))
+  })
+  result <- dplyr::bind_rows(lapply(records, "[[", "data"))
+  attr(result, "association") <- dplyr::bind_rows(lapply(records, "[[", "association"))
+  attr(result, "provenance") <- list(dataset = "gtex_v8", assembly = "GRCh38", source = url,
+                                    gene_id = gene$gencodeId, variant = variant)
   result
 }
 

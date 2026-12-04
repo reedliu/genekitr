@@ -82,6 +82,34 @@ test_that("genQtl checks that a paginated result is complete", {
   expect_error(qtlGtexRows("example"), "incomplete results")
 })
 
+test_that("genotype expression preserves dosage pairing and allele order", {
+  variant <- "chr11_61802358_C_T_b38"
+  gene_id <- "ENSG00000149485.18"
+  records <- list(gencodeId = gene_id, variantId = variant, tissueSiteDetailId = "Liver",
+                  data = c(-0.5, 1.1, 0.2, -0.3), genotypes = c(2L, 0L, 1L, 2L),
+                  homoRefCount = 1L, hetCount = 1L, homoAltCount = 2L,
+                  nes = -0.4, pValue = 1e-6)
+  local_mocked_bindings(
+    contextGtexGene = function(...) data.frame(gencodeId = gene_id, geneSymbol = "FADS1"),
+    qtlGtexRows = function(endpoint, query = NULL) switch(endpoint,
+      "dataset/tissueSiteDetail" = data.frame(tissueSiteDetailId = "Liver", tissueSiteDetail = "Liver"),
+      "dataset/variant" = data.frame(snpId = "rs174546", variantId = variant)),
+    contextJson = function(url, query) {
+      expect_true(endsWith(url, "association/dyneqtl"))
+      expect_identical(query[["datasetId"]], "gtex_v8")
+      records
+    }
+  )
+  x <- genQtl("FADS1", "Liver", rsid = "rs174546", output = "genotype")
+  expect_identical(x$genotype, c("T/T", "C/C", "C/T", "T/T"))
+  expect_identical(x$expression, records$data)
+  expect_identical(attr(x, "association")$nes, -0.4)
+  expect_no_warning(ggplot2::ggplot_build(plotQtl(x)))
+  records$homoAltCount <- 1L
+  expect_error(genQtl("FADS1", "Liver", rsid = "rs174546", output = "genotype"),
+               "unexpected genotype-expression records")
+})
+
 test_that("mouse genQtl preserves transcript-specific BXD linkage evidence", {
   traits <- data.frame(
     gene = c("Fads1", "Fads1", "Fads2"),

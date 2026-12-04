@@ -1,38 +1,45 @@
-#' Plot tissue eQTL effects and mouse linkage peaks
+#' Plot genotype expression, tissue eQTL effects and mouse linkage peaks
 #'
 #' Draw a figure from a \code{genQtl()} result.
 #' @param x A data frame returned by \code{genQtl()} for one gene.
-#' @param type Use \code{"effect"} for human tissue effects, \code{"locus"}
-#'   for human regional associations, or \code{"peak"} for mouse linkage
-#'   peaks. By default, choose an effect or peak plot from the input.
+#' @param type Use \code{"genotype"} for expression by genotype,
+#'   \code{"effect"} for tissue effects, \code{"locus"} for regional
+#'   associations, or \code{"peak"} for mouse linkage peaks. The default
+#'   follows the input table.
 #' @return A ggplot object that can be styled or saved with \code{ggsave()}.
 #' @details Effect plots show reported normalized effect sizes relative to the
 #'   reference allele. GTEx summary results used here provide point estimates.
 #'   Regional plots require \code{output = "full"} or \code{"compare"} and
 #'   display the significant associations returned by the query. Use
 #'   \code{n = Inf} to plot all reported associations for the selected tissues.
-#'   Mouse plots show one reported peak per transcript trait.
+#'   For genotype plots, use \code{genQtl(..., output = "genotype")}.
+#'   Points show individual normalized GTEx expression observations. Boxes
+#'   show the median and middle 50\%, with 1.5 IQR whiskers. Group counts
+#'   are shown per tissue. Mouse plots show one reported peak per transcript.
 #' @seealso \code{\link{genQtl}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#plotqtl}{Online function guide}
 #' @examples
 #' \donttest{
-#' x <- genQtl("FADS1", c("Liver", "Whole Blood"), rsid = "rs174546")
+#' x <- genQtl("FADS1", c("Liver", "Whole Blood"), rsid = "rs174546",
+#'             output = "genotype")
 #' plotQtl(x)
 #' plotQtl(genQtl("Fads1", "Liver", org = "mouse"))
 #' }
 #' @export
 plotQtl <- function(x, type = NULL) {
-  if (!is.data.frame(x) || !nrow(x) || !all(c("gene", "tissue", "status") %in% names(x)) ||
+  if (!is.data.frame(x) || !nrow(x) || !all(c("gene", "tissue") %in% names(x)) ||
       anyNA(x$gene) || length(unique(x$gene)) != 1L) {
     stop("Supply a genQtl() result for one gene.", call. = FALSE)
   }
-  mouse <- "lrs" %in% names(x)
-  choices <- if (mouse) "peak" else c("effect", "locus")
+  genotype <- all(c("genotype", "dosage", "expression") %in% names(x))
+  choices <- if (genotype) "genotype" else if ("lrs" %in% names(x)) "peak" else c("effect", "locus")
   type <- if (is.null(type)) choices[1L] else match.arg(type, choices)
   title <- unique(x$gene)
   blue <- "#2166AC"
   red <- "#B34F28"
-  if (type == "peak") {
+  if (type == "genotype") {
+    p <- plotQtlGenotypes(x, title)
+  } else if (type == "peak") {
     if (!all(c("transcript", "peak_marker", "lrs") %in% names(x))) {
       stop("Supply a mouse genQtl() result.", call. = FALSE)
     }
@@ -133,7 +140,8 @@ plotQtl <- function(x, type = NULL) {
       axis.ticks = ggplot2::element_line(colour = "#27333D", linewidth = 0.3),
       axis.text = ggplot2::element_text(colour = "#27333D"),
       axis.ticks.y = if (type == "locus") ggplot2::element_line(linewidth = 0.3) else ggplot2::element_blank(),
-      panel.grid.major.x = ggplot2::element_line(colour = "#E3E8EC", linewidth = 0.26),
+      panel.grid.major.x = if (type == "genotype") ggplot2::element_blank() else
+        ggplot2::element_line(colour = "#E3E8EC", linewidth = 0.26),
       plot.title = ggplot2::element_text(size = 13, face = "bold", colour = "#152331"),
       plot.subtitle = ggplot2::element_text(size = 9, colour = "#4D6173", margin = ggplot2::margin(b = 8)),
       strip.background = ggplot2::element_rect(fill = "#ECF2F6", colour = NA),
@@ -141,4 +149,33 @@ plotQtl <- function(x, type = NULL) {
       legend.position = "top", legend.justification = "left",
       plot.margin = ggplot2::margin(9, 13, 8, 10)
     )
+}
+
+plotQtlGenotypes <- function(x, title) {
+  if (!"rsid" %in% names(x) || anyNA(x$rsid) || length(unique(x$rsid)) != 1L ||
+      anyNA(x$tissue) || anyNA(x$genotype) || !all(x$dosage %in% 0:2) ||
+      !is.numeric(x$expression) || any(!is.finite(x$expression))) {
+    stop("Supply genotype expression from genQtl() for one variant.", call. = FALSE)
+  }
+  genotype_levels <- unique(x$genotype[order(x$dosage)])
+  x$genotype <- factor(x$genotype, levels = genotype_levels)
+  x$tissue <- factor(x$tissue, levels = unique(x$tissue))
+  x <- x[order(x$tissue, x$dosage, x$expression), , drop = FALSE]
+  counts <- as.data.frame(table(x$tissue, x$genotype), responseName = "n")
+  names(counts)[1:2] <- c("tissue", "genotype")
+  counts$label <- paste0("n = ", counts$n)
+  subtitle <- paste("GTEx v8 \u00b7", unique(x$rsid))
+  if (nlevels(x$tissue) == 1L) subtitle <- paste(subtitle, "\u00b7", levels(x$tissue))
+  p <- ggplot2::ggplot(x, ggplot2::aes(.data$genotype, .data$expression)) +
+    ggplot2::geom_point(colour = "#175573", size = 0.9, alpha = 0.35,
+                       position = ggplot2::position_jitter(width = 0.17, height = 0, seed = 19)) +
+    ggplot2::geom_boxplot(width = 0.46, outlier.shape = NA, fill = NA,
+                         colour = "#192A35", linewidth = 0.4) +
+    ggplot2::geom_text(data = counts, ggplot2::aes(.data$genotype, y = Inf, label = .data$label),
+                      inherit.aes = FALSE, vjust = 1.65, colour = "#405665", size = 2.8) +
+    ggplot2::scale_y_continuous(expand = ggplot2::expansion(mult = c(0.05, 0.13))) +
+    ggplot2::labs(title = title, subtitle = subtitle,
+                  x = "Genotype", y = "Normalized expression")
+  if (nlevels(x$tissue) > 1L) p <- p + ggplot2::facet_wrap(ggplot2::vars(.data$tissue))
+  p
 }
