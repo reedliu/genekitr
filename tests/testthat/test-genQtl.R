@@ -47,3 +47,27 @@ test_that("genQtl checks that a paginated result is complete", {
   ))
   expect_error(qtlGtexRows("example"), "incomplete results")
 })
+
+test_that("mouse genQtl preserves transcript-specific BXD linkage evidence", {
+  traits <- data.frame(
+    gene = c("Fads1", "Fads1", "Fads2"),
+    transcript = c("ENSMUST00000010807", "ENSMUST00000010808", "ENSMUST00000025567"),
+    peak_marker = c("rsm10000014140", NA_character_, "rsm10000003463"),
+    lrs = c(16.16, NA, 10.19), additive = c(0.184, NA, 0.197),
+    mean_log2_rpkm = c(7.24, 7.1, 7.56), gene_chr = "19",
+    gene_mb = c(10.18, 10.18, 10.06), marker_chr = c("19", NA, "6"),
+    marker_mb = c(32.43, NA, 111.14)
+  )
+  local_mocked_bindings(qtlBxdReference = function() {
+    list(traits = traits, provenance = list(dataset = "NIA-AgBXD-Liv_CD-rna-seq-0818"))
+  })
+  x <- genQtl("fads1", "Liver", org = "mouse", n = Inf, output = "full")
+  expect_identical(x$transcript, traits$transcript[1:2])
+  expect_identical(x$status, c("peak_reported", "no_peak_reported"))
+  expect_equal(x$marker_mb, c(32.43, NA))
+  expect_identical(attr(x, "provenance")$dataset, "NIA-AgBXD-Liv_CD-rna-seq-0818")
+  one <- genQtl("ENSMUST00000010807.1", "liver", org = "mouse")
+  expect_identical(one$peak_marker, "rsm10000014140")
+  expect_error(genQtl("Fads1", "Brain", org = "mouse"), "covers 'Liver'")
+  expect_error(genQtl("Fads1", "Liver", rsid = "rs174546", org = "mouse"), "human GTEx")
+})

@@ -2,24 +2,35 @@
 % Please edit documentation in R/genQtl.R
 \name{genQtl}
 \alias{genQtl}
-\title{Find tissue-specific expression associations for a human gene}
+\title{Find tissue-specific expression associations for a gene}
 \usage{
-genQtl(gene, tissue, rsid = NULL, n = 10, output = c("simple", "full"))
+genQtl(
+  gene,
+  tissue,
+  rsid = NULL,
+  n = 10,
+  output = c("simple", "full"),
+  org = c("human", "mouse")
+)
 }
 \arguments{
-\item{gene}{One human gene symbol or Ensembl gene ID.}
+\item{gene}{One gene symbol. Human queries also accept an Ensembl gene ID,
+and mouse queries accept an Ensembl transcript ID.}
 
 \item{tissue}{One or more GTEx tissue names or IDs, such as \code{"Liver"}
-or \code{"Whole_Blood"}.}
+or \code{"Whole_Blood"}. For mouse use \code{"Liver"}.}
 
-\item{rsid}{Optional dbSNP rsID to check in the selected tissues.}
+\item{rsid}{Optional human dbSNP rsID to check in the selected tissues.}
 
 \item{n}{Number of variants per tissue, ranked by nominal P value.
 Use \code{Inf} for all records. With \code{rsid}, all matching alleles
-are shown.}
+are shown. Mouse rows are transcript traits ordered by reported LRS.}
 
 \item{output}{Use \code{"simple"} for the association table or
-\code{"full"} to include the reference allele and versioned IDs.}
+\code{"full"} for additional source identifiers and coordinates.}
+
+\item{org}{Use \code{"human"} for GTEx v8 or \code{"mouse"} for GeneNetwork
+BXD liver RNA-seq under chow diet.}
 }
 \value{
 A data frame. \code{nes} is the normalized effect size for the
@@ -28,20 +39,27 @@ A data frame. \code{nes} is the normalized effect size for the
   expression across GTEx samples. \code{status} indicates whether GTEx
   reported a significant association. The \code{provenance} attribute
   records the dataset, assembly and source endpoints.
+  For mouse, the table reports the peak marker, its likelihood ratio
+  statistic (\code{lrs}), the source additive effect and the mean expression
+  in log2 RPKM. The first mouse query downloads the trait catalogue and
+  caches the required columns.
 }
 \description{
-Query significant cis-eQTLs and tissue median expression from GTEx v8.
+Query human cis-eQTLs from GTEx v8 or mouse linkage peaks from BXD liver.
 }
 \details{
 A tissue with no matching significant record has missing effect
   and P values. An API error stops the query. The reported tissue median
   summarizes expression across genotypes. The effect estimates are fitted
   separately for each tissue.
+  Mouse rows summarize the linkage peak reported for each transcript trait.
+  Interpret its LRS and additive effect on the GeneNetwork scale.
 }
 \examples{
 \donttest{
 genQtl("FADS1", c("Liver", "Whole Blood"), n = 3)
 genQtl("FADS1", c("Liver", "Whole Blood"), rsid = "rs174546")
+genQtl("Fads1", "Liver", org = "mouse", output = "full")
 }
 }
 \seealso{

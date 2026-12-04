@@ -1,41 +1,53 @@
-#' Find tissue-specific expression associations for a human gene
+#' Find tissue-specific expression associations for a gene
 #'
-#' Query significant cis-eQTLs and tissue median expression from GTEx v8.
+#' Query human cis-eQTLs from GTEx v8 or mouse linkage peaks from BXD liver.
 #'
-#' @param gene One human gene symbol or Ensembl gene ID.
+#' @param gene One gene symbol. Human queries also accept an Ensembl gene ID,
+#'   and mouse queries accept an Ensembl transcript ID.
 #' @param tissue One or more GTEx tissue names or IDs, such as \code{"Liver"}
-#'   or \code{"Whole_Blood"}.
-#' @param rsid Optional dbSNP rsID to check in the selected tissues.
+#'   or \code{"Whole_Blood"}. For mouse use \code{"Liver"}.
+#' @param rsid Optional human dbSNP rsID to check in the selected tissues.
 #' @param n Number of variants per tissue, ranked by nominal P value.
 #'   Use \code{Inf} for all records. With \code{rsid}, all matching alleles
-#'   are shown.
+#'   are shown. Mouse rows are transcript traits ordered by reported LRS.
 #' @param output Use \code{"simple"} for the association table or
-#'   \code{"full"} to include the reference allele and versioned IDs.
+#'   \code{"full"} for additional source identifiers and coordinates.
+#' @param org Use \code{"human"} for GTEx v8 or \code{"mouse"} for GeneNetwork
+#'   BXD liver RNA-seq under chow diet.
 #' @return A data frame. \code{nes} is the normalized effect size for the
 #'   alternative allele relative to the reference allele. \code{p} is the
 #'   source nominal P value. \code{median_tpm} is that tissue's median
 #'   expression across GTEx samples. \code{status} indicates whether GTEx
 #'   reported a significant association. The \code{provenance} attribute
 #'   records the dataset, assembly and source endpoints.
+#'   For mouse, the table reports the peak marker, its likelihood ratio
+#'   statistic (\code{lrs}), the source additive effect and the mean expression
+#'   in log2 RPKM. The first mouse query downloads the trait catalogue and
+#'   caches the required columns.
 #' @details A tissue with no matching significant record has missing effect
 #'   and P values. An API error stops the query. The reported tissue median
 #'   summarizes expression across genotypes. The effect estimates are fitted
 #'   separately for each tissue.
+#'   Mouse rows summarize the linkage peak reported for each transcript trait.
+#'   Interpret its LRS and additive effect on the GeneNetwork scale.
 #' @seealso \code{\link{genExpr}()}, \code{\link{annotateSnp}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#genqtl}{Online function guide}
 #' @examples
 #' \donttest{
 #' genQtl("FADS1", c("Liver", "Whole Blood"), n = 3)
 #' genQtl("FADS1", c("Liver", "Whole Blood"), rsid = "rs174546")
+#' genQtl("Fads1", "Liver", org = "mouse", output = "full")
 #' }
 #' @export
-genQtl <- function(gene, tissue, rsid = NULL, n = 10, output = c("simple", "full")) {
+genQtl <- function(gene, tissue, rsid = NULL, n = 10, output = c("simple", "full"),
+                   org = c("human", "mouse")) {
+  org <- match.arg(org)
   if (!is.character(gene) || length(gene) != 1L || !is.null(dim(gene)) || anyNA(gene) || !nzchar(trimws(gene))) {
-    stop("Supply one human gene symbol or Ensembl gene ID.", call. = FALSE)
+    stop("Supply one gene symbol or a supported Ensembl ID.", call. = FALSE)
   }
   if (missing(tissue) || !is.character(tissue) || !length(tissue) || !is.null(dim(tissue)) ||
       anyNA(tissue) || any(!nzchar(trimws(tissue)))) {
-    stop("Supply one or more GTEx tissue names, such as 'Liver'.", call. = FALSE)
+    stop("Supply one or more tissue names, such as 'Liver'.", call. = FALSE)
   }
   if (!is.null(rsid) && (!is.character(rsid) || length(rsid) != 1L || !is.null(dim(rsid)) ||
                        anyNA(rsid) || !isSnpId(rsid))) {
@@ -46,6 +58,10 @@ genQtl <- function(gene, tissue, rsid = NULL, n = 10, output = c("simple", "full
     stop("'n' must be a positive whole number or Inf.", call. = FALSE)
   }
   output <- match.arg(output)
+  if (org == "mouse") {
+    if (!is.null(rsid)) stop("The 'rsid' filter is available for human GTEx queries.", call. = FALSE)
+    return(qtlBxd(trimws(gene), tissue, n, output))
+  }
   annotation <- contextGtexGene(trimws(gene))
   if (is.null(annotation)) stop("The gene was not found in GTEx v8.", call. = FALSE)
 
