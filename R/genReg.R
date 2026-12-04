@@ -20,7 +20,10 @@
 #'   the number of contrasts with a tested expression result, and counts of
 #'   supporting, opposing and other responses. The full table adds the cell
 #'   line, tissue, regulator Ensembl ID, perturbation method, sample counts, log2 fold change,
-#'   adjusted P value and original study accession.
+#'   and adjusted P value. Columns with only missing values are omitted from
+#'   nonempty results. The \code{metadata} list-column contains the source and,
+#'   in the full table, the original study accession, PubMed ID and platform.
+#'   Use \code{tidyr::unnest_wider(x, metadata)} to expand it for a join.
 #'   The downstream simple table reports responding genes and gives
 #'   \code{changed}, the number of contrasts passing the cutoff.
 #'   The combined table labels each row with
@@ -30,8 +33,7 @@
 #'   Set the R option \code{genekitr.reg_reference} to a local reference file for offline
 #'   queries, or \code{genekitr.reg_endpoint} to use a different query service.
 #'   The \code{provenance} attribute records coverage and the model used.
-#'   KnockTF results use \code{source = "knockTF"}. Full results include original
-#'   study accessions, titles, platforms and PubMed IDs when available.
+#'   KnockTF results record \code{"knockTF"} as the source in \code{metadata}.
 #'   Mouse upstream results are based on measured expression responses to TF
 #'   perturbations. Unavailable study
 #'   metadata appear as \code{NA}, and mouse biosample filtering requires an annotated release.
@@ -128,9 +130,18 @@ genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05,
   })
   result <- dplyr::bind_rows(tables)
   rownames(result) <- NULL
-  if (identical(reference$provenance$resource, "KnockTF")) {
-    result$source <- rep("knockTF", nrow(result))
+  source_label <- if (identical(reference$provenance$resource, "KnockTF")) "knockTF" else "GPSAdb"
+  if (output == "full") {
+    metadata <- Map(list, source = rep(source_label, nrow(result)), pmid = result$pmid,
+                    platform = result$platform, accession = result$accession)
+    result[c("pmid", "platform", "accession")] <- NULL
+  } else {
+    metadata <- rep(list(list(source = source_label)), nrow(result))
   }
+  if (nrow(result)) {
+    result <- result[!vapply(result, function(column) all(is.na(column)), logical(1L))]
+  }
+  result$metadata <- metadata
   attr(result, "provenance") <- c(reference$provenance,
                                  list(padj = padj, cell = cell, direction = direction))
   result
@@ -183,13 +194,12 @@ regDirection <- function(reference, studies, genes, padj, output, direction) {
       order(by_query, full$padj, full$gene, full$dataset)
     fields <- c("gene", "regulator", "regulator_ensembl", "collectri", "evidence",
                   "cell", "tissue", "method", "n_samples", "n_control", "n_treated",
-                  "log2fc", "padj", "dataset", "accession", "accession_url")
+                  "log2fc", "padj", "dataset", "pmid", "platform", "accession")
+    for (column in setdiff(c("pmid", "platform", "accession"), names(full))) {
+      full[[column]] <- rep(NA_character_, nrow(full))
+    }
     if (identical(reference$provenance$resource, "KnockTF")) {
-      metadata <- c("study_title", "platform", "pmid")
-      for (column in setdiff(metadata, names(full))) {
-        full[[column]] <- rep(NA_character_, nrow(full))
-      }
-      fields <- c(setdiff(fields, "dataset"), metadata)
+      fields <- setdiff(fields, "dataset")
     }
     result <- full[sort_by, fields, drop = FALSE]
     return(if (mouse) regMouseSymbols(result, tested, studies) else result)
