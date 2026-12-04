@@ -9,6 +9,8 @@
 #' @param species Use \code{"human"} (hg38) or \code{"mouse"} (mm10).
 #' @param output Use \code{"simple"} for counts or \code{"full"} for
 #'   individual experiments, scores and links.
+#' @param window Distance in kb on each side of the transcription start site.
+#'   ChIP-Atlas provides windows of 1 (default), 5 and 10 kb.
 #' @return A data frame. The simple table gives the number of selected
 #'   experiments and the number with a reported peak for each target and
 #'   requested biosample. The \code{status} column distinguishes
@@ -17,8 +19,8 @@
 #'   available experiments without a reported peak. Missing targets and
 #'   biosamples have no rows in full output. The \code{provenance} attribute
 #'   records the assembly, window, source URL, download date and checksum.
-#' @details ChIP-Atlas reports the highest MACS2 peak score within 1 kb on
-#'   either side of a target's transcription start site for each experiment.
+#' @details For each experiment, ChIP-Atlas reports the highest MACS2 peak
+#'   score within the selected window around the target's transcription start site.
 #'   Several experiment IDs can come from the same study. Use the biosample
 #'   labels and source links to check the context. Use \code{genReg()} to
 #'   check how expression responds after perturbation.
@@ -29,13 +31,18 @@
 #' genBind("TP53", "CDKN1A", cell = "HCT 116")
 #' genBind("Yy1", c("Id4", "Tcf4"), cell = c("C2C12", "Skeletal muscle"),
 #'         species = "mouse")
-#' genBind("Yy1", "Tcf4", cell = "C2C12", species = "mouse", output = "full")
+#' genBind("Yy1", c("Tcf4", "Tcf7l2"), cell = "C2C12",
+#'         species = "mouse", output = "full", window = 5)
 #' }
 #' @export
 genBind <- function(regulator, target, cell = NULL, species = c("human", "mouse"),
-                    output = c("simple", "full")) {
+                    output = c("simple", "full"), window = 1) {
   species <- match.arg(species)
   output <- match.arg(output)
+  if (!is.numeric(window) || is.complex(window) || length(window) != 1L || !is.null(dim(window)) ||
+      !window %in% c(1, 5, 10)) {
+    stop("Choose 'window' in kb from 1, 5 or 10.", call. = FALSE)
+  }
   regulator <- bindSymbols(regulator, "regulator")
   if (length(regulator) != 1L) stop("Supply one regulator symbol.", call. = FALSE)
   if (species == "human") regulator <- toupper(regulator)
@@ -47,7 +54,7 @@ genBind <- function(regulator, target, cell = NULL, species = c("human", "mouse"
   }
 
   assembly <- if (species == "human") "hg38" else "mm10"
-  atlas <- bindAtlas(assembly, regulator)
+  atlas <- bindAtlas(assembly, regulator, as.integer(window))
   header <- strsplit(atlas$lines[[1L]], "\t", fixed = TRUE)[[1L]]
   experiment_columns <- grep("^[SED]RX[0-9]+\\|.+$", header)
   experiments <- sub("\\|.*$", "", header[experiment_columns])
@@ -119,14 +126,14 @@ bindSymbols <- function(value, argument) {
 
 bindAtlas <- local({
   cache <- list()
-  function(assembly, regulator) {
-    key <- paste(assembly, regulator)
+  function(assembly, regulator, window) {
+    key <- paste(assembly, regulator, window)
     atlas <- cache[[key]]
     if (is.null(atlas)) {
-      url <- paste0("https://chip-atlas.dbcls.jp/data/", assembly, "/target/", regulator, ".1.tsv")
+      url <- paste0("https://chip-atlas.dbcls.jp/data/", assembly, "/target/", regulator, ".", window, ".tsv")
       file <- tempfile(fileext = ".tsv")
       on.exit(unlink(file))
-      if (interactive()) message("Downloading ChIP-Atlas binding data for ", regulator, ".")
+      if (interactive()) message("Downloading ChIP-Atlas binding data for ", regulator, " (\u00b1", window, " kb).")
       handle <- curl::new_handle(connecttimeout = 10, timeout = 90, accept_encoding = "")
       response <- tryCatch(curl::curl_fetch_disk(url, file, handle),
         error = function(error) {
@@ -134,7 +141,7 @@ bindAtlas <- local({
         })
       if (response$status_code == 404L) {
         stop("ChIP-Atlas has no target-gene table for ", regulator, " (", assembly,
-             "). Check the official regulator symbol.", call. = FALSE)
+             ", \u00b1", window, " kb). Check the official regulator symbol and window.", call. = FALSE)
       }
       if (response$status_code != 200L) {
         stop("ChIP-Atlas returned HTTP ", response$status_code, ".", call. = FALSE)
@@ -144,7 +151,7 @@ bindAtlas <- local({
         stop("ChIP-Atlas returned an unexpected target-gene table.", call. = FALSE)
       }
       atlas <- list(lines = lines, provenance = list(source = "ChIP-Atlas", assembly = assembly,
-        tss_kb = 1L, source_url = url, retrieved_at = format(Sys.time(), tz = "UTC", usetz = TRUE),
+        tss_kb = window, source_url = url, retrieved_at = format(Sys.time(), tz = "UTC", usetz = TRUE),
         sha256 = digest::digest(file, algo = "sha256", file = TRUE)))
     }
     cache <<- utils::tail(c(cache[setdiff(names(cache), key)],

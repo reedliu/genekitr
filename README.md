@@ -33,7 +33,7 @@ transId(c("TP53", "BRCA1"), "entrez")
 | [Look up a gene in public expression atlases](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md#look-up-gene-context) | Retrieve human tissue, cancer cohort or immune-cell expression data from GTEx, TCGA or the Human Protein Atlas. |
 | [Look up gene expression in human and mouse](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md#look-up-expression-for-a-gene-list) | Use `genExpr()` to get a data frame of expression across tissues, cell types or cancer cohorts. Choose `output = "full"` for available group statistics. |
 | [Query gene regulation](https://reedliu.github.io/genekitr/genreg.html) | Run `genReg(c("CDKN1A", "TP53"))` for upstream candidates and downstream responses. Use `regEvidence(x, "TP53", "JUN")` to view original studies and check for shared evidence. |
-| [Check binding near a target gene](https://reedliu.github.io/genekitr/genbind.html) | Use `genBind()` to check ChIP-Atlas binding by biosample and browse the original experiments. |
+| [Check binding near a target gene](https://reedliu.github.io/genekitr/genbind.html) | Use `genBind()` to check ChIP-Atlas peaks in a 1, 5 or 10 kb window on either side of the transcription start site and browse the original experiments. |
 | [Count and export PubMed papers](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md#count-and-export-pubmed-papers) | See counts by year, export a full search to Excel or build a search from a natural-language question using a local model. |
 
 ## Core workflows

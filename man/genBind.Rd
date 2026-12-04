@@ -9,7 +9,8 @@ genBind(
   target,
   cell = NULL,
   species = c("human", "mouse"),
-  output = c("simple", "full")
+  output = c("simple", "full"),
+  window = 1
 )
 }
 \arguments{
@@ -24,6 +25,9 @@ spaces, hyphens and underscores. Omit to use all available experiments.}
 
 \item{output}{Use \code{"simple"} for counts or \code{"full"} for
 individual experiments, scores and links.}
+
+\item{window}{Distance in kb on each side of the transcription start site.
+ChIP-Atlas provides windows of 1 (default), 5 and 10 kb.}
 }
 \value{
 A data frame. The simple table gives the number of selected
@@ -39,8 +43,8 @@ A data frame. The simple table gives the number of selected
 Look up ChIP-Atlas peaks for one regulator and one or more target genes.
 }
 \details{
-ChIP-Atlas reports the highest MACS2 peak score within 1 kb on
-  either side of a target's transcription start site for each experiment.
+For each experiment, ChIP-Atlas reports the highest MACS2 peak
+  score within the selected window around the target's transcription start site.
   Several experiment IDs can come from the same study. Use the biosample
   labels and source links to check the context. Use \code{genReg()} to
   check how expression responds after perturbation.
@@ -50,7 +54,8 @@ ChIP-Atlas reports the highest MACS2 peak score within 1 kb on
 genBind("TP53", "CDKN1A", cell = "HCT 116")
 genBind("Yy1", c("Id4", "Tcf4"), cell = c("C2C12", "Skeletal muscle"),
         species = "mouse")
-genBind("Yy1", "Tcf4", cell = "C2C12", species = "mouse", output = "full")
+genBind("Yy1", c("Tcf4", "Tcf7l2"), cell = "C2C12",
+        species = "mouse", output = "full", window = 5)
 }
 }
 \seealso{

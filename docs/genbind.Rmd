@@ -138,6 +138,17 @@ genBind("Yy1", c("Id4", "Tcf4"),
 
 在当前示例里，`Id4` 在 C2C12 有 4 个已收录实验，峰数为 0。骨骼肌标签下没有可用实验，显示 `no_experiments`。目标基因在表中缺行时，显示 `target_not_listed`。这些状态随数据源更新。
 
+# 按研究问题选择窗口 {#window}
+
+`window` 表示 TSS 上下游各查多少 kb，默认 `1`。ChIP-Atlas 同时提供 `5` 和 `10`。扩大窗口时，可固定同一批实验，查看是否新增峰。
+
+```{r window}
+genBind("Yy1", c("Tcf4", "Tcf7l2"), cell = "C2C12",
+        species = "mouse", window = 5)
+```
+
+这里按当前小鼠官方符号查询。`Tcf4`（Entrez 21413）和 `Tcf7l2`（Entrez 21416）分别返回自己的结果。阅读使用历史符号的研究时，先核对基因身份。 [NCBI Gene 21413](https://www.ncbi.nlm.nih.gov/gene/21413) · [NCBI Gene 21416](https://www.ncbi.nlm.nih.gov/gene/21416)
+
 # 回查原始实验 {#evidence}
 
 ```{r detail}
@@ -145,4 +156,4 @@ x <- genBind("Yy1", "Tcf4", cell = "C2C12", species = "mouse", output = "full")
 x
 ```
 
-`score` 是该实验在窗口内报告的最高 MACS2 峰分数。打开 `source_url` 可核对实验编号、样本与实验设计。`attr(x, "provenance")` 记录组装版本、下载日期和表文件校验和。要了解扰动后目标基因如何变化，可以再用 `genReg()` 查询响应。 [基因调控指南](genreg.html)
+`score` 是该实验在窗口内报告的最高 MACS2 峰分数。打开 `source_url` 可核对实验编号、样本与实验设计。`attr(x, "provenance")` 记录参考组装、窗口大小、下载日期和表文件校验和。要了解扰动后目标基因如何变化，可以再用 `genReg()` 查询响应。 [基因调控指南](genreg.html)
