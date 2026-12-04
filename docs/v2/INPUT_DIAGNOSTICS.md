@@ -78,9 +78,50 @@ There is no automatic hand-off to genORA()/genGSEA() yet. Diagnostics describe
 the supplied IDs; the legacy functions may perform additional conversion.
 Re-run diagnostics on the explicitly mapped IDs if conversion changes them.
 
-## Single-cell use
+## From a single-cell DE table to pathway evidence
 
-The same diagnostic can be applied to each cell-type/contrast ranking or ORA
-foreground. Cell-type-specific tested genes can be supplied as backgrounds.
-The current increment does not itself perform batch comparison, donor-level
-inference, cell composition analysis or cell-type specificity testing.
+Supply a complete DE table with one row per tested gene and one group label
+per cell type and contrast. Each group gets its own eligible population.
+For Seurat, keep the tested genes above and below the significance cutoff.
+For Scanpy, export all tested genes and keep the signed test statistic for GSEA.
+Record any upstream filters that restrict which genes were tested.
+
+~~~r
+ref <- data.frame(gene_id = letters[1:5], symbol = LETTERS[1:5],
+                  alias = c("OLD_A", "SHARED", "SHARED", "", ""))
+de <- data.frame(
+  gene_id = c("A", "OLD_A", "B", "SHARED", "D", "OLD_A", "B", "D", "E"),
+  group = c(rep("NK", 5), rep("T", 4)),
+  log2fc = c(2, 1, 1, 3, 0, 1, 0, 0, 2),
+  p_adjust = c(.001, .03, .01, .001, .6, .03, .5, .6, .01)
+)
+gs <- data.frame(term = c("signal", "signal", "other", "other"),
+                 gene = c("a", "b", "d", "e"))
+x <- cellEnrichment(de, gs, scope = "all_tested", id_reference = ref,
+                    id_metadata = list(release = "synthetic-1"),
+                    min_gset_size = 1, reference = "NK")
+x$row_audit
+x$background
+x$comparison
+subset(x$drivers, term_id == "signal")
+geneContext(x, "a")
+exportEnrichment(x, tempfile("cell-enrichment-"))
+~~~
+
+Both NK inputs for gene `a` are flagged as `duplicate_gene`. The T input
+for the same gene is eligible. `SHARED` has two preferred mapping candidates,
+so it contributes to neither the foreground nor the background. The
+`signal` term is tested in both groups, with different contributing genes.
+Use `geneContext()` to inspect the observed DE statistics, row exclusions,
+and candidate evidence for one gene. A difference in pathway significance
+across groups needs a direct contrast to support a claim of cell-type specificity.
+
+For a DE table with a signed statistic, set `method = "GSEA"` and use
+`score_col` to name that column. Use IDs from the same species and namespace as
+the gene sets. Supply `id_reference` to audit alias conversion. With canonical
+input IDs, the audit records that the IDs were used as supplied.
+
+The [PBMC walkthrough](cell-enrichment-pbmc.R) uses paired donor pseudobulk
+profiles from the public GSE96583 dataset. It runs ORA and GSEA on the same
+DE tables and verifies that linked genes match the original rows. The
+packaged subset and GO terms make this a workflow example.
