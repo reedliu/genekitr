@@ -196,22 +196,24 @@ context$atlas$tcga$summary
 
 Use `genContext("FOXP3", atlas = "immune")` to query the Human Protein Atlas Blood Atlas.
 
-#### Find tissue eQTLs for a gene
+#### Compare tissue eQTLs for a gene
 
-`genQtl()` finds human variants associated with expression in selected GTEx v8 tissues. Use `rsid` to check a specific variant.
-
-```r
-genQtl("FADS1", c("Liver", "Whole Blood"), n = 3)
-genQtl("FADS1", c("Liver", "Whole Blood"), rsid = "rs174546")
-```
-
-[Online function guide](https://reedliu.github.io/genekitr/reference.html#genqtl)
-
-Mouse queries use GeneNetwork BXD liver RNA-seq under chow diet. The result shows each transcript's reported peak marker, LRS, additive effect and mean log2 RPKM. Full output adds mm10 positions. The first query downloads the trait catalogue and caches the required fields.
+Check whether the same allele has similar effects in the tissues you plan to study.
 
 ```r
-genQtl("Fads1", "Liver", org = "mouse", output = "full")
+tissues <- c("Liver", "Whole Blood")
+x <- genQtl("FADS1", tissues, rsid = "rs174546", output = "full")
+plotQtl(x)
+genQtl("FADS1", tissues, n = 3, output = "compare")
 ```
+
+`compare` aligns the same variant and alleles across tissues. For mouse BXD liver, pass the reported transcript peaks to the same plotting function.
+
+```r
+plotQtl(genQtl("Tcf7l2", "Liver", org = "mouse", n = Inf))
+```
+
+[Online function guide](https://reedliu.github.io/genekitr/reference.html#genqtl) · [Plot examples](https://reedliu.github.io/genekitr/reference.html#plotqtl)
 
 #### Look up expression for a gene list
 

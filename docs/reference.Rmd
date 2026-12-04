@@ -267,19 +267,46 @@ For `cellEnrich()` input, inspect `coverage` for observed and unresolved groups 
 
 ## genQtl — find variants associated with expression {#genqtl}
 
-Start with one human gene and select GTEx tissues. The first call finds the top variants by nominal P value in each tissue. The second checks one rsID.
+Use GTEx v8 to ask whether the same allele is associated with expression in tissues relevant to your experiment.
 
 ```{r genqtl, eval=FALSE}
-genQtl("FADS1", c("Liver", "Whole Blood"), n = 3)
-genQtl("FADS1", c("Liver", "Whole Blood"), rsid = "rs174546", output = "full")
+tissues <- c("Liver", "Whole Blood")
+genQtl("FADS1", tissues, n = 3)
+shared <- genQtl("FADS1", tissues, n = 3, output = "compare")
+x <- genQtl("FADS1", tissues, rsid = "rs174546", output = "full")
+x
 ```
 
-GTEx v8 reports a negative normalized effect size (`nes`) for the T allele of rs174546 in liver and a positive effect in whole blood. `median_tpm` gives expression across samples within each tissue. `no_significant_record` indicates no matching significant record in the source table. Use `attr(x, "provenance")` to see the dataset, assembly and endpoint URLs. [GTEx Portal](https://gtexportal.org/home/)
+The default returns the top cis-eQTL records for each tissue. Use `output = "compare"` to match the same variant and alleles across tissues. It ranks variants by the number of tissues with a significant record, then by smallest nominal P value. Missing tissue records have `NA` for effect and P value. The tissue-wide `median_tpm` summarizes all genotypes. Use `attr(x, "provenance")` for the data version and source URLs. [GTEx Portal](https://gtexportal.org/home/)
 
-Mouse queries use GeneNetwork BXD liver RNA-seq under chow diet. The result shows each transcript's reported peak marker, LRS, additive effect and mean log2 RPKM. Full output adds mm10 positions. The first query downloads the trait catalogue and caches the required fields.
+Mouse queries show the reported linkage peak for each transcript in GeneNetwork BXD liver RNA-seq under chow diet. `peak_location` shows chromosome agreement and `distance_mb` gives the same-chromosome distance from the reported gene position. LRS measures support for the peak. A biological cis/trans classification requires the study's significance and distance rules. The first query downloads and caches the trait data.
 
 ```{r genqtl-mouse, eval=FALSE}
 genQtl("Fads1", "Liver", org = "mouse", output = "full")
+```
+
+## plotQtl — display tissue effects and mouse linkage peaks {#plotqtl}
+
+For a liver study, the FADS1 example makes the validation choice concrete. GTEx v8 estimates a negative effect of the T allele of rs174546 in liver (NES −0.384) and a positive effect in whole blood (NES +0.191). The plot shows each tissue's fitted point estimate. A formal comparison needs effect uncertainty and the corresponding cross-tissue model.
+
+```{r plotqtl, eval=FALSE}
+x <- genQtl("FADS1", c("Liver", "Whole Blood"), rsid = "rs174546", output = "full")
+p <- plotQtl(x)
+p
+ggplot2::ggsave("FADS1-eQTL.pdf", p, device = grDevices::cairo_pdf,
+                width = 6.5, height = 2.6)
+```
+
+![GTEx v8 effect of the T allele of rs174546 on FADS1 expression in liver and whole blood.](fads1-effect.png)
+
+To see nearby significant associations, use `type = "locus"`. The regional plot shows nominal P values for returned cis-eQTLs. To view mouse results, plot the BXD table directly. Each row shows one transcript's reported peak LRS.
+
+```{r plotqtl-locus-peak, eval=FALSE}
+region <- genQtl("FADS1", c("Liver", "Whole Blood"), n = Inf, output = "full")
+plotQtl(region, type = "locus")
+
+peaks <- genQtl("Tcf7l2", "Liver", org = "mouse", n = Inf)
+plotQtl(peaks)
 ```
 
 ## genReg — look up upstream regulators and downstream responses {#genreg}
