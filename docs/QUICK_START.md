@@ -196,6 +196,17 @@ context$atlas$tcga$summary
 
 Use `genContext("FOXP3", atlas = "immune")` to query the Human Protein Atlas Blood Atlas.
 
+#### Find tissue eQTLs for a gene
+
+`genQtl()` finds human variants associated with expression in selected GTEx v8 tissues. Use `rsid` to check a specific variant.
+
+```r
+genQtl("FADS1", c("Liver", "Whole Blood"), n = 3)
+genQtl("FADS1", c("Liver", "Whole Blood"), rsid = "rs174546")
+```
+
+[Online function guide](https://reedliu.github.io/genekitr/reference.html#genqtl)
+
 #### Look up expression for a gene list
 
 Every `genExpr()` call returns a data frame. The default `output = "simple"` gives expression values and group labels. Use `output = "full"` for available group statistics such as quartiles and sample counts. The table includes developmental stage when the atlas measures it and the original ID when it differs from the reported gene. The console reports the source and expression unit.
