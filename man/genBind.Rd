@@ -10,7 +10,8 @@ genBind(
   cell = NULL,
   species = c("human", "mouse"),
   output = c("simple", "full"),
-  window = 1
+  window = 1,
+  projects = FALSE
 )
 }
 \arguments{
@@ -28,6 +29,8 @@ individual experiments, scores and links.}
 
 \item{window}{Distance in kb on each side of the transcription start site.
 ChIP-Atlas provides windows of 1 (default), 5 and 10 kb.}
+
+\item{projects}{Set to \code{TRUE} to look up BioProject identifiers from ENA.}
 }
 \value{
 A data frame. The simple table gives the number of selected
@@ -38,6 +41,9 @@ A data frame. The simple table gives the number of selected
   available experiments without a reported peak. Missing targets and
   biosamples have no rows in full output. The \code{provenance} attribute
   records the assembly, window, source URL, download date and checksum.
+  With \code{projects = TRUE}, the simple table counts distinct BioProjects
+  and lists how many experiments lack a project mapping.
+  Full output adds a BioProject identifier per experiment.
 }
 \description{
 Look up ChIP-Atlas peaks for one regulator and one or more target genes.
@@ -45,7 +51,12 @@ Look up ChIP-Atlas peaks for one regulator and one or more target genes.
 \details{
 For each experiment, ChIP-Atlas reports the highest MACS2 peak
   score within the selected window around the target's transcription start site.
-  Several experiment IDs can come from the same study. Use the biosample
+  Several experiment IDs can belong to the same BioProject. A missing
+  mapping or a temporary ENA outage gives \code{NA} in the experiment
+  detail. Summary project counts cover mapped experiments and are
+  \code{NA} when experiments exist and none can be mapped.
+  For an unavailable biosample, the message shows available labels and counts.
+  Use the biosample
   labels and source links to check the context. Use \code{genReg()} to
   check how expression responds after perturbation.
 }
