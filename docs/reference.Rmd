@@ -279,7 +279,7 @@ m <- genReg("Yy1", species = "mouse", cell = "Skeletal muscle",
 head(m)
 ```
 
-In the simple table, `response` counts up and down changes in significant contrasts. `significant` gives the number of significant contrasts over the number tested. Use `regEvidence()` to find original experiments and citations for a selected pair. [Online function guide](genreg.html)
+In the simple table, `response` counts up and down changes in significant contrasts. `significant` gives the number of significant contrasts over the number tested. Use `regEvidence()` to find original experiments and citations for a selected pair. [Online function guide](genreg.html) · [ChIP-Atlas binding queries with `genBind()`](genbind.html)
 
 ## getPubmed — find articles and track research activity {#getpubmed}
 
