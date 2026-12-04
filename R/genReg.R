@@ -334,11 +334,12 @@ regDirection <- function(reference, studies, genes, padj, output, direction, com
                                relationship = "many-to-one")
   } else {
     tested <- tested[tested$gene != tested$regulator, , drop = FALSE]
-    tested <- dplyr::left_join(tested, reference$edges, by = c("gene", "regulator"),
-                              relationship = "many-to-one")
-    candidates <- unique(tested[c("gene", "regulator", "collectri")])
   }
   full <- tested[!is.na(tested$padj) & tested$padj < padj, , drop = FALSE]
+  if (!upstream) {
+    full <- dplyr::left_join(full, reference$edges, by = c("gene", "regulator"),
+                            relationship = "many-to-one")
+  }
   curated <- full$collectri
   if (mouse && NROW(reference$trrust)) {
     full <- dplyr::left_join(full, reference$trrust, by = c("dataset", "regulator", "gene"),
@@ -389,8 +390,16 @@ regDirection <- function(reference, studies, genes, padj, output, direction, com
     return(if (mouse) regMouseSymbols(result, tested, studies) else result)
   }
 
-  denominator <- dplyr::summarise(tested, tested = sum(!is.na(.data$padj)),
-                                  .by = c("gene", "regulator"))
+  if (!upstream) candidates <- unique(full[c("gene", "regulator", "collectri")])
+  # Count all tested contrasts for each candidate, including nonsignificant responses.
+  gene_levels <- unique(tested$gene)
+  regulator_levels <- unique(tested$regulator)
+  pair_id <- function(data) {
+    match(data$gene, gene_levels) +
+      as.double(length(gene_levels)) * (match(data$regulator, regulator_levels) - 1L)
+  }
+  tested_group <- match(pair_id(tested)[!is.na(tested$padj)], pair_id(candidates))
+  candidates$tested <- tabulate(tested_group, nbins = nrow(candidates))
   full <- full[order(full$padj, -abs(full$log2fc), full$dataset), , drop = FALSE]
   pair <- paste(full$gene, full$regulator)
   first <- !duplicated(pair)
@@ -414,9 +423,7 @@ regDirection <- function(reference, studies, genes, padj, output, direction, com
     )
     counts[c("gpsadb", "knocktf")] <- NULL
   }
-  result <- dplyr::left_join(candidates, denominator, by = c("gene", "regulator"))
-  result <- dplyr::left_join(result, counts, by = c("gene", "regulator"))
-  result$tested[is.na(result$tested)] <- 0L
+  result <- dplyr::left_join(candidates, counts, by = c("gene", "regulator"))
   if (length(annotated)) {
     evidence <- full[lengths(full$trrust) > 0L, , drop = FALSE]
     literature <- dplyr::summarise(evidence, literature = list(regLiterature(.data$trrust)),
