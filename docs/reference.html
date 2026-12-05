@@ -1929,6 +1929,11 @@ candidate list</h3>
 <p>The mapping table records one decision per input. Look under
 <code>genes</code> for details by gene. The workbook includes evidence,
 mappings, available detail tables and sources.</p>
+<p>If a public source fails, inspect <code>x$problems</code> for the
+affected inputs and source message. Save the results you already have.
+To retry an expression source, rerun <code>genContext()</code> with that
+atlas, the affected genes and the same tissue or cell filters. The Excel
+workbook includes a problems sheet when a source fails.</p>
 </div>
 <div id="check-cross-assay-coverage" class="section level3" number="2.3.2">
 <h3><span class="header-section-number">2.3.2</span> Check which assays

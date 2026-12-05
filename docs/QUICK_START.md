@@ -40,6 +40,8 @@ library(genekitr)
 
 </details>
 
+If a dependency download fails on macOS, restart R, set the CRAN mirror with `options(repos = c(CRAN = "https://cran.r-project.org"))`, and rerun the installation. Keep Bioconductor packages on the release for your R version.
+
 ## Look up genes and convert IDs
 
 Convert three familiar gene symbols to Entrez IDs, the ID type used by the human KEGG collection in this example.
@@ -220,6 +222,13 @@ exportXlsx(x, filename = "candidates.xlsx")
 ~~~
 
 The mapping table records one decision per input. Look under `genes` for details by gene. The workbook includes evidence, mappings, available detail tables and sources.
+
+If a public source fails, inspect `x$problems` for the affected inputs and
+source message. Save the results you already have. To retry an expression
+source, rerun `genContext()` with that atlas, the affected genes and the
+same tissue or cell filters. The Excel workbook includes a problems sheet
+when a source fails.
+
 
 #### Check cross-assay coverage
 
@@ -605,6 +614,8 @@ ggplot2::ggsave("MKI67-LUAD.pdf", p, width = 6.6, height = 5.4)
 Supply `data` to analyze your own paired measurements or patient follow-up. [Correlation guide](https://reedliu.github.io/genekitr/reference.html#gencor) · [Survival guide](https://reedliu.github.io/genekitr/reference.html#gensurv)
 
 ### Find upstream regulators
+
+If the online service reports its monthly download limit, retry the same query after the quota resets.
 
 Use `genReg()` to check upstream regulators and downstream expression responses. Human queries use GPSAdb, KnockTF and CollecTRI. Mouse queries use KnockTF and available TRRUST evidence.
 
