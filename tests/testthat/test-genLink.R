@@ -48,3 +48,50 @@ test_that("genLink distinguishes missing records from unavailable tracks", {
   expect_equal(nrow(empty), 0L)
   expect_equal(nrow(attr(empty, "evidence")), 0L)
 })
+
+test_that("genLink reranks a promoter across a bin boundary and preserves the two models", {
+  region <- link_test_region()
+  models <- function(name2, start, end) {
+    data.frame(name2, strand = "-", txStart = start, txEnd = end, exonCount = 2L,
+               exonStarts = paste0(start, ",232,"), exonEnds = paste0("225,", end, ","))
+  }
+  ref <- rbind(models("Near", 220, 250), models("Far", 280, 290))
+  ref$exonStarts[2L] <- "280,286,"
+  ref$exonEnds[2L] <- "284,290,"
+  alternate <- ref
+  alternate$name2[1L] <- "ENSG00000000001"
+  alternate$txEnd[1L] <- 291L
+  alternate$exonEnds[1L] <- "225,291,"
+  anchors <- data.frame(tss_start = c(290, 240), tss_end = c(300, 260),
+                        start = c(201, 181), end = c(220, 200))
+  attr(region, "link_inputs") <- list("chr10 100 300" = list(refseq = ref, anchors = anchors))
+  local_mocked_bindings(regionUcscBatch = function(genome, windows) {
+    expect_identical(windows$track, "wgEncodeGencodeBasicV49")
+    list(alternate)
+  })
+  expect_message(x <- genLink(region), "differ between RefSeq and GENCODE")
+  ref_distal <- subset(x, element == "distal" & gene == "Near")
+  expect_equal(ref_distal$priority_gencode, 1L)
+  expect_true(ref_distal$tss_sensitive)
+  expect_false(ref_distal$shared_contact)
+  alt <- attr(x, "gencode")
+  expect_true(all(subset(alt, element == "distal")$shared_contact))
+  mapping <- attr(alt, "model_matches")
+  expect_identical(mapping$match[mapping$refseq_gene == "Near"], "Shared splice junction")
+  expect_setequal(subset(attr(alt, "evidence"), element == "distal")$tss, c(290, 291))
+  expect_s3_class(plotLink(x, element = "distal", annotation = "gencode"), "ggplot")
+  expect_null(attr(genLink(region, compare_tss = FALSE), "gencode"))
+
+  local_mocked_bindings(regionUcscBatch = function(...) stop("Connection unavailable"))
+  expect_message(fallback <- genLink(region), "GENCODE comparison unavailable")
+  expect_null(attr(fallback, "gencode"))
+})
+
+test_that("ambiguous splice matches remain separate", {
+  ref <- data.frame(name2 = "Near", strand = "-", txStart = 10L, txEnd = 60L, exonCount = 2L,
+                    exonStarts = "10,40,", exonEnds = "20,60,")
+  alt <- ref[rep(1L, 2L), ]
+  alt$name2 <- c("GENCODE1", "GENCODE2")
+  expect_equal(nrow(linkMatchGenes(ref, alt)), 0L)
+  expect_equal(nrow(linkMatchGenes(ref, transform(alt[1L, ], strand = "+"))), 0L)
+})

@@ -13,6 +13,8 @@
 #' @param assembly Reference assembly for a new query. Use \code{"GRCh38"}
 #'   (default) or \code{"GRCm39"} for mouse forebrain ATAC peaks. A supplied
 #'   region table carries its assembly.
+#' @param compare_tss Compare the RefSeq ranking with GENCODE v49 basic for
+#'   human fetal OPC queries. Set to \code{FALSE} to use RefSeq only.
 #' @return A data frame with one row per query, element and candidate gene.
 #'   \code{distance_bp} is the distance from the element midpoint to the
 #'   closest annotated TSS of that gene inside the window.
@@ -20,15 +22,25 @@
 #'   \code{contact} reports a recorded bin-level contact, a queried track
 #'   without a record, or an unavailable track. Candidates with recorded
 #'   contacts share first priority. Other candidates are ordered by distance
-#'   with ties retained. The \code{evidence} attribute gives the intersecting
+#'   with ties retained. \code{shared_contact} marks candidates assigned
+#'   to the same element and the same two reported bins. It is \code{NA}
+#'   when a contact track is unavailable. The \code{evidence} attribute gives the intersecting
 #'   coordinates, TSSs and contact sources. The \code{provenance} attribute
 #'   gives the source and assembly.
+#'   When a comparison is available, \code{priority_gencode} gives the
+#'   alternate rank for matched candidates and \code{tss_sensitive} marks
+#'   elements whose first-priority set changes. See \code{attr(x, "gencode")}
+#'   for the complete alternate ranking, contact evidence and model matches.
 #' @details Human elements come from ENCODE4. When using a mouse forebrain
 #'   table, candidates are based on the returned ATAC peaks and nearest TSS.
 #'   No native mouse contact track is currently available. A recorded contact
 #'   links two bins, so neighboring elements can share a contact and elements
 #'   crossing a bin boundary can have multiple candidates. Missing browser
 #'   records give no inference about absence of a physical or functional link.
+#'   Annotation models are aligned by gene name at overlapping same-strand
+#'   loci, then by a shared splice junction with a unique reciprocal match.
+#'   The latter compares transcript models without asserting gene identity
+#'   across databases. Older region tables can be refreshed with \code{genRegion()}.
 #' @seealso \code{\link{genRegion}()}, \code{\link{plotLink}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#genlink}{Online function guide}
 #' @examples
@@ -38,7 +50,10 @@
 #' subset(links, element == "EH38E2925636")
 #' }
 #' @export
-genLink <- function(id, cell = NULL, flank = 100000L, bed = FALSE, assembly = NULL) {
+genLink <- function(id, cell = NULL, flank = 100000L, bed = FALSE, assembly = NULL, compare_tss = TRUE) {
+  if (!is.logical(compare_tss) || length(compare_tss) != 1L || is.na(compare_tss)) {
+    stop("Choose TRUE or FALSE for 'compare_tss'.", call. = FALSE)
+  }
   provenance <- attr(id, "provenance")
   if (!is.null(assembly)) assembly <- match.arg(assembly, c("GRCh38", "GRCm39"))
   if (is.null(provenance$assembly)) {
@@ -77,6 +92,10 @@ genLink <- function(id, cell = NULL, flank = 100000L, bed = FALSE, assembly = NU
   attr(out, "evidence") <- evidence
   attr(out, "provenance") <- provenance
   if (!nrow(out)) message("No overlapping elements with candidate TSSs. Check the query and search window.")
+  if (nrow(out) && compare_tss && identical(provenance$assembly, "GRCh38") &&
+      identical(provenance$cell, "OPC")) {
+    out <- linkCompareTss(out, id, windows, provenance)
+  }
   out
 }
 
@@ -114,12 +133,19 @@ linkCandidates <- function(rows, win, provenance) {
     pmax(evidence$start, evidence$contact_start) + 1
   evidence <- unique(evidence[c("query", pair_cols, "tss", "contact_start", "contact_end",
                                 "promoter_start", "promoter_end", "overlap_bp", "contact_source")])
+  evidence <- dplyr::mutate(evidence, shared_contact = dplyr::n_distinct(.data$gene) > 1L,
+    .by = c("query", "element", "chr", "start", "end", "contact_start", "contact_end",
+            "promoter_start", "promoter_end", "contact_source"))
   recorded <- unique(evidence[pair_cols])
   recorded$recorded <- rep(TRUE, nrow(recorded))
   links <- dplyr::left_join(links, recorded, by = pair_cols)
   observed <- !is.na(links$recorded)
   links$contact <- rep(if (has_track) "No record" else "Unavailable", nrow(links))
   links$contact[observed] <- "Recorded"
+  shared <- unique(evidence[evidence$shared_contact, pair_cols, drop = FALSE])
+  shared$shared_contact <- rep(TRUE, nrow(shared))
+  links <- dplyr::left_join(links, shared, by = pair_cols)
+  if (has_track) links$shared_contact[is.na(links$shared_contact)] <- FALSE
   links$nearest <- logical(nrow(links))
   links$priority <- integer(nrow(links))
   for (idx in split(seq_len(nrow(links)), links[c("element", "chr", "start", "end")], drop = TRUE)) {
@@ -129,7 +155,7 @@ linkCandidates <- function(rows, win, provenance) {
   }
   links <- links[order(links$chr, links$start, links$end, links$priority, links$gene),
     c("query", "element", "chr", "start", "end", "gene", "tss", "distance_bp",
-      "nearest", "contact", "priority", "source"), drop = FALSE]
+      "nearest", "contact", "priority", "source", "shared_contact"), drop = FALSE]
   list(links = links, evidence = evidence)
 }
 

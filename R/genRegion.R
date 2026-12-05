@@ -117,7 +117,11 @@ genRegion <- function(id, org = c("human", "mouse"), flank = 25000L, cell = NULL
     opc <- if (!is.null(study)) regionOpcRows(study, genes, chr, left, right)
     methylation <- if (cpg) sites[[j]]
     atac <- if (forebrain) regionForebrainRows(mouse_tracks, stages, chr, left, right)
-    dplyr::bind_rows(genes, ccre, opc, atac, methylation)
+    result <- dplyr::bind_rows(genes, ccre, opc, atac, methylation)
+    if (!is.null(study)) {
+      attr(result, "link_input") <- list(refseq = annotations[[j]], anchors = attr(opc, "anchors"))
+    }
+    result
   })
   window_id <- match(window_key, window_key[first])
   rows <- lapply(seq_len(nrow(intervals)), function(i) {
@@ -128,6 +132,9 @@ genRegion <- function(id, org = c("human", "mouse"), flank = 25000L, cell = NULL
   })
   out <- dplyr::bind_rows(rows)
   attr(out, "regions") <- intervals
+  if (!is.null(study)) {
+    attr(out, "link_inputs") <- stats::setNames(lapply(evidence, attr, which = "link_input"), window_key[first])
+  }
   attr(out, "provenance") <- list(assembly = assembly, genome = genome, genes = "UCSC ncbiRefSeq",
     ccre = if (org == "human") "ENCODE4 cCREregistry",
     cell = cell, region = if (forebrain) "forebrain",
@@ -270,7 +277,7 @@ regionChromSizes <- local({
   }
 })
 
-regionGenes <- function(data, chr, left, right, size) {
+regionGenes <- function(data, chr, left, right, size, annotation = "RefSeq") {
   if (!nrow(data)) return(NULL)
   genes <- dplyr::summarise(data, txStart = min(.data$txStart), txEnd = max(.data$txEnd),
                             .by = c("name2", "strand"))
@@ -279,10 +286,10 @@ regionGenes <- function(data, chr, left, right, size) {
   upstream <- ifelse(data$strand == "-", 500, 2000)
   downstream <- ifelse(data$strand == "-", 2000, 500)
   promoters <- unique(regionRows("Promoter", paste0(data$name2, ":", tss), chr,
-    pmax(1, tss - upstream), pmin(size, tss + downstream), "RefSeq TSS", gene = data$name2,
+    pmax(1, tss - upstream), pmin(size, tss + downstream), paste(annotation, "TSS"), gene = data$name2,
     strand = data$strand, target_start = tss, target_end = tss))
   dplyr::bind_rows(regionRows("Gene", genes$name2, chr, genes$txStart + 1, genes$txEnd,
-                             "UCSC RefSeq", gene = genes$name2, strand = genes$strand),
+                             paste("UCSC", annotation), gene = genes$name2, strand = genes$strand),
                    promoters[promoters$start <= right & promoters$end >= left, , drop = FALSE])
 }
 
@@ -331,9 +338,17 @@ regionOpcRows <- function(study, genes, chr, left, right) {
     rows <- dplyr::bind_rows(rows, regionRows("OPC LMR", paste0(lmr$V1, ":", lmr$V2 + 1, "-", lmr$V3),
       chr, lmr$V2 + 1, lmr$V3, "Human fetal OPC WGBS"))
   }
-  promoters <- genes[which(genes$type == "Promoter"), , drop = FALSE]
   plac <- select(study$plac)
-  if (!NROW(promoters) || !nrow(ccre) || !nrow(plac)) return(rows)
+  anchors <- regionOpcAnchors(plac, ccre, chr, left, right)
+  out <- unique(dplyr::bind_rows(rows, regionOpcContacts(anchors, genes, chr)))
+  attr(out, "anchors") <- anchors
+  out
+}
+
+regionOpcAnchors <- function(plac, ccre, chr, left, right) {
+  if (!nrow(ccre) || !nrow(plac)) {
+    return(data.frame(tss_start = numeric(), tss_end = numeric(), start = numeric(), end = numeric()))
+  }
   matches <- stringr::str_match(plac$V4, "^([^:]+):([0-9]+)-([0-9]+),")
   if (anyNA(matches[, 1L])) stop("The published OPC contact format has changed.", call. = FALSE)
   a <- plac$V2 + 1
@@ -345,17 +360,25 @@ regionOpcRows <- function(study, genes, chr, left, right) {
     data.frame(tss_start = a[inside], tss_end = plac$V3[inside], start = b[inside], end = b_end[inside]),
     data.frame(tss_start = b[inside], tss_end = b_end[inside], start = a[inside], end = plac$V3[inside])
   ))
+  overlaps <- vapply(seq_len(nrow(anchors)), function(i) {
+    any(ccre$V2 < anchors$end[i] & ccre$V3 >= anchors$start[i])
+  }, logical(1L))
+  anchors[overlaps, , drop = FALSE]
+}
+
+regionOpcContacts <- function(anchors, genes, chr) {
+  promoters <- genes[which(genes$type == "Promoter"), , drop = FALSE]
+  if (!NROW(promoters) || !nrow(anchors)) return(NULL)
   links <- lapply(seq_len(nrow(anchors)), function(i) {
     anchor <- anchors[i, ]
     tss <- promoters$target_start
     promoters_hit <- which(tss >= anchor$tss_start & tss <= anchor$tss_end)
-    elements_hit <- any(ccre$V2 < anchor$end & ccre$V3 >= anchor$start)
-    if (!length(promoters_hit) || !elements_hit) return(NULL)
+    if (!length(promoters_hit)) return(NULL)
     hits <- promoters[promoters_hit, , drop = FALSE]
     regionRows("OPC contact", paste0(anchor$tss_start, "-", anchor$start, ":", hits$gene), chr,
                rep(anchor$start, nrow(hits)), rep(anchor$end, nrow(hits)),
                "Human fetal OPC PLAC-seq", gene = hits$gene, strand = hits$strand,
                target_start = anchor$tss_start, target_end = anchor$tss_end)
   })
-  unique(dplyr::bind_rows(c(list(rows), links)))
+  unique(dplyr::bind_rows(links))
 }

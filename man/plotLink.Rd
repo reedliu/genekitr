@@ -4,18 +4,22 @@
 \alias{plotLink}
 \title{Plot candidate target genes and distance to their TSS}
 \usage{
-plotLink(x, element = NULL)
+plotLink(x, element = NULL, annotation = c("refseq", "gencode"))
 }
 \arguments{
 \item{x}{A data frame returned by \code{genLink()}.}
 
 \item{element}{Element names or coordinates to show. The default displays
 all elements when eight or fewer are present.}
+
+\item{annotation}{Show the RefSeq ranking or the GENCODE comparison.}
 }
 \value{
 An editable ggplot object. Each row represents a candidate gene.
   Point shapes show the contact record status. A ring marks the nearest
-  TSS in the query window.
+  TSS in the query window. An asterisk marks candidates sharing the
+  same recorded contact. A plus sign marks elements whose first-priority
+  candidates depend on the annotation.
 }
 \description{
 Plot candidate target genes and distance to their TSS

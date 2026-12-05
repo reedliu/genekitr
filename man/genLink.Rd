@@ -4,7 +4,14 @@
 \alias{genLink}
 \title{Prioritize candidate target genes for regulatory elements}
 \usage{
-genLink(id, cell = NULL, flank = 100000L, bed = FALSE, assembly = NULL)
+genLink(
+  id,
+  cell = NULL,
+  flank = 100000L,
+  bed = FALSE,
+  assembly = NULL,
+  compare_tss = TRUE
+)
 }
 \arguments{
 \item{id}{A table from \code{genRegion()}, or the same inputs accepted by
@@ -24,6 +31,9 @@ inputs, flanks expand the promoter search without adding focal elements.}
 \item{assembly}{Reference assembly for a new query. Use \code{"GRCh38"}
 (default) or \code{"GRCm39"} for mouse forebrain ATAC peaks. A supplied
 region table carries its assembly.}
+
+\item{compare_tss}{Compare the RefSeq ranking with GENCODE v49 basic for
+human fetal OPC queries. Set to \code{FALSE} to use RefSeq only.}
 }
 \value{
 A data frame with one row per query, element and candidate gene.
@@ -33,9 +43,15 @@ A data frame with one row per query, element and candidate gene.
   \code{contact} reports a recorded bin-level contact, a queried track
   without a record, or an unavailable track. Candidates with recorded
   contacts share first priority. Other candidates are ordered by distance
-  with ties retained. The \code{evidence} attribute gives the intersecting
+  with ties retained. \code{shared_contact} marks candidates assigned
+  to the same element and the same two reported bins. It is \code{NA}
+  when a contact track is unavailable. The \code{evidence} attribute gives the intersecting
   coordinates, TSSs and contact sources. The \code{provenance} attribute
   gives the source and assembly.
+  When a comparison is available, \code{priority_gencode} gives the
+  alternate rank for matched candidates and \code{tss_sensitive} marks
+  elements whose first-priority set changes. See \code{attr(x, "gencode")}
+  for the complete alternate ranking, contact evidence and model matches.
 }
 \description{
 Prioritize candidate target genes for regulatory elements
@@ -47,6 +63,10 @@ Human elements come from ENCODE4. When using a mouse forebrain
   links two bins, so neighboring elements can share a contact and elements
   crossing a bin boundary can have multiple candidates. Missing browser
   records give no inference about absence of a physical or functional link.
+  Annotation models are aligned by gene name at overlapping same-strand
+  loci, then by a shared splice junction with a unique reciprocal match.
+  The latter compares transcript models without asserting gene identity
+  across databases. Older region tables can be refreshed with \code{genRegion()}.
 }
 \examples{
 \donttest{

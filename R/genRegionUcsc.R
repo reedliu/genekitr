@@ -18,7 +18,7 @@ regionUcscBatch <- function(genome, windows) {
     } else if (length(indices) == 1L || !nrow(data)) {
       result[indices] <- rep(list(data), length(indices))
     } else {
-      gene <- queries$track[i] == "ncbiRefSeq"
+      gene <- "txStart" %in% names(data)
       left <- if (gene) data$txStart else data$chromStart
       right <- if (gene) data$txEnd else data$chromEnd
       result[indices] <- lapply(indices, function(j) {
