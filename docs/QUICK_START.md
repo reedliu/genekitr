@@ -314,6 +314,16 @@ The result table links JAK1 mutation status, CD274 RNA and the selected CD274 pr
 
 Add `cna = "CD274"` to the same call for a `cna_CD274` column with GISTIC calls from −2 (deep deletion) to 2 (amplification). Check the available calls by sample type with `with(x, table(sample_type, is.na(cna_CD274)))`. [Online function guide](https://reedliu.github.io/genekitr/reference.html#genmut)
 
+#### Check whether RNA and protein track together
+
+```r
+x <- genProt(c("CD274", "B2M"), study = "LUAD")
+with(x, table(gene, paired = is.finite(rna) & is.finite(protein)))
+plotProt(x)
+```
+
+The table keeps each gene and sample even when a measurement is missing. The plot shows paired measurements and sample counts. Set `study = "LUSC"` or `"GBM"` for the other CPTAC cohorts. [Online function guide](https://reedliu.github.io/genekitr/reference.html#genprot)
+
 #### Check regulatory evidence near a gene or peak
 
 ```r
