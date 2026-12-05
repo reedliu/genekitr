@@ -39,6 +39,9 @@ test_that("context expression shares atlas filters and reads each source once", 
   )
   x <- genContext("SYN1", atlas = c("dev", "immune"), tissue = "Hippocampus", cell = "CD8 T cells")
   expect_identical(calls, c("dev", "immune"))
+  expect_identical(x$evidence$context, c("Hippocampus", "CD8 T cells"))
+  expect_identical(x$evidence$basis, rep("Separate query", 2))
+  expect_true(all(is.na(x$evidence$n)))
   expect_identical(x$atlas$dev$data, suppressMessages(
     genExpr("SYN1", atlas = "dev", tissue = "Hippocampus", output = "full")))
   expect_identical(x$atlas$immune$data, suppressMessages(
@@ -46,6 +49,30 @@ test_that("context expression shares atlas filters and reads each source once", 
   failed <- genContext("SYN1", atlas = c("dev", "immune"), tissue = "unknown", cell = "CD8 T cells")
   expect_identical(failed$atlas$dev$status, "unavailable")
   expect_identical(failed$atlas$immune$status, "available")
+})
+
+test_that("context counts complete assays per sample, gene and cohort", {
+  variants <- data.frame(gene = "JAK1", sample = c("A", "B", "C", "D"),
+    patient = c("P1", "P2", "P3", "P4"), sample_type = "Metastatic",
+    status = c(rep("no_mutation_reported", 3), "not_profiled"),
+    expression_CD274 = c(1, 2, NA, 0), methylation_cg02823866 = c(NA, 0, 0.5, 0),
+    cna_CD274 = c(0, 0, NA, 0), expression_B2M = c(1, 2, 3, 4))
+  attr(variants, "provenance") <- list(study = "SKCM", mutation_profile = "mutations")
+  protein <- data.frame(gene = "CD274", sample = c("A", "B", "C"),
+    patient = c("P1", "P2", "P3"), sample_type = "Primary",
+    protein = c(0, 1, NA), rna = c(1, NA, 2))
+  attr(protein, "provenance") <- list(study = "LUAD", protein_profile = "protein")
+  context <- genContext("CD274", variants = variants, protein = protein)
+  skcm <- subset(context$evidence, source == "SKCM")
+  luad <- subset(context$evidence, source == "LUAD")
+  expect_equal(skcm$n, c(3L, 2L, 2L, 2L, 1L))
+  expect_true(all(skcm$total == 4L))
+  expect_false(any(grepl("B2M", skcm$assay)))
+  expect_equal(luad$n, c(2L, 1L))
+  expect_identical(attr(context$variants, "provenance"), attr(variants, "provenance"))
+  expect_identical(genContext("EGFR", protein = protein)$evidence$status, "No sample rows")
+  expect_error(genContext("Cd274", protein = protein, org = "mouse"), "is human")
+  expect_error(genContext("CD274", variants = variants[c(1, 1), ]), "sample table")
 })
 
 test_that("context uses cancer codes for Xena and preserves cBioPortal details", {

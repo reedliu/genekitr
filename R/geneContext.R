@@ -21,6 +21,9 @@
 #' @param cell Immune or single-cell population, as in \code{genExpr()}.
 #' @param links Optional table from \code{genLink()}. Use a gene symbol
 #'   from the table to include candidate ranks, contact bins and source.
+#' @param variants Optional sample table from \code{genMut()}. Use the symbol
+#'   of the gene queried for variants or measured for RNA or copy number.
+#' @param protein Optional sample table from \code{genProt()} for a CPTAC study.
 #'
 #' @return A list. For an analysis, \code{coverage} shows which groups have input
 #'   evidence, \code{rows} gives the original statistics and \code{pathways} lists the
@@ -29,6 +32,8 @@
 #'   evidence when requested.
 #'   With \code{links}, \code{regulatory} contains the candidate and contact
 #'   rows. \code{sources} records the expression and contact contexts.
+#'   \code{evidence} is a data frame of sources, matching basis and coverage.
+#'   \code{variants} and \code{protein} retain selected sample rows and provenance.
 #' @details Coverage distinguishes observed rows, unresolved mapping candidates
 #'   and genes absent from the input. Check \code{rows} for statistics,
 #'   duplicate exclusions and effective background membership. An absent row
@@ -39,6 +44,9 @@
 #'   With \code{atlas = "tcga"} and omitted \code{study}, the legacy default
 #'   is the cBioPortal BRCA profile unless Toil is also requested. Set
 #'   \code{study = NULL} for all available Xena TCGA cohorts.
+#'   For sample-level rows, \code{n} counts samples with the indicated assays
+#'   in the same row and \code{total} counts the input samples of that type.
+#'   Atlas rows and contact anchors have separate evidence and no sample count.
 #' @seealso \code{\link{genExpr}()}, \code{\link{cellEnrich}()}
 #'   \cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#gencontext}{Online function guide}
@@ -49,10 +57,12 @@
 #' head(x$atlas$gtex$data)
 #' genContext("TCF7L2", atlas = "dev", tissue = "hippocampus")
 #' genContext("CD274", atlas = "tcga", study = "SKCM")
+#' x <- genMut("JAK1", expr = "CD274", meth = "cg02823866", cna = "CD274")
+#' genContext("CD274", variants = x)$evidence
 #' }
 genContext <- function(fit = NULL, gene_id, atlas = NULL,
                        study = NULL, literature = NULL, tissue = NULL, org = "human", cell = NULL,
-                       links = NULL) {
+                       links = NULL, variants = NULL, protein = NULL) {
   if (missing(gene_id) && !is.null(fit) && !is.list(fit)) {
     gene_id <- fit
     fit <- NULL
@@ -76,14 +86,20 @@ genContext <- function(fit = NULL, gene_id, atlas = NULL,
   if (!is.null(links) && org != link_org) {
     stop("The species must match the assembly of 'links'.", call. = FALSE)
   }
-  if (is.null(fit) && !length(atlas) && !length(literature) && is.null(links)) {
-    stop("Supply 'fit', 'links', one or more public datasets in 'atlas', or 'literature'.",
+  if (is.null(fit) && !length(atlas) && !length(literature) && is.null(links) &&
+      is.null(variants) && is.null(protein)) {
+    stop("Supply 'fit', 'links', 'variants', 'protein', one or more atlases, or 'literature'.",
          call. = FALSE)
   }
   if (!length(atlas) && (!is.null(tissue) || !is.null(cell))) {
     stop("Choose an 'atlas' when filtering by 'tissue' or 'cell'.", call. = FALSE)
   }
   result <- if (is.null(fit)) list(gene_id = gene_id) else cellGeneContext(fit, gene_id)
+  variant_rows <- contextSamples(variants, gene_id, org, "variants")
+  protein_rows <- contextSamples(protein, gene_id, org, "protein")
+  result$variants <- variant_rows$data
+  result$protein <- protein_rows$data
+  contact_summary <- NULL
   if (length(atlas)) {
     if (length(exprIds(gene_id)) != 1L) stop("Supply one gene ID.", call. = FALSE)
     plan <- exprAtlasPlan(atlas, study, tissue, org, cell)
@@ -111,6 +127,10 @@ genContext <- function(fit = NULL, gene_id, atlas = NULL,
                  assembly = NA_character_, resolution_bp = NA_real_, status = a$status)
     })
     result$sources <- dplyr::bind_rows(c(list(regulatory$source), atlases))
+    contact_summary <- contextEvidenceRow("Chromatin contact", regulatory$source$source,
+      "Genomic coordinates", regulatory$source$cell,
+      status = if (regulatory$source$status == "unavailable") "Unavailable" else
+        if (nrow(regulatory$data$evidence)) "Recorded" else "No record")
   }
   if (length(literature)) {
     symbols <- unique(unlist(lapply(result$atlas, "[[", "gene"), use.names = FALSE))
@@ -127,6 +147,16 @@ genContext <- function(fit = NULL, gene_id, atlas = NULL,
       error = function(e) list(status = "unavailable", message = conditionMessage(e))
     )
   }
+  atlas_summary <- lapply(names(result$atlas), function(label) {
+    a <- result$atlas[[label]]
+    contextEvidenceRow("RNA", a$dataset %||% a$source, "Separate query",
+      c(if (label %in% plan$tissue_atlases) tissue, if (label %in% plan$cell_atlases) cell),
+      status = switch(a$status %||% "unknown", available = "Available",
+                      unavailable = "Unavailable", not_found = "No record", "Unknown"))
+  })
+  evidence <- dplyr::bind_rows(variant_rows$evidence, protein_rows$evidence,
+                              contact_summary, atlas_summary)
+  if (nrow(evidence)) result$evidence <- evidence
   result
 }
 

@@ -41,6 +41,45 @@ To keep your differential expression and pathway evidence in the same
 result, supply a human `cellEnrich()` result as `fit` and use its exact
 canonical ID. Use symbols or Ensembl IDs to link GTEx and the Blood Atlas.
 
+## Check cross-assay coverage for a gene
+
+Check where CD274 has RNA, DNA methylation and copy-number values before
+comparing samples by JAK1 variant status. The CPTAC query adds a separate
+lung cancer RNA–protein analysis.
+
+~~~r
+variants <- genMut("JAK1", study = "SKCM", expr = "CD274",
+                   meth = "cg02823866", cna = "CD274", classify = TRUE)
+protein <- genProt("CD274", study = "LUAD")
+x <- genContext("CD274", variants = variants, protein = protein)
+x$evidence
+
+genMutEffect(x$variants, "CD274")
+genCor(data = x$protein, x = "rna", y = "protein")
+~~~
+
+`n` counts samples with all assays named in a row. `total` counts input
+samples of that type. In mutation rows, a sample must have a reported
+variant or a study record showing it was profiled. The CPTAC and TCGA
+analyses use their own cohorts. If a methylation probe ID appears in the
+summary, use its annotation to check the locus and interpret the beta value.
+
+## Review a candidate target in the developing brain
+
+~~~r
+region <- genRegion("chr10:112945000-113031000", flank = 0, cell = "OPC")
+links <- genLink(region)
+x <- genContext("TCF7L2", links = links, atlas = "dev",
+                tissue = "occipital neocortex")
+x$evidence
+x$regulatory$candidates
+x$regulatory$gencode
+~~~
+
+The contact row describes genomic coordinates in fetal OPCs. The RNA row
+describes an independent brain tissue atlas. Read the two annotation
+tables to see whether the contact can support more than one candidate.
+
 ## Literature by disease or model
 
 ```r

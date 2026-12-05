@@ -14,7 +14,9 @@ genContext(
   tissue = NULL,
   org = "human",
   cell = NULL,
-  links = NULL
+  links = NULL,
+  variants = NULL,
+  protein = NULL
 )
 
 geneContext(
@@ -26,7 +28,9 @@ geneContext(
   tissue = NULL,
   org = "human",
   cell = NULL,
-  links = NULL
+  links = NULL,
+  variants = NULL,
+  protein = NULL
 )
 }
 \arguments{
@@ -57,6 +61,11 @@ with omitted study, see Details.}
 
 \item{links}{Optional table from \code{genLink()}. Use a gene symbol
 from the table to include candidate ranks, contact bins and source.}
+
+\item{variants}{Optional sample table from \code{genMut()}. Use the symbol
+of the gene queried for variants or measured for RNA or copy number.}
+
+\item{protein}{Optional sample table from \code{genProt()} for a CPTAC study.}
 }
 \value{
 A list. For an analysis, \code{coverage} shows which groups have input
@@ -66,6 +75,8 @@ A list. For an analysis, \code{coverage} shows which groups have input
   evidence when requested.
   With \code{links}, \code{regulatory} contains the candidate and contact
   rows. \code{sources} records the expression and contact contexts.
+  \code{evidence} is a data frame of sources, matching basis and coverage.
+  \code{variants} and \code{protein} retain selected sample rows and provenance.
 }
 \description{
 Trace a gene through a \code{cellEnrich()} result and look up expression in
@@ -82,6 +93,9 @@ Coverage distinguishes observed rows, unresolved mapping candidates
   With \code{atlas = "tcga"} and omitted \code{study}, the legacy default
   is the cBioPortal BRCA profile unless Toil is also requested. Set
   \code{study = NULL} for all available Xena TCGA cohorts.
+  For sample-level rows, \code{n} counts samples with the indicated assays
+  in the same row and \code{total} counts the input samples of that type.
+  Atlas rows and contact anchors have separate evidence and no sample count.
 }
 \examples{
 \donttest{
@@ -89,6 +103,8 @@ x <- genContext("TP53", atlas = "gtex")
 head(x$atlas$gtex$data)
 genContext("TCF7L2", atlas = "dev", tissue = "hippocampus")
 genContext("CD274", atlas = "tcga", study = "SKCM")
+x <- genMut("JAK1", expr = "CD274", meth = "cg02823866", cna = "CD274")
+genContext("CD274", variants = x)$evidence
 }
 }
 \seealso{

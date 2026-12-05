@@ -1,3 +1,6 @@
+### Development 1.3.0.9028
+- Show study-specific assay coverage in genContext() for sample tables from genMut() and genProt(), alongside selected expression and contact evidence.
+
 ### Development 1.3.0.9024
 - Add GTEx, TCGA and Blood Atlas queries to geneContext().
 - Add PubMed search counts by disease or model and article-level evidence to getPubmed().
