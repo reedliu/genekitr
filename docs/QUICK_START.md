@@ -261,7 +261,15 @@ subset(x, type == "OPC contact")
 plotRegion(x)
 ```
 
-The human fetal OPC tracks show open chromatin and contact bins near the TCF7L2 promoter. Pass a gene symbol to query a gene locus, or give a data frame of BED peaks with `bed = TRUE`. For mouse RefSeq genes and promoters use `genRegion("Tcf7l2", org = "mouse")`. [Online function guide](https://reedliu.github.io/genekitr/reference.html#genregion)
+The human fetal OPC tracks show open chromatin and contact bins near the TCF7L2 promoter alongside ENCODE4 elements. Pass a gene symbol to query a gene locus, or give a data frame of BED peaks with `bed = TRUE`.
+
+```r
+listBiosamples(source = "region", org = "mouse")
+m <- genRegion("Tcf7l2", org = "mouse", stage = c("E11.5", "E16.5", "P0"))
+plotRegion(m)
+```
+
+The mouse plot aligns bulk forebrain ATAC peaks across the selected stages. Set `cell = "forebrain"` to see all seven stages. [Online function guide](https://reedliu.github.io/genekitr/reference.html#genregion)
 
 #### Look up expression for a gene list
 

@@ -390,14 +390,18 @@ subset(x, type == "OPC contact",
 
 peaks <- data.frame(chr = "chr10", start = 113028000, end = 113030000)
 genRegion(peaks, bed = TRUE, flank = 80000, cell = "OPC")
-genRegion("Tcf7l2", org = "mouse")
+listBiosamples(source = "region", org = "mouse")
+m <- genRegion("Tcf7l2", org = "mouse", stage = c("E11.5", "E16.5", "P0"))
+subset(m, type == "ATAC peak", select = c(stage, chr, start, end, source))
 ```
 
 The result is a data frame. `type` identifies gene bodies, strand-specific promoters and the available evidence tracks. The output uses one-based coordinates with both endpoints included. For BED input set `bed = TRUE`. `flank` controls how far to look on each side of the input.
 
 For a contact row, `start` and `end` locate the bin overlapping a candidate cis-regulatory element (cCRE), and `target_start` and `target_end` locate the bin containing a RefSeq transcription start site. In the example, the bin at 113,028,001–113,030,000 contacts a bin containing a **TCF7L2** TSS. Use this contact to prioritize a region for follow-up in the same cell type. The two bins must lie within the display window, so use a wider window to look for more distant contacts.
 
-The human reference includes ENCODE3 cCREs. `cell = "OPC"` adds processed ATAC, cCRE and PLAC-seq tracks from human midgestational neocortex, about 6 MB on the first call. Mouse currently provides RefSeq genes and promoters. [Source study](https://doi.org/10.1038/s41586-026-10987-6)
+The human reference includes ENCODE4 cCREs. `cell = "OPC"` adds processed ATAC, cCRE and PLAC-seq tracks from human midgestational neocortex, about 6 MB on the first call. [ENCODE SCREEN](https://screen.encodeproject.org/) · [OPC source study](https://doi.org/10.1038/s41586-026-10987-6)
+
+For mouse, use `cell = "forebrain"` to add all seven ENCODE bulk forebrain ATAC tracks, or set `stage` to select stages. The package includes the peak spans and `listBiosamples()` lists each experiment and peak file. The tracks originate from conservative IDR peaks on mm10, with unique and reversible GRCm39 coordinates. Compare the location of the reported peaks across stages. Quantitative changes in accessibility require sample-level signal or counts. [Example ENCODE experiment at E16.5](https://www.encodeproject.org/experiments/ENCSR836PUC/)
 
 ## plotRegion — view regulatory tracks on a shared coordinate axis {#plotregion}
 
@@ -408,9 +412,19 @@ ggplot2::ggsave("TCF7L2-OPC.pdf", p, device = grDevices::cairo_pdf,
                 width = 7.2, height = 3.4)
 ```
 
-![Genes, ATAC peaks and PLAC-seq contacts near TCF7L2 in human fetal OPCs.](tcf7l2-opc-region.png)
+![ENCODE4 elements and contact evidence near TCF7L2 in human fetal OPCs.](tcf7l2-opc-encode4.png)
 
 Solid intervals show feature spans. Arcs join the midpoints of the reported contact bins. Arc height is a layout choice. If you queried several loci, use `query` to choose a label from the result.
+
+```{r plotregion-mouse, eval=FALSE}
+m <- genRegion("Tcf7l2", org = "mouse", cell = "forebrain")
+ggplot2::ggsave("Tcf7l2-forebrain.pdf", plotRegion(m), device = grDevices::cairo_pdf,
+                width = 7.2, height = 4.6)
+```
+
+![Reported ATAC peaks across seven ENCODE mouse forebrain stages near Tcf7l2.](tcf7l2-forebrain.png)
+
+Mouse tracks show the positions of peaks reported for each developmental stage. An empty track means no retained peak overlaps that window.
 
 ## plotGwas — display the reported traits for a variant {#plotgwas}
 
