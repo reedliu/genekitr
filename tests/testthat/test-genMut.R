@@ -36,3 +36,47 @@ test_that("genMut uses profiling flags and joins expression by sample", {
   panel <- panel[-1L, ]
   expect_error(genMut("JAK1"), "incomplete mutation profiling information")
 })
+
+test_that("HM450 measurements use the exact sample and patient", {
+  study <- "skcm_tcga_pan_can_atlas_2018"
+  profile <- paste0(study, "_methylation_hm450")
+  samples <- data.frame(sampleId = c("S1", "S2", "S3"), patientId = c("P1", "P1", "P2"),
+                        sampleType = c("Primary Solid Tumor", "Metastatic", "Metastatic"))
+  meth <- data.frame(sampleId = c("S3", "S1"), patientId = c("P2", "P1"),
+                     studyId = study, molecularProfileId = profile,
+                     genericAssayStableId = "cg02823866", patientLevel = FALSE,
+                     value = c("0.35", "0.80"))
+  local_mocked_bindings(
+    contextJson = function(url, query) {
+      if (endsWith(url, "/samples")) return(samples)
+      if (endsWith(url, "/generic-assay/cg02823866")) return(meth)
+      if (endsWith(url, "/generic-assay/cg00000000")) return(list())
+      if (endsWith(url, profile)) {
+        return(list(studyId = study, molecularProfileId = profile,
+                    genericAssayType = "METHYLATION", patientLevel = FALSE))
+      }
+      list(studyId = study, molecularAlterationType = "MUTATION_EXTENDED",
+           description = "Mutation data from whole exome sequencing.")
+    },
+    exprPortalPost = function(path, payload, query = NULL) {
+      if (path == "genes/fetch") {
+        return(data.frame(entrezGeneId = 3716L, hugoGeneSymbol = as.character(payload)))
+      }
+      if (endsWith(path, "gene-panel-data/fetch")) {
+        return(data.frame(sampleId = samples$sampleId, profiled = TRUE))
+      }
+      if (endsWith(path, "mutations/fetch")) return(list())
+      data.frame(sampleId = "S2", patientId = "P1", entrezGeneId = 3716L, value = 18)
+    }
+  )
+  result <- genMut("JAK1", expr = "CD274", meth = " CG02823866 ")
+  expect_identical(result$methylation_cg02823866, c(0.8, NA_real_, 0.35))
+  expect_identical(result$expression_CD274, c(NA_real_, 18, NA_real_))
+  expect_identical(attr(result, "provenance")$methylation_profile, profile)
+  expect_message(empty <- genMut("JAK1", meth = "cg00000000"), "No HM450 measurements")
+  expect_true(all(is.na(empty$methylation_cg00000000)))
+  expect_error(genMut("JAK1", meth = "CD274"), "HM450 probe IDs")
+  expect_error(genMut("JAK1", output = "full", meth = "cg02823866"), "add DNA methylation")
+  meth$patientId[1] <- "P1"
+  expect_error(genMut("JAK1", meth = "cg02823866"), "do not match")
+})

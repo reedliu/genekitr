@@ -8,7 +8,8 @@ genMut(
   id,
   study = "SKCM",
   output = c("simple", "full", "samples"),
-  expr = NULL
+  expr = NULL,
+  meth = NULL
 )
 }
 \arguments{
@@ -19,10 +20,13 @@ or the corresponding cBioPortal PanCancer Atlas study ID. Defaults to SKCM.}
 
 \item{output}{Use \code{"simple"} for mutation frequencies,
 \code{"full"} for individual variant records or \code{"samples"} for
-sample-level mutation status. Supplying \code{expr} defaults to
+sample-level mutation status. Supplying \code{expr} or \code{meth} defaults to
 \code{"samples"}.}
 
 \item{expr}{Optional gene symbols for same-sample RNA expression.}
+
+\item{meth}{Optional HM450 probe IDs such as \code{"cg02823866"} for
+same-sample DNA methylation.}
 }
 \value{
 A data frame. The simple table counts samples with a reported
@@ -31,21 +35,26 @@ A data frame. The simple table counts samples with a reported
   distinguishes \code{mutation_reported}, \code{no_mutation_reported}
   and \code{not_profiled}. Each RNA column is named \code{expression_GENE}
   and uses the source batch-normalized RSEM values. Missing RNA is \code{NA}.
+  Each HM450 column is named \code{methylation_PROBE} and gives the source
+  beta value from 0 to 1. Missing probe measurements are \code{NA}.
 }
 \description{
 Query cBioPortal PanCancer Atlas mutation profiles and match RNA expression
-by sample ID.
+and DNA methylation by sample.
 }
 \details{
 Use TCGA PanCancer Atlas whole-exome profiles. The denominator is
   the study's sample-level mutation profiling status. Locus-level coverage
   and functional impact require separate evidence. The sample table retains
   patient ID and sample type for cohort comparisons.
+  HM450 profiles contain a subset of probes selected by the data provider.
+  Check probe annotation and sample type before comparing methylation with RNA.
 }
 \examples{
 \donttest{
 genMut(c("JAK1", "JAK2", "B2M"))
 genMut("JAK1", expr = "CD274")
+genMut("JAK1", expr = "CD274", meth = "cg02823866")
 }
 }
 \seealso{
