@@ -379,6 +379,39 @@ ggplot2::ggsave("SKCM-CD274.pdf", p, device = grDevices::cairo_pdf,
 
 The RNA plot uses the profiled samples with expression values. Points are samples and lines are medians. Panels show the sample types and labels give the plotted sample counts. Compare variant classes, patient IDs and covariates before making an inference.
 
+## genRegion — inspect a gene locus or an ATAC-seq peak {#genregion}
+
+Which genes are near my peak, and which have contact evidence in the cell type I study? Query a gene symbol, an Ensembl gene ID or an interval. Use GRCh38 for human and GRCm39 for mouse.
+
+```{r genregion, eval=FALSE}
+x <- genRegion("chr10:112945000-113031000", flank = 0, cell = "OPC")
+subset(x, type == "OPC contact",
+       select = c(gene, start, end, target_start, target_end, source))
+
+peaks <- data.frame(chr = "chr10", start = 113028000, end = 113030000)
+genRegion(peaks, bed = TRUE, flank = 80000, cell = "OPC")
+genRegion("Tcf7l2", org = "mouse")
+```
+
+The result is a data frame. `type` identifies gene bodies, strand-specific promoters and the available evidence tracks. The output uses one-based coordinates with both endpoints included. For BED input set `bed = TRUE`. `flank` controls how far to look on each side of the input.
+
+For a contact row, `start` and `end` locate the bin overlapping a candidate cis-regulatory element (cCRE), and `target_start` and `target_end` locate the bin containing a RefSeq transcription start site. In the example, the bin at 113,028,001–113,030,000 contacts a bin containing a **TCF7L2** TSS. Use this contact to prioritize a region for follow-up in the same cell type. The two bins must lie within the display window, so use a wider window to look for more distant contacts.
+
+The human reference includes ENCODE3 cCREs. `cell = "OPC"` adds processed ATAC, cCRE and PLAC-seq tracks from human midgestational neocortex, about 6 MB on the first call. Mouse currently provides RefSeq genes and promoters. [Source study](https://doi.org/10.1038/s41586-026-10987-6)
+
+## plotRegion — view regulatory tracks on a shared coordinate axis {#plotregion}
+
+```{r plotregion, eval=FALSE}
+p <- plotRegion(x)
+p
+ggplot2::ggsave("TCF7L2-OPC.pdf", p, device = grDevices::cairo_pdf,
+                width = 7.2, height = 3.4)
+```
+
+![Genes, ATAC peaks and PLAC-seq contacts near TCF7L2 in human fetal OPCs.](tcf7l2-opc-region.png)
+
+Solid intervals show feature spans. Arcs join the midpoints of the reported contact bins. Arc height is a layout choice. If you queried several loci, use `query` to choose a label from the result.
+
 ## plotGwas — display the reported traits for a variant {#plotgwas}
 
 ```{r plotgwas, eval=FALSE}

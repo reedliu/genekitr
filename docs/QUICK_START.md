@@ -253,6 +253,16 @@ ggplot2::ggsave("SKCM-CD274.pdf", p, width = 7.2, height = 3.9)
 
 Use the status to identify profiled samples and keep the patient ID for downstream analyses. [Online function guide](https://reedliu.github.io/genekitr/reference.html#genmut)
 
+#### Check regulatory evidence near a gene or peak
+
+```r
+x <- genRegion("chr10:112945000-113031000", flank = 0, cell = "OPC")
+subset(x, type == "OPC contact")
+plotRegion(x)
+```
+
+The human fetal OPC tracks show open chromatin and contact bins near the TCF7L2 promoter. Pass a gene symbol to query a gene locus, or give a data frame of BED peaks with `bed = TRUE`. For mouse RefSeq genes and promoters use `genRegion("Tcf7l2", org = "mouse")`. [Online function guide](https://reedliu.github.io/genekitr/reference.html#genregion)
+
 #### Look up expression for a gene list
 
 Every `genExpr()` call returns a data frame. The default `output = "simple"` gives expression values and group labels. Use `output = "full"` for available group statistics such as quartiles and sample counts. The table includes developmental stage when the atlas measures it and the original ID when it differs from the reported gene. The console reports the source and expression unit.
