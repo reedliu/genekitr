@@ -48,6 +48,7 @@ Genekitr 2 is in development. The Quick Start includes installation and examples
 | [Look up a gene in public expression atlases](docs/QUICK_START.md#look-up-gene-context) | Retrieve human tissue, cancer cohort or immune-cell expression data from GTEx, TCGA or the Human Protein Atlas. |
 | [Check which assays share samples](docs/QUICK_START.md#check-cross-assay-coverage) | Use `genContext()` to count matched variants, RNA, methylation, copy number and protein by study and sample type. |
 | [Count and export PubMed papers](docs/QUICK_START.md#count-and-export-pubmed-papers) | See counts by year, export a full search to Excel or build a search from a natural-language question using a local model. |
+| [Review and export a candidate list](docs/QUICK_START.md#review-and-export-a-candidate-list) | Resolve mixed IDs, review assay coverage and export evidence with its sources. |
 
 ## Citation
 

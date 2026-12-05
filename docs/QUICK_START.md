@@ -209,6 +209,18 @@ context$atlas$tcga$summary
 
 Use `genContext("FOXP3", atlas = "immune")` to query the Human Protein Atlas Blood Atlas.
 
+#### Review and export a candidate list
+
+~~~r
+protein <- genProt(c("CD274", "B2M"), study = "LUSC")
+x <- genContext(c("cd274", "29126", "B2M"), protein = protein)
+x$mapping
+x$evidence
+exportXlsx(x, filename = "candidates.xlsx")
+~~~
+
+The mapping table records one decision per input. Look under `genes` for details by gene. The workbook includes evidence, mappings, available detail tables and sources.
+
 #### Check cross-assay coverage
 
 See how many melanoma samples have both JAK1 variant status and CD274 RNA,
@@ -259,7 +271,7 @@ BrainSpan's MBP summaries provide tissue-level developmental context. The fetal 
 #### Find tissue and cell names
 
 ```r
-listBiosamples("liver")
+listBiosamples("liver", id = "FADS1")
 listBiosamples("T cell", source = "immune")
 genExpr("FADS1", atlas = "gtex", tissue = "liver")
 ```
