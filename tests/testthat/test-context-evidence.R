@@ -158,7 +158,10 @@ test_that("batch context maps once, preserves input order and marks empty or amb
   expect_identical(names(x$genes), c("CD274", "INS", "unknown"))
   expect_identical(x$genes$INS$evidence$status, c("No measurements", "No complete pairs", "No record"))
   expect_true(all(c("Ambiguous gene ID", "Missing gene ID", "Unmatched gene ID") %in% x$evidence$status))
-  path <- exportXlsx(x, filename = tempfile(fileext = ".xlsx"))
+  folder <- file.path(withr::local_tempdir(), "\u73B0\u573A \u5206\u6790")
+  filename <- file.path(folder, "\u5019\u9009\u57FA\u56E0.xlsx")
+  path <- exportXlsx(x, filename = filename)
+  expect_true(file.exists(filename))
   expect_true(all(c("evidence", "mapping", "protein", "rna_dev", "source_details") %in%
                     openxlsx::getSheetNames(path)))
   saved <- openxlsx::read.xlsx(path, "mapping", skipEmptyRows = FALSE)

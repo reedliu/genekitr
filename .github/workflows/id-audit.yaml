@@ -1,14 +1,8 @@
-name: V2 offline regression tests
+name: V2 package checks
 
 on:
   push:
-    branches: [master, develop/v2]
-    paths:
-      - "R/**"
-      - "tests/**"
-      - "DESCRIPTION"
-      - "NAMESPACE"
-      - ".github/workflows/id-audit.yaml"
+    branches: [master, develop/v2, feat/gene-context-evidence]
   pull_request:
   workflow_dispatch:
 
@@ -16,27 +10,26 @@ permissions:
   contents: read
 
 jobs:
-  offline-mapping:
-    runs-on: ubuntu-latest
+  check:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
     env:
-      USE_BUNDLED_LIBUV: "1"
+      _R_CHECK_FORCE_SUGGESTS_: "false"
     steps:
       - uses: actions/checkout@v4
       - uses: r-lib/actions/setup-r@v2
         with:
           use-public-rspm: true
-      - name: Install isolated test dependency
-        run: Rscript -e 'install.packages(c("testthat", "digest", "jsonlite", "openxlsx", "dplyr", "stringi", "xml2"), repos = "https://cloud.r-project.org"); stopifnot(requireNamespace("testthat", quietly = TRUE), requireNamespace("openxlsx", quietly = TRUE), requireNamespace("dplyr", quietly = TRUE), requireNamespace("xml2", quietly = TRUE))'
-      - name: Run offline audit and enrichment diagnostic suites
-        run: |
-          Rscript -e '
-            for (file in c("annotationVersion", "entrezDownload", "auditId",
-                           "checkEnrichInput", "scoreIdMappings", "asEnrichdat",
-                           "compareAnnotationVersions", "expoSheet", "prepareORA",
-                           "prepareGSEA", "compareORA", "compareGSEA", "cellEnrichment",
-                           "geneContext", "geneContextSources", "getPubmed",
-                           "pubmedEvidence", "pubmedQuestion", "setupPubmedModel", "pubmedNcbi", "pubmedPages", "pubmedExcel", "exportEnrichment")) {
-              source(file.path("R", paste0(file, ".R")))
-            }
-            testthat::test_dir("tests/testthat", reporter = "summary", stop_on_failure = TRUE)
-          '
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          dependencies: '"hard"'
+          extra-packages: any::rcmdcheck, any::testthat, any::withr, any::fgsea, any::BiocParallel
+          needs: check
+      - uses: r-lib/actions/check-r-package@v2
+        with:
+          args: 'c("--no-manual")'
+          error-on: '"warning"'

@@ -93,7 +93,7 @@ plotMutEffect <- function(x) {
   medians <- counts[counts$n >= 2L, , drop = FALSE]
   study <- attr(x, "provenance")$study
   source <- if (length(study) && isExprPortalStudy(study)) {
-    paste("TCGA", toupper(sub("_tcga_pan_can_atlas_2018$", "", study)), "· cBioPortal")
+    paste("TCGA", toupper(sub("_tcga_pan_can_atlas_2018$", "", study)), "\u00B7 cBioPortal")
   } else study
   title <- if (startsWith(grouping, "cna_")) {
     paste(attr(x, "expr"), "RNA by", sub("^cna_", "", grouping), "copy number")

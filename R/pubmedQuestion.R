@@ -35,7 +35,7 @@ pubmedQuestionPlan <- function(question, previous, progress) {
     plan$concepts <- unique(c(retained, plan$concepts))
     plan <- pubmedValidatePlan(plan, require_gene = FALSE)
   }
-  review_terms <- paste0("原始研究|原创研究|排除综述|不含综述|不要综述|",
+  review_terms <- paste0("\u539F\u59CB\u7814\u7A76|\u539F\u521B\u7814\u7A76|\u6392\u9664\u7EFC\u8FF0|\u4E0D\u542B\u7EFC\u8FF0|\u4E0D\u8981\u7EFC\u8FF0|",
                          "\\b(?:original|primary) (?:research|studies|articles)\\b|",
                          "\\b(?:exclude|no|without) reviews?\\b")
   plan$exclude_reviews <- grepl(review_terms, question, ignore.case = TRUE, perl = TRUE) ||
@@ -115,7 +115,7 @@ pubmedQuestionPrompt <- function(question, previous) {
   )
   messages <- list(
     list(role = "system", content = instructions),
-    list(role = "user", content = "Spp1、Mbp 和 Plp1 在小鼠髓鞘中是否和疾病相关"),
+    list(role = "user", content = "Spp1\u3001Mbp \u548C Plp1 \u5728\u5C0F\u9F20\u9AD3\u9798\u4E2D\u662F\u5426\u548C\u75BE\u75C5\u76F8\u5173"),
     list(role = "assistant", content =
       '{"gene":["Spp1","Mbp","Plp1"],"concepts":[["mouse"],["myelin"],["disease"]],"exclude_reviews":false,"notes":[]}'),
     list(role = "user", content = "Find original CFTR studies in ferret airway organoids"),
@@ -132,7 +132,7 @@ pubmedQuestionPrompt <- function(question, previous) {
     )
     example <- paste(
       'Earlier plan: {"gene":["Spp1","Mbp"],"concepts":[["mouse"],["myelin"],["disease"]]}',
-      "Refinement: 只看多发性硬化"
+      "Refinement: \u53EA\u770B\u591A\u53D1\u6027\u786C\u5316"
     )
     previous$gene <- I(previous$gene)
     previous$concepts <- lapply(previous$concepts, I)

@@ -133,7 +133,7 @@ genMut <- function(id, study = "SKCM", output = c("simple", "full", "samples"), 
     profile_id <- paste0(study, "_methylation_hm450")
     result <- mutAddMethylation(result, meth, study, profile_id, samples, get)
     provenance$methylation_profile <- profile_id
-    provenance$methylation_unit <- "HM450 beta value (0–1)"
+    provenance$methylation_unit <- "HM450 beta value (0\u20131)"
   }
   if (!is.null(copy_genes)) {
     gistic <- paste0(study, "_gistic")

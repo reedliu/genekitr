@@ -40,7 +40,7 @@ plotRegion <- function(x, query = NULL) {
   ccre_label <- if (identical(provenance$ccre, "ENCODE4 cCREregistry")) "ENCODE4 cCREs" else "ENCODE cCREs"
   labels <- c(Query = "Input", Gene = "RefSeq genes", Promoter = "Promoters", cCRE = ccre_label,
               `OPC ATAC` = "OPC ATAC peaks", `OPC cCRE` = "OPC cCREs",
-              `OPC LMR` = "OPC low methylation", `OPC CpG` = "OPC CpG (0–100%)",
+              `OPC LMR` = "OPC low methylation", `OPC CpG` = "OPC CpG (0\u2013100%)",
               `OPC contact` = "OPC PLAC-seq", Contact = "Imported contacts")
   if (length(stages)) labels <- c(labels, stats::setNames(paste0(stages, " ATAC"), stages))
   data$track <- data$type

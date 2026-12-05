@@ -291,7 +291,7 @@ exprIds <- function(id) {
   }
   ids <- trimws(as.character(id))
   if (length(ids) == 1L && !is.na(ids) && nzchar(ids)) {
-    pieces <- strsplit(ids, "[,;[:space:]，、]+")[[1L]]
+    pieces <- strsplit(ids, "[,;[:space:]\uFF0C\u3001]+")[[1L]]
     if (any(nzchar(pieces))) ids <- pieces[nzchar(pieces)]
   }
   ids

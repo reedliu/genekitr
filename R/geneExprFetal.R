@@ -37,7 +37,7 @@ exprFetal <- function(ids, tissue) {
     values <- as.numeric(expression[match(gene$gene_id, expression$RowID), groups])
     fraction <- as.numeric(detection[match(gene$gene_id, detection$RowID), groups])
     if (any(fraction < 0 | fraction > 1, na.rm = TRUE)) {
-      stop("The fetal detection file contains proportions outside 0–1.", call. = FALSE)
+      stop("The fetal detection file contains proportions outside 0\u20131.", call. = FALSE)
     }
     measured <- is.finite(values)
     rows <- exprRows(i, ids[i], gene$gene_short_name, sub("^[^-]+-", "", groups[measured]),

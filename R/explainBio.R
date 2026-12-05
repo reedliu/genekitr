@@ -324,12 +324,12 @@ explainEnrichedTerms <- function(x, term, geneset = NULL) {
     context_genes <- rbind(gene_symbols, genes[c("term_id", "gene_id")])
   }
   note <- if (gsea) {
-    "NES 的符号表示基因集富集在输入排序的高端或低端。"
+    "NES \u7684\u7B26\u53F7\u8868\u793A\u57FA\u56E0\u96C6\u5BCC\u96C6\u5728\u8F93\u5165\u6392\u5E8F\u7684\u9AD8\u7AEF\u6216\u4F4E\u7AEF\u3002"
   } else {
-    "ORA 描述入选基因相对于所用背景的过度代表性。"
+    "ORA \u63CF\u8FF0\u5165\u9009\u57FA\u56E0\u76F8\u5BF9\u4E8E\u6240\u7528\u80CC\u666F\u7684\u8FC7\u5EA6\u4EE3\u8868\u6027\u3002"
   }
   if (grouped || any(c("group", "Cluster") %in% names(evidence))) {
-    note <- c(note, "各组结果可作描述性比较。组特异性结论需要直接的组间检验。")
+    note <- c(note, "\u5404\u7EC4\u7ED3\u679C\u53EF\u4F5C\u63CF\u8FF0\u6027\u6BD4\u8F83\u3002\u7EC4\u7279\u5F02\u6027\u7ED3\u8BBA\u9700\u8981\u76F4\u63A5\u7684\u7EC4\u95F4\u68C0\u9A8C\u3002")
   }
   list(pathways = explainTerms(term, labels, geneset, context_genes, collection),
        evidence = evidence, genes = genes, note = note)
