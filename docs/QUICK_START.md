@@ -148,7 +148,31 @@ Use **Basic** functions to get gene-level data. Use **Pro** when you have a spec
 | A variant associated with RNA expression | `genQtl()` to compare the effect allele across tissues | Pass its `rsid` to `genGwas()` to find published traits. [eQTL to GWAS example](#follow-an-eqtl-variant-into-published-gwas) |
 | A candidate cancer gene | `genMut()` with `expr` to retrieve mutation status and RNA from the same TCGA samples | Use `plotMut()` to compare within sample type. [TCGA example](#match-tcga-mutations-to-expression-by-sample) |
 | Two genes, two assays or a survival endpoint | `genCor()` or `genSurv()` | Plot matched observations or survival curves. [Pro examples](#pro-analyze-correlation-and-survival) |
+| Seurat or SingleCellExperiment object | `cellBulk()` and `cellDE()` for sample-level DE | Pass the full result to `cellEnrich()`. [Single-cell example](#analyze-single-cell-rna-seq-by-sample) |
 | Differential expression results by cell type | `cellEnrich()` to compare pathway results | Give the result and a candidate gene to `genContext()` to trace it back to the input rows. [Cell-type enrichment example](#check-inputs-and-trace-cell-type-enrichment) |
+
+### Analyze single-cell RNA-seq by sample
+
+Use a Seurat or SingleCellExperiment object with raw counts and metadata for the sample, cell type and condition. Install edgeR once with `BiocManager::install("edgeR")`.
+
+```r
+bulk <- cellBulk(sc, sample = "sample_id", cell = "cell_type",
+                 condition = "condition", min_cells = 10)
+bulk$replicates
+de <- cellDE(bulk, c("control", "treated"))
+attr(de, "coverage")
+head(de)
+```
+
+Set `donor = "donor_id"` in `cellBulk()` when one donor contributes multiple samples. For a within-donor comparison, also set `paired = TRUE` in `cellDE()`. Only complete donor pairs enter that comparison. Positive `log2fc` means higher expression in the second condition.
+
+```r
+plotVolcano(subset(de, group == "CD4 T cells"))
+fit <- cellEnrich(de, sets, scope = "all_tested")
+genContext(fit, "ISG15")$coverage
+```
+
+Use gene sets with IDs matching `de$gene_id`. Pass the full `de` table to enrichment to keep each cell type's tested gene background. [Runnable example with paired PBMC data](https://github.com/reedliu/genekitr/blob/feat/gene-context-evidence/docs/v2/cell-enrichment-pbmc.R)
 
 ### Check inputs and trace cell-type enrichment
 

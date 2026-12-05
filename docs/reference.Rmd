@@ -980,6 +980,34 @@ pathway$leading_edge
 
 `comparison` and `edge_comparison` are available if the run included a reference group. Use the gene membership table to identify which genes are shared or specific to each leading edge.
 
+## cellBulk — sum single-cell counts by sample {#cellbulk}
+
+Use raw counts from Seurat, SingleCellExperiment or a gene-by-cell matrix. Name the metadata columns that identify the sample and cell type. Supply the donor column when a person or animal contributes several samples.
+
+```{r cellbulk, eval=FALSE}
+bulk <- cellBulk(sc, sample = "sample_id", cell = "cell_type",
+                 condition = "condition", donor = "donor_id", min_cells = 10)
+bulk$replicates
+head(bulk$samples)
+```
+
+`counts` contains one column per sample and cell type. `samples` gives the cell count and inclusion status for each column. `replicates` counts eligible samples and distinct donors per condition and cell type. Choose `min_cells` for your dataset.
+
+## cellDE — compare conditions by cell type {#cellde}
+
+Install `edgeR` with `BiocManager::install("edgeR")`. List the reference condition first and the comparison second. Use `paired = TRUE` for a contrast within donors.
+
+```{r cellde, eval=FALSE}
+de <- cellDE(bulk, c("control", "treated"), paired = TRUE)
+attr(de, "coverage")
+head(de)
+plotVolcano(subset(de, group == "CD4 T cells"))
+fit <- cellEnrich(de, sets, scope = "all_tested")
+genContext(fit, "ISG15")$coverage
+```
+
+`de` lists all tested genes. Positive `log2fc` means higher expression in the comparison condition. `p_adjust` is the BH-adjusted P value within each cell type. Check `attr(de, "coverage")` for donor counts and skipped cell types and `attr(de, "samples")` for the libraries used. Query `genContext()` with the same gene ID type as the enrichment table.
+
 ## cellEnrich — trace enrichment back to grouped differential expression {#cellenrich}
 
 Use a complete differential expression table with one group label for each cell type and contrast. Choose ORA for selected genes or GSEA for a signed ranking.
