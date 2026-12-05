@@ -25,6 +25,7 @@ test_that("genMut uses profiling flags and joins expression by sample", {
       if (endsWith(path, "mutations/fetch")) {
         if (!3716L %in% payload$entrezGeneIds) return(list())
         return(data.frame(sampleId = "S2", entrezGeneId = 3716L, proteinChange = c("E1*", "A2V"),
+                          mutationType = c("Nonsense_Mutation", "Missense_Mutation"),
                           ncbiBuild = "GRCh37"))
       }
       if (grepl(gistic, path, fixed = TRUE)) {
@@ -45,6 +46,12 @@ test_that("genMut uses profiling flags and joins expression by sample", {
   expect_identical(rows$status, c("no_mutation_reported", "mutation_reported", "no_mutation_reported", "not_profiled"))
   expect_identical(rows$expression_CD274, c(1, 2, NA_real_, 7))
   expect_identical(rows$patient, samples$patientId)
+  classified <- genMut("JAK1", expr = "CD274", classify = TRUE)
+  expect_identical(classified$consequence,
+                   c("no_mutation_reported", "stop_splice", "no_mutation_reported", NA_character_))
+  expect_true(all(is.na(genMut("JAK2", classify = TRUE)$consequence[!panel$profiled[match(
+    samples$sampleId, panel$sampleId
+  )]])))
   joined <- genMut("JAK1", expr = "CD274", cna = "CD274")
   expect_identical(joined$cna_CD274, c(0, -2, NA_real_, 1))
   expect_identical(joined$expression_CD274, rows$expression_CD274)
@@ -53,6 +60,29 @@ test_that("genMut uses profiling flags and joins expression by sample", {
   expect_error(genMut("JAK1", cna = "CD274"), "invalid GISTIC")
   panel <- panel[-1L, ]
   expect_error(genMut("JAK1"), "incomplete mutation profiling information")
+})
+
+test_that("mutation contrasts use profiled patients and preserve copy-number eligibility", {
+  d <- data.frame(gene = "JAK1", sample = LETTERS[1:9], patient = letters[1:9],
+                  sample_type = c(rep("Primary Solid Tumor", 7), "Metastatic", NA),
+                  status = c(rep("no_mutation_reported", 3), rep("mutation_reported", 3),
+                             "not_profiled", "mutation_reported", "mutation_reported"),
+                  consequence = c(rep("no_mutation_reported", 3), "missense_only", "stop_splice",
+                                  "stop_splice", NA, "stop_splice", "stop_splice"),
+                  expression_CD274 = c(1, 3, 7, 3, 7, 15, 31, 15, 7),
+                  cna_CD274 = c(0, 0, 0, -1, 0, 1, 2, 2, NA))
+  fit <- genMutEffect(d, boot = 100)
+  expect_identical(fit$n, c(1L, 3L, 1L, 2L))
+  expect_equal(fit$difference, c(NA, 0, 0, 1.5))
+  expect_true(all(is.na(fit$lower)))
+  expect_equal(attr(fit, "influence")$leave_one_out_min, 1)
+  expect_equal(attr(fit, "influence")$leave_one_out_max, 2)
+  expect_equal(sum(attr(fit, "audit")$excluded), 2)
+  expect_equal(nrow(ggplot2::ggplot_build(plotMut(fit))$data[[1]]), 7)
+  copy <- genMutEffect(d, group = "cna_CD274", boot = 100)
+  expect_true("G" %in% attr(copy, "data")$sample)
+  d$patient[2] <- d$patient[1]
+  expect_error(genMutEffect(d), "unique.*patient")
 })
 
 test_that("HM450 measurements use the exact sample and patient", {

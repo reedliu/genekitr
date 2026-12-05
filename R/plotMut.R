@@ -1,6 +1,7 @@
 #' Plot mutation frequencies or matched tumor RNA
 #'
-#' @param x A summary or sample table returned by \code{genMut()}.
+#' @param x A summary or sample table returned by \code{genMut()}, or the
+#'   result of \code{genMutEffect()}.
 #' @param expr Optional RNA gene to plot when the table includes multiple RNA genes.
 #' @return A ggplot object for display, styling or export with \code{ggsave()}.
 #' @details Summary plots show the fraction of profiled samples with a reported
@@ -8,6 +9,7 @@
 #'   profiled samples with available RNA, grouped by mutation status and sample
 #'   type. The y-axis uses log2(batch-normalized RSEM + 1). Black lines mark
 #'   group medians. Points are samples, and some patients contribute more than one.
+#'   For `genMutEffect()` results, points are patients within each sample type.
 #' @seealso \code{\link{genMut}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#plotmut}{Online function guide}
 #' @examples
@@ -17,6 +19,7 @@
 #' }
 #' @export
 plotMut <- function(x, expr = NULL) {
+  if (inherits(x, "genMutEffect")) return(plotMutEffect(x))
   if (!is.data.frame(x) || !nrow(x) || !"gene" %in% names(x)) {
     stop("Supply a summary or sample table from genMut().", call. = FALSE)
   }
@@ -37,12 +40,7 @@ plotMut <- function(x, expr = NULL) {
   if (anyNA(x$sample) || anyDuplicated(x$sample)) {
     stop("Supply one row per sample for the mutation-expression plot.", call. = FALSE)
   }
-  columns <- sub("^expression_", "", grep("^expression_", names(x), value = TRUE))
-  if (is.null(expr) && length(columns) == 1L) expr <- columns
-  if (!is.character(expr) || length(expr) != 1L || is.na(expr) || !toupper(expr) %in% toupper(columns)) {
-    stop("Choose an RNA gene from the expression columns with 'expr'.", call. = FALSE)
-  }
-  expr <- columns[match(toupper(expr), toupper(columns))]
+  expr <- mutRnaGene(x, expr)
   values <- x[[paste0("expression_", expr)]]
   keep <- x$status %in% c("no_mutation_reported", "mutation_reported") & is.finite(values)
   if (!any(keep) || any(values[keep] < 0)) {
@@ -71,5 +69,48 @@ plotMut <- function(x, expr = NULL) {
     ggplot2::facet_wrap(ggplot2::vars(.data$sample_type)) +
     ggplot2::labs(title = paste(expr, "expression by", unique(x$gene), "mutation status"),
                   subtitle = source, x = NULL, y = "log2(batch-normalized RSEM + 1)") +
+    plotEvidenceTheme()
+}
+
+mutRnaGene <- function(x, expr) {
+  columns <- sub("^expression_", "", grep("^expression_", names(x), value = TRUE))
+  if (is.null(expr) && length(columns) == 1L) expr <- columns
+  if (!is.character(expr) || length(expr) != 1L || is.na(expr) || !toupper(expr) %in% toupper(columns)) {
+    stop("Choose an RNA gene from the expression columns with 'expr'.", call. = FALSE)
+  }
+  columns[match(toupper(expr), toupper(columns))]
+}
+
+plotMutEffect <- function(x) {
+  observations <- attr(x, "data")
+  grouping <- attr(x, "grouping")
+  labels <- mutEffectLabels(grouping)
+  if (startsWith(grouping, "cna_")) labels <- labels[as.character(-2:2)]
+  observations$group <- factor(observations$group, levels = names(labels))
+  counts <- as.data.frame(x)
+  counts$group <- factor(counts$group, levels = names(labels))
+  counts$label <- paste0("n = ", counts$n)
+  medians <- counts[counts$n >= 2L, , drop = FALSE]
+  study <- attr(x, "provenance")$study
+  source <- if (length(study) && isExprPortalStudy(study)) {
+    paste("TCGA", toupper(sub("_tcga_pan_can_atlas_2018$", "", study)), "· cBioPortal")
+  } else study
+  title <- if (startsWith(grouping, "cna_")) {
+    paste(attr(x, "expr"), "RNA by", sub("^cna_", "", grouping), "copy number")
+  } else {
+    paste(attr(x, "expr"), "RNA by", attr(x, "variant_gene"), "variant group")
+  }
+  ggplot2::ggplot(observations, ggplot2::aes(.data$group, .data$value)) +
+    ggplot2::geom_point(colour = "#236079", alpha = 0.56, size = 1.3,
+      position = ggplot2::position_jitter(width = 0.19, height = 0, seed = 19)) +
+    ggplot2::geom_crossbar(data = medians, ggplot2::aes(y = .data$median,
+      ymin = .data$median, ymax = .data$median), width = 0.37, linewidth = 0.36,
+      colour = "#172633") +
+    ggplot2::geom_text(data = counts, ggplot2::aes(y = Inf, label = .data$label),
+      colour = "#486071", size = 2.9, vjust = 1.65) +
+    ggplot2::facet_wrap(ggplot2::vars(.data$sample_type)) +
+    ggplot2::scale_x_discrete(labels = labels) +
+    ggplot2::scale_y_continuous(expand = ggplot2::expansion(mult = c(0.05, 0.18))) +
+    ggplot2::labs(title = title, subtitle = source, x = NULL, y = "log2(batch-normalized RSEM + 1)") +
     plotEvidenceTheme()
 }

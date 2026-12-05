@@ -13,6 +13,10 @@
 #' @param meth Optional HM450 probe IDs such as \code{"cg02823866"} for
 #'   same-sample DNA methylation.
 #' @param cna Optional gene symbols for same-sample GISTIC copy-number calls.
+#' @param classify Add a sample-level `consequence` group to sample output.
+#'   Groups indicate stop-gain or splice-site present, frameshift present,
+#'   missense only, or other or mixed variants. Groups describe reported
+#'   variants and do not assign functional effects.
 #' @return A data frame. The simple table counts samples with a reported
 #'   mutation among samples marked as profiled. Full output includes protein
 #'   changes, variant classes, alleles and the source assembly. Sample output
@@ -30,7 +34,7 @@
 #'   patient ID and sample type for cohort comparisons.
 #'   HM450 profiles contain a subset of probes selected by the data provider.
 #'   Check probe annotation and sample type before comparing methylation with RNA.
-#' @seealso \code{\link{plotMut}()}, \code{\link{genExpr}()}, \code{\link{genGwas}()}\cr
+#' @seealso \code{\link{genMutEffect}()}, \code{\link{plotMut}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#genmut}{Online function guide}
 #' @examples
 #' \donttest{
@@ -41,19 +45,23 @@
 #' }
 #' @export
 genMut <- function(id, study = "SKCM", output = c("simple", "full", "samples"), expr = NULL,
-                   meth = NULL, cna = NULL) {
+                   meth = NULL, cna = NULL, classify = FALSE) {
   if (!is.character(study) || length(study) != 1L || is.na(study) || !is.null(dim(study))) {
     stop("Supply one TCGA cancer code or PanCancer Atlas study ID.", call. = FALSE)
   }
   study <- tolower(trimws(study))
   if (grepl("^[a-z]{2,5}$", study)) study <- paste0(study, "_tcga_pan_can_atlas_2018")
   if (!isExprPortalStudy(study)) stop("Supply a TCGA PanCancer Atlas study, such as 'SKCM'.", call. = FALSE)
-  add_measurements <- !is.null(expr) || !is.null(meth) || !is.null(cna)
+  if (!is.logical(classify) || length(classify) != 1L || is.na(classify)) {
+    stop("'classify' must be TRUE or FALSE.", call. = FALSE)
+  }
+  add_measurements <- !is.null(expr) || !is.null(meth) || !is.null(cna) || classify
   if (missing(output) && add_measurements) output <- "samples"
   output <- match.arg(output)
   if (!is.null(expr) && output != "samples") stop("Use 'samples' to add RNA expression.", call. = FALSE)
   if (!is.null(meth) && output != "samples") stop("Use 'samples' to add DNA methylation.", call. = FALSE)
   if (!is.null(cna) && output != "samples") stop("Use 'samples' to add copy-number calls.", call. = FALSE)
+  if (classify && output != "samples") stop("Use 'samples' to classify variants.", call. = FALSE)
   if (!is.null(meth)) meth <- mutMethylationProbes(meth)
   genes <- mutPortalGenes(id)
   expression_genes <- if (!is.null(expr)) mutPortalGenes(expr)
@@ -94,7 +102,8 @@ genMut <- function(id, study = "SKCM", output = c("simple", "full", "samples"), 
     result <- mutVariantTable(mutations, genes, samples)
   } else {
     pairs <- lapply(seq_len(nrow(genes)), function(i) {
-      hits <- unique(mutations[["sampleId"]][mutations[["entrezGeneId"]] == genes$entrezGeneId[i]])
+      records <- which(mutations[["entrezGeneId"]] == genes$entrezGeneId[i])
+      hits <- unique(mutations[["sampleId"]][records])
       mutated <- samples$sampleId %in% hits
       gene <- genes$hugoGeneSymbol[i]
       if (output == "simple") {
@@ -102,8 +111,12 @@ genMut <- function(id, study = "SKCM", output = c("simple", "full", "samples"), 
                           fraction = if (any(profiled)) sum(mutated) / sum(profiled) else NA_real_))
       }
       status <- ifelse(mutated, "mutation_reported", ifelse(profiled, "no_mutation_reported", "not_profiled"))
-      data.frame(gene = gene, sample = samples$sampleId, patient = samples$patientId,
-                 sample_type = samples$sampleType, status = status)
+      rows <- data.frame(gene = gene, sample = samples$sampleId, patient = samples$patientId,
+                         sample_type = samples$sampleType, status = status)
+      if (classify) {
+        rows$consequence <- mutConsequence(rows$sample, status, mutations[records, , drop = FALSE])
+      }
+      rows
     })
     result <- dplyr::bind_rows(pairs)
   }
@@ -134,6 +147,21 @@ genMut <- function(id, study = "SKCM", output = c("simple", "full", "samples"), 
     provenance$cna_profile <- gistic
   }
   attr(result, "provenance") <- provenance
+  result
+}
+
+mutConsequence <- function(samples, status, mutations) {
+  result <- ifelse(status == "no_mutation_reported", "no_mutation_reported", NA_character_)
+  if (!nrow(mutations)) return(result)
+  types <- mutations[["mutationType"]] %||% rep(NA_character_, nrow(mutations))
+  groups <- vapply(split(types, mutations$sampleId), function(types) {
+    if (any(types %in% c("Nonsense_Mutation", "Splice_Site"))) return("stop_splice")
+    if (any(types %in% c("Frame_Shift_Del", "Frame_Shift_Ins"))) return("frameshift")
+    if (all(types %in% "Missense_Mutation")) return("missense_only")
+    "other_or_mixed"
+  }, character(1L))
+  mutated <- status == "mutation_reported"
+  result[mutated] <- unname(groups[samples[mutated]])
   result
 }
 

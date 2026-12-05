@@ -7,7 +7,8 @@
 plotMut(x, expr = NULL)
 }
 \arguments{
-\item{x}{A summary or sample table returned by \code{genMut()}.}
+\item{x}{A summary or sample table returned by \code{genMut()}, or the
+result of \code{genMutEffect()}.}
 
 \item{expr}{Optional RNA gene to plot when the table includes multiple RNA genes.}
 }
@@ -23,6 +24,7 @@ Summary plots show the fraction of profiled samples with a reported
   profiled samples with available RNA, grouped by mutation status and sample
   type. The y-axis uses log2(batch-normalized RSEM + 1). Black lines mark
   group medians. Points are samples, and some patients contribute more than one.
+  For `genMutEffect()` results, points are patients within each sample type.
 }
 \examples{
 \donttest{

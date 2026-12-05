@@ -10,7 +10,8 @@ genMut(
   output = c("simple", "full", "samples"),
   expr = NULL,
   meth = NULL,
-  cna = NULL
+  cna = NULL,
+  classify = FALSE
 )
 }
 \arguments{
@@ -30,6 +31,11 @@ sample-level mutation status. Supplying \code{expr}, \code{meth} or \code{cna} d
 same-sample DNA methylation.}
 
 \item{cna}{Optional gene symbols for same-sample GISTIC copy-number calls.}
+
+\item{classify}{Add a sample-level `consequence` group to sample output.
+Groups indicate stop-gain or splice-site present, frameshift present,
+missense only, or other or mixed variants. Groups describe reported
+variants and do not assign functional effects.}
 }
 \value{
 A data frame. The simple table counts samples with a reported
@@ -65,6 +71,6 @@ genMut("JAK1", expr = "CD274", meth = "cg02823866", cna = "CD274")
 }
 }
 \seealso{
-\code{\link{plotMut}()}, \code{\link{genExpr}()}, \code{\link{genGwas}()}\cr
+\code{\link{genMutEffect}()}, \code{\link{plotMut}()}\cr
   \href{https://reedliu.github.io/genekitr/reference.html#genmut}{Online function guide}
 }
