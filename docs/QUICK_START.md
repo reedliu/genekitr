@@ -241,6 +241,16 @@ genGwas("rs174546", n = 5, output = "full")
 
 Use the study accession and PMID to trace each human trait association. [Online function guide](https://reedliu.github.io/genekitr/reference.html#gengwas)
 
+#### Match TCGA mutations to expression by sample
+
+```r
+genMut(c("JAK1", "JAK2", "B2M"), study = "SKCM")
+samples <- genMut("JAK1", expr = "CD274")
+head(samples)
+```
+
+Use the status to identify profiled samples and keep the patient ID for downstream analyses. [Online function guide](https://reedliu.github.io/genekitr/reference.html#genmut)
+
 #### Look up expression for a gene list
 
 Every `genExpr()` call returns a data frame. The default `output = "simple"` gives expression values and group labels. Use `output = "full"` for available group statistics such as quartiles and sample counts. The table includes developmental stage when the atlas measures it and the original ID when it differs from the reported gene. The console reports the source and expression unit.

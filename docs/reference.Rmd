@@ -353,6 +353,19 @@ genGwas(unique(qtl$rsid), n = 5, output = "full")
 
 Among the published traits for rs174546, the T allele is associated with a lower ratio of omega-3 to total fatty acids in study GCST90301960. Use `study_url` and `pmid` to check the phenotype, population and reported effect. The `p` column keeps the Catalog's scientific notation, including values such as `7e-1217`. Assess a shared genetic signal with regional summary statistics and linkage disequilibrium. [GWAS study GCST90301960](https://www.ebi.ac.uk/gwas/studies/GCST90301960)
 
+## genMut — match somatic mutations to tumor RNA {#genmut}
+
+Use the cancer code and gene symbols to query the cBioPortal TCGA PanCancer Atlas whole-exome profile.
+
+```{r genmut, eval=FALSE}
+genMut(c("JAK1", "JAK2", "B2M"), study = "SKCM")
+variants <- genMut("JAK1", output = "full")
+samples <- genMut("JAK1", expr = "CD274")
+table(samples$status, has_rna = is.finite(samples$expression_CD274))
+```
+
+The summary denominator counts samples marked as profiled for mutations. Full output records the reported consequence and assembly. The sample table distinguishes a reported mutation, a profiled sample without a report for the gene, and a sample outside the mutation profile. RNA values are batch-normalized RSEM matched by exact sample ID. Use patient ID and sample type when defining comparison groups. Check individual variants before grouping them by functional effect. [cBioPortal SKCM](https://www.cbioportal.org/study/summary?id=skcm_tcga_pan_can_atlas_2018)
+
 ## genReg — look up upstream regulators and downstream responses {#genreg}
 
 After identifying a candidate gene, you can look for perturbations that change its expression or check what others observed when they perturbed the gene itself. Human queries compare GPSAdb and KnockTF experiments with CollecTRI evidence. Mouse queries link KnockTF experiments with TRRUST citations where available.
