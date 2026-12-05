@@ -269,7 +269,7 @@ m <- genRegion("Tcf7l2", org = "mouse", stage = c("E11.5", "E16.5", "P0"))
 plotRegion(m)
 ```
 
-The mouse plot aligns bulk forebrain ATAC peaks across the selected stages. Set `cell = "forebrain"` to see all seven stages. [Online function guide](https://reedliu.github.io/genekitr/reference.html#genregion)
+The mouse plot aligns bulk forebrain ATAC peaks across the selected stages. Set `region = "forebrain"` to see all seven stages. [Online function guide](https://reedliu.github.io/genekitr/reference.html#genregion)
 
 #### Look up expression for a gene list
 

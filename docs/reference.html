@@ -2051,14 +2051,17 @@ contacts.</p>
 adds processed ATAC, cCRE and PLAC-seq tracks from human midgestational
 neocortex, about 6 MB on the first call. <a href="https://screen.encodeproject.org/">ENCODE SCREEN</a> · <a href="https://doi.org/10.1038/s41586-026-10987-6">OPC source
 study</a></p>
-<p>For mouse, use <code>cell = &quot;forebrain&quot;</code> to add all seven
-ENCODE bulk forebrain ATAC tracks, or set <code>stage</code> to select
-stages. The package includes the peak spans and
-<code>listBiosamples()</code> lists each experiment and peak file. The
-tracks originate from conservative IDR peaks on mm10, with unique and
-reversible GRCm39 coordinates. Compare the location of the reported
-peaks across stages. Quantitative changes in accessibility require
-sample-level signal or counts. <a href="https://www.encodeproject.org/experiments/ENCSR836PUC/">Example
+<p>For mouse, use <code>region = &quot;forebrain&quot;</code> to add all seven
+ENCODE bulk forebrain ATAC tracks. Set <code>stage</code> to select
+stages, or supply it by itself to select forebrain automatically. The
+<code>argument</code> column in
+<code>listBiosamples(source = &quot;region&quot;)</code> identifies whether to
+pass the name to <code>cell</code> or <code>region</code>. Legacy
+scripts using <code>cell = &quot;forebrain&quot;</code> still work. The tracks
+originate from conservative IDR peaks on mm10 with unique and reversible
+GRCm39 coordinates. Compare the location of the reported peaks across
+stages. Quantitative changes in accessibility require sample-level
+signal or counts. <a href="https://www.encodeproject.org/experiments/ENCSR836PUC/">Example
 ENCODE experiment at E16.5</a></p>
 </div>
 <div id="plotregion" class="section level2" number="2.10">
@@ -2077,7 +2080,7 @@ TCF7L2 in human fetal OPCs.</div>
 reported contact bins. Arc height is a layout choice. If you queried
 several loci, use <code>query</code> to choose a label from the
 result.</p>
-<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">genRegion</span>(<span class="st">&quot;Tcf7l2&quot;</span>, <span class="at">org =</span> <span class="st">&quot;mouse&quot;</span>, <span class="at">cell =</span> <span class="st">&quot;forebrain&quot;</span>)</span>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">genRegion</span>(<span class="st">&quot;Tcf7l2&quot;</span>, <span class="at">org =</span> <span class="st">&quot;mouse&quot;</span>, <span class="at">region =</span> <span class="st">&quot;forebrain&quot;</span>)</span>
 <span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a>ggplot2<span class="sc">::</span><span class="fu">ggsave</span>(<span class="st">&quot;Tcf7l2-forebrain.pdf&quot;</span>, <span class="fu">plotRegion</span>(m), <span class="at">device =</span> grDevices<span class="sc">::</span>cairo_pdf,</span>
 <span id="cb22-3"><a href="#cb22-3" tabindex="-1"></a>                <span class="at">width =</span> <span class="fl">7.2</span>, <span class="at">height =</span> <span class="fl">4.6</span>)</span></code></pre></div>
 <div class="float">
@@ -2086,8 +2089,8 @@ result.</p>
 forebrain stages near Tcf7l2.</div>
 </div>
 <p>Mouse tracks show the positions of peaks reported for each
-developmental stage. An empty track means no retained peak overlaps that
-window.</p>
+developmental stage. A track marked (0) has no returned features in the
+window. Narrow windows use base-pair coordinates on the plot axis.</p>
 </div>
 <div id="plotgwas" class="section level2" number="2.11">
 <h2><span class="header-section-number">2.11</span> plotGwas — display
