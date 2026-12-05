@@ -15,6 +15,41 @@ test_that("correlation retains only complete independent pairs", {
   expect_error(genCor(data = d, x = "rna", y = "protein"), "Select one gene")
 })
 
+test_that("grouped correlation uses the same rows before and after adjustment", {
+  d <- data.frame(sample_type = rep(c("Primary", "Metastatic"), each = 9L),
+                  patient = rep(letters[1:9], 2),
+                  x = c(1:9, 9:1), y = rep(c(5, 2, 6, 3, 7, 9, 8, 1, 4), 2),
+                  purity = rep(c(7, 5, 2, 4, 3, 9, 8, 6, NA), 2))
+  d$sample_type[1] <- NA
+  set.seed(247)
+  r <- genCor(data = d, x = "x", y = "y", by = "sample_type", adjust = "purity", boot = 200)
+  expect_equal(r$summary$pairs, c(7, 7, 8, 8))
+  expect_equal(r$summary$excluded, rep(1, 4))
+  expect_equal(r$missing_group, 1)
+  first <- r$data$group == "Primary"
+  ref <- cor(cbind(r$data[first, c("x", "y")], r$covariates[first, , drop = FALSE]),
+             method = "spearman")
+  partial <- (ref[1, 2] - ref[1, 3] * ref[2, 3]) /
+    sqrt((1 - ref[1, 3]^2) * (1 - ref[2, 3]^2))
+  expect_equal(r$summary$estimate[1:2], c(ref[1, 2], partial))
+  expect_s3_class(plotCor(r), "ggplot")
+  expect_equal(ggplot2::ggplot_build(plotCor(r))$data[[3L]]$x, r$summary$estimate)
+  d$patient[3] <- d$patient[2]
+  expect_error(genCor(data = d, x = "x", y = "y", by = "sample_type", boot = 100), "unique.*patient")
+})
+
+test_that("missing measurements and degenerate adjustments stay visible", {
+  d <- data.frame(study = rep(c("observed", "missing", "sparse"), c(6, 6, 3)),
+                  a = c(1:6, rep(NA, 6), 1:3), b = c(1, 6, 2:5, 1:9),
+                  c = c(1:6, 1:9))
+  r <- genCor(data = d, x = "a", y = "b", by = "study", adjust = "c", boot = 100)
+  expect_equal(r$summary$pairs, c(6, 6, 0, 0, 3, 3))
+  expect_true(all(is.na(r$summary$estimate[c(2:4, 6)])))
+  expect_equal(r$summary$status[3L], "Too few complete pairs")
+  expect_error(genCor(data = d, x = "a", y = "b", by = "study", adjust = "a", boot = 100),
+               "distinct columns")
+})
+
 test_that("survival preserves tie assignment, exclusions and risk counts", {
   d <- data.frame(patient = letters[1:9], expression = c(1:4, 4, 5:7, NA),
                   time = c(1, 4, 6, 8, 6, 4, 7, 9, 3),

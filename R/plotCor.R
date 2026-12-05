@@ -1,15 +1,18 @@
 #' Plot paired measurements and their correlation
 #'
 #' @param x A result from \code{genCor()}.
-#' @param log Display \code{log2(value + 1)} on both axes. The default uses
+#' @param log In scatter plots, display \code{log2(value + 1)} on both axes. The default uses
 #'   it for nonnegative TCGA Spearman results. Correlation statistics
 #'   refer to the measurements supplied to \code{genCor()}.
-#' @return An editable ggplot object. Each point is one complete pair.
+#' @return An editable ggplot object. Grouped or adjusted results use a
+#'   forest plot with sample counts and 95 percent bootstrap intervals.
+#'   Other results use a scatter plot with one point per complete pair.
 #' @seealso \code{\link{genCor}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#plotcor}{Online function guide}
 #' @export
 plotCor <- function(x, log = NULL) {
   if (!inherits(x, "genCor")) stop("Supply a result from genCor().", call. = FALSE)
+  if (!is.null(x$measure)) return(plotCorForest(x))
   s <- x$summary
   source <- x$provenance
   label <- if (s$method == "spearman") "Spearman rho" else "Pearson r"
@@ -46,4 +49,44 @@ plotCor <- function(x, log = NULL) {
                   x = labels[1L], y = labels[2L],
                   caption = source$label %||% paste(c(source$source, source$study), collapse = " | ")) +
     plotEvidenceTheme()
+}
+
+plotCorForest <- function(x) {
+  data <- x$summary
+  data$model <- factor(data$model, levels = c("Unadjusted", "Adjusted"))
+  groups <- unique(data[c("group", "pairs")])
+  groups <- groups[rev(seq_len(nrow(groups))), ]
+  positions <- seq_len(nrow(groups))
+  data$position <- match(data$group, groups$group)
+  adjusted <- length(x$adjust) > 0L
+  if (adjusted) {
+    data$position <- data$position + ifelse(data$model == "Adjusted", 0.17, -0.17)
+  }
+  labels <- sprintf("%s (n = %d)", groups$group, groups$pairs)
+  incomplete <- unique(data$group[data$status != "ok"])
+  labels[groups$group %in% incomplete] <- paste0(labels[groups$group %in% incomplete], " *")
+  source <- x$provenance
+  caption <- source$label %||% paste(c(source$source, source$study), collapse = " | ")
+  if (length(incomplete)) caption <- paste(caption, "* See estimate status in the result table.", sep = "\n")
+  visible <- is.finite(data$estimate)
+  intervals <- with(data, is.finite(lower) & is.finite(upper))
+  subtitle <- if (adjusted) paste("Adjusted for", paste(x$adjust, collapse = ", "))
+  axis <- if (x$method == "spearman") "Rank correlation" else "Pearson correlation"
+  ggplot2::ggplot(data, ggplot2::aes(x = .data$estimate, y = .data$position,
+                                     colour = .data$model, shape = .data$model)) +
+    ggplot2::geom_vline(xintercept = 0, linetype = "dashed", linewidth = 0.45, colour = "#9BA7AE") +
+    ggplot2::geom_errorbar(data = data[intervals, , drop = FALSE],
+      ggplot2::aes(xmin = .data$lower, xmax = .data$upper), orientation = "y", width = 0) +
+    ggplot2::geom_point(data = data[visible, , drop = FALSE], size = 2.7) +
+    ggplot2::scale_y_continuous(breaks = positions, labels = labels,
+      limits = range(positions) + c(-0.45, 0.45)) +
+    ggplot2::scale_colour_manual(values = c(Unadjusted = "#4E6878", Adjusted = "#A64B2A")) +
+    ggplot2::scale_shape_manual(values = c(Unadjusted = 16, Adjusted = 18)) +
+    ggplot2::labs(title = paste(x$measure, collapse = " and "), subtitle = subtitle,
+                  x = paste0(axis, " (95% bootstrap CI)"), y = NULL, caption = caption,
+                  colour = NULL, shape = NULL) +
+    plotEvidenceTheme() +
+    ggplot2::theme(axis.line.y = ggplot2::element_blank(), axis.ticks.y = ggplot2::element_blank(),
+                   legend.position = if (adjusted) "top" else "none",
+                   legend.text = ggplot2::element_text(margin = ggplot2::margin(l = 5, r = 5)))
 }

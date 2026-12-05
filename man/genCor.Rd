@@ -10,7 +10,10 @@ genCor(
   data = NULL,
   x = NULL,
   y = NULL,
-  method = c("spearman", "pearson")
+  method = c("spearman", "pearson"),
+  by = NULL,
+  adjust = NULL,
+  boot = 1000L
 )
 }
 \arguments{
@@ -20,17 +23,27 @@ genCor(
 
 \item{data}{Optional data frame with one row per independent matched unit.
 Tables with a \code{patient} column must use distinct patient IDs among
-the complete pairs. Select one gene and sample type before passing a
-long-form source table.}
+the complete pairs within each group. Select one gene from a long-form
+source table. Use `by = "sample_type"` for multiple sample types.}
 
 \item{x, y}{Names of the two measurement columns when supplying \code{data}.}
 
 \item{method}{Use \code{"spearman"} (default) or \code{"pearson"}.}
+
+\item{by}{Optional grouping column in \code{data}. Each group is analyzed
+separately. Rows with a missing group are counted in \code{missing_group}.}
+
+\item{adjust}{Optional names of numeric covariates in \code{data}.}
+
+\item{boot}{Number of bootstrap resamples for grouped or adjusted results
+(at least 100). Use \code{set.seed()} to reproduce the intervals.}
 }
 \value{
-A list with \code{summary} (estimate, two-sided P value and
-  included and excluded counts), \code{data} (complete pairs) and
-  \code{provenance}.
+A list with \code{summary}, complete pairs in \code{data} and
+  \code{provenance}. A single unadjusted comparison reports a two-sided
+  P value. Grouped or adjusted comparisons report interval estimates and
+  counts of included and excluded rows for each group. When adjusting,
+  \code{covariates} aligns with the rows of \code{data}.
 }
 \description{
 Compare two genes in the same TCGA primary tumors, or two numeric columns
@@ -41,6 +54,14 @@ TCGA measurements are paired by exact sample ID. Patients with
   multiple profiled primary specimens are excluded. The Spearman P value
   is asymptotic. Confidence limits from \code{cor.test()} are included
   when available for Pearson correlation.
+  Grouped and adjusted results use percentile bootstrap intervals and
+  report the status of each estimate. Intervals require at least four
+  complete pairs plus one per covariate, and at least 90 percent of
+  bootstrap resamples must yield finite estimates. Both estimates in an
+  adjusted comparison use the same complete cases. Partial correlation uses
+  residuals after linear adjustment, with average ranks for Spearman.
+  Groups are descriptive comparisons. A patient can contribute to multiple
+  groups and must contribute at most once within each group.
 }
 \examples{
 \donttest{

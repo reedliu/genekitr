@@ -9,12 +9,14 @@ plotCor(x, log = NULL)
 \arguments{
 \item{x}{A result from \code{genCor()}.}
 
-\item{log}{Display \code{log2(value + 1)} on both axes. The default uses
+\item{log}{In scatter plots, display \code{log2(value + 1)} on both axes. The default uses
 it for nonnegative TCGA Spearman results. Correlation statistics
 refer to the measurements supplied to \code{genCor()}.}
 }
 \value{
-An editable ggplot object. Each point is one complete pair.
+An editable ggplot object. Grouped or adjusted results use a
+  forest plot with sample counts and 95 percent bootstrap intervals.
+  Other results use a scatter plot with one point per complete pair.
 }
 \description{
 Plot paired measurements and their correlation
