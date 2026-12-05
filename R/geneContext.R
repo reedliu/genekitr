@@ -38,7 +38,8 @@
 #'   the individual results keyed by resolved gene. When a source fails,
 #'   \code{problems} lists the affected inputs, source, message and next step.
 #' @details Coverage distinguishes observed rows, unresolved mapping candidates
-#'   and genes absent from the input. Check \code{rows} for statistics,
+#'   and genes absent from the input. Cell types skipped by \code{cellDE()}
+#'   retain their skip status. Check \code{rows} for statistics,
 #'   duplicate exclusions and effective background membership. An absent row
 #'   gives no information about whether the gene is expressed in that group.
 #'   Public sources describe different specimens and measurement scales. The
@@ -271,8 +272,11 @@ cellGeneContext <- function(fit, gene_id) {
                                candidates$input_row_id %in% ambiguous, , drop = FALSE]
     candidates$group <- audit$group[candidates$input_row_id]
   }
-  groups <- unique(audit$group)
+  coverage <- fit$metadata$cell_enrichment$de_coverage
+  skipped <- coverage[coverage$status != "tested", , drop = FALSE]
+  groups <- unique(c(audit$group, skipped$group))
   status <- rep("absent_from_input", length(groups))
+  status[match(skipped$group, groups)] <- skipped$status
   status[groups %in% candidates$group] <- "unresolved_candidate"
   status[groups %in% rows$group] <- "observed"
   pathways <- fit$drivers[fit$drivers$gene_id == gene_id, , drop = FALSE]

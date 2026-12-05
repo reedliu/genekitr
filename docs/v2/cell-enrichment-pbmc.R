@@ -1,28 +1,16 @@
-# Run from an R session with genekitr, muscat, edgeR and org.Hs.eg.db installed.
-# Paired interferon-beta stimulation data from GSE96583.
+# Paired interferon-beta stimulation from GSE96583.
+# Requires the V2 preview, muscat, edgeR and org.Hs.eg.db.
 library(genekitr)
 data("example_sce", package = "muscat")
 
-pseudobulk <- muscat::aggregateData(example_sce, assay = "counts",
-                                    by = c("cluster_id", "sample_id"))
-sample_id <- colnames(pseudobulk)
-donor <- factor(sub("^(ctrl|stim)", "", sample_id))
-condition <- factor(ifelse(grepl("^stim", sample_id), "stim", "ctrl"),
-                    levels = c("ctrl", "stim"))
-design <- model.matrix(~ donor + condition)
-
-de <- do.call(rbind, lapply(SummarizedExperiment::assayNames(pseudobulk), function(group) {
-  counts <- SummarizedExperiment::assay(pseudobulk, group)
-  dge <- edgeR::DGEList(counts)
-  keep <- edgeR::filterByExpr(dge, group = condition)
-  dge <- edgeR::normLibSizes(dge[keep, , keep.lib.sizes = FALSE])
-  dge <- edgeR::estimateDisp(dge, design)
-  fit <- edgeR::glmQLFit(dge, design)
-  result <- edgeR::glmQLFTest(fit, coef = "conditionstim")$table
-  data.frame(gene_id = rownames(result), group = group, log2fc = result$logFC,
-             p_adjust = p.adjust(result$PValue, method = "BH"),
-             stat = sign(result$logFC) * sqrt(result$F))
-}))
+example_sce$donor <- sub("^(ctrl|stim)", "", example_sce$sample_id)
+bulk <- cellBulk(example_sce, sample = "sample_id", cell = "cluster_id",
+                 condition = "group_id", donor = "donor", min_cells = 10)
+bulk$replicates
+de <- cellDE(bulk, c("ctrl", "stim"), paired = TRUE)
+attr(de, "coverage")
+head(de)
+plotVolcano(subset(de, group == "CD4 T cells"))
 
 terms <- c("GO:0034340", "GO:0006955", "GO:0006954")
 annotation <- AnnotationDbi::select(org.Hs.eg.db::org.Hs.eg.db, keys = terms,

@@ -35,6 +35,8 @@
 #'   A gene may be retained independently in multiple groups. Between-group
 #'   differences in enrichment calls and drivers are descriptive. Claims of
 #'   cell-type specificity require a direct contrast with sample-level replication.
+#'   For input from \code{cellDE()}, \code{metadata$cell_enrichment$de_coverage}
+#'   retains the reasons why cell types were skipped.
 #' @seealso \code{genContext()}, \code{auditId()}, \code{compareORA()},
 #'   \code{compareGSEA()}
 #'   \cr
@@ -60,6 +62,10 @@ cellEnrich <- function(de, geneset, scope = "unknown", method = c("ORA", "GSEA")
   if (!identical(scope, "all_tested")) {
     stop("Use the complete DE table and set scope = 'all_tested'.",
          call. = FALSE)
+  }
+  de_coverage <- if (identical(group_col, "group")) attr(de, "coverage", exact = TRUE)
+  if (!is.null(de_coverage) && !nrow(de)) {
+    stop("No cell type has tested genes. Check attr(de, 'coverage').", call. = FALSE)
   }
   columns <- c(list(gene_col, group_col),
                if (method == "ORA") list(effect_col, p_adjust_col) else list(score_col))
@@ -128,6 +134,7 @@ cellEnrich <- function(de, geneset, scope = "unknown", method = c("ORA", "GSEA")
                                      eligible_col = eligible_col,
                                      preparation = preparation,
                                      id_mapping = mapping$metadata)
+  fit$metadata$cell_enrichment$de_coverage <- de_coverage
   fit
 }
 

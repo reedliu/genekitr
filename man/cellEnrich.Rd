@@ -95,6 +95,8 @@ The caller declares input completeness. When a reference is supplied,
   A gene may be retained independently in multiple groups. Between-group
   differences in enrichment calls and drivers are descriptive. Claims of
   cell-type specificity require a direct contrast with sample-level replication.
+  For input from \code{cellDE()}, \code{metadata$cell_enrichment$de_coverage}
+  retains the reasons why cell types were skipped.
 }
 \examples{
 de <- data.frame(gene_id = c("A", "B", "A", "B"),

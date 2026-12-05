@@ -46,7 +46,7 @@ plotVolcano <- function(deg_df,
 
   ## check column name
   # check adj.P.Val
-  check_adjp <- which(grepl("^adj|qval|fdr", tolower(colnames(deg_df))))
+  check_adjp <- which(grepl("^adj|^p[._ ]?adjust|qval|fdr", tolower(colnames(deg_df))))
   if (length(check_adjp) > 1) check_adjp <- check_adjp[1]
 
   # check pvalue

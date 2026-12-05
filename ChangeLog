@@ -1,3 +1,6 @@
+### Development 1.3.0.9032
+- Aggregate single-cell counts by sample with cellBulk() and test conditions by biological donor with cellDE().
+
 ### Development 1.3.0.9031
 - Check the package on Linux, Windows and macOS, including Excel export to a path with Unicode characters.
 - Use portable representations for Unicode text in R source strings.

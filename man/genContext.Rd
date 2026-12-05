@@ -87,7 +87,8 @@ public atlases.
 }
 \details{
 Coverage distinguishes observed rows, unresolved mapping candidates
-  and genes absent from the input. Check \code{rows} for statistics,
+  and genes absent from the input. Cell types skipped by \code{cellDE()}
+  retain their skip status. Check \code{rows} for statistics,
   duplicate exclusions and effective background membership. An absent row
   gives no information about whether the gene is expressed in that group.
   Public sources describe different specimens and measurement scales. The

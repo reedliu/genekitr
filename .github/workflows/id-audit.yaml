@@ -27,7 +27,7 @@ jobs:
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           dependencies: '"hard"'
-          extra-packages: any::rcmdcheck, any::testthat, any::withr, any::fgsea, any::BiocParallel
+          extra-packages: any::rcmdcheck, any::testthat, any::withr, any::fgsea, any::BiocParallel, any::edgeR, any::SeuratObject, any::SingleCellExperiment
           needs: check
       - uses: r-lib/actions/check-r-package@v2
         with:

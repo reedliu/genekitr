@@ -1,0 +1,89 @@
+cellBulkFixture <- function() {
+  set.seed(518)
+  specimens <- data.frame(
+    sample = c("a1", "a2", "a3", "b1", "b2", "b3", "b4"),
+    donor = c("D1", "D1", "D2", "D1", "D2", "D3", "D3"),
+    treatment = rep(c("control", "treated"), c(3, 4))
+  )
+  meta <- specimens[rep(seq_len(nrow(specimens)), each = 4), ]
+  meta$cell <- rep(c("T", "T", "T", "Rare"), nrow(specimens))
+  rownames(meta) <- paste0("cell", seq_len(nrow(meta)))
+  counts <- matrix(stats::rnbinom(80 * nrow(meta), mu = 15, size = 4), nrow = 80,
+                   dimnames = list(paste0("Gene", 1:80), rownames(meta)))
+  counts[1:8, meta$treatment == "treated"] <- counts[1:8, meta$treatment == "treated"] * 4
+  counts[80, ] <- 0
+  list(counts = counts, meta = meta)
+}
+
+test_that("cellBulk aligns metadata and audits excluded libraries", {
+  x <- cellBulkFixture()
+  dense <- cellBulk(x$counts, "sample", "cell", "treatment", "donor", min_cells = 2,
+                    meta = x$meta[nrow(x$meta):1, ])
+  sparse <- cellBulk(Matrix::Matrix(x$counts, sparse = TRUE), "sample", "cell",
+                     "treatment", "donor", min_cells = 2, meta = x$meta)
+  expect_equal(dense, sparse)
+  expect_identical(dense$samples$bulk_id, colnames(dense$counts))
+  expect_true(all(dense$samples$status[dense$samples$cell_type == "Rare"] == "too_few_cells"))
+  expect_equal(dense$replicates$donors[dense$replicates$cell_type == "T"], c(2, 3))
+  first <- dense$samples[1, ]
+  selected <- x$meta$sample == first$sample & x$meta$cell == first$cell_type
+  expect_equal(dense$counts[, first$bulk_id], rowSums(x$counts[, selected, drop = FALSE]))
+  expect_error(cellBulk(x$counts, "sample", "cell", meta = x$meta[-1, ]), "every cell ID")
+  x$counts[1, 1] <- 1.5
+  expect_error(cellBulk(x$counts, "sample", "cell", meta = x$meta), "raw counts")
+})
+
+test_that("Seurat and SingleCellExperiment adapters reproduce matrix aggregation", {
+  skip_if_not_installed("SeuratObject")
+  skip_if_not_installed("SingleCellExperiment")
+  x <- cellBulkFixture()
+  sparse <- Matrix::Matrix(x$counts, sparse = TRUE)
+  expected <- cellBulk(sparse, "sample", "cell", meta = x$meta)
+  sce <- SingleCellExperiment::SingleCellExperiment(list(counts = sparse), colData = x$meta)
+  seu <- SeuratObject::CreateSeuratObject(sparse, meta.data = x$meta)
+  expect_equal(cellBulk(sce, "sample", "cell"), expected)
+  expect_equal(cellBulk(seu, "sample", "cell"), expected)
+  if (utils::packageVersion("SeuratObject") >= "5.0.0") {
+    seu[["legacy"]] <- SeuratObject::CreateAssayObject(counts = sparse)
+    expect_equal(cellBulk(seu, "sample", "cell", assay = "legacy"), expected)
+    seu[["RNA"]] <- split(seu[["RNA"]], f = x$meta$treatment)
+    expect_error(cellBulk(seu, "sample", "cell"), "Join split layers")
+    seu <- SeuratObject::JoinLayers(seu, assay = "RNA")
+    expect_equal(cellBulk(seu, "sample", "cell"), expected)
+  }
+})
+
+test_that("cellDE keeps complete pairs and preserves skipped cell types", {
+  skip_if_not_installed("edgeR")
+  x <- cellBulkFixture()
+  bulk <- cellBulk(x$counts, "sample", "cell", "treatment", "donor", min_cells = 2, meta = x$meta)
+  orders <- c("control", "treated")
+  de <- suppressMessages(cellDE(bulk, orders, paired = TRUE))
+  coverage <- attr(de, "coverage")
+  expect_identical(coverage$status, c("too_few_pairs", "tested"))
+  expect_equal(coverage$paired_donors, c(0, 2))
+  expect_equal(sum(attr(de, "samples")$used), 5L)
+  expect_true(all(de$log2fc[de$gene_id %in% paste0("Gene", 1:8)] > 0))
+  expect_false("Gene80" %in% de$gene_id)
+  expect_equal(de$p_adjust, p.adjust(de$p_value, "BH"))
+  expect_equal(plotVolcano(de)$data$stat, de$p_adjust)
+
+  inverse <- suppressMessages(cellDE(bulk, rev(orders), paired = TRUE))
+  expect_equal(inverse$log2fc, -de$log2fc, tolerance = 1e-7)
+  expect_equal(inverse$p_value, de$p_value, tolerance = 1e-7)
+  unpaired <- suppressMessages(cellDE(bulk, orders))
+  expect_equal(nrow(unpaired), 0)
+  expect_identical(attr(unpaired, "coverage")$status, c("too_few_donors", "overlapping_donors"))
+  x$meta$donor <- paste(x$meta$treatment, x$meta$donor)
+  independent <- cellBulk(x$counts, "sample", "cell", "treatment", "donor",
+                          min_cells = 2, meta = x$meta)
+  independent_de <- suppressMessages(cellDE(independent, orders))
+  expect_equal(sum(attr(independent_de, "samples")$used), 7L)
+  expect_true(all(independent_de$log2fc[independent_de$gene_id %in% paste0("Gene", 1:8)] > 0))
+  sets <- data.frame(term = rep("Signal", 8), gene = paste0("Gene", 1:8))
+  expect_error(cellEnrich(unpaired, sets, scope = "all_tested"), "No cell type")
+  fit <- cellEnrich(de, sets, scope = "all_tested", min_gset_size = 1)
+  expect_identical(fit$metadata$cell_enrichment$de_coverage, coverage)
+  context <- genContext(fit, "Gene1")
+  expect_identical(context$coverage$status, c("observed", "too_few_pairs"))
+})
