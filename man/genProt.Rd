@@ -4,15 +4,29 @@
 \alias{genProt}
 \title{Retrieve protein abundance and matched RNA}
 \usage{
-genProt(id, study = "LUAD", rna = TRUE)
+genProt(
+  id = NULL,
+  study = "LUAD",
+  rna = TRUE,
+  org = c("human", "mouse"),
+  tissue = NULL
+)
 }
 \arguments{
-\item{id}{One or more official human gene symbols.}
+\item{id}{One or more gene symbols. Normal queries also accept the source
+Ensembl gene ID (human) or protein accession (mouse). Omit for a normal
+tissue catalog.}
 
 \item{study}{CPTAC cohort code: \code{"LUAD"} (default), \code{"LUSC"},
-or \code{"GBM"}. A corresponding full cBioPortal study ID also works.}
+or \code{"GBM"}. A corresponding full cBioPortal study ID also works.
+Use \code{"normal"} for tissue atlas measurements, the default for mouse.}
 
-\item{rna}{Include RNA from the same samples. Defaults to \code{TRUE}.}
+\item{rna}{Include same-sample RNA in CPTAC. Defaults to \code{TRUE} for CPTAC.}
+
+\item{org}{Species, \code{"human"} or \code{"mouse"}.}
+
+\item{tissue}{Optional tissue names for normal atlas queries. Matching ignores
+case and accepts unique partial names.}
 }
 \value{
 A data frame with one row per gene and study sample. The
@@ -20,10 +34,12 @@ A data frame with one row per gene and study sample. The
   When requested, \code{rna} gives expression on the cohort's published
   scale. Unavailable measurements are \code{NA}. The \code{provenance}
   attribute records the study, profiles, units and retrieval date.
+  Normal queries give one row per tissue and reported identifier, with
+  HPA intensity for human and log10 iBAQ for mouse. Mouse results preserve
+  separate protein groups for a gene in \code{protein_id}.
 }
 \description{
-Query gene-level mass-spectrometry measurements from human CPTAC studies
-in cBioPortal.
+Query mass-spectrometry measurements from CPTAC and normal tissue atlases.
 }
 \details{
 Pairing uses exact sample and patient identifiers. Compare
@@ -35,6 +51,8 @@ Pairing uses exact sample and patient identifiers. Compare
 \donttest{
 x <- genProt(c("CD274", "B2M", "EGFR"), study = "LUAD")
 plotProt(x)
+genProt("MBP", study = "normal", tissue = "cerebral cortex")
+genProt("Mbp", org = "mouse", tissue = c("cerebellum", "hippocampus"))
 }
 }
 \seealso{

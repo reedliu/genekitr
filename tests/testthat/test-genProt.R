@@ -30,3 +30,22 @@ test_that("CPTAC joins by sample and patient and keeps missing values", {
   protein$patientId[1L] <- "P1"
   expect_error(genProt("CD274"), "do not match")
 })
+
+test_that("normal tissue queries preserve protein groups and missing measurements", {
+  atlas <- list(
+    data = data.frame(gene = "Mbp", tissue = rep(c("Kidneys", "Liver"), 2),
+                      protein = c(4, NA, 0, 5), protein_id = rep(c("P1", "P2"), each = 2)),
+    tissues = c("Kidneys", "Liver"), id_column = "protein_id",
+    provenance = list(study = "normal", source = "Mouse atlas", protein_unit = "log10 iBAQ")
+  )
+  local_mocked_bindings(protNormalAtlas = function(org) atlas)
+  expect_identical(genProt(org = "mouse")$tissue, c("Kidneys", "Liver"))
+  x <- suppressMessages(genProt(c("Mbp", "P1", "Unknown"), org = "mouse", tissue = "kidney"))
+  expect_identical(x$protein, c(4, 0, NA_real_))
+  expect_identical(x$protein_id, c("P1", "P2", NA_character_))
+  expect_false("rna" %in% names(x))
+  expect_error(genProt("Mbp", org = "mouse", rna = TRUE), "available for CPTAC")
+  p <- ggplot2::ggplot_build(plotProt(x))
+  expect_equal(nrow(p$data[[1L]]), 2L)
+  expect_equal(nrow(p$data[[2L]]), 1L)
+})

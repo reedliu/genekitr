@@ -2,24 +2,26 @@
 % Please edit documentation in R/plotProt.R
 \name{plotProt}
 \alias{plotProt}
-\title{Plot paired RNA and protein abundance}
+\title{Plot tissue protein abundance or paired RNA and protein}
 \usage{
 plotProt(x)
 }
 \arguments{
-\item{x}{A table from \code{genProt()} containing RNA measurements.}
+\item{x}{A normal tissue table or a CPTAC table with RNA from \code{genProt()}.}
 }
 \value{
 A ggplot object for display, styling or export.
 }
 \description{
-Plot paired RNA and protein abundance
+Plot tissue protein abundance or paired RNA and protein
 }
 \details{
 Each point is one sample with both measurements. Panels show one
   gene and sample type, with the number of paired samples over the number
   available in the source table. Spearman rho is descriptive and is shown
   when at least three paired samples are available and both measures vary.
+  Normal tissue plots show the source protein abundance in each tissue.
+  Missing values are marked NA. Mouse panels keep protein groups separate.
 }
 \examples{
 \donttest{

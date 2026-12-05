@@ -1,16 +1,24 @@
 #' Retrieve protein abundance and matched RNA
 #'
-#' Query gene-level mass-spectrometry measurements from human CPTAC studies
-#' in cBioPortal.
-#' @param id One or more official human gene symbols.
+#' Query mass-spectrometry measurements from CPTAC and normal tissue atlases.
+#' @param id One or more gene symbols. Normal queries also accept the source
+#'   Ensembl gene ID (human) or protein accession (mouse). Omit for a normal
+#'   tissue catalog.
 #' @param study CPTAC cohort code: \code{"LUAD"} (default), \code{"LUSC"},
 #'   or \code{"GBM"}. A corresponding full cBioPortal study ID also works.
-#' @param rna Include RNA from the same samples. Defaults to \code{TRUE}.
+#'   Use \code{"normal"} for tissue atlas measurements, the default for mouse.
+#' @param rna Include same-sample RNA in CPTAC. Defaults to \code{TRUE} for CPTAC.
+#' @param org Species, \code{"human"} or \code{"mouse"}.
+#' @param tissue Optional tissue names for normal atlas queries. Matching ignores
+#'   case and accepts unique partial names.
 #' @return A data frame with one row per gene and study sample. The
 #'   \code{protein} column gives the source log2 abundance ratio.
 #'   When requested, \code{rna} gives expression on the cohort's published
 #'   scale. Unavailable measurements are \code{NA}. The \code{provenance}
 #'   attribute records the study, profiles, units and retrieval date.
+#'   Normal queries give one row per tissue and reported identifier, with
+#'   HPA intensity for human and log10 iBAQ for mouse. Mouse results preserve
+#'   separate protein groups for a gene in \code{protein_id}.
 #' @details Pairing uses exact sample and patient identifiers. Compare
 #'   measurements within the same study and sample type. A protein ratio of
 #'   zero is a measured value. For the number of measured pairs, use
@@ -21,20 +29,31 @@
 #' \donttest{
 #' x <- genProt(c("CD274", "B2M", "EGFR"), study = "LUAD")
 #' plotProt(x)
+#' genProt("MBP", study = "normal", tissue = "cerebral cortex")
+#' genProt("Mbp", org = "mouse", tissue = c("cerebellum", "hippocampus"))
 #' }
 #' @export
-genProt <- function(id, study = "LUAD", rna = TRUE) {
+genProt <- function(id = NULL, study = "LUAD", rna = TRUE, org = c("human", "mouse"),
+                    tissue = NULL) {
+  org <- match.arg(org)
+  if (org == "mouse" && missing(study)) study <- "normal"
   cohorts <- c(LUAD = "luad_cptac_2020", LUSC = "lusc_cptac_2021", GBM = "gbm_cptac_2021")
   if (!is.character(study) || length(study) != 1L || is.na(study) || !is.null(dim(study))) {
     stop("Choose one CPTAC study: LUAD, LUSC or GBM.", call. = FALSE)
   }
   study <- trimws(study)
-  code <- if (toupper(study) %in% names(cohorts)) toupper(study) else
-    names(cohorts)[match(tolower(study), cohorts)]
-  if (is.na(code)) stop("Choose one CPTAC study: LUAD, LUSC or GBM.", call. = FALSE)
   if (!is.logical(rna) || length(rna) != 1L || is.na(rna) || !is.null(dim(rna))) {
     stop("Choose TRUE or FALSE for 'rna'.", call. = FALSE)
   }
+  if (tolower(study) == "normal") {
+    if (!missing(rna) && rna) stop("Same-sample RNA is available for CPTAC queries.", call. = FALSE)
+    return(protNormal(id, org, tissue))
+  }
+  if (org == "mouse") stop("Use study = 'normal' for mouse tissue queries.", call. = FALSE)
+  if (!is.null(tissue)) stop("Use 'tissue' with study = 'normal'.", call. = FALSE)
+  code <- if (toupper(study) %in% names(cohorts)) toupper(study) else
+    names(cohorts)[match(tolower(study), cohorts)]
+  if (is.na(code)) stop("Choose 'normal' or one CPTAC study: LUAD, LUSC or GBM.", call. = FALSE)
   study <- cohorts[[code]]
   genes <- mutPortalGenes(id)
   base <- "https://www.cbioportal.org/api/"

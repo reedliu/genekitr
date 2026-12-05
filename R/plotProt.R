@@ -1,11 +1,13 @@
-#' Plot paired RNA and protein abundance
+#' Plot tissue protein abundance or paired RNA and protein
 #'
-#' @param x A table from \code{genProt()} containing RNA measurements.
+#' @param x A normal tissue table or a CPTAC table with RNA from \code{genProt()}.
 #' @return A ggplot object for display, styling or export.
 #' @details Each point is one sample with both measurements. Panels show one
 #'   gene and sample type, with the number of paired samples over the number
 #'   available in the source table. Spearman rho is descriptive and is shown
 #'   when at least three paired samples are available and both measures vary.
+#'   Normal tissue plots show the source protein abundance in each tissue.
+#'   Missing values are marked NA. Mouse panels keep protein groups separate.
 #' @seealso \code{\link{genProt}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#plotprot}{Online function guide}
 #' @examples
@@ -16,6 +18,7 @@
 plotProt <- function(x) {
   fields <- c("gene", "sample", "sample_type", "rna", "protein")
   source <- attr(x, "provenance")
+  if (identical(source$study, "normal")) return(plotProtNormal(x, source))
   if (!is.data.frame(x) || !nrow(x) || !all(fields %in% names(x)) ||
       !is.numeric(x$rna) || !is.numeric(x$protein) ||
       anyNA(x[c("gene", "sample", "sample_type")]) || anyDuplicated(x[c("gene", "sample")])) {
@@ -48,4 +51,26 @@ plotProt <- function(x) {
     plotEvidenceTheme() +
     ggplot2::theme(strip.text = ggplot2::element_text(lineheight = 1.15, hjust = 0),
                    panel.spacing = grid::unit(11, "pt"))
+}
+
+plotProtNormal <- function(x, source) {
+  if (!is.data.frame(x) || !nrow(x) || !all(c("gene", "tissue", "protein") %in% names(x)) ||
+      !is.numeric(x$protein) || anyNA(x$tissue)) {
+    stop("Supply a normal tissue table from genProt().", call. = FALSE)
+  }
+  identifier <- x$protein_id %||% x$ensembl %||% rep(NA_character_, nrow(x))
+  x$panel <- ifelse(is.na(identifier), x$gene,
+                    ifelse(is.na(x$gene), identifier, paste(x$gene, identifier, sep = " | ")))
+  x$panel <- factor(x$panel, levels = unique(x$panel))
+  x$tissue <- factor(x$tissue, levels = rev(sort(unique(x$tissue))))
+  measured <- is.finite(x$protein)
+  ggplot2::ggplot(x, ggplot2::aes(y = .data$tissue)) +
+    ggplot2::geom_point(data = x[measured, , drop = FALSE], ggplot2::aes(x = .data$protein),
+                        colour = "#236079", size = 2) +
+    ggplot2::geom_text(data = x[!measured, , drop = FALSE], x = Inf, label = "NA",
+                       hjust = 1.2, size = 2.8, colour = "#627786") +
+    ggplot2::facet_wrap(ggplot2::vars(.data$panel), scales = "free_x") +
+    ggplot2::labs(title = "Protein abundance in normal tissues",
+                  subtitle = source$source, x = source$protein_unit, y = NULL) +
+    plotEvidenceTheme()
 }
