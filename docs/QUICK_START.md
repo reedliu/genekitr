@@ -385,11 +385,12 @@ The mouse plot aligns bulk forebrain ATAC peaks across the selected stages. Set 
 
 ```r
 links <- genLink(x)
-subset(links, element == "EH38E2925636")
-plotLink(links, element = paste0("EH38E292563", 5:7))
+subset(links, element == "EH38E2925636",
+       select = c(gene, priority, priority_gencode, tss_sensitive))
+plotLink(links, element = "EH38E2925636", annotation = "gencode")
 ```
 
-Use the human fetal OPC locus `x` from the example above. LOC124902502 has the nearest TSS. The recorded contact places TCF7L2 first for EH38E2925636. Use `attr(links, "evidence")` to inspect the contact bins and their overlap with each element. [Online function guide](https://reedliu.github.io/genekitr/reference.html#genlink)
+Use the human fetal OPC locus `x` from the example above. TCF7L2 ranks first with RefSeq. It ties with the nearby lncRNA when the GENCODE TSS places both candidates in the same contact bin. [Online function guide](https://reedliu.github.io/genekitr/reference.html#genlink)
 
 #### Look up expression for a gene list
 
