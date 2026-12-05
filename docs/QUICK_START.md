@@ -301,6 +301,17 @@ anyDuplicated(keep[c("sample_type", "patient")])
 
 In the example, the 439 eligible samples come from 437 patients. Each sample type has at most one sample per patient. Among metastases, 15 samples have only missense variants and 4 have a stop-gain or splice-site variant. The two primary-tumor variant groups have one sample each. These counts guide the descriptive comparison of RNA within each sample type. [Online function guide](https://reedliu.github.io/genekitr/reference.html#genmut)
 
+#### Match tumor methylation to RNA in the same samples
+
+```r
+x <- genMut("JAK1", study = "SKCM", expr = "CD274", meth = "cg02823866")
+m <- subset(x, sample_type == "Metastatic" & status != "not_profiled")
+with(m, cor(methylation_cg02823866, expression_CD274,
+            method = "spearman", use = "complete.obs"))
+```
+
+The result table links JAK1 mutation status, CD274 RNA and the selected CD274 probe by sample ID. Analyze primary tumors and metastases separately and check the probe's genomic annotation. [Online function guide](https://reedliu.github.io/genekitr/reference.html#genmut)
+
 #### Check regulatory evidence near a gene or peak
 
 ```r
