@@ -19,7 +19,8 @@ listBiosamples(
 \item{source}{Use \code{"gtex"}, \code{"fetal"}, \code{"immune"},
 \code{"cell"}, \code{"dice"}, or \code{"dev"} for expression atlases.
 Use \code{"qtl"} for eQTLs, \code{"bind"} for ChIP-Atlas, or
-\code{"reg"} for perturbations of a regulator.}
+\code{"reg"} for perturbations of a regulator, or \code{"region"} for
+available genomic region tracks and developmental stages.}
 
 \item{org}{Species, \code{"human"} or \code{"mouse"}.}
 
@@ -30,11 +31,12 @@ Use \code{"qtl"} for eQTLs, \code{"bind"} for ChIP-Atlas, or
 }
 \value{
 A data frame with the label (\code{name}), sample type and source.
-  Fetal atlas cell rows also identify their organ. Close spellings return
+  Fetal atlas cell rows identify their organ. Mouse region rows include
+  stages and ENCODE accessions. Close spellings return
   suggestions with a message. Some atlases download their reference on first use.
 }
 \description{
-Find labels to use in expression, eQTL, binding and perturbation queries.
+Find labels for expression, eQTL, binding, perturbation and region queries.
 }
 \examples{
 \donttest{

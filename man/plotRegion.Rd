@@ -14,7 +14,8 @@ plotRegion(x, query = NULL)
 \value{
 A ggplot object with genes, promoters and available regulatory
   tracks. Contact arcs connect the midpoints of the reported PLAC-seq
-  bins. Arc heights separate contacts visually.
+  bins. Arc heights separate contacts visually. Mouse forebrain ATAC
+  peaks appear on one track per requested developmental stage.
 }
 \description{
 Plot genomic coordinates and regulatory evidence

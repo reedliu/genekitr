@@ -4,7 +4,8 @@
 #' @param query Input label to use when \code{x} has multiple regions.
 #' @return A ggplot object with genes, promoters and available regulatory
 #'   tracks. Contact arcs connect the midpoints of the reported PLAC-seq
-#'   bins. Arc heights separate contacts visually.
+#'   bins. Arc heights separate contacts visually. Mouse forebrain ATAC
+#'   peaks appear on one track per requested developmental stage.
 #' @seealso \code{\link{genRegion}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#plotregion}{Online function guide}
 #' @examples
@@ -25,12 +26,19 @@ plotRegion <- function(x, query = NULL) {
   }
   win <- windows[match(query, windows$query), , drop = FALSE]
   data <- x[x$query == query, , drop = FALSE]
+  stages <- rev(provenance$forebrain$stage)
   palette <- c(Query = "#333D50", Gene = "#263748", Promoter = "#A9502D", cCRE = "#8B7D55",
-               `OPC ATAC` = "#39857C", `OPC cCRE` = "#566DA0", `OPC contact` = "#655489")
-  labels <- c(Query = "Input", Gene = "RefSeq genes", Promoter = "Promoters", cCRE = "ENCODE cCREs",
+               `OPC ATAC` = "#39857C", `OPC cCRE` = "#566DA0", `OPC contact` = "#655489",
+               stats::setNames(rep("#39857C", length(stages)), stages))
+  ccre_label <- if (identical(provenance$ccre, "ENCODE4 cCREregistry")) "ENCODE4 cCREs" else "ENCODE cCREs"
+  labels <- c(Query = "Input", Gene = "RefSeq genes", Promoter = "Promoters", cCRE = ccre_label,
               `OPC ATAC` = "OPC ATAC peaks", `OPC cCRE` = "OPC cCREs", `OPC contact` = "OPC PLAC-seq")
-  tracks <- names(palette)[names(palette) %in% data$type]
-  data$lane <- match(data$type, tracks)
+  if (length(stages)) labels <- c(labels, stats::setNames(paste0(stages, " ATAC"), stages))
+  data$track <- data$type
+  is_atac <- data$type == "ATAC peak"
+  if (any(is_atac)) data$track[is_atac] <- data$stage[is_atac]
+  tracks <- names(palette)[names(palette) %in% c(data$track, stages)]
+  data$lane <- match(data$track, tracks)
   intervals <- data[data$type != "OPC contact", , drop = FALSE]
   intervals$left <- pmax(intervals$start - 0.5, win$left - 0.5) / 1e6
   intervals$right <- pmin(intervals$end + 0.5, win$right + 0.5) / 1e6
@@ -55,7 +63,7 @@ plotRegion <- function(x, query = NULL) {
     ggplot2::geom_hline(yintercept = seq_along(tracks), colour = "#E4EBEF", linewidth = 0.30) +
     ggplot2::geom_rect(data = intervals,
       ggplot2::aes(xmin = .data$left, xmax = .data$right, ymin = .data$lane - 0.09,
-                   ymax = .data$lane + 0.09, fill = .data$type), show.legend = FALSE) +
+                   ymax = .data$lane + 0.09, fill = .data$track), show.legend = FALSE) +
     ggplot2::geom_text(data = gene, ggplot2::aes(x = (.data$left + .data$right) / 2,
       y = .data$lane + ifelse(.data$strand == "-", -0.32, 0.32),
       label = paste0(.data$gene, " (", .data$strand, ")")),
@@ -65,7 +73,8 @@ plotRegion <- function(x, query = NULL) {
                                limits = c(0.6, length(tracks) + 0.8), expand = ggplot2::expansion(mult = 0)) +
     ggplot2::coord_cartesian(xlim = c(win$left - 0.5, win$right + 0.5) / 1e6) +
     ggplot2::labs(title = query, subtitle = paste(c(provenance$assembly,
-                    if (!is.null(provenance$cell)) "Human midgestational neocortex"), collapse = " | "),
+                    if (identical(provenance$cell, "OPC")) "Human midgestational neocortex",
+                    if (length(stages)) "ENCODE mouse bulk forebrain"), collapse = " | "),
                   x = paste0(win$chr, " position (Mb)"), y = NULL) +
     plotEvidenceTheme() + ggplot2::theme(axis.ticks.y = ggplot2::element_blank(),
                                         axis.line.y = ggplot2::element_blank())

@@ -1,18 +1,20 @@
 #' List available tissues and cell types
 #'
-#' Find labels to use in expression, eQTL, binding and perturbation queries.
+#' Find labels for expression, eQTL, binding, perturbation and region queries.
 #' @param query Optional name or name fragment, such as \code{"liver"} or
 #'   \code{"T cell"}. Omit to list all names for the selected source.
 #' @param source Use \code{"gtex"}, \code{"fetal"}, \code{"immune"},
 #'   \code{"cell"}, \code{"dice"}, or \code{"dev"} for expression atlases.
 #'   Use \code{"qtl"} for eQTLs, \code{"bind"} for ChIP-Atlas, or
-#'   \code{"reg"} for perturbations of a regulator.
+#'   \code{"reg"} for perturbations of a regulator, or \code{"region"} for
+#'   available genomic region tracks and developmental stages.
 #' @param org Species, \code{"human"} or \code{"mouse"}.
 #' @param id Regulator symbol for \code{"bind"} or \code{"reg"}. For mouse
 #'   \code{"dev"}, supply a gene to list regions measured for it.
 #' @param window ChIP-Atlas TSS window in kb, one of 1, 5 or 10.
 #' @return A data frame with the label (\code{name}), sample type and source.
-#'   Fetal atlas cell rows also identify their organ. Close spellings return
+#'   Fetal atlas cell rows identify their organ. Mouse region rows include
+#'   stages and ENCODE accessions. Close spellings return
 #'   suggestions with a message. Some atlases download their reference on first use.
 #' @seealso \code{\link{genExpr}()}, \code{\link{genQtl}()},
 #'   \code{\link{genBind}()}, \code{\link{genReg}()}\cr
@@ -27,27 +29,32 @@
 listBiosamples <- function(query = NULL, source = "gtex", org = c("human", "mouse"),
                            id = NULL, window = 1) {
   org <- match.arg(org)
-  choices <- c("gtex", "fetal", "immune", "cell", "dice", "dev", "qtl", "bind", "reg")
+  choices <- c("gtex", "fetal", "immune", "cell", "dice", "dev", "qtl", "bind", "reg", "region")
   source <- match.arg(source, choices)
   if (!is.null(query) && (!is.character(query) || !length(query) || !is.null(dim(query)) ||
                          anyNA(query) || any(!nzchar(trimws(query))))) {
     stop("Supply a tissue or cell name in 'query'.", call. = FALSE)
   }
-  if (org == "mouse" && !source %in% c("immune", "dev", "qtl", "bind", "reg")) {
-    stop("For mouse, choose 'immune', 'dev', 'qtl', 'bind' or 'reg'.", call. = FALSE)
+  if (org == "mouse" && !source %in% c("immune", "dev", "qtl", "bind", "reg", "region")) {
+    stop("For mouse, choose 'immune', 'dev', 'qtl', 'bind', 'reg' or 'region'.", call. = FALSE)
   }
   table <- switch(source,
     qtl = biosampleRows(suppressMessages(genQtl(org = org))$tissue, "tissue", source),
     bind = biosampleRows(genBind(id, species = org, window = window)$cell, "biosample", source),
     reg = biosampleRows(regBiosamples(id, org), "biosample", source),
+    region = if (org == "human") biosampleRows("OPC", "cell type", "Published PLAC-seq study") else
+      data.frame(name = "forebrain", type = "bulk tissue", source = "ENCODE",
+                 regionForebrainCatalog(), row.names = NULL),
     exprBiosamples(source, org, id)
   )
   if (!is.null(query)) {
     keys <- biosampleKey(table$name)
+    stage_keys <- if (source == "region" && "stage" %in% names(table))
+      biosampleKey(paste(table$name, table$stage)) else keys
     labels <- unique(table$name)
     matches <- lapply(query, function(value) {
       key <- biosampleKey(value)
-      found <- if (nzchar(key)) which(grepl(key, keys, fixed = TRUE)) else integer()
+      found <- if (nzchar(key)) which(grepl(key, stage_keys, fixed = TRUE)) else integer()
       if (length(found)) return(found)
       suggestions <- biosampleSuggestions(key, labels, biosampleKey(labels))
       if (length(suggestions)) message("Showing close names for ", sQuote(value), ".")

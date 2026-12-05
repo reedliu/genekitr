@@ -9,7 +9,8 @@ genRegion(
   org = c("human", "mouse"),
   flank = 25000L,
   cell = NULL,
-  bed = FALSE
+  bed = FALSE,
+  stage = NULL
 )
 }
 \arguments{
@@ -21,10 +22,14 @@ genRegion(
 
 \item{flank}{Bases to include on each side of the input, default 25000.}
 
-\item{cell}{Use \code{"OPC"} for the published human midgestational
-neocortex oligodendrocyte precursor cell tracks.}
+\item{cell}{Use \code{"OPC"} for human fetal neocortex or \code{"forebrain"}
+for mouse ENCODE developmental ATAC-seq.}
 
 \item{bed}{Set to \code{TRUE} for zero-based, half-open data-frame input.}
+
+\item{stage}{Mouse forebrain stage or stages. Choose E11.5 through E16.5
+in one-day increments, or P0. Setting this argument selects forebrain.
+With \code{cell = "forebrain"} and no stage, all seven stages are queried.}
 }
 \value{
 A data frame with one-based, closed positions, feature types,
@@ -39,7 +44,10 @@ Find genes and regulatory evidence in a genomic region
 \details{
 RefSeq genes and transcript TSSs are obtained from UCSC. Promoters
   span 2 kb upstream and 500 bp downstream of each TSS on its strand.
-  Human queries include ENCODE3 candidate cis-regulatory elements (cCREs).
+  Human queries include ENCODE4 candidate cis-regulatory elements (cCREs).
+  Mouse forebrain rows give conservative IDR ATAC peak spans with their
+  developmental stage and experiment accession. These are bulk tissue
+  tracks. GRCm39 peaks retain a unique, reversible conversion from mm10.
   With \code{cell = "OPC"}, the first query downloads published processed
   ATAC, cCRE and PLAC-seq tracks. A contact is shown when one anchor
   overlaps a RefSeq TSS and the other overlaps a study cCRE, with both
@@ -52,7 +60,7 @@ RefSeq genes and transcript TSSs are obtained from UCSC. Promoters
 \donttest{
 genRegion("TCF7L2", cell = "OPC")
 genRegion("chr10:112945000-113031000", flank = 0, cell = "OPC")
-genRegion("Tcf7l2", org = "mouse")
+genRegion("Tcf7l2", org = "mouse", stage = c("E11.5", "E16.5", "P0"))
 }
 }
 \seealso{

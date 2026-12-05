@@ -7,6 +7,19 @@ test_that("BED and one-based inputs retain the same interval", {
                "Invalid chromosome or interval bounds")
 })
 
+test_that("mouse forebrain stages match the catalog and retain independent peaks", {
+  catalog <- listBiosamples(source = "region", org = "mouse")
+  expect_identical(listBiosamples("e16.5", "region", "mouse")$file, "ENCFF477UEA")
+  expect_identical(regionStages(c("p0", "e16.5", "P0"), TRUE), c("E16.5", "P0"))
+  expect_error(regionStages("E17.5", TRUE), "Unknown mouse forebrain stage")
+  tracks <- regionForebrainTracks()
+  expect_identical(names(tracks), catalog$stage)
+  x <- regionForebrainRows(tracks, "E16.5", "chr19", 55705188, 55947091)
+  expect_equal(nrow(x), 6L)
+  expect_true(all(x$source == "ENCODE ENCSR836PUC"))
+  expect_equal(nrow(regionForebrainRows(tracks, "P0", "chr19", 1L, 30L)), 0L)
+})
+
 test_that("promoter windows follow transcript strand and chromosome bounds", {
   transcripts <- data.frame(name2 = c("A", "B"), strand = c("+", "-"),
                             txStart = c(9, 500), txEnd = c(100, 900))

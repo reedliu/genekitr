@@ -5,9 +5,12 @@
 #'   \code{start} and \code{end} columns (such as ATAC-seq peak intervals).
 #' @param org Use \code{"human"} for GRCh38 or \code{"mouse"} for GRCm39.
 #' @param flank Bases to include on each side of the input, default 25000.
-#' @param cell Use \code{"OPC"} for the published human midgestational
-#'   neocortex oligodendrocyte precursor cell tracks.
+#' @param cell Use \code{"OPC"} for human fetal neocortex or \code{"forebrain"}
+#'   for mouse ENCODE developmental ATAC-seq.
 #' @param bed Set to \code{TRUE} for zero-based, half-open data-frame input.
+#' @param stage Mouse forebrain stage or stages. Choose E11.5 through E16.5
+#'   in one-day increments, or P0. Setting this argument selects forebrain.
+#'   With \code{cell = "forebrain"} and no stage, all seven stages are queried.
 #' @return A data frame with one-based, closed positions, feature types,
 #'   source and gene labels. For contact rows, `start` and `end` locate the
 #'   cCRE-overlapping bin. The `target_start` and `target_end` columns locate
@@ -15,7 +18,10 @@
 #'   The \code{regions} attribute records the display windows and assembly.
 #' @details RefSeq genes and transcript TSSs are obtained from UCSC. Promoters
 #'   span 2 kb upstream and 500 bp downstream of each TSS on its strand.
-#'   Human queries include ENCODE3 candidate cis-regulatory elements (cCREs).
+#'   Human queries include ENCODE4 candidate cis-regulatory elements (cCREs).
+#'   Mouse forebrain rows give conservative IDR ATAC peak spans with their
+#'   developmental stage and experiment accession. These are bulk tissue
+#'   tracks. GRCm39 peaks retain a unique, reversible conversion from mm10.
 #'   With \code{cell = "OPC"}, the first query downloads published processed
 #'   ATAC, cCRE and PLAC-seq tracks. A contact is shown when one anchor
 #'   overlaps a RefSeq TSS and the other overlaps a study cCRE, with both
@@ -29,20 +35,28 @@
 #' \donttest{
 #' genRegion("TCF7L2", cell = "OPC")
 #' genRegion("chr10:112945000-113031000", flank = 0, cell = "OPC")
-#' genRegion("Tcf7l2", org = "mouse")
+#' genRegion("Tcf7l2", org = "mouse", stage = c("E11.5", "E16.5", "P0"))
 #' }
 #' @export
-genRegion <- function(id, org = c("human", "mouse"), flank = 25000L, cell = NULL, bed = FALSE) {
+genRegion <- function(id, org = c("human", "mouse"), flank = 25000L, cell = NULL, bed = FALSE,
+                      stage = NULL) {
   org <- match.arg(org)
   if (!is.numeric(flank) || is.complex(flank) || length(flank) != 1L ||
       !is.finite(flank) || flank < 0 || flank != floor(flank)) {
     stop("Supply a nonnegative whole number of bases in 'flank'.", call. = FALSE)
   }
   if (!is.logical(bed) || length(bed) != 1L || is.na(bed)) stop("Choose TRUE or FALSE for 'bed'.", call. = FALSE)
-  if (!is.null(cell) && (!is.character(cell) || length(cell) != 1L || is.na(cell) ||
-      org != "human" || !tolower(trimws(cell)) %in% c("opc", "oligodendrocyte precursor cell"))) {
-    stop("Use cell = 'OPC' with the human midgestational neocortex tracks.", call. = FALSE)
+  if (!is.null(cell)) {
+    labels <- if (org == "human") "OPC" else "forebrain"
+    aliases <- if (org == "human") c(oligodendrocyteprecursorcell = "OPC")
+    guide <- paste0("listBiosamples(source = 'region', org = '", org, "')")
+    if (!is.character(cell) || length(cell) != 1L || is.na(cell) || !nzchar(trimws(cell))) {
+      stop("Supply one biosample name in 'cell'. Run ", guide, ".", call. = FALSE)
+    }
+    cell <- biosampleMatch(cell, labels, "Region biosample", guide, aliases = aliases)
   }
+  forebrain <- org == "mouse" && (!is.null(stage) || identical(cell, "forebrain"))
+  stages <- regionStages(stage, forebrain)
   assembly <- if (org == "human") "GRCh38" else "GRCm39"
   genome <- if (org == "human") "hg38" else "mm39"
   intervals <- regionInput(id, org, assembly, bed)
@@ -56,7 +70,8 @@ genRegion <- function(id, org = c("human", "mouse"), flank = 25000L, cell = NULL
   if (any(intervals$right - intervals$left + 1 > 5000000)) {
     stop("Keep each display window within 5 Mb. Reduce 'flank' or query a shorter interval.", call. = FALSE)
   }
-  study <- if (!is.null(cell)) regionOpcTracks()
+  study <- if (identical(cell, "OPC")) regionOpcTracks()
+  mouse_tracks <- if (forebrain) regionForebrainTracks()
   empty <- regionRows("", "", "", 1, 1, "")[FALSE, ]
   rows <- lapply(seq_len(nrow(intervals)), function(i) {
     query <- intervals[i, ]
@@ -66,24 +81,75 @@ genRegion <- function(id, org = c("human", "mouse"), flank = 25000L, cell = NULL
     raw_genes <- regionUcsc(genome, "ncbiRefSeq", chr, max(1, left - 2000), min(sizes[i], right + 2000))
     genes <- regionGenes(raw_genes, chr, left, right, sizes[i])
     ccre <- if (org == "human") {
-      data <- regionUcsc(genome, "encodeCcreCombined", chr, left, right)
+      data <- regionUcsc(genome, "cCREregistry", chr, left, right)
       if (nrow(data)) data <- data[data$chromStart < right & data$chromEnd >= left, , drop = FALSE]
       if (nrow(data)) regionRows("cCRE", data$name, chr, data$chromStart + 1, data$chromEnd,
-                                 "ENCODE3", classification = data$ccre)
+                                 "ENCODE4", classification = data$cCRE_class)
     }
     opc <- if (!is.null(study)) regionOpcRows(study, genes, chr, left, right)
+    atac <- if (forebrain) regionForebrainRows(mouse_tracks, stages, chr, left, right)
     result <- dplyr::bind_rows(empty, regionRows("Query", query$query, chr, query$start, query$end, "Input"),
-                               genes, ccre, opc)
+                               genes, ccre, opc, atac)
     result$query <- query$query
     result[c("query", setdiff(names(result), "query"))]
   })
   out <- dplyr::bind_rows(rows)
   attr(out, "regions") <- intervals
   attr(out, "provenance") <- list(assembly = assembly, genome = genome, genes = "UCSC ncbiRefSeq",
-    ccre = if (org == "human") "ENCODE3 encodeCcreCombined",
-    cell = if (!is.null(cell)) "OPC", study = if (!is.null(cell)) "10.1038/s41586-026-10987-6",
+    ccre = if (org == "human") "ENCODE4 cCREregistry",
+    cell = if (forebrain) "forebrain" else cell, study = if (!is.null(study)) "10.1038/s41586-026-10987-6",
+    forebrain = if (forebrain) regionForebrainCatalog()[stages, , drop = FALSE],
     retrieved = format(Sys.time(), "%Y-%m-%d", tz = "UTC"))
   out
+}
+
+regionForebrainCatalog <- function() {
+  stage <- c("E11.5", "E12.5", "E13.5", "E14.5", "E15.5", "E16.5", "P0")
+  data.frame(stage = stage, experiment = c("ENCSR273UFV", "ENCSR559FAJ", "ENCSR903GMO",
+    "ENCSR810HQR", "ENCSR976LWP", "ENCSR836PUC", "ENCSR310MLB"),
+    file = c("ENCFF337QKU", "ENCFF822ZQE", "ENCFF268NCW", "ENCFF776MOH", "ENCFF116TWU",
+             "ENCFF477UEA", "ENCFF624GUH"), row.names = stage)
+}
+
+regionStages <- function(stage, forebrain) {
+  if (!forebrain) {
+    if (!is.null(stage)) stop("'stage' is available for mouse forebrain.", call. = FALSE)
+    return(NULL)
+  }
+  choices <- regionForebrainCatalog()$stage
+  if (is.null(stage)) return(choices)
+  if (!is.character(stage) || !length(stage) || anyNA(stage) || !is.null(dim(stage))) {
+    stop("Supply mouse forebrain stage names such as 'E16.5' or 'P0'.", call. = FALSE)
+  }
+  stage <- toupper(trimws(stage))
+  if (any(!stage %in% choices)) {
+    stop("Unknown mouse forebrain stage. Choose ", paste(choices, collapse = ", "), ".", call. = FALSE)
+  }
+  choices[choices %in% stage]
+}
+
+regionForebrainTracks <- local({
+  tracks <- NULL
+  function() {
+    if (is.null(tracks)) {
+      path <- system.file("extdata", "region", "mouse-forebrain-atac.rds", package = "genekitr",
+                          mustWork = TRUE)
+      tracks <<- readRDS(path)
+    }
+    tracks
+  }
+})
+
+regionForebrainRows <- function(tracks, stages, chr, left, right) {
+  catalog <- regionForebrainCatalog()
+  dplyr::bind_rows(lapply(stages, function(stage) {
+    data <- tracks[[stage]]
+    data <- data[data$chr == chr & data$start <= right & data$end >= left, , drop = FALSE]
+    rows <- regionRows("ATAC peak", paste0(chr, ":", data$start, "-", data$end), chr,
+                       data$start, data$end, paste("ENCODE", catalog[stage, "experiment"]))
+    rows$stage <- rep(stage, nrow(rows))
+    rows
+  }))
 }
 
 regionInput <- function(id, org, assembly, bed) {
