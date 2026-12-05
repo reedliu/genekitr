@@ -272,15 +272,18 @@ genExpr("SPP1", atlas = "fetal", tissue = "Cerebrum")
 
 ## genContext — inspect evidence for one gene {#gencontext}
 
-Trace a gene through an enrichment result or collect public human evidence for that gene.
+Trace a gene through an enrichment result and look up its expression. Use the same atlas, tissue, cell and species names as in `genExpr()`.
 
 ```{r genecontext, eval=FALSE}
-context <- genContext("TP53", atlas = "gtex", literature = "glioblastoma")
-head(context$atlas$gtex$data)
+context <- genContext("TCF7L2", atlas = "dev", tissue = "occipital neocortex")
+head(context$atlas$dev$data)
+genContext("Mbp", atlas = "dev", org = "mouse")
 # With fit from cellEnrich(), use genContext(fit, gene_id = "7157").
 ```
 
-For `cellEnrich()` input, inspect `coverage` for observed and unresolved groups and `pathways` to see where the gene contributed. `atlas` holds requested public evidence and `literature` holds the matching PubMed search.
+For `cellEnrich()` input, inspect `coverage` for observed and unresolved groups and `pathways` to see where the gene contributed. `atlas` holds each expression table and its units. Check `status` to distinguish available data, no matching profile and a source error. Set `literature` to add a PubMed search.
+
+For TCGA, `study = "SKCM"` gives the same Xena group summaries as `genExpr(..., output = "full")`. A full cBioPortal study ID such as `skcm_tcga_pan_can_atlas_2018` gives sample and patient IDs with RSEM values. Omitting `study` in a legacy TCGA call selects cBioPortal BRCA.
 
 ## genQtl — find variants associated with expression {#genqtl}
 

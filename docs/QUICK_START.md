@@ -206,6 +206,19 @@ context$atlas$tcga$summary
 
 Use `genContext("FOXP3", atlas = "immune")` to query the Human Protein Atlas Blood Atlas.
 
+#### Check expression for a developmental candidate
+
+Find candidates supported by fetal OPC chromatin contacts, then check the developmental expression of one of those genes in BrainSpan.
+
+```r
+locus <- genRegion("chr10:112945000-113031000", flank = 0, cell = "OPC")
+unique(subset(locus, type == "OPC contact")$gene)
+brain <- genContext("TCF7L2", atlas = "dev", tissue = "occipital neocortex")
+head(brain$atlas$dev$data)
+```
+
+BrainSpan measures tissue-level RNA across ages. The contact track comes from fetal OPC samples in a separate study. [Region and contact guide](https://reedliu.github.io/genekitr/reference.html#genregion)
+
 #### Find tissue and cell names
 
 ```r
@@ -252,6 +265,15 @@ genGwas("rs174546", n = 5, output = "full")
 Use the study accession and PMID to trace each human trait association. [Online function guide](https://reedliu.github.io/genekitr/reference.html#gengwas)
 
 #### Match TCGA mutations to expression by sample
+
+Check how `CD274` expression is distributed across SKCM sample types, then retrieve the RNA and `JAK1` mutation status from the same TCGA samples.
+
+```r
+context <- genContext("CD274", atlas = "tcga", study = "SKCM")
+context$atlas$tcga$data
+```
+
+The context table uses Xena. Use the following cBioPortal sample table for mutation-stratified comparisons.
 
 ```r
 genMut(c("JAK1", "JAK2", "B2M"), study = "SKCM")

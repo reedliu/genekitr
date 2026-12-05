@@ -1873,16 +1873,24 @@ uses <code>log2(TPM + 0.001)</code> and the Xena Pan-Cancer Atlas uses
 <div id="gencontext" class="section level2" number="2.3">
 <h2><span class="header-section-number">2.3</span> genContext — inspect
 evidence for one gene</h2>
-<p>Trace a gene through an enrichment result or collect public human
-evidence for that gene.</p>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>context <span class="ot">&lt;-</span> <span class="fu">genContext</span>(<span class="st">&quot;TP53&quot;</span>, <span class="at">atlas =</span> <span class="st">&quot;gtex&quot;</span>, <span class="at">literature =</span> <span class="st">&quot;glioblastoma&quot;</span>)</span>
-<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="fu">head</span>(context<span class="sc">$</span>atlas<span class="sc">$</span>gtex<span class="sc">$</span>data)</span>
-<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="co"># With fit from cellEnrich(), use genContext(fit, gene_id = &quot;7157&quot;).</span></span></code></pre></div>
+<p>Trace a gene through an enrichment result and look up its expression.
+Use the same atlas, tissue, cell and species names as in
+<code>genExpr()</code>.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>context <span class="ot">&lt;-</span> <span class="fu">genContext</span>(<span class="st">&quot;TCF7L2&quot;</span>, <span class="at">atlas =</span> <span class="st">&quot;dev&quot;</span>, <span class="at">tissue =</span> <span class="st">&quot;occipital neocortex&quot;</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="fu">head</span>(context<span class="sc">$</span>atlas<span class="sc">$</span>dev<span class="sc">$</span>data)</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="fu">genContext</span>(<span class="st">&quot;Mbp&quot;</span>, <span class="at">atlas =</span> <span class="st">&quot;dev&quot;</span>, <span class="at">org =</span> <span class="st">&quot;mouse&quot;</span>)</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="co"># With fit from cellEnrich(), use genContext(fit, gene_id = &quot;7157&quot;).</span></span></code></pre></div>
 <p>For <code>cellEnrich()</code> input, inspect <code>coverage</code>
 for observed and unresolved groups and <code>pathways</code> to see
-where the gene contributed. <code>atlas</code> holds requested public
-evidence and <code>literature</code> holds the matching PubMed
-search.</p>
+where the gene contributed. <code>atlas</code> holds each expression
+table and its units. Check <code>status</code> to distinguish available
+data, no matching profile and a source error. Set
+<code>literature</code> to add a PubMed search.</p>
+<p>For TCGA, <code>study = &quot;SKCM&quot;</code> gives the same Xena group
+summaries as <code>genExpr(..., output = &quot;full&quot;)</code>. A full
+cBioPortal study ID such as <code>skcm_tcga_pan_can_atlas_2018</code>
+gives sample and patient IDs with RSEM values. Omitting
+<code>study</code> in a legacy TCGA call selects cBioPortal BRCA.</p>
 </div>
 <div id="genqtl" class="section level2" number="2.4">
 <h2><span class="header-section-number">2.4</span> genQtl — find
