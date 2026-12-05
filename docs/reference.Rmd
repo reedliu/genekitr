@@ -573,6 +573,41 @@ ggplot2::ggsave("Tcf7l2-forebrain.pdf", plotRegion(m), device = grDevices::cairo
 
 Mouse tracks show the positions of peaks reported for each developmental stage. A track marked (0) has no returned features in the window. Narrow windows use base-pair coordinates on the plot axis.
 
+## genLink — prioritize genes for regulatory elements {#genlink}
+
+Which gene would you measure after perturbing an accessible element? Compare the nearest promoter with an available cell-matched contact track. Reuse a locus you already queried with `genRegion()`.
+
+```{r genlink, eval=FALSE}
+locus <- genRegion("chr10:112945000-113031000", flank = 0, cell = "OPC")
+links <- genLink(locus)
+subset(links, element == "EH38E2925636")
+subset(attr(links, "evidence"), element == "EH38E2925636")
+```
+
+The result gives one row per query, element and candidate gene. `nearest` uses the distance from the element midpoint to the closest TSS of each gene. `priority = 1` includes every candidate with a recorded contact. Candidates without a contact record are ordered by distance. The evidence attribute gives the coordinates of both contact bins, the supported TSS and the number of bases of overlap with the element. The provenance attribute gives the assembly, cell context and study.
+
+Here, LOC124902502 has the nearest TSS. The public fetal OPC contact track connects the bin containing EH38E2925636 and EH38E2925637 to the TCF7L2 promoter bin. EH38E2925635 crosses a boundary and retains both candidates. The contacts use 2 kb bins. Compare both transcripts in a functional assay to test target specificity. A row marked `No record` means no matching contact in the retrieved window. `Unavailable` means the query has no contact track. [Fetal neocortex study](https://doi.org/10.1038/s41586-026-10987-6)
+
+```{r genlink-mouse, eval=FALSE}
+m <- genRegion("Tcf7l2", org = "mouse", stage = c("E11.5", "E16.5", "P0"))
+head(genLink(m))
+```
+
+The mouse example uses GRCm39 ENCODE forebrain ATAC peaks and ranks the returned genes by distance. See `source` for the ENCODE accessions.
+
+## plotLink — compare distance and contact across candidates {#plotlink}
+
+```{r plotlink, eval=FALSE}
+p <- plotLink(links, element = paste0("EH38E292563", 5:7))
+p
+ggplot2::ggsave("TCF7L2-candidates.pdf", p, device = grDevices::cairo_pdf,
+                width = 7, height = 3.6)
+```
+
+The ring marks the nearest TSS. The point shape gives the contact status. Use `element` to choose the elements to display, or subset the input to show a smaller set of candidates.
+
+![Nearest TSS and reported human fetal OPC contacts for three regulatory elements near TCF7L2.](tcf7l2-target-candidates.png)
+
 ## plotGwas — display the reported traits for a variant {#plotgwas}
 
 ```{r plotgwas, eval=FALSE}

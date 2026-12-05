@@ -381,6 +381,16 @@ plotRegion(m)
 
 The mouse plot aligns bulk forebrain ATAC peaks across the selected stages. Set `region = "forebrain"` to see all seven stages. [Online function guide](https://reedliu.github.io/genekitr/reference.html#genregion)
 
+#### Prioritize candidate target genes for a regulatory element
+
+```r
+links <- genLink(x)
+subset(links, element == "EH38E2925636")
+plotLink(links, element = paste0("EH38E292563", 5:7))
+```
+
+Use the human fetal OPC locus `x` from the example above. LOC124902502 has the nearest TSS. The recorded contact places TCF7L2 first for EH38E2925636. Use `attr(links, "evidence")` to inspect the contact bins and their overlap with each element. [Online function guide](https://reedliu.github.io/genekitr/reference.html#genlink)
+
 #### Look up expression for a gene list
 
 Every `genExpr()` call returns a data frame. The default `output = "simple"` gives expression values and group labels. Use `output = "full"` for available group statistics such as quartiles and sample counts. The table includes developmental stage when the atlas measures it and the original ID when it differs from the reported gene. The console reports the source and expression unit.
