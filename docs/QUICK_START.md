@@ -312,6 +312,8 @@ with(m, cor(methylation_cg02823866, expression_CD274,
 
 The result table links JAK1 mutation status, CD274 RNA and the selected CD274 probe by sample ID. Analyze primary tumors and metastases separately and check the probe's genomic annotation. [Online function guide](https://reedliu.github.io/genekitr/reference.html#genmut)
 
+Add `cna = "CD274"` to the same call for a `cna_CD274` column with GISTIC calls from −2 (deep deletion) to 2 (amplification). Check the available calls by sample type with `with(x, table(sample_type, is.na(cna_CD274)))`. [Online function guide](https://reedliu.github.io/genekitr/reference.html#genmut)
+
 #### Check regulatory evidence near a gene or peak
 
 ```r
