@@ -1,11 +1,19 @@
 test_that("genMut uses profiling flags and joins expression by sample", {
+  study <- "skcm_tcga_pan_can_atlas_2018"
+  gistic <- paste0(study, "_gistic")
+  cna <- data.frame(sampleId = c("S4", "S2", "S1"), patientId = c("P3", "P1", "P1"),
+                    entrezGeneId = 29126L, value = c(1, -2, 0))
   samples <- data.frame(sampleId = c("S1", "S2", "S3", "S4"),
                         patientId = c("P1", "P1", "P2", "P3"), sampleType = "Metastatic")
   panel <- data.frame(sampleId = c("S4", "S3", "S1", "S2"), profiled = c(FALSE, TRUE, TRUE, TRUE))
   local_mocked_bindings(
     contextJson = function(url, query) {
       if (endsWith(url, "/samples")) return(samples)
-      list(studyId = "skcm_tcga_pan_can_atlas_2018", molecularAlterationType = "MUTATION_EXTENDED",
+      if (endsWith(url, gistic)) {
+        return(list(studyId = study, molecularProfileId = gistic,
+                    molecularAlterationType = "COPY_NUMBER_ALTERATION", datatype = "DISCRETE"))
+      }
+      list(studyId = study, molecularAlterationType = "MUTATION_EXTENDED",
            description = "Mutation data from whole exome sequencing.")
     },
     exprPortalPost = function(path, payload, query = NULL) {
@@ -18,6 +26,10 @@ test_that("genMut uses profiling flags and joins expression by sample", {
         if (!3716L %in% payload$entrezGeneIds) return(list())
         return(data.frame(sampleId = "S2", entrezGeneId = 3716L, proteinChange = c("E1*", "A2V"),
                           ncbiBuild = "GRCh37"))
+      }
+      if (grepl(gistic, path, fixed = TRUE)) {
+        expect_identical(payload$sampleListId, paste0(study, "_cna"))
+        return(cna)
       }
       data.frame(sampleId = c("S4", "S2", "S1"), patientId = c("P3", "P1", "P1"),
                  entrezGeneId = 29126L, value = c(7, 2, 1))
@@ -33,6 +45,12 @@ test_that("genMut uses profiling flags and joins expression by sample", {
   expect_identical(rows$status, c("no_mutation_reported", "mutation_reported", "no_mutation_reported", "not_profiled"))
   expect_identical(rows$expression_CD274, c(1, 2, NA_real_, 7))
   expect_identical(rows$patient, samples$patientId)
+  joined <- genMut("JAK1", expr = "CD274", cna = "CD274")
+  expect_identical(joined$cna_CD274, c(0, -2, NA_real_, 1))
+  expect_identical(joined$expression_CD274, rows$expression_CD274)
+  expect_identical(attr(joined, "provenance")$cna_profile, gistic)
+  cna$value[1] <- 3
+  expect_error(genMut("JAK1", cna = "CD274"), "invalid GISTIC")
   panel <- panel[-1L, ]
   expect_error(genMut("JAK1"), "incomplete mutation profiling information")
 })

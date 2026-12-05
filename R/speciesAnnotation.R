@@ -33,7 +33,7 @@ speciesAnnotationCatalog <- local({
 speciesAnnotation <- local({
   loaded <- NULL
   function(org, hgVersion) {
-    shared_url <- getOption("genekitr.annotation_manifest_url")
+    shared_url <- annotationManifestURL()
     if (hgVersion != "v38" || !is.character(shared_url) || length(shared_url) != 1L ||
         is.na(shared_url) || !grepl("^https://[^?#[:space:]]+/genes/latest\\.json$", shared_url)) {
       return(NULL)

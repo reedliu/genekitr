@@ -1,4 +1,5 @@
 test_that("unique conversion prefers a supported human symbol without displacing an old alias", {
+  withr::local_options(list(genekitr.annotation_manifest_url = FALSE))
   skip_if_not("package:genekitr" %in% search())
   skip_if_not(exists("local_mocked_bindings", asNamespace("testthat"), inherits = FALSE))
   anno <- data.frame(
@@ -44,11 +45,14 @@ test_that("shared gene annotation preserves input rows and binds coordinates by 
                "drerio\t30590\t\tfixture\t\t\t\t\t\t\t\t\t"), info)
   version <- list(date = "2026-12-01", version = "fixture", gene_info_sha256 = "fixture")
   testthat::local_mocked_bindings(
-    sharedAnnotation = function(url) list(path = ref, release = version),
+    sharedAnnotation = function(url) {
+      expect_match(url, "/genes/latest.json", fixed = TRUE)
+      list(path = ref, release = version)
+    },
     mapEnsOrg = function(...) "hsapiens",
     .package = "genekitr"
   )
-  old <- options(genekitr.annotation_manifest_url = "https://genekitr-test.invalid/latest.json",
+  old <- options(genekitr.annotation_manifest_url = NULL,
                  genekitr.entrez_reference = NULL)
   on.exit(options(old), add = TRUE)
 
@@ -100,6 +104,7 @@ test_that("genInfo standardizes legacy fields and retains summaries on request",
 })
 
 test_that("OrgDb supplements only missing targets and exposes unresolved ties", {
+  withr::local_options(list(genekitr.annotation_manifest_url = FALSE))
   skip_if_not("package:genekitr" %in% search())
   skip_if_not(exists("local_mocked_bindings", asNamespace("testthat"), inherits = FALSE))
   calls <- list()
@@ -275,6 +280,7 @@ test_that("nomenclature alias policy retains historical ties with stable ID prec
                         alias_policy = "nomenclature", unique = FALSE)
   expect_setequal(candidates$entrezid, c("10", "20"))
   expect_identical(transId("Old", "entrez", entrez_reference = path)$entrezid, "30")
+  withr::local_options(list(genekitr.annotation_manifest_url = FALSE))
   expect_error(transId("Old", "entrez", alias_policy = "nomenclature"), "requires")
 })
 

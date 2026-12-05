@@ -1,17 +1,18 @@
 #' Find somatic mutations in TCGA cohorts
 #'
-#' Query cBioPortal PanCancer Atlas mutation profiles and match RNA expression
-#' and DNA methylation by sample.
+#' Query cBioPortal PanCancer Atlas mutation profiles and match RNA expression,
+#' DNA methylation and gene-level copy number by sample.
 #' @param id One or more official human gene symbols.
 #' @param study TCGA cancer code, such as \code{"SKCM"} or \code{"LUAD"},
 #'   or the corresponding cBioPortal PanCancer Atlas study ID. Defaults to SKCM.
 #' @param output Use \code{"simple"} for mutation frequencies,
 #'   \code{"full"} for individual variant records or \code{"samples"} for
-#'   sample-level mutation status. Supplying \code{expr} or \code{meth} defaults to
+#'   sample-level mutation status. Supplying \code{expr}, \code{meth} or \code{cna} defaults to
 #'   \code{"samples"}.
 #' @param expr Optional gene symbols for same-sample RNA expression.
 #' @param meth Optional HM450 probe IDs such as \code{"cg02823866"} for
 #'   same-sample DNA methylation.
+#' @param cna Optional gene symbols for same-sample GISTIC copy-number calls.
 #' @return A data frame. The simple table counts samples with a reported
 #'   mutation among samples marked as profiled. Full output includes protein
 #'   changes, variant classes, alleles and the source assembly. Sample output
@@ -20,6 +21,9 @@
 #'   and uses the source batch-normalized RSEM values. Missing RNA is \code{NA}.
 #'   Each HM450 column is named \code{methylation_PROBE} and gives the source
 #'   beta value from 0 to 1. Missing probe measurements are \code{NA}.
+#'   Each GISTIC column is named \code{cna_GENE}. Values from -2 to 2 denote
+#'   deep deletion, shallow deletion, neutral call, gain and amplification.
+#'   Missing copy-number calls are \code{NA}.
 #' @details Use TCGA PanCancer Atlas whole-exome profiles. The denominator is
 #'   the study's sample-level mutation profiling status. Locus-level coverage
 #'   and functional impact require separate evidence. The sample table retains
@@ -33,24 +37,27 @@
 #' genMut(c("JAK1", "JAK2", "B2M"))
 #' genMut("JAK1", expr = "CD274")
 #' genMut("JAK1", expr = "CD274", meth = "cg02823866")
+#' genMut("JAK1", expr = "CD274", meth = "cg02823866", cna = "CD274")
 #' }
 #' @export
 genMut <- function(id, study = "SKCM", output = c("simple", "full", "samples"), expr = NULL,
-                   meth = NULL) {
+                   meth = NULL, cna = NULL) {
   if (!is.character(study) || length(study) != 1L || is.na(study) || !is.null(dim(study))) {
     stop("Supply one TCGA cancer code or PanCancer Atlas study ID.", call. = FALSE)
   }
   study <- tolower(trimws(study))
   if (grepl("^[a-z]{2,5}$", study)) study <- paste0(study, "_tcga_pan_can_atlas_2018")
   if (!isExprPortalStudy(study)) stop("Supply a TCGA PanCancer Atlas study, such as 'SKCM'.", call. = FALSE)
-  add_measurements <- !is.null(expr) || !is.null(meth)
+  add_measurements <- !is.null(expr) || !is.null(meth) || !is.null(cna)
   if (missing(output) && add_measurements) output <- "samples"
   output <- match.arg(output)
   if (!is.null(expr) && output != "samples") stop("Use 'samples' to add RNA expression.", call. = FALSE)
   if (!is.null(meth) && output != "samples") stop("Use 'samples' to add DNA methylation.", call. = FALSE)
+  if (!is.null(cna) && output != "samples") stop("Use 'samples' to add copy-number calls.", call. = FALSE)
   if (!is.null(meth)) meth <- mutMethylationProbes(meth)
   genes <- mutPortalGenes(id)
   expression_genes <- if (!is.null(expr)) mutPortalGenes(expr)
+  copy_genes <- if (!is.null(cna)) mutPortalGenes(cna)
 
   get <- function(path, query = NULL) contextJson(paste0("https://www.cbioportal.org/api/", path), query)
   mutation_profile <- paste0(study, "_mutations")
@@ -115,6 +122,17 @@ genMut <- function(id, study = "SKCM", output = c("simple", "full", "samples"), 
     provenance$methylation_profile <- profile_id
     provenance$methylation_unit <- "HM450 beta value (0–1)"
   }
+  if (!is.null(copy_genes)) {
+    gistic <- paste0(study, "_gistic")
+    profile <- get(paste0("molecular-profiles/", gistic))
+    if (!identical(profile$studyId, study) || !identical(profile$molecularProfileId, gistic) ||
+        !identical(profile$molecularAlterationType, "COPY_NUMBER_ALTERATION") ||
+        !identical(profile$datatype, "DISCRETE")) {
+      stop("The study has no supported GISTIC copy-number profile.", call. = FALSE)
+    }
+    result <- mutAddGeneValues(result, copy_genes, gistic, samples, paste0(study, "_cna"), "cna_")
+    provenance$cna_profile <- gistic
+  }
   attr(result, "provenance") <- provenance
   result
 }
@@ -155,17 +173,28 @@ mutVariantTable <- function(mutations, genes, samples) {
 }
 
 mutAddExpression <- function(result, genes, profile, samples) {
+  mutAddGeneValues(result, genes, profile, samples, profile, "expression_")
+}
+
+mutAddGeneValues <- function(result, genes, profile, samples, sample_list, prefix) {
+  datatype <- if (prefix == "cna_") "GISTIC copy-number" else "RNA"
   rows <- mutPortalRows(paste0("molecular-profiles/", profile, "/molecular-data/fetch"),
-                        profile, genes$entrezGeneId)
+                        sample_list, genes$entrezGeneId)
   if (NROW(rows) && (!all(c("sampleId", "patientId", "entrezGeneId", "value") %in% names(rows)) ||
       any(!rows$sampleId %in% samples$sampleId) || any(!rows$entrezGeneId %in% genes$entrezGeneId) ||
       any(rows$patientId != samples$patientId[match(rows$sampleId, samples$sampleId)], na.rm = TRUE) ||
       anyDuplicated(rows[c("sampleId", "entrezGeneId")]))) {
-    stop("cBioPortal RNA data do not match the requested study and sample identifiers.", call. = FALSE)
+    stop("cBioPortal ", datatype, " data do not match the requested study and sample identifiers.",
+         call. = FALSE)
+  }
+  if (prefix == "cna_" && NROW(rows) &&
+      (anyNA(rows$patientId) ||
+       !is.numeric(rows$value) || any(!is.na(rows$value) & !rows$value %in% (-2:2)))) {
+    stop("cBioPortal returned invalid GISTIC copy-number calls.", call. = FALSE)
   }
   for (i in seq_len(nrow(genes))) {
     selected <- which(rows[["entrezGeneId"]] == genes$entrezGeneId[i])
-    column <- paste0("expression_", genes$hugoGeneSymbol[i])
+    column <- paste0(prefix, genes$hugoGeneSymbol[i])
     result[[column]] <- (rows[["value"]] %||% NA_real_)[selected[match(result$sample, rows[["sampleId"]][selected])]]
   }
   result

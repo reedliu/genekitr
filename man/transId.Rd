@@ -109,9 +109,9 @@ With a mouse reference, unresolved preferred conflicts and missing Entrez
 targets have dedicated statuses. The audit identifies preferred and selected
 candidates by original row, including lower-ranked evidence. Set
 \code{unique = FALSE} to return all known preferred candidates.
-With \code{options(genekitr.annotation_manifest_url = ...)}, supported
-species use the same published annotation as \code{genInfo()} for all four
-output types. A supplied local reference takes precedence. The result has
+Supported species use the same versioned annotation as \code{genInfo()}
+for all four output types. The first lookup may download the reference.
+A supplied local reference takes precedence. The result has
 an \code{annotation_version} attribute.
 GO and KEGG pathway membership comes from \pkg{geneset}. Generic KEGG
 IDs such as \code{map04110} are resolved for the selected species.

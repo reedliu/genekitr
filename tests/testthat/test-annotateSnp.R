@@ -45,6 +45,7 @@ test_that("genInfo routes lowercase rsIDs while retaining gene symbols such as R
   expect_false("transcript" %in% names(result))
   detailed <- genInfo(ids, keepNA = FALSE, fields = "all")
   expect_identical(detailed$transcript, rep(c("ENST1", "ENST2", "ENST1"), 3))
+  withr::local_options(list(genekitr.annotation_manifest_url = FALSE))
   expect_identical(genInfo("RS1")$symbol, "RS1")
   expect_error(genInfo(c("RS1", "rs429358")), "separate genInfo")
 })

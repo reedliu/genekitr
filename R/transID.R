@@ -71,9 +71,9 @@
 #' targets have dedicated statuses. The audit identifies preferred and selected
 #' candidates by original row, including lower-ranked evidence. Set
 #' \code{unique = FALSE} to return all known preferred candidates.
-#' With \code{options(genekitr.annotation_manifest_url = ...)}, supported
-#' species use the same published annotation as \code{genInfo()} for all four
-#' output types. A supplied local reference takes precedence. The result has
+#' Supported species use the same versioned annotation as \code{genInfo()}
+#' for all four output types. The first lookup may download the reference.
+#' A supplied local reference takes precedence. The result has
 #' an \code{annotation_version} attribute.
 #' GO and KEGG pathway membership comes from \pkg{geneset}. Generic KEGG
 #' IDs such as \code{map04110} are resolved for the selected species.
@@ -166,7 +166,10 @@ convertGeneIds <- function(id, transTo, org, unique, keepNA, hgVersion, fallback
 
   if (configured && is.null(mouse_reference)) {
     manifest_url <- sharedAnnotationURL(org, hgVersion)
-    if (!is.null(manifest_url) && is.null(getOption("genekitr.entrez_reference"))) {
+    use_custom_entrez <- is.null(getOption("genekitr.annotation_manifest_url")) &&
+      !is.null(getOption("genekitr.entrez_manifest_url")) &&
+      length(transTo) == 1L && transTo %in% c("entrezid", "uniprot")
+    if (!is.null(manifest_url) && !use_custom_entrez && is.null(getOption("genekitr.entrez_reference"))) {
       if (fallback == "orgdb" && !org %in% c("hsapiens", "mmusculus")) {
         stop("'fallback = orgdb' supports human and mouse references.", call. = FALSE)
       }

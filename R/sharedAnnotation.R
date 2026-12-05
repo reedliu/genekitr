@@ -1,6 +1,12 @@
+annotationManifestURL <- function() {
+  url <- getOption("genekitr.annotation_manifest_url",
+                   paste0(web.url, "/info/gene/v2/staging/genes/latest.json"))
+  if (!identical(url, FALSE)) url
+}
+
 sharedAnnotationURL <- function(org, hgVersion) {
   if (hgVersion == "v38" && org %in% names(entrezEnsemblPrefixes)) {
-    getOption("genekitr.annotation_manifest_url")
+    annotationManifestURL()
   }
 }
 

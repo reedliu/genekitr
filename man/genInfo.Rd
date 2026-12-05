@@ -46,6 +46,7 @@ Query gene IDs and lowercase rsIDs separately.
   Use \code{hgVersion} to select the human assembly. Gene information
   depends on the reference for the selected species and build. When
   available, the \code{annotation_version} attribute identifies the reference.
+  The first lookup may download the versioned annotation.
   Use \code{annotateSnp()} for a variant consequence table or \code{explainBio()}
   for a short gene explanation.
 }
