@@ -57,7 +57,7 @@ plotRegion <- function(x, query = NULL) {
       ggplot2::aes(xmin = .data$left, xmax = .data$right, ymin = .data$lane - 0.09,
                    ymax = .data$lane + 0.09, fill = .data$type), show.legend = FALSE) +
     ggplot2::geom_text(data = gene, ggplot2::aes(x = (.data$left + .data$right) / 2,
-      y = .data$lane + ifelse(.data$strand == "-", -0.25, 0.25),
+      y = .data$lane + ifelse(.data$strand == "-", -0.32, 0.32),
       label = paste0(.data$gene, " (", .data$strand, ")")),
       colour = "#263748", size = 3, check_overlap = TRUE) +
     ggplot2::scale_fill_manual(values = palette) +
