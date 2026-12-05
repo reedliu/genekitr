@@ -9,7 +9,8 @@ listBiosamples(
   source = "gtex",
   org = c("human", "mouse"),
   id = NULL,
-  window = 1
+  window = 1,
+  condition = NULL
 )
 }
 \arguments{
@@ -20,7 +21,8 @@ listBiosamples(
 \code{"cell"}, \code{"dice"}, or \code{"dev"} for expression atlases.
 Use \code{"qtl"} for eQTLs, \code{"bind"} for ChIP-Atlas, or
 \code{"reg"} for perturbations of a regulator, or \code{"region"} for
-available genomic region tracks and developmental stages.}
+available genomic region tracks and developmental stages.
+Use \code{"prot"} for protein tissues and disease comparisons.}
 
 \item{org}{Species, \code{"human"} or \code{"mouse"}.}
 
@@ -28,6 +30,9 @@ available genomic region tracks and developmental stages.}
 \code{"dev"}, supply a gene to list regions measured for it.}
 
 \item{window}{ChIP-Atlas TSS window in kb, one of 1, 5 or 10.}
+
+\item{condition}{With \code{source = "prot"}, choose \code{"normal"} for
+the tissue reference or \code{"disease"} for published comparisons.}
 }
 \value{
 A data frame with the label (\code{name}), sample type and source.

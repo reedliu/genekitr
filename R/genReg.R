@@ -18,6 +18,7 @@
 #'   Human queries can combine both sources. A configured local reference
 #'   supplies its own source.
 #' @param species Organism, \code{"human"} (default) or \code{"mouse"}. Mouse queries use KnockTF.
+#' @param org Species, an alias for \code{species}.
 #' @param progress Show download progress. Defaults to interactive R sessions.
 #'
 #' @return A data frame. \code{"simple"} summarizes each gene and regulator pair.
@@ -96,8 +97,8 @@
 genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05,
                    direction = c("both", "upstream", "downstream"),
                    source = c("all", "gpsadb", "knocktf"), species = c("human", "mouse"),
-                   progress = interactive()) {
-  species <- match.arg(species)
+                   progress = interactive(), org = NULL) {
+  species <- biosampleOrg(species, org, missing(species))
   source <- match.arg(source)
   if (species == "mouse" && source == "gpsadb") {
     stop("Use the KnockTF source for mouse queries.", call. = FALSE)

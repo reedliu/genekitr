@@ -12,7 +12,8 @@ genExpr(
   tissue = NULL,
   org = "human",
   output = "simple",
-  cell = NULL
+  cell = NULL,
+  condition = NULL
 )
 
 geneExpr(
@@ -22,7 +23,8 @@ geneExpr(
   tissue = NULL,
   org = "human",
   output = "simple",
-  cell = NULL
+  cell = NULL,
+  condition = NULL
 )
 }
 \arguments{
@@ -54,6 +56,12 @@ The former \code{"list"} option now returns the full table.}
 
 \item{cell}{Optional cell names for \code{"immune"}, \code{"cell"},
 \code{"dice"} or \code{"fetal"}. Use \code{listBiosamples()} to find labels.}
+
+\item{condition}{Optional sample filter for GTEx and cancer sources.
+Use \code{"normal"} for the normal reference, \code{"adjacent"} for
+tumor-adjacent tissue, or \code{"tumor"} for tumor samples.
+\code{"disease"} also selects tumor samples in these cancer sources.
+Filtered results use one row per reported sample group.}
 }
 \value{
 A data frame. In \code{"simple"} and \code{"full"}, \code{group}

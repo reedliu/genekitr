@@ -52,7 +52,7 @@ exprSimpleContrast <- function(contrast) {
 exprProfileTable <- function(data, providers, full = FALSE) {
   columns <- c("gene", "atlas", intersect("tissue", names(data)), "group")
   if (any(providers %in% c("dev", "mouse_dev"))) columns <- c(columns, "stage")
-  context <- c("region_id", "cohort", "sample_type")
+  context <- c("region_id", "cohort", "condition", "sample_type")
   if (full) context <- c(context, "region_acronym", "age_days")
   columns <- c(columns, intersect(context, names(data)), "expression",
                intersect("detected_fraction", names(data)))

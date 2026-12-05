@@ -12,7 +12,8 @@ genReg(
   direction = c("both", "upstream", "downstream"),
   source = c("all", "gpsadb", "knocktf"),
   species = c("human", "mouse"),
-  progress = interactive()
+  progress = interactive(),
+  org = NULL
 )
 }
 \arguments{
@@ -39,6 +40,8 @@ supplies its own source.}
 \item{species}{Organism, \code{"human"} (default) or \code{"mouse"}. Mouse queries use KnockTF.}
 
 \item{progress}{Show download progress. Defaults to interactive R sessions.}
+
+\item{org}{Species, an alias for \code{species}.}
 }
 \value{
 A data frame. \code{"simple"} summarizes each gene and regulator pair.

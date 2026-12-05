@@ -7,7 +7,7 @@
 plotProt(x)
 }
 \arguments{
-\item{x}{A normal tissue table or a CPTAC table with RNA from \code{genProt()}.}
+\item{x}{A normal tissue, disease contrast or paired CPTAC table from \code{genProt()}.}
 }
 \value{
 A ggplot object for display, styling or export.
@@ -22,6 +22,7 @@ Each point is one sample with both measurements. Panels show one
   when at least three paired samples are available and both measures vary.
   Normal tissue plots show the source protein abundance in each tissue.
   Missing values are marked NA. Mouse panels keep protein groups separate.
+  Disease contrasts show published effects centered at zero.
 }
 \examples{
 \donttest{

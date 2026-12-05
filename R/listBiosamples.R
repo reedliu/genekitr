@@ -8,10 +8,13 @@
 #'   Use \code{"qtl"} for eQTLs, \code{"bind"} for ChIP-Atlas, or
 #'   \code{"reg"} for perturbations of a regulator, or \code{"region"} for
 #'   available genomic region tracks and developmental stages.
+#'   Use \code{"prot"} for protein tissues and disease comparisons.
 #' @param org Species, \code{"human"} or \code{"mouse"}.
 #' @param id Regulator symbol for \code{"bind"} or \code{"reg"}. For mouse
 #'   \code{"dev"}, supply a gene to list regions measured for it.
 #' @param window ChIP-Atlas TSS window in kb, one of 1, 5 or 10.
+#' @param condition With \code{source = "prot"}, choose \code{"normal"} for
+#'   the tissue reference or \code{"disease"} for published comparisons.
 #' @return A data frame with the label (\code{name}), sample type and source.
 #'   Fetal atlas cell rows identify their organ. Region results identify
 #'   which argument to use. Mouse region rows include stages and ENCODE
@@ -28,21 +31,25 @@
 #' }
 #' @export
 listBiosamples <- function(query = NULL, source = "gtex", org = c("human", "mouse"),
-                           id = NULL, window = 1) {
+                           id = NULL, window = 1, condition = NULL) {
   org <- match.arg(org)
-  choices <- c("gtex", "fetal", "immune", "cell", "dice", "dev", "qtl", "bind", "reg", "region")
+  choices <- c("gtex", "fetal", "immune", "cell", "dice", "dev", "qtl", "bind", "reg", "region", "prot")
   source <- match.arg(source, choices)
+  if (!is.null(condition) && source != "prot") {
+    stop("Use 'condition' with source = 'prot'.", call. = FALSE)
+  }
   if (!is.null(query) && (!is.character(query) || !length(query) || !is.null(dim(query)) ||
                          anyNA(query) || any(!nzchar(trimws(query))))) {
     stop("Supply a tissue or cell name in 'query'.", call. = FALSE)
   }
-  if (org == "mouse" && !source %in% c("immune", "dev", "qtl", "bind", "reg", "region")) {
-    stop("For mouse, choose 'immune', 'dev', 'qtl', 'bind', 'reg' or 'region'.", call. = FALSE)
+  if (org == "mouse" && !source %in% c("immune", "dev", "qtl", "bind", "reg", "region", "prot")) {
+    stop("For mouse, choose 'immune', 'dev', 'qtl', 'bind', 'reg', 'region' or 'prot'.", call. = FALSE)
   }
   table <- switch(source,
     qtl = biosampleRows(suppressMessages(genQtl(org = org))$tissue, "tissue", source),
     bind = biosampleRows(genBind(id, species = org, window = window)$cell, "biosample", source),
     reg = biosampleRows(regBiosamples(id, org), "biosample", source),
+    prot = protBiosamples(org, condition),
     region = if (org == "human")
       transform(biosampleRows("OPC", "cell type", "Published PLAC-seq study"), argument = "cell") else
       data.frame(name = "forebrain", type = "bulk tissue", source = "ENCODE", argument = "region",
@@ -66,6 +73,21 @@ listBiosamples <- function(query = NULL, source = "gtex", org = c("human", "mous
   }
   rownames(table) <- NULL
   table
+}
+
+protBiosamples <- function(org, condition) {
+  condition <- biosampleConditions(condition) %||% c("normal", "disease")
+  if (length(setdiff(condition, c("normal", "disease")))) {
+    stop("For protein biosamples, choose 'normal' or 'disease'.", call. = FALSE)
+  }
+  normal <- if ("normal" %in% condition)
+    transform(biosampleRows(protNormalAtlas(org)$tissues, "tissue", "prot"), condition = "normal")
+  disease <- if ("disease" %in% condition) {
+    rows <- protContrast(NULL, NULL, org, NULL)
+    data.frame(name = rows$tissue, type = "tissue", source = "prot", condition = "disease",
+               study = rows$study, comparison = rows$comparison, accession = rows$accession)
+  }
+  dplyr::bind_rows(normal, disease)
 }
 
 biosampleRows <- function(labels, type, source) {

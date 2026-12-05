@@ -31,6 +31,21 @@ test_that("CPTAC joins by sample and patient and keeps missing values", {
   expect_error(genProt("CD274"), "do not match")
 })
 
+test_that("protein catalog and contrast filters use source tissues and study IDs", {
+  atlas <- data.frame(gene = c("A", "A"), study = "5xFAD", comparison = "5xFAD vs wild type",
+                      tissue = c("cortex", "hippocampus"), accession = "PXD030348",
+                      effect = c(-0.2, 0.6), p_adjust = c(0.2, 0.01),
+                      ensembl = "ENSMUSG00000000001", stage = "8 months")
+  attr(atlas, "provenance") <- list(output = "contrast", source = "test", effect_unit = "coefficient")
+  local_mocked_bindings(protContrastAtlas = function(org) atlas)
+  catalog <- listBiosamples(source = "prot", org = "mouse", condition = "disease")
+  expect_equal(nrow(catalog), 2L)
+  x <- suppressMessages(genProt("A", org = "mouse", study = "5xFAD", tissue = "hippo", output = "contrast"))
+  expect_identical(x$effect, 0.6)
+  expect_identical(x$tissue, "hippocampus")
+  expect_silent(ggplot2::ggplot_build(plotProt(x)))
+})
+
 test_that("normal tissue queries preserve protein groups and missing measurements", {
   atlas <- list(
     data = data.frame(gene = "Mbp", tissue = rep(c("Kidneys", "Liver"), 2),

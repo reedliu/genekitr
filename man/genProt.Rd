@@ -9,7 +9,9 @@ genProt(
   study = "LUAD",
   rna = TRUE,
   org = c("human", "mouse"),
-  tissue = NULL
+  tissue = NULL,
+  condition = NULL,
+  output = c("simple", "contrast")
 )
 }
 \arguments{
@@ -25,8 +27,17 @@ Use \code{"normal"} for tissue atlas measurements, the default for mouse.}
 
 \item{org}{Species, \code{"human"} or \code{"mouse"}.}
 
-\item{tissue}{Optional tissue names for normal atlas queries. Matching ignores
-case and accepts unique partial names.}
+\item{tissue}{Optional tissue filter. Matching ignores case and accepts
+unique partial names.}
+
+\item{condition}{Optional sample filter, using \code{"normal"},
+\code{"adjacent"}, \code{"tumor"} or \code{"disease"}. In CPTAC,
+disease selects tumor samples. Use \code{"normal"} alone to select the
+healthy tissue atlas.}
+
+\item{output}{Use \code{"simple"} for abundance or \code{"contrast"}
+for published disease versus control estimates. Contrasts cover 11
+HPA cancer comparisons or the \code{"5xFAD"} mouse study.}
 }
 \value{
 A data frame with one row per gene and study sample. The
@@ -37,6 +48,7 @@ A data frame with one row per gene and study sample. The
   Normal queries give one row per tissue and reported identifier, with
   HPA intensity for human and log10 iBAQ for mouse. Mouse results preserve
   separate protein groups for a gene in \code{protein_id}.
+  Contrast tables give the source effect and adjusted P value.
 }
 \description{
 Query mass-spectrometry measurements from CPTAC and normal tissue atlases.

@@ -18,6 +18,11 @@
 #' @param cell Optional cell names for \code{"immune"}, \code{"cell"},
 #'   \code{"dice"} or \code{"fetal"}. Use \code{listBiosamples()} to find labels.
 #' @param org Species, \code{"human"} or \code{"mouse"}.
+#' @param condition Optional sample filter for GTEx and cancer sources.
+#'   Use \code{"normal"} for the normal reference, \code{"adjacent"} for
+#'   tumor-adjacent tissue, or \code{"tumor"} for tumor samples.
+#'   \code{"disease"} also selects tumor samples in these cancer sources.
+#'   Filtered results use one row per reported sample group.
 #' @param output \code{"simple"} (default) for expression values with group labels
 #'   or \code{"full"} for the detailed expression table. \code{"data"} is an alias for
 #'   \code{"full"}. Use \code{"contrast"} for cancer comparisons, \code{"top"}
@@ -102,10 +107,18 @@
 #' genExpr("TFAP2A", study = "LUAD", output = "full")
 #' }
 genExpr <- function(id, atlas = "toil", study = NULL, tissue = NULL, org = "human",
-                    output = "simple", cell = NULL) {
+                    output = "simple", cell = NULL, condition = NULL) {
   org <- match.arg(org, c("human", "mouse"))
-  if (org == "mouse" && missing(atlas)) atlas <- "immune"
-  exprLookup(id, atlas, study, tissue, org, output, cell)
+  condition <- biosampleConditions(condition)
+  if (missing(atlas)) {
+    if (org == "mouse" && identical(condition, "normal")) {
+      stop("For mouse reference RNA, choose atlas = 'dev' or 'immune'.",
+           call. = FALSE)
+    }
+    if (org == "mouse") atlas <- if (is.null(condition)) "immune" else "tumor"
+    if (org == "human" && identical(condition, "normal") && is.null(study)) atlas <- "gtex"
+  }
+  exprLookup(id, atlas, study, tissue, org, output, cell, condition = condition)
 }
 
 exprAtlasPlan <- function(atlas, study, tissue, org, cell) {
@@ -145,7 +158,7 @@ exprAtlasPlan <- function(atlas, study, tissue, org, cell) {
   list(atlas = atlas, providers = providers, tissue_atlases = tissue_atlases, cell_atlases = cell_atlases)
 }
 
-exprLookup <- function(id, atlas, study, tissue, org, output, cell, with_status = FALSE) {
+exprLookup <- function(id, atlas, study, tissue, org, output, cell, with_status = FALSE, condition = NULL) {
   ids <- exprIds(id)
   plan <- exprAtlasPlan(atlas, study, tissue, org, cell)
   atlas <- plan$atlas
@@ -156,8 +169,13 @@ exprLookup <- function(id, atlas, study, tissue, org, output, cell, with_status 
     message('output = "list" now returns the full expression data frame. Use output = "full".')
   }
   if (output %in% c("data", "list")) output <- "full"
+  if (!is.null(condition) &&
+      (!all(providers %in% c("gtex", "toil", "tcga", "mouse_tumor")) ||
+       !output %in% c("simple", "full", "status", "sources"))) {
+    stop("Use 'condition' with GTEx or a cancer atlas and 'simple' or 'full' results.", call. = FALSE)
+  }
   portal <- isExprPortalStudy(study)
-  toil_simple <- identical(providers, "toil") && output == "simple"
+  toil_simple <- identical(providers, "toil") && output == "simple" && is.null(condition)
   valid <- !is.na(ids) & nzchar(ids)
   sources <- dplyr::bind_rows(lapply(providers, exprSource, study = study))
   sources$atlas <- atlas
@@ -205,6 +223,11 @@ exprLookup <- function(id, atlas, study, tissue, org, output, cell, with_status 
         if ("toil" %in% providers && NROW(contrast)) contrast$atlas <- label
       }
     }
+    if (!is.null(condition) && NROW(data)) {
+      data$condition <- if (source == "gtex") "normal" else
+        biosampleTumorCondition(if (portal && source == "tcga") data$group else data$sample_type)
+      data <- data[biosampleConditionKeep(data$condition, condition), , drop = FALSE]
+    }
     status <- rep(if (is.null(error)) "not_found" else "unavailable", length(ids))
     status[!valid] <- "missing_input"
     if (!is.null(data)) status[data$input_row] <- "available"
@@ -221,7 +244,7 @@ exprLookup <- function(id, atlas, study, tissue, org, output, cell, with_status 
     if (is.null(data)) return(exprSimpleContrast(exprEmptyContrast(toil = TRUE)))
     return(data[setdiff(names(data), "input_row")])
   }
-  tcga_simple <- output == "simple" && identical(providers, "tcga") && !portal
+  tcga_simple <- output == "simple" && identical(providers, "tcga") && !portal && is.null(condition)
   if (output == "contrast" || tcga_simple) {
     template <- exprEmptyContrast(toil = "toil" %in% providers)
     contrast <- dplyr::bind_rows(c(list(template), lapply(result, "[[", "contrast")))
@@ -232,6 +255,7 @@ exprLookup <- function(id, atlas, study, tissue, org, output, cell, with_status 
   }
   template <- exprRows(integer(), character(), character(), character(), numeric())
   template$atlas <- character()
+  if (!is.null(condition)) template$condition <- character()
   if (any(providers %in% c("tcga", "toil", "mouse_tumor")) && !portal) {
     template$sample_type <- character()
   }

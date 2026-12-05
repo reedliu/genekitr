@@ -11,7 +11,8 @@ genBind(
   species = c("human", "mouse"),
   output = c("simple", "full"),
   window = 1,
-  projects = FALSE
+  projects = FALSE,
+  org = NULL
 )
 }
 \arguments{
@@ -33,6 +34,8 @@ individual experiments, scores and links.}
 ChIP-Atlas provides windows of 1 (default), 5 and 10 kb.}
 
 \item{projects}{Set to \code{TRUE} to look up BioProject identifiers from ENA.}
+
+\item{org}{Species, an alias for \code{species}.}
 }
 \value{
 A data frame. The simple table gives the number of selected

@@ -9,8 +9,15 @@
 #'   Use \code{"normal"} for tissue atlas measurements, the default for mouse.
 #' @param rna Include same-sample RNA in CPTAC. Defaults to \code{TRUE} for CPTAC.
 #' @param org Species, \code{"human"} or \code{"mouse"}.
-#' @param tissue Optional tissue names for normal atlas queries. Matching ignores
-#'   case and accepts unique partial names.
+#' @param tissue Optional tissue filter. Matching ignores case and accepts
+#'   unique partial names.
+#' @param condition Optional sample filter, using \code{"normal"},
+#'   \code{"adjacent"}, \code{"tumor"} or \code{"disease"}. In CPTAC,
+#'   disease selects tumor samples. Use \code{"normal"} alone to select the
+#'   healthy tissue atlas.
+#' @param output Use \code{"simple"} for abundance or \code{"contrast"}
+#'   for published disease versus control estimates. Contrasts cover 11
+#'   HPA cancer comparisons or the \code{"5xFAD"} mouse study.
 #' @return A data frame with one row per gene and study sample. The
 #'   \code{protein} column gives the source log2 abundance ratio.
 #'   When requested, \code{rna} gives expression on the cohort's published
@@ -19,6 +26,7 @@
 #'   Normal queries give one row per tissue and reported identifier, with
 #'   HPA intensity for human and log10 iBAQ for mouse. Mouse results preserve
 #'   separate protein groups for a gene in \code{protein_id}.
+#'   Contrast tables give the source effect and adjusted P value.
 #' @details Pairing uses exact sample and patient identifiers. Compare
 #'   measurements within the same study and sample type. A protein ratio of
 #'   zero is a measured value. For the number of measured pairs, use
@@ -34,26 +42,47 @@
 #' }
 #' @export
 genProt <- function(id = NULL, study = "LUAD", rna = TRUE, org = c("human", "mouse"),
-                    tissue = NULL) {
+                    tissue = NULL, condition = NULL, output = c("simple", "contrast")) {
   org <- match.arg(org)
-  if (org == "mouse" && missing(study)) study <- "normal"
+  condition <- biosampleConditions(condition)
+  output <- match.arg(output)
+  if (!is.logical(rna) || length(rna) != 1L || is.na(rna) || !is.null(dim(rna))) {
+    stop("Choose TRUE or FALSE for 'rna'.", call. = FALSE)
+  }
+  if (output == "contrast") {
+    if ((!missing(rna) && rna) || !is.null(condition)) {
+      stop("Contrast results describe disease versus control. Use 'id', 'study' and 'tissue'.",
+           call. = FALSE)
+    }
+    return(protContrast(id, if (missing(study)) NULL else study, org, tissue))
+  }
+  if (missing(study) && (org == "mouse" || identical(condition, "normal"))) study <- "normal"
   cohorts <- c(LUAD = "luad_cptac_2020", LUSC = "lusc_cptac_2021", GBM = "gbm_cptac_2021")
   if (!is.character(study) || length(study) != 1L || is.na(study) || !is.null(dim(study))) {
     stop("Choose one CPTAC study: LUAD, LUSC or GBM.", call. = FALSE)
   }
   study <- trimws(study)
-  if (!is.logical(rna) || length(rna) != 1L || is.na(rna) || !is.null(dim(rna))) {
-    stop("Choose TRUE or FALSE for 'rna'.", call. = FALSE)
-  }
   if (tolower(study) == "normal") {
     if (!missing(rna) && rna) stop("Same-sample RNA is available for CPTAC queries.", call. = FALSE)
-    return(protNormal(id, org, tissue))
+    if (length(setdiff(condition, "normal"))) {
+      stop("Choose a disease study to query disease samples or contrasts.", call. = FALSE)
+    }
+    x <- protNormal(id, org, tissue)
+    if (!is.null(condition) && !is.null(id)) x$condition <- rep("normal", nrow(x))
+    return(x)
   }
   if (org == "mouse") stop("Use study = 'normal' for mouse tissue queries.", call. = FALSE)
-  if (!is.null(tissue)) stop("Use 'tissue' with study = 'normal'.", call. = FALSE)
   code <- if (toupper(study) %in% names(cohorts)) toupper(study) else
     names(cohorts)[match(tolower(study), cohorts)]
   if (is.na(code)) stop("Choose 'normal' or one CPTAC study: LUAD, LUSC or GBM.", call. = FALSE)
+  if (!is.null(tissue)) {
+    if (!is.character(tissue) || !length(tissue) || anyNA(tissue) ||
+        !is.null(dim(tissue)) || any(!nzchar(trimws(tissue)))) {
+      stop("Supply one or more tissue names.", call. = FALSE)
+    }
+    organ <- if (code == "GBM") "brain" else "lung"
+    biosampleMatch(tissue, organ, "CPTAC tissue", "listBiosamples(source = 'prot', condition = 'disease')")
+  }
   study <- cohorts[[code]]
   genes <- mutPortalGenes(id)
   base <- "https://www.cbioportal.org/api/"
@@ -78,6 +107,14 @@ genProt <- function(id = NULL, study = "LUAD", rna = TRUE, org = c("human", "mou
     expression <- protValues(mrna_profile, paste0(study, "_rna_seq_mrna"), genes, samples)
     result$rna <- as.numeric(expression)
   }
+  if (!is.null(condition)) {
+    result$condition <- biosampleTumorCondition(result$sample_type)
+    selected <- biosampleConditionKeep(result$condition, condition)
+    if (!any(selected)) message("No samples for this condition in the selected CPTAC source.")
+    result <- result[selected, , drop = FALSE]
+    rownames(result) <- NULL
+  }
+  if (!is.null(tissue)) result$tissue <- rep(organ, nrow(result))
   attr(result, "provenance") <- list(
     source = "cBioPortal CPTAC", study = study, cohort = code,
     protein_profile = protein_profile, protein_unit = protein_unit,

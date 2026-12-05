@@ -9,6 +9,7 @@
 #'   spaces, hyphens and underscores and accepts unique partial names.
 #'   Omit to use all available experiments.
 #' @param species Use \code{"human"} (hg38) or \code{"mouse"} (mm10).
+#' @param org Species, an alias for \code{species}.
 #' @param output Use \code{"simple"} for counts or \code{"full"} for
 #'   individual experiments, scores and links.
 #' @param window Distance in kb on each side of the transcription start site.
@@ -48,8 +49,8 @@
 #' }
 #' @export
 genBind <- function(regulator, target = NULL, cell = NULL, species = c("human", "mouse"),
-                    output = c("simple", "full"), window = 1, projects = FALSE) {
-  species <- match.arg(species)
+                    output = c("simple", "full"), window = 1, projects = FALSE, org = NULL) {
+  species <- biosampleOrg(species, org, missing(species))
   output <- match.arg(output)
   if (!is.logical(projects) || length(projects) != 1L || is.na(projects) || !is.null(dim(projects))) {
     stop("Choose TRUE or FALSE for 'projects'.", call. = FALSE)

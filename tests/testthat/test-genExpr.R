@@ -84,6 +84,12 @@ test_that("TCGA defaults to Xena and filters by cancer without pooling sample ty
   expect_identical(y$cancer, "LUAD")
   expect_equal(y$tumor, 12)
   expect_true(is.na(y$tcga_normal))
+  adjacent <- suppressMessages(genExpr("TP53", atlas = "tcga", study = "BRCA", condition = "adjacent"))
+  expect_identical(adjacent$condition, "adjacent")
+  expect_identical(adjacent$sample_type, "Solid Tissue Normal")
+  expect_equal(adjacent$expression, 4)
+  expect_equal(nrow(suppressMessages(genExpr("TP53", atlas = "tcga", study = "BRCA",
+                                             condition = "normal"))), 0L)
   aliases <- genExpr("TP53", atlas = c("tumor", "tcga"), study = "LUAD")
   expect_identical(aliases, y)
   contrast <- genExpr("TP53", atlas = "tcga", output = "contrast")
