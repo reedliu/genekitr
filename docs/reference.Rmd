@@ -120,6 +120,8 @@ th[align="right"], td[align="right"] {
 
 Install the V2 preview and load `genekitr` to run the examples. The [Quick Start](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md) walks through a complete analysis. To check a function's arguments in RStudio, enter its name with `?`, for example `?genExpr`.
 
+**Basic** functions retrieve measurements and evidence. **Pro** workflows test a question using matched measurements or patient follow-up. [Correlation and survival](#pro-analysis)
+
 ```{r install, eval=FALSE}
 remotes::install_github("reedliu/genekitr", ref = "feat/gene-context-evidence", upgrade = "never")
 library(genekitr)
@@ -621,6 +623,65 @@ explainBio("hsa04110")
 ```
 
 Gene and pathway lookups return a data frame. Review the source material in `basis` and `context` when present. For an enrichment result, read `pathways` beside the original `evidence` and contributing `genes`.
+
+# Pro analysis {#pro-analysis}
+
+## genCor — test correlation in matched observations {#gencor}
+
+Do two genes vary together across tumors in one cohort? The TCGA query matches RNA by exact sample ID and uses one uniquely profiled primary tumor per patient. `$summary` gives the correlation, two-sided P value and number of complete pairs. `$data` contains the pairs. `$provenance` records the source profile and source-level exclusions.
+
+```{r gen-cor, eval=FALSE}
+x <- genCor(c("CD274", "STAT1"), study = "LUAD")
+x$summary
+plotCor(x)
+```
+
+Use an already paired table for two assays. Here `genProt()` supplies RNA and protein from the same CPTAC samples. For methylation and RNA, use the two measurement columns in a one-probe, one-sample-type table with one row per independent observation. The same interface takes paired mouse or private cohort data. Spearman is the default. Use `method = "pearson"` for linear correlation.
+
+```{r gen-cor-protein, eval=FALSE}
+d <- genProt("CD274", study = "LUAD")
+x <- genCor(data = d, x = "rna", y = "protein")
+x$summary
+plotCor(x)
+```
+
+## plotCor — draw the paired measurements {#plotcor}
+
+Each point is an independent complete pair. The default TCGA Spearman view displays log₂(value + 1) on both axes. The statistic uses the original measurements. Use `log = FALSE` to display their original scale.
+
+![CD274 and STAT1 RNA in 510 TCGA lung adenocarcinoma primary tumors.](tcga-luad-correlation.png)
+
+## genSurv — examine overall survival by gene expression {#gensurv}
+
+Ask whether expression is associated with overall survival. The TCGA query joins RNA from unique primary tumors to overall survival by patient ID. The default groups patients at the observed median. Ties go in the low group. Set `cutoff` to a prespecified threshold on the original measurement scale.
+
+```{r gen-surv, eval=FALSE}
+s <- genSurv("MKI67", study = "LUAD")
+s$summary
+s$logrank_p
+s$cox
+```
+
+`$summary` shows patients and events per group. `$logrank_p` compares the groups over follow-up. `$cox` estimates the unadjusted hazard ratio per one standard deviation of the continuous measurement. These are exploratory associations. A custom cohort needs one row per patient with a numeric measurement, follow-up duration and event status coded 0 for censored and 1 for event.
+
+```{r gen-surv-custom, eval=FALSE}
+genSurv(data = patients, value = "protein", time = "os_days",
+        event = "death", unit = "days")
+```
+
+## plotSurv — draw Kaplan–Meier curves and the risk table {#plotsurv}
+
+Bands show pointwise 95% confidence intervals. Crosses mark censored observations. The table gives the number still at risk immediately before each displayed time.
+
+```{r plot-surv, eval=FALSE}
+p <- plotSurv(s)
+p
+ggplot2::ggsave("MKI67-LUAD.pdf", p, width = 6.6, height = 5.4)
+```
+
+![Overall survival by median-split MKI67 RNA in 501 TCGA lung adenocarcinoma patients.](tcga-luad-survival.png)
+
+Data sources. [TCGA Lung Adenocarcinoma, PanCancer Atlas](https://www.cbioportal.org/study/summary?id=luad_tcga_pan_can_atlas_2018) · [CPTAC Lung Adenocarcinoma](https://www.cbioportal.org/study/summary?id=luad_cptac_2020)
 
 # Enrichment analysis {#enrichment-analysis}
 

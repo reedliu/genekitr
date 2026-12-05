@@ -33,11 +33,14 @@ transId(c("TP53", "BRCA1"), "entrez", org = "human")
 
 Genekitr 2 is in development. The Quick Start includes installation and examples for the GitHub preview. [Install the preview](docs/QUICK_START.md#install-the-v2-preview)
 
+**Basic** functions retrieve data about a gene, tissue or cohort. **Pro** workflows use those measurements to test an association or answer a specific research question.
+
 | V2 preview task | What you get |
 | --- | --- |
 | [Resolve mixed IDs and expand GO or KEGG terms](docs/QUICK_START.md#resolve-mixed-ids-and-expand-gene-sets) | Convert Ensembl IDs, Entrez IDs and aliases in one batch with V2 shared annotation. Get term-to-gene membership. |
 | [Explain genes and pathways](docs/QUICK_START.md#explain-genes-and-pathways-in-chinese) | Use `explainBio()` for a short Chinese explanation beside source annotations, enrichment statistics and contributing genes. |
 | [Look up gene expression in human and mouse](docs/QUICK_START.md#look-up-expression-for-a-gene-list) | Use `genExpr()` to get a data frame of expression across tissues, cell types or cancer cohorts. Choose `output = "full"` for available group statistics. |
+| [Analyze correlation and survival](docs/QUICK_START.md#pro-analyze-correlation-and-survival) | Use `genCor()` for two genes or matched assays. Use `genSurv()` for Kaplan–Meier and Cox analysis and `plotSurv()` for a figure with censor marks and an at-risk table. |
 | [Find upstream regulators](https://reedliu.github.io/genekitr/reference.html#genreg) | Use `genReg()` to compare curated human CollecTRI regulation with GPSAdb perturbation data. |
 | [Look up variants](docs/QUICK_START.md#annotate-dbsnp-variants) | Get genomic positions, alleles and consequence terms for human or mouse dbSNP rsIDs. |
 | [Check inputs and compare enrichment by cell type](docs/QUICK_START.md#check-inputs-and-trace-cell-type-enrichment) | Inspect gene-set coverage, compare group-specific ORA or GSEA and trace contributing genes to the original DE rows. |

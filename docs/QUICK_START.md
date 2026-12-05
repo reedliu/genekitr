@@ -135,6 +135,8 @@ On the stable CRAN release, call `expoSheet()` with the same arguments.
 
 Run the first five steps with the V2 preview loaded, then continue below. [Install the preview](#install-the-v2-preview)
 
+Use **Basic** functions to get gene-level data. Use **Pro** when you have a specific question about those measurements. [Correlation and survival](#pro-analyze-correlation-and-survival)
+
 ### Choose a starting point
 
 | What you have | Start here | Where to go next |
@@ -143,6 +145,7 @@ Run the first five steps with the V2 preview loaded, then continue below. [Insta
 | A gene locus or an ATAC peak | `genRegion()` to find nearby features and available contacts | Use `plotRegion()` to read the tracks, `genBind()` for binding near a TSS, and `genReg()` for responses after perturbation. [Region examples](#check-regulatory-evidence-near-a-gene-or-peak) · [Binding](https://reedliu.github.io/genekitr/genbind.html) · [Perturbation](https://reedliu.github.io/genekitr/reference.html#genreg) |
 | A variant associated with RNA expression | `genQtl()` to compare the effect allele across tissues | Pass its `rsid` to `genGwas()` to find published traits. [eQTL to GWAS example](#follow-an-eqtl-variant-into-published-gwas) |
 | A candidate cancer gene | `genMut()` with `expr` to retrieve mutation status and RNA from the same TCGA samples | Use `plotMut()` to compare within sample type. [TCGA example](#match-tcga-mutations-to-expression-by-sample) |
+| Two genes, two assays or a survival endpoint | `genCor()` or `genSurv()` | Plot matched observations or survival curves. [Pro examples](#pro-analyze-correlation-and-survival) |
 | Differential expression results by cell type | `cellEnrich()` to compare pathway results | Give the result and a candidate gene to `genContext()` to trace it back to the input rows. [Cell-type enrichment example](#check-inputs-and-trace-cell-type-enrichment) |
 
 ### Check inputs and trace cell-type enrichment
@@ -508,6 +511,33 @@ genExpr("Spp1", atlas = "immune", org = "mouse", output = "top")
 - **Immune populations.** Find where `Spp1` is most strongly expressed among the 103 population labels in ImmGen's GENCODE vM25 count table. CPM uses the total counts in each sample, then the function summarizes replicates within each original population label. [GEO GSE109125](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE109125)
 
 The mouse tumor matrix and ImmGen count table each download about 6 MB once. The Allen API returns data for the requested genes.
+
+### Pro: analyze correlation and survival
+
+Check whether two genes vary together in primary tumors from one TCGA cohort. Then use the same analysis with RNA and protein matched by sample in CPTAC.
+
+```r
+x <- genCor(c("CD274", "STAT1"), study = "LUAD")
+x$summary
+plotCor(x)
+
+d <- genProt("CD274", study = "LUAD")
+genCor(data = d, x = "rna", y = "protein")$summary
+```
+
+Compare overall survival for lower and higher MKI67 RNA. The default cutoff is the cohort median. Read the continuous, unadjusted hazard ratio from `s$cox`.
+
+```r
+s <- genSurv("MKI67", study = "LUAD")
+s$summary
+s$cox
+p <- plotSurv(s)
+ggplot2::ggsave("MKI67-LUAD.pdf", p, width = 6.6, height = 5.4)
+```
+
+![Kaplan–Meier curves with confidence bands, censor marks and numbers at risk.](tcga-luad-survival.png)
+
+Supply `data` to analyze your own paired measurements or patient follow-up. [Correlation guide](https://reedliu.github.io/genekitr/reference.html#gencor) · [Survival guide](https://reedliu.github.io/genekitr/reference.html#gensurv)
 
 ### Find upstream regulators
 
