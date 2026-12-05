@@ -276,14 +276,30 @@ context$atlas$tcga$data
 The context table uses Xena. Use the following cBioPortal sample table for mutation-stratified comparisons.
 
 ```r
-genMut(c("JAK1", "JAK2", "B2M"), study = "SKCM")
-samples <- genMut("JAK1", expr = "CD274")
-p <- plotMut(samples)
+samples <- genMut("JAK1", study = "SKCM", expr = c("CD274", "B2M"))
+p <- plotMut(samples, expr = "CD274")
 p
 ggplot2::ggsave("SKCM-CD274.pdf", p, width = 7.2, height = 3.9)
 ```
 
-Use the status to identify profiled samples and keep the patient ID for downstream analyses. [Online function guide](https://reedliu.github.io/genekitr/reference.html#genmut)
+Check how many samples remain when you require both RNA measurements and split by variant consequence.
+
+```r
+variants <- genMut("JAK1", study = "SKCM", output = "full")
+stop_splice <- with(variants, sample[consequence %in% c("Nonsense_Mutation", "Splice_Site")])
+missense_only <- with(variants, setdiff(sample[consequence == "Missense_Mutation"],
+                                        sample[consequence != "Missense_Mutation"]))
+keep <- subset(samples, status != "not_profiled" &
+                        is.finite(expression_CD274) & is.finite(expression_B2M))
+keep$consequence <- ifelse(keep$status == "no_mutation_reported", "No mutation reported",
+                           "Other reported consequence")
+keep$consequence[keep$sample %in% missense_only] <- "Missense only"
+keep$consequence[keep$sample %in% stop_splice] <- "Stop-gain or splice-site"
+with(keep, table(sample_type, consequence))
+anyDuplicated(keep[c("sample_type", "patient")])
+```
+
+In the example, the 439 eligible samples come from 437 patients. Each sample type has at most one sample per patient. Among metastases, 15 samples have only missense variants and 4 have a stop-gain or splice-site variant. The two primary-tumor variant groups have one sample each. These counts guide the descriptive comparison of RNA within each sample type. [Online function guide](https://reedliu.github.io/genekitr/reference.html#genmut)
 
 #### Check regulatory evidence near a gene or peak
 
