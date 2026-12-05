@@ -1,0 +1,264 @@
+#' Find genes and regulatory evidence in a genomic region
+#'
+#' @param id Gene symbols, Ensembl gene IDs, genomic intervals such as
+#'   \code{"chr10:112945000-112980000"}, or a data frame with \code{chr},
+#'   \code{start} and \code{end} columns (such as ATAC-seq peak intervals).
+#' @param org Use \code{"human"} for GRCh38 or \code{"mouse"} for GRCm39.
+#' @param flank Bases to include on each side of the input, default 25000.
+#' @param cell Use \code{"OPC"} for the published human midgestational
+#'   neocortex oligodendrocyte precursor cell tracks.
+#' @param bed Set to \code{TRUE} for zero-based, half-open data-frame input.
+#' @return A data frame with one-based, closed positions, feature types,
+#'   source and gene labels. For contact rows, `start` and `end` locate the
+#'   cCRE-overlapping bin. The `target_start` and `target_end` columns locate
+#'   the TSS-containing bin. For promoter rows they give the TSS itself.
+#'   The \code{regions} attribute records the display windows and assembly.
+#' @details RefSeq genes and transcript TSSs are obtained from UCSC. Promoters
+#'   span 2 kb upstream and 500 bp downstream of each TSS on its strand.
+#'   Human queries include ENCODE3 candidate cis-regulatory elements (cCREs).
+#'   With \code{cell = "OPC"}, the first query downloads published processed
+#'   ATAC, cCRE and PLAC-seq tracks. A contact is shown when one anchor
+#'   overlaps a RefSeq TSS and the other overlaps a study cCRE, with both
+#'   anchors in the display window. The gene label comes from the TSS overlap.
+#'   Contacts guide candidate selection. The study tracks are from midgestation.
+#'   Use matching assembly coordinates for intervals and peaks. Each window
+#'   is limited to 5 Mb.
+#' @seealso \code{\link{plotRegion}()}, \code{\link{genBind}()}\cr
+#'   \href{https://reedliu.github.io/genekitr/reference.html#genregion}{Online function guide}
+#' @examples
+#' \donttest{
+#' genRegion("TCF7L2", cell = "OPC")
+#' genRegion("chr10:112945000-113031000", flank = 0, cell = "OPC")
+#' genRegion("Tcf7l2", org = "mouse")
+#' }
+#' @export
+genRegion <- function(id, org = c("human", "mouse"), flank = 25000L, cell = NULL, bed = FALSE) {
+  org <- match.arg(org)
+  if (!is.numeric(flank) || is.complex(flank) || length(flank) != 1L ||
+      !is.finite(flank) || flank < 0 || flank != floor(flank)) {
+    stop("Supply a nonnegative whole number of bases in 'flank'.", call. = FALSE)
+  }
+  if (!is.logical(bed) || length(bed) != 1L || is.na(bed)) stop("Choose TRUE or FALSE for 'bed'.", call. = FALSE)
+  if (!is.null(cell) && (!is.character(cell) || length(cell) != 1L || is.na(cell) ||
+      org != "human" || !tolower(trimws(cell)) %in% c("opc", "oligodendrocyte precursor cell"))) {
+    stop("Use cell = 'OPC' with the human midgestational neocortex tracks.", call. = FALSE)
+  }
+  assembly <- if (org == "human") "GRCh38" else "GRCm39"
+  genome <- if (org == "human") "hg38" else "mm39"
+  intervals <- regionInput(id, org, assembly, bed)
+  sizes <- unname(regionChromSizes(genome)[intervals$chr])
+  if (anyNA(sizes) || any(intervals$end > sizes)) {
+    stop("Unknown chromosome or interval outside ", assembly, ": ",
+         paste(intervals$query[is.na(sizes) | intervals$end > sizes], collapse = ", "), call. = FALSE)
+  }
+  intervals$left <- pmax(1, intervals$start - flank)
+  intervals$right <- pmin(sizes, intervals$end + flank)
+  if (any(intervals$right - intervals$left + 1 > 5000000)) {
+    stop("Keep each display window within 5 Mb. Reduce 'flank' or query a shorter interval.", call. = FALSE)
+  }
+  study <- if (!is.null(cell)) regionOpcTracks()
+  empty <- regionRows("", "", "", 1, 1, "")[FALSE, ]
+  rows <- lapply(seq_len(nrow(intervals)), function(i) {
+    query <- intervals[i, ]
+    chr <- query$chr
+    left <- query$left
+    right <- query$right
+    raw_genes <- regionUcsc(genome, "ncbiRefSeq", chr, max(1, left - 2000), min(sizes[i], right + 2000))
+    genes <- regionGenes(raw_genes, chr, left, right, sizes[i])
+    ccre <- if (org == "human") {
+      data <- regionUcsc(genome, "encodeCcreCombined", chr, left, right)
+      if (nrow(data)) data <- data[data$chromStart < right & data$chromEnd >= left, , drop = FALSE]
+      if (nrow(data)) regionRows("cCRE", data$name, chr, data$chromStart + 1, data$chromEnd,
+                                 "ENCODE3", classification = data$ccre)
+    }
+    opc <- if (!is.null(study)) regionOpcRows(study, genes, chr, left, right)
+    result <- dplyr::bind_rows(empty, regionRows("Query", query$query, chr, query$start, query$end, "Input"),
+                               genes, ccre, opc)
+    result$query <- query$query
+    result[c("query", setdiff(names(result), "query"))]
+  })
+  out <- dplyr::bind_rows(rows)
+  attr(out, "regions") <- intervals
+  attr(out, "provenance") <- list(assembly = assembly, genome = genome, genes = "UCSC ncbiRefSeq",
+    ccre = if (org == "human") "ENCODE3 encodeCcreCombined",
+    cell = if (!is.null(cell)) "OPC", study = if (!is.null(cell)) "10.1038/s41586-026-10987-6",
+    retrieved = format(Sys.time(), "%Y-%m-%d", tz = "UTC"))
+  out
+}
+
+regionInput <- function(id, org, assembly, bed) {
+  if (is.data.frame(id)) {
+    if (!all(c("chr", "start", "end") %in% names(id)) || !nrow(id) ||
+        !is.character(id$chr) || !is.numeric(id$start) || !is.numeric(id$end) ||
+        is.complex(id$start) || is.complex(id$end) || !is.null(dim(id$start)) || !is.null(dim(id$end))) {
+      stop("Supply a data frame with character 'chr' and numeric 'start' and 'end'.", call. = FALSE)
+    }
+    intervals <- data.frame(chr = id$chr, start = id$start + as.integer(bed), end = id$end)
+  } else {
+    if (bed || !is.character(id) || !length(id) || !is.null(dim(id)) || anyNA(id) || any(!nzchar(trimws(id)))) {
+      stop("Supply gene names, genomic intervals, or a peak data frame.", call. = FALSE)
+    }
+    species <- if (org == "human") "homo_sapiens" else "mus_musculus"
+    intervals <- dplyr::bind_rows(lapply(unique(trimws(id)), function(value) {
+      if (grepl(":", value, fixed = TRUE)) {
+        parts <- regmatches(value, regexec("^([[:alnum:]_.]+):([0-9]+)-([0-9]+)$", gsub(",", "", value)))[[1L]]
+        if (!length(parts)) stop("Use an interval such as 'chr10:112945000-112980000'.", call. = FALSE)
+        return(data.frame(chr = parts[2L], start = as.numeric(parts[3L]), end = as.numeric(parts[4L]), query = value))
+      }
+      route <- if (grepl("^ENS[A-Z]*G[0-9]+([.][0-9]+)?$", value)) {
+        paste0("id/", sub("[.][0-9]+$", "", value))
+      } else paste0("symbol/", species, "/", utils::URLencode(value, reserved = TRUE))
+      info <- contextJson(paste0("https://rest.ensembl.org/lookup/", route),
+                          c(`content-type` = "application/json"))
+      if (!identical(info$assembly_name, assembly) || !identical(info$species, species) ||
+          !identical(info$object_type, "Gene")) {
+        stop("No gene in ", assembly, " for '", value, "'.", call. = FALSE)
+      }
+      data.frame(chr = info$seq_region_name, start = info$start, end = info$end, query = value)
+    }))
+  }
+  intervals$chr <- sub("^chr", "", trimws(intervals$chr), ignore.case = TRUE)
+  mito <- toupper(intervals$chr) %in% c("M", "MT")
+  intervals$chr[mito] <- "M"
+  intervals$chr <- paste0("chr", intervals$chr)
+  positions <- c(intervals$start, intervals$end)
+  if (anyNA(mito) || any(!grepl("^chr[[:alnum:]_.]+$", intervals$chr)) ||
+      any(!is.finite(positions) | positions < 1 | positions != floor(positions)) ||
+      any(intervals$end < intervals$start)) {
+    stop("Invalid chromosome or interval bounds.", call. = FALSE)
+  }
+  if (!"query" %in% names(intervals)) {
+    intervals$query <- paste0(intervals$chr, ":", sprintf("%.0f", intervals$start), "-",
+                              sprintf("%.0f", intervals$end))
+  }
+  unique(intervals)
+}
+
+regionRows <- function(type, id, chr, start, end, source, gene = NA_character_,
+                       strand = NA_character_, classification = NA_character_,
+                       target_start = NA_real_, target_end = NA_real_) {
+  n <- length(start)
+  data.frame(type = rep_len(type, n), id = rep_len(id, n), chr = rep_len(chr, n), start = start,
+             end = end, gene = rep_len(gene, n), strand = rep_len(strand, n),
+             classification = rep_len(classification, n), source = rep_len(source, n),
+             target_start = rep_len(target_start, n), target_end = rep_len(target_end, n))
+}
+
+regionChromSizes <- local({
+  cache <- new.env(parent = emptyenv())
+  function(genome) {
+    if (is.null(cache[[genome]])) {
+      response <- contextJson("https://api.genome.ucsc.edu/list/chromosomes", c(genome = genome))
+      sizes <- unlist(response$chromosomes)
+      if (!identical(response$genome, genome) || !length(sizes)) {
+        stop("UCSC did not return chromosome sizes for ", genome, ".", call. = FALSE)
+      }
+      cache[[genome]] <- sizes
+    }
+    cache[[genome]]
+  }
+})
+
+regionUcsc <- function(genome, track, chr, left, right) {
+  query <- paste0("genome=", genome, ";track=", track, ";chrom=", chr, ";start=", sprintf("%.0f", left - 1),
+                  ";end=", sprintf("%.0f", right), ";maxItemsOutput=10000")
+  response <- contextJson(paste0("https://api.genome.ucsc.edu/getData/track?", query))
+  if (!identical(response$genome, genome) || !identical(response$track, track) ||
+      !identical(response$chrom, chr) || is.null(response[[track]])) {
+    stop("UCSC did not return the requested track.", call. = FALSE)
+  }
+  data <- as.data.frame(response[[track]])
+  if (!nrow(data) && is.null(response$itemsReturned)) return(data)
+  if (length(response$itemsReturned) != 1L ||
+      nrow(data) != response$itemsReturned || response$itemsReturned >= 10000L) {
+    stop("UCSC did not return a complete track. Use a shorter interval.", call. = FALSE)
+  }
+  data
+}
+
+regionGenes <- function(data, chr, left, right, size) {
+  if (!nrow(data)) return(NULL)
+  genes <- dplyr::summarise(data, txStart = min(.data$txStart), txEnd = max(.data$txEnd),
+                            .by = c("name2", "strand"))
+  genes <- genes[genes$txStart < right & genes$txEnd >= left, , drop = FALSE]
+  tss <- ifelse(data$strand == "-", data$txEnd, data$txStart + 1)
+  upstream <- ifelse(data$strand == "-", 500, 2000)
+  downstream <- ifelse(data$strand == "-", 2000, 500)
+  promoters <- unique(regionRows("Promoter", paste0(data$name2, ":", tss), chr,
+    pmax(1, tss - upstream), pmin(size, tss + downstream), "RefSeq TSS", gene = data$name2,
+    strand = data$strand, target_start = tss, target_end = tss))
+  dplyr::bind_rows(regionRows("Gene", genes$name2, chr, genes$txStart + 1, genes$txEnd,
+                             "UCSC RefSeq", gene = genes$name2, strand = genes$strand),
+                   promoters[promoters$start <= right & promoters$end >= left, , drop = FALSE])
+}
+
+regionOpcTracks <- function() {
+  files <- c(atac = "OPC.ATAC.browser.sort.bed.gz", ccre = "OPC.cCRE.browser.sort.bed.gz",
+             plac = "Oligo_100bp.fastp.60mil.FRIP.2k.2.arcplot.gz")
+  directory <- file.path(tools::R_user_dir("genekitr", "cache"), "region", "opc-2026")
+  dir.create(directory, showWarnings = FALSE, recursive = TRUE)
+  base <- "https://shen-ijones.s3.us-west-1.amazonaws.com/NH_Final_Brower/"
+  tracks <- lapply(files, function(file) {
+    path <- file.path(directory, file)
+    downloaded <- !file.exists(path)
+    if (downloaded) {
+      message("Downloading published OPC track ", file, ".")
+      temporary <- tempfile(tmpdir = directory)
+      on.exit(unlink(temporary), add = TRUE)
+      curl::curl_download(paste0(base, file), temporary,
+                          handle = curl::new_handle(connecttimeout = 8, timeout = 60))
+      path <- temporary
+    }
+    con <- gzfile(path, open = "rt")
+    data <- tryCatch(utils::read.delim(con, header = FALSE, comment.char = "", quote = ""),
+                     finally = close(con))
+    if (ncol(data) < 4L || !nrow(data) || !is.numeric(data[[2L]]) || !is.numeric(data[[3L]]) ||
+        any(!is.finite(data[[2L]]) | !is.finite(data[[3L]]) | data[[2L]] < 0 | data[[3L]] <= data[[2L]])) {
+      stop("The published OPC track has unexpected fields.", call. = FALSE)
+    }
+    if (downloaded && !file.rename(temporary, file.path(directory, file)) &&
+        !file.exists(file.path(directory, file))) {
+      stop("Could not save the OPC track in the cache.", call. = FALSE)
+    }
+    data
+  })
+  tracks
+}
+
+regionOpcRows <- function(study, genes, chr, left, right) {
+  select <- function(data) data[data$V1 == chr & data$V2 < right & data$V3 >= left, , drop = FALSE]
+  atac <- select(study$atac)
+  ccre <- select(study$ccre)
+  prefix <- "Human fetal OPC"
+  rows <- dplyr::bind_rows(
+    regionRows("OPC ATAC", paste0(atac$V1, ":", atac$V2 + 1), chr, atac$V2 + 1, atac$V3, prefix),
+    regionRows("OPC cCRE", paste0(ccre$V1, ":", ccre$V2 + 1), chr, ccre$V2 + 1, ccre$V3, prefix)
+  )
+  promoters <- genes[which(genes$type == "Promoter"), , drop = FALSE]
+  plac <- select(study$plac)
+  if (!NROW(promoters) || !nrow(ccre) || !nrow(plac)) return(rows)
+  matches <- stringr::str_match(plac$V4, "^([^:]+):([0-9]+)-([0-9]+),")
+  if (anyNA(matches[, 1L])) stop("The published OPC contact format has changed.", call. = FALSE)
+  a <- plac$V2 + 1
+  b <- as.numeric(matches[, 3L]) + 1
+  b_end <- as.numeric(matches[, 4L])
+  inside <- matches[, 2L] == chr & a >= left & plac$V3 <= right &
+    b >= left & b_end <= right & (a != b | plac$V3 != b_end)
+  anchors <- unique(rbind(
+    data.frame(tss_start = a[inside], tss_end = plac$V3[inside], start = b[inside], end = b_end[inside]),
+    data.frame(tss_start = b[inside], tss_end = b_end[inside], start = a[inside], end = plac$V3[inside])
+  ))
+  links <- lapply(seq_len(nrow(anchors)), function(i) {
+    anchor <- anchors[i, ]
+    tss <- promoters$target_start
+    promoters_hit <- which(tss >= anchor$tss_start & tss <= anchor$tss_end)
+    elements_hit <- any(ccre$V2 < anchor$end & ccre$V3 >= anchor$start)
+    if (!length(promoters_hit) || !elements_hit) return(NULL)
+    hits <- promoters[promoters_hit, , drop = FALSE]
+    regionRows("OPC contact", paste0(anchor$tss_start, "-", anchor$start, ":", hits$gene), chr,
+               rep(anchor$start, nrow(hits)), rep(anchor$end, nrow(hits)),
+               "Human fetal OPC PLAC-seq", gene = hits$gene, strand = hits$strand,
+               target_start = anchor$tss_start, target_end = anchor$tss_end)
+  })
+  unique(dplyr::bind_rows(c(list(rows), links)))
+}
