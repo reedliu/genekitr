@@ -10,7 +10,8 @@ genRegion(
   flank = 25000L,
   cell = NULL,
   bed = FALSE,
-  stage = NULL
+  stage = NULL,
+  region = NULL
 )
 }
 \arguments{
@@ -22,21 +23,26 @@ genRegion(
 
 \item{flank}{Bases to include on each side of the input, default 25000.}
 
-\item{cell}{Use \code{"OPC"} for human fetal neocortex or \code{"forebrain"}
-for mouse ENCODE developmental ATAC-seq.}
+\item{cell}{Cell type. Use \code{"OPC"} for the human fetal neocortex
+oligodendrocyte precursor cell tracks.}
 
 \item{bed}{Set to \code{TRUE} for zero-based, half-open data-frame input.}
 
 \item{stage}{Mouse forebrain stage or stages. Choose E11.5 through E16.5
 in one-day increments, or P0. Setting this argument selects forebrain.
-With \code{cell = "forebrain"} and no stage, all seven stages are queried.}
+With \code{region = "forebrain"} and no stage, all seven stages are queried.}
+
+\item{region}{Anatomical source. Use \code{"forebrain"} for mouse ENCODE
+developmental ATAC-seq. Legacy scripts can still use
+\code{cell = "forebrain"}.}
 }
 \value{
 A data frame with one-based, closed positions, feature types,
   source and gene labels. For contact rows, `start` and `end` locate the
   cCRE-overlapping bin. The `target_start` and `target_end` columns locate
   the TSS-containing bin. For promoter rows they give the TSS itself.
-  The \code{regions} attribute records the display windows and assembly.
+  The \code{regions} attribute records the display windows. The
+  \code{provenance} attribute records assembly and data sources.
 }
 \description{
 Find genes and regulatory evidence in a genomic region
@@ -60,6 +66,7 @@ RefSeq genes and transcript TSSs are obtained from UCSC. Promoters
 \donttest{
 genRegion("TCF7L2", cell = "OPC")
 genRegion("chr10:112945000-113031000", flank = 0, cell = "OPC")
+genRegion("Tcf7l2", org = "mouse", region = "forebrain")
 genRegion("Tcf7l2", org = "mouse", stage = c("E11.5", "E16.5", "P0"))
 }
 }

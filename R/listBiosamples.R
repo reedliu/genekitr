@@ -13,8 +13,9 @@
 #'   \code{"dev"}, supply a gene to list regions measured for it.
 #' @param window ChIP-Atlas TSS window in kb, one of 1, 5 or 10.
 #' @return A data frame with the label (\code{name}), sample type and source.
-#'   Fetal atlas cell rows identify their organ. Mouse region rows include
-#'   stages and ENCODE accessions. Close spellings return
+#'   Fetal atlas cell rows identify their organ. Region results identify
+#'   which argument to use. Mouse region rows include stages and ENCODE
+#'   accessions. Close spellings return
 #'   suggestions with a message. Some atlases download their reference on first use.
 #' @seealso \code{\link{genExpr}()}, \code{\link{genQtl}()},
 #'   \code{\link{genBind}()}, \code{\link{genReg}()}\cr
@@ -42,8 +43,9 @@ listBiosamples <- function(query = NULL, source = "gtex", org = c("human", "mous
     qtl = biosampleRows(suppressMessages(genQtl(org = org))$tissue, "tissue", source),
     bind = biosampleRows(genBind(id, species = org, window = window)$cell, "biosample", source),
     reg = biosampleRows(regBiosamples(id, org), "biosample", source),
-    region = if (org == "human") biosampleRows("OPC", "cell type", "Published PLAC-seq study") else
-      data.frame(name = "forebrain", type = "bulk tissue", source = "ENCODE",
+    region = if (org == "human")
+      transform(biosampleRows("OPC", "cell type", "Published PLAC-seq study"), argument = "cell") else
+      data.frame(name = "forebrain", type = "bulk tissue", source = "ENCODE", argument = "region",
                  regionForebrainCatalog(), row.names = NULL),
     exprBiosamples(source, org, id)
   )

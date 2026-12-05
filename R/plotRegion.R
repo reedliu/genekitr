@@ -6,6 +6,7 @@
 #'   tracks. Contact arcs connect the midpoints of the reported PLAC-seq
 #'   bins. Arc heights separate contacts visually. Mouse forebrain ATAC
 #'   peaks appear on one track per requested developmental stage.
+#'   A track marked (0) has no returned features in the selected window.
 #' @seealso \code{\link{genRegion}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#plotregion}{Online function guide}
 #' @examples
@@ -22,7 +23,10 @@ plotRegion <- function(x, query = NULL) {
   }
   if (is.null(query) && length(unique(x$query)) == 1L) query <- unique(x$query)
   if (!is.character(query) || length(query) != 1L || is.na(query) || !query %in% x$query) {
-    stop("Choose one label from the 'query' column.", call. = FALSE)
+    choices <- unique(x$query)
+    more <- if (length(choices) > 5L) " (see unique(x$query) for all labels)" else ""
+    stop("Choose one 'query' label from ", paste(utils::head(choices, 5L), collapse = ", "),
+         more, ".", call. = FALSE)
   }
   win <- windows[match(query, windows$query), , drop = FALSE]
   data <- x[x$query == query, , drop = FALSE]
@@ -37,11 +41,16 @@ plotRegion <- function(x, query = NULL) {
   data$track <- data$type
   is_atac <- data$type == "ATAC peak"
   if (any(is_atac)) data$track[is_atac] <- data$stage[is_atac]
-  tracks <- names(palette)[names(palette) %in% c(data$track, stages)]
+  opc_tracks <- if (identical(provenance$cell, "OPC")) c("OPC ATAC", "OPC cCRE", "OPC contact")
+  empty_tracks <- setdiff(c(stages, opc_tracks), data$track)
+  if (length(empty_tracks)) labels[empty_tracks] <- paste0(labels[empty_tracks], " (0)")
+  tracks <- names(palette)[names(palette) %in% c(data$track, stages, opc_tracks)]
   data$lane <- match(data$track, tracks)
+  in_bp <- win$right - win$left < 10000
+  divisor <- if (in_bp) 1 else 1e6
   intervals <- data[data$type != "OPC contact", , drop = FALSE]
-  intervals$left <- pmax(intervals$start - 0.5, win$left - 0.5) / 1e6
-  intervals$right <- pmin(intervals$end + 0.5, win$right + 0.5) / 1e6
+  intervals$left <- pmax(intervals$start - 0.5, win$left - 0.5) / divisor
+  intervals$right <- pmin(intervals$end + 0.5, win$right + 0.5) / divisor
   intervals$lane[intervals$type == "Gene" & intervals$strand == "-"] <-
     intervals$lane[intervals$type == "Gene" & intervals$strand == "-"] - 0.30
   gene <- intervals[intervals$type == "Gene", , drop = FALSE]
@@ -57,7 +66,7 @@ plotRegion <- function(x, query = NULL) {
     b <- anchors$right[i]
     t <- seq(0, 1, length.out = 40L)
     height <- 0.16 + 0.25 * sqrt(spans[i] / max(1, win$right - win$left)) + 0.28 * spread[i]
-    data.frame(x = (a + (b - a) * t) / 1e6, y = anchors$lane[i] + height * sin(pi * t), contact = i)
+    data.frame(x = (a + (b - a) * t) / divisor, y = anchors$lane[i] + height * sin(pi * t), contact = i)
   }))
   p <- ggplot2::ggplot() +
     ggplot2::geom_hline(yintercept = seq_along(tracks), colour = "#E4EBEF", linewidth = 0.30) +
@@ -71,15 +80,21 @@ plotRegion <- function(x, query = NULL) {
     ggplot2::scale_fill_manual(values = palette) +
     ggplot2::scale_y_continuous(breaks = seq_along(tracks), labels = unname(labels[tracks]),
                                limits = c(0.6, length(tracks) + 0.8), expand = ggplot2::expansion(mult = 0)) +
-    ggplot2::coord_cartesian(xlim = c(win$left - 0.5, win$right + 0.5) / 1e6) +
+    ggplot2::coord_cartesian(xlim = c(win$left - 0.5, win$right + 0.5) / divisor) +
     ggplot2::labs(title = query, subtitle = paste(c(provenance$assembly,
                     if (identical(provenance$cell, "OPC")) "Human midgestational neocortex",
                     if (length(stages)) "ENCODE mouse bulk forebrain"), collapse = " | "),
-                  x = paste0(win$chr, " position (Mb)"), y = NULL) +
+                  x = paste0(win$chr, if (in_bp) " position (bp)" else " position (Mb)"), y = NULL) +
     plotEvidenceTheme() + ggplot2::theme(axis.ticks.y = ggplot2::element_blank(),
                                         axis.line.y = ggplot2::element_blank())
+  if (in_bp) {
+    breaks <- unique(round(pretty(c(win$left, win$right), n = 4)))
+    breaks <- breaks[breaks >= win$left & breaks <= win$right]
+    p <- p + ggplot2::scale_x_continuous(breaks = breaks,
+      labels = function(x) format(x, big.mark = ",", scientific = FALSE, trim = TRUE))
+  }
   if (nrow(arcs)) {
-    endpoints <- unique(data.frame(x = c(anchors$left, anchors$right) / 1e6, y = anchors$lane))
+    endpoints <- unique(data.frame(x = c(anchors$left, anchors$right) / divisor, y = anchors$lane))
     p <- p + ggplot2::geom_path(data = arcs, ggplot2::aes(.data$x, .data$y, group = .data$contact),
                                colour = palette[["OPC contact"]], alpha = 0.72, linewidth = 0.55) +
       ggplot2::geom_point(data = endpoints, ggplot2::aes(.data$x, .data$y),

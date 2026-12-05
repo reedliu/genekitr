@@ -5,10 +5,13 @@ test_that("BED and one-based inputs retain the same interval", {
   expect_equal(from_bed, from_string)
   expect_error(regionInput(transform(peak, end = start), "human", "GRCh38", TRUE),
                "Invalid chromosome or interval bounds")
+  expect_error(regionInput(transform(peak, chr = NA_character_), "human", "GRCh38", TRUE),
+               "Supply a chromosome")
 })
 
 test_that("mouse forebrain stages match the catalog and retain independent peaks", {
   catalog <- listBiosamples(source = "region", org = "mouse")
+  expect_true(all(catalog$argument == "region"))
   expect_identical(listBiosamples("e16.5", "region", "mouse")$file, "ENCFF477UEA")
   expect_identical(regionStages(c("p0", "e16.5", "P0"), TRUE), c("E16.5", "P0"))
   expect_error(regionStages("E17.5", TRUE), "Unknown mouse forebrain stage")
@@ -18,6 +21,26 @@ test_that("mouse forebrain stages match the catalog and retain independent peaks
   expect_equal(nrow(x), 6L)
   expect_true(all(x$source == "ENCODE ENCSR836PUC"))
   expect_equal(nrow(regionForebrainRows(tracks, "P0", "chr19", 1L, 30L)), 0L)
+})
+
+test_that("equivalent query windows share a fetch and preserve input labels", {
+  calls <- 0L
+  testthat::local_mocked_bindings(
+    .package = "genekitr",
+    regionChromSizes = function(genome) c(chr19 = 1000),
+    regionUcsc = function(...) {
+      calls <<- calls + 1L
+      data.frame()
+    }
+  )
+  x <- genRegion(c("chr19:1-30", "19:2-31"), org = "mouse", stage = "P0")
+  expect_identical(calls, 1L)
+  expect_identical(x$query, c("chr19:1-30", "19:2-31"))
+  expect_equal(x$start, c(1, 2))
+  expect_error(plotRegion(x), "chr19:1-30, 19:2-31")
+  p <- plotRegion(x, query = "19:2-31")
+  expect_identical(ggplot2::get_labs(p)$x, "chr19 position (bp)")
+  expect_true("P0 ATAC (0)" %in% ggplot2::ggplot_build(p)$layout$panel_params[[1]]$y$get_labels())
 })
 
 test_that("promoter windows follow transcript strand and chromosome bounds", {

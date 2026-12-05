@@ -31,8 +31,9 @@ available genomic region tracks and developmental stages.}
 }
 \value{
 A data frame with the label (\code{name}), sample type and source.
-  Fetal atlas cell rows identify their organ. Mouse region rows include
-  stages and ENCODE accessions. Close spellings return
+  Fetal atlas cell rows identify their organ. Region results identify
+  which argument to use. Mouse region rows include stages and ENCODE
+  accessions. Close spellings return
   suggestions with a message. Some atlases download their reference on first use.
 }
 \description{

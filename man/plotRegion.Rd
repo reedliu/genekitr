@@ -16,6 +16,7 @@ A ggplot object with genes, promoters and available regulatory
   tracks. Contact arcs connect the midpoints of the reported PLAC-seq
   bins. Arc heights separate contacts visually. Mouse forebrain ATAC
   peaks appear on one track per requested developmental stage.
+  A track marked (0) has no returned features in the selected window.
 }
 \description{
 Plot genomic coordinates and regulatory evidence
