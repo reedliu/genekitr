@@ -14,12 +14,14 @@
 #' @param region Anatomical source. Use \code{"forebrain"} for mouse ENCODE
 #'   developmental ATAC-seq. Legacy scripts can still use
 #'   \code{cell = "forebrain"}.
+#' @param cpg Set to \code{TRUE} to read indexed CpG sites for human fetal OPCs.
 #' @return A data frame with one-based, closed positions, feature types,
 #'   source and gene labels. For contact rows, `start` and `end` locate the
 #'   cCRE-overlapping bin. The `target_start` and `target_end` columns locate
 #'   the TSS-containing bin. For promoter rows they give the TSS itself.
 #'   The \code{regions} attribute records the display windows. The
-#'   \code{provenance} attribute records assembly and data sources.
+#'   \code{provenance} attribute records assembly and data sources. CpG
+#'   queries add methylation fractions (0 to 1) and read coverage.
 #' @details RefSeq genes and transcript TSSs are obtained from UCSC. Promoters
 #'   span 2 kb upstream and 500 bp downstream of each TSS on its strand.
 #'   Human queries include ENCODE4 candidate cis-regulatory elements (cCREs).
@@ -27,7 +29,11 @@
 #'   developmental stage and experiment accession. These are bulk tissue
 #'   tracks. GRCm39 peaks retain a unique, reversible conversion from mm10.
 #'   With \code{cell = "OPC"}, the first query downloads published processed
-#'   ATAC, cCRE and PLAC-seq tracks. A contact is shown when one anchor
+#'   ATAC, cCRE, low-methylated region (LMR) and PLAC-seq tracks. LMRs
+#'   are intervals called by the authors from whole-genome bisulfite sequencing.
+#'   Use \code{cpg = TRUE} with Rsamtools, GenomicRanges and IRanges to
+#'   look up individual CpG positions by Tabix index.
+#'   A contact is shown when one anchor
 #'   overlaps a RefSeq TSS and the other overlaps a study cCRE, with both
 #'   anchors in the display window. The gene label comes from the TSS overlap.
 #'   Contacts guide candidate selection. The study tracks are from midgestation.
@@ -45,7 +51,7 @@
 #' }
 #' @export
 genRegion <- function(id, org = c("human", "mouse"), flank = 25000L, cell = NULL, bed = FALSE,
-                      stage = NULL, region = NULL) {
+                      stage = NULL, region = NULL, cpg = FALSE) {
   org <- match.arg(org)
   if (!is.numeric(flank) || is.complex(flank) || length(flank) != 1L ||
       !is.finite(flank) || flank < 0 || flank != floor(flank)) {
@@ -64,6 +70,10 @@ genRegion <- function(id, org = c("human", "mouse"), flank = 25000L, cell = NULL
   if (!is.null(cell)) {
     cell <- regionBiosample(cell, "cell", "human", "OPC", c(oligodendrocyteprecursorcell = "OPC"))
   }
+  if (!is.logical(cpg) || length(cpg) != 1L || is.na(cpg)) {
+    stop("Choose TRUE or FALSE for 'cpg'.", call. = FALSE)
+  }
+  if (cpg && !identical(cell, "OPC")) stop("Use cpg = TRUE with cell = 'OPC'.", call. = FALSE)
   forebrain <- org == "mouse" && (!is.null(stage) || !is.null(region))
   stages <- regionStages(stage, forebrain)
   assembly <- if (org == "human") "GRCh38" else "GRCm39"
@@ -83,6 +93,7 @@ genRegion <- function(id, org = c("human", "mouse"), flank = 25000L, cell = NULL
   mouse_tracks <- if (forebrain) regionForebrainTracks()
   window_key <- paste(intervals$chr, intervals$left, intervals$right)
   first <- match(unique(window_key), window_key)
+  sites <- if (cpg) regionOpcCpg(intervals[first, , drop = FALSE])
   requests <- data.frame(track = "ncbiRefSeq", chr = intervals$chr[first],
     left = pmax(1, intervals$left[first] - 2000), right = pmin(sizes[first], intervals$right[first] + 2000))
   if (org == "human") {
@@ -104,8 +115,9 @@ genRegion <- function(id, org = c("human", "mouse"), flank = 25000L, cell = NULL
                                  "ENCODE4", classification = data$cCRE_class)
     }
     opc <- if (!is.null(study)) regionOpcRows(study, genes, chr, left, right)
+    methylation <- if (cpg) sites[[j]]
     atac <- if (forebrain) regionForebrainRows(mouse_tracks, stages, chr, left, right)
-    dplyr::bind_rows(genes, ccre, opc, atac)
+    dplyr::bind_rows(genes, ccre, opc, atac, methylation)
   })
   window_id <- match(window_key, window_key[first])
   rows <- lapply(seq_len(nrow(intervals)), function(i) {
@@ -120,6 +132,7 @@ genRegion <- function(id, org = c("human", "mouse"), flank = 25000L, cell = NULL
     ccre = if (org == "human") "ENCODE4 cCREregistry",
     cell = cell, region = if (forebrain) "forebrain",
     study = if (!is.null(study)) "10.1038/s41586-026-10987-6",
+    methylation = if (!is.null(study)) c("OPC LMR", if (cpg) "OPC CpG"),
     forebrain = if (forebrain) regionForebrainCatalog()[stages, , drop = FALSE],
     retrieved = format(Sys.time(), "%Y-%m-%d", tz = "UTC"))
   out
@@ -275,10 +288,8 @@ regionGenes <- function(data, chr, left, right, size) {
 
 regionOpcTracks <- function() {
   files <- c(atac = "OPC.ATAC.browser.sort.bed.gz", ccre = "OPC.cCRE.browser.sort.bed.gz",
-             plac = "Oligo_100bp.fastp.60mil.FRIP.2k.2.arcplot.gz")
-  directory <- file.path(tools::R_user_dir("genekitr", "cache"), "region", "opc-2026")
-  dir.create(directory, showWarnings = FALSE, recursive = TRUE)
-  base <- "https://shen-ijones.s3.us-west-1.amazonaws.com/NH_Final_Brower/"
+             plac = "Oligo_100bp.fastp.60mil.FRIP.2k.2.arcplot.gz", lmr = "OPC.LMR.browser.sort.bed.gz")
+  directory <- regionOpcCache()
   tracks <- lapply(files, function(file) {
     path <- file.path(directory, file)
     downloaded <- !file.exists(path)
@@ -286,7 +297,7 @@ regionOpcTracks <- function() {
       message("Downloading published OPC track ", file, ".")
       temporary <- tempfile(tmpdir = directory)
       on.exit(unlink(temporary), add = TRUE)
-      curl::curl_download(paste0(base, file), temporary,
+      curl::curl_download(regionOpcUrl(file), temporary,
                           handle = curl::new_handle(connecttimeout = 8, timeout = 60))
       path <- temporary
     }
@@ -315,6 +326,11 @@ regionOpcRows <- function(study, genes, chr, left, right) {
     regionRows("OPC ATAC", paste0(atac$V1, ":", atac$V2 + 1), chr, atac$V2 + 1, atac$V3, prefix),
     regionRows("OPC cCRE", paste0(ccre$V1, ":", ccre$V2 + 1), chr, ccre$V2 + 1, ccre$V3, prefix)
   )
+  if (!is.null(study$lmr)) {
+    lmr <- select(study$lmr)
+    rows <- dplyr::bind_rows(rows, regionRows("OPC LMR", paste0(lmr$V1, ":", lmr$V2 + 1, "-", lmr$V3),
+      chr, lmr$V2 + 1, lmr$V3, "Human fetal OPC WGBS"))
+  }
   promoters <- genes[which(genes$type == "Promoter"), , drop = FALSE]
   plac <- select(study$plac)
   if (!NROW(promoters) || !nrow(ccre) || !nrow(plac)) return(rows)

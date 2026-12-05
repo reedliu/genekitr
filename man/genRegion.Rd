@@ -11,7 +11,8 @@ genRegion(
   cell = NULL,
   bed = FALSE,
   stage = NULL,
-  region = NULL
+  region = NULL,
+  cpg = FALSE
 )
 }
 \arguments{
@@ -35,6 +36,8 @@ With \code{region = "forebrain"} and no stage, all seven stages are queried.}
 \item{region}{Anatomical source. Use \code{"forebrain"} for mouse ENCODE
 developmental ATAC-seq. Legacy scripts can still use
 \code{cell = "forebrain"}.}
+
+\item{cpg}{Set to \code{TRUE} to read indexed CpG sites for human fetal OPCs.}
 }
 \value{
 A data frame with one-based, closed positions, feature types,
@@ -42,7 +45,8 @@ A data frame with one-based, closed positions, feature types,
   cCRE-overlapping bin. The `target_start` and `target_end` columns locate
   the TSS-containing bin. For promoter rows they give the TSS itself.
   The \code{regions} attribute records the display windows. The
-  \code{provenance} attribute records assembly and data sources.
+  \code{provenance} attribute records assembly and data sources. CpG
+  queries add methylation fractions (0 to 1) and read coverage.
 }
 \description{
 Find genes and regulatory evidence in a genomic region
@@ -55,7 +59,11 @@ RefSeq genes and transcript TSSs are obtained from UCSC. Promoters
   developmental stage and experiment accession. These are bulk tissue
   tracks. GRCm39 peaks retain a unique, reversible conversion from mm10.
   With \code{cell = "OPC"}, the first query downloads published processed
-  ATAC, cCRE and PLAC-seq tracks. A contact is shown when one anchor
+  ATAC, cCRE, low-methylated region (LMR) and PLAC-seq tracks. LMRs
+  are intervals called by the authors from whole-genome bisulfite sequencing.
+  Use \code{cpg = TRUE} with Rsamtools, GenomicRanges and IRanges to
+  look up individual CpG positions by Tabix index.
+  A contact is shown when one anchor
   overlaps a RefSeq TSS and the other overlaps a study cCRE, with both
   anchors in the display window. The gene label comes from the TSS overlap.
   Contacts guide candidate selection. The study tracks are from midgestation.

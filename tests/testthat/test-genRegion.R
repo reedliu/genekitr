@@ -110,3 +110,15 @@ test_that("PLAC evidence requires TSS and cCRE overlap without reciprocal duplic
   expect_equal(links(list(atac = study$atac, ccre = study$ccre, plac = study$plac[1, ])), paired)
   expect_equal(nrow(links(study, 102)), 0L)
 })
+
+test_that("OPC methylation preserves strand-specific coverage and BED boundaries", {
+  lines <- c("chr10\t99\t100\tCG\t0\t+\t15", "chr10\t100\t101\tCG\t1\t-\t10")
+  sites <- regionOpcCpgRows(lines, "chr10", 100L, 100L)
+  expect_identical(sites$start, 100L)
+  expect_identical(sites$end, 100L)
+  expect_identical(sites$methylation, 0)
+  expect_identical(sites$coverage, 15L)
+  expect_identical(sites$strand, "+")
+  expect_equal(nrow(regionOpcCpgRows(character(), "chr10", 1L, 5L)), 0L)
+  expect_error(genRegion("Tcf7l2", org = "mouse", cpg = TRUE), "Use cpg = TRUE with cell")
+})

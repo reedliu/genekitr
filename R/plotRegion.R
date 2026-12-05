@@ -6,6 +6,8 @@
 #'   tracks. Contact arcs connect the midpoints of the reported PLAC-seq
 #'   bins. Arc heights separate contacts visually. Mouse forebrain ATAC
 #'   peaks appear on one track per requested developmental stage.
+#'   The OPC methylation tracks show low-methylated intervals and, when
+#'   requested, CpG points on a 0 to 100 percent scale.
 #'   A track marked (0) has no returned features in the selected window.
 #' @seealso \code{\link{genRegion}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#plotregion}{Online function guide}
@@ -32,23 +34,27 @@ plotRegion <- function(x, query = NULL) {
   data <- x[x$query == query, , drop = FALSE]
   stages <- rev(provenance$forebrain$stage)
   palette <- c(Query = "#333D50", Gene = "#263748", Promoter = "#A9502D", cCRE = "#8B7D55",
-               `OPC ATAC` = "#39857C", `OPC cCRE` = "#566DA0", `OPC contact` = "#655489",
+               `OPC ATAC` = "#39857C", `OPC cCRE` = "#566DA0", `OPC LMR` = "#72944E",
+               `OPC CpG` = "#297452", `OPC contact` = "#655489",
                stats::setNames(rep("#39857C", length(stages)), stages))
   ccre_label <- if (identical(provenance$ccre, "ENCODE4 cCREregistry")) "ENCODE4 cCREs" else "ENCODE cCREs"
   labels <- c(Query = "Input", Gene = "RefSeq genes", Promoter = "Promoters", cCRE = ccre_label,
-              `OPC ATAC` = "OPC ATAC peaks", `OPC cCRE` = "OPC cCREs", `OPC contact` = "OPC PLAC-seq")
+              `OPC ATAC` = "OPC ATAC peaks", `OPC cCRE` = "OPC cCREs",
+              `OPC LMR` = "OPC low methylation", `OPC CpG` = "OPC CpG (0–100%)",
+              `OPC contact` = "OPC PLAC-seq")
   if (length(stages)) labels <- c(labels, stats::setNames(paste0(stages, " ATAC"), stages))
   data$track <- data$type
   is_atac <- data$type == "ATAC peak"
   if (any(is_atac)) data$track[is_atac] <- data$stage[is_atac]
-  opc_tracks <- if (identical(provenance$cell, "OPC")) c("OPC ATAC", "OPC cCRE", "OPC contact")
+  opc_tracks <- if (identical(provenance$cell, "OPC"))
+    c("OPC ATAC", "OPC cCRE", "OPC contact", provenance$methylation)
   empty_tracks <- setdiff(c(stages, opc_tracks), data$track)
   if (length(empty_tracks)) labels[empty_tracks] <- paste0(labels[empty_tracks], " (0)")
   tracks <- names(palette)[names(palette) %in% c(data$track, stages, opc_tracks)]
   data$lane <- match(data$track, tracks)
   in_bp <- win$right - win$left < 10000
   divisor <- if (in_bp) 1 else 1e6
-  intervals <- data[data$type != "OPC contact", , drop = FALSE]
+  intervals <- data[!data$type %in% c("OPC contact", "OPC CpG"), , drop = FALSE]
   intervals$left <- pmax(intervals$start - 0.5, win$left - 0.5) / divisor
   intervals$right <- pmin(intervals$end + 0.5, win$right + 0.5) / divisor
   intervals$lane[intervals$type == "Gene" & intervals$strand == "-"] <-
@@ -92,6 +98,17 @@ plotRegion <- function(x, query = NULL) {
     breaks <- breaks[breaks >= win$left & breaks <= win$right]
     p <- p + ggplot2::scale_x_continuous(breaks = breaks,
       labels = function(x) format(x, big.mark = ",", scientific = FALSE, trim = TRUE))
+  }
+  cpg_lane <- match("OPC CpG", tracks)
+  if (!is.na(cpg_lane)) {
+    cpg <- data[data$type == "OPC CpG", , drop = FALSE]
+    p <- p + ggplot2::geom_hline(yintercept = cpg_lane + c(-0.32, 0.32), linewidth = 0.28,
+                               colour = "#DEE7E6")
+    if (nrow(cpg)) {
+      p <- p + ggplot2::geom_point(data = cpg,
+        ggplot2::aes(.data$start / divisor, .data$lane - 0.32 + 0.64 * .data$methylation),
+        shape = 16, size = 0.85, alpha = 0.7, colour = palette[["OPC CpG"]])
+    }
   }
   if (nrow(arcs)) {
     endpoints <- unique(data.frame(x = c(anchors$left, anchors$right) / divisor, y = anchors$lane))
