@@ -32,7 +32,8 @@
 #'   anchors in the display window. The gene label comes from the TSS overlap.
 #'   Contacts guide candidate selection. The study tracks are from midgestation.
 #'   Use matching assembly coordinates for intervals and peaks. Each window
-#'   is limited to 5 Mb.
+#'   is limited to 5 Mb. In a batch, overlapping windows can share a UCSC
+#'   request, and distinct requests run with bounded concurrency.
 #' @seealso \code{\link{plotRegion}()}, \code{\link{genBind}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#genregion}{Online function guide}
 #' @examples
@@ -82,15 +83,22 @@ genRegion <- function(id, org = c("human", "mouse"), flank = 25000L, cell = NULL
   mouse_tracks <- if (forebrain) regionForebrainTracks()
   window_key <- paste(intervals$chr, intervals$left, intervals$right)
   first <- match(unique(window_key), window_key)
-  evidence <- lapply(first, function(i) {
+  requests <- data.frame(track = "ncbiRefSeq", chr = intervals$chr[first],
+    left = pmax(1, intervals$left[first] - 2000), right = pmin(sizes[first], intervals$right[first] + 2000))
+  if (org == "human") {
+    requests <- rbind(requests, data.frame(track = "cCREregistry", chr = intervals$chr[first],
+      left = intervals$left[first], right = intervals$right[first]))
+  }
+  annotations <- regionUcscBatch(genome, requests)
+  evidence <- lapply(seq_along(first), function(j) {
+    i <- first[j]
     query <- intervals[i, ]
     chr <- query$chr
     left <- query$left
     right <- query$right
-    raw_genes <- regionUcsc(genome, "ncbiRefSeq", chr, max(1, left - 2000), min(sizes[i], right + 2000))
-    genes <- regionGenes(raw_genes, chr, left, right, sizes[i])
+    genes <- regionGenes(annotations[[j]], chr, left, right, sizes[i])
     ccre <- if (org == "human") {
-      data <- regionUcsc(genome, "cCREregistry", chr, left, right)
+      data <- annotations[[length(first) + j]]
       if (nrow(data)) data <- data[data$chromStart < right & data$chromEnd >= left, , drop = FALSE]
       if (nrow(data)) regionRows("cCRE", data$name, chr, data$chromStart + 1, data$chromEnd,
                                  "ENCODE4", classification = data$cCRE_class)
@@ -248,23 +256,6 @@ regionChromSizes <- local({
     cache[[genome]]
   }
 })
-
-regionUcsc <- function(genome, track, chr, left, right) {
-  query <- paste0("genome=", genome, ";track=", track, ";chrom=", chr, ";start=", sprintf("%.0f", left - 1),
-                  ";end=", sprintf("%.0f", right), ";maxItemsOutput=10000")
-  response <- contextJson(paste0("https://api.genome.ucsc.edu/getData/track?", query))
-  if (!identical(response$genome, genome) || !identical(response$track, track) ||
-      !identical(response$chrom, chr) || is.null(response[[track]])) {
-    stop("UCSC did not return the requested track.", call. = FALSE)
-  }
-  data <- as.data.frame(response[[track]])
-  if (!nrow(data) && is.null(response$itemsReturned)) return(data)
-  if (length(response$itemsReturned) != 1L ||
-      nrow(data) != response$itemsReturned || response$itemsReturned >= 10000L) {
-    stop("UCSC did not return a complete track. Use a shorter interval.", call. = FALSE)
-  }
-  data
-}
 
 regionGenes <- function(data, chr, left, right, size) {
   if (!nrow(data)) return(NULL)

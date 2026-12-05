@@ -28,9 +28,9 @@ test_that("equivalent query windows share a fetch and preserve input labels", {
   testthat::local_mocked_bindings(
     .package = "genekitr",
     regionChromSizes = function(genome) c(chr19 = 1000),
-    regionUcsc = function(...) {
-      calls <<- calls + 1L
-      data.frame()
+    regionUcscRead = function(genome, queries) {
+      calls <<- calls + nrow(queries)
+      rep(list(data.frame()), nrow(queries))
     }
   )
   x <- genRegion(c("chr19:1-30", "19:2-31"), org = "mouse", stage = "P0")
@@ -41,6 +41,45 @@ test_that("equivalent query windows share a fetch and preserve input labels", {
   p <- plotRegion(x, query = "19:2-31")
   expect_identical(ggplot2::get_labs(p)$x, "chr19 position (bp)")
   expect_true("P0 ATAC (0)" %in% ggplot2::ggplot_build(p)$layout$panel_params[[1]]$y$get_labels())
+})
+
+test_that("merged UCSC data respect the original windows and track boundaries", {
+  windows <- data.frame(track = c("cCREregistry", "ncbiRefSeq", "cCREregistry", "cCREregistry"),
+                        chr = c("chr1", "chr1", "chr1", "chr2"),
+                        left = c(201, 100, 100, 100), right = c(300, 201, 201, 201))
+  testthat::local_mocked_bindings(
+    .package = "genekitr",
+    regionUcscRead = function(genome, queries) {
+      expect_equal(nrow(queries), 3)
+      expect_equal(queries$right[queries$track == "cCREregistry" & queries$chr == "chr1"], 300)
+      lapply(seq_len(nrow(queries)), function(i) {
+        if (queries$track[i] == "ncbiRefSeq" || queries$chr[i] == "chr2") return(data.frame())
+        data.frame(chromStart = c(98, 197, 201, 299), chromEnd = c(100, 201, 205, 301))
+      })
+    }
+  )
+  actual <- regionUcscBatch("hg38", windows)
+  expect_equal(actual[[1L]]$chromStart, c(197, 201, 299))
+  expect_equal(actual[[3L]]$chromStart, c(98, 197))
+  expect_equal(nrow(actual[[2L]]), 0)
+  expect_equal(nrow(actual[[4L]]), 0)
+})
+
+test_that("incomplete merged UCSC tracks retry the original windows", {
+  windows <- data.frame(track = "cCREregistry", chr = "chr1", left = c(100, 200), right = c(250, 350))
+  attempts <- list()
+  testthat::local_mocked_bindings(
+    .package = "genekitr",
+    regionUcscRead = function(genome, queries) {
+      attempts[[length(attempts) + 1L]] <<- queries
+      if (nrow(queries) == 1L) return(list(NULL))
+      lapply(queries$left, function(left) data.frame(chromStart = left))
+    }
+  )
+  actual <- regionUcscBatch("hg38", windows)
+  expect_equal(attempts[[1L]]$right, 350)
+  expect_equal(attempts[[2L]], windows)
+  expect_equal(vapply(actual, function(x) x$chromStart, numeric(1)), windows$left)
 })
 
 test_that("promoter windows follow transcript strand and chromosome bounds", {

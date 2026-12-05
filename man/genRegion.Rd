@@ -60,7 +60,8 @@ RefSeq genes and transcript TSSs are obtained from UCSC. Promoters
   anchors in the display window. The gene label comes from the TSS overlap.
   Contacts guide candidate selection. The study tracks are from midgestation.
   Use matching assembly coordinates for intervals and peaks. Each window
-  is limited to 5 Mb.
+  is limited to 5 Mb. In a batch, overlapping windows can share a UCSC
+  request, and distinct requests run with bounded concurrency.
 }
 \examples{
 \donttest{
