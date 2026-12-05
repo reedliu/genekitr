@@ -392,6 +392,8 @@ plotLink(links, element = "EH38E2925636", annotation = "gencode")
 
 Use the human fetal OPC locus `x` from the example above. TCF7L2 ranks first with RefSeq. It ties with the nearby lncRNA when the GENCODE TSS places both candidates in the same contact bin. [Online function guide](https://reedliu.github.io/genekitr/reference.html#genlink)
 
+For a local contact track, import BEDPE pairs with `genRegion(contacts = pairs, contact_info = info)`. Use `genLink(locus, elements = "input", tested = outcomes)` to label the exact input peak with any supplied experimental outcomes. [K562 walkthrough](https://reedliu.github.io/genekitr/reference.html#check-candidates-against-experimental-readouts)
+
 #### Look up expression for a gene list
 
 Every `genExpr()` call returns a data frame. The default `output = "simple"` gives expression values and group labels. Use `output = "full"` for available group statistics such as quartiles and sample counts. The table includes developmental stage when the atlas measures it and the original ID when it differs from the reported gene. The console reports the source and expression unit.

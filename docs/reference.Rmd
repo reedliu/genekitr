@@ -542,6 +542,23 @@ subset(sites, type == "OPC CpG",
 
 For mouse, use `region = "forebrain"` to add all seven ENCODE bulk forebrain ATAC tracks. Set `stage` to select stages, or supply it by itself to select forebrain automatically. The `argument` column in `listBiosamples(source = "region")` identifies whether to pass the name to `cell` or `region`. Legacy scripts using `cell = "forebrain"` still work. The tracks originate from conservative IDR peaks on mm10 with unique and reversible GRCm39 coordinates. Compare the location of the reported peaks across stages. Quantitative changes in accessibility require sample-level signal or counts. [Example ENCODE experiment at E16.5](https://www.encodeproject.org/experiments/ENCSR836PUC/)
 
+### Import a contact track as BEDPE
+
+```{r genregion-bedpe, eval=FALSE}
+# K562 HiCCUPS example, both 5 kb bins mapped from hg19 to GRCh38
+contacts <- data.frame(chr1 = "chr19", start1 = 48871743, end1 = 48876743,
+                       chr2 = "chr19", start2 = 48966743, end2 = 48971743)
+info <- list(assembly = "GRCh38", cell = "K562",
+             source = "Rao et al. GSE63525 (UCSC liftOver)",
+             resolution_bp = 5000)
+element <- "chr19:48970829-48971348"
+locus_k562 <- genRegion(element, flank = 120000, contacts = contacts,
+                        contact_info = info)
+plotRegion(locus_k562)
+```
+
+BEDPE start positions are zero-based and ends are exclusive. The region output uses one-based, closed coordinates. Both anchors must fall within the same query window and chromosome. The `contact_info` metadata identifies the source and assembly. Set the cell label there when importing contacts. [K562 contact data](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE63525)
+
 ## plotRegion — view regulatory tracks on a shared coordinate axis {#plotregion}
 
 ```{r plotregion, eval=FALSE}
@@ -575,7 +592,7 @@ Mouse tracks show the positions of peaks reported for each developmental stage. 
 
 ## genLink — prioritize genes for regulatory elements {#genlink}
 
-Which genes would you measure after perturbing an accessible element? Compare the nearest promoter and the genes assigned to the reported contact bins. For human fetal OPC queries, Genekitr reranks the same region with GENCODE v49 basic alongside RefSeq.
+Which genes would you measure after perturbing an accessible element? Compare the nearest promoter and the genes assigned to the reported contact bins. For GRCh38 queries with a contact track, Genekitr reranks the same region with GENCODE v49 basic alongside RefSeq.
 
 ```{r genlink, eval=FALSE}
 locus <- genRegion("chr10:112945000-113031000", flank = 0, cell = "OPC")
@@ -604,6 +621,19 @@ m <- genRegion("Tcf7l2", org = "mouse", stage = c("E11.5", "E16.5", "P0"))
 head(genLink(m))
 ```
 
+### Check candidates against experimental readouts
+
+```{r genlink-tested, eval=FALSE}
+tested <- data.frame(element = element, gene = c("PPP1R15A", "FTL"),
+                     hit = c(FALSE, TRUE))
+k <- genLink(locus_k562, elements = "input", tested = tested)
+subset(k, gene %in% tested$gene,
+       select = c(gene, contact, selection, annotation_status, test_status))
+genContext("PPP1R15A", links = k)$sources
+```
+
+`elements = "input"` uses exact query intervals. `selection` distinguishes unique and tied first ranks. Supply `NA` for a measured outcome that is unresolved. `Not in table` means the candidate had no supplied outcome. Adding the outcome table annotates the ranking. The example shows PPP1R15A as the contact-ranked candidate and FTL as the reported experimental hit. [Perturbation experiment](https://doi.org/10.1038/s41588-019-0538-0)
+
 ## plotLink — compare distance and contact across candidates {#plotlink}
 
 ```{r plotlink, eval=FALSE}
@@ -613,7 +643,7 @@ ggplot2::ggsave("TCF7L2-candidates.pdf", p, device = grDevices::cairo_pdf,
                 width = 7.15, height = 2.7)
 ```
 
-The ring marks the nearest TSS. An asterisk marks a shared contact and a plus sign marks a change in the first-priority set. The default view shows RefSeq. Choose `annotation = "gencode"` for the alternate ranking.
+The ring marks the nearest TSS. An asterisk marks a shared contact and a plus sign marks a change in the first-priority set. Supplied experimental outcomes appear beside gene labels. The default view shows RefSeq. Choose `annotation = "gencode"` for the alternate ranking.
 
 ![GENCODE v49 candidate target genes for EH38E2925636.](tcf7l2-gencode-candidates.png)
 
