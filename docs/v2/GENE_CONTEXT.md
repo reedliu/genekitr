@@ -1,7 +1,7 @@
 # Gene context in public datasets
 
-Use a human gene symbol or Ensembl gene ID. Choose the public sources that
-match your question.
+Use one human or mouse gene with the atlas and filters you would pass to
+`genExpr()`. Each source includes its data, unit and lookup status.
 
 ```r
 cancer <- genContext("TP53", atlas = c("gtex", "tcga"),
@@ -14,6 +14,12 @@ cancer$literature$summary
 immune <- genContext("FOXP3", atlas = "immune")
 immune$atlas$immune$summary
 immune$atlas$immune$data
+
+brain <- genContext("TCF7L2", atlas = "dev", tissue = "occipital neocortex")
+head(brain$atlas$dev$data)
+
+melanoma <- genContext("CD274", atlas = "tcga", study = "SKCM")
+melanoma$atlas$tcga$data
 ```
 
 | Source | Evidence | Scope |
@@ -21,6 +27,9 @@ immune$atlas$immune$data
 | [GTEx Portal](https://gtexportal.org/home/) | Tissue median TPM and tissue ontology ID | GTEx v8, GENCODE v26 |
 | [cBioPortal](https://www.cbioportal.org/) | Sample and patient identifiers, batch-normalized RNASeqV2 RSEM values and a cohort median | Selected TCGA PanCancer Atlas study and expression profile |
 | [Human Protein Atlas](https://www.proteinatlas.org/humanproteome/immune+cell) | Blood-cell specificity, detection distribution and nTPM for reported enriched cell types | Human Blood Atlas |
+| [UCSC Xena](https://xenabrowser.net/) | Group expression summaries for the selected cancer code | TCGA Pan-Cancer Atlas or Toil |
+| [BrainSpan](https://www.brainspan.org/) | Regional expression and developmental age | Human developmental brain |
+| [Allen Brain Atlas](https://developingmouse.brain-map.org/) | Regional in situ hybridization expression energy | Mouse developmental brain |
 
 The source tables retain their own measurement units and specimen definitions.
 Use a matched design and compatible expression processing for tumor versus
@@ -56,9 +65,6 @@ metadata and abstracts to check the model, design and findings. The summary
 includes total hits independently of the number of rows retrieved. Failed
 supplementary counts appear as missing values with an explanation in
 `count_errors`.
-
-Example validation used GTEx v8, TCGA breast cancer and the Blood Atlas.
-ICGC cancer cohorts and developmental references are subsequent additions.
 
 ## Annual trends and full Excel exports
 

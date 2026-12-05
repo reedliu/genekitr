@@ -31,6 +31,20 @@ contextGtexGene <- function(gene_id) {
   rows
 }
 
+contextExpression <- function(gene_id, atlas, org, study, tissue, cell) {
+  lookup <- exprLookup(gene_id, atlas, study, tissue, org, "full", cell, with_status = TRUE)
+  source <- lookup$sources
+  status <- lookup$status
+  result <- list(source = atlas, dataset = source$release, url = source$url, unit = source$unit,
+                 retrieved = format(Sys.time(), tz = "UTC", usetz = TRUE), status = status$status)
+  if (identical(result$status, "available")) {
+    result$data <- lookup$data
+    result$gene <- unique(result$data$gene)
+  }
+  if (identical(result$status, "unavailable")) result$message <- status$message
+  result
+}
+
 contextAtlas <- function(gene_id, atlas, study) {
   result <- list(source = atlas, retrieved = format(Sys.time(), tz = "UTC", usetz = TRUE),
                  status = "not_found")

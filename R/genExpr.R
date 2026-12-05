@@ -103,9 +103,12 @@
 #' }
 genExpr <- function(id, atlas = "toil", study = NULL, tissue = NULL, org = "human",
                     output = "simple", cell = NULL) {
-  ids <- exprIds(id)
   org <- match.arg(org, c("human", "mouse"))
   if (org == "mouse" && missing(atlas)) atlas <- "immune"
+  exprLookup(id, atlas, study, tissue, org, output, cell)
+}
+
+exprAtlasPlan <- function(atlas, study, tissue, org, cell) {
   choices <- if (org == "mouse") c("tumor", "dev", "immune") else
     c("gtex", "tcga", "immune", "dev", "cell", "dice", "fetal", "tumor", "toil")
   atlas <- unique(match.arg(atlas, choices, several.ok = TRUE))
@@ -115,12 +118,6 @@ genExpr <- function(id, atlas = "toil", study = NULL, tissue = NULL, org = "huma
   keep <- !duplicated(providers)
   atlas <- atlas[keep]
   providers <- providers[keep]
-  output <- match.arg(output, c("simple", "full", "data", "contrast", "top", "activation",
-                                "status", "sources", "list"))
-  if (output == "list") {
-    message('output = "list" now returns the full expression data frame. Use output = "full".')
-  }
-  if (output %in% c("data", "list")) output <- "full"
   tissue_atlases <- c("fetal", "gtex", "dev")
   cell_atlases <- c("immune", "cell", "dice", "fetal")
   if (!is.null(tissue) && (!any(atlas %in% tissue_atlases) || !is.character(tissue) ||
@@ -145,6 +142,20 @@ genExpr <- function(id, atlas = "toil", study = NULL, tissue = NULL, org = "huma
        any(!grepl("^[A-Za-z]{2,5}$", study)))) {
     stop("Supply TCGA cancer codes or a cBioPortal PanCancer Atlas study ID.", call. = FALSE)
   }
+  list(atlas = atlas, providers = providers, tissue_atlases = tissue_atlases, cell_atlases = cell_atlases)
+}
+
+exprLookup <- function(id, atlas, study, tissue, org, output, cell, with_status = FALSE) {
+  ids <- exprIds(id)
+  plan <- exprAtlasPlan(atlas, study, tissue, org, cell)
+  atlas <- plan$atlas
+  providers <- plan$providers
+  output <- match.arg(output, c("simple", "full", "data", "contrast", "top", "activation",
+                               "status", "sources", "list"))
+  if (output == "list") {
+    message('output = "list" now returns the full expression data frame. Use output = "full".')
+  }
+  if (output %in% c("data", "list")) output <- "full"
   portal <- isExprPortalStudy(study)
   toil_simple <- identical(providers, "toil") && output == "simple"
   valid <- !is.na(ids) & nzchar(ids)
@@ -153,7 +164,7 @@ genExpr <- function(id, atlas = "toil", study = NULL, tissue = NULL, org = "huma
   sources$organism <- org
   if (output == "sources") return(sources)
   multiple <- length(providers) > 1L
-  if (output != "status") {
+  if (output != "status" && !with_status) {
     labels <- paste0(sources$release, " (", sources$unit, ")")
     if (multiple) labels <- paste0("[", sources$atlas, "] ", labels)
     message(paste(labels, collapse = " | "))
@@ -172,9 +183,9 @@ genExpr <- function(id, atlas = "toil", study = NULL, tissue = NULL, org = "huma
                               cell = exprSingleCell(ids), dice = exprDice(ids),
                               fetal = exprFetal(ids, tissue), mouse_tumor = exprMouseTumor(ids, study),
                               mouse_dev = exprMouseDev(ids), mouse_immune = exprMouseImmune(ids))
-        filter <- if (label %in% c("gtex", "dev")) tissue else if (label %in% cell_atlases) cell
+        filter <- if (label %in% c("gtex", "dev")) tissue else if (label %in% plan$cell_atlases) cell
         if (length(filter) && NROW(rows)) {
-          field <- if (label %in% tissue_atlases && label != "fetal") "tissue or region" else "cell"
+          field <- if (label %in% plan$tissue_atlases && label != "fetal") "tissue or region" else "cell"
           guide <- paste0("listBiosamples(source = '", label, "', org = '", org, "')")
           if (source == "mouse_dev") {
             guide <- paste0("listBiosamples(source = 'dev', org = 'mouse', id = <gene>)")
@@ -204,7 +215,7 @@ genExpr <- function(id, atlas = "toil", study = NULL, tissue = NULL, org = "huma
   }, atlas, providers)
   status <- dplyr::bind_rows(lapply(result, "[[", "status"))
   if (output == "status") return(status)
-  exprLookupMessages(status, sum(!valid))
+  if (!with_status) exprLookupMessages(status, sum(!valid))
   if (toil_simple) {
     data <- result[[1L]]$data
     if (is.null(data)) return(exprSimpleContrast(exprEmptyContrast(toil = TRUE)))
@@ -241,7 +252,9 @@ genExpr <- function(id, atlas = "toil", study = NULL, tissue = NULL, org = "huma
     top = exprTop(data, org),
     activation = exprActivation(data)
   )
-  exprResultTable(table, multiple)
+  table <- exprResultTable(table, multiple)
+  if (with_status) return(list(data = table, status = status, sources = sources))
+  table
 }
 
 #' @rdname genExpr

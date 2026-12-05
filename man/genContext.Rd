@@ -9,16 +9,22 @@ genContext(
   fit = NULL,
   gene_id,
   atlas = NULL,
-  study = "brca_tcga_pan_can_atlas_2018",
-  literature = NULL
+  study = NULL,
+  literature = NULL,
+  tissue = NULL,
+  org = "human",
+  cell = NULL
 )
 
 geneContext(
   fit = NULL,
   gene_id,
   atlas = NULL,
-  study = "brca_tcga_pan_can_atlas_2018",
-  literature = NULL
+  study = NULL,
+  literature = NULL,
+  tissue = NULL,
+  org = "human",
+  cell = NULL
 )
 }
 \arguments{
@@ -26,28 +32,37 @@ geneContext(
 public-source query.}
 
 \item{gene_id}{One canonical gene ID in the gene-set namespace for a
-supplied \code{fit}. Public atlases accept a human gene symbol or Ensembl gene
-ID. TCGA also accepts Entrez Gene IDs.}
+supplied \code{fit}. Public queries use a symbol or an ID supported by the
+selected atlas.}
 
-\item{atlas}{Optional public datasets. Use \code{"gtex"} for GTEx v8 tissue
-medians, \code{"tcga"} for a TCGA study in cBioPortal, or \code{"immune"} for
-Human Protein Atlas Blood Atlas specificity. Supply one name or a vector.}
+\item{atlas}{One or more atlas names from \code{genExpr()}, such as
+\code{"dev"}, \code{"immune"}, \code{"tcga"} or \code{"toil"}.}
 
-\item{study}{TCGA PanCancer Atlas study identifier. Defaults to the breast
-cancer study. Set this to the study that matches the research question.}
+\item{study}{Cancer codes such as \code{"SKCM"} for Xena TCGA or Toil,
+or mouse tumor models such as \code{"MC38"}. Supply a full cBioPortal
+PanCancer Atlas study ID for sample-level RSEM. For legacy TCGA calls
+with omitted study, see Details.}
 
 \item{literature}{Optional disease or model phrases to pass to
 \code{getPubmed(evidence = TRUE)}. Use a symbol or a gene resolved by an atlas.}
+
+\item{tissue}{GTEx tissue, developmental region or fetal organ, as in
+\code{genExpr()}.}
+
+\item{org}{Species, \code{"human"} or \code{"mouse"}.}
+
+\item{cell}{Immune or single-cell population, as in \code{genExpr()}.}
 }
 \value{
 A list. For an analysis, \code{coverage} shows which groups have input
   evidence, \code{rows} gives the original statistics and \code{pathways} lists the
   pathways the gene helped drive. For public queries, \code{atlas} holds each
-  source's data and \code{literature} holds PubMed evidence when requested.
+  source's data, unit and lookup status. \code{literature} holds PubMed
+  evidence when requested.
 }
 \description{
-Trace a gene through a \code{cellEnrich()} result or look up a human gene in public
-sources.
+Trace a gene through a \code{cellEnrich()} result and look up expression in
+public atlases.
 }
 \details{
 Coverage distinguishes observed rows, unresolved mapping candidates
@@ -55,18 +70,22 @@ Coverage distinguishes observed rows, unresolved mapping candidates
   duplicate exclusions and effective background membership. An absent row
   gives no information about whether the gene is expressed in that group.
   Public sources describe different specimens and measurement scales. The
-  Blood Atlas may report a specificity classification without cell-level
-  values. Its cell values, when available, cover the reported enriched cells.
-  The TCGA sample-level values come from the selected expression profile.
+  Unfiltered human GTEx and immune calls retain their original tables.
+  For the Blood Atlas, those include specificity and reported enriched cells.
+  With \code{atlas = "tcga"} and omitted \code{study}, the legacy default
+  is the cBioPortal BRCA profile unless Toil is also requested. Set
+  \code{study = NULL} for all available Xena TCGA cohorts.
 }
 \examples{
 \donttest{
 x <- genContext("TP53", atlas = "gtex")
 head(x$atlas$gtex$data)
+genContext("TCF7L2", atlas = "dev", tissue = "hippocampus")
+genContext("CD274", atlas = "tcga", study = "SKCM")
 }
 }
 \seealso{
-\code{cellEnrich()}
+\code{\link{genExpr}()}, \code{\link{cellEnrich}()}
   \cr
   \href{https://reedliu.github.io/genekitr/reference.html#gencontext}{Online function guide}
 }

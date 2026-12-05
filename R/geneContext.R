@@ -1,33 +1,41 @@
 #' Inspect the evidence for one gene
 #'
-#' Trace a gene through a \code{cellEnrich()} result or look up a human gene in public
-#' sources.
+#' Trace a gene through a \code{cellEnrich()} result and look up expression in
+#' public atlases.
 #' @param fit Optional result from \code{cellEnrich()}, or a gene ID for a
 #'   public-source query.
 #' @param gene_id One canonical gene ID in the gene-set namespace for a
-#'   supplied \code{fit}. Public atlases accept a human gene symbol or Ensembl gene
-#'   ID. TCGA also accepts Entrez Gene IDs.
-#' @param atlas Optional public datasets. Use \code{"gtex"} for GTEx v8 tissue
-#'   medians, \code{"tcga"} for a TCGA study in cBioPortal, or \code{"immune"} for
-#'   Human Protein Atlas Blood Atlas specificity. Supply one name or a vector.
-#' @param study TCGA PanCancer Atlas study identifier. Defaults to the breast
-#'   cancer study. Set this to the study that matches the research question.
+#'   supplied \code{fit}. Public queries use a symbol or an ID supported by the
+#'   selected atlas.
+#' @param atlas One or more atlas names from \code{genExpr()}, such as
+#'   \code{"dev"}, \code{"immune"}, \code{"tcga"} or \code{"toil"}.
+#' @param study Cancer codes such as \code{"SKCM"} for Xena TCGA or Toil,
+#'   or mouse tumor models such as \code{"MC38"}. Supply a full cBioPortal
+#'   PanCancer Atlas study ID for sample-level RSEM. For legacy TCGA calls
+#'   with omitted study, see Details.
 #' @param literature Optional disease or model phrases to pass to
 #'   \code{getPubmed(evidence = TRUE)}. Use a symbol or a gene resolved by an atlas.
+#' @param tissue GTEx tissue, developmental region or fetal organ, as in
+#'   \code{genExpr()}.
+#' @param org Species, \code{"human"} or \code{"mouse"}.
+#' @param cell Immune or single-cell population, as in \code{genExpr()}.
 #'
 #' @return A list. For an analysis, \code{coverage} shows which groups have input
 #'   evidence, \code{rows} gives the original statistics and \code{pathways} lists the
 #'   pathways the gene helped drive. For public queries, \code{atlas} holds each
-#'   source's data and \code{literature} holds PubMed evidence when requested.
+#'   source's data, unit and lookup status. \code{literature} holds PubMed
+#'   evidence when requested.
 #' @details Coverage distinguishes observed rows, unresolved mapping candidates
 #'   and genes absent from the input. Check \code{rows} for statistics,
 #'   duplicate exclusions and effective background membership. An absent row
 #'   gives no information about whether the gene is expressed in that group.
 #'   Public sources describe different specimens and measurement scales. The
-#'   Blood Atlas may report a specificity classification without cell-level
-#'   values. Its cell values, when available, cover the reported enriched cells.
-#'   The TCGA sample-level values come from the selected expression profile.
-#' @seealso \code{cellEnrich()}
+#'   Unfiltered human GTEx and immune calls retain their original tables.
+#'   For the Blood Atlas, those include specificity and reported enriched cells.
+#'   With \code{atlas = "tcga"} and omitted \code{study}, the legacy default
+#'   is the cBioPortal BRCA profile unless Toil is also requested. Set
+#'   \code{study = NULL} for all available Xena TCGA cohorts.
+#' @seealso \code{\link{genExpr}()}, \code{\link{cellEnrich}()}
 #'   \cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#gencontext}{Online function guide}
 #' @export
@@ -35,9 +43,11 @@
 #' \donttest{
 #' x <- genContext("TP53", atlas = "gtex")
 #' head(x$atlas$gtex$data)
+#' genContext("TCF7L2", atlas = "dev", tissue = "hippocampus")
+#' genContext("CD274", atlas = "tcga", study = "SKCM")
 #' }
 genContext <- function(fit = NULL, gene_id, atlas = NULL,
-                        study = "brca_tcga_pan_can_atlas_2018", literature = NULL) {
+                       study = NULL, literature = NULL, tissue = NULL, org = "human", cell = NULL) {
   if (missing(gene_id) && !is.null(fit) && !is.list(fit)) {
     gene_id <- fit
     fit <- NULL
@@ -47,20 +57,31 @@ genContext <- function(fit = NULL, gene_id, atlas = NULL,
     stop("Supply one canonical gene ID.", call. = FALSE)
   }
   gene_id <- trimws(as.character(gene_id))
+  org <- match.arg(org, c("human", "mouse"))
   if (is.null(fit) && !length(atlas) && !length(literature)) {
     stop("Supply 'fit', one or more public datasets in 'atlas', or 'literature'.",
          call. = FALSE)
   }
+  if (!length(atlas) && (!is.null(tissue) || !is.null(cell))) {
+    stop("Choose an 'atlas' when filtering by 'tissue' or 'cell'.", call. = FALSE)
+  }
   result <- if (is.null(fit)) list(gene_id = gene_id) else cellGeneContext(fit, gene_id)
   if (length(atlas)) {
-    atlas <- unique(match.arg(atlas, c("gtex", "tcga", "immune"), several.ok = TRUE))
-    if ("tcga" %in% atlas &&
-        (!is.character(study) || length(study) != 1L || is.na(study) ||
-         !grepl("^[a-z0-9]+_tcga_pan_can_atlas_2018$", study))) {
-      stop("Supply a TCGA PanCancer Atlas study ID, such as 'brca_tcga_pan_can_atlas_2018'.",
-           call. = FALSE)
+    if (length(exprIds(gene_id)) != 1L) stop("Supply one gene ID.", call. = FALSE)
+    plan <- exprAtlasPlan(atlas, study, tissue, org, cell)
+    if (missing(study) && org == "human" && "tcga" %in% plan$atlas && !"toil" %in% plan$atlas) {
+      study <- "brca_tcga_pan_can_atlas_2018"
     }
-    result$atlas <- stats::setNames(lapply(atlas, function(x) contextAtlas(gene_id, x, study)), atlas)
+    result$atlas <- stats::setNames(Map(function(label, provider) {
+      legacy <- org == "human" &&
+        ((label == "gtex" && is.null(tissue)) || (label == "immune" && is.null(cell)) ||
+         (label == "tcga" && isExprPortalStudy(study)))
+      if (legacy) return(contextAtlas(gene_id, label, study))
+      contextExpression(gene_id, label, org,
+        study = if (provider %in% c("tcga", "toil", "mouse_tumor")) study,
+        tissue = if (label %in% plan$tissue_atlases) tissue,
+        cell = if (label %in% plan$cell_atlases) cell)
+    }, plan$atlas, plan$providers), plan$atlas)
   }
   if (length(literature)) {
     symbols <- unique(unlist(lapply(result$atlas, "[[", "gene"), use.names = FALSE))
@@ -69,7 +90,7 @@ genContext <- function(fit = NULL, gene_id, atlas = NULL,
            call. = FALSE)
     }
     symbol <- if (length(symbols)) symbols else gene_id
-    if (grepl("^(ENSG[0-9]+(\\.[0-9]+)?|[0-9]+)$", symbol)) {
+    if (grepl("^(ENS[A-Z]*G[0-9]+(\\.[0-9]+)?|[0-9]+)$", symbol)) {
       stop("Use a gene symbol for the literature search.", call. = FALSE)
     }
     result$literature <- tryCatch(

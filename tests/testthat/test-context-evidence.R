@@ -24,6 +24,52 @@ test_that("context cards retain healthy tissue and distinguish an unavailable at
   expect_match(context$atlas$tcga$message, "503")
 })
 
+test_that("context expression shares atlas filters and reads each source once", {
+  calls <- character()
+  testthat::local_mocked_bindings(
+    .package = "genekitr",
+    exprBrainSpan = function(ids) {
+      calls <<- c(calls, "dev")
+      exprRows(1L, ids, "SYN1", c("hippocampus", "amygdala"), c(4, 2), c("12 pcw", "16 pcw"))
+    },
+    exprImmune = function(ids) {
+      calls <<- c(calls, "immune")
+      exprRows(1L, ids, "SYN1", c("CD8 T cells", "B cells"), c(8, 1))
+    }
+  )
+  x <- genContext("SYN1", atlas = c("dev", "immune"), tissue = "Hippocampus", cell = "CD8 T cells")
+  expect_identical(calls, c("dev", "immune"))
+  expect_identical(x$atlas$dev$data, suppressMessages(
+    genExpr("SYN1", atlas = "dev", tissue = "Hippocampus", output = "full")))
+  expect_identical(x$atlas$immune$data, suppressMessages(
+    genExpr("SYN1", atlas = "immune", cell = "CD8 T cells", output = "full")))
+  failed <- genContext("SYN1", atlas = c("dev", "immune"), tissue = "unknown", cell = "CD8 T cells")
+  expect_identical(failed$atlas$dev$status, "unavailable")
+  expect_identical(failed$atlas$immune$status, "available")
+})
+
+test_that("context uses cancer codes for Xena and preserves cBioPortal details", {
+  testthat::local_mocked_bindings(
+    .package = "genekitr",
+    exprXena = function(ids, study) {
+      expect_identical(study, "SKCM")
+      data <- exprRows(1L, ids, "CD274", study, 4.9, n = 369)
+      data$sample_type <- "Metastatic"
+      list(data = data)
+    },
+    contextAtlas = function(gene_id, atlas, study) {
+      list(dataset = study, data = data.frame(sample_id = "sample"))
+    }
+  )
+  x <- genContext("CD274", atlas = "tcga", study = "SKCM")
+  expect_identical(x$atlas$tcga$unit, "log2(norm_value + 1)")
+  expect_identical(x$atlas$tcga$data$sample_type, "Metastatic")
+  expect_identical(genContext("CD274", atlas = "tcga")$atlas$tcga$dataset,
+                   "brca_tcga_pan_can_atlas_2018")
+  legacy <- genContext("CD274", atlas = "tcga", study = "skcm_tcga_pan_can_atlas_2018")
+  expect_identical(legacy$atlas$tcga$data$sample_id, "sample")
+})
+
 test_that("literature evidence keeps filtered hits when supplementary counts fail", {
   lookup <- function(endpoint, query, xml = FALSE) {
     q <- query[["term"]]
