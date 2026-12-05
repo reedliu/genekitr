@@ -35,7 +35,8 @@
 #'   \code{variants} and \code{protein} retain selected sample rows and provenance.
 #'   \code{mapping} records identifier resolution. For multiple inputs,
 #'   \code{evidence} includes the input and gene, and \code{genes} contains
-#'   the individual results keyed by resolved gene.
+#'   the individual results keyed by resolved gene. When a source fails,
+#'   \code{problems} lists the affected inputs, source, message and next step.
 #' @details Coverage distinguishes observed rows, unresolved mapping candidates
 #'   and genes absent from the input. Check \code{rows} for statistics,
 #'   duplicate exclusions and effective background membership. An absent row
@@ -138,6 +139,13 @@ genContext <- function(fit = NULL, gene_id, atlas = NULL,
     names(results) <- ifelse(is.na(mapping$gene[first]), targets, mapping$gene[first])
     result <- list(mapping = mapping, evidence = evidence, genes = results[!duplicated(names(results))])
   }
+  problems <- dplyr::bind_rows(lapply(seq_along(ids), function(i) {
+    key <- query_genes[i]
+    gene_result <- if (!is.na(key)) results[[match(key, targets)]]
+    contextProblems(ids[i], mapping$gene[i], gene_result, mapping$status[i],
+                    attr(mapping, "annotation_error"))
+  }))
+  if (nrow(problems)) result$problems <- problems
   attr(result, "provenance") <- list(organism = org, annotation = attr(mapping, "annotation_version"))
   structure(result, class = c("genekitr_context", "list"))
 }
@@ -148,6 +156,27 @@ contextIdEvidence <- function(status) {
     non_gene_id = "Expected a gene ID",
     "See gene details")
   contextEvidenceRow("Gene ID", NA_character_, "Identifier mapping", status = label)
+}
+
+contextProblems <- function(id, gene, result, mapping_status, annotation_error) {
+  issue <- function(source, message, action) {
+    data.frame(input_id = id, gene = gene, source = source,
+               message = message %||% "The source did not return an error detail.", action = action)
+  }
+  atlas <- lapply(names(result$atlas), function(source) {
+    item <- result$atlas[[source]]
+    if (identical(item$status, "unavailable")) {
+      issue(source, item$message, "Check the source message and rerun with this atlas.")
+    }
+  })
+  annotation <- if (mapping_status == "reference_unavailable") {
+    issue("Gene annotation", annotation_error, "Retry the ID or use a verified gene symbol.")
+  }
+  literature <- if (identical(result$literature$status, "unavailable")) {
+    issue("PubMed", result$literature$message,
+          result$literature$action %||% "Retry the literature query.")
+  }
+  dplyr::bind_rows(c(atlas, list(annotation, literature)))
 }
 
 contextOne <- function(gene_id, fit, atlas, literature, tissue, cell, links, variants, protein, plan) {
@@ -179,18 +208,16 @@ contextOne <- function(gene_id, fit, atlas, literature, tissue, cell, links, var
   }
   if (length(literature)) {
     symbols <- unique(unlist(lapply(result$atlas, "[[", "gene"), use.names = FALSE))
-    if (length(symbols) > 1L) {
-      stop("The atlases resolved different symbols. Query the literature using a verified symbol.",
-           call. = FALSE)
+    symbol <- if (length(symbols) == 1L) symbols else gene_id
+    if (length(symbols) > 1L || grepl("^(ENS[A-Z]*G[0-9]+(\\.[0-9]+)?|[0-9]+)$", symbol)) {
+      result$literature <- list(status = "unavailable", message = "PubMed needs a verified gene symbol.",
+                                action = "Provide a verified symbol and rerun the literature query.")
+    } else {
+      result$literature <- tryCatch(
+        getPubmed(symbol, literature, evidence = TRUE)[[1L]],
+        error = function(e) list(status = "unavailable", message = conditionMessage(e))
+      )
     }
-    symbol <- if (length(symbols)) symbols else gene_id
-    if (grepl("^(ENS[A-Z]*G[0-9]+(\\.[0-9]+)?|[0-9]+)$", symbol)) {
-      stop("Use a gene symbol for the literature search.", call. = FALSE)
-    }
-    result$literature <- tryCatch(
-      getPubmed(symbol, literature, evidence = TRUE)[[1L]],
-      error = function(e) list(status = "unavailable", message = conditionMessage(e))
-    )
   }
   atlas_summary <- lapply(names(result$atlas), function(label) {
     a <- result$atlas[[label]]

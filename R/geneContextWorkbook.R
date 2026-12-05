@@ -1,5 +1,5 @@
 contextWorkbook <- function(x) {
-  sheets <- list(evidence = x$evidence, mapping = x$mapping)
+  sheets <- list(evidence = x$evidence, mapping = x$mapping, problems = x$problems)
   tables <- list()
   sources <- list()
   genes <- x$genes %||% stats::setNames(list(x), x$gene_id)

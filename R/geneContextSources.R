@@ -36,11 +36,17 @@ contextAtlases <- function(ids, plan, org, study, tissue, cell) {
     legacy <- org == "human" &&
       ((label == "gtex" && is.null(tissue)) || (label == "immune" && is.null(cell)) ||
        (label == "tcga" && isExprPortalStudy(study)))
-    if (legacy) return(lapply(ids, contextAtlas, atlas = label, study = study))
-    contextExpression(ids, label, provider, org,
-      study = if (provider %in% c("tcga", "toil", "mouse_tumor")) study,
-      tissue = if (label %in% plan$tissue_atlases) tissue,
-      cell = if (label %in% plan$cell_atlases) cell)
+    tryCatch({
+      if (legacy) return(lapply(ids, contextAtlas, atlas = label, study = study))
+      contextExpression(ids, label, provider, org,
+        study = if (provider %in% c("tcga", "toil", "mouse_tumor")) study,
+        tissue = if (label %in% plan$tissue_atlases) tissue,
+        cell = if (label %in% plan$cell_atlases) cell)
+    }, error = function(e) {
+      source <- exprSource(provider, study)
+      rep(list(list(source = label, dataset = source$release, url = source$url, unit = source$unit,
+                    status = "unavailable", message = conditionMessage(e))), length(ids))
+    })
   }, plan$atlas, plan$providers), plan$atlas)
   lapply(seq_along(ids), function(i) lapply(by_atlas, "[[", i))
 }

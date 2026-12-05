@@ -1,3 +1,7 @@
+### Development 1.3.0.9030
+- Keep successful gene context results when a source fails and report which queries to retry.
+- Clarify the regulation service's monthly quota and transient rate-limit messages.
+
 ### Development 1.3.0.9029
 - Inspect multiple genes with genContext(), export the evidence and details with exportXlsx(), and find tissues across sources with listBiosamples().
 

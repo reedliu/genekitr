@@ -147,17 +147,20 @@ test_that("regulation downloads retry only failed requests and keep validated re
 
 test_that("regulation downloads stop at the quota and request a refresh on version changes", {
   status <- 429L
+  content <- charToRaw('{"error":"monthly_download_limit"}')
   calls <- 0L
   local_mocked_bindings(regSendWave = function(...) {
     calls <<- calls + 1L
-    list(list(response = list(status_code = status)))
+    list(list(response = list(status_code = status, content = content)))
   })
   fetch <- function() regTransfer("unused", "manifest", list(NULL), function(...) stop("accept"),
                                   function() stop("retry"), "manifest", NULL)
-  expect_error(fetch(), "monthly download limit")
+  expect_error(fetch(), "monthly download limit.*after the quota resets")
+  content <- charToRaw('{"error":"rate_limit"}')
+  expect_error(fetch(), "HTTP 429.*Retry later")
   status <- 409L
   expect_false(fetch())
-  expect_identical(calls, 2L)
+  expect_identical(calls, 3L)
 })
 
 test_that("genReg online requests resume from validated shards in the same session", {

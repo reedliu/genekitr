@@ -11,7 +11,12 @@ regHandle <- function(endpoint, action, payload, attempt) {
 regDecode <- function(response) {
   if (response$status_code == 409L) return(NULL)
   if (response$status_code == 429L) {
-    stop("The Genekitr online regulation service reached its monthly download limit.", call. = FALSE)
+    limit <- tryCatch(jsonlite::fromJSON(rawToChar(response$content))$error, error = function(e) NULL)
+    if (identical(limit, "monthly_download_limit")) {
+      stop("The Genekitr online regulation service reached its monthly download limit. ",
+           "Run the same genReg() query after the quota resets.", call. = FALSE)
+    }
+    stop("The Genekitr online regulation service returned HTTP 429. Retry later.", call. = FALSE)
   }
   if (response$status_code != 200L) {
     stop("The Genekitr regulation query failed (HTTP ", response$status_code, ").", call. = FALSE)

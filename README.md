@@ -22,6 +22,8 @@ library(genekitr)
 transId(c("TP53", "BRCA1"), "entrez")
 ```
 
+If a dependency download fails on macOS, restart R, set the CRAN mirror with `options(repos = c(CRAN = "https://cran.r-project.org"))`, and rerun the installation. Keep Bioconductor packages on the release for your R version.
+
 ## V2 preview features
 
 **Basic** functions retrieve gene-level data, such as RNA expression with `genExpr()` and protein abundance with `genProt()`. **Pro** workflows use paired measurements or patient follow-up to answer a specific question.

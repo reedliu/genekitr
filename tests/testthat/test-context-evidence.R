@@ -54,6 +54,36 @@ test_that("context expression shares atlas filters and reads each source once", 
   expect_identical(failed$atlas$immune$status, "available")
 })
 
+test_that("batch context saves completed sources and reports what to retry", {
+  requests <- character()
+  failed <- TRUE
+  testthat::local_mocked_bindings(
+    transId = function(id, ...) data.frame(input_id = id, symbol = id),
+    contextExpression = function(ids, atlas, ...) {
+      requests <<- c(requests, atlas)
+      if (atlas == "dev" && failed) stop("HTTP 503")
+      lapply(ids, function(id) list(source = atlas, dataset = atlas, status = "available",
+        gene = id, data = data.frame(gene = id, expression = 1)))
+    },
+    getPubmed = function(...) stop("PubMed request timed out"),
+    .package = "genekitr")
+  ids <- c("MBP", "TCF7L2")
+  x <- genContext(ids, atlas = c("gtex", "dev"), tissue = "brain", literature = "myelin")
+  expect_identical(x$genes$MBP$atlas$gtex$data$gene, "MBP")
+  expect_identical(x$genes$TCF7L2$atlas$dev$status, "unavailable")
+  expect_identical(x$problems$source, rep(c("dev", "PubMed"), 2L))
+  expect_match(x$problems$message[1L], "503")
+  path <- exportXlsx(x, filename = tempfile(fileext = ".xlsx"))
+  expect_true("problems" %in% openxlsx::getSheetNames(path))
+
+  failed <- FALSE
+  retry <- subset(x$problems, source == "dev")
+  y <- genContext(retry$gene, atlas = unique(retry$source), tissue = "brain")
+  expect_identical(requests, c("gtex", "dev", "dev"))
+  expect_identical(y$evidence$status, rep("Available", 2L))
+  expect_null(y$problems)
+})
+
 test_that("context counts complete assays per sample, gene and cohort", {
   testthat::local_mocked_bindings(
     transId = function(id, ...) data.frame(input_id = id, symbol = id), .package = "genekitr")

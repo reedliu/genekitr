@@ -78,7 +78,8 @@ A list. For an analysis, \code{coverage} shows which groups have input
   \code{variants} and \code{protein} retain selected sample rows and provenance.
   \code{mapping} records identifier resolution. For multiple inputs,
   \code{evidence} includes the input and gene, and \code{genes} contains
-  the individual results keyed by resolved gene.
+  the individual results keyed by resolved gene. When a source fails,
+  \code{problems} lists the affected inputs, source, message and next step.
 }
 \description{
 Trace a gene through a \code{cellEnrich()} result and look up expression in
