@@ -135,6 +135,16 @@ On the stable CRAN release, call `expoSheet()` with the same arguments.
 
 Run the first five steps with the V2 preview loaded, then continue below. [Install the preview](#install-the-v2-preview)
 
+### Choose a starting point
+
+| What you have | Start here | Where to go next |
+| --- | --- | --- |
+| A gene or an alias | `transId()` and `genInfo()` to verify its ID | Check where it is expressed with `genExpr()`. [Expression examples](#look-up-expression-for-a-gene-list) |
+| A gene locus or an ATAC peak | `genRegion()` to find nearby features and available contacts | Use `plotRegion()` to read the tracks, `genBind()` for binding near a TSS, and `genReg()` for responses after perturbation. [Region examples](#check-regulatory-evidence-near-a-gene-or-peak) · [Binding](https://reedliu.github.io/genekitr/genbind.html) · [Perturbation](https://reedliu.github.io/genekitr/reference.html#genreg) |
+| A variant associated with RNA expression | `genQtl()` to compare the effect allele across tissues | Pass its `rsid` to `genGwas()` to find published traits. [eQTL to GWAS example](#follow-an-eqtl-variant-into-published-gwas) |
+| A candidate cancer gene | `genMut()` with `expr` to retrieve mutation status and RNA from the same TCGA samples | Use `plotMut()` to compare within sample type. [TCGA example](#match-tcga-mutations-to-expression-by-sample) |
+| Differential expression results by cell type | `cellEnrich()` to compare pathway results | Give the result and a candidate gene to `genContext()` to trace it back to the input rows. [Cell-type enrichment example](#check-inputs-and-trace-cell-type-enrichment) |
+
 ### Check inputs and trace cell-type enrichment
 
 Check whether the full ranking and the KEGG collection overlap before running GSEA with new data.
