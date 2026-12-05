@@ -139,6 +139,7 @@ publishedEntrezReference <- local({
       message("Could not refresh the Entrez reference. Using a verified cached version.")
       result <- cached
     }
+    result <- normalizePath(result, winslash = "/", mustWork = TRUE)
     active[[manifest_url]] <<- list(ref = result, state = fileState(result),
                                    has_info = file.exists(file.path(dirname(result), "gene-info.tsv.gz")))
     result

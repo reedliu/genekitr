@@ -6,7 +6,7 @@ pubmedExcelPath <- function(excel) {
   path <- path.expand(excel)
   parent <- dirname(path)
   if (!dir.exists(parent)) dir.create(parent, recursive = TRUE, showWarnings = FALSE)
-  path <- file.path(normalizePath(parent, mustWork = TRUE), basename(path))
+  path <- file.path(normalizePath(parent, winslash = "/", mustWork = TRUE), basename(path))
   if (file.exists(path)) stop("The Excel path already exists. Choose a new path.", call. = FALSE)
   path
 }

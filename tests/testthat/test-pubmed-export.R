@@ -85,7 +85,7 @@ test_that("PubMed exports resume article batches and verify complete PMIDs", {
   failed <- FALSE
   result <- getPubmed("TP53", "glioblastoma", excel = excel)$TP53
   expect_identical(fetches, c("1", "101", "101", "101"))
-  expect_identical(result$excel, normalizePath(excel))
+  expect_identical(result$excel, normalizePath(excel, winslash = "/", mustWork = TRUE))
   expect_identical(result$papers$pmid, ids)
   expect_identical(openxlsx::read.xlsx(excel, sheet = "Papers")$pmid, ids)
   expect_identical(list.files(dir, all.files = TRUE, no.. = TRUE), "papers.xlsx")
