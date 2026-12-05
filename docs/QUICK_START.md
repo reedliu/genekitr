@@ -246,7 +246,9 @@ Use the study accession and PMID to trace each human trait association. [Online 
 ```r
 genMut(c("JAK1", "JAK2", "B2M"), study = "SKCM")
 samples <- genMut("JAK1", expr = "CD274")
-head(samples)
+p <- plotMut(samples)
+p
+ggplot2::ggsave("SKCM-CD274.pdf", p, width = 7.2, height = 3.9)
 ```
 
 Use the status to identify profiled samples and keep the patient ID for downstream analyses. [Online function guide](https://reedliu.github.io/genekitr/reference.html#genmut)

@@ -366,6 +366,46 @@ table(samples$status, has_rna = is.finite(samples$expression_CD274))
 
 The summary denominator counts samples marked as profiled for mutations. Full output records the reported consequence and assembly. The sample table distinguishes a reported mutation, a profiled sample without a report for the gene, and a sample outside the mutation profile. RNA values are batch-normalized RSEM matched by exact sample ID. Use patient ID and sample type when defining comparison groups. Check individual variants before grouping them by functional effect. [cBioPortal SKCM](https://www.cbioportal.org/study/summary?id=skcm_tcga_pan_can_atlas_2018)
 
+## plotMut — display mutation frequency or matched RNA {#plotmut}
+
+```{r plotmut, eval=FALSE}
+plotMut(genMut(c("JAK1", "JAK2", "B2M"), study = "SKCM"))
+p <- plotMut(genMut("JAK1", expr = "CD274"))
+ggplot2::ggsave("SKCM-CD274.pdf", p, device = grDevices::cairo_pdf,
+                width = 7.2, height = 3.9)
+```
+
+![CD274 expression by JAK1 mutation status in TCGA SKCM.](mutation-expression.png)
+
+The RNA plot uses the profiled samples with expression values. Points are samples and lines are medians. Panels show the sample types and labels give the plotted sample counts. Compare variant classes, patient IDs and covariates before making an inference.
+
+## plotGwas — display the reported traits for a variant {#plotgwas}
+
+```{r plotgwas, eval=FALSE}
+plotGwas(genGwas("rs174546", n = 8))
+```
+
+Each point shows the smallest P value for a trait in the supplied table. Counts give the number of supplied records for that trait.
+
+## plotBind — compare binding evidence across biosamples {#plotbind}
+
+```{r plotbind, eval=FALSE}
+b <- genBind("Yy1", c("Tcf4", "Tcf7l2", "Id4"),
+             cell = c("C2C12", "Skeletal muscle"), species = "mouse")
+plotBind(b)
+```
+
+A point at zero represents experiments with zero reported peaks. Unavailable targets and biosamples carry text labels.
+
+## plotReg — compare directions of perturbation responses {#plotreg}
+
+```{r plotreg, eval=FALSE}
+r <- genReg("TP53", direction = "upstream")
+plotReg(r, n = 8)
+```
+
+The bar segments show the shares of tested contrasts with a significant up, down or unclassified response. Counts give significant and tested contrasts. Use `regEvidence()` to inspect the studies behind a pair.
+
 ## genReg — look up upstream regulators and downstream responses {#genreg}
 
 After identifying a candidate gene, you can look for perturbations that change its expression or check what others observed when they perturbed the gene itself. Human queries compare GPSAdb and KnockTF experiments with CollecTRI evidence. Mouse queries link KnockTF experiments with TRRUST citations where available.
