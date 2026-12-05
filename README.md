@@ -24,6 +24,8 @@ transId(c("TP53", "BRCA1"), "entrez")
 
 ## V2 preview features
 
+**Basic** functions retrieve gene-level data, such as RNA expression with `genExpr()` and protein abundance with `genProt()`. **Pro** workflows use paired measurements or patient follow-up to answer a specific question.
+
 | V2 preview task | What you get |
 | --- | --- |
 | [Resolve mixed IDs and expand GO or KEGG terms](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md#resolve-mixed-ids-and-expand-gene-sets) | Convert Ensembl IDs, Entrez IDs and aliases in one batch with V2 shared annotation. Get term-to-gene membership. |
@@ -36,6 +38,7 @@ transId(c("TP53", "BRCA1"), "entrez")
 | [Find published trait associations](https://reedliu.github.io/genekitr/reference.html#plotgwas) | Use `genGwas()` to look up human rsIDs and `plotGwas()` to display the reported traits. |
 | [Connect tumor mutations, RNA, methylation and copy number](https://reedliu.github.io/genekitr/reference.html#genmut) | Use `genMut()` to match TCGA measurements by sample. Use `plotMut()` to display mutation frequencies or matched RNA. |
 | [Compare RNA and protein in the same samples](https://reedliu.github.io/genekitr/reference.html#genprot) | Use `genProt()` and `plotProt()` for normal tissue atlases, published cancer or 5xFAD contrasts, and paired RNA and protein in CPTAC cohorts. |
+| [Test correlations and survival associations](https://reedliu.github.io/genekitr/reference.html#pro-analysis) | Use `genCor()` for two genes or two matched assays. Use `genSurv()` for Kaplan–Meier and Cox analysis, then `plotSurv()` to draw curves with censor marks and risk counts. |
 | [Inspect a gene locus or peak](https://reedliu.github.io/genekitr/reference.html#genregion) | Use `genRegion()` and `plotRegion()` to inspect promoters, human ENCODE4 elements, fetal OPC contacts and DNA methylation, or mouse forebrain accessibility across seven stages. |
 | [Find tissue and cell names](https://reedliu.github.io/genekitr/reference.html#listbiosamples) | Use `listBiosamples()` to find labels for expression, eQTL, binding and perturbation queries. |
 | [Query gene regulation](https://reedliu.github.io/genekitr/genreg.html) | Run `genReg(c("CDKN1A", "TP53"))` for upstream candidates and downstream responses. Use `regEvidence(x, "TP53", "JUN")` to view original studies and check for shared evidence. |

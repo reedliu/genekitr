@@ -32,8 +32,10 @@ Imports:
     magrittr,
     openxlsx,
     parallel,
+    patchwork,
     stringr,
     stringi,
+    survival,
     tidyr,
     xml2,
     rlang
