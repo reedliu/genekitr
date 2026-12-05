@@ -397,6 +397,8 @@ subset(m, type == "ATAC peak", select = c(stage, chr, start, end, source))
 
 The result is a data frame. `type` identifies gene bodies, strand-specific promoters and the available evidence tracks. The output uses one-based coordinates with both endpoints included. For BED input set `bed = TRUE`. `flank` controls how far to look on each side of the input.
 
+Pass multiple intervals or BED rows in one call to share UCSC reads for overlapping windows. Results retain the coordinates and label of each input. The remaining track requests run concurrently.
+
 For a contact row, `start` and `end` locate the bin overlapping a candidate cis-regulatory element (cCRE), and `target_start` and `target_end` locate the bin containing a RefSeq transcription start site. In the example, the bin at 113,028,001–113,030,000 contacts a bin containing a **TCF7L2** TSS. Use this contact to prioritize a region for follow-up in the same cell type. The two bins must lie within the display window, so use a wider window to look for more distant contacts.
 
 The human reference includes ENCODE4 cCREs. `cell = "OPC"` adds processed ATAC, cCRE and PLAC-seq tracks from human midgestational neocortex, about 6 MB on the first call. [ENCODE SCREEN](https://screen.encodeproject.org/) · [OPC source study](https://doi.org/10.1038/s41586-026-10987-6)

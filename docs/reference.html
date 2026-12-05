@@ -2038,6 +2038,9 @@ strand-specific promoters and the available evidence tracks. The output
 uses one-based coordinates with both endpoints included. For BED input
 set <code>bed = TRUE</code>. <code>flank</code> controls how far to look
 on each side of the input.</p>
+<p>Pass multiple intervals or BED rows in one call to share UCSC reads
+for overlapping windows. Results retain the coordinates and label of
+each input. The remaining track requests run concurrently.</p>
 <p>For a contact row, <code>start</code> and <code>end</code> locate the
 bin overlapping a candidate cis-regulatory element (cCRE), and
 <code>target_start</code> and <code>target_end</code> locate the bin
