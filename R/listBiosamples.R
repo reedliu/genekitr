@@ -9,6 +9,8 @@
 #'   \code{"reg"} for perturbations of a regulator, or \code{"region"} for
 #'   available genomic region tracks and developmental stages.
 #'   Use \code{"prot"} for protein tissues and disease comparisons.
+#'   With a search and no source, check expression, eQTL and protein catalogs.
+#'   Supply a vector of sources or use \code{"all"} for a wider search.
 #' @param org Species, \code{"human"} or \code{"mouse"}.
 #' @param id Regulator symbol for \code{"bind"} or \code{"reg"}. For mouse
 #'   \code{"dev"}, supply a gene to list regions measured for it.
@@ -20,6 +22,8 @@
 #'   which argument to use. Mouse region rows include stages and ENCODE
 #'   accessions. Close spellings return
 #'   suggestions with a message. Some atlases download their reference on first use.
+#'   A cross-source search adds \code{call} with an example and \code{status}
+#'   for lookup failures. Available names describe catalog coverage.
 #' @seealso \code{\link{genExpr}()}, \code{\link{genQtl}()},
 #'   \code{\link{genBind}()}, \code{\link{genReg}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#listbiosamples}{Online function guide}
@@ -34,15 +38,48 @@ listBiosamples <- function(query = NULL, source = "gtex", org = c("human", "mous
                            id = NULL, window = 1, condition = NULL) {
   org <- match.arg(org)
   choices <- c("gtex", "fetal", "immune", "cell", "dice", "dev", "qtl", "bind", "reg", "region", "prot")
-  source <- match.arg(source, choices)
-  if (!is.null(condition) && source != "prot") {
-    stop("Use 'condition' with source = 'prot'.", call. = FALSE)
-  }
+  mouse <- c("immune", "dev", "qtl", "bind", "reg", "region", "prot")
   if (!is.null(query) && (!is.character(query) || !length(query) || !is.null(dim(query)) ||
                          anyNA(query) || any(!nzchar(trimws(query))))) {
     stop("Supply a tissue or cell name in 'query'.", call. = FALSE)
   }
-  if (org == "mouse" && !source %in% c("immune", "dev", "qtl", "bind", "reg", "region", "prot")) {
+  condition <- biosampleConditions(condition)
+  if (missing(source) && !is.null(query)) {
+    source <- c(if (org == "human") "gtex" else "immune", "qtl", "prot")
+    if (!is.null(condition)) source <- "prot"
+  }
+  if (missing(source) && is.null(query) && org == "mouse") source <- "immune"
+  if (identical(source, "all")) {
+    source <- if (org == "mouse") mouse else choices
+    if (is.null(id)) source <- setdiff(source, c("bind", "reg", if (org == "mouse") "dev"))
+  }
+  if (length(source) > 1L) {
+    sources <- unique(match.arg(source, choices, several.ok = TRUE))
+    if (org == "mouse" && any(!sources %in% mouse)) {
+      stop("Choose sources with mouse data.", call. = FALSE)
+    }
+    if (!is.null(condition) && (!"prot" %in% sources || any(!condition %in% c("normal", "disease")))) {
+      stop("Use 'condition' with source = 'prot' and choose 'normal' or 'disease'.", call. = FALSE)
+    }
+    return(dplyr::bind_rows(lapply(sources, function(one) {
+      groups <- if (one == "prot") condition %||% c("normal", "disease") else list(NULL)
+      dplyr::bind_rows(lapply(groups, function(group) {
+        tryCatch({
+          rows <- listBiosamples(query, one, org, id, window, group)
+          biosampleCalls(rows, one, org, id, window)
+        }, error = function(e) {
+          data.frame(name = NA_character_, source = one, status = "Unavailable",
+                     condition = group %||% NA_character_,
+                     call = NA_character_, message = conditionMessage(e))
+        })
+      }))
+    })))
+  }
+  source <- match.arg(source, choices)
+  if (!is.null(condition) && source != "prot") {
+    stop("Use 'condition' with source = 'prot'.", call. = FALSE)
+  }
+  if (org == "mouse" && !source %in% mouse) {
     stop("For mouse, choose 'immune', 'dev', 'qtl', 'bind', 'reg', 'region' or 'prot'.", call. = FALSE)
   }
   table <- switch(source,
@@ -73,6 +110,37 @@ listBiosamples <- function(query = NULL, source = "gtex", org = c("human", "mous
   }
   rownames(table) <- NULL
   table
+}
+
+biosampleCalls <- function(rows, source, org, id, window) {
+  if (!nrow(rows)) {
+    rows$call <- character()
+    rows$status <- character()
+    return(rows)
+  }
+  quote <- function(x) encodeString(as.character(x), quote = '"')
+  gene <- quote(if (length(id)) id[1L] else "YOUR_GENE")
+  species <- paste0(", org = ", quote(org))
+  rows$call <- vapply(seq_len(nrow(rows)), function(i) {
+    name <- quote(rows$name[i])
+    if (source == "qtl") return(paste0("genQtl(", gene, ", tissue = ", name, species, ")"))
+    if (source == "prot") {
+      args <- if (rows$condition[i] == "normal") ', study = "normal"' else
+        paste0(", study = ", quote(rows$study[i]), ', output = "contrast"')
+      return(paste0("genProt(", gene, args, ", tissue = ", name, species, ")"))
+    }
+    if (source == "region") {
+      stage <- if (length(rows$stage)) paste0(", stage = ", quote(rows$stage[i]))
+      return(paste0("genRegion(", gene, ", ", rows$argument[i], " = ", name, stage, species, ")"))
+    }
+    if (source == "bind") return(paste0("genBind(", gene, ", cell = ", name, ", window = ", window, species, ")"))
+    if (source == "reg") return(paste0("genReg(", gene, ", cell = ", name, species, ")"))
+    filter <- if (rows$type[i] == "cell") "cell" else "tissue"
+    organ <- if (source == "fetal" && filter == "cell") paste0(", tissue = ", quote(rows$tissue[i]))
+    paste0("genExpr(", gene, ", atlas = ", quote(source), ", ", filter, " = ", name, organ, species, ")")
+  }, character(1L))
+  rows$status <- "Catalog match"
+  rows
 }
 
 protBiosamples <- function(org, condition) {

@@ -7,7 +7,7 @@
 \usage{
 exportXlsx(
   data_list,
-  data_name,
+  data_name = NULL,
   filename = NULL,
   dir = tempdir(),
   overwrite = TRUE
@@ -15,26 +15,30 @@ exportXlsx(
 
 expoSheet(
   data_list,
-  data_name,
+  data_name = NULL,
   filename = NULL,
   dir = tempdir(),
   overwrite = TRUE
 )
 }
 \arguments{
-\item{data_list}{List of datasets, including results from \code{genORA()}
-and \code{genGSEA()}.}
+\item{data_list}{A result from \code{genContext()}, a data frame, or a list
+of tables. Named lists may omit \code{data_name}.}
 
-\item{data_name}{Character of data names.}
+\item{data_name}{Optional worksheet names. Supply them to choose the names
+of individual tables.}
 
 \item{filename}{A character string naming an xlsx file.}
 
-\item{dir}{A character string naming output directory.}
+\item{dir}{Output directory. Automatic exports default to the working
+directory. Exports with explicit worksheet names default to \code{tempdir()}.}
 
 \item{overwrite}{If TRUE, overwrite any existing file.}
 }
 \value{
-Writes an XLSX file in \code{dir}. For a \code{genGSEA()} result, the
+Writes an XLSX file and invisibly returns its path. A gene context
+  workbook includes evidence, ID mappings, available details and sources.
+  For a \code{genGSEA()} result, the
   worksheet contains \code{gsea_df}. When enrichment provenance is available, a
   separate worksheet records the analysis settings.
 }

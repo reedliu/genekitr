@@ -8,7 +8,7 @@ contextEvidenceRow <- function(assay, source, basis, context = NULL, n = NA_inte
              n = n, total = total, status = status)
 }
 
-contextSamples <- function(x, gene, org, type) {
+contextSampleInput <- function(x, org, type) {
   if (is.null(x)) return(NULL)
   provenance <- attr(x, "provenance")
   variants <- type == "variants"
@@ -21,7 +21,12 @@ contextSamples <- function(x, gene, org, type) {
     stop("Supply a sample table from ", producer, " in '", type, "'.", call. = FALSE)
   }
   if (org != "human") stop("The sample table in '", type, "' is human.", call. = FALSE)
+}
 
+contextSamples <- function(x, gene, type) {
+  if (is.null(x)) return(NULL)
+  provenance <- attr(x, "provenance")
+  variants <- type == "variants"
   if (variants) {
     columns <- unlist(lapply(c("expression_", "methylation_", "cna_"), function(prefix) {
       sort(names(x)[startsWith(names(x), prefix)])
@@ -71,7 +76,7 @@ contextSampleGroup <- function(rows, columns, variants, source) {
   dplyr::bind_rows(Map(function(label, measured) {
     n <- sum(measured)
     basis <- if (label == assay) "Sample-level" else "Same sample"
-    contextEvidenceRow(label, source, basis, sample_type, n, nrow(rows),
-                       if (n > 0L) "Available" else "No measurements")
+    status <- if (n > 0L) "Available" else if (label == assay) "No measurements" else "No complete pairs"
+    contextEvidenceRow(label, source, basis, sample_type, n, nrow(rows), status)
   }, names(matches), matches))
 }

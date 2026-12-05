@@ -277,7 +277,7 @@ exprLookup <- function(id, atlas, study, tissue, org, output, cell, with_status 
     activation = exprActivation(data)
   )
   table <- exprResultTable(table, multiple)
-  if (with_status) return(list(data = table, status = status, sources = sources))
+  if (with_status) return(list(data = table, status = status, sources = sources, rows = data))
   table
 }
 

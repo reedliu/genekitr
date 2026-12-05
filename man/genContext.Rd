@@ -3,7 +3,7 @@
 \name{genContext}
 \alias{genContext}
 \alias{geneContext}
-\title{Inspect the evidence for one gene}
+\title{Inspect evidence for candidate genes}
 \usage{
 genContext(
   fit = NULL,
@@ -37,9 +37,8 @@ geneContext(
 \item{fit}{Optional result from \code{cellEnrich()}, or a gene ID for a
 public-source query.}
 
-\item{gene_id}{One canonical gene ID in the gene-set namespace for a
-supplied \code{fit}. Public queries use a symbol or an ID supported by the
-selected atlas.}
+\item{gene_id}{One or more gene symbols, aliases, Entrez IDs, Ensembl gene
+IDs or UniProt accessions. With \code{fit}, use its canonical gene IDs.}
 
 \item{atlas}{One or more atlas names from \code{genExpr()}, such as
 \code{"dev"}, \code{"immune"}, \code{"tcga"} or \code{"toil"}.}
@@ -77,6 +76,9 @@ A list. For an analysis, \code{coverage} shows which groups have input
   rows. \code{sources} records the expression and contact contexts.
   \code{evidence} is a data frame of sources, matching basis and coverage.
   \code{variants} and \code{protein} retain selected sample rows and provenance.
+  \code{mapping} records identifier resolution. For multiple inputs,
+  \code{evidence} includes the input and gene, and \code{genes} contains
+  the individual results keyed by resolved gene.
 }
 \description{
 Trace a gene through a \code{cellEnrich()} result and look up expression in
@@ -96,6 +98,8 @@ Coverage distinguishes observed rows, unresolved mapping candidates
   For sample-level rows, \code{n} counts samples with the indicated assays
   in the same row and \code{total} counts the input samples of that type.
   Atlas rows and contact anchors have separate evidence and no sample count.
+  Ambiguous IDs are listed in \code{mapping} and skipped. Sources can report
+  no matching record, unavailable data, or zero complete assay pairs.
 }
 \examples{
 \donttest{
@@ -105,6 +109,7 @@ genContext("TCF7L2", atlas = "dev", tissue = "hippocampus")
 genContext("CD274", atlas = "tcga", study = "SKCM")
 x <- genMut("JAK1", expr = "CD274", meth = "cg02823866", cna = "CD274")
 genContext("CD274", variants = x)$evidence
+genContext(c("cd274", "672"), atlas = "gtex", tissue = "Liver")$evidence
 }
 }
 \seealso{

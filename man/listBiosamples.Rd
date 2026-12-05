@@ -22,7 +22,9 @@ listBiosamples(
 Use \code{"qtl"} for eQTLs, \code{"bind"} for ChIP-Atlas, or
 \code{"reg"} for perturbations of a regulator, or \code{"region"} for
 available genomic region tracks and developmental stages.
-Use \code{"prot"} for protein tissues and disease comparisons.}
+Use \code{"prot"} for protein tissues and disease comparisons.
+With a search and no source, check expression, eQTL and protein catalogs.
+Supply a vector of sources or use \code{"all"} for a wider search.}
 
 \item{org}{Species, \code{"human"} or \code{"mouse"}.}
 
@@ -40,6 +42,8 @@ A data frame with the label (\code{name}), sample type and source.
   which argument to use. Mouse region rows include stages and ENCODE
   accessions. Close spellings return
   suggestions with a message. Some atlases download their reference on first use.
+  A cross-source search adds \code{call} with an example and \code{status}
+  for lookup failures. Available names describe catalog coverage.
 }
 \description{
 Find labels for expression, eQTL, binding, perturbation and region queries.

@@ -1,12 +1,11 @@
-#' Inspect the evidence for one gene
+#' Inspect evidence for candidate genes
 #'
 #' Trace a gene through a \code{cellEnrich()} result and look up expression in
 #' public atlases.
 #' @param fit Optional result from \code{cellEnrich()}, or a gene ID for a
 #'   public-source query.
-#' @param gene_id One canonical gene ID in the gene-set namespace for a
-#'   supplied \code{fit}. Public queries use a symbol or an ID supported by the
-#'   selected atlas.
+#' @param gene_id One or more gene symbols, aliases, Entrez IDs, Ensembl gene
+#'   IDs or UniProt accessions. With \code{fit}, use its canonical gene IDs.
 #' @param atlas One or more atlas names from \code{genExpr()}, such as
 #'   \code{"dev"}, \code{"immune"}, \code{"tcga"} or \code{"toil"}.
 #' @param study Cancer codes such as \code{"SKCM"} for Xena TCGA or Toil,
@@ -34,6 +33,9 @@
 #'   rows. \code{sources} records the expression and contact contexts.
 #'   \code{evidence} is a data frame of sources, matching basis and coverage.
 #'   \code{variants} and \code{protein} retain selected sample rows and provenance.
+#'   \code{mapping} records identifier resolution. For multiple inputs,
+#'   \code{evidence} includes the input and gene, and \code{genes} contains
+#'   the individual results keyed by resolved gene.
 #' @details Coverage distinguishes observed rows, unresolved mapping candidates
 #'   and genes absent from the input. Check \code{rows} for statistics,
 #'   duplicate exclusions and effective background membership. An absent row
@@ -47,6 +49,8 @@
 #'   For sample-level rows, \code{n} counts samples with the indicated assays
 #'   in the same row and \code{total} counts the input samples of that type.
 #'   Atlas rows and contact anchors have separate evidence and no sample count.
+#'   Ambiguous IDs are listed in \code{mapping} and skipped. Sources can report
+#'   no matching record, unavailable data, or zero complete assay pairs.
 #' @seealso \code{\link{genExpr}()}, \code{\link{cellEnrich}()}
 #'   \cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#gencontext}{Online function guide}
@@ -59,6 +63,7 @@
 #' genContext("CD274", atlas = "tcga", study = "SKCM")
 #' x <- genMut("JAK1", expr = "CD274", meth = "cg02823866", cna = "CD274")
 #' genContext("CD274", variants = x)$evidence
+#' genContext(c("cd274", "672"), atlas = "gtex", tissue = "Liver")$evidence
 #' }
 genContext <- function(fit = NULL, gene_id, atlas = NULL,
                        study = NULL, literature = NULL, tissue = NULL, org = "human", cell = NULL,
@@ -67,11 +72,8 @@ genContext <- function(fit = NULL, gene_id, atlas = NULL,
     gene_id <- fit
     fit <- NULL
   }
-  if (!(is.character(gene_id) || is.numeric(gene_id)) || is.complex(gene_id) ||
-      length(gene_id) != 1L || is.na(gene_id) || !nzchar(trimws(gene_id))) {
-    stop("Supply one canonical gene ID.", call. = FALSE)
-  }
-  gene_id <- trimws(as.character(gene_id))
+  if (missing(gene_id) || is.complex(gene_id)) stop("Supply one or more gene IDs.", call. = FALSE)
+  ids <- exprIds(gene_id)
   provenance <- attr(links, "provenance")
   if (!is.null(links)) {
     if (!is.data.frame(links) ||
@@ -94,37 +96,80 @@ genContext <- function(fit = NULL, gene_id, atlas = NULL,
   if (!length(atlas) && (!is.null(tissue) || !is.null(cell))) {
     stop("Choose an 'atlas' when filtering by 'tissue' or 'cell'.", call. = FALSE)
   }
+  contextSampleInput(variants, org, "variants")
+  contextSampleInput(protein, org, "protein")
+  plan <- if (length(atlas)) exprAtlasPlan(atlas, study, tissue, org, cell)
+  if (missing(study) && org == "human" && "tcga" %in% plan$atlas && !"toil" %in% plan$atlas) {
+    study <- "brca_tcga_pan_can_atlas_2018"
+  }
+  mapping <- contextMapGenes(ids, fit, links, variants, protein, org)
+  query_genes <- mapping$gene
+  # Atlas-specific identifiers can still be checked directly against that source.
+  fallback <- is.na(query_genes) & mapping$status %in% c("unmatched", "reference_unavailable") &
+    (length(plan$atlas) > 0L || (length(ids) == 1L && length(literature) > 0L))
+  query_genes[fallback] <- ids[fallback]
+  targets <- unique(query_genes[!is.na(query_genes)])
+  atlases <- contextAtlases(targets, plan, org, study, tissue, cell)
+  results <- stats::setNames(lapply(seq_along(targets), function(i) {
+    contextOne(targets[i], fit, atlases[[i]], literature, tissue, cell, links, variants, protein, plan)
+  }), targets)
+  for (i in which(fallback)) {
+    symbols <- unique(unlist(lapply(results[[ids[i]]]$atlas, "[[", "gene"), use.names = FALSE))
+    if (length(symbols) == 1L) {
+      mapping$gene[i] <- symbols
+      mapping$status[i] <- "source_match"
+    }
+  }
+  if (length(ids) == 1L) {
+    result <- if (length(results)) results[[1L]] else list(gene_id = ids)
+    result$mapping <- mapping
+    if (!length(results)) result$evidence <- contextIdEvidence(mapping$status)
+  } else {
+    evidence <- dplyr::bind_rows(lapply(seq_along(ids), function(i) {
+      key <- query_genes[i]
+      rows <- if (!is.na(key)) results[[key]]$evidence
+      if (fallback[i] && is.na(mapping$gene[i])) {
+        rows <- dplyr::bind_rows(contextIdEvidence(mapping$status[i]), rows)
+      }
+      if (!NROW(rows)) rows <- contextIdEvidence(mapping$status[i])
+      data.frame(input_id = ids[i], gene = mapping$gene[i], rows)
+    }))
+    first <- match(targets, query_genes)
+    names(results) <- ifelse(is.na(mapping$gene[first]), targets, mapping$gene[first])
+    result <- list(mapping = mapping, evidence = evidence, genes = results[!duplicated(names(results))])
+  }
+  attr(result, "provenance") <- list(organism = org, annotation = attr(mapping, "annotation_version"))
+  structure(result, class = c("genekitr_context", "list"))
+}
+
+contextIdEvidence <- function(status) {
+  label <- switch(status, ambiguous = "Ambiguous gene ID", unmatched = "Unmatched gene ID",
+    reference_unavailable = "Annotation unavailable", missing_input = "Missing gene ID",
+    non_gene_id = "Expected a gene ID",
+    "See gene details")
+  contextEvidenceRow("Gene ID", NA_character_, "Identifier mapping", status = label)
+}
+
+contextOne <- function(gene_id, fit, atlas, literature, tissue, cell, links, variants, protein, plan) {
   result <- if (is.null(fit)) list(gene_id = gene_id) else cellGeneContext(fit, gene_id)
-  variant_rows <- contextSamples(variants, gene_id, org, "variants")
-  protein_rows <- contextSamples(protein, gene_id, org, "protein")
+  variant_rows <- contextSamples(variants, gene_id, "variants")
+  protein_rows <- contextSamples(protein, gene_id, "protein")
   result$variants <- variant_rows$data
   result$protein <- protein_rows$data
   contact_summary <- NULL
-  if (length(atlas)) {
-    if (length(exprIds(gene_id)) != 1L) stop("Supply one gene ID.", call. = FALSE)
-    plan <- exprAtlasPlan(atlas, study, tissue, org, cell)
-    if (missing(study) && org == "human" && "tcga" %in% plan$atlas && !"toil" %in% plan$atlas) {
-      study <- "brca_tcga_pan_can_atlas_2018"
-    }
-    result$atlas <- stats::setNames(Map(function(label, provider) {
-      legacy <- org == "human" &&
-        ((label == "gtex" && is.null(tissue)) || (label == "immune" && is.null(cell)) ||
-         (label == "tcga" && isExprPortalStudy(study)))
-      if (legacy) return(contextAtlas(gene_id, label, study))
-      contextExpression(gene_id, label, org,
-        study = if (provider %in% c("tcga", "toil", "mouse_tumor")) study,
-        tissue = if (label %in% plan$tissue_atlases) tissue,
-        cell = if (label %in% plan$cell_atlases) cell)
-    }, plan$atlas, plan$providers), plan$atlas)
-  }
+  result$atlas <- atlas
   if (!is.null(links)) {
+    provenance <- attr(links, "provenance")
     regulatory <- contextLinkEvidence(links, gene_id, provenance)
     result$regulatory <- regulatory$data
-    atlases <- lapply(result$atlas, function(a) {
+    attr(result$regulatory, "provenance") <- c(list(assembly = provenance$assembly, study = provenance$study),
+                                                provenance$contact_info)
+    atlases <- lapply(names(result$atlas), function(label) {
+      a <- result$atlas[[label]]
       data.frame(assay = "Expression", source = paste(a$dataset, collapse = ", "),
-                 cell = if (is.null(cell)) NA_character_ else paste(cell, collapse = ", "),
-                 tissue = if (is.null(tissue)) NA_character_ else paste(tissue, collapse = ", "),
-                 assembly = NA_character_, resolution_bp = NA_real_, status = a$status)
+                 cell = if (label %in% plan$cell_atlases && length(cell)) paste(cell, collapse = ", ") else NA_character_,
+                 tissue = if (label %in% plan$tissue_atlases && length(tissue)) paste(tissue, collapse = ", ") else NA_character_,
+                 assembly = NA_character_, resolution_bp = NA_real_, status = a$status %||% "unknown")
     })
     result$sources <- dplyr::bind_rows(c(list(regulatory$source), atlases))
     contact_summary <- contextEvidenceRow("Chromatin contact", regulatory$source$source,

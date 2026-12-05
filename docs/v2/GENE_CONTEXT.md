@@ -1,6 +1,6 @@
 # Gene context in public datasets
 
-Use one human or mouse gene with the atlas and filters you would pass to
+Use human or mouse genes with the atlas and filters you would pass to
 `genExpr()`. Each source includes its data, unit and lookup status.
 
 ```r
@@ -63,6 +63,24 @@ samples of that type. In mutation rows, a sample must have a reported
 variant or a study record showing it was profiled. The CPTAC and TCGA
 analyses use their own cohorts. If a methylation probe ID appears in the
 summary, use its annotation to check the locus and interpret the beta value.
+
+## Review and export a candidate list
+
+~~~r
+protein <- genProt(c("CD274", "B2M"), study = "LUSC")
+x <- genContext(c("cd274", "29126", "B2M"), protein = protein)
+x$mapping
+x$evidence
+exportXlsx(x, filename = "candidates.xlsx")
+~~~
+
+The spreadsheet includes the mapping decisions, evidence, available detail
+tables and source information. The single-gene result still exposes its
+detail tables directly. With multiple inputs, use x$genes for gene details.
+An ambiguous identifier appears in the mapping table with its candidates.
+
+Use listBiosamples("liver", id = "FADS1") to find expression, eQTL and
+protein catalogs. The call column gives an example for each match.
 
 ## Review a candidate target in the developing brain
 

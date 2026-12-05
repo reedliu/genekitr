@@ -1,17 +1,21 @@
 #' Write multiple tables to an Excel workbook
 #'
 #' Save named tables as separate worksheets for sharing or review.
-#' @param data_list List of datasets, including results from \code{genORA()}
-#'   and \code{genGSEA()}.
-#' @param data_name Character of data names.
+#' @param data_list A result from \code{genContext()}, a data frame, or a list
+#'   of tables. Named lists may omit \code{data_name}.
+#' @param data_name Optional worksheet names. Supply them to choose the names
+#'   of individual tables.
 #' @param filename A character string naming an xlsx file.
-#' @param dir A character string naming output directory.
+#' @param dir Output directory. Automatic exports default to the working
+#'   directory. Exports with explicit worksheet names default to \code{tempdir()}.
 #' @param overwrite If TRUE, overwrite any existing file.
 #' @importFrom rlang .data
 #' @importFrom openxlsx createWorkbook addWorksheet writeData createStyle addStyle setColWidths
 #'   saveWorkbook
 #'
-#' @return Writes an XLSX file in \code{dir}. For a \code{genGSEA()} result, the
+#' @return Writes an XLSX file and invisibly returns its path. A gene context
+#'   workbook includes evidence, ID mappings, available details and sources.
+#'   For a \code{genGSEA()} result, the
 #'   worksheet contains \code{gsea_df}. When enrichment provenance is available, a
 #'   separate worksheet records the analysis settings.
 #' @seealso \href{https://reedliu.github.io/genekitr/reference.html#exportxlsx}{Online function guide}
@@ -20,12 +24,31 @@
 #' exportXlsx(list(mtcars, ToothGrowth), c("Cars", "Teeth"),
 #'           filename = "tables.xlsx", dir = tempdir())
 exportXlsx <- function(data_list,
-                      data_name,
+                      data_name = NULL,
                       filename = NULL,
                       dir = tempdir(),
                       overwrite = TRUE) {
 
-  #--- args ---#
+  if (is.null(data_name)) {
+    if (missing(dir)) dir <- if (is.null(filename)) getwd() else dirname(filename)
+    if (!is.null(filename)) filename <- basename(filename)
+    old_context <- is.list(data_list) && !is.data.frame(data_list) &&
+      is.character(data_list$gene_id) && length(data_list$gene_id) == 1L &&
+      any(c("evidence", "coverage", "atlas", "literature") %in% names(data_list))
+    if (inherits(data_list, "genekitr_context") || old_context) {
+      data_list <- contextWorkbook(data_list)
+    }
+    if (is.data.frame(data_list)) data_list <- list(results = data_list)
+    if (!is.list(data_list) || !length(data_list) ||
+        !all(vapply(data_list, is.data.frame, logical(1L)))) {
+      stop("Supply a data frame, tables, or a genContext() result.", call. = FALSE)
+    }
+    data_name <- names(data_list) %||% rep("", length(data_list))
+    unnamed <- is.na(data_name) | !nzchar(data_name)
+    data_name[unnamed] <- paste0("Table_", which(unnamed))
+    data_name <- excelSheetNames(data_name)
+  }
+
   wb <- openxlsx::createWorkbook()
 
   if (length(data_list) != length(data_name)) {
@@ -91,7 +114,9 @@ exportXlsx <- function(data_list,
   }
 
   if (!dir.exists(dir)) dir.create(dir, recursive = TRUE)
-  openxlsx::saveWorkbook(wb, file.path(dir, filename), overwrite)
+  path <- file.path(dir, filename)
+  openxlsx::saveWorkbook(wb, path, overwrite)
+  invisible(normalizePath(path, mustWork = TRUE))
 }
 
 #' @rdname exportXlsx

@@ -12,7 +12,9 @@ test_that("context cards retain healthy tissue and distinguish an unavailable at
     stop("HTTP 503")
   }
   if ("package:genekitr" %in% search()) {
-    testthat::local_mocked_bindings(contextJson = lookup, .package = "genekitr")
+    testthat::local_mocked_bindings(contextJson = lookup,
+      transId = function(id, ...) data.frame(input_id = id, symbol = "TP53"),
+      .package = "genekitr")
   } else {
     rlang::local_bindings(contextJson = lookup, .env = .GlobalEnv)
   }
@@ -28,6 +30,7 @@ test_that("context expression shares atlas filters and reads each source once", 
   calls <- character()
   testthat::local_mocked_bindings(
     .package = "genekitr",
+    transId = function(id, ...) data.frame(input_id = id, symbol = id),
     exprBrainSpan = function(ids) {
       calls <<- c(calls, "dev")
       exprRows(1L, ids, "SYN1", c("hippocampus", "amygdala"), c(4, 2), c("12 pcw", "16 pcw"))
@@ -52,6 +55,8 @@ test_that("context expression shares atlas filters and reads each source once", 
 })
 
 test_that("context counts complete assays per sample, gene and cohort", {
+  testthat::local_mocked_bindings(
+    transId = function(id, ...) data.frame(input_id = id, symbol = id), .package = "genekitr")
   variants <- data.frame(gene = "JAK1", sample = c("A", "B", "C", "D"),
     patient = c("P1", "P2", "P3", "P4"), sample_type = "Metastatic",
     status = c(rep("no_mutation_reported", 3), "not_profiled"),
@@ -78,6 +83,7 @@ test_that("context counts complete assays per sample, gene and cohort", {
 test_that("context uses cancer codes for Xena and preserves cBioPortal details", {
   testthat::local_mocked_bindings(
     .package = "genekitr",
+    transId = function(id, ...) data.frame(input_id = id, symbol = id),
     exprXena = function(ids, study) {
       expect_identical(study, "SKCM")
       data <- exprRows(1L, ids, "CD274", study, 4.9, n = 369)
@@ -95,6 +101,56 @@ test_that("context uses cancer codes for Xena and preserves cBioPortal details",
                    "brca_tcga_pan_can_atlas_2018")
   legacy <- genContext("CD274", atlas = "tcga", study = "skcm_tcga_pan_can_atlas_2018")
   expect_identical(legacy$atlas$tcga$data$sample_id, "sample")
+})
+
+test_that("batch context maps once, preserves input order and marks empty or ambiguous inputs", {
+  calls <- 0L
+  testthat::local_mocked_bindings(
+    transId = function(id, ...) {
+      data.frame(input_id = c(id, "SHARED"),
+                 symbol = c(unname(c("29126" = "CD274", "SHARED" = "A")[id]), "B"))
+    },
+    exprBrainSpan = function(ids) {
+      calls <<- calls + 1L
+      i <- which(ids == "CD274")
+      exprRows(i, ids[i], "CD274", "hippocampus", 3, "12 pcw")
+    }, .package = "genekitr")
+  p <- data.frame(gene = c("CD274", "INS"), sample = c("a", "b"), patient = c("p1", "p2"),
+                  sample_type = "Primary", rna = c(2, 3), protein = c(4, NA_real_))
+  attr(p, "provenance") <- list(study = "LUSC", protein_profile = "protein")
+  input <- c("cd274", "29126", "SHARED", NA_character_, "INS", "unknown")
+  x <- genContext(input, protein = p, atlas = "dev")
+  expect_identical(x$mapping$input_id, input)
+  expect_identical(x$mapping$status,
+    c("source_match", "annotation_match", "ambiguous", "missing_input", "source_match", "unmatched"))
+  expect_identical(x$mapping$candidates[3], "A | B")
+  expect_identical(calls, 1L)
+  expect_identical(names(x$genes), c("CD274", "INS", "unknown"))
+  expect_identical(x$genes$INS$evidence$status, c("No measurements", "No complete pairs", "No record"))
+  expect_true(all(c("Ambiguous gene ID", "Missing gene ID", "Unmatched gene ID") %in% x$evidence$status))
+  path <- exportXlsx(x, filename = tempfile(fileext = ".xlsx"))
+  expect_true(all(c("evidence", "mapping", "protein", "rna_dev", "source_details") %in%
+                    openxlsx::getSheetNames(path)))
+  saved <- openxlsx::read.xlsx(path, "mapping", skipEmptyRows = FALSE)
+  expect_identical(saved$input_id, input)
+  expect_true("LUSC" %in% openxlsx::read.xlsx(path, "source_details")$value)
+})
+
+test_that("biosample search keeps other catalogs when a service is unavailable", {
+  testthat::local_mocked_bindings(
+    exprBiosamples = function(source, org, id) biosampleRows("Liver", "tissue", source),
+    genQtl = function(...) stop("HTTP 503"),
+    protBiosamples = function(org, condition) {
+      data.frame(name = "Liver", type = "tissue", source = "prot", condition = condition,
+                 study = if (condition == "normal") NA_character_ else "LIHC")
+    }, .package = "genekitr")
+  x <- listBiosamples("liver", id = "CD274")
+  expect_identical(x$source, c("gtex", "qtl", "prot", "prot"))
+  expect_identical(x$status[2], "Unavailable")
+  expect_match(x$message[2], "503")
+  expect_identical(x$call[1], 'genExpr("CD274", atlas = "gtex", tissue = "Liver", org = "human")')
+  expect_match(x$call[4], 'study = "LIHC"')
+  expect_identical(names(listBiosamples("liver", source = "gtex")), c("name", "type", "source"))
 })
 
 test_that("literature evidence keeps filtered hits when supplementary counts fail", {

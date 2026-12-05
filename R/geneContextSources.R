@@ -31,18 +31,37 @@ contextGtexGene <- function(gene_id) {
   rows
 }
 
-contextExpression <- function(gene_id, atlas, org, study, tissue, cell) {
-  lookup <- exprLookup(gene_id, atlas, study, tissue, org, "full", cell, with_status = TRUE)
+contextAtlases <- function(ids, plan, org, study, tissue, cell) {
+  by_atlas <- stats::setNames(Map(function(label, provider) {
+    legacy <- org == "human" &&
+      ((label == "gtex" && is.null(tissue)) || (label == "immune" && is.null(cell)) ||
+       (label == "tcga" && isExprPortalStudy(study)))
+    if (legacy) return(lapply(ids, contextAtlas, atlas = label, study = study))
+    contextExpression(ids, label, provider, org,
+      study = if (provider %in% c("tcga", "toil", "mouse_tumor")) study,
+      tissue = if (label %in% plan$tissue_atlases) tissue,
+      cell = if (label %in% plan$cell_atlases) cell)
+  }, plan$atlas, plan$providers), plan$atlas)
+  lapply(seq_along(ids), function(i) lapply(by_atlas, "[[", i))
+}
+
+contextExpression <- function(ids, atlas, provider, org, study, tissue, cell) {
+  if (!length(ids)) return(list())
+  lookup <- exprLookup(ids, atlas, study, tissue, org, "full", cell, with_status = TRUE)
   source <- lookup$sources
   status <- lookup$status
-  result <- list(source = atlas, dataset = source$release, url = source$url, unit = source$unit,
-                 retrieved = format(Sys.time(), tz = "UTC", usetz = TRUE), status = status$status)
-  if (identical(result$status, "available")) {
-    result$data <- lookup$data
-    result$gene <- unique(result$data$gene)
-  }
-  if (identical(result$status, "unavailable")) result$message <- status$message
-  result
+  lapply(seq_along(ids), function(i) {
+    result <- list(source = atlas, dataset = source$release, url = source$url, unit = source$unit,
+                   retrieved = format(Sys.time(), tz = "UTC", usetz = TRUE), status = status$status[i])
+    if (identical(result$status, "available")) {
+      rows <- lookup$rows[lookup$rows$input_row == i, , drop = FALSE]
+      result$data <- exprResultTable(exprProfileTable(rows, provider, full = TRUE), FALSE)
+      rownames(result$data) <- NULL
+      result$gene <- unique(result$data$gene)
+    }
+    if (identical(result$status, "unavailable")) result$message <- status$message[i]
+    result
+  })
 }
 
 contextAtlas <- function(gene_id, atlas, study) {
