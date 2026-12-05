@@ -209,14 +209,29 @@ context$atlas$tcga$summary
 
 Use `genContext("FOXP3", atlas = "immune")` to query the Human Protein Atlas Blood Atlas.
 
+#### Check cross-assay coverage
+
+See how many melanoma samples have both JAK1 variant status and CD274 RNA,
+methylation or copy number. Add a separate lung cancer cohort for RNA–protein coverage.
+
+```r
+variants <- genMut("JAK1", study = "SKCM", expr = "CD274",
+                   meth = "cg02823866", cna = "CD274", classify = TRUE)
+protein <- genProt("CD274", study = "LUAD")
+genContext("CD274", variants = variants, protein = protein)$evidence
+```
+
+Use `n` and `total` to check available pairs by study and sample type. [Online function guide](https://reedliu.github.io/genekitr/reference.html#check-cross-assay-coverage)
+
 #### Check expression for a developmental candidate
 
 Find candidates supported by fetal OPC chromatin contacts, then check the developmental expression of one of those genes in BrainSpan.
 
 ```r
 locus <- genRegion("chr10:112945000-113031000", flank = 0, cell = "OPC")
-unique(subset(locus, type == "OPC contact")$gene)
-brain <- genContext("TCF7L2", atlas = "dev", tissue = "occipital neocortex")
+brain <- genContext("TCF7L2", links = genLink(locus), atlas = "dev",
+                    tissue = "occipital neocortex")
+brain$evidence
 head(brain$atlas$dev$data)
 ```
 
