@@ -409,6 +409,37 @@ ggplot2::ggsave("SKCM-CD274.pdf", p, device = grDevices::cairo_pdf,
 
 The RNA plot uses the profiled samples with expression values. Points are samples and lines are medians. Panels show the sample types and labels give the plotted sample counts. Compare variant classes, patient IDs and covariates before making an inference.
 
+## genMutEffect — compare expression by variant or copy-number group {#genmuteffect}
+
+Ask how the comparison changes when reported variants are grouped by consequence. Use one row per patient within each sample type. In melanoma metastases, the pooled and missense-only estimates for CD274 are negative. The four stop-gain or splice-site patients have a positive median difference. Their values describe a small case group.
+
+```{r genmut-effect, eval=FALSE}
+x <- genMut("JAK1", study = "SKCM", expr = "CD274", classify = TRUE)
+set.seed(247)
+d <- genMutEffect(x)
+d
+genMutEffect(x, group = "status")
+attr(d, "audit")
+attr(d, "influence")
+plotMut(d)
+```
+
+`difference` is the median difference from the reference within the same sample type on the log2(RSEM + 1) scale. The mutation reference is the profiled group without a reported variant. Bootstrap intervals require at least 10 patients in both groups. The influence table gives the leave-one-out range for groups of two to nine patients.
+
+![Median differences by JAK1 variant class in TCGA melanoma metastases. The rare class shows the leave-one-out range.](skcm-jak1-contrasts.png)
+
+Use a `cna_` column to compare with the GISTIC neutral group. The TCGA breast cancer example connects ERBB2 RNA and copy number by sample.
+
+```{r genmut-effect-cna, eval=FALSE}
+y <- genMut("ERBB2", study = "BRCA", expr = "ERBB2", cna = "ERBB2")
+e <- genMutEffect(y, group = "cna_ERBB2")
+e
+p <- plotMut(e)
+ggplot2::ggsave("ERBB2-BRCA.pdf", p, width = 7.2, height = 4)
+```
+
+[TCGA melanoma](https://www.cbioportal.org/study/summary?id=skcm_tcga_pan_can_atlas_2018) · [TCGA breast cancer](https://www.cbioportal.org/study/summary?id=brca_tcga_pan_can_atlas_2018)
+
 ## genProt — look up tissue protein and matched tumor RNA {#genprot}
 
 Use human gene symbols to look up gene-level mass-spectrometry data in CPTAC. Choose `"LUAD"` for lung adenocarcinoma, `"LUSC"` for lung squamous cell carcinoma, or `"GBM"` for glioblastoma.

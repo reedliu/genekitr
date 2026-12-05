@@ -279,30 +279,24 @@ context$atlas$tcga$data
 The context table uses Xena. Use the following cBioPortal sample table for mutation-stratified comparisons.
 
 ```r
-samples <- genMut("JAK1", study = "SKCM", expr = c("CD274", "B2M"))
-p <- plotMut(samples, expr = "CD274")
+samples <- genMut("JAK1", study = "SKCM", expr = c("CD274", "B2M"), classify = TRUE)
+set.seed(247)
+fit <- genMutEffect(samples, expr = "CD274")
+fit
+p <- plotMut(fit)
 p
 ggplot2::ggsave("SKCM-CD274.pdf", p, width = 7.2, height = 3.9)
 ```
 
-Check how many samples remain when you require both RNA measurements and split by variant consequence.
+Check exclusions, small-group influence and the pooled mutation comparison.
 
 ```r
-variants <- genMut("JAK1", study = "SKCM", output = "full")
-stop_splice <- with(variants, sample[consequence %in% c("Nonsense_Mutation", "Splice_Site")])
-missense_only <- with(variants, setdiff(sample[consequence == "Missense_Mutation"],
-                                        sample[consequence != "Missense_Mutation"]))
-keep <- subset(samples, status != "not_profiled" &
-                        is.finite(expression_CD274) & is.finite(expression_B2M))
-keep$consequence <- ifelse(keep$status == "no_mutation_reported", "No mutation reported",
-                           "Other reported consequence")
-keep$consequence[keep$sample %in% missense_only] <- "Missense only"
-keep$consequence[keep$sample %in% stop_splice] <- "Stop-gain or splice-site"
-with(keep, table(sample_type, consequence))
-anyDuplicated(keep[c("sample_type", "patient")])
+attr(fit, "audit")
+attr(fit, "influence")
+genMutEffect(samples, expr = "CD274", group = "status")
 ```
 
-In the example, the 439 eligible samples come from 437 patients. Each sample type has at most one sample per patient. Among metastases, 15 samples have only missense variants and 4 have a stop-gain or splice-site variant. The two primary-tumor variant groups have one sample each. These counts guide the descriptive comparison of RNA within each sample type. [Online function guide](https://reedliu.github.io/genekitr/reference.html#genmut)
+Among metastases, 15 patients have only missense variants and 4 have a stop-gain or splice-site variant. The two groups have different directions for their median RNA differences. The small group is described by its original values and leave-one-out range. Use `group = "cna_ERBB2"` on a matched ERBB2 table to compare copy-number groups against the neutral group. [Online function guide](https://reedliu.github.io/genekitr/reference.html#genmuteffect)
 
 #### Match tumor methylation to RNA in the same samples
 
