@@ -324,6 +324,16 @@ plotProt(x)
 
 The table keeps each gene and sample even when a measurement is missing. The plot shows paired measurements and sample counts. Set `study = "LUSC"` or `"GBM"` for the other CPTAC cohorts. [Online function guide](https://reedliu.github.io/genekitr/reference.html#genprot)
 
+#### Check protein abundance in normal tissues
+
+```r
+human <- genProt("MBP", study = "normal", tissue = c("cerebral cortex", "liver"))
+mouse <- genProt("Mbp", org = "mouse", tissue = c("hippocampus", "liver"))
+plotProt(mouse)
+```
+
+Use `genProt(study = "normal")` or `genProt(org = "mouse")` to browse tissue names. Human values are MS intensity and mouse values are log10 iBAQ. [Online function guide](https://reedliu.github.io/genekitr/reference.html#genprot)
+
 #### Check regulatory evidence near a gene or peak
 
 ```r

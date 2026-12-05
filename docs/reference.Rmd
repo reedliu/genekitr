@@ -407,7 +407,7 @@ ggplot2::ggsave("SKCM-CD274.pdf", p, device = grDevices::cairo_pdf,
 
 The RNA plot uses the profiled samples with expression values. Points are samples and lines are medians. Panels show the sample types and labels give the plotted sample counts. Compare variant classes, patient IDs and covariates before making an inference.
 
-## genProt — check RNA and protein in the same samples {#genprot}
+## genProt — look up tissue protein and matched tumor RNA {#genprot}
 
 Use human gene symbols to look up gene-level mass-spectrometry data in CPTAC. Choose `"LUAD"` for lung adenocarcinoma, `"LUSC"` for lung squamous cell carcinoma, or `"GBM"` for glioblastoma.
 
@@ -418,7 +418,19 @@ with(x, table(gene, paired = is.finite(rna) & is.finite(protein)))
 
 Each row represents one gene and sample. `protein` gives the source log2 abundance ratio and `rna` gives expression on the cohort's published scale. A measured zero remains zero. Unavailable values are `NA`. Use `rna = FALSE` for protein alone. Read `attr(x, "provenance")` for profile IDs and units. Compare samples within one cohort and sample type. [CPTAC LUAD](https://www.cbioportal.org/study/summary?id=luad_cptac_2020) · [CPTAC LUSC](https://www.cbioportal.org/study/summary?id=lusc_cptac_2021) · [CPTAC GBM](https://www.cbioportal.org/study/summary?id=gbm_cptac_2021)
 
-## plotProt — show paired RNA and protein measurements {#plotprot}
+Use `study = "normal"` to retrieve the Human Protein Atlas tissue mass-spectrometry summary (20 tissues) or the Giansanti adult mouse atlas (41 organs). Omit the gene to list tissues. The first normal query downloads the source and caches the parsed table.
+
+```{r genprot-normal, eval=FALSE}
+genProt(study = "normal")
+h <- genProt("MBP", study = "normal",
+             tissue = c("cerebral cortex", "bone marrow", "heart muscle", "liver"))
+m <- genProt("Mbp", org = "mouse",
+             tissue = c("cerebellum", "hippocampus", "kidney", "liver"))
+```
+
+The human table reports source MS intensity. The mouse table reports log10 iBAQ and preserves the reported protein groups in `protein_id`. Compare tissue patterns within each atlas. The mouse source is an adult reference. Normal tissue summaries provide protein measurements. Same-sample RNA is available in the CPTAC cohorts above. [Human Protein Atlas MS data](https://www.proteinatlas.org/humanproteome/tissue/data#normal_tissues_ms) · [Mouse source study](https://doi.org/10.1038/s41592-022-01526-y)
+
+## plotProt — show tissue abundance or paired RNA and protein {#plotprot}
 
 ```{r plotprot, eval=FALSE}
 p <- plotProt(x)
@@ -429,6 +441,19 @@ ggplot2::ggsave("CPTAC-LUAD.pdf", p, device = grDevices::cairo_pdf,
 ![Paired RNA and protein by gene in CPTAC lung adenocarcinoma.](cptac-luad.png)
 
 Each point is a sample with both measurements. The labels show the paired count over the samples in the input table and the descriptive Spearman correlation. Each panel uses its own axis ranges. In this cohort, 96 of 110 samples have both CD274 measurements, and B2M, JAK1 and EGFR each have 110 pairs.
+
+For normal tissue tables, each point is a reported protein measurement and missing values are marked NA.
+
+```{r plotprot-normal, eval=FALSE}
+plotProt(h)
+plotProt(m)
+ggplot2::ggsave("mouse-Mbp.pdf", plotProt(m), device = grDevices::cairo_pdf,
+                width = 5.25, height = 3)
+```
+
+![Human MBP in four tissues from the Human Protein Atlas.](human-mbp.png)
+
+![Mouse Mbp in four organs from the Giansanti atlas.](mouse-mbp.png)
 
 ## genRegion — inspect a gene locus or an ATAC-seq peak {#genregion}
 
