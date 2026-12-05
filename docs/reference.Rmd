@@ -430,6 +430,17 @@ m <- genProt("Mbp", org = "mouse",
 
 The human table reports source MS intensity. The mouse table reports log10 iBAQ and preserves the reported protein groups in `protein_id`. Compare tissue patterns within each atlas. The mouse source is an adult reference. Normal tissue summaries provide protein measurements. Same-sample RNA is available in the CPTAC cohorts above. [Human Protein Atlas MS data](https://www.proteinatlas.org/humanproteome/tissue/data#normal_tissues_ms) · [Mouse source study](https://doi.org/10.1038/s41592-022-01526-y)
 
+Use `output = "contrast"` to look up published protein changes between disease and control. The human HPA summary covers 11 CPTAC comparisons and reports log2 fold change and adjusted P values. The 5xFAD mouse study reports the author's limma coefficients for cortex and hippocampus at 2, 5 and 8 months. Use `listBiosamples(source = "prot", condition = "disease")` to see available human sets and add `org = "mouse"` to see mouse sets.
+
+```{r genprot-disease, eval=FALSE}
+lung <- genProt("SFTPC", org = "human", study = c("LUAD", "LUSC"),
+                tissue = "lung", output = "contrast")
+mouse <- genProt("Arl8b", org = "mouse", study = "5xFAD",
+                 tissue = "hippocampus", output = "contrast")
+```
+
+The contrast sources publish effects and adjusted P values. The cBioPortal CPTAC abundance entry above returns its available sample measurements. For example, its LUAD profile contains primary tumors. HPA independently provides the tumor versus control contrast for LUAD. [HPA cancer MS data](https://www.proteinatlas.org/humanproteome/cancer/data) · [5xFAD source study](https://doi.org/10.1186/s13073-023-01206-2)
+
 ## plotProt — show tissue abundance or paired RNA and protein {#plotprot}
 
 ```{r plotprot, eval=FALSE}
@@ -454,6 +465,12 @@ ggplot2::ggsave("mouse-Mbp.pdf", plotProt(m), device = grDevices::cairo_pdf,
 ![Human MBP in four tissues from the Human Protein Atlas.](human-mbp.png)
 
 ![Mouse Mbp in four organs from the Giansanti atlas.](mouse-mbp.png)
+
+Disease plots use the source effect scale and a zero reference. Use the table for the original adjusted P values.
+
+![SFTPC protein contrasts across two CPTAC lung cancer cohorts.](human-protein-contrast.png)
+
+![Arl8b protein contrasts across brain regions and ages in 5xFAD mice.](mouse-protein-contrast.png)
 
 ## genRegion — inspect a gene locus or an ATAC-seq peak {#genregion}
 

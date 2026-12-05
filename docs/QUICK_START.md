@@ -334,6 +334,19 @@ plotProt(mouse)
 
 Use `genProt(study = "normal")` or `genProt(org = "mouse")` to browse tissue names. Human values are MS intensity and mouse values are log10 iBAQ. [Online function guide](https://reedliu.github.io/genekitr/reference.html#genprot)
 
+#### Choose species, tissue and disease context
+
+Use `org` for species, `tissue` for an anatomical site, and `study` for a named cohort or model. In expression and protein queries, `condition` selects available samples. `"normal"` selects the healthy reference, `"adjacent"` selects tumor-adjacent tissue, and `"tumor"` selects tumor samples in the supported cancer sources. Use `output = "contrast"` to retrieve disease-versus-control estimates.
+
+```r
+genExpr("SFTPC", org = "human", study = "LUAD", condition = c("tumor", "adjacent"))
+genProt("SFTPC", org = "human", study = "LUAD", tissue = "lung", output = "contrast")
+listBiosamples(source = "prot", org = "mouse", condition = "disease")
+genProt("Arl8b", org = "mouse", study = "5xFAD", tissue = "hippocampus", output = "contrast")
+```
+
+Condition filters apply where the source identifies the groups. The Toil RNA example keeps TCGA tumor and adjacent samples separate and can also show GTEx normal tissue. The HPA protein example returns the published comparison on its own scale. For binding and regulatory queries, `org` selects species and `cell` selects the available biosample. [Online protein guide](https://reedliu.github.io/genekitr/reference.html#genprot) · [RNA guide](https://reedliu.github.io/genekitr/reference.html#genexpr)
+
 #### Check regulatory evidence near a gene or peak
 
 ```r
