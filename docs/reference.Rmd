@@ -645,11 +645,34 @@ x$summary
 plotCor(x)
 ```
 
-## plotCor — draw the paired measurements {#plotcor}
+Use `by` to estimate correlations within sample types or cohorts. This TCGA example retrieves RNA and one methylation probe for the same melanoma samples.
+
+```{r gen-cor-methylation, eval=FALSE}
+d <- genMut("JAK1", study = "SKCM", expr = "CD274", meth = "cg02823866")
+set.seed(247)
+x <- genCor(data = d, x = "methylation_cg02823866", y = "expression_CD274",
+            by = "sample_type")
+x$summary
+plotCor(x)
+```
+
+If your paired table also contains numeric covariates, pass their column names to `adjust`. For example, add `adjust = "purity"` after joining a purity estimate to each sample. The unadjusted and adjusted estimates use the same complete pairs within each group. `$summary` gives the estimate, pointwise 95% bootstrap interval, included count, excluded count and status. Rows without a group are counted separately in `$missing_group`. The coefficients summarize associations within groups.
+
+## plotCor — draw paired measurements or group estimates {#plotcor}
 
 Each point is an independent complete pair. The default TCGA Spearman view displays log₂(value + 1) on both axes. The statistic uses the original measurements. Use `log = FALSE` to display their original scale.
 
 ![CD274 and STAT1 RNA in 510 TCGA lung adenocarcinoma primary tumors.](tcga-luad-correlation.png)
+
+Grouped or adjusted results produce a forest plot. Each row shows the number of complete pairs. The melanoma example below uses matched RNA, methylation and ABSOLUTE purity. The rank correlation moves closer to zero after adjustment in both sample types.
+
+```{r plot-cor-forest, eval=FALSE}
+ggplot2::ggsave("CD274-SKCM.pdf", plotCor(x), width = 6.6, height = 3.45)
+```
+
+![CD274 methylation and RNA before and after adjustment for tumor purity in TCGA melanoma.](skcm-cd274-purity.png)
+
+[TCGA melanoma data](https://www.cbioportal.org/study/summary?id=skcm_tcga_pan_can_atlas_2018) · [ABSOLUTE purity data](https://api.gdc.cancer.gov/data/4f277128-f793-4354-a13d-30cc7fe9f6b5)
 
 ## genSurv — examine overall survival by gene expression {#gensurv}
 

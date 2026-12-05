@@ -525,6 +525,18 @@ d <- genProt("CD274", study = "LUAD")
 genCor(data = d, x = "rna", y = "protein")$summary
 ```
 
+Use `by` to check a correlation separately in primary and metastatic tumors.
+
+```r
+d <- genMut("JAK1", study = "SKCM", expr = "CD274", meth = "cg02823866")
+set.seed(247)
+x <- genCor(data = d, x = "methylation_cg02823866", y = "expression_CD274",
+            by = "sample_type")
+plotCor(x)
+```
+
+If the paired table includes a numeric covariate such as tumor purity, use `adjust = "purity"`. Read the unadjusted and adjusted estimates on the same patients in `x$summary`. [Grouped correlation guide](https://reedliu.github.io/genekitr/reference.html#gencor)
+
 Compare overall survival for lower and higher MKI67 RNA. The default cutoff is the cohort median. Read the continuous, unadjusted hazard ratio from `s$cox`.
 
 ```r
