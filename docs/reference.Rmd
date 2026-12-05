@@ -404,7 +404,18 @@ Pass multiple intervals or BED rows in one call to share UCSC reads for overlapp
 
 For a contact row, `start` and `end` locate the bin overlapping a candidate cis-regulatory element (cCRE), and `target_start` and `target_end` locate the bin containing a RefSeq transcription start site. In the example, the bin at 113,028,001–113,030,000 contacts a bin containing a **TCF7L2** TSS. Use this contact to prioritize a region for follow-up in the same cell type. The two bins must lie within the display window, so use a wider window to look for more distant contacts.
 
-The human reference includes ENCODE4 cCREs. `cell = "OPC"` adds processed ATAC, cCRE and PLAC-seq tracks from human midgestational neocortex, about 6 MB on the first call. [ENCODE SCREEN](https://screen.encodeproject.org/) · [OPC source study](https://doi.org/10.1038/s41586-026-10987-6)
+The human reference includes ENCODE4 cCREs. `cell = "OPC"` adds ATAC, cCRE, PLAC-seq and low-methylated region (LMR) tracks from human midgestational neocortex. The first LMR query caches the authors’ approximately 0.8 MB interval file. For the TCF7L2 example, one LMR spans parts of two neighboring distal contact bins linked to TCF7L2 and LOC124902502. The overlapping evidence prioritizes the region for follow-up. Establishing its target requires functional validation. [ENCODE SCREEN](https://screen.encodeproject.org/) · [OPC source study](https://doi.org/10.1038/s41586-026-10987-6)
+
+Use `cpg = TRUE` for individual CpG measurements from the same study. The first query caches a 1.66 MB index and reads the requested window from the remote data. `methylation` is the fraction of methylated reads (0 to 1). `coverage` gives the number of reads and `strand` identifies the reported strand.
+
+```{r genregion-cpg, eval=FALSE}
+# One-time setup for CpG queries
+BiocManager::install(c("Rsamtools", "GenomicRanges", "IRanges"))
+
+sites <- genRegion("chr10:113028001-113030000", flank = 0, cell = "OPC", cpg = TRUE)
+subset(sites, type == "OPC CpG",
+       select = c(chr, start, strand, methylation, coverage))
+```
 
 For mouse, use `region = "forebrain"` to add all seven ENCODE bulk forebrain ATAC tracks. Set `stage` to select stages, or supply it by itself to select forebrain automatically. The `argument` column in `listBiosamples(source = "region")` identifies whether to pass the name to `cell` or `region`. Legacy scripts using `cell = "forebrain"` still work. The tracks originate from conservative IDR peaks on mm10 with unique and reversible GRCm39 coordinates. Compare the location of the reported peaks across stages. Quantitative changes in accessibility require sample-level signal or counts. [Example ENCODE experiment at E16.5](https://www.encodeproject.org/experiments/ENCSR836PUC/)
 
@@ -414,12 +425,20 @@ For mouse, use `region = "forebrain"` to add all seven ENCODE bulk forebrain ATA
 p <- plotRegion(x)
 p
 ggplot2::ggsave("TCF7L2-OPC.pdf", p, device = grDevices::cairo_pdf,
-                width = 7.2, height = 3.4)
+                width = 7.2, height = 3.8)
 ```
 
-![ENCODE4 elements and contact evidence near TCF7L2 in human fetal OPCs.](tcf7l2-opc-encode4.png)
+![Chromatin contacts, methylation intervals and regulatory elements near TCF7L2 in human fetal OPCs.](tcf7l2-opc-encode4.png)
 
 Solid intervals show feature spans. Arcs join the midpoints of the reported contact bins. Arc height is a layout choice. If you queried several loci, use `query` to choose a label from the result.
+
+```{r plotregion-cpg, eval=FALSE}
+plotRegion(sites)
+```
+
+![CpG methylation in a 2 kb window near a TCF7L2 contact anchor.](tcf7l2-opc-cpg.png)
+
+Each CpG point marks its genomic position and methylation percentage. The bottom and top guides of the CpG track are 0% and 100%. A contact track marked (0) has no contacts with both anchors inside the selected window.
 
 ```{r plotregion-mouse, eval=FALSE}
 m <- genRegion("Tcf7l2", org = "mouse", region = "forebrain")

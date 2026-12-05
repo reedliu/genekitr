@@ -309,7 +309,7 @@ subset(x, type == "OPC contact")
 plotRegion(x)
 ```
 
-The human fetal OPC tracks show open chromatin and contact bins near the TCF7L2 promoter alongside ENCODE4 elements. Pass a gene symbol to query a gene locus, or give a data frame of BED peaks with `bed = TRUE`.
+The human fetal OPC tracks show open chromatin, low-methylated regions and contact bins near TCF7L2. Use `subset(x, type == "OPC LMR")` to extract the low-methylated intervals. Set `cpg = TRUE` to inspect individual sites. Pass a gene symbol to query a gene locus, or give a data frame of BED peaks with `bed = TRUE`. [CpG query setup](https://reedliu.github.io/genekitr/reference.html#genregion)
 
 ```r
 listBiosamples(source = "region", org = "mouse")
