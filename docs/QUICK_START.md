@@ -222,6 +222,25 @@ head(brain$atlas$dev$data)
 
 BrainSpan measures tissue-level RNA across ages. The contact track comes from fetal OPC samples in a separate study. [Region and contact guide](https://reedliu.github.io/genekitr/reference.html#genregion)
 
+#### Follow a candidate across developmental RNA and chromatin data
+
+Look up myelin-related expression in BrainSpan, check fetal cerebrum cell-type coverage, and inspect the GRCh38 contact bins and candidate elements near TCF7L2.
+
+```r
+brain <- genExpr(c("MBP", "PDGFRA", "TCF7L2"), atlas = "dev", output = "full")
+head(brain)
+
+fetal <- genExpr(c("TCF7L2", "LOC124902502"), atlas = "fetal",
+                 tissue = "Cerebrum", output = "full")
+subset(fetal, group == "Oligodendrocytes")
+
+window <- genRegion("chr10:112945000-113031000", cell = "OPC", flank = 0)
+subset(window, type == "OPC contact", select = c(gene, start, end))
+plotRegion(window)
+```
+
+BrainSpan's MBP summaries provide tissue-level developmental context. The fetal cell atlas reports TCF7L2 in the group labelled Oligodendrocytes and lacks LOC124902502 in its source gene annotation. The contact track nominates both genes. Two complete ENCODE elements within the overlapping OPC accessibility and low-methylation interval fall entirely in the TCF7L2 contact bin. A third straddles both bins. Follow-up can measure both transcripts for each element. Published fetal glial tracks also show accessibility and low methylation at the two elements in other cell types. [BrainSpan](https://www.brainspan.org/static/download.html) · [Fetal cell atlas](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE156793) · [Fetal glial atlas](https://doi.org/10.1038/s41586-026-10987-6)
+
 #### Find tissue and cell names
 
 ```r
