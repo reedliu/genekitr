@@ -76,7 +76,7 @@
 #'   relationship. Such rows have
 #'   \code{NA} for \code{collectri}. They may reflect indirect responses.
 #'   Downstream queries require a release built with transcriptome-wide results.
-#' @seealso \code{\link{regEvidence}()}, \code{\link{genExpr}()}, \code{\link{listBiosamples}()}
+#' @seealso \code{\link{plotReg}()}, \code{\link{regEvidence}()}, \code{\link{genExpr}()}, \code{\link{listBiosamples}()}
 #'   \cr
 #'   \href{https://reedliu.github.io/genekitr/genreg.html}{Online function guide}
 #' @export

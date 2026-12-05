@@ -15,7 +15,7 @@
 #'   identifiers to check the population, model and effect definition. A shared
 #'   rsID in GWAS and eQTL results can guide follow-up of the locus. Assess
 #'   a shared genetic signal with regional summary statistics and LD.
-#' @seealso \code{\link{genQtl}()}, \code{\link{annotateSnp}()}\cr
+#' @seealso \code{\link{plotGwas}()}, \code{\link{genQtl}()}, \code{\link{annotateSnp}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#gengwas}{Online function guide}
 #' @examples
 #' \donttest{

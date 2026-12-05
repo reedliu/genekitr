@@ -20,7 +20,7 @@
 #'   the study's sample-level mutation profiling status. Locus-level coverage
 #'   and functional impact require separate evidence. The sample table retains
 #'   patient ID and sample type for cohort comparisons.
-#' @seealso \code{\link{genExpr}()}, \code{\link{genGwas}()}\cr
+#' @seealso \code{\link{plotMut}()}, \code{\link{genExpr}()}, \code{\link{genGwas}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#genmut}{Online function guide}
 #' @examples
 #' \donttest{

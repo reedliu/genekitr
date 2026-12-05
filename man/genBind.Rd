@@ -73,6 +73,6 @@ genBind("Yy1", c("Tcf4", "Tcf7l2"), cell = "C2C12",
 }
 }
 \seealso{
-\code{\link{genReg}()}, \code{\link{listBiosamples}()}\cr
+\code{\link{plotBind}()}, \code{\link{genReg}()}, \code{\link{listBiosamples}()}\cr
   \href{https://reedliu.github.io/genekitr/genbind.html}{Online function guide}
 }

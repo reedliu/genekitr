@@ -119,7 +119,7 @@ head(subset(x, !is.na(literature_pmid)))
 }
 }
 \seealso{
-\code{\link{regEvidence}()}, \code{\link{genExpr}()}, \code{\link{listBiosamples}()}
+\code{\link{plotReg}()}, \code{\link{regEvidence}()}, \code{\link{genExpr}()}, \code{\link{listBiosamples}()}
   \cr
   \href{https://reedliu.github.io/genekitr/genreg.html}{Online function guide}
 }

@@ -36,7 +36,7 @@
 #'   Use the biosample
 #'   labels and source links to check the context. Use \code{genReg()} to
 #'   check how expression responds after perturbation.
-#' @seealso \code{\link{genReg}()}, \code{\link{listBiosamples}()}\cr
+#' @seealso \code{\link{plotBind}()}, \code{\link{genReg}()}, \code{\link{listBiosamples}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/genbind.html}{Online function guide}
 #' @examples
 #' \donttest{

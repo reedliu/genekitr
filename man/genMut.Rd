@@ -49,6 +49,6 @@ genMut("JAK1", expr = "CD274")
 }
 }
 \seealso{
-\code{\link{genExpr}()}, \code{\link{genGwas}()}\cr
+\code{\link{plotMut}()}, \code{\link{genExpr}()}, \code{\link{genGwas}()}\cr
   \href{https://reedliu.github.io/genekitr/reference.html#genmut}{Online function guide}
 }

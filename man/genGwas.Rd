@@ -37,6 +37,6 @@ genGwas("rs174546", n = 5)
 }
 }
 \seealso{
-\code{\link{genQtl}()}, \code{\link{annotateSnp}()}\cr
+\code{\link{plotGwas}()}, \code{\link{genQtl}()}, \code{\link{annotateSnp}()}\cr
   \href{https://reedliu.github.io/genekitr/reference.html#gengwas}{Online function guide}
 }
