@@ -233,6 +233,14 @@ plotQtl(genQtl("Tcf7l2", "Liver", org = "mouse", n = Inf))
 
 [Online function guide](https://reedliu.github.io/genekitr/reference.html#genqtl) · [Plot examples](https://reedliu.github.io/genekitr/reference.html#plotqtl)
 
+#### Follow an eQTL variant into published GWAS
+
+```r
+genGwas("rs174546", n = 5, output = "full")
+```
+
+Use the study accession and PMID to trace each human trait association. [Online function guide](https://reedliu.github.io/genekitr/reference.html#gengwas)
+
 #### Look up expression for a gene list
 
 Every `genExpr()` call returns a data frame. The default `output = "simple"` gives expression values and group labels. Use `output = "full"` for available group statistics such as quartiles and sample counts. The table includes developmental stage when the atlas measures it and the original ID when it differs from the reported gene. The console reports the source and expression unit.
