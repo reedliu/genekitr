@@ -15,6 +15,13 @@
 #'   developmental ATAC-seq. Legacy scripts can still use
 #'   \code{cell = "forebrain"}.
 #' @param cpg Set to \code{TRUE} to read indexed CpG sites for human fetal OPCs.
+#' @param contacts Optional BEDPE data frame with \code{chr1}, \code{start1},
+#'   \code{end1}, \code{chr2}, \code{start2}, and \code{end2}. Coordinates
+#'   are zero-based and half-open. The query uses within-chromosome contacts
+#'   with both anchors in its window. Leave \code{cell} unset for this input.
+#' @param contact_info A list with \code{assembly}, \code{cell}, \code{source}
+#'   and \code{resolution_bp} for the BEDPE table. The assembly must match
+#'   the query. Resolution records the source resolution in bases.
 #' @return A data frame with one-based, closed positions, feature types,
 #'   source and gene labels. For contact rows, `start` and `end` locate the
 #'   cCRE-overlapping bin. The `target_start` and `target_end` columns locate
@@ -51,8 +58,11 @@
 #' }
 #' @export
 genRegion <- function(id, org = c("human", "mouse"), flank = 25000L, cell = NULL, bed = FALSE,
-                      stage = NULL, region = NULL, cpg = FALSE) {
+                      stage = NULL, region = NULL, cpg = FALSE, contacts = NULL, contact_info = NULL) {
   org <- match.arg(org)
+  if (!is.null(contacts) && !is.null(cell)) {
+    stop("Set the contact cell in 'contact_info' when supplying BEDPE data.", call. = FALSE)
+  }
   if (!is.numeric(flank) || is.complex(flank) || length(flank) != 1L ||
       !is.finite(flank) || flank < 0 || flank != floor(flank)) {
     stop("Supply a nonnegative whole number of bases in 'flank'.", call. = FALSE)
@@ -78,8 +88,10 @@ genRegion <- function(id, org = c("human", "mouse"), flank = 25000L, cell = NULL
   stages <- regionStages(stage, forebrain)
   assembly <- if (org == "human") "GRCh38" else "GRCm39"
   genome <- if (org == "human") "hg38" else "mm39"
+  imported <- regionContactInput(contacts, contact_info, assembly)
   intervals <- regionInput(id, org, assembly, bed)
-  sizes <- unname(regionChromSizes(genome)[intervals$chr])
+  chrom_sizes <- regionChromSizes(genome)
+  sizes <- unname(chrom_sizes[intervals$chr])
   if (anyNA(sizes) || any(intervals$end > sizes)) {
     stop("Unknown chromosome or interval outside ", assembly, ": ",
          paste(intervals$query[is.na(sizes) | intervals$end > sizes], collapse = ", "), call. = FALSE)
@@ -88,6 +100,14 @@ genRegion <- function(id, org = c("human", "mouse"), flank = 25000L, cell = NULL
   intervals$right <- pmin(sizes, intervals$end + flank)
   if (any(intervals$right - intervals$left + 1 > 5000000)) {
     stop("Keep each display window within 5 Mb. Reduce 'flank' or query a shorter interval.", call. = FALSE)
+  }
+  if (!is.null(imported)) {
+    for (side in c("1", "2")) {
+      limit <- unname(chrom_sizes[imported$data[[paste0("chr", side)]]])
+      if (anyNA(limit) || any(imported$data[[paste0("end", side)]] > limit)) {
+        stop("A BEDPE contact lies outside the query assembly.", call. = FALSE)
+      }
+    }
   }
   study <- if (identical(cell, "OPC")) regionOpcTracks()
   mouse_tracks <- if (forebrain) regionForebrainTracks()
@@ -115,11 +135,16 @@ genRegion <- function(id, org = c("human", "mouse"), flank = 25000L, cell = NULL
                                  "ENCODE4", classification = data$cCRE_class)
     }
     opc <- if (!is.null(study)) regionOpcRows(study, genes, chr, left, right)
+    anchors <- attr(opc, "anchors")
+    external <- if (!is.null(imported)) {
+      anchors <- regionContactAnchors(imported$data, chr, left, right)
+      regionOpcContacts(anchors, genes, chr, type = "Contact", source = imported$info$source)
+    }
     methylation <- if (cpg) sites[[j]]
     atac <- if (forebrain) regionForebrainRows(mouse_tracks, stages, chr, left, right)
-    result <- dplyr::bind_rows(genes, ccre, opc, atac, methylation)
-    if (!is.null(study)) {
-      attr(result, "link_input") <- list(refseq = annotations[[j]], anchors = attr(opc, "anchors"))
+    result <- dplyr::bind_rows(genes, ccre, opc, external, atac, methylation)
+    if (!is.null(anchors)) {
+      attr(result, "link_input") <- list(refseq = annotations[[j]], anchors = anchors)
     }
     result
   })
@@ -132,7 +157,7 @@ genRegion <- function(id, org = c("human", "mouse"), flank = 25000L, cell = NULL
   })
   out <- dplyr::bind_rows(rows)
   attr(out, "regions") <- intervals
-  if (!is.null(study)) {
+  if (!is.null(study) || !is.null(imported)) {
     attr(out, "link_inputs") <- stats::setNames(lapply(evidence, attr, which = "link_input"), window_key[first])
   }
   attr(out, "provenance") <- list(assembly = assembly, genome = genome, genes = "UCSC ncbiRefSeq",
@@ -142,6 +167,7 @@ genRegion <- function(id, org = c("human", "mouse"), flank = 25000L, cell = NULL
     methylation = if (!is.null(study)) c("OPC LMR", if (cpg) "OPC CpG"),
     forebrain = if (forebrain) regionForebrainCatalog()[stages, , drop = FALSE],
     retrieved = format(Sys.time(), "%Y-%m-%d", tz = "UTC"))
+  if (!is.null(imported)) attr(out, "provenance")$contact_info <- imported$info
   out
 }
 
@@ -366,7 +392,7 @@ regionOpcAnchors <- function(plac, ccre, chr, left, right) {
   anchors[overlaps, , drop = FALSE]
 }
 
-regionOpcContacts <- function(anchors, genes, chr) {
+regionOpcContacts <- function(anchors, genes, chr, type = "OPC contact", source = "Human fetal OPC PLAC-seq") {
   promoters <- genes[which(genes$type == "Promoter"), , drop = FALSE]
   if (!NROW(promoters) || !nrow(anchors)) return(NULL)
   links <- lapply(seq_len(nrow(anchors)), function(i) {
@@ -375,9 +401,9 @@ regionOpcContacts <- function(anchors, genes, chr) {
     promoters_hit <- which(tss >= anchor$tss_start & tss <= anchor$tss_end)
     if (!length(promoters_hit)) return(NULL)
     hits <- promoters[promoters_hit, , drop = FALSE]
-    regionRows("OPC contact", paste0(anchor$tss_start, "-", anchor$start, ":", hits$gene), chr,
+    regionRows(type, paste0(anchor$tss_start, "-", anchor$start, ":", hits$gene), chr,
                rep(anchor$start, nrow(hits)), rep(anchor$end, nrow(hits)),
-               "Human fetal OPC PLAC-seq", gene = hits$gene, strand = hits$strand,
+               source, gene = hits$gene, strand = hits$strand,
                target_start = anchor$tss_start, target_end = anchor$tss_end)
   })
   unique(dplyr::bind_rows(links))

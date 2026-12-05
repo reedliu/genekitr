@@ -13,7 +13,8 @@ genContext(
   literature = NULL,
   tissue = NULL,
   org = "human",
-  cell = NULL
+  cell = NULL,
+  links = NULL
 )
 
 geneContext(
@@ -24,7 +25,8 @@ geneContext(
   literature = NULL,
   tissue = NULL,
   org = "human",
-  cell = NULL
+  cell = NULL,
+  links = NULL
 )
 }
 \arguments{
@@ -52,6 +54,9 @@ with omitted study, see Details.}
 \item{org}{Species, \code{"human"} or \code{"mouse"}.}
 
 \item{cell}{Immune or single-cell population, as in \code{genExpr()}.}
+
+\item{links}{Optional table from \code{genLink()}. Use a gene symbol
+from the table to include candidate ranks, contact bins and source.}
 }
 \value{
 A list. For an analysis, \code{coverage} shows which groups have input
@@ -59,6 +64,8 @@ A list. For an analysis, \code{coverage} shows which groups have input
   pathways the gene helped drive. For public queries, \code{atlas} holds each
   source's data, unit and lookup status. \code{literature} holds PubMed
   evidence when requested.
+  With \code{links}, \code{regulatory} contains the candidate and contact
+  rows. \code{sources} records the expression and contact contexts.
 }
 \description{
 Trace a gene through a \code{cellEnrich()} result and look up expression in

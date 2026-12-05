@@ -9,6 +9,7 @@
 #'   TSS in the query window. An asterisk marks candidates sharing the
 #'   same recorded contact. A plus sign marks elements whose first-priority
 #'   candidates depend on the annotation.
+#'   Supplied experimental outcomes appear beside the gene labels.
 #' @seealso \code{\link{genLink}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#plotlink}{Online function guide}
 #' @examples
@@ -26,7 +27,7 @@ plotLink <- function(x, element = NULL, annotation = c("refseq", "gencode")) {
   if (annotation == "gencode") {
     alternate <- attr(x, "gencode")
     if (is.null(alternate)) {
-      stop("GENCODE comparison unavailable. Run genLink() with compare_tss = TRUE for a fetal OPC query.",
+      stop("GENCODE comparison unavailable. Use a GRCh38 query with contacts and compare_tss = TRUE.",
            call. = FALSE)
     }
     loci <- c("query", "element", "chr", "start", "end")
@@ -50,7 +51,10 @@ plotLink <- function(x, element = NULL, annotation = c("refseq", "gencode")) {
   levels <- c("Recorded", "No record", "Unavailable")
   x$contact <- factor(x$contact, levels = levels)
   # Use within-panel identifiers so candidate order can differ across elements.
-  gene_label <- paste0(x$gene, ifelse(shared, " *", ""))
+  outcome <- if ("test_status" %in% names(x)) {
+    ifelse(x$test_status %in% c("Hit", "Non-hit", "Unresolved"), paste0(" [", x$test_status, "]"), "")
+  } else ""
+  gene_label <- paste0(x$gene, ifelse(shared, " *", ""), outcome)
   x$candidate <- paste(x$panel, gene_label, sep = "\r")
   order <- order(x$priority, x$distance_bp, x$gene, decreasing = TRUE)
   x$candidate <- factor(x$candidate, levels = unique(x$candidate[order]))

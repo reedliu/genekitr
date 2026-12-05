@@ -20,6 +20,7 @@ An editable ggplot object. Each row represents a candidate gene.
   TSS in the query window. An asterisk marks candidates sharing the
   same recorded contact. A plus sign marks elements whose first-priority
   candidates depend on the annotation.
+  Supplied experimental outcomes appear beside the gene labels.
 }
 \description{
 Plot candidate target genes and distance to their TSS

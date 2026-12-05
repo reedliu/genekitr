@@ -19,12 +19,16 @@
 #'   \code{genExpr()}.
 #' @param org Species, \code{"human"} or \code{"mouse"}.
 #' @param cell Immune or single-cell population, as in \code{genExpr()}.
+#' @param links Optional table from \code{genLink()}. Use a gene symbol
+#'   from the table to include candidate ranks, contact bins and source.
 #'
 #' @return A list. For an analysis, \code{coverage} shows which groups have input
 #'   evidence, \code{rows} gives the original statistics and \code{pathways} lists the
 #'   pathways the gene helped drive. For public queries, \code{atlas} holds each
 #'   source's data, unit and lookup status. \code{literature} holds PubMed
 #'   evidence when requested.
+#'   With \code{links}, \code{regulatory} contains the candidate and contact
+#'   rows. \code{sources} records the expression and contact contexts.
 #' @details Coverage distinguishes observed rows, unresolved mapping candidates
 #'   and genes absent from the input. Check \code{rows} for statistics,
 #'   duplicate exclusions and effective background membership. An absent row
@@ -47,7 +51,8 @@
 #' genContext("CD274", atlas = "tcga", study = "SKCM")
 #' }
 genContext <- function(fit = NULL, gene_id, atlas = NULL,
-                       study = NULL, literature = NULL, tissue = NULL, org = "human", cell = NULL) {
+                       study = NULL, literature = NULL, tissue = NULL, org = "human", cell = NULL,
+                       links = NULL) {
   if (missing(gene_id) && !is.null(fit) && !is.list(fit)) {
     gene_id <- fit
     fit <- NULL
@@ -57,9 +62,22 @@ genContext <- function(fit = NULL, gene_id, atlas = NULL,
     stop("Supply one canonical gene ID.", call. = FALSE)
   }
   gene_id <- trimws(as.character(gene_id))
+  provenance <- attr(links, "provenance")
+  if (!is.null(links)) {
+    if (!is.data.frame(links) ||
+        !all(c("query", "element", "chr", "start", "end", "gene", "contact", "priority") %in% names(links)) ||
+        length(provenance$assembly) != 1L || !provenance$assembly %in% c("GRCh38", "GRCm39")) {
+      stop("Supply a table returned by genLink() in 'links'.", call. = FALSE)
+    }
+    link_org <- if (provenance$assembly == "GRCh38") "human" else "mouse"
+    if (missing(org)) org <- link_org
+  }
   org <- match.arg(org, c("human", "mouse"))
-  if (is.null(fit) && !length(atlas) && !length(literature)) {
-    stop("Supply 'fit', one or more public datasets in 'atlas', or 'literature'.",
+  if (!is.null(links) && org != link_org) {
+    stop("The species must match the assembly of 'links'.", call. = FALSE)
+  }
+  if (is.null(fit) && !length(atlas) && !length(literature) && is.null(links)) {
+    stop("Supply 'fit', 'links', one or more public datasets in 'atlas', or 'literature'.",
          call. = FALSE)
   }
   if (!length(atlas) && (!is.null(tissue) || !is.null(cell))) {
@@ -83,6 +101,17 @@ genContext <- function(fit = NULL, gene_id, atlas = NULL,
         cell = if (label %in% plan$cell_atlases) cell)
     }, plan$atlas, plan$providers), plan$atlas)
   }
+  if (!is.null(links)) {
+    regulatory <- contextLinkEvidence(links, gene_id, provenance)
+    result$regulatory <- regulatory$data
+    atlases <- lapply(result$atlas, function(a) {
+      data.frame(assay = "Expression", source = paste(a$dataset, collapse = ", "),
+                 cell = if (is.null(cell)) NA_character_ else paste(cell, collapse = ", "),
+                 tissue = if (is.null(tissue)) NA_character_ else paste(tissue, collapse = ", "),
+                 assembly = NA_character_, resolution_bp = NA_real_, status = a$status)
+    })
+    result$sources <- dplyr::bind_rows(c(list(regulatory$source), atlases))
+  }
   if (length(literature)) {
     symbols <- unique(unlist(lapply(result$atlas, "[[", "gene"), use.names = FALSE))
     if (length(symbols) > 1L) {
@@ -99,6 +128,32 @@ genContext <- function(fit = NULL, gene_id, atlas = NULL,
     )
   }
   result
+}
+
+contextLinkEvidence <- function(links, gene, provenance) {
+  key <- c("query", "element", "chr", "start", "end")
+  scope <- unique(links[key])
+  select <- function(x) {
+    if (is.null(x)) return(NULL)
+    rows <- x[x$gene == gene & !is.na(x$gene), , drop = FALSE]
+    dplyr::semi_join(rows, scope, by = key)
+  }
+  candidates <- select(links)
+  evidence <- select(attr(links, "evidence"))
+  alternate <- attr(links, "gencode")
+  info <- provenance$contact_info
+  if (is.null(info) && identical(provenance$cell, "OPC") && !is.null(provenance$study)) {
+    info <- list(cell = "Human fetal neocortex OPC", source = "Human fetal OPC PLAC-seq",
+                 resolution_bp = 2000)
+  }
+  source <- data.frame(assay = "Chromatin contact",
+    source = if (is.null(info)) NA_character_ else info$source,
+    cell = if (is.null(info)) NA_character_ else info$cell, tissue = NA_character_,
+    assembly = provenance$assembly, resolution_bp = if (is.null(info)) NA_real_ else info$resolution_bp,
+    status = if (is.null(info)) "unavailable" else "available")
+  list(data = list(candidates = candidates, evidence = evidence,
+                   gencode = select(alternate), gencode_evidence = select(attr(alternate, "evidence"))),
+       source = source)
 }
 
 cellGeneContext <- function(fit, gene_id) {

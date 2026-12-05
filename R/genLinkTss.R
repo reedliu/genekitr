@@ -1,4 +1,4 @@
-linkCompareTss <- function(refseq, region, windows, provenance) {
+linkCompareTss <- function(refseq, region, windows, provenance, elements) {
   inputs <- attr(region, "link_inputs")
   key <- paste(windows$chr, windows$left, windows$right)
   if (is.null(inputs) || !all(key %in% names(inputs))) {
@@ -25,10 +25,12 @@ linkCompareTss <- function(refseq, region, windows, provenance) {
     data$name2[unaligned] <- paste(data$name2[unaligned], "[GENCODE]")
     data$name2[!is.na(gene)] <- matches$refseq_gene[gene[!is.na(gene)]]
     promoters <- regionGenes(data, win$chr, win$left, win$right, win$right, "GENCODE v49 basic")
-    contacts <- regionOpcContacts(input$anchors, promoters, win$chr)
+    imported <- provenance$contact_info
+    contacts <- if (is.null(imported)) regionOpcContacts(input$anchors, promoters, win$chr) else
+      regionOpcContacts(input$anchors, promoters, win$chr, type = "Contact", source = imported$source)
     rows <- region[region$query == win$query & region$chr == win$chr &
-                     region$type %in% c("cCRE", "ATAC peak"), , drop = FALSE]
-    result <- linkCandidates(dplyr::bind_rows(rows, promoters, contacts), win, provenance)
+                     region$type %in% c("Query", "cCRE", "ATAC peak"), , drop = FALSE]
+    result <- linkCandidates(dplyr::bind_rows(rows, promoters, contacts), win, provenance, elements)
     matches$query <- rep(win$query, nrow(matches))
     c(result, list(matches = matches))
   })
@@ -50,6 +52,8 @@ linkCompareTss <- function(refseq, region, windows, provenance) {
   ranks <- gencode[c(pair, "priority")]
   names(ranks)[ncol(ranks)] <- "priority_gencode"
   out <- dplyr::left_join(dplyr::left_join(refseq, ranks, by = pair), flags, by = element)
+  out$annotation_status <- ifelse(is.na(out$tss_sensitive), "Unavailable",
+                                  ifelse(is.na(out$priority_gencode), "No alternate rank", "Compared"))
   attr(out, "evidence") <- attr(refseq, "evidence")
   attr(gencode, "evidence") <- gencode_evidence
   attr(gencode, "model_matches") <- matches

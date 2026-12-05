@@ -10,7 +10,9 @@ genLink(
   flank = 100000L,
   bed = FALSE,
   assembly = NULL,
-  compare_tss = TRUE
+  compare_tss = TRUE,
+  elements = c("annotated", "input"),
+  tested = NULL
 )
 }
 \arguments{
@@ -33,7 +35,13 @@ inputs, flanks expand the promoter search without adding focal elements.}
 region table carries its assembly.}
 
 \item{compare_tss}{Compare the RefSeq ranking with GENCODE v49 basic for
-human fetal OPC queries. Set to \code{FALSE} to use RefSeq only.}
+GRCh38 queries with a contact track. Set to \code{FALSE} to use RefSeq only.}
+
+\item{elements}{Use annotated elements or the exact input intervals.}
+
+\item{tested}{Optional data frame with \code{element}, \code{gene} and
+logical \code{hit}, with \code{NA} for unresolved results. Include
+\code{query} for window-specific outcomes. These labels do not affect ranks.}
 }
 \value{
 A data frame with one row per query, element and candidate gene.
@@ -52,6 +60,10 @@ A data frame with one row per query, element and candidate gene.
   alternate rank for matched candidates and \code{tss_sensitive} marks
   elements whose first-priority set changes. See \code{attr(x, "gencode")}
   for the complete alternate ranking, contact evidence and model matches.
+  \code{selection} distinguishes unique and tied first ranks.
+  \code{annotation_status} reports whether a candidate has a comparable
+  alternate rank. With \code{tested}, \code{test_status} shows the supplied
+  outcome or identifies candidates missing from that table.
 }
 \description{
 Prioritize candidate target genes for regulatory elements

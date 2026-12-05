@@ -3,7 +3,7 @@
 #' @param x A table returned by \code{genRegion()}.
 #' @param query Input label to use when \code{x} has multiple regions.
 #' @return A ggplot object with genes, promoters and available regulatory
-#'   tracks. Contact arcs connect the midpoints of the reported PLAC-seq
+#'   tracks. Contact arcs connect the midpoints of the reported contact
 #'   bins. Arc heights separate contacts visually. Mouse forebrain ATAC
 #'   peaks appear on one track per requested developmental stage.
 #'   The OPC methylation tracks show low-methylated intervals and, when
@@ -35,32 +35,37 @@ plotRegion <- function(x, query = NULL) {
   stages <- rev(provenance$forebrain$stage)
   palette <- c(Query = "#333D50", Gene = "#263748", Promoter = "#A9502D", cCRE = "#8B7D55",
                `OPC ATAC` = "#39857C", `OPC cCRE` = "#566DA0", `OPC LMR` = "#72944E",
-               `OPC CpG` = "#297452", `OPC contact` = "#655489",
+               `OPC CpG` = "#297452", `OPC contact` = "#655489", Contact = "#655489",
                stats::setNames(rep("#39857C", length(stages)), stages))
   ccre_label <- if (identical(provenance$ccre, "ENCODE4 cCREregistry")) "ENCODE4 cCREs" else "ENCODE cCREs"
   labels <- c(Query = "Input", Gene = "RefSeq genes", Promoter = "Promoters", cCRE = ccre_label,
               `OPC ATAC` = "OPC ATAC peaks", `OPC cCRE` = "OPC cCREs",
               `OPC LMR` = "OPC low methylation", `OPC CpG` = "OPC CpG (0–100%)",
-              `OPC contact` = "OPC PLAC-seq")
+              `OPC contact` = "OPC PLAC-seq", Contact = "Imported contacts")
   if (length(stages)) labels <- c(labels, stats::setNames(paste0(stages, " ATAC"), stages))
   data$track <- data$type
   is_atac <- data$type == "ATAC peak"
   if (any(is_atac)) data$track[is_atac] <- data$stage[is_atac]
   opc_tracks <- if (identical(provenance$cell, "OPC"))
     c("OPC ATAC", "OPC cCRE", "OPC contact", provenance$methylation)
+  if (!is.null(provenance$contact_info)) opc_tracks <- c(opc_tracks, "Contact")
   empty_tracks <- setdiff(c(stages, opc_tracks), data$track)
   if (length(empty_tracks)) labels[empty_tracks] <- paste0(labels[empty_tracks], " (0)")
   tracks <- names(palette)[names(palette) %in% c(data$track, stages, opc_tracks)]
   data$lane <- match(data$track, tracks)
   in_bp <- win$right - win$left < 10000
   divisor <- if (in_bp) 1 else 1e6
-  intervals <- data[!data$type %in% c("OPC contact", "OPC CpG"), , drop = FALSE]
+  is_contact <- data$type %in% c("OPC contact", "Contact")
+  intervals <- data[!is_contact & data$type != "OPC CpG", , drop = FALSE]
   intervals$left <- pmax(intervals$start - 0.5, win$left - 0.5) / divisor
   intervals$right <- pmin(intervals$end + 0.5, win$right + 0.5) / divisor
   intervals$lane[intervals$type == "Gene" & intervals$strand == "-"] <-
     intervals$lane[intervals$type == "Gene" & intervals$strand == "-"] - 0.30
   gene <- intervals[intervals$type == "Gene", , drop = FALSE]
-  contacts <- data[data$type == "OPC contact", , drop = FALSE]
+  gene$label_x <- (gene$left + gene$right) / 2
+  fraction <- (gene$label_x * divisor - win$left) / (win$right - win$left + 1)
+  gene$label_just <- ifelse(fraction < 0.1, 0, ifelse(fraction > 0.9, 1, 0.5))
+  contacts <- data[is_contact, , drop = FALSE]
   element_mid <- (contacts$start + contacts$end) / 2
   tss_mid <- (contacts$target_start + contacts$target_end) / 2
   anchors <- unique(data.frame(left = pmin(element_mid, tss_mid), right = pmax(element_mid, tss_mid),
@@ -79,7 +84,7 @@ plotRegion <- function(x, query = NULL) {
     ggplot2::geom_rect(data = intervals,
       ggplot2::aes(xmin = .data$left, xmax = .data$right, ymin = .data$lane - 0.09,
                    ymax = .data$lane + 0.09, fill = .data$track), show.legend = FALSE) +
-    ggplot2::geom_text(data = gene, ggplot2::aes(x = (.data$left + .data$right) / 2,
+    ggplot2::geom_text(data = gene, ggplot2::aes(x = .data$label_x, hjust = .data$label_just,
       y = .data$lane + ifelse(.data$strand == "-", -0.32, 0.32),
       label = paste0(.data$gene, " (", .data$strand, ")")),
       colour = "#263748", size = 3, check_overlap = TRUE) +
@@ -89,6 +94,7 @@ plotRegion <- function(x, query = NULL) {
     ggplot2::coord_cartesian(xlim = c(win$left - 0.5, win$right + 0.5) / divisor) +
     ggplot2::labs(title = query, subtitle = paste(c(provenance$assembly,
                     if (identical(provenance$cell, "OPC")) "Human midgestational neocortex",
+                    provenance$contact_info$cell,
                     if (length(stages)) "ENCODE mouse bulk forebrain"), collapse = " | "),
                   x = paste0(win$chr, if (in_bp) " position (bp)" else " position (Mb)"), y = NULL) +
     plotEvidenceTheme() + ggplot2::theme(axis.ticks.y = ggplot2::element_blank(),

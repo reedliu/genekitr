@@ -12,7 +12,9 @@ genRegion(
   bed = FALSE,
   stage = NULL,
   region = NULL,
-  cpg = FALSE
+  cpg = FALSE,
+  contacts = NULL,
+  contact_info = NULL
 )
 }
 \arguments{
@@ -38,6 +40,15 @@ developmental ATAC-seq. Legacy scripts can still use
 \code{cell = "forebrain"}.}
 
 \item{cpg}{Set to \code{TRUE} to read indexed CpG sites for human fetal OPCs.}
+
+\item{contacts}{Optional BEDPE data frame with \code{chr1}, \code{start1},
+\code{end1}, \code{chr2}, \code{start2}, and \code{end2}. Coordinates
+are zero-based and half-open. The query uses within-chromosome contacts
+with both anchors in its window. Leave \code{cell} unset for this input.}
+
+\item{contact_info}{A list with \code{assembly}, \code{cell}, \code{source}
+and \code{resolution_bp} for the BEDPE table. The assembly must match
+the query. Resolution records the source resolution in bases.}
 }
 \value{
 A data frame with one-based, closed positions, feature types,

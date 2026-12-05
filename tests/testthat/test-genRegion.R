@@ -91,6 +91,47 @@ test_that("promoter windows follow transcript strand and chromosome bounds", {
   expect_equal(x$target_start, c(10, 900))
 })
 
+test_that("BEDPE imports are strand-agnostic and preserve experimental status", {
+  contacts <- data.frame(chr1 = c("1", "chr1", "chr1"), start1 = c(299, 99, 299),
+                         end1 = c(310, 110, 310), chr2 = c("chr1", "1", "chr2"),
+                         start2 = c(99, 299, 99), end2 = c(110, 310, 110))
+  info <- list(assembly = "GRCh38", cell = "K562", source = "Contact study", resolution_bp = 10)
+  expect_error(genRegion("chr1:305-307", contacts = contacts,
+                         contact_info = modifyList(info, list(assembly = "GRCh37"))), "must match")
+  expect_error(regionContactInput(transform(contacts, end1 = start1), info, "GRCh38"),
+               "greater than")
+
+  testthat::local_mocked_bindings(
+    .package = "genekitr",
+    regionChromSizes = function(genome) c(chr1 = 1000, chr2 = 1000),
+    regionUcscBatch = function(genome, windows) {
+      list(data.frame(name2 = c("A", "B", "C"), strand = c("+", "-", "+"),
+                      txStart = c(99, 95, 200), txEnd = c(200, 110, 250)),
+           data.frame())
+    }
+  )
+  x <- genRegion("chr1:305-307", flank = 210, contacts = contacts, contact_info = info)
+  evidence <- subset(x, type == "Contact")
+  expect_setequal(evidence$gene, c("A", "B"))
+  expect_equal(nrow(evidence), 2)
+  expect_equal(unique(evidence$target_start), 100)
+  expect_equal(attr(x, "provenance")$contact_info$trans_pairs, 1)
+  expect_s3_class(plotRegion(x), "ggplot")
+
+  had <- data.frame(element = "chr1:305-307", gene = c("A", "C"), hit = c(FALSE, TRUE))
+  y <- genLink(x, compare_tss = FALSE, elements = "input", tested = had)
+  expect_equal(y$selection[match(c("A", "B", "C"), y$gene)], c("Tied first", "Tied first", "Other"))
+  expect_equal(y$test_status[match(c("A", "B", "C"), y$gene)], c("Non-hit", "Not in table", "Hit"))
+  expect_true(all(y$shared_contact[y$gene %in% c("A", "B")]))
+  expect_true(all(y$annotation_status == "Skipped"))
+  context <- genContext("A", links = y)
+  expect_equal(context$sources$cell, "K562")
+  expect_equal(context$regulatory$candidates$test_status, "Non-hit")
+  expect_equal(nrow(context$regulatory$evidence), 1)
+  expect_error(genContext("A", links = y, org = "mouse"), "species")
+  expect_error(genLink(x, tested = rbind(had, transform(had, hit = !hit))), "Conflicting")
+})
+
 test_that("PLAC evidence requires TSS and cCRE overlap without reciprocal duplicates", {
   regions <- function(start, end, label = ".") {
     data.frame(V1 = "chr1", V2 = start, V3 = end, V4 = label)

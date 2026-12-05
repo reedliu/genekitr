@@ -13,7 +13,7 @@ plotRegion(x, query = NULL)
 }
 \value{
 A ggplot object with genes, promoters and available regulatory
-  tracks. Contact arcs connect the midpoints of the reported PLAC-seq
+  tracks. Contact arcs connect the midpoints of the reported contact
   bins. Arc heights separate contacts visually. Mouse forebrain ATAC
   peaks appear on one track per requested developmental stage.
   The OPC methylation tracks show low-methylated intervals and, when

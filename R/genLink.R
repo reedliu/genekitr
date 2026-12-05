@@ -14,7 +14,11 @@
 #'   (default) or \code{"GRCm39"} for mouse forebrain ATAC peaks. A supplied
 #'   region table carries its assembly.
 #' @param compare_tss Compare the RefSeq ranking with GENCODE v49 basic for
-#'   human fetal OPC queries. Set to \code{FALSE} to use RefSeq only.
+#'   GRCh38 queries with a contact track. Set to \code{FALSE} to use RefSeq only.
+#' @param elements Use annotated elements or the exact input intervals.
+#' @param tested Optional data frame with \code{element}, \code{gene} and
+#'   logical \code{hit}, with \code{NA} for unresolved results. Include
+#'   \code{query} for window-specific outcomes. These labels do not affect ranks.
 #' @return A data frame with one row per query, element and candidate gene.
 #'   \code{distance_bp} is the distance from the element midpoint to the
 #'   closest annotated TSS of that gene inside the window.
@@ -31,6 +35,10 @@
 #'   alternate rank for matched candidates and \code{tss_sensitive} marks
 #'   elements whose first-priority set changes. See \code{attr(x, "gencode")}
 #'   for the complete alternate ranking, contact evidence and model matches.
+#'   \code{selection} distinguishes unique and tied first ranks.
+#'   \code{annotation_status} reports whether a candidate has a comparable
+#'   alternate rank. With \code{tested}, \code{test_status} shows the supplied
+#'   outcome or identifies candidates missing from that table.
 #' @details Human elements come from ENCODE4. When using a mouse forebrain
 #'   table, candidates are based on the returned ATAC peaks and nearest TSS.
 #'   No native mouse contact track is currently available. A recorded contact
@@ -50,7 +58,10 @@
 #' subset(links, element == "EH38E2925636")
 #' }
 #' @export
-genLink <- function(id, cell = NULL, flank = 100000L, bed = FALSE, assembly = NULL, compare_tss = TRUE) {
+genLink <- function(id, cell = NULL, flank = 100000L, bed = FALSE, assembly = NULL, compare_tss = TRUE,
+                    elements = c("annotated", "input"), tested = NULL) {
+  elements <- match.arg(elements)
+  tested <- linkTestInput(tested)
   if (!is.logical(compare_tss) || length(compare_tss) != 1L || is.na(compare_tss)) {
     stop("Choose TRUE or FALSE for 'compare_tss'.", call. = FALSE)
   }
@@ -84,7 +95,7 @@ genLink <- function(id, cell = NULL, flank = 100000L, bed = FALSE, assembly = NU
   candidates <- lapply(seq_len(nrow(windows)), function(i) {
     win <- windows[i, , drop = FALSE]
     rows <- id[id$query == win$query & id$chr == win$chr, , drop = FALSE]
-    linkCandidates(rows, win, provenance)
+    linkCandidates(rows, win, provenance, elements)
   })
   out <- do.call(rbind, lapply(candidates, "[[", "links"))
   evidence <- dplyr::bind_rows(lapply(candidates, "[[", "evidence"))
@@ -93,17 +104,22 @@ genLink <- function(id, cell = NULL, flank = 100000L, bed = FALSE, assembly = NU
   attr(out, "provenance") <- provenance
   if (!nrow(out)) message("No overlapping elements with candidate TSSs. Check the query and search window.")
   if (nrow(out) && compare_tss && identical(provenance$assembly, "GRCh38") &&
-      identical(provenance$cell, "OPC")) {
-    out <- linkCompareTss(out, id, windows, provenance)
+      (identical(provenance$cell, "OPC") || !is.null(provenance$contact_info))) {
+    out <- linkCompareTss(out, id, windows, provenance, elements)
   }
+  if (!"annotation_status" %in% names(out)) {
+    out$annotation_status <- rep(if (compare_tss) "Unavailable" else "Skipped", nrow(out))
+  }
+  out <- linkTestStatus(out, tested)
   out
 }
 
-linkCandidates <- function(rows, win, provenance) {
+linkCandidates <- function(rows, win, provenance, elements = "annotated") {
   is_gene <- !grepl(":", win$query, fixed = TRUE)
   focus_start <- if (is_gene) win$left else win$start
   focus_end <- if (is_gene) win$right else win$end
-  elements <- rows[rows$type %in% c("cCRE", "ATAC peak") &
+  types <- if (elements == "input") "Query" else c("cCRE", "ATAC peak")
+  elements <- rows[rows$type %in% types &
                      rows$start <= focus_end & rows$end >= focus_start, , drop = FALSE]
   elements <- unique(elements[c("id", "chr", "start", "end", "source")])
   names(elements)[1L] <- "element"
@@ -114,8 +130,9 @@ linkCandidates <- function(rows, win, provenance) {
                     c("gene", "target_start"), drop = FALSE]
   names(promoters)[2L] <- "tss"
   promoters <- unique(promoters)
-  contacts <- rows[rows$type == "OPC contact" & !is.na(rows$gene), , drop = FALSE]
-  has_track <- identical(provenance$cell, "OPC") && !is.null(provenance$study)
+  contacts <- rows[rows$type %in% c("OPC contact", "Contact") & !is.na(rows$gene), , drop = FALSE]
+  has_track <- (identical(provenance$cell, "OPC") && !is.null(provenance$study)) ||
+    !is.null(provenance$contact_info)
   by_tss <- dplyr::cross_join(elements, promoters)
   by_tss$distance_bp <- abs((by_tss$start + by_tss$end) / 2 - by_tss$tss)
   by_tss <- by_tss[order(by_tss$distance_bp, by_tss$tss), , drop = FALSE]
@@ -148,15 +165,49 @@ linkCandidates <- function(rows, win, provenance) {
   if (has_track) links$shared_contact[is.na(links$shared_contact)] <- FALSE
   links$nearest <- logical(nrow(links))
   links$priority <- integer(nrow(links))
+  links$selection <- rep("Other", nrow(links))
   for (idx in split(seq_len(nrow(links)), links[c("element", "chr", "start", "end")], drop = TRUE)) {
     distance <- links$distance_bp[idx]
     links$nearest[idx] <- distance == min(distance)
     links$priority[idx] <- linkPriority(distance, observed[idx])
+    first <- idx[links$priority[idx] == 1L]
+    links$selection[first] <- if (length(first) == 1L) "Unique first" else "Tied first"
   }
   links <- links[order(links$chr, links$start, links$end, links$priority, links$gene),
     c("query", "element", "chr", "start", "end", "gene", "tss", "distance_bp",
-      "nearest", "contact", "priority", "source", "shared_contact"), drop = FALSE]
+      "nearest", "contact", "priority", "source", "shared_contact", "selection"), drop = FALSE]
   list(links = links, evidence = evidence)
+}
+
+linkTestInput <- function(tested) {
+  if (is.null(tested)) return(NULL)
+  keys <- c("element", "gene")
+  if ("query" %in% names(tested)) keys <- c("query", keys)
+  if (!is.data.frame(tested) || !all(c(keys, "hit") %in% names(tested)) ||
+      !is.logical(tested$hit) || !is.null(dim(tested$hit)) || !all(vapply(tested[keys], function(x) {
+        is.character(x) && is.null(dim(x)) && all(!is.na(x) & nzchar(trimws(x)))
+      }, logical(1L)))) {
+    stop("Supply a tested data frame with character element and gene and logical hit.", call. = FALSE)
+  }
+  tested <- unique(tested[c(keys, "hit")])
+  if (anyDuplicated(tested[keys])) stop("Conflicting outcomes for the same tested candidate.", call. = FALSE)
+  tested$test_status <- rep("Unresolved", nrow(tested))
+  tested$test_status[which(tested$hit)] <- "Hit"
+  tested$test_status[which(!tested$hit)] <- "Non-hit"
+  tested[c(keys, "test_status")]
+}
+
+linkTestStatus <- function(out, tested) {
+  if (is.null(tested)) return(out)
+  add <- function(rows) {
+    rows <- dplyr::left_join(rows, tested, by = setdiff(names(tested), "test_status"))
+    rows$test_status[is.na(rows$test_status)] <- "Not in table"
+    rows
+  }
+  out <- add(out)
+  alternate <- attr(out, "gencode")
+  if (!is.null(alternate)) attr(out, "gencode") <- add(alternate)
+  out
 }
 
 linkPriority <- function(distance, observed) {
