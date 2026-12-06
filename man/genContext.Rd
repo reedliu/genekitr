@@ -83,6 +83,8 @@ A list. For an analysis, \code{coverage} shows which groups have input
   \code{evidence} includes the input and gene, and \code{genes} contains
   the individual results keyed by resolved gene. When a source fails,
   \code{problems} lists the affected inputs, source, message and next step.
+  Run \code{retryContext(x)} to retry unavailable atlases and PubMed queries
+  and update the original result.
 }
 \description{
 Trace a gene through a \code{cellEnrich()} result and look up expression in

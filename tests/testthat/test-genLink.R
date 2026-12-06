@@ -33,6 +33,10 @@ test_that("genLink keeps ties and traces the alternate TSS for recorded contacts
   expect_equal(ev$overlap_bp[ev$element == "edge" & ev$gene == "Far"], 1)
   expect_equal(sum(ev$element == "edge" & ev$gene == "Near"), 1)
   expect_s3_class(plotLink(links), "ggplot")
+  short <- summary(links)
+  expect_identical(short$refseq_first, c("Far, Near", "Far"))
+  expect_output(print(links), "Regulatory elements")
+  expect_identical(summary(edge)$element, "edge")
 })
 
 test_that("genLink distinguishes missing records from unavailable tracks", {

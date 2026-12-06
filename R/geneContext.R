@@ -40,6 +40,8 @@
 #'   \code{evidence} includes the input and gene, and \code{genes} contains
 #'   the individual results keyed by resolved gene. When a source fails,
 #'   \code{problems} lists the affected inputs, source, message and next step.
+#'   Run \code{retryContext(x)} to retry unavailable atlases and PubMed queries
+#'   and update the original result.
 #' @details Coverage distinguishes observed rows, unresolved mapping candidates
 #'   and genes absent from the input. Cell types skipped by \code{cellDE()}
 #'   retain their skip status. Check \code{rows} for statistics,
@@ -161,6 +163,8 @@ genContext <- function(fit = NULL, gene_id, atlas = NULL,
   }))
   if (nrow(problems)) result$problems <- problems
   attr(result, "provenance") <- list(organism = org, annotation = attr(mapping, "annotation_version"))
+  attr(result, "request") <- list(plan = plan, study = study, tissue = tissue,
+                                  cell = cell, literature = literature)
   structure(result, class = c("genekitr_context", "list"))
 }
 
@@ -207,6 +211,31 @@ contextOne <- function(gene_id, fit, atlas, literature, study, tissue, cell, lin
     result$regulatory <- regulatory$data
     attr(result$regulatory, "provenance") <- c(list(assembly = provenance$assembly, study = provenance$study),
                                                 provenance$contact_info)
+    result$sources <- regulatory$source
+    contact_summary <- contextEvidenceRow("Chromatin contact", regulatory$source$source,
+      "Genomic coordinates", regulatory$source$cell,
+      status = if (regulatory$source$status == "unavailable") "Unavailable" else
+        if (NROW(regulatory$data$evidence)) "Recorded" else "No record",
+      source_url = regulatory$source$source_url)
+  }
+  if (length(literature)) result$literature <- contextLiterature(gene_id, atlas, literature)
+  result$evidence <- dplyr::bind_rows(variant_rows$evidence, protein_rows$evidence, contact_summary)
+  contextOnlineEvidence(result, plan, study, tissue, cell, literature)
+}
+
+contextLiterature <- function(gene_id, atlas, literature) {
+  symbols <- unique(unlist(lapply(atlas, "[[", "gene"), use.names = FALSE))
+  symbol <- if (length(symbols) == 1L) symbols else gene_id
+  if (length(symbols) > 1L || grepl("^(ENS[A-Z]*G[0-9]+(\\.[0-9]+)?|[0-9]+)$", symbol)) {
+    return(list(status = "unavailable", message = "PubMed needs a verified gene symbol.",
+                action = "Provide a verified symbol and rerun the literature query."))
+  }
+  tryCatch(getPubmed(symbol, literature, evidence = TRUE)[[1L]],
+           error = function(e) list(status = "unavailable", message = conditionMessage(e)))
+}
+
+contextOnlineEvidence <- function(result, plan, study, tissue, cell, literature) {
+  if (!is.null(result$sources)) {
     atlases <- lapply(names(result$atlas), function(label) {
       a <- result$atlas[[label]]
       data.frame(assay = "Expression", source = paste(a$dataset, collapse = ", "),
@@ -214,25 +243,7 @@ contextOne <- function(gene_id, fit, atlas, literature, study, tissue, cell, lin
                  tissue = if (label %in% plan$tissue_atlases && length(tissue)) paste(tissue, collapse = ", ") else NA_character_,
                  assembly = NA_character_, resolution_bp = NA_real_, status = a$status %||% "unknown")
     })
-    result$sources <- dplyr::bind_rows(c(list(regulatory$source), atlases))
-    contact_summary <- contextEvidenceRow("Chromatin contact", regulatory$source$source,
-      "Genomic coordinates", regulatory$source$cell,
-      status = if (regulatory$source$status == "unavailable") "Unavailable" else
-        if (NROW(regulatory$data$evidence)) "Recorded" else "No record",
-      source_url = regulatory$source$source_url)
-  }
-  if (length(literature)) {
-    symbols <- unique(unlist(lapply(result$atlas, "[[", "gene"), use.names = FALSE))
-    symbol <- if (length(symbols) == 1L) symbols else gene_id
-    if (length(symbols) > 1L || grepl("^(ENS[A-Z]*G[0-9]+(\\.[0-9]+)?|[0-9]+)$", symbol)) {
-      result$literature <- list(status = "unavailable", message = "PubMed needs a verified gene symbol.",
-                                action = "Provide a verified symbol and rerun the literature query.")
-    } else {
-      result$literature <- tryCatch(
-        getPubmed(symbol, literature, evidence = TRUE)[[1L]],
-        error = function(e) list(status = "unavailable", message = conditionMessage(e))
-      )
-    }
+    result$sources <- dplyr::bind_rows(c(list(result$sources[result$sources$assay != "Expression", ]), atlases))
   }
   atlas_summary <- lapply(names(result$atlas), function(label) {
     a <- result$atlas[[label]]
@@ -255,9 +266,10 @@ contextOne <- function(gene_id, fit, atlas, literature, study, tissue, cell, lin
     literature_summary <- contextEvidenceRow("Literature", "PubMed", "Literature search",
       literature, status = status, source_url = url)
   }
-  evidence <- dplyr::bind_rows(variant_rows$evidence, protein_rows$evidence,
-                              contact_summary, atlas_summary, literature_summary)
-  if (nrow(evidence)) result$evidence <- evidence
+  retained <- result$evidence
+  if (NROW(retained)) retained <- retained[!retained$basis %in% c("Separate query", "Literature search"), ]
+  evidence <- dplyr::bind_rows(retained, atlas_summary, literature_summary)
+  result$evidence <- if (nrow(evidence)) evidence
   result
 }
 

@@ -37,7 +37,7 @@ print.genekitr_context <- function(x, ..., n = 6L) {
     for (i in seq_len(nrow(rows))) {
       row <- rows[i, ]
       coverage <- if (!is.na(row$total)) paste(row$n, row$total, sep = "/")
-      title <- paste(c(row$input_id, row$assay), collapse = " | ")
+      title <- paste(c(row[["input_id"]], row$assay), collapse = " | ")
       details <- c(row$source, row$context, row$basis, coverage, row$status)
       cat(strwrap(title, indent = 2, exdent = 4), sep = "\n")
       cat(strwrap(paste(details[!is.na(details)], collapse = " | "),

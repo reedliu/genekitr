@@ -86,6 +86,8 @@ Human queries combine GPSAdb differential expression recalculated
   queries, or \code{genekitr.reg_endpoint} to use a different query service.
   Online queries retry temporary download failures. Run the same query
   again in the current R session to reuse downloaded data after an interruption.
+  If one database is unavailable, successful results carry a
+  \code{problems} attribute with a call to retry the affected source.
   The \code{provenance} attribute records coverage and the model used.
   KnockTF results record \code{"knockTF"} as the source in \code{metadata}.
   Mouse candidates come from measured KnockTF responses, with literature

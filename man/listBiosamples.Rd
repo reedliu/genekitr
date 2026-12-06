@@ -10,7 +10,8 @@ listBiosamples(
   org = c("human", "mouse"),
   id = NULL,
   window = 1,
-  condition = NULL
+  condition = NULL,
+  details = FALSE
 )
 }
 \arguments{
@@ -35,6 +36,9 @@ Supply a vector of sources or use \code{"all"} for a wider search.}
 
 \item{condition}{With \code{source = "prot"}, choose \code{"normal"} for
 the tissue reference or \code{"disease"} for published comparisons.}
+
+\item{details}{Add species, assay, known stage and condition, and a copyable
+call. Cross-source searches include these fields automatically.}
 }
 \value{
 A data frame with the label (\code{name}), sample type and source.

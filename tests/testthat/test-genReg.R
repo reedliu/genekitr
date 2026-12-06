@@ -104,8 +104,10 @@ test_that("genReg combines database responses and flags overlapping contrasts", 
          effects = effects, downstream = effects)
   }
   withr::local_options(genekitr.reg_reference = NULL)
+  offline <- FALSE
   local_mocked_bindings(regOnlineReference = function(endpoint, genes, cell, direction, source, species, ...) {
     expect_identical(direction, "both")
+    if (source == "knocktf" && offline) stop("HTTP 429")
     if (source == "gpsadb") reference("D1", -2, 0.02) else reference("DataSet_02_01", 1, 0.01, TRUE)
   })
   result <- suppressMessages(genReg(c("b", "a")))
@@ -120,6 +122,13 @@ test_that("genReg combines database responses and flags overlapping contrasts", 
   expect_identical(full$source, rep(c("knockTF", "GPSAdb"), 2L))
   expect_identical(full$overlap_candidate, rep(TRUE, 4L))
   expect_identical(full$dataset, rep(c(NA_character_, "D1"), 2L))
+  offline <- TRUE
+  expect_message(partial <- genReg(c("b", "a"), progress = FALSE), "Some regulation data")
+  expect_identical(partial$significant, rep("1/1", 2L))
+  issues <- attr(partial, "problems")
+  expect_identical(issues$source, "knocktf")
+  expect_identical(issues$message, "HTTP 429")
+  expect_identical(as.list(parse(text = issues$call)[[1L]])$source, "knocktf")
 })
 
 test_that("regulation downloads retry only failed requests and keep validated replies", {

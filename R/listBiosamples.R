@@ -17,6 +17,8 @@
 #' @param window ChIP-Atlas TSS window in kb, one of 1, 5 or 10.
 #' @param condition With \code{source = "prot"}, choose \code{"normal"} for
 #'   the tissue reference or \code{"disease"} for published comparisons.
+#' @param details Add species, assay, known stage and condition, and a copyable
+#'   call. Cross-source searches include these fields automatically.
 #' @return A data frame with the label (\code{name}), sample type and source.
 #'   Fetal atlas cell rows identify their organ. Region results identify
 #'   which argument to use. Mouse region rows include stages and ENCODE
@@ -35,8 +37,11 @@
 #' }
 #' @export
 listBiosamples <- function(query = NULL, source = "gtex", org = c("human", "mouse"),
-                           id = NULL, window = 1, condition = NULL) {
+                           id = NULL, window = 1, condition = NULL, details = FALSE) {
   org <- match.arg(org)
+  if (!is.logical(details) || length(details) != 1L || is.na(details)) {
+    stop("Set 'details' to TRUE or FALSE.", call. = FALSE)
+  }
   choices <- c("gtex", "fetal", "immune", "cell", "dice", "dev", "qtl", "bind", "reg", "region", "prot")
   mouse <- c("immune", "dev", "qtl", "bind", "reg", "region", "prot")
   if (!is.null(query) && (!is.character(query) || !length(query) || !is.null(dim(query)) ||
@@ -46,6 +51,9 @@ listBiosamples <- function(query = NULL, source = "gtex", org = c("human", "mous
   condition <- biosampleConditions(condition)
   if (missing(source) && !is.null(query)) {
     source <- c(if (org == "human") "gtex" else "immune", "qtl", "prot")
+    if (details && is.null(condition)) {
+      source <- unique(c(source, "region", if (org == "human") c("dev", "fetal") else if (length(id)) "dev"))
+    }
     if (!is.null(condition)) source <- "prot"
   }
   if (missing(source) && is.null(query) && org == "mouse") source <- "immune"
@@ -65,12 +73,11 @@ listBiosamples <- function(query = NULL, source = "gtex", org = c("human", "mous
       groups <- if (one == "prot") condition %||% c("normal", "disease") else list(NULL)
       dplyr::bind_rows(lapply(groups, function(group) {
         tryCatch({
-          rows <- listBiosamples(query, one, org, id, window, group)
-          biosampleCalls(rows, one, org, id, window)
+          listBiosamples(query, one, org, id, window, group, details = TRUE)
         }, error = function(e) {
-          data.frame(name = NA_character_, source = one, status = "Unavailable",
-                     condition = group %||% NA_character_,
-                     call = NA_character_, message = conditionMessage(e))
+          biosampleDetails(data.frame(name = NA_character_, type = NA_character_, source = one,
+            condition = group %||% NA_character_, status = "Unavailable",
+            call = NA_character_, message = conditionMessage(e)), one, org)
         })
       }))
     })))
@@ -88,19 +95,23 @@ listBiosamples <- function(query = NULL, source = "gtex", org = c("human", "mous
     reg = biosampleRows(regBiosamples(id, org), "biosample", source),
     prot = protBiosamples(org, condition),
     region = if (org == "human")
-      transform(biosampleRows("OPC", "cell type", "Published PLAC-seq study"), argument = "cell") else
+      transform(biosampleRows("OPC", "cell type", "Published PLAC-seq study"),
+                argument = "cell", tissue = "fetal neocortex") else
       data.frame(name = "forebrain", type = "bulk tissue", source = "ENCODE", argument = "region",
                  regionForebrainCatalog(), row.names = NULL),
     exprBiosamples(source, org, id)
   )
   if (!is.null(query)) {
-    keys <- biosampleKey(table$name)
-    stage_keys <- if (source == "region" && "stage" %in% names(table))
-      biosampleKey(paste(table$name, table$stage)) else keys
+    terms <- intersect(c("name", "tissue", "stage", "study", "comparison"), names(table))
+    terms <- lapply(table[terms], function(x) ifelse(is.na(x), "", as.character(x)))
+    keys <- biosampleKey(do.call(paste, terms))
     labels <- unique(table$name)
     matches <- lapply(query, function(value) {
       key <- biosampleKey(value)
-      found <- if (nzchar(key)) which(grepl(key, stage_keys, fixed = TRUE)) else integer()
+      aliases <- switch(key,
+        "\u8111" = , brain = c("brain", "cerebr", "cortex", "cortical", "hippocamp", "amygdal", "striat", "thalam"),
+        "\u809d" = c("liver", "hepatic"), key)
+      found <- if (nzchar(key)) which(Reduce("|", lapply(aliases, grepl, x = keys, fixed = TRUE))) else integer()
       if (length(found)) return(found)
       suggestions <- biosampleSuggestions(key, labels, biosampleKey(labels))
       if (length(suggestions)) message("Showing close names for ", sQuote(value), ".")
@@ -109,7 +120,27 @@ listBiosamples <- function(query = NULL, source = "gtex", org = c("human", "mous
     table <- table[unique(unlist(matches)), , drop = FALSE]
   }
   rownames(table) <- NULL
+  if (details) table <- biosampleDetails(biosampleCalls(table, source, org, id, window), source, org)
   table
+}
+
+biosampleDetails <- function(rows, source, org) {
+  rows$species <- rep(org, nrow(rows))
+  assay <- switch(source, qtl = "eQTL", bind = "TF binding", reg = "Perturbation RNA",
+    prot = "Protein", region = if (org == "mouse") "ATAC" else "ATAC / methylation / chromatin contact",
+    "RNA")
+  rows$assay <- rep(assay, nrow(rows))
+  default_stage <- switch(source,
+    fetal = "Fetal", dev = "Multiple developmental stages",
+    region = if (org == "human") "Midgestation" else NA_character_,
+    gtex = "Adult", qtl = if (org == "human") "Adult" else NA_character_, NA_character_)
+  default_condition <- switch(source, gtex = "normal", fetal = "normal", dev = "normal",
+    qtl = if (org == "human") "normal" else NA_character_,
+    region = "normal", NA_character_)
+  if (is.null(rows$stage)) rows$stage <- rep(default_stage, nrow(rows))
+  if (is.null(rows$condition)) rows$condition <- rep(default_condition, nrow(rows))
+  front <- c("name", "species", "type", "assay", "stage", "condition", "source")
+  rows[c(front, setdiff(names(rows), front))]
 }
 
 biosampleCalls <- function(rows, source, org, id, window) {
@@ -130,7 +161,7 @@ biosampleCalls <- function(rows, source, org, id, window) {
       return(paste0("genProt(", gene, args, ", tissue = ", name, species, ")"))
     }
     if (source == "region") {
-      stage <- if (length(rows$stage)) paste0(", stage = ", quote(rows$stage[i]))
+      stage <- if (length(rows$stage) && !is.na(rows$stage[i])) paste0(", stage = ", quote(rows$stage[i]))
       return(paste0("genRegion(", gene, ", ", rows$argument[i], " = ", name, stage, species, ")"))
     }
     if (source == "bind") return(paste0("genBind(", gene, ", cell = ", name, ", window = ", window, species, ")"))

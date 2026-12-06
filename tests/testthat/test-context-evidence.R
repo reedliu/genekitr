@@ -77,9 +77,14 @@ test_that("batch context saves completed sources and reports what to retry", {
   expect_true("problems" %in% openxlsx::getSheetNames(path))
 
   failed <- FALSE
+  recovered <- retryContext(x, source = "dev")
+  expect_identical(recovered$genes$MBP$atlas$gtex, x$genes$MBP$atlas$gtex)
+  expect_identical(recovered$genes$TCF7L2$atlas$dev$status, "available")
+  expect_identical(recovered$problems$source, rep("PubMed", 2L))
+  expect_identical(retryContext(recovered, "dev"), recovered)
   retry <- subset(x$problems, source == "dev")
   y <- genContext(retry$gene, atlas = unique(retry$source), tissue = "brain")
-  expect_identical(requests, c("gtex", "dev", "dev"))
+  expect_identical(requests, c("gtex", "dev", "dev", "dev"))
   expect_identical(y$evidence$status, rep("Available", 2L))
   expect_null(y$problems)
 })
@@ -204,6 +209,12 @@ test_that("biosample search keeps other catalogs when a service is unavailable",
   expect_match(x$message[2], "503")
   expect_identical(x$call[1], 'genExpr("CD274", atlas = "gtex", tissue = "Liver", org = "human")')
   expect_match(x$call[4], 'study = "LIHC"')
+  expect_true(all(x$species == "human"))
+  expect_identical(x$assay, c("RNA", "eQTL", "Protein", "Protein"))
+  expect_identical(x$condition, c("normal", NA_character_, "normal", "disease"))
+  mouse <- listBiosamples("\u8111", source = "region", org = "mouse", id = "Tcf7l2", details = TRUE)
+  expect_identical(mouse$stage, regionForebrainCatalog()$stage)
+  expect_match(mouse$call[1L], 'stage = "E11.5"')
   expect_identical(names(listBiosamples("liver", source = "gtex")), c("name", "type", "source"))
 })
 

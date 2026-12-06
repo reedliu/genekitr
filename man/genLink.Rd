@@ -45,6 +45,9 @@ logical \code{hit}, with \code{NA} for unresolved results. Include
 }
 \value{
 A data frame with one row per query, element and candidate gene.
+  Printing previews the first-priority candidates per element. Use
+  \code{summary(x)} for the complete per-element table and \code{as.data.frame(x)}
+  for the candidate rows.
   \code{distance_bp} is the distance from the element midpoint to the
   closest annotated TSS of that gene inside the window.
   \code{nearest} marks the nearest candidate within the window.
@@ -84,6 +87,7 @@ Human elements come from ENCODE4. When using a mouse forebrain
 \donttest{
 locus <- genRegion("chr10:112945000-113031000", flank = 0, cell = "OPC")
 links <- genLink(locus)
+summary(links)
 subset(links, element == "EH38E2925636")
 }
 }

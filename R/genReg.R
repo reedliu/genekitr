@@ -57,6 +57,8 @@
 #'   queries, or \code{genekitr.reg_endpoint} to use a different query service.
 #'   Online queries retry temporary download failures. Run the same query
 #'   again in the current R session to reuse downloaded data after an interruption.
+#'   If one database is unavailable, successful results carry a
+#'   \code{problems} attribute with a call to retry the affected source.
 #'   The \code{provenance} attribute records coverage and the model used.
 #'   KnockTF results record \code{"knockTF"} as the source in \code{metadata}.
 #'   Mouse candidates come from measured KnockTF responses, with literature
@@ -129,6 +131,7 @@ genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05,
 
   bar <- NULL
   reverse <- NULL
+  problems <- list()
   if (!is.null(getOption("genekitr.reg_reference"))) {
     reference <- regReference()
     local_source <- if (identical(reference$provenance$resource, "KnockTF")) "knocktf" else "gpsadb"
@@ -164,21 +167,37 @@ genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05,
           shown <<- value
         }
       }
-      ref <- regOnlineReference(endpoint, genes, cell, direction, database, species,
-                                progress = update, on_retry = on_retry)
-      if (database == "knocktf" && !identical(ref$provenance$resource, "KnockTF")) {
-        stop("The online reference does not match source 'knocktf'.", call. = FALSE)
-      }
-      ref
+      tryCatch({
+        ref <- regOnlineReference(endpoint, genes, cell, direction, database, species,
+                                  progress = update, on_retry = on_retry)
+        if (database == "knocktf" && !identical(ref$provenance$resource, "KnockTF")) {
+          stop("The online reference does not match source 'knocktf'.", call. = FALSE)
+        }
+        ref
+      }, error = identity)
     })
+    failed <- vapply(references, inherits, logical(1L), what = "error")
+    if (all(failed)) stop(references[[1L]])
+    for (i in which(failed)) {
+      problems[[length(problems) + 1L]] <- data.frame(source = sources[i], step = "reference",
+                                                     message = conditionMessage(references[[i]]))
+    }
+    references <- references[!failed]
+    sources <- sources[!failed]
     reference <- if (length(sources) == 1L) references[[1L]] else regCombineReferences(references)
     if (species == "human" && direction != "downstream") {
       versions <- stats::setNames(lapply(references, function(ref) ref$provenance$version), sources)
       version_pattern <- "^[0-9]{4}[.][0-9]{2}[.][0-9]{2}-[0-9a-f]{12}$"
       if (all(vapply(versions, function(version) is.character(version) &&
                      length(version) == 1L && grepl(version_pattern, version), logical(1L)))) {
-        reverse <- regReverseReference(endpoint, genes, versions, on_retry, function(fraction) {
-          if (!is.null(bar)) utils::setTxtProgressBar(bar, length(sources) + 0.15 * fraction)
+        reverse <- tryCatch({
+          regReverseReference(endpoint, genes, versions, on_retry, function(fraction) {
+            if (!is.null(bar)) utils::setTxtProgressBar(bar, length(sources) + 0.15 * fraction)
+          })
+        }, error = function(e) {
+          problems[[length(problems) + 1L]] <<- data.frame(source = sources, step = "expanded upstream",
+                                                           message = conditionMessage(e))
+          NULL
         })
       }
     }
@@ -272,6 +291,16 @@ genReg <- function(id, cell = NULL, output = c("simple", "full"), padj = 0.05,
                                  list(query_source = source_labels, padj = padj,
                                       cell = cell, direction = direction),
                                  if (!is.null(reverse)) list(reverse_version = reverse$version))
+  if (length(problems)) {
+    issues <- dplyr::bind_rows(problems)
+    issues$call <- vapply(issues$source, function(database) {
+      paste(deparse(as.call(c(list(as.name("genReg"), id = id, cell = cell,
+        output = output, padj = padj, direction = direction, source = database,
+        species = species, progress = progress)))), collapse = " ")
+    }, character(1L))
+    attr(result, "problems") <- issues
+    message("Some regulation data were unavailable. See attr(result, 'problems') for retry calls.")
+  }
   if (!is.null(bar)) utils::setTxtProgressBar(bar, length(sources) + 0.15)
   result
 }
