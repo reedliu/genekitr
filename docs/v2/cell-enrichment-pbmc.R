@@ -3,11 +3,8 @@
 library(genekitr)
 data("example_sce", package = "muscat")
 
-example_sce$donor <- sub("^(ctrl|stim)", "", example_sce$sample_id)
-bulk <- cellBulk(example_sce, sample = "sample_id", cell = "cluster_id",
-                 condition = "group_id", donor = "donor", min_cells = 10)
-bulk$replicates
-de <- cellDE(bulk, c("ctrl", "stim"), paired = TRUE, compare = TRUE)
+example_sce$donor_id <- sub("^(ctrl|stim)", "", example_sce$sample_id)
+de <- cellDE(example_sce, compare = TRUE)
 attr(de, "coverage")
 head(de)
 candidate <- c("ISG15", "SHFM1")

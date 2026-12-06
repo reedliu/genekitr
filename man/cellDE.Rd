@@ -4,20 +4,27 @@
 \alias{cellDE}
 \title{Compare single-cell conditions by biological replicate}
 \usage{
-cellDE(x, contrast, paired = FALSE, min_reps = 2L, compare = FALSE)
+cellDE(x, contrast = NULL, paired = NULL, min_reps = 2L, compare = FALSE, ...)
 }
 \arguments{
-\item{x}{Result from \code{cellBulk()} with condition metadata.}
+\item{x}{A Seurat object, SingleCellExperiment, count matrix, or the result
+from \code{cellBulk()} with condition metadata.}
 
-\item{contrast}{Two conditions in the order reference, comparison.}
+\item{contrast}{Two conditions in the order reference, comparison. With
+exactly two conditions, a recognized control label can set the reference.}
 
-\item{paired}{Set \code{TRUE} for paired conditions within donors.}
+\item{paired}{Set \code{TRUE} to use complete donor pairs or \code{FALSE}
+for independent groups. By default, shared donor sets use a paired model,
+disjoint sets use independent groups, and partial overlap needs a choice.}
 
 \item{min_reps}{Minimum eligible donors per condition or complete donor
 pairs. The default is two.}
 
 \item{compare}{Set \code{TRUE} to also fit limma-voom and DESeq2 on the
 same donor libraries, design and prefiltered genes.}
+
+\item{...}{Arguments such as `sample`, `cell`, `condition` or `donor`
+passed to \code{cellBulk()} when supplying single-cell data directly.}
 }
 \value{
 A data frame of all tested genes with \code{gene_id}, \code{group}
@@ -25,7 +32,8 @@ A data frame of all tested genes with \code{gene_id}, \code{group}
   \code{stat} is the signed square root of the quasi-likelihood F statistic.
   The \code{coverage} attribute records donor counts, tested genes and skipped
   cell types. The \code{samples} attribute identifies the included and excluded
-  sample-level libraries.
+  sample-level libraries. The `contrast`, `paired` and `columns`
+  attributes record the contrast, design and resolved metadata columns.
   With \code{compare = TRUE}, rows are ordered by the edgeR P value within
   each cell type. Additional columns show median CPM, donors with nonzero
   counts and direction agreement. Use \code{attr(de, "methods")} for each

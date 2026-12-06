@@ -47,7 +47,8 @@ test_that("Seurat and SingleCellExperiment adapters reproduce matrix aggregation
     seu[["legacy"]] <- SeuratObject::CreateAssayObject(counts = sparse)
     expect_equal(cellBulk(seu, "sample", "cell", assay = "legacy"), expected)
     seu[["RNA"]] <- split(seu[["RNA"]], f = x$meta$treatment)
-    expect_error(cellBulk(seu, "sample", "cell"), "Join split layers")
+    expect_equal(cellBulk(seu, "sample", "cell"), expected)
+    expect_length(SeuratObject::Layers(seu[["RNA"]]), 2L)
     seu <- SeuratObject::JoinLayers(seu, assay = "RNA")
     expect_equal(cellBulk(seu, "sample", "cell"), expected)
   }
@@ -71,7 +72,8 @@ test_that("cellDE keeps complete pairs and preserves skipped cell types", {
   inverse <- suppressMessages(cellDE(bulk, rev(orders), paired = TRUE))
   expect_equal(inverse$log2fc, -de$log2fc, tolerance = 1e-7)
   expect_equal(inverse$p_value, de$p_value, tolerance = 1e-7)
-  unpaired <- suppressMessages(cellDE(bulk, orders))
+  expect_error(cellDE(bulk, orders), "Set paired = TRUE")
+  unpaired <- suppressMessages(cellDE(bulk, orders, paired = FALSE))
   expect_equal(nrow(unpaired), 0)
   expect_identical(attr(unpaired, "coverage")$status, c("too_few_donors", "overlapping_donors"))
   x$meta$donor <- paste(x$meta$treatment, x$meta$donor)
@@ -114,8 +116,39 @@ test_that("cellDE compares methods on the same donor libraries and keeps the edg
   sets <- data.frame(term = rep("Signal", 8L), gene = paste0("Gene", 1:8))
   fit <- cellEnrich(compare, sets, scope = "all_tested", min_gset_size = 1L)
   expect_identical(genContext(fit, "Gene1")$coverage$status, c("observed", "too_few_pairs"))
-  empty <- suppressMessages(cellDE(bulk, contrast, compare = TRUE))
+  empty <- suppressMessages(cellDE(bulk, contrast, paired = FALSE, compare = TRUE))
   expect_equal(nrow(empty), 0L)
   expect_identical(names(empty), names(compare))
   expect_identical(names(attr(empty, "methods")), names(detail))
+})
+
+test_that("cellDE uses standard metadata and announces the inferred comparison", {
+  skip_if_not_installed("edgeR")
+  x <- cellBulkFixture()
+  meta <- x$meta[x$meta$donor != "D3", ]
+  counts <- x$counts[, rownames(meta), drop = FALSE]
+  names(meta) <- c("Sample_ID", "donor_id", "condition", "cell_type")
+  meta$condition[meta$condition == "control"] <- "Vehicle"
+  meta$condition[meta$condition == "treated"] <- "Drug"
+  explicit <- cellBulk(counts, "Sample_ID", "cell_type", "condition", "donor_id",
+                       min_cells = 2, meta = meta)
+  expected <- suppressMessages(cellDE(explicit, c("Vehicle", "Drug"), paired = TRUE))
+  expect_message(actual <- cellDE(counts, meta = meta, min_cells = 2),
+                 "Drug vs Vehicle.*paired donors")
+  expect_identical(actual, expected)
+  expect_identical(attr(actual, "columns")$sample, "Sample_ID")
+  expect_true(attr(actual, "paired"))
+
+  conflict <- meta
+  conflict$treatment <- "unknown"
+  expect_error(cellDE(counts, meta = conflict), "Choose the 'condition' column")
+  expect_error(cellDE(counts, meta = meta, contrast = c("Drgu", "Vehicle")),
+               'Conditions: "Vehicle", "Drug"')
+  ambiguous <- meta
+  ambiguous$condition[ambiguous$condition == "Vehicle"] <- "T1"
+  expect_error(cellDE(counts, meta = ambiguous), "Set contrast")
+
+  missing_sample <- meta[names(meta) != "Sample_ID"]
+  missing_sample$orig.ident <- "whole_project"
+  expect_error(cellDE(counts, meta = missing_sample), "Set 'sample'.*orig.ident")
 })

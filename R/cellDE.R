@@ -1,20 +1,27 @@
 #' Compare single-cell conditions by biological replicate
 #'
 #' Fit edgeR quasi-likelihood models to \code{cellBulk()} counts by cell type.
-#' @param x Result from \code{cellBulk()} with condition metadata.
-#' @param contrast Two conditions in the order reference, comparison.
-#' @param paired Set \code{TRUE} for paired conditions within donors.
+#' @param x A Seurat object, SingleCellExperiment, count matrix, or the result
+#'   from \code{cellBulk()} with condition metadata.
+#' @param contrast Two conditions in the order reference, comparison. With
+#'   exactly two conditions, a recognized control label can set the reference.
+#' @param paired Set \code{TRUE} to use complete donor pairs or \code{FALSE}
+#'   for independent groups. By default, shared donor sets use a paired model,
+#'   disjoint sets use independent groups, and partial overlap needs a choice.
 #' @param min_reps Minimum eligible donors per condition or complete donor
 #'   pairs. The default is two.
 #' @param compare Set \code{TRUE} to also fit limma-voom and DESeq2 on the
 #'   same donor libraries, design and prefiltered genes.
+#' @param ... Arguments such as `sample`, `cell`, `condition` or `donor`
+#'   passed to \code{cellBulk()} when supplying single-cell data directly.
 #'
 #' @return A data frame of all tested genes with \code{gene_id}, \code{group}
 #'   (cell type), \code{log2fc}, \code{p_value}, \code{p_adjust} and \code{stat}.
 #'   \code{stat} is the signed square root of the quasi-likelihood F statistic.
 #'   The \code{coverage} attribute records donor counts, tested genes and skipped
 #'   cell types. The \code{samples} attribute identifies the included and excluded
-#'   sample-level libraries.
+#'   sample-level libraries. The `contrast`, `paired` and `columns`
+#'   attributes record the contrast, design and resolved metadata columns.
 #'   With \code{compare = TRUE}, rows are ordered by the edgeR P value within
 #'   each cell type. Additional columns show median CPM, donors with nonzero
 #'   counts and direction agreement. Use \code{attr(de, "methods")} for each
@@ -34,18 +41,22 @@
 #' @seealso \code{\link{cellBulk}()}, \code{\link{cellEnrich}()} \cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#cellde}{Online function guide}
 #' @export
-cellDE <- function(x, contrast, paired = FALSE, min_reps = 2L, compare = FALSE) {
-  if (!inherits(x, "genekitr_cell_bulk") ||
-      !identical(x$samples$bulk_id, colnames(x$counts))) {
-    stop("Supply the result from cellBulk().", call. = FALSE)
+cellDE <- function(x, contrast = NULL, paired = NULL, min_reps = 2L, compare = FALSE, ...) {
+  direct <- !inherits(x, "genekitr_cell_bulk")
+  if (direct) {
+    x <- cellBulk(x, ...)
+  } else if (length(list(...))) {
+    stop("Set metadata columns and aggregation options in the cellBulk() call.", call. = FALSE)
   }
-  if (!is.character(contrast) || length(contrast) != 2L || anyNA(contrast) ||
-      anyDuplicated(contrast) || !all(contrast %in% x$samples$condition)) {
-    stop("Supply two conditions from cellBulk(), in reference and comparison order.",
+  if (!identical(x$samples$bulk_id, colnames(x$counts))) {
+    stop("The sample table must match the count columns. Use the result from cellBulk().",
          call. = FALSE)
   }
+  automatic <- is.null(contrast) || is.null(paired)
+  contrast <- cellDEContrast(x$samples$condition, contrast)
+  if (is.null(paired)) paired <- cellDEPaired(x$samples, contrast)
   if (!is.logical(paired) || length(paired) != 1L || is.na(paired)) {
-    stop("'paired' must be TRUE or FALSE.", call. = FALSE)
+    stop("'paired' must be TRUE, FALSE or NULL for automatic design selection.", call. = FALSE)
   }
   if (!is.logical(compare) || length(compare) != 1L || is.na(compare)) {
     stop("'compare' must be TRUE or FALSE.", call. = FALSE)
@@ -64,6 +75,11 @@ cellDE <- function(x, contrast, paired = FALSE, min_reps = 2L, compare = FALSE) 
       stop("Install comparison methods with BiocManager::install(c(",
            paste(dQuote(missing, q = FALSE), collapse = ", "), ")).", call. = FALSE)
     }
+  }
+  if (automatic || direct) {
+    design <- if (paired) "paired donors" else "independent donors"
+    if (!is.null(x$columns) && is.null(x$columns$donor)) design <- paste0(design, " using sample IDs")
+    message("cellDE: ", contrast[2L], " vs ", contrast[1L], " (", design, ").")
   }
   by_cell <- split(seq_len(nrow(x$samples)), x$samples$cell_type)
   results <- lapply(by_cell, function(i) {
@@ -94,9 +110,41 @@ cellDE <- function(x, contrast, paired = FALSE, min_reps = 2L, compare = FALSE) 
   attr(output, "coverage") <- dplyr::bind_rows(lapply(results, "[[", "coverage"))
   attr(output, "samples") <- dplyr::bind_rows(lapply(results, "[[", "samples"))
   attr(output, "contrast") <- contrast
+  attr(output, "paired") <- paired
+  attr(output, "columns") <- x$columns
   skipped <- sum(attr(output, "coverage")$status != "tested")
   if (skipped) message(skipped, " cell type(s) skipped. See the 'coverage' attribute.")
   output
+}
+
+cellDEContrast <- function(condition, contrast) {
+  available <- unique(condition[!is.na(condition) & nzchar(condition)])
+  if (!length(available)) {
+    stop("No condition labels found. Set condition = \"your_metadata_column\" in cellDE() or cellBulk().",
+         call. = FALSE)
+  }
+  if (is.null(contrast) && length(available) == 2L) {
+    controls <- c("reference", "control", "ctrl", "untreated", "unstimulated", "vehicle", "mock",
+                  "baseline", "pretreatment", "pre", "none", "sham", "healthy", "wildtype", "wt")
+    reference <- tolower(gsub("[^[:alnum:]]", "", available)) %in% controls
+    if (sum(reference) == 1L) return(c(available[reference], available[!reference]))
+  }
+  if (!is.character(contrast) || length(contrast) != 2L || anyNA(contrast) ||
+      anyDuplicated(contrast) || !all(contrast %in% available)) {
+    stop("Set contrast = c(reference, comparison). Conditions: ",
+         paste(dQuote(available, q = FALSE), collapse = ", "), ".", call. = FALSE)
+  }
+  contrast
+}
+
+cellDEPaired <- function(samples, contrast) {
+  reference <- unique(samples$donor[samples$condition %in% contrast[1L]])
+  comparison <- unique(samples$donor[samples$condition %in% contrast[2L]])
+  shared <- intersect(reference, comparison)
+  if (!length(shared)) return(FALSE)
+  if (setequal(reference, comparison)) return(TRUE)
+  stop(length(shared), " donor(s) appear in both conditions. Set paired = TRUE to use complete pairs, ",
+       "or select independent donors before running cellDE().", call. = FALSE)
 }
 
 cellDEGroup <- function(counts, samples, contrast, paired, min_reps, compare) {

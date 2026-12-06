@@ -4,9 +4,13 @@
 #' @param x A Seurat object, a SingleCellExperiment, or a gene-by-cell
 #'   matrix of raw counts with named rows and columns.
 #' @param sample,cell Metadata columns identifying the biological sample and
-#'   the cell type.
+#'   the cell type. When omitted, common column names such as
+#'   `sample_id` and `cell_type` are recognized.
 #' @param condition,donor Optional condition and biological donor columns.
-#'   Supply \code{donor} if a donor contributes more than one sample.
+#'   When the sample or cell column is inferred, common names such as
+#'   `condition` and `donor_id` are also recognized. Name the donor column
+#'   if a donor contributes more than one sample. Explicit `NULL` disables
+#'   detection for that field.
 #' @param min_cells Minimum cells per sample and cell type for \code{cellDE()}.
 #'   Smaller groups remain in the output with \code{included = FALSE}.
 #' @param assay For Seurat, use \code{"RNA"} by default. For
@@ -17,14 +21,15 @@
 #'   and \code{samples}, a table in the same column order. The table records
 #'   sample, donor, cell type, condition, number of cells, library size and
 #'   inclusion. \code{replicates} counts the distinct eligible donors by cell
-#'   type and condition. When omitted, the donor ID is the sample ID.
+#'   type and condition. \code{columns} records the metadata columns used.
+#'   The sample ID supplies the donor ID when a donor column is unavailable.
 #' @details Counts must be finite, nonnegative integers in a dense or sparse
-#'   matrix. A sample has one donor and one condition. For split Seurat v5 count layers, run
-#'   \code{SeuratObject::JoinLayers()} on the selected assay first.
+#'   matrix. A sample has one donor and one condition. Split Seurat v5 counts
+#'   are joined for aggregation when their cell IDs are distinct.
 #' @seealso \code{\link{cellDE}()}, \code{\link{cellEnrich}()} \cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#cellbulk}{Online function guide}
 #' @export
-cellBulk <- function(x, sample, cell, condition = NULL, donor = NULL,
+cellBulk <- function(x, sample = NULL, cell = NULL, condition = NULL, donor = NULL,
                      min_cells = 1L, assay = NULL, meta = NULL) {
   input <- cellBulkInput(x, assay, meta)
   if (!is.numeric(min_cells) || length(min_cells) != 1L || !is.finite(min_cells) ||
@@ -44,6 +49,19 @@ cellBulk <- function(x, sample, cell, condition = NULL, donor = NULL,
     stop("Metadata row names must contain every cell ID in the count matrix.", call. = FALSE)
   }
   meta <- meta[ids, , drop = FALSE]
+  infer_metadata <- is.null(sample) || is.null(cell)
+  sample <- sample %||% cellBulkGuess(meta, "sample", c("sampleid", "sample", "specimenid"))
+  cell <- cell %||% cellBulkGuess(meta, "cell", c("celltype", "celltypeid"),
+                                fallback = c("clusterid", "cluster", "seuratclusters"))
+  if (infer_metadata && missing(condition)) {
+    condition <- cellBulkGuess(meta, "condition", c("condition", "groupid", "treatment", "stim"),
+                               required = FALSE)
+  }
+  if (infer_metadata && missing(donor)) {
+    donor <- cellBulkGuess(meta, "donor",
+                           c("donorid", "donor", "patientid", "subjectid", "animalid"),
+                           required = FALSE)
+  }
   group <- data.frame(sample = cellBulkColumn(meta, sample, "sample"),
                       cell_type = cellBulkColumn(meta, cell, "cell"),
                       donor = cellBulkColumn(meta, donor %||% sample, "donor"),
@@ -82,7 +100,8 @@ cellBulk <- function(x, sample, cell, condition = NULL, donor = NULL,
   replicates <- dplyr::summarise(samples,
     samples = sum(.data$included), donors = dplyr::n_distinct(.data$donor[.data$included]),
     .by = c("cell_type", "condition"))
-  structure(list(counts = counts, samples = samples, replicates = replicates),
+  structure(list(counts = counts, samples = samples, replicates = replicates,
+                 columns = list(sample = sample, cell = cell, condition = condition, donor = donor)),
             class = "genekitr_cell_bulk")
 }
 
@@ -97,8 +116,13 @@ cellBulkInput <- function(x, assay, meta) {
     if (utils::packageVersion("SeuratObject") >= "5.0.0") {
       layers <- grep("^counts($|\\.)", SeuratObject::Layers(source), value = TRUE)
       if (length(layers) > 1L) {
-        stop("Supply one Seurat 'counts' layer. Join split layers with SeuratObject::JoinLayers().",
-             call. = FALSE)
+        layer_cells <- SeuratObject::Cells(source, layer = layers, simplify = FALSE)
+        if (anyDuplicated(unlist(layer_cells, use.names = FALSE))) {
+          stop("Seurat count layers contain overlapping cell IDs. Select an assay with one raw count per cell.",
+               call. = FALSE)
+        }
+        source <- SeuratObject::JoinLayers(source, layers = "^counts($|\\.)", new = "counts")
+        layers <- "counts"
       }
       if (!length(layers)) stop("The Seurat assay has no raw counts layer.", call. = FALSE)
       counts <- SeuratObject::LayerData(source, layer = layers)
@@ -125,11 +149,32 @@ cellBulkInput <- function(x, assay, meta) {
 cellBulkColumn <- function(meta, column, arg) {
   if (!is.character(column) || length(column) != 1L || is.na(column) ||
       !column %in% names(meta) || !is.atomic(meta[[column]]) || !is.null(dim(meta[[column]]))) {
-    stop("Set '", arg, "' to the name of a metadata column.", call. = FALSE)
+    stop("Set '", arg, "' to a metadata column. Available columns: ",
+         paste(names(meta), collapse = ", "), ".", call. = FALSE)
   }
   value <- trimws(as.character(meta[[column]]))
   if (anyNA(value) || any(!nzchar(value))) {
     stop("Missing or blank values in metadata column '", column, "'.", call. = FALSE)
   }
   value
+}
+
+cellBulkGuess <- function(meta, arg, candidates, fallback = character(), required = TRUE) {
+  keys <- tolower(gsub("[^[:alnum:]]", "", names(meta)))
+  matches <- names(meta)[keys %in% candidates]
+  if (!length(matches)) matches <- names(meta)[keys %in% fallback]
+  if (!length(matches)) {
+    if (!required) return(NULL)
+    stop("Set '", arg, "' to a metadata column. Available columns: ",
+         paste(names(meta), collapse = ", "), ".", call. = FALSE)
+  }
+  if (length(matches) > 1L) {
+    values <- lapply(matches, function(x) trimws(as.character(meta[[x]])))
+    same <- vapply(values, identical, logical(1L), values[[1L]])
+    if (!all(same)) {
+      stop("Choose the '", arg, "' column from: ", paste(matches, collapse = ", "), ".",
+           call. = FALSE)
+    }
+  }
+  matches[1L]
 }

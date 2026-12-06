@@ -6,8 +6,8 @@
 \usage{
 cellBulk(
   x,
-  sample,
-  cell,
+  sample = NULL,
+  cell = NULL,
   condition = NULL,
   donor = NULL,
   min_cells = 1L,
@@ -20,10 +20,14 @@ cellBulk(
 matrix of raw counts with named rows and columns.}
 
 \item{sample, cell}{Metadata columns identifying the biological sample and
-the cell type.}
+the cell type. When omitted, common column names such as
+`sample_id` and `cell_type` are recognized.}
 
 \item{condition, donor}{Optional condition and biological donor columns.
-Supply \code{donor} if a donor contributes more than one sample.}
+When the sample or cell column is inferred, common names such as
+`condition` and `donor_id` are also recognized. Name the donor column
+if a donor contributes more than one sample. Explicit `NULL` disables
+detection for that field.}
 
 \item{min_cells}{Minimum cells per sample and cell type for \code{cellDE()}.
 Smaller groups remain in the output with \code{included = FALSE}.}
@@ -38,15 +42,16 @@ A list with \code{counts}, a gene-by-pseudobulk sparse count matrix,
   and \code{samples}, a table in the same column order. The table records
   sample, donor, cell type, condition, number of cells, library size and
   inclusion. \code{replicates} counts the distinct eligible donors by cell
-  type and condition. When omitted, the donor ID is the sample ID.
+  type and condition. \code{columns} records the metadata columns used.
+  The sample ID supplies the donor ID when a donor column is unavailable.
 }
 \description{
 Prepare pseudobulk counts for sample-level differential expression.
 }
 \details{
 Counts must be finite, nonnegative integers in a dense or sparse
-  matrix. A sample has one donor and one condition. For split Seurat v5 count layers, run
-  \code{SeuratObject::JoinLayers()} on the selected assay first.
+  matrix. A sample has one donor and one condition. Split Seurat v5 counts
+  are joined for aggregation when their cell IDs are distinct.
 }
 \seealso{
 \code{\link{cellDE}()}, \code{\link{cellEnrich}()} \cr

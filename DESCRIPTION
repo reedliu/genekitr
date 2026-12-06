@@ -1,7 +1,7 @@
 Package: genekitr
 Type: Package
 Title: Gene Analysis Toolkit
-Version: 1.3.0.9033
+Version: 1.3.0.9034
 Authors@R:
     c(person(given = "Yunze",
              family = "Liu",
@@ -21,6 +21,7 @@ Imports:
     curl,
     digest,
     dplyr (>= 1.1.0),
+    edgeR,
     fst,
     geneset,
     ggplot2 (>= 3.5.0),
@@ -46,7 +47,6 @@ Suggests:
     AnnotationDbi,
     BiocParallel,
     DESeq2,
-    edgeR,
     cowplot,
     ComplexUpset,
     forcats,
