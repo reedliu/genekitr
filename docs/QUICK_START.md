@@ -285,11 +285,7 @@ exportXlsx(x, filename = "candidates.xlsx")
 
 The mapping table records one decision per input. Look under `genes` for details by gene. The workbook includes evidence, mappings, available detail tables and sources.
 
-If a public source fails, inspect `x$problems` for the affected inputs and
-source message. Save the results you already have. To retry an expression
-source, rerun `genContext()` with that atlas, the affected genes and the
-same tissue or cell filters. The Excel workbook includes a problems sheet
-when a source fails.
+Check `x$problems` for the failed source. Run `retryContext(x)` to retry unavailable atlas and PubMed queries while keeping the completed evidence. Export the updated result with `exportXlsx()`.
 
 
 #### Check cross-assay coverage
@@ -499,6 +495,7 @@ The mouse plot aligns bulk forebrain ATAC peaks across the selected stages. Set 
 
 ```r
 links <- genLink(x)
+summary(links)
 subset(links, element == "EH38E2925636",
        select = c(gene, priority, priority_gencode, tss_sensitive))
 plotLink(links, element = "EH38E2925636", annotation = "gencode")

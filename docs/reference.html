@@ -1784,13 +1784,18 @@ tissue and cell names</h2>
 <p>Search without specifying a source to check expression, eQTL and
 protein catalogs. Copy a command from the <code>call</code> column.
 Supply a vector of sources or <code>source = &quot;all&quot;</code> for a wider
-search.</p>
+search. The catalog adds species, assay, stage and known condition. Pass
+<code>details = TRUE</code> for the same columns with one source, or for
+a broader default search that includes developmental and region
+catalogs.</p>
 <div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">listBiosamples</span>(<span class="st">&quot;liver&quot;</span>, <span class="at">id =</span> <span class="st">&quot;FADS1&quot;</span>)</span>
-<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="fu">listBiosamples</span>(<span class="st">&quot;brain&quot;</span>, <span class="at">source =</span> <span class="st">&quot;qtl&quot;</span>)</span>
-<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="fu">listBiosamples</span>(<span class="st">&quot;T cell&quot;</span>, <span class="at">source =</span> <span class="st">&quot;immune&quot;</span>)</span>
-<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="fu">listBiosamples</span>(<span class="st">&quot;C2C12&quot;</span>, <span class="at">source =</span> <span class="st">&quot;bind&quot;</span>, <span class="at">org =</span> <span class="st">&quot;mouse&quot;</span>, <span class="at">id =</span> <span class="st">&quot;Yy1&quot;</span>)</span>
-<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a></span>
-<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a><span class="fu">genExpr</span>(<span class="st">&quot;FADS1&quot;</span>, <span class="at">atlas =</span> <span class="st">&quot;gtex&quot;</span>, <span class="at">tissue =</span> <span class="st">&quot;liver&quot;</span>)</span></code></pre></div>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="fu">listBiosamples</span>(<span class="st">&quot;brain&quot;</span>, <span class="at">source =</span> <span class="st">&quot;region&quot;</span>, <span class="at">org =</span> <span class="st">&quot;mouse&quot;</span>,</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>               <span class="at">id =</span> <span class="st">&quot;Tcf7l2&quot;</span>, <span class="at">details =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="fu">listBiosamples</span>(<span class="st">&quot;brain&quot;</span>, <span class="at">source =</span> <span class="st">&quot;qtl&quot;</span>)</span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="fu">listBiosamples</span>(<span class="st">&quot;T cell&quot;</span>, <span class="at">source =</span> <span class="st">&quot;immune&quot;</span>)</span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a><span class="fu">listBiosamples</span>(<span class="st">&quot;C2C12&quot;</span>, <span class="at">source =</span> <span class="st">&quot;bind&quot;</span>, <span class="at">org =</span> <span class="st">&quot;mouse&quot;</span>, <span class="at">id =</span> <span class="st">&quot;Yy1&quot;</span>)</span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a></span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a><span class="fu">genExpr</span>(<span class="st">&quot;FADS1&quot;</span>, <span class="at">atlas =</span> <span class="st">&quot;gtex&quot;</span>, <span class="at">tissue =</span> <span class="st">&quot;liver&quot;</span>)</span></code></pre></div>
 <p>Omit the search term to browse a source. Use
 <code>source = &quot;reg&quot;</code> and a regulator symbol to list its
 perturbation biosamples. For binding, set <code>id</code> to the
@@ -1939,11 +1944,12 @@ candidate list</h3>
 <p>The mapping table records one decision per input. Look under
 <code>genes</code> for details by gene. The workbook includes evidence,
 mappings, available detail tables and sources.</p>
-<p>If a public source fails, inspect <code>x$problems</code> for the
-affected inputs and source message. Save the results you already have.
-To retry an expression source, rerun <code>genContext()</code> with that
-atlas, the affected genes and the same tissue or cell filters. The Excel
-workbook includes a problems sheet when a source fails.</p>
+<p>Check <code>x$problems</code> for the affected inputs and source
+messages. Run <code>retryContext(x)</code> to retry only unavailable
+atlas and PubMed queries and keep the evidence already retrieved. Use
+<code>retryContext(x, source = &quot;dev&quot;)</code> to restrict the retry to
+one atlas. Export the updated context with
+<code>exportXlsx()</code>.</p>
 </div>
 <div id="check-cross-assay-coverage" class="section level3" number="2.3.2">
 <h3><span class="header-section-number">2.3.2</span> Check which assays
@@ -2304,6 +2310,9 @@ ages in 5xFAD mice.</div>
 <div id="genregion" class="section level2" number="2.12">
 <h2><span class="header-section-number">2.12</span> genRegion — inspect
 a gene locus or an ATAC-seq peak</h2>
+<p>If a database query fails, inspect <code>attr(x, &quot;problems&quot;)</code>
+for a copyable call that retries that source. A monthly download limit
+requires waiting for the quota to reset.</p>
 <p>Which genes are near my peak, and which have contact evidence in the
 cell type I study? Query a gene symbol, an Ensembl gene ID or an
 interval. Use GRCh38 for human and GRCm39 for mouse.</p>
@@ -2433,8 +2442,9 @@ contact bins. For GRCh38 queries with a contact track, Genekitr reranks
 the same region with GENCODE v49 basic alongside RefSeq.</p>
 <div class="sourceCode" id="cb40"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" tabindex="-1"></a>locus <span class="ot">&lt;-</span> <span class="fu">genRegion</span>(<span class="st">&quot;chr10:112945000-113031000&quot;</span>, <span class="at">flank =</span> <span class="dv">0</span>, <span class="at">cell =</span> <span class="st">&quot;OPC&quot;</span>)</span>
 <span id="cb40-2"><a href="#cb40-2" tabindex="-1"></a>links <span class="ot">&lt;-</span> <span class="fu">genLink</span>(locus)</span>
-<span id="cb40-3"><a href="#cb40-3" tabindex="-1"></a><span class="fu">subset</span>(links, element <span class="sc">==</span> <span class="st">&quot;EH38E2925636&quot;</span>,</span>
-<span id="cb40-4"><a href="#cb40-4" tabindex="-1"></a>       <span class="at">select =</span> <span class="fu">c</span>(gene, contact, priority, priority_gencode, tss_sensitive))</span></code></pre></div>
+<span id="cb40-3"><a href="#cb40-3" tabindex="-1"></a><span class="fu">summary</span>(links)</span>
+<span id="cb40-4"><a href="#cb40-4" tabindex="-1"></a><span class="fu">subset</span>(links, element <span class="sc">==</span> <span class="st">&quot;EH38E2925636&quot;</span>,</span>
+<span id="cb40-5"><a href="#cb40-5" tabindex="-1"></a>       <span class="at">select =</span> <span class="fu">c</span>(gene, contact, priority, priority_gencode, tss_sensitive))</span></code></pre></div>
 <p><code>priority</code> is the RefSeq rank.
 <code>priority_gencode</code> gives the alternate rank when the
 candidate can be compared. <code>tss_sensitive</code> marks elements

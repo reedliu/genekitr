@@ -221,10 +221,12 @@ compareId(benchmark, tool_a = "genekitr-v2", tool_b = "genekitr-v1")
 
 ## listBiosamples — find tissue and cell names {#listbiosamples}
 
-Search without specifying a source to check expression, eQTL and protein catalogs. Copy a command from the `call` column. Supply a vector of sources or `source = "all"` for a wider search.
+Search without specifying a source to check expression, eQTL and protein catalogs. Copy a command from the `call` column. Supply a vector of sources or `source = "all"` for a wider search. The catalog adds species, assay, stage and known condition. Pass `details = TRUE` for the same columns with one source, or for a broader default search that includes developmental and region catalogs.
 
 ```{r listbiosamples, eval=FALSE}
 listBiosamples("liver", id = "FADS1")
+listBiosamples("brain", source = "region", org = "mouse",
+               id = "Tcf7l2", details = TRUE)
 listBiosamples("brain", source = "qtl")
 listBiosamples("T cell", source = "immune")
 listBiosamples("C2C12", source = "bind", org = "mouse", id = "Yy1")
@@ -306,11 +308,7 @@ exportXlsx(x, filename = "candidates.xlsx")
 
 The mapping table records one decision per input. Look under `genes` for details by gene. The workbook includes evidence, mappings, available detail tables and sources.
 
-If a public source fails, inspect `x$problems` for the affected inputs and
-source message. Save the results you already have. To retry an expression
-source, rerun `genContext()` with that atlas, the affected genes and the
-same tissue or cell filters. The Excel workbook includes a problems sheet
-when a source fails.
+Check `x$problems` for the affected inputs and source messages. Run `retryContext(x)` to retry only unavailable atlas and PubMed queries and keep the evidence already retrieved. Use `retryContext(x, source = "dev")` to restrict the retry to one atlas. Export the updated context with `exportXlsx()`.
 
 
 ### Check which assays share samples {#check-cross-assay-coverage}
@@ -588,6 +586,8 @@ Disease plots use the source effect scale and a zero reference. Use the table fo
 
 ## genRegion — inspect a gene locus or an ATAC-seq peak {#genregion}
 
+If a database query fails, inspect `attr(x, "problems")` for a copyable call that retries that source. A monthly download limit requires waiting for the quota to reset.
+
 Which genes are near my peak, and which have contact evidence in the cell type I study? Query a gene symbol, an Ensembl gene ID or an interval. Use GRCh38 for human and GRCm39 for mouse.
 
 ```{r genregion, eval=FALSE}
@@ -678,6 +678,7 @@ Which genes would you measure after perturbing an accessible element? Compare th
 ```{r genlink, eval=FALSE}
 locus <- genRegion("chr10:112945000-113031000", flank = 0, cell = "OPC")
 links <- genLink(locus)
+summary(links)
 subset(links, element == "EH38E2925636",
        select = c(gene, contact, priority, priority_gencode, tss_sensitive))
 ```
