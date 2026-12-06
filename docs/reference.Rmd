@@ -436,6 +436,22 @@ table(samples$status, has_rna = is.finite(samples$expression_CD274))
 
 The summary denominator counts samples marked as profiled for mutations. Full output records the reported consequence and assembly. The sample table distinguishes a reported mutation, a profiled sample without a report for the gene, and a sample outside the mutation profile. RNA values are batch-normalized RSEM matched by exact sample ID. Use patient ID and sample type when defining comparison groups. Check individual variants before grouping them by functional effect. [cBioPortal SKCM](https://www.cbioportal.org/study/summary?id=skcm_tcga_pan_can_atlas_2018)
 
+Find HM450 probes by gene, then compare a selected probe with RNA measured in the same samples. The catalog reports the probe's annotated transcript region and the number of complete pairs in each sample type.
+
+```{r genmut-probe-discovery, eval=FALSE}
+probes <- genMut("CD274", study = "SKCM", output = "probes")
+probes
+
+probe <- "cg02823866"  # A TSS200 probe listed for CD274
+x <- genMut("CD274", study = "SKCM", expr = "CD274", meth = probe)
+set.seed(247)
+fit <- genCor(data = x, x = paste0("methylation_", probe),
+              y = "expression_CD274", by = "sample_type")
+fit$summary
+p <- plotCor(fit)
+ggplot2::ggsave("cd274-skcm.pdf", p, width = 7, height = 3)
+```
+
 Add `meth` to append HM450 probe measurements to the same sample table. Use probe IDs to keep each methylation measurement tied to a specific site. Here cg02823866 is annotated within 200 bp upstream of a CD274 transcription start site. cg03355298 is annotated to the first exon and 5′ UTR of B2M.
 
 ```{r genmut-methylation, eval=FALSE}

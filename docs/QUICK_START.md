@@ -417,6 +417,22 @@ Among metastases, 15 patients have only missense variants and 4 have a stop-gain
 
 #### Match tumor methylation to RNA in the same samples
 
+Find HM450 probes by gene, then compare a selected probe with RNA measured in the same samples. The catalog reports the probe's annotated transcript region and the number of complete pairs in each sample type.
+
+```r
+probes <- genMut("CD274", study = "SKCM", output = "probes")
+probes
+
+probe <- "cg02823866"  # A TSS200 probe listed for CD274
+x <- genMut("CD274", study = "SKCM", expr = "CD274", meth = probe)
+set.seed(247)
+fit <- genCor(data = x, x = paste0("methylation_", probe),
+              y = "expression_CD274", by = "sample_type")
+fit$summary
+p <- plotCor(fit)
+ggplot2::ggsave("cd274-skcm.pdf", p, width = 7, height = 3)
+```
+
 ```r
 x <- genMut("JAK1", study = "SKCM", expr = "CD274", meth = "cg02823866")
 m <- subset(x, sample_type == "Metastatic" & status != "not_profiled")
