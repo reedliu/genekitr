@@ -982,7 +982,7 @@ pathway$leading_edge
 
 ## cellBulk — sum single-cell counts by sample {#cellbulk}
 
-Use raw counts from Seurat, SingleCellExperiment or a gene-by-cell matrix. Name the metadata columns that identify the sample and cell type. Supply the donor column when a person or animal contributes several samples.
+Use raw counts from Seurat, SingleCellExperiment or a gene-by-cell matrix. Standard names such as `sample_id` and `cell_type` are read automatically. Supply the donor column when a person or animal contributes several samples.
 
 ```{r cellbulk, eval=FALSE}
 bulk <- cellBulk(sc, sample = "sample_id", cell = "cell_type",
@@ -995,10 +995,10 @@ head(bulk$samples)
 
 ## cellDE — compare conditions by cell type {#cellde}
 
-Install `edgeR` with `BiocManager::install("edgeR")`. List the reference condition first and the comparison second. Use `paired = TRUE` for a contrast within donors.
+Pass a Seurat or SingleCellExperiment object directly. With two conditions and one standard control label such as `ctrl` or `vehicle`, the control becomes the reference. Shared donor sets use a paired model. For partial overlap, choose `paired = TRUE` to fit complete pairs. Provide `contrast = c(reference, comparison)` when the reference is ambiguous.
 
 ```{r cellde, eval=FALSE}
-de <- cellDE(bulk, c("control", "treated"), paired = TRUE)
+de <- cellDE(sc)
 attr(de, "coverage")
 head(de)
 plotVolcano(subset(de, group == "CD4 T cells"))
@@ -1011,7 +1011,7 @@ genContext(fit, "ISG15")$coverage
 To compare methods in the same call, install `limma` and `DESeq2` with `BiocManager::install(c("limma", "DESeq2"))`. Use `compare = TRUE` to retain edgeR ranking and see which effects agree in direction.
 
 ```{r cellde-compare, eval=FALSE}
-de <- cellDE(bulk, c("control", "treated"), paired = TRUE, compare = TRUE)
+de <- cellDE(sc, compare = TRUE)
 head(de)
 subset(attr(de, "methods"), group == "B cells" & gene_id == "ISG15")
 ```

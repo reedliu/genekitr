@@ -2833,9 +2833,9 @@ edge.</p>
 <h2><span class="header-section-number">4.9</span> cellBulk — sum
 single-cell counts by sample</h2>
 <p>Use raw counts from Seurat, SingleCellExperiment or a gene-by-cell
-matrix. Name the metadata columns that identify the sample and cell
-type. Supply the donor column when a person or animal contributes
-several samples.</p>
+matrix. Standard names such as <code>sample_id</code> and
+<code>cell_type</code> are read automatically. Supply the donor column
+when a person or animal contributes several samples.</p>
 <div class="sourceCode" id="cb65"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb65-1"><a href="#cb65-1" tabindex="-1"></a>bulk <span class="ot">&lt;-</span> <span class="fu">cellBulk</span>(sc, <span class="at">sample =</span> <span class="st">&quot;sample_id&quot;</span>, <span class="at">cell =</span> <span class="st">&quot;cell_type&quot;</span>,</span>
 <span id="cb65-2"><a href="#cb65-2" tabindex="-1"></a>                 <span class="at">condition =</span> <span class="st">&quot;condition&quot;</span>, <span class="at">donor =</span> <span class="st">&quot;donor_id&quot;</span>, <span class="at">min_cells =</span> <span class="dv">10</span>)</span>
 <span id="cb65-3"><a href="#cb65-3" tabindex="-1"></a>bulk<span class="sc">$</span>replicates</span>
@@ -2849,11 +2849,14 @@ your dataset.</p>
 <div id="cellde" class="section level2" number="4.10">
 <h2><span class="header-section-number">4.10</span> cellDE — compare
 conditions by cell type</h2>
-<p>Install <code>edgeR</code> with
-<code>BiocManager::install(&quot;edgeR&quot;)</code>. List the reference condition
-first and the comparison second. Use <code>paired = TRUE</code> for a
-contrast within donors.</p>
-<div class="sourceCode" id="cb66"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" tabindex="-1"></a>de <span class="ot">&lt;-</span> <span class="fu">cellDE</span>(bulk, <span class="fu">c</span>(<span class="st">&quot;control&quot;</span>, <span class="st">&quot;treated&quot;</span>), <span class="at">paired =</span> <span class="cn">TRUE</span>)</span>
+<p>Pass a Seurat or SingleCellExperiment object directly. With two
+conditions and one standard control label such as <code>ctrl</code> or
+<code>vehicle</code>, the control becomes the reference. Shared donor
+sets use a paired model. For partial overlap, choose
+<code>paired = TRUE</code> to fit complete pairs. Provide
+<code>contrast = c(reference, comparison)</code> when the reference is
+ambiguous.</p>
+<div class="sourceCode" id="cb66"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" tabindex="-1"></a>de <span class="ot">&lt;-</span> <span class="fu">cellDE</span>(sc)</span>
 <span id="cb66-2"><a href="#cb66-2" tabindex="-1"></a><span class="fu">attr</span>(de, <span class="st">&quot;coverage&quot;</span>)</span>
 <span id="cb66-3"><a href="#cb66-3" tabindex="-1"></a><span class="fu">head</span>(de)</span>
 <span id="cb66-4"><a href="#cb66-4" tabindex="-1"></a><span class="fu">plotVolcano</span>(<span class="fu">subset</span>(de, group <span class="sc">==</span> <span class="st">&quot;CD4 T cells&quot;</span>))</span>
@@ -2871,7 +2874,7 @@ enrichment table.</p>
 <code>BiocManager::install(c(&quot;limma&quot;, &quot;DESeq2&quot;))</code>. Use
 <code>compare = TRUE</code> to retain edgeR ranking and see which
 effects agree in direction.</p>
-<div class="sourceCode" id="cb67"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb67-1"><a href="#cb67-1" tabindex="-1"></a>de <span class="ot">&lt;-</span> <span class="fu">cellDE</span>(bulk, <span class="fu">c</span>(<span class="st">&quot;control&quot;</span>, <span class="st">&quot;treated&quot;</span>), <span class="at">paired =</span> <span class="cn">TRUE</span>, <span class="at">compare =</span> <span class="cn">TRUE</span>)</span>
+<div class="sourceCode" id="cb67"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb67-1"><a href="#cb67-1" tabindex="-1"></a>de <span class="ot">&lt;-</span> <span class="fu">cellDE</span>(sc, <span class="at">compare =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb67-2"><a href="#cb67-2" tabindex="-1"></a><span class="fu">head</span>(de)</span>
 <span id="cb67-3"><a href="#cb67-3" tabindex="-1"></a><span class="fu">subset</span>(<span class="fu">attr</span>(de, <span class="st">&quot;methods&quot;</span>), group <span class="sc">==</span> <span class="st">&quot;B cells&quot;</span> <span class="sc">&amp;</span> gene_id <span class="sc">==</span> <span class="st">&quot;ISG15&quot;</span>)</span></code></pre></div>
 <p><code>reference_cpm</code> and <code>comparison_cpm</code> are

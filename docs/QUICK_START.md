@@ -153,20 +153,19 @@ Use **Basic** functions to get gene-level data. Use **Pro** when you have a spec
 
 ### Analyze single-cell RNA-seq by sample
 
-Use a Seurat or SingleCellExperiment object with raw counts and metadata for the sample, cell type and condition. Install edgeR once with `BiocManager::install("edgeR")`.
+With raw counts and metadata named `sample_id`, `cell_type`, `condition` and, for repeated samples, `donor_id`:
 
 ```r
-bulk <- cellBulk(sc, sample = "sample_id", cell = "cell_type",
-                 condition = "condition", min_cells = 10)
-bulk$replicates
-de <- cellDE(bulk, c("control", "treated"))
-attr(de, "coverage")
+de <- cellDE(sc)    # for example, two conditions named control and treated
 head(de)
+attr(de, "coverage")
 ```
 
-Set `donor = "donor_id"` in `cellBulk()` when one donor contributes multiple samples. For a within-donor comparison, also set `paired = TRUE` in `cellDE()`. Only complete donor pairs enter that comparison. Positive `log2fc` means higher expression in the second condition.
+The message shows the comparison and donor design. Positive `log2fc` means higher expression in the second condition. With other metadata names or more than two conditions, specify the relevant columns and the two groups in reference-first order.
 
 ```r
+de <- cellDE(sc, c("baseline", "week4"), sample = "specimen",
+             cell = "annotation", condition = "visit", donor = "patient")
 plotVolcano(subset(de, group == "CD4 T cells"))
 fit <- cellEnrich(de, sets, scope = "all_tested")
 genContext(fit, "ISG15")$coverage
@@ -177,7 +176,7 @@ Use gene sets with IDs matching `de$gene_id`. Pass the full `de` table to enrich
 To compare methods in the same call, install `limma` and `DESeq2` with `BiocManager::install(c("limma", "DESeq2"))`. Use `compare = TRUE` to retain edgeR ranking and see which effects agree in direction.
 
 ```r
-de <- cellDE(bulk, c("control", "treated"), compare = TRUE)
+de <- cellDE(sc, compare = TRUE)
 head(de)
 subset(attr(de, "methods"), group == "B cells" & gene_id == "ISG15")
 ```
