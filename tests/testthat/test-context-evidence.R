@@ -125,12 +125,33 @@ test_that("context uses cancer codes for Xena and preserves cBioPortal details",
     }
   )
   x <- genContext("CD274", atlas = "tcga", study = "SKCM")
+  expect_identical(genContext("CD274", study = "SKCM")$evidence, x$evidence)
+  expect_identical(x$evidence$context, "SKCM")
   expect_identical(x$atlas$tcga$unit, "log2(norm_value + 1)")
   expect_identical(x$atlas$tcga$data$sample_type, "Metastatic")
   expect_identical(genContext("CD274", atlas = "tcga")$atlas$tcga$dataset,
                    "brca_tcga_pan_can_atlas_2018")
   legacy <- genContext("CD274", atlas = "tcga", study = "skcm_tcga_pan_can_atlas_2018")
   expect_identical(legacy$atlas$tcga$data$sample_id, "sample")
+})
+
+test_that("a gene-only context previews default atlas evidence and keeps source links", {
+  requested <- character()
+  testthat::local_mocked_bindings(
+    transId = function(id, ...) data.frame(input_id = id, symbol = id),
+    contextAtlas = function(gene_id, atlas, study) {
+      requested <<- atlas
+      list(gene = gene_id, dataset = "GTEx v8", status = "available",
+           url = "https://gtexportal.org/home/")
+    },
+    .package = "genekitr"
+  )
+  x <- genContext("TP53")
+  expect_identical(requested, "gtex")
+  expect_identical(x$evidence$source_url, "https://gtexportal.org/home/")
+  expect_output(expect_identical(print(x), x), "Gene context \\| TP53")
+  expect_output(print(x), "Separate query")
+  expect_error(print(x, n = -1), "nonnegative integer")
 })
 
 test_that("batch context maps once, preserves input order and marks empty or ambiguous inputs", {

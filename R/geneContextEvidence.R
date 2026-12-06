@@ -1,11 +1,56 @@
 contextEvidenceRow <- function(assay, source, basis, context = NULL, n = NA_integer_,
-                               total = NA_integer_, status = "Available") {
+                               total = NA_integer_, status = "Available", source_url = NULL) {
   label <- function(x) {
     x <- unique(x[!is.na(x) & nzchar(x)])
     if (length(x)) paste(x, collapse = " / ") else NA_character_
   }
   data.frame(assay = assay, source = label(source), context = label(context), basis = basis,
-             n = n, total = total, status = status)
+             n = n, total = total, status = status, source_url = label(source_url))
+}
+
+#' @export
+print.genekitr_context <- function(x, ..., n = 6L) {
+  if (!is.numeric(n) || length(n) != 1L || is.na(n) || n < 0 ||
+      (is.finite(n) && n != floor(n))) {
+    stop("'n' must be a nonnegative integer or Inf.", call. = FALSE)
+  }
+  ids <- x$mapping$input_id %||% x$gene_id
+  if (length(ids) == 1L) {
+    gene <- x$mapping$gene %||% ids
+    cat("Gene context |", if (is.na(gene)) ids else gene, "\n")
+  } else {
+    cat("Gene context |", length(ids), "inputs\n")
+  }
+  evidence <- x$evidence
+  if (NROW(evidence)) {
+    matched <- evidence$basis == "Same sample"
+    assay_count <- lengths(strsplit(evidence$assay, " + ", fixed = TRUE))
+    priority <- order(!matched, -assay_count, seq_len(nrow(evidence)))
+    groups <- evidence[priority, intersect(c("input_id", "source", "context"), names(evidence))]
+    priority <- priority[order(duplicated(groups))]
+    if ("input_id" %in% names(evidence)) {
+      input_order <- match(evidence$input_id, ids)
+      within_input <- stats::ave(seq_along(priority), input_order[priority], FUN = seq_along)
+      priority <- priority[order(within_input, input_order[priority])]
+    }
+    rows <- evidence[utils::head(priority, min(n, length(priority))), , drop = FALSE]
+    for (i in seq_len(nrow(rows))) {
+      row <- rows[i, ]
+      coverage <- if (!is.na(row$total)) paste(row$n, row$total, sep = "/")
+      title <- paste(c(row$input_id, row$assay), collapse = " | ")
+      details <- c(row$source, row$context, row$basis, coverage, row$status)
+      cat(strwrap(title, indent = 2, exdent = 4), sep = "\n")
+      cat(strwrap(paste(details[!is.na(details)], collapse = " | "),
+                  indent = 4, exdent = 4), sep = "\n")
+    }
+    cat("\n", nrow(evidence), if (nrow(evidence) == 1L) " row" else " rows",
+        " in $evidence, with source links where available.\n", sep = "")
+  } else if (NROW(x$coverage)) {
+    print(utils::head(x$coverage, min(n, nrow(x$coverage))), row.names = FALSE)
+    cat("\nSee $coverage and $pathways for analysis details.\n")
+  }
+  if (NROW(x$problems)) cat(nrow(x$problems), "source or ID issues in $problems.\n")
+  invisible(x)
 }
 
 contextSampleInput <- function(x, org, type) {
@@ -26,6 +71,8 @@ contextSampleInput <- function(x, org, type) {
 contextSamples <- function(x, gene, type) {
   if (is.null(x)) return(NULL)
   provenance <- attr(x, "provenance")
+  source_url <- contextQueryURL("https://www.cbioportal.org/study/summary",
+                                c(id = provenance$study))
   variants <- type == "variants"
   if (variants) {
     columns <- unlist(lapply(c("expression_", "methylation_", "cna_"), function(prefix) {
@@ -44,15 +91,15 @@ contextSamples <- function(x, gene, type) {
   assay <- if (variants) "Variants" else "Protein"
   if (!nrow(rows)) {
     return(list(data = rows, evidence = contextEvidenceRow(assay, provenance$study, "Sample-level",
-      n = 0L, total = 0L, status = "No sample rows")))
+      n = 0L, total = 0L, status = "No sample rows", source_url = source_url)))
   }
   groups <- split(rows, list(rows$gene, rows$sample_type), drop = TRUE)
   evidence <- lapply(groups, contextSampleGroup, columns = columns, variants = variants,
-                     source = provenance$study)
+                     source = provenance$study, source_url = source_url)
   list(data = rows, evidence = dplyr::bind_rows(evidence))
 }
 
-contextSampleGroup <- function(rows, columns, variants, source) {
+contextSampleGroup <- function(rows, columns, variants, source, source_url) {
   gene <- rows$gene[1L]
   sample_type <- rows$sample_type[1L]
   if (variants) {
@@ -77,6 +124,6 @@ contextSampleGroup <- function(rows, columns, variants, source) {
     n <- sum(measured)
     basis <- if (label == assay) "Sample-level" else "Same sample"
     status <- if (n > 0L) "Available" else if (label == assay) "No measurements" else "No complete pairs"
-    contextEvidenceRow(label, source, basis, sample_type, n, nrow(rows), status)
+    contextEvidenceRow(label, source, basis, sample_type, n, nrow(rows), status, source_url)
   }, names(matches), matches))
 }

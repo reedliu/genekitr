@@ -2,6 +2,7 @@
 
 S3method(print,genekitr_gsea_inputs)
 S3method(print,genekitr_gsea_result)
+S3method(print,genekitr_context)
 export("%>%")
 export(annotateSnp)
 export(asEnrich)

@@ -41,7 +41,9 @@ public-source query.}
 IDs or UniProt accessions. With \code{fit}, use its canonical gene IDs.}
 
 \item{atlas}{One or more atlas names from \code{genExpr()}, such as
-\code{"dev"}, \code{"immune"}, \code{"tcga"} or \code{"toil"}.}
+\code{"dev"}, \code{"immune"}, \code{"tcga"} or \code{"toil"}.
+A gene-only query uses GTEx for human or the immune atlas for mouse.
+A study, tissue or cell filter can select a matching default atlas.}
 
 \item{study}{Cancer codes such as \code{"SKCM"} for Xena TCGA or Toil,
 or mouse tumor models such as \code{"MC38"}. Supply a full cBioPortal
@@ -74,7 +76,8 @@ A list. For an analysis, \code{coverage} shows which groups have input
   evidence when requested.
   With \code{links}, \code{regulatory} contains the candidate and contact
   rows. \code{sources} records the expression and contact contexts.
-  \code{evidence} is a data frame of sources, matching basis and coverage.
+  \code{evidence} is a data frame of sources, matching basis, coverage and
+  source URLs where available. Printing the result previews the table.
   \code{variants} and \code{protein} retain selected sample rows and provenance.
   \code{mapping} records identifier resolution. For multiple inputs,
   \code{evidence} includes the input and gene, and \code{genes} contains
@@ -106,6 +109,7 @@ Coverage distinguishes observed rows, unresolved mapping candidates
 \examples{
 \donttest{
 x <- genContext("TP53", atlas = "gtex")
+x
 head(x$atlas$gtex$data)
 genContext("TCF7L2", atlas = "dev", tissue = "hippocampus")
 genContext("CD274", atlas = "tcga", study = "SKCM")

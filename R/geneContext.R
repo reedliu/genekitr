@@ -8,6 +8,8 @@
 #'   IDs or UniProt accessions. With \code{fit}, use its canonical gene IDs.
 #' @param atlas One or more atlas names from \code{genExpr()}, such as
 #'   \code{"dev"}, \code{"immune"}, \code{"tcga"} or \code{"toil"}.
+#'   A gene-only query uses GTEx for human or the immune atlas for mouse.
+#'   A study, tissue or cell filter can select a matching default atlas.
 #' @param study Cancer codes such as \code{"SKCM"} for Xena TCGA or Toil,
 #'   or mouse tumor models such as \code{"MC38"}. Supply a full cBioPortal
 #'   PanCancer Atlas study ID for sample-level RSEM. For legacy TCGA calls
@@ -31,7 +33,8 @@
 #'   evidence when requested.
 #'   With \code{links}, \code{regulatory} contains the candidate and contact
 #'   rows. \code{sources} records the expression and contact contexts.
-#'   \code{evidence} is a data frame of sources, matching basis and coverage.
+#'   \code{evidence} is a data frame of sources, matching basis, coverage and
+#'   source URLs where available. Printing the result previews the table.
 #'   \code{variants} and \code{protein} retain selected sample rows and provenance.
 #'   \code{mapping} records identifier resolution. For multiple inputs,
 #'   \code{evidence} includes the input and gene, and \code{genes} contains
@@ -60,6 +63,7 @@
 #' @examples
 #' \donttest{
 #' x <- genContext("TP53", atlas = "gtex")
+#' x
 #' head(x$atlas$gtex$data)
 #' genContext("TCF7L2", atlas = "dev", tissue = "hippocampus")
 #' genContext("CD274", atlas = "tcga", study = "SKCM")
@@ -90,10 +94,18 @@ genContext <- function(fit = NULL, gene_id, atlas = NULL,
   if (!is.null(links) && org != link_org) {
     stop("The species must match the assembly of 'links'.", call. = FALSE)
   }
-  if (is.null(fit) && !length(atlas) && !length(literature) && is.null(links) &&
+  if (is.null(fit) && is.null(atlas) && !length(literature) && is.null(links) &&
       is.null(variants) && is.null(protein)) {
-    stop("Supply 'fit', 'links', 'variants', 'protein', one or more atlases, or 'literature'.",
-         call. = FALSE)
+    atlas <- if (org == "human") "gtex" else "immune"
+    if (!is.null(study)) {
+      atlas <- if (org == "human") "tcga" else "tumor"
+    } else if (!is.null(tissue) && !is.null(cell) && org == "human") {
+      atlas <- "fetal"
+    } else if (!is.null(tissue)) {
+      atlas <- if (org == "human") "gtex" else "dev"
+    } else if (!is.null(cell) && org == "human") {
+      atlas <- "cell"
+    }
   }
   if (!length(atlas) && (!is.null(tissue) || !is.null(cell))) {
     stop("Choose an 'atlas' when filtering by 'tissue' or 'cell'.", call. = FALSE)
@@ -113,7 +125,8 @@ genContext <- function(fit = NULL, gene_id, atlas = NULL,
   targets <- unique(query_genes[!is.na(query_genes)])
   atlases <- contextAtlases(targets, plan, org, study, tissue, cell)
   results <- stats::setNames(lapply(seq_along(targets), function(i) {
-    contextOne(targets[i], fit, atlases[[i]], literature, tissue, cell, links, variants, protein, plan)
+    contextOne(targets[i], fit, atlases[[i]], literature, study, tissue, cell, links, variants,
+               protein, plan)
   }), targets)
   for (i in which(fallback)) {
     symbols <- unique(unlist(lapply(results[[ids[i]]]$atlas, "[[", "gene"), use.names = FALSE))
@@ -180,7 +193,7 @@ contextProblems <- function(id, gene, result, mapping_status, annotation_error) 
   dplyr::bind_rows(c(atlas, list(annotation, literature)))
 }
 
-contextOne <- function(gene_id, fit, atlas, literature, tissue, cell, links, variants, protein, plan) {
+contextOne <- function(gene_id, fit, atlas, literature, study, tissue, cell, links, variants, protein, plan) {
   result <- if (is.null(fit)) list(gene_id = gene_id) else cellGeneContext(fit, gene_id)
   variant_rows <- contextSamples(variants, gene_id, "variants")
   protein_rows <- contextSamples(protein, gene_id, "protein")
@@ -205,7 +218,8 @@ contextOne <- function(gene_id, fit, atlas, literature, tissue, cell, links, var
     contact_summary <- contextEvidenceRow("Chromatin contact", regulatory$source$source,
       "Genomic coordinates", regulatory$source$cell,
       status = if (regulatory$source$status == "unavailable") "Unavailable" else
-        if (nrow(regulatory$data$evidence)) "Recorded" else "No record")
+        if (NROW(regulatory$data$evidence)) "Recorded" else "No record",
+      source_url = regulatory$source$source_url)
   }
   if (length(literature)) {
     symbols <- unique(unlist(lapply(result$atlas, "[[", "gene"), use.names = FALSE))
@@ -223,12 +237,26 @@ contextOne <- function(gene_id, fit, atlas, literature, tissue, cell, links, var
   atlas_summary <- lapply(names(result$atlas), function(label) {
     a <- result$atlas[[label]]
     contextEvidenceRow("RNA", a$dataset %||% a$source, "Separate query",
-      c(if (label %in% plan$tissue_atlases) tissue, if (label %in% plan$cell_atlases) cell),
+      c(if (label %in% c("tcga", "tumor", "toil") && !isExprPortalStudy(study)) study,
+        if (label %in% plan$tissue_atlases) tissue,
+        if (label %in% plan$cell_atlases) cell),
       status = switch(a$status %||% "unknown", available = "Available",
-                      unavailable = "Unavailable", not_found = "No record", "Unknown"))
+                      unavailable = "Unavailable", not_found = "No record", "Unknown"),
+      source_url = a$url)
   })
+  literature_summary <- NULL
+  if (length(result$literature)) {
+    record <- result$literature
+    query <- record$query[["filtered"]]
+    hits <- record$summary$filtered_hits
+    status <- if (identical(record$status, "unavailable")) "Unavailable" else
+      if (length(hits) && is.finite(hits) && hits == 0L) "No record" else "Available"
+    url <- if (length(query)) contextQueryURL("https://pubmed.ncbi.nlm.nih.gov/", c(term = query))
+    literature_summary <- contextEvidenceRow("Literature", "PubMed", "Literature search",
+      literature, status = status, source_url = url)
+  }
   evidence <- dplyr::bind_rows(variant_rows$evidence, protein_rows$evidence,
-                              contact_summary, atlas_summary)
+                              contact_summary, atlas_summary, literature_summary)
   if (nrow(evidence)) result$evidence <- evidence
   result
 }
@@ -247,10 +275,11 @@ contextLinkEvidence <- function(links, gene, provenance) {
   info <- provenance$contact_info
   if (is.null(info) && identical(provenance$cell, "OPC") && !is.null(provenance$study)) {
     info <- list(cell = "Human fetal neocortex OPC", source = "Human fetal OPC PLAC-seq",
-                 resolution_bp = 2000)
+                 resolution_bp = 2000, source_url = paste0("https://doi.org/", provenance$study))
   }
   source <- data.frame(assay = "Chromatin contact",
     source = if (is.null(info)) NA_character_ else info$source,
+    source_url = info$source_url %||% NA_character_,
     cell = if (is.null(info)) NA_character_ else info$cell, tissue = NA_character_,
     assembly = provenance$assembly, resolution_bp = if (is.null(info)) NA_real_ else info$resolution_bp,
     status = if (is.null(info)) "unavailable" else "available")
