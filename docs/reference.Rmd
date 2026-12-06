@@ -310,6 +310,8 @@ The mapping table records one decision per input. Look under `genes` for details
 
 Check `x$problems` for the affected inputs and source messages. Run `retryContext(x)` to retry only unavailable atlas and PubMed queries and keep the evidence already retrieved. Use `retryContext(x, source = "dev")` to restrict the retry to one atlas. Export the updated context with `exportXlsx()`.
 
+The workbook records the query filters in `run_settings` and the source details and available software versions in `source_details`. Save `x` and any input tables with `saveRDS()` to keep the R objects for further analysis.
+
 
 ### Check which assays share samples {#check-cross-assay-coverage}
 
@@ -697,6 +699,17 @@ attr(alternate, "model_matches")
 For EH38E2925636 and EH38E2925637, the nearest gene is LOC124902502. TCF7L2 is first using RefSeq TSSs. The GENCODE model for the nearby lncRNA (ENSG00000233547) shares its splice junction and has a TSS in the same 2 kb promoter bin as TCF7L2. Both candidates now tie for first. This changes which transcripts to measure when testing the elements. A row marked `No record` means no matching contact in the retrieved window. `Unavailable` means the query has no contact track. [Fetal neocortex study](https://doi.org/10.1038/s41586-026-10987-6) · [GENCODE v49](https://www.gencodegenes.org/human/release_49.html)
 
 Set `compare_tss = FALSE` to skip the GENCODE request. If the comparison cannot be fetched, Genekitr returns the RefSeq result with a message. Refresh older saved fetal region tables with `genRegion()` to compare annotations. The mouse example ranks genes by TSS distance around GRCm39 ENCODE forebrain ATAC peaks.
+
+After a successful comparison, save both inputs to repeat the analysis with the same contacts and transcripts. Change `elements` or supply a `tested` table to explore another analysis of the saved window.
+
+```{r genlink-replay, eval=FALSE}
+saveRDS(locus, "opc-region.rds")
+saveRDS(attr(links, "gencode_input"), "opc-gencode.rds")
+
+replay <- genLink(readRDS("opc-region.rds"),
+                  gencode_input = readRDS("opc-gencode.rds"))
+summary(replay)
+```
 
 ```{r genlink-mouse, eval=FALSE}
 m <- genRegion("Tcf7l2", org = "mouse", stage = c("E11.5", "E16.5", "P0"))
@@ -1255,7 +1268,7 @@ exportXlsx(list(mtcars, ToothGrowth), c("Cars", "Teeth"),
           filename = "tables.xlsx", dir = tempdir())
 ```
 
-Open the workbook in `dir`. A `genGSEA()` result contributes its `gsea_df` table. Enrichment provenance is included when available.
+Open the workbook in `dir`. A `genGSEA()` result contributes its `gsea_df` table. Enrichment provenance is included when available. For `genContext()` workbooks, see `run_settings` for any atlas and query filters and `source_details` for the source releases and software versions.
 
 ## exportEnrich — save grouped enrichment for review and replay {#exportenrich}
 
