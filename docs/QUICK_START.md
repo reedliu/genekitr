@@ -183,6 +183,28 @@ subset(attr(de, "methods"), group == "B cells" & gene_id == "ISG15")
 
 `reference_cpm` and `comparison_cpm` are medians across donor libraries. The two detected columns count donors with nonzero counts. In the paired PBMC example, ISG15 is up across all three B-cell fits. SHFM1 changes direction across methods and has weak statistical support. `agreement` describes direction only.
 
+### Adjust for a sample covariate or test a cell-type interaction
+
+Use sample metadata columns such as batch with `adjust`. Each sample supplies one value per covariate. Inspect `attr(de, "design")` for terms absorbed by the donor effect and `attr(de, "coverage")` for unestimable designs.
+
+```r
+de <- cellDE(sc, adjust = "batch")
+attr(de, "design")
+```
+
+Use `cells = c(reference, comparison)` to test whether two cell types respond differently to the same condition. Both types must be available from the same biological specimen. If assays are stored as separate files, use the specimen ID as the sample column.
+
+```r
+interaction <- cellDE(sc, cells = c("B cells", "CD14+ Monocytes"))
+attr(interaction, "coverage")
+subset(interaction, gene_id == "ISG15")
+p <- plotVolcano(interaction) +
+  ggplot2::labs(x = "Treatment effect in CD14 minus B cells (log2 CPM)")
+ggplot2::ggsave("cell-interaction.pdf", p, width = 6, height = 4)
+```
+
+Positive effects mean the treatment response is more positive in the second cell type. The result includes 95% confidence intervals and BH-adjusted P values. Set `paired = TRUE` for repeated donors and use `adjust` for varying sample covariates where the study design supports estimation.
+
 ### Check inputs and trace cell-type enrichment
 
 Check whether the full ranking and the KEGG collection overlap before running GSEA with new data.

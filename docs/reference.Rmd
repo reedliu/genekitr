@@ -1020,6 +1020,28 @@ subset(attr(de, "methods"), group == "B cells" & gene_id == "ISG15")
 
 The statistics in the main table support `plotVolcano()` and `cellEnrich()`. Check `attr(de, "methods")` for gene-level missing values and `attr(de, "method_issues")` for failed fits. Each method adjusts its own P values within the cell type.
 
+### Adjust for a sample covariate or test a cell-type interaction
+
+Use sample metadata columns such as batch with `adjust`. Each sample supplies one value per covariate. Inspect `attr(de, "design")` for terms absorbed by the donor effect and `attr(de, "coverage")` for unestimable designs.
+
+```{r, eval=FALSE}
+de <- cellDE(sc, adjust = "batch")
+attr(de, "design")
+```
+
+Use `cells = c(reference, comparison)` to test whether two cell types respond differently to the same condition. Both types must be available from the same biological specimen. If assays are stored as separate files, use the specimen ID as the sample column.
+
+```{r, eval=FALSE}
+interaction <- cellDE(sc, cells = c("B cells", "CD14+ Monocytes"))
+attr(interaction, "coverage")
+subset(interaction, gene_id == "ISG15")
+p <- plotVolcano(interaction) +
+  ggplot2::labs(x = "Treatment effect in CD14 minus B cells (log2 CPM)")
+ggplot2::ggsave("cell-interaction.pdf", p, width = 6, height = 4)
+```
+
+Positive effects mean the treatment response is more positive in the second cell type. The result includes 95% confidence intervals and BH-adjusted P values. Set `paired = TRUE` for repeated donors and use `adjust` for varying sample covariates where the study design supports estimation.
+
 ## cellEnrich — trace enrichment back to grouped differential expression {#cellenrich}
 
 Use a complete differential expression table with one group label for each cell type and contrast. Choose ORA for selected genes or GSEA for a signed ranking.
