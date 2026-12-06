@@ -4,7 +4,7 @@
 \alias{cellDE}
 \title{Compare single-cell conditions by biological replicate}
 \usage{
-cellDE(x, contrast, paired = FALSE, min_reps = 2L)
+cellDE(x, contrast, paired = FALSE, min_reps = 2L, compare = FALSE)
 }
 \arguments{
 \item{x}{Result from \code{cellBulk()} with condition metadata.}
@@ -15,6 +15,9 @@ cellDE(x, contrast, paired = FALSE, min_reps = 2L)
 
 \item{min_reps}{Minimum eligible donors per condition or complete donor
 pairs. The default is two.}
+
+\item{compare}{Set \code{TRUE} to also fit limma-voom and DESeq2 on the
+same donor libraries, design and prefiltered genes.}
 }
 \value{
 A data frame of all tested genes with \code{gene_id}, \code{group}
@@ -23,6 +26,11 @@ A data frame of all tested genes with \code{gene_id}, \code{group}
   The \code{coverage} attribute records donor counts, tested genes and skipped
   cell types. The \code{samples} attribute identifies the included and excluded
   sample-level libraries.
+  With \code{compare = TRUE}, rows are ordered by the edgeR P value within
+  each cell type. Additional columns show median CPM, donors with nonzero
+  counts and direction agreement. Use \code{attr(de, "methods")} for each
+  method's effect, P value and adjusted P value, and
+  \code{attr(de, "method_issues")} for model errors by cell type.
 }
 \description{
 Fit edgeR quasi-likelihood models to \code{cellBulk()} counts by cell type.
@@ -33,6 +41,11 @@ Counts from the same donor and condition in a cell type are summed
   in both conditions. Unpaired models require distinct donors across
   conditions. edgeR filters low-expression genes, uses TMM normalization
   and adjusts P values by Benjamini--Hochberg within each cell type.
+  Median CPM uses the total raw counts in each donor library. limma-voom
+  uses the edgeR TMM factors. DESeq2 uses median-ratio size factors and
+  uses positive counts to estimate size factors when each retained gene
+  contains a zero. Each method adjusts its own P values within each
+  cell type. Direction agreement compares the fitted effect signs.
   Supply the returned table to \code{cellEnrich(scope = "all_tested")}.
 }
 \seealso{
