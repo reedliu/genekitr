@@ -19,8 +19,19 @@ contextWorkbook <- function(x) {
   }
 
   provenance <- attr(x, "provenance")
-  add_source(NA_character_, "Genekitr", list(version = as.character(utils::packageVersion("genekitr")),
-                                            organism = provenance$organism))
+  add_source(NA_character_, "Genekitr", list(organism = provenance$organism,
+                                            version = provenance$software$genekitr,
+                                            R = provenance$software$R))
+  add_source(NA_character_, "Excel export",
+             list(genekitr = as.character(utils::packageVersion("genekitr"))))
+  request <- attr(x, "request", exact = TRUE)
+  settings <- c(list(atlas = request$plan$atlas), request[c("study", "tissue", "cell", "literature")])
+  settings <- Filter(length, settings)
+  if (length(settings)) {
+    sheets$run_settings <- dplyr::bind_rows(Map(function(name, value) {
+      data.frame(parameter = name, index = seq_along(value), value = as.character(value))
+    }, names(settings), settings))
+  }
   add_source(NA_character_, "Gene annotation", provenance$annotation)
   add_source(NA_character_, "Gene annotation", list(message = attr(x$mapping, "annotation_error")))
   for (gene in names(genes)) {

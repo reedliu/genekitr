@@ -86,7 +86,20 @@ test_that("genLink reranks a promoter across a bin boundary and preserves the tw
   expect_s3_class(plotLink(x, element = "distal", annotation = "gencode"), "ggplot")
   expect_null(attr(genLink(region, compare_tss = FALSE), "gencode"))
 
-  local_mocked_bindings(regionUcscBatch = function(...) stop("Connection unavailable"))
+  snapshot <- attr(x, "gencode_input")
+  expect_identical(attr(snapshot, "track"), "wgEncodeGencodeBasicV49")
+  expect_identical(attr(x, "provenance")$alternate_tss_retrieved, attr(snapshot, "retrieved"))
+  requests <- 0L
+  local_mocked_bindings(regionUcscBatch = function(...) {
+    requests <<- requests + 1L
+    stop("Connection unavailable")
+  })
+  expect_message(replay <- genLink(region, gencode_input = snapshot), "differ between RefSeq and GENCODE")
+  expect_identical(replay, x)
+  wrong_window <- snapshot
+  names(wrong_window) <- "chr10 200 300"
+  expect_error(genLink(region, gencode_input = wrong_window), "saved region windows")
+  expect_identical(requests, 0L)
   expect_message(fallback <- genLink(region), "GENCODE comparison unavailable")
   expect_null(attr(fallback, "gencode"))
 })

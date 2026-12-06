@@ -75,6 +75,10 @@ test_that("batch context saves completed sources and reports what to retry", {
   expect_match(x$problems$message[1L], "503")
   path <- exportXlsx(x, filename = tempfile(fileext = ".xlsx"))
   expect_true("problems" %in% openxlsx::getSheetNames(path))
+  settings <- openxlsx::read.xlsx(path, "run_settings")
+  expect_identical(settings$parameter, c("atlas", "atlas", "tissue", "literature"))
+  expect_equal(settings$index, c(1L, 2L, 1L, 1L))
+  expect_identical(settings$value, c("gtex", "dev", "brain", "myelin"))
 
   failed <- FALSE
   recovered <- retryContext(x, source = "dev")
@@ -193,6 +197,25 @@ test_that("batch context maps once, preserves input order and marks empty or amb
   saved <- openxlsx::read.xlsx(path, "mapping", skipEmptyRows = FALSE)
   expect_identical(saved$input_id, input)
   expect_true("LUSC" %in% openxlsx::read.xlsx(path, "source_details")$value)
+  settings <- openxlsx::read.xlsx(path, "run_settings")
+  expect_identical(settings$value[settings$parameter == "atlas"], "dev")
+  software <- attr(x, "provenance")$software
+  expect_identical(software$genekitr, as.character(utils::packageVersion("genekitr")))
+  expect_identical(software$R, as.character(getRversion()))
+  info <- attr(x, "provenance")
+  info$software$genekitr <- "1.3.0.9038"
+  attr(x, "provenance") <- info
+  path <- exportXlsx(x, filename = filename)
+  sources <- openxlsx::read.xlsx(path, "source_details")
+  expect_identical(subset(sources, section == "Genekitr" & field == "version")$value, "1.3.0.9038")
+  expect_identical(subset(sources, section == "Excel export" & field == "genekitr")$value, software$genekitr)
+  info$software <- NULL
+  attr(x, "provenance") <- info
+  attr(x, "request") <- NULL
+  path <- exportXlsx(x, filename = filename)
+  expect_false("run_settings" %in% openxlsx::getSheetNames(path))
+  expect_false(any(with(openxlsx::read.xlsx(path, "source_details"),
+                       section == "Genekitr" & field == "version")))
 })
 
 test_that("biosample search keeps other catalogs when a service is unavailable", {

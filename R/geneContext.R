@@ -162,7 +162,8 @@ genContext <- function(fit = NULL, gene_id, atlas = NULL,
                     attr(mapping, "annotation_error"))
   }))
   if (nrow(problems)) result$problems <- problems
-  attr(result, "provenance") <- list(organism = org, annotation = attr(mapping, "annotation_version"))
+  attr(result, "provenance") <- list(organism = org, annotation = attr(mapping, "annotation_version"),
+    software = list(genekitr = as.character(utils::packageVersion("genekitr")), R = as.character(getRversion())))
   attr(result, "request") <- list(plan = plan, study = study, tissue = tissue,
                                   cell = cell, literature = literature)
   structure(result, class = c("genekitr_context", "list"))

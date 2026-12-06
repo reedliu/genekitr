@@ -19,6 +19,9 @@
 #' @param tested Optional data frame with \code{element}, \code{gene} and
 #'   logical \code{hit}, with \code{NA} for unresolved results. Include
 #'   \code{query} for window-specific outcomes. These labels do not affect ranks.
+#' @param gencode_input Saved GENCODE tracks from \code{attr(x, "gencode_input")}.
+#'   Supply them with the saved \code{genRegion()} table to repeat the TSS
+#'   comparison offline.
 #' @return A data frame with one row per query, element and candidate gene.
 #'   Printing previews the first-priority candidates per element. Use
 #'   \code{summary(x)} for the complete per-element table and \code{as.data.frame(x)}
@@ -38,6 +41,8 @@
 #'   alternate rank for matched candidates and \code{tss_sensitive} marks
 #'   elements whose first-priority set changes. See \code{attr(x, "gencode")}
 #'   for the complete alternate ranking, contact evidence and model matches.
+#'   Save \code{attr(x, "gencode_input")} and the input region table with
+#'   \code{saveRDS()} to repeat the comparison from the same transcript records.
 #'   \code{selection} distinguishes unique and tied first ranks.
 #'   \code{annotation_status} reports whether a candidate has a comparable
 #'   alternate rank. With \code{tested}, \code{test_status} shows the supplied
@@ -63,13 +68,18 @@
 #' }
 #' @export
 genLink <- function(id, cell = NULL, flank = 100000L, bed = FALSE, assembly = NULL, compare_tss = TRUE,
-                    elements = c("annotated", "input"), tested = NULL) {
+                    elements = c("annotated", "input"), tested = NULL, gencode_input = NULL) {
   elements <- match.arg(elements)
   tested <- linkTestInput(tested)
   if (!is.logical(compare_tss) || length(compare_tss) != 1L || is.na(compare_tss)) {
     stop("Choose TRUE or FALSE for 'compare_tss'.", call. = FALSE)
   }
   provenance <- attr(id, "provenance")
+  if (!is.null(gencode_input) && (!compare_tss || !identical(provenance$assembly, "GRCh38") ||
+      !(identical(provenance$cell, "OPC") || !is.null(provenance$contact_info)))) {
+    stop("Use 'gencode_input' with compare_tss = TRUE and a saved GRCh38 genRegion() table with contacts.",
+         call. = FALSE)
+  }
   if (!is.null(assembly)) assembly <- match.arg(assembly, c("GRCh38", "GRCm39"))
   if (is.null(provenance$assembly)) {
     if (is.null(assembly)) assembly <- "GRCh38"
@@ -109,7 +119,7 @@ genLink <- function(id, cell = NULL, flank = 100000L, bed = FALSE, assembly = NU
   if (!nrow(out)) message("No overlapping elements with candidate TSSs. Check the query and search window.")
   if (nrow(out) && compare_tss && identical(provenance$assembly, "GRCh38") &&
       (identical(provenance$cell, "OPC") || !is.null(provenance$contact_info))) {
-    out <- linkCompareTss(out, id, windows, provenance, elements)
+    out <- linkCompareTss(out, id, windows, provenance, elements, gencode_input)
   }
   if (!"annotation_status" %in% names(out)) {
     out$annotation_status <- rep(if (compare_tss) "Unavailable" else "Skipped", nrow(out))

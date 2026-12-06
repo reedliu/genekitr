@@ -38,6 +38,9 @@ directory. Exports with explicit worksheet names default to \code{tempdir()}.}
 \value{
 Writes an XLSX file and invisibly returns its path. A gene context
   workbook includes evidence, ID mappings, available details and sources.
+  The \code{run_settings} sheet records atlas and query filters when set.
+  \code{source_details} records the analysis software when known and the
+  Genekitr version used to export the workbook.
   For a \code{genGSEA()} result, the
   worksheet contains \code{gsea_df}. When enrichment provenance is available, a
   separate worksheet records the analysis settings.

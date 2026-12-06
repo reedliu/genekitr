@@ -1,7 +1,11 @@
-linkCompareTss <- function(refseq, region, windows, provenance, elements) {
+linkCompareTss <- function(refseq, region, windows, provenance, elements, gencode_input) {
   inputs <- attr(region, "link_inputs")
   key <- paste(windows$chr, windows$left, windows$right)
   if (is.null(inputs) || !all(key %in% names(inputs))) {
+    if (!is.null(gencode_input)) {
+      stop("The saved region table lacks the RefSeq and contact inputs. Refresh it with genRegion().",
+           call. = FALSE)
+    }
     message("Run genRegion() again to compare TSS annotations for this region table.")
     return(refseq)
   }
@@ -9,12 +13,27 @@ linkCompareTss <- function(refseq, region, windows, provenance, elements) {
   distinct <- !duplicated(key)
   requests <- data.frame(track = track, chr = windows$chr[distinct],
                          left = windows$left[distinct], right = windows$right[distinct])
-  transcripts <- tryCatch(regionUcscBatch("hg38", requests), error = function(error) {
-    message("GENCODE comparison unavailable. ", conditionMessage(error))
-    NULL
-  })
-  if (is.null(transcripts)) return(refseq)
-  transcripts <- stats::setNames(transcripts, key[distinct])
+  if (is.null(gencode_input)) {
+    transcripts <- tryCatch(regionUcscBatch("hg38", requests), error = function(error) {
+      message("GENCODE comparison unavailable. ", conditionMessage(error))
+      NULL
+    })
+    if (is.null(transcripts)) return(refseq)
+    transcripts <- stats::setNames(transcripts, key[distinct])
+    attr(transcripts, "track") <- track
+    attr(transcripts, "assembly") <- "GRCh38"
+    attr(transcripts, "retrieved") <- format(Sys.time(), tz = "UTC", usetz = TRUE)
+  } else {
+    transcripts <- gencode_input
+    fields <- c("name2", "strand", "txStart", "txEnd", "exonCount", "exonStarts", "exonEnds")
+    valid <- function(data) is.data.frame(data) && (!nrow(data) || all(fields %in% names(data)))
+    if (!is.list(transcripts) || !identical(attr(transcripts, "track"), track) ||
+        !identical(attr(transcripts, "assembly"), "GRCh38") || anyDuplicated(names(transcripts)) ||
+        !all(key %in% names(transcripts)) || !all(vapply(transcripts[unique(key)], valid, logical(1L)))) {
+      stop("GENCODE input must contain GRCh38 GENCODE v49 basic tracks for the saved region windows.",
+           call. = FALSE)
+    }
+  }
   models <- lapply(seq_len(nrow(windows)), function(i) {
     win <- windows[i, , drop = FALSE]
     data <- transcripts[[key[i]]]
@@ -58,9 +77,11 @@ linkCompareTss <- function(refseq, region, windows, provenance, elements) {
   attr(gencode, "evidence") <- gencode_evidence
   attr(gencode, "model_matches") <- matches
   provenance$alternate_tss <- "UCSC GENCODE v49 basic"
+  provenance$alternate_tss_retrieved <- attr(transcripts, "retrieved")
   attr(gencode, "provenance") <- provenance
   attr(out, "provenance") <- provenance
   attr(out, "gencode") <- gencode
+  attr(out, "gencode_input") <- transcripts
   n_changed <- sum(flags$tss_sensitive)
   if (n_changed) message("First-priority candidates differ between RefSeq and GENCODE for ",
                          n_changed, if (n_changed == 1L) " element." else " elements.")

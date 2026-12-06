@@ -12,7 +12,8 @@ genLink(
   assembly = NULL,
   compare_tss = TRUE,
   elements = c("annotated", "input"),
-  tested = NULL
+  tested = NULL,
+  gencode_input = NULL
 )
 }
 \arguments{
@@ -42,6 +43,10 @@ GRCh38 queries with a contact track. Set to \code{FALSE} to use RefSeq only.}
 \item{tested}{Optional data frame with \code{element}, \code{gene} and
 logical \code{hit}, with \code{NA} for unresolved results. Include
 \code{query} for window-specific outcomes. These labels do not affect ranks.}
+
+\item{gencode_input}{Saved GENCODE tracks from \code{attr(x, "gencode_input")}.
+Supply them with the saved \code{genRegion()} table to repeat the TSS
+comparison offline.}
 }
 \value{
 A data frame with one row per query, element and candidate gene.
@@ -63,6 +68,8 @@ A data frame with one row per query, element and candidate gene.
   alternate rank for matched candidates and \code{tss_sensitive} marks
   elements whose first-priority set changes. See \code{attr(x, "gencode")}
   for the complete alternate ranking, contact evidence and model matches.
+  Save \code{attr(x, "gencode_input")} and the input region table with
+  \code{saveRDS()} to repeat the comparison from the same transcript records.
   \code{selection} distinguishes unique and tied first ranks.
   \code{annotation_status} reports whether a candidate has a comparable
   alternate rank. With \code{tested}, \code{test_status} shows the supplied
