@@ -1008,6 +1008,18 @@ genContext(fit, "ISG15")$coverage
 
 `de` lists all tested genes. Positive `log2fc` means higher expression in the comparison condition. `p_adjust` is the BH-adjusted P value within each cell type. Check `attr(de, "coverage")` for donor counts and skipped cell types and `attr(de, "samples")` for the libraries used. Query `genContext()` with the same gene ID type as the enrichment table.
 
+To compare methods in the same call, install `limma` and `DESeq2` with `BiocManager::install(c("limma", "DESeq2"))`. Use `compare = TRUE` to retain edgeR ranking and see which effects agree in direction.
+
+```{r cellde-compare, eval=FALSE}
+de <- cellDE(bulk, c("control", "treated"), paired = TRUE, compare = TRUE)
+head(de)
+subset(attr(de, "methods"), group == "B cells" & gene_id == "ISG15")
+```
+
+`reference_cpm` and `comparison_cpm` are medians across donor libraries. The two detected columns count donors with nonzero counts. In the paired PBMC example, ISG15 is up across all three B-cell fits. SHFM1 changes direction across methods and has weak statistical support. `agreement` describes direction only.
+
+The statistics in the main table support `plotVolcano()` and `cellEnrich()`. Check `attr(de, "methods")` for gene-level missing values and `attr(de, "method_issues")` for failed fits. Each method adjusts its own P values within the cell type.
+
 ## cellEnrich — trace enrichment back to grouped differential expression {#cellenrich}
 
 Use a complete differential expression table with one group label for each cell type and contrast. Choose ORA for selected genes or GSEA for a signed ranking.

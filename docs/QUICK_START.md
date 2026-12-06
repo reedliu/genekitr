@@ -174,6 +174,16 @@ genContext(fit, "ISG15")$coverage
 
 Use gene sets with IDs matching `de$gene_id`. Pass the full `de` table to enrichment to keep each cell type's tested gene background. [Runnable example with paired PBMC data](https://github.com/reedliu/genekitr/blob/feat/gene-context-evidence/docs/v2/cell-enrichment-pbmc.R)
 
+To compare methods in the same call, install `limma` and `DESeq2` with `BiocManager::install(c("limma", "DESeq2"))`. Use `compare = TRUE` to retain edgeR ranking and see which effects agree in direction.
+
+```r
+de <- cellDE(bulk, c("control", "treated"), compare = TRUE)
+head(de)
+subset(attr(de, "methods"), group == "B cells" & gene_id == "ISG15")
+```
+
+`reference_cpm` and `comparison_cpm` are medians across donor libraries. The two detected columns count donors with nonzero counts. In the paired PBMC example, ISG15 is up across all three B-cell fits. SHFM1 changes direction across methods and has weak statistical support. `agreement` describes direction only.
+
 ### Check inputs and trace cell-type enrichment
 
 Check whether the full ranking and the KEGG collection overlap before running GSEA with new data.
