@@ -255,6 +255,13 @@ For grouped GSEA, pass `method = "GSEA"` with a signed `stat` column. [Worked si
 
 ### Look up gene context
 
+```r
+genContext("CD274")                  # GTEx tissue expression
+genContext("CD274", study = "SKCM")  # TCGA melanoma expression
+```
+
+The console shows an evidence preview. Open `x$evidence` for sample coverage and source links. Export the full table and available details with `exportXlsx(x)`.
+
 Follow up on TP53 using human tissue expression from GTEx and a breast cancer cohort from TCGA. Each source retains its own measurement scale.
 
 ```r
@@ -294,7 +301,7 @@ methylation or copy number. Add a separate lung cancer cohort for RNA–protein 
 variants <- genMut("JAK1", study = "SKCM", expr = "CD274",
                    meth = "cg02823866", cna = "CD274", classify = TRUE)
 protein <- genProt("CD274", study = "LUAD")
-genContext("CD274", variants = variants, protein = protein)$evidence
+genContext("CD274", variants = variants, protein = protein)
 ```
 
 Use `n` and `total` to check available pairs by study and sample type. [Online function guide](https://reedliu.github.io/genekitr/reference.html#check-cross-assay-coverage)
@@ -307,7 +314,7 @@ Find candidates supported by fetal OPC chromatin contacts, then check the develo
 locus <- genRegion("chr10:112945000-113031000", flank = 0, cell = "OPC")
 brain <- genContext("TCF7L2", links = genLink(locus), atlas = "dev",
                     tissue = "occipital neocortex")
-brain$evidence
+brain
 head(brain$atlas$dev$data)
 ```
 
