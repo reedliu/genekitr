@@ -4,7 +4,16 @@
 \alias{cellDE}
 \title{Compare single-cell conditions by biological replicate}
 \usage{
-cellDE(x, contrast = NULL, paired = NULL, min_reps = 2L, compare = FALSE, ...)
+cellDE(
+  x,
+  contrast = NULL,
+  paired = NULL,
+  min_reps = 2L,
+  compare = FALSE,
+  ...,
+  adjust = NULL,
+  cells = NULL
+)
 }
 \arguments{
 \item{x}{A Seurat object, SingleCellExperiment, count matrix, or the result
@@ -25,6 +34,13 @@ same donor libraries, design and prefiltered genes.}
 
 \item{...}{Arguments such as `sample`, `cell`, `condition` or `donor`
 passed to \code{cellBulk()} when supplying single-cell data directly.}
+
+\item{adjust}{Optional numeric or categorical sample metadata column names
+for adjustment. For a \code{cellBulk()} result, first retain these columns
+with \code{cellBulk(adjust = ...)}.}
+
+\item{cells}{Optional two cell types in the order reference, comparison.
+Tests whether the condition effect differs between these two types.}
 }
 \value{
 A data frame of all tested genes with \code{gene_id}, \code{group}
@@ -54,6 +70,17 @@ Counts from the same donor and condition in a cell type are summed
   uses positive counts to estimate size factors when each retained gene
   contains a zero. Each method adjusts its own P values within each
   cell type. Direction agreement compares the fitted effect signs.
+  With \code{adjust}, use \code{attr(de, "design")} to see retained or
+  absorbed covariates. Libraries with missing covariates are marked in the
+  sample table. Donor-constant terms are absorbed by the donor effect in a
+  paired model. Unestimable designs are reported in the coverage table.
+  With \code{cells}, use donors with both types in the same eligible sample.
+  Normalize separately by type, filter genes expressed in both types, and
+  fit limma on the within-donor difference of TMM log2 CPM (prior count 2).
+  A positive \code{log2fc} means the condition effect is more positive in
+  the second cell type. \code{stat} is the moderated t statistic and
+  \code{ci_low} and \code{ci_high} give a 95 percent confidence interval.
+  Use \code{compare = FALSE} for this mode.
   Supply the returned table to \code{cellEnrich(scope = "all_tested")}.
 }
 \seealso{

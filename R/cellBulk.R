@@ -16,6 +16,8 @@
 #' @param assay For Seurat, use \code{"RNA"} by default. For
 #'   SingleCellExperiment, this is the name of the counts assay.
 #' @param meta For matrix input, a data frame with cell IDs as row names.
+#' @param adjust Optional sample metadata columns to keep for \code{cellDE()}.
+#'   Each column must have one value per sample.
 #'
 #' @return A list with \code{counts}, a gene-by-pseudobulk sparse count matrix,
 #'   and \code{samples}, a table in the same column order. The table records
@@ -30,7 +32,7 @@
 #'   \href{https://reedliu.github.io/genekitr/reference.html#cellbulk}{Online function guide}
 #' @export
 cellBulk <- function(x, sample = NULL, cell = NULL, condition = NULL, donor = NULL,
-                     min_cells = 1L, assay = NULL, meta = NULL) {
+                     min_cells = 1L, assay = NULL, meta = NULL, adjust = NULL) {
   input <- cellBulkInput(x, assay, meta)
   if (!is.numeric(min_cells) || length(min_cells) != 1L || !is.finite(min_cells) ||
       min_cells < 1 || min_cells != floor(min_cells)) {
@@ -100,9 +102,31 @@ cellBulk <- function(x, sample = NULL, cell = NULL, condition = NULL, donor = NU
   replicates <- dplyr::summarise(samples,
     samples = sum(.data$included), donors = dplyr::n_distinct(.data$donor[.data$included]),
     .by = c("cell_type", "condition"))
-  structure(list(counts = counts, samples = samples, replicates = replicates,
-                 columns = list(sample = sample, cell = cell, condition = condition, donor = donor)),
-            class = "genekitr_cell_bulk")
+  result <- list(counts = counts, samples = samples, replicates = replicates,
+                 columns = list(sample = sample, cell = cell, condition = condition, donor = donor))
+  if (length(adjust)) {
+    cellDECheckAdjust(adjust, names(meta), "cell metadata")
+    covariates <- meta[adjust]
+    for (column in adjust) {
+      value <- covariates[[column]]
+      if (is.null(dim(value)) && (is.character(value) || is.factor(value))) {
+        value <- trimws(as.character(value))
+        value[value %in% ""] <- NA_character_
+      } else if (is.null(dim(value)) && is.numeric(value) && !is.object(value)) {
+        value[!is.finite(value)] <- NA_real_
+      } else {
+        stop("Covariate '", column, "' must be numeric, character or a factor.", call. = FALSE)
+      }
+      unique_values <- unique(data.frame(sample = group$sample, value = value))
+      if (anyDuplicated(unique_values$sample)) {
+        stop("Covariate '", column, "' must have one value per sample.", call. = FALSE)
+      }
+      covariates[[column]] <- value
+    }
+    result$covariates <- covariates[match(samples$sample, group$sample), , drop = FALSE]
+    rownames(result$covariates) <- samples$bulk_id
+  }
+  structure(result, class = "genekitr_cell_bulk")
 }
 
 cellBulkInput <- function(x, assay, meta) {

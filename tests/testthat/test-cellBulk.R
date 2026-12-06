@@ -152,3 +152,60 @@ test_that("cellDE uses standard metadata and announces the inferred comparison",
   missing_sample$orig.ident <- "whole_project"
   expect_error(cellDE(counts, meta = missing_sample), "Set 'sample'.*orig.ident")
 })
+
+test_that("cellDE reports absorbed, missing and confounded covariates", {
+  skip_if_not_installed("edgeR")
+  x <- cellBulkFixture()
+  x$meta$age <- match(x$meta$donor, c("D1", "D2", "D3")) + 40
+  x$meta$batch <- x$meta$treatment
+  run <- function(adjust) cellDE(x$counts, paired = TRUE, sample = "sample", cell = "cell",
+                                condition = "treatment", donor = "donor", meta = x$meta,
+                                min_cells = 2, adjust = adjust)
+  expect_error(run("absent"), "Covariates missing from cell metadata")
+  basic <- suppressMessages(run(NULL))
+  adjusted <- suppressMessages(run("age"))
+  expect_equal(adjusted$log2fc, basic$log2fc)
+  expect_identical(attr(adjusted, "design")$T$status, "absorbed_by_donor")
+  confounded <- suppressMessages(run("batch"))
+  expect_identical(attr(confounded, "coverage")$status, c("too_few_pairs", "confounded_design"))
+  expect_equal(nrow(confounded), 0L)
+  x$meta$age[x$meta$sample == "b2"] <- NA
+  missing <- suppressMessages(run("age"))
+  expect_identical(attr(missing, "coverage")$status, rep("too_few_pairs", 2))
+  expect_equal(sum(attr(missing, "samples")$missing_covariate), 2L)
+  x$meta$batch[x$meta$sample == "a2"] <- "other batch"
+  conflicting <- suppressMessages(run("batch"))
+  expect_identical(attr(conflicting, "coverage")$status[2], "conflicting_covariates")
+  x$meta$batch[1] <- "different within sample"
+  expect_error(run("batch"), "must have one value per sample")
+})
+
+test_that("cellDE tests a paired cell-type interaction and audits the matching", {
+  skip_if_not_installed("edgeR")
+  skip_if_not_installed("limma")
+  x <- cellBulkFixture()
+  affected <- x$meta$treatment == "treated" & x$meta$cell == "T"
+  x$counts[1:8, affected] <- x$counts[1:8, affected] * 5
+  bulk <- cellBulk(x$counts, "sample", "cell", "treatment", "donor", meta = x$meta)
+  cells <- c("Rare", "T")
+  expect_error(cellDE(bulk, paired = TRUE, cells = c("Typo", "T")), "Cell types:")
+  expect_error(cellDE(bulk, paired = TRUE, compare = TRUE, cells = cells), "compare = FALSE")
+  x <- cellDE(bulk, paired = TRUE, cells = cells)
+  y <- cellDE(bulk, paired = TRUE, cells = rev(cells))
+  expect_identical(attr(x, "coverage")$paired_donors, 2L)
+  expect_equal(sum(attr(x, "samples")$used), 10L)
+  expect_true(all(x$log2fc[x$gene_id %in% paste0("Gene", 1:8)] > 0))
+  expect_equal(x$log2fc, -y$log2fc, tolerance = 1e-10)
+  expect_equal(x$p_value, y$p_value, tolerance = 1e-10)
+  expect_equal(x$ci_low, -y$ci_high, tolerance = 1e-10)
+  expect_equal(x$p_adjust, p.adjust(x$p_value, "BH"))
+  expect_equal(plotVolcano(x)$data$stat, x$p_adjust)
+  mask <- bulk$samples$sample == "a3" & bulk$samples$cell_type == "Rare"
+  bulk$samples$included[mask] <- FALSE
+  expect_message(skipped <- cellDE(bulk, paired = TRUE, cells = cells), "skipped")
+  coverage <- attr(skipped, "coverage")
+  expect_equal(coverage$paired_donors, 1L)
+  expect_identical(coverage$status, "too_few_pairs")
+  expect_equal(nrow(skipped), 0L)
+  expect_false(any(attr(skipped, "samples")$used))
+})

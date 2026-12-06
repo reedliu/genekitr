@@ -14,6 +14,11 @@
 #'   same donor libraries, design and prefiltered genes.
 #' @param ... Arguments such as `sample`, `cell`, `condition` or `donor`
 #'   passed to \code{cellBulk()} when supplying single-cell data directly.
+#' @param adjust Optional numeric or categorical sample metadata column names
+#'   for adjustment. For a \code{cellBulk()} result, first retain these columns
+#'   with \code{cellBulk(adjust = ...)}.
+#' @param cells Optional two cell types in the order reference, comparison.
+#'   Tests whether the condition effect differs between these two types.
 #'
 #' @return A data frame of all tested genes with \code{gene_id}, \code{group}
 #'   (cell type), \code{log2fc}, \code{p_value}, \code{p_adjust} and \code{stat}.
@@ -37,20 +42,48 @@
 #'   uses positive counts to estimate size factors when each retained gene
 #'   contains a zero. Each method adjusts its own P values within each
 #'   cell type. Direction agreement compares the fitted effect signs.
+#'   With \code{adjust}, use \code{attr(de, "design")} to see retained or
+#'   absorbed covariates. Libraries with missing covariates are marked in the
+#'   sample table. Donor-constant terms are absorbed by the donor effect in a
+#'   paired model. Unestimable designs are reported in the coverage table.
+#'   With \code{cells}, use donors with both types in the same eligible sample.
+#'   Normalize separately by type, filter genes expressed in both types, and
+#'   fit limma on the within-donor difference of TMM log2 CPM (prior count 2).
+#'   A positive \code{log2fc} means the condition effect is more positive in
+#'   the second cell type. \code{stat} is the moderated t statistic and
+#'   \code{ci_low} and \code{ci_high} give a 95 percent confidence interval.
+#'   Use \code{compare = FALSE} for this mode.
 #'   Supply the returned table to \code{cellEnrich(scope = "all_tested")}.
 #' @seealso \code{\link{cellBulk}()}, \code{\link{cellEnrich}()} \cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#cellde}{Online function guide}
 #' @export
-cellDE <- function(x, contrast = NULL, paired = NULL, min_reps = 2L, compare = FALSE, ...) {
+cellDE <- function(x, contrast = NULL, paired = NULL, min_reps = 2L, compare = FALSE, ...,
+                   adjust = NULL, cells = NULL) {
   direct <- !inherits(x, "genekitr_cell_bulk")
   if (direct) {
-    x <- cellBulk(x, ...)
+    x <- cellBulk(x, ..., adjust = adjust)
   } else if (length(list(...))) {
     stop("Set metadata columns and aggregation options in the cellBulk() call.", call. = FALSE)
   }
   if (!identical(x$samples$bulk_id, colnames(x$counts))) {
     stop("The sample table must match the count columns. Use the result from cellBulk().",
          call. = FALSE)
+  }
+  covariates <- NULL
+  if (length(adjust)) {
+    cellDECheckAdjust(adjust, names(x$covariates), "cellBulk(adjust = ...)")
+    covariates <- x$covariates[x$samples$bulk_id, adjust, drop = FALSE]
+  }
+  if (!is.null(cells)) {
+    available <- unique(x$samples$cell_type)
+    if (!is.character(cells) || length(cells) != 2L || anyNA(cells) ||
+        anyDuplicated(cells) || !all(cells %in% available)) {
+      stop("Set cells = c(reference, comparison). Cell types: ",
+           paste(dQuote(available, q = FALSE), collapse = ", "), ".", call. = FALSE)
+    }
+    keep <- x$samples$cell_type %in% cells
+    x$samples <- x$samples[keep, , drop = FALSE]
+    if (length(adjust)) covariates <- covariates[keep, , drop = FALSE]
   }
   automatic <- is.null(contrast) || is.null(paired)
   contrast <- cellDEContrast(x$samples$condition, contrast)
@@ -68,6 +101,10 @@ cellDE <- function(x, contrast = NULL, paired = NULL, min_reps = 2L, compare = F
   if (!requireNamespace("edgeR", quietly = TRUE)) {
     stop("Install edgeR with BiocManager::install('edgeR') to run cellDE().", call. = FALSE)
   }
+  if (!is.null(cells)) {
+    if (compare) stop("Use compare = FALSE for a cell-type interaction.", call. = FALSE)
+    return(cellDEInteraction(x, contrast, paired, min_reps, cells, covariates))
+  }
   if (compare) {
     packages <- c("limma", "DESeq2")
     missing <- packages[!vapply(packages, requireNamespace, logical(1L), quietly = TRUE)]
@@ -83,7 +120,8 @@ cellDE <- function(x, contrast = NULL, paired = NULL, min_reps = 2L, compare = F
   }
   by_cell <- split(seq_len(nrow(x$samples)), x$samples$cell_type)
   results <- lapply(by_cell, function(i) {
-    cellDEGroup(x$counts, x$samples[i, ], contrast, paired, min_reps, compare)
+    cellDEGroup(x$counts, x$samples[i, ], contrast, paired, min_reps, compare,
+                if (length(adjust)) covariates[i, , drop = FALSE])
   })
   blank <- data.frame(gene_id = character(), group = character(), log2fc = numeric(),
                       p_value = numeric(), p_adjust = numeric(), stat = numeric())
@@ -112,6 +150,7 @@ cellDE <- function(x, contrast = NULL, paired = NULL, min_reps = 2L, compare = F
   attr(output, "contrast") <- contrast
   attr(output, "paired") <- paired
   attr(output, "columns") <- x$columns
+  if (length(adjust)) attr(output, "design") <- lapply(results, "[[", "design")
   skipped <- sum(attr(output, "coverage")$status != "tested")
   if (skipped) message(skipped, " cell type(s) skipped. See the 'coverage' attribute.")
   output
@@ -147,8 +186,55 @@ cellDEPaired <- function(samples, contrast) {
        "or select independent donors before running cellDE().", call. = FALSE)
 }
 
-cellDEGroup <- function(counts, samples, contrast, paired, min_reps, compare) {
+cellDEGroup <- function(counts, samples, contrast, paired, min_reps, compare, covariates) {
   use <- samples$included & samples$condition %in% contrast
+  if (!is.null(covariates)) {
+    samples$missing_covariate <- !stats::complete.cases(covariates)
+    use <- use & !samples$missing_covariate
+  }
+  group <- samples$cell_type[1L]
+  replicates <- cellDEReplicates(samples, use, contrast, paired, min_reps, group)
+  use <- replicates$use
+  status <- replicates$coverage$status
+  de <- NULL
+  comparison <- list()
+  model <- NULL
+  if (status == "tested") {
+    pseudo <- cellDEPool(counts, samples, use, covariates)
+    model <- cellDEDesign(pseudo$bio, contrast, paired, pseudo$covariates)
+    status <- model$status
+  }
+  if (status == "tested") {
+    y <- pseudo$counts
+    bio <- model$bio
+    design <- model$matrix
+    dge <- edgeR::DGEList(counts = y)
+    keep <- edgeR::filterByExpr(dge, group = bio$condition)
+    if (!any(keep)) {
+      status <- "no_expressed_genes"
+    } else {
+      dge <- cellDENormalize(dge[keep, , keep.lib.sizes = FALSE])
+      dge <- edgeR::estimateDisp(dge, design)
+      fit <- edgeR::glmQLFit(dge, design)
+      table <- edgeR::glmQLFTest(fit, coef = ncol(design))$table
+      de <- data.frame(gene_id = rownames(table), group = group, log2fc = table$logFC,
+        p_value = table$PValue, p_adjust = stats::p.adjust(table$PValue, method = "BH"),
+        stat = sign(table$logFC) * sqrt(table$F), row.names = NULL)
+      if (compare) {
+        comparison <- cellDEComparisons(de, dge, colSums(y), bio, design, model$formula)
+        de <- comparison$de
+      }
+    }
+  }
+  samples$used <- use & status == "tested"
+  coverage <- replicates$coverage
+  coverage$genes_tested <- NROW(de)
+  coverage$status <- status
+  list(de = de, coverage = coverage, samples = samples,
+       methods = comparison$methods, issues = comparison$issues, design = model$terms)
+}
+
+cellDEReplicates <- function(samples, use, contrast, paired, min_reps, group) {
   ref <- unique(samples$donor[use & samples$condition %in% contrast[1L]])
   target <- unique(samples$donor[use & samples$condition %in% contrast[2L]])
   pairs <- intersect(ref, target)
@@ -161,51 +247,142 @@ cellDEGroup <- function(counts, samples, contrast, paired, min_reps, compare) {
   } else if (min(length(ref), length(target)) < min_reps) {
     status <- "too_few_donors"
   }
+  list(use = use, coverage = data.frame(group = group, reference = contrast[1L],
+    comparison = contrast[2L], reference_donors = length(ref), comparison_donors = length(target),
+    paired_donors = if (paired) length(pairs) else NA_integer_, genes_tested = 0L, status = status))
+}
 
-  group <- samples$cell_type[1L]
-  de <- NULL
-  comparison <- list()
-  if (status == "tested") {
-    selected <- samples[use, ]
-    keys <- dplyr::group_by(selected, .data$donor, .data$condition)
-    index <- dplyr::group_indices(keys)
-    membership <- Matrix::sparseMatrix(i = seq_along(index), j = index, x = 1)
-    y <- as.matrix(counts[, selected$bulk_id, drop = FALSE] %*% membership)
-    bio <- selected[match(seq_len(max(index)), index), ]
-    bio$condition <- factor(bio$condition, contrast)
-    bio$donor <- factor(bio$donor)
-    formula <- if (paired) ~ donor + condition else ~ condition
-    design <- stats::model.matrix(formula, data = bio)
-    dge <- edgeR::DGEList(counts = y)
-    keep <- edgeR::filterByExpr(dge, group = bio$condition)
-    if (!any(keep)) {
-      status <- "no_expressed_genes"
-    } else {
-      normalize <- if ("normLibSizes" %in% getNamespaceExports("edgeR")) {
-        edgeR::normLibSizes
+cellDECheckAdjust <- function(adjust, available, source) {
+  if (!is.character(adjust) || anyNA(adjust) || any(!nzchar(adjust)) || anyDuplicated(adjust)) {
+    stop("'adjust' must contain unique, non-blank metadata column names.", call. = FALSE)
+  }
+  absent <- setdiff(adjust, available)
+  if (length(absent)) {
+    stop("Covariates missing from ", source, ": ", paste(absent, collapse = ", "), ".", call. = FALSE)
+  }
+}
+
+cellDEPool <- function(counts, samples, use, covariates) {
+  selected <- samples[use, , drop = FALSE]
+  keys <- dplyr::group_by(selected, .data$donor, .data$condition)
+  index <- dplyr::group_indices(keys)
+  first <- match(seq_len(max(index)), index)
+  membership <- Matrix::sparseMatrix(i = seq_along(index), j = index, x = 1)
+  y <- as.matrix(counts[, selected$bulk_id, drop = FALSE] %*% membership)
+  if (!is.null(covariates)) {
+    covariates <- covariates[use, , drop = FALSE]
+    # Different values cannot describe the same pooled donor-condition library.
+    conflicts <- vapply(covariates, function(value) any(value != value[first[index]]), logical(1L))
+    covariates <- covariates[first, , drop = FALSE]
+    attr(covariates, "conflicts") <- names(conflicts)[conflicts]
+  }
+  list(counts = y, bio = selected[first, , drop = FALSE], covariates = covariates)
+}
+
+cellDEDesign <- function(bio, contrast, paired, covariates) {
+  bio$condition <- factor(bio$condition, contrast)
+  stats::contrasts(bio$condition) <- stats::contr.treatment(contrast)
+  bio$donor <- factor(bio$donor)
+  terms <- NULL
+  if (!is.null(covariates)) {
+    terms <- data.frame(covariate = names(covariates), status = "included")
+    conflicts <- attr(covariates, "conflicts")
+    if (length(conflicts)) {
+      terms$status[terms$covariate %in% conflicts] <- "conflicting_values"
+      return(list(status = "conflicting_covariates", terms = terms))
+    }
+    for (i in seq_along(covariates)) {
+      value <- covariates[[i]]
+      if (length(unique(value)) < 2L) {
+        terms$status[i] <- "constant"
+      } else if (paired && all(vapply(split(value, bio$donor), function(x) {
+        length(unique(x)) == 1L
+      }, logical(1L)))) {
+        terms$status[i] <- "absorbed_by_donor"
       } else {
-        edgeR::calcNormFactors
-      }
-      dge <- normalize(dge[keep, , keep.lib.sizes = FALSE])
-      dge <- edgeR::estimateDisp(dge, design)
-      fit <- edgeR::glmQLFit(dge, design)
-      table <- edgeR::glmQLFTest(fit, coef = ncol(design))$table
-      de <- data.frame(gene_id = rownames(table), group = group, log2fc = table$logFC,
-        p_value = table$PValue, p_adjust = stats::p.adjust(table$PValue, method = "BH"),
-        stat = sign(table$logFC) * sqrt(table$F), row.names = NULL)
-      if (compare) {
-        comparison <- cellDEComparisons(de, dge, colSums(y), bio, design, formula)
-        de <- comparison$de
+        bio[[paste0("covariate", i)]] <- if (is.numeric(value)) as.numeric(scale(value)) else factor(value)
       }
     }
   }
-  samples$used <- use & status == "tested"
-  coverage <- data.frame(group = group, reference = contrast[1L], comparison = contrast[2L],
-    reference_donors = length(ref), comparison_donors = length(target),
-    paired_donors = if (paired) length(pairs) else NA_integer_,
-    genes_tested = NROW(de), status = status)
-  list(de = de, coverage = coverage, samples = samples,
-       methods = comparison$methods, issues = comparison$issues)
+  added <- names(bio)[grepl("^covariate[0-9]+$", names(bio))]
+  formula <- stats::reformulate(c(if (paired) "donor", added, "condition"))
+  matrix <- stats::model.matrix(formula, data = bio)
+  status <- if (qr(matrix)$rank < ncol(matrix)) {
+    "confounded_design"
+  } else if (nrow(matrix) <= ncol(matrix)) {
+    "no_residual_df"
+  } else {
+    "tested"
+  }
+  list(status = status, terms = terms, bio = bio, formula = formula, matrix = matrix)
+}
+
+cellDENormalize <- function(dge) {
+  if ("normLibSizes" %in% getNamespaceExports("edgeR")) edgeR::normLibSizes(dge)
+  else edgeR::calcNormFactors(dge)
+}
+
+cellDEInteraction <- function(x, contrast, paired, min_reps, cells, covariates) {
+  if (!requireNamespace("limma", quietly = TRUE)) {
+    stop("Install limma with BiocManager::install('limma') for cell-type interactions.", call. = FALSE)
+  }
+  samples <- x$samples
+  use <- samples$included & samples$condition %in% contrast
+  if (!is.null(covariates)) {
+    samples$missing_covariate <- !stats::complete.cases(covariates)
+    use <- use & !samples$missing_covariate
+  }
+  shared <- Reduce(intersect, lapply(cells, function(cell) {
+    samples$sample[use & samples$cell_type == cell]
+  }))
+  samples$matched_cell_types <- samples$sample %in% shared
+  group <- paste(cells[2L], "vs", cells[1L])
+  replicates <- cellDEReplicates(samples, use & samples$matched_cell_types,
+                                 contrast, paired, min_reps, group)
+  use <- replicates$use
+  coverage <- replicates$coverage
+  output <- data.frame(gene_id = character(), group = character(), log2fc = numeric(),
+                       p_value = numeric(), p_adjust = numeric(), stat = numeric(),
+                       ci_low = numeric(), ci_high = numeric())
+  model <- NULL
+  if (coverage$status == "tested") {
+    pooled <- lapply(cells, function(cell) {
+      cellDEPool(x$counts, samples, use & samples$cell_type == cell, covariates)
+    })
+    bio <- pooled[[1L]]$bio
+    model <- cellDEDesign(bio, contrast, paired, pooled[[1L]]$covariates)
+    coverage$status <- model$status
+  }
+  if (coverage$status == "tested") {
+    dge <- lapply(pooled, function(p) edgeR::DGEList(p$counts))
+    keep <- Reduce("&", lapply(dge, edgeR::filterByExpr, group = model$bio$condition))
+    if (any(keep)) {
+      values <- lapply(dge, function(y) {
+        edgeR::cpm(cellDENormalize(y), log = TRUE, prior.count = 2)[keep, , drop = FALSE]
+      })
+      fit <- limma::eBayes(limma::lmFit(values[[2L]] - values[[1L]], model$matrix))
+      tab <- limma::topTable(fit, coef = ncol(model$matrix), number = Inf, sort.by = "none",
+                             confint = 0.95)
+      output <- data.frame(gene_id = rownames(tab), group = group, log2fc = tab$logFC,
+        p_value = tab$P.Value, p_adjust = tab$adj.P.Val, stat = tab$t,
+        ci_low = tab$CI.L, ci_high = tab$CI.R, row.names = NULL)
+      coverage$genes_tested <- nrow(output)
+    } else {
+      coverage$status <- "no_expressed_genes"
+    }
+  }
+  samples$used <- use & coverage$status == "tested"
+  attr(output, "coverage") <- coverage
+  attr(output, "samples") <- samples
+  attr(output, "contrast") <- contrast
+  attr(output, "paired") <- paired
+  attr(output, "columns") <- x$columns
+  attr(output, "cells") <- cells
+  if (!is.null(covariates)) attr(output, "design") <- stats::setNames(list(model$terms), group)
+  if (coverage$status != "tested") {
+    message("Cell-type interaction skipped. See the 'coverage' attribute.")
+  }
+  output
 }
 
 cellDEComparisons <- function(de, dge, library_sizes, bio, design, formula) {
@@ -222,8 +399,8 @@ cellDEComparisons <- function(de, dge, library_sizes, bio, design, formula) {
         stop("Counts exceed the DESeq2 integer limit.", call. = FALSE)
       }
       storage.mode(counts) <- "integer"
-      meta <- data.frame(donor = bio$donor, condition = bio$condition,
-                         row.names = colnames(counts))
+      meta <- bio[, all.vars(formula), drop = FALSE]
+      rownames(meta) <- colnames(counts)
       fit <- DESeq2::DESeqDataSetFromMatrix(counts, meta, formula)
       size_factors <- if (any(rowSums(counts > 0) == ncol(counts))) "ratio" else "poscounts"
       fit <- DESeq2::DESeq(fit, sfType = size_factors, quiet = TRUE,

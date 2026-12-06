@@ -12,7 +12,8 @@ cellBulk(
   donor = NULL,
   min_cells = 1L,
   assay = NULL,
-  meta = NULL
+  meta = NULL,
+  adjust = NULL
 )
 }
 \arguments{
@@ -36,6 +37,9 @@ Smaller groups remain in the output with \code{included = FALSE}.}
 SingleCellExperiment, this is the name of the counts assay.}
 
 \item{meta}{For matrix input, a data frame with cell IDs as row names.}
+
+\item{adjust}{Optional sample metadata columns to keep for \code{cellDE()}.
+Each column must have one value per sample.}
 }
 \value{
 A list with \code{counts}, a gene-by-pseudobulk sparse count matrix,
