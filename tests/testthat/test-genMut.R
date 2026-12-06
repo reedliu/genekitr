@@ -128,3 +128,50 @@ test_that("HM450 measurements use the exact sample and patient", {
   meth$patientId[1] <- "P1"
   expect_error(genMut("JAK1", meth = "cg02823866"), "do not match")
 })
+
+test_that("probe discovery filters exact symbols and counts same-sample RNA coverage", {
+  study <- "skcm_tcga_pan_can_atlas_2018"
+  profile <- paste0(study, "_methylation_hm450")
+  rna_profile <- paste0(study, "_rna_seq_v2_mrna")
+  samples <- data.frame(sampleId = c("A", "B", "C"), patientId = c("P1", "P1", "P2"),
+                        sampleType = c("Primary", "Metastatic", "Metastatic"))
+  beta <- data.frame(sampleId = c("C", "A"), patientId = c("P2", "P1"),
+                     studyId = study, molecularProfileId = profile, patientLevel = FALSE,
+                     genericAssayStableId = "cg02823866", value = c("0", "0.4"))
+  local_mocked_bindings(
+    contextJson = function(url, query) {
+      if (endsWith(url, "/samples")) return(samples)
+      stopifnot(endsWith(url, profile))
+      list(studyId = study, molecularProfileId = profile,
+           genericAssayType = "METHYLATION", patientLevel = FALSE)
+    },
+    exprPortalPost = function(path, payload, query = NULL) {
+      if (path == "genes/fetch") {
+        return(data.frame(entrezGeneId = 29126L, hugoGeneSymbol = as.character(payload)))
+      }
+      if (path == "generic-assay-meta/fetch") {
+        expect_identical(unname(query["pageNumber"]), "0")
+        rows <- data.frame(stableId = c("cg02823866", "cg00000001"))
+        rows$genericEntityMetaProperties <- data.frame(NAME = c("CD274", "CD274-AS1"),
+          TRANSCRIPT_ID = c("NM_014143", NA), DESCRIPTION = c("TSS200", NA))
+        return(rows)
+      }
+      if (startsWith(path, "generic_assay_data/")) {
+        expect_identical(as.character(payload$genericAssayStableIds), "cg02823866")
+        return(beta)
+      }
+      stopifnot(endsWith(path, "molecular-data/fetch"))
+      data.frame(sampleId = c("A", "B"), patientId = "P1", entrezGeneId = 29126L,
+                 molecularProfileId = rna_profile, value = c(0, 2))
+    }
+  )
+  coverage <- genMut("cd274", output = "probes")
+  expect_identical(coverage$probe, rep("cg02823866", 2L))
+  expect_identical(coverage$region, rep("TSS200", 2L))
+  expect_identical(coverage$total, c(2L, 1L))
+  expect_identical(coverage$methylation_n, c(1L, 1L))
+  expect_identical(coverage$paired_n, c(0L, 1L))
+  expect_equal(nrow(genMut("TP53", output = "probes")), 0L)
+  beta$patientId[1L] <- "P1"
+  expect_error(genMut("CD274", output = "probes"), "do not match")
+})

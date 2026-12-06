@@ -7,7 +7,7 @@
 genMut(
   id,
   study = "SKCM",
-  output = c("simple", "full", "samples"),
+  output = c("simple", "full", "samples", "probes"),
   expr = NULL,
   meth = NULL,
   cna = NULL,
@@ -23,7 +23,7 @@ or the corresponding cBioPortal PanCancer Atlas study ID. Defaults to SKCM.}
 \item{output}{Use \code{"simple"} for mutation frequencies,
 \code{"full"} for individual variant records or \code{"samples"} for
 sample-level mutation status. Supplying \code{expr}, \code{meth} or \code{cna} defaults to
-\code{"samples"}.}
+\code{"samples"}. Use \code{"probes"} to find HM450 probes by gene.}
 
 \item{expr}{Optional gene symbols for same-sample RNA expression.}
 
@@ -49,6 +49,10 @@ A data frame. The simple table counts samples with a reported
   Each GISTIC column is named \code{cna_GENE}. Values from -2 to 2 denote
   deep deletion, shallow deletion, neutral call, gain and amplification.
   Missing copy-number calls are \code{NA}.
+  Probe output gives the probe, transcript and region annotation.
+  For each sample type, \code{total} counts study samples,
+  \code{methylation_n} counts samples with a beta value and \code{paired_n}
+  counts samples with both that probe and the queried gene's RNA.
 }
 \description{
 Query cBioPortal PanCancer Atlas mutation profiles and match RNA expression,
@@ -61,6 +65,8 @@ Use TCGA PanCancer Atlas whole-exome profiles. The denominator is
   patient ID and sample type for cohort comparisons.
   HM450 profiles contain a subset of probes selected by the data provider.
   Check probe annotation and sample type before comparing methylation with RNA.
+  Probe coverage is calculated before variant filtering. Pick a probe for
+  its location and coverage, then pass it to \code{meth} in a sample query.
 }
 \examples{
 \donttest{
@@ -68,6 +74,7 @@ genMut(c("JAK1", "JAK2", "B2M"))
 genMut("JAK1", expr = "CD274")
 genMut("JAK1", expr = "CD274", meth = "cg02823866")
 genMut("JAK1", expr = "CD274", meth = "cg02823866", cna = "CD274")
+genMut("CD274", study = "SKCM", output = "probes")
 }
 }
 \seealso{

@@ -8,7 +8,7 @@
 #' @param output Use \code{"simple"} for mutation frequencies,
 #'   \code{"full"} for individual variant records or \code{"samples"} for
 #'   sample-level mutation status. Supplying \code{expr}, \code{meth} or \code{cna} defaults to
-#'   \code{"samples"}.
+#'   \code{"samples"}. Use \code{"probes"} to find HM450 probes by gene.
 #' @param expr Optional gene symbols for same-sample RNA expression.
 #' @param meth Optional HM450 probe IDs such as \code{"cg02823866"} for
 #'   same-sample DNA methylation.
@@ -28,12 +28,18 @@
 #'   Each GISTIC column is named \code{cna_GENE}. Values from -2 to 2 denote
 #'   deep deletion, shallow deletion, neutral call, gain and amplification.
 #'   Missing copy-number calls are \code{NA}.
+#'   Probe output gives the probe, transcript and region annotation.
+#'   For each sample type, \code{total} counts study samples,
+#'   \code{methylation_n} counts samples with a beta value and \code{paired_n}
+#'   counts samples with both that probe and the queried gene's RNA.
 #' @details Use TCGA PanCancer Atlas whole-exome profiles. The denominator is
 #'   the study's sample-level mutation profiling status. Locus-level coverage
 #'   and functional impact require separate evidence. The sample table retains
 #'   patient ID and sample type for cohort comparisons.
 #'   HM450 profiles contain a subset of probes selected by the data provider.
 #'   Check probe annotation and sample type before comparing methylation with RNA.
+#'   Probe coverage is calculated before variant filtering. Pick a probe for
+#'   its location and coverage, then pass it to \code{meth} in a sample query.
 #' @seealso \code{\link{genMutEffect}()}, \code{\link{plotMut}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#genmut}{Online function guide}
 #' @examples
@@ -42,9 +48,10 @@
 #' genMut("JAK1", expr = "CD274")
 #' genMut("JAK1", expr = "CD274", meth = "cg02823866")
 #' genMut("JAK1", expr = "CD274", meth = "cg02823866", cna = "CD274")
+#' genMut("CD274", study = "SKCM", output = "probes")
 #' }
 #' @export
-genMut <- function(id, study = "SKCM", output = c("simple", "full", "samples"), expr = NULL,
+genMut <- function(id, study = "SKCM", output = c("simple", "full", "samples", "probes"), expr = NULL,
                    meth = NULL, cna = NULL, classify = FALSE) {
   if (!is.character(study) || length(study) != 1L || is.na(study) || !is.null(dim(study))) {
     stop("Supply one TCGA cancer code or PanCancer Atlas study ID.", call. = FALSE)
@@ -58,6 +65,13 @@ genMut <- function(id, study = "SKCM", output = c("simple", "full", "samples"), 
   add_measurements <- !is.null(expr) || !is.null(meth) || !is.null(cna) || classify
   if (missing(output) && add_measurements) output <- "samples"
   output <- match.arg(output)
+  if (output == "probes") {
+    if (add_measurements) {
+      stop("Use only 'id' and 'study' to look up probes. Use the selected probe with 'meth' in a sample query.",
+           call. = FALSE)
+    }
+    return(mutProbeCoverage(id, study))
+  }
   if (!is.null(expr) && output != "samples") stop("Use 'samples' to add RNA expression.", call. = FALSE)
   if (!is.null(meth) && output != "samples") stop("Use 'samples' to add DNA methylation.", call. = FALSE)
   if (!is.null(cna) && output != "samples") stop("Use 'samples' to add copy-number calls.", call. = FALSE)
@@ -240,38 +254,130 @@ mutMethylationProbes <- function(meth) {
 }
 
 mutAddMethylation <- function(result, probes, study, profile_id, samples, get) {
+  mutMethylationProfile(study, profile_id, get)
+  for (probe in probes) {
+    path <- paste0("generic-assay-data/", profile_id, "/generic-assay/", probe)
+    rows <- get(path, c(projection = "DETAILED", pageSize = as.character(nrow(samples) + 1L)))
+    column <- paste0("methylation_", probe)
+    values <- mutMethylationValues(rows, probe, study, profile_id, samples)
+    if (!NROW(rows)) message("No HM450 measurements for ", probe, " in this study.")
+    result[[column]] <- unname(values[match(result$sample, samples$sampleId), 1L])
+  }
+  result
+}
+
+mutMethylationProfile <- function(study, profile_id, get) {
   profile <- get(paste0("molecular-profiles/", profile_id))
   if (!identical(profile$studyId, study) || !identical(profile$molecularProfileId, profile_id) ||
       !identical(profile$genericAssayType, "METHYLATION") || !identical(profile$patientLevel, FALSE)) {
     stop("The study has no supported sample-level HM450 methylation profile.", call. = FALSE)
   }
-  for (probe in probes) {
-    path <- paste0("generic-assay-data/", profile_id, "/generic-assay/", probe)
-    rows <- get(path, c(projection = "DETAILED", pageSize = as.character(nrow(samples) + 1L)))
-    column <- paste0("methylation_", probe)
-    if (!NROW(rows)) {
-      message("No HM450 measurements for ", probe, " in this study.")
-      result[[column]] <- rep(NA_real_, nrow(result))
-      next
-    }
-    fields <- c("sampleId", "patientId", "studyId", "molecularProfileId", "genericAssayStableId",
-                "patientLevel", "value")
-    if (!is.data.frame(rows) || !all(fields %in% names(rows))) {
-      stop("cBioPortal returned incomplete HM450 data for ", probe, ".", call. = FALSE)
-    }
-    index <- match(rows$sampleId, samples$sampleId)
-    expected <- samples$patientId[index]
-    values <- suppressWarnings(as.numeric(rows$value))
-    measured <- values[!is.na(rows$value)]
-    if (anyNA(index) || anyNA(rows[setdiff(fields, "value")]) || anyNA(expected) ||
-        anyDuplicated(rows$sampleId) || any(rows$patientId != expected) ||
-        any(rows$studyId != study | rows$molecularProfileId != profile_id |
-            rows$genericAssayStableId != probe | rows$patientLevel) ||
-        any(!is.finite(measured)) || any(measured < 0 | measured > 1)) {
-      stop("cBioPortal HM450 data do not match the requested probe and sample identifiers for ",
-           probe, ".", call. = FALSE)
-    }
-    result[[column]] <- values[match(result$sample, rows$sampleId)]
+  profile
+}
+
+mutMethylationValues <- function(rows, probes, study, profile_id, samples) {
+  values <- matrix(NA_real_, nrow = nrow(samples), ncol = length(probes),
+                   dimnames = list(NULL, probes))
+  if (!NROW(rows)) return(values)
+  fields <- c("sampleId", "patientId", "studyId", "molecularProfileId", "genericAssayStableId",
+              "patientLevel", "value")
+  if (!is.data.frame(rows) || !all(fields %in% names(rows))) {
+    stop("cBioPortal returned incomplete HM450 data.", call. = FALSE)
   }
-  result
+  sample_index <- match(rows$sampleId, samples$sampleId)
+  probe_index <- match(rows$genericAssayStableId, probes)
+  expected <- samples$patientId[sample_index]
+  beta <- suppressWarnings(as.numeric(rows$value))
+  measured <- beta[!is.na(rows$value)]
+  if (anyNA(sample_index) || anyNA(probe_index) || anyNA(rows[setdiff(fields, "value")]) ||
+      anyNA(expected) || anyDuplicated(rows[c("sampleId", "genericAssayStableId")]) ||
+      any(rows$patientId != expected) || !is.logical(rows$patientLevel) ||
+      any(rows$studyId != study | rows$molecularProfileId != profile_id | rows$patientLevel) ||
+      any(!is.finite(measured)) || any(measured < 0 | measured > 1)) {
+    stop("cBioPortal HM450 data do not match the requested probe and sample identifiers.",
+         call. = FALSE)
+  }
+  values[cbind(sample_index, probe_index)] <- beta
+  values
+}
+
+mutProbeCoverage <- function(id, study) {
+  genes <- mutPortalGenes(id)
+  get <- function(path, query = NULL) contextJson(paste0("https://www.cbioportal.org/api/", path), query)
+  profile_id <- paste0(study, "_methylation_hm450")
+  profile <- mutMethylationProfile(study, profile_id, get)
+  catalog <- dplyr::bind_rows(lapply(genes$hugoGeneSymbol, mutProbeCatalog, profile_id = profile_id))
+  coverage <- data.frame(gene = character(), probe = character(), transcript = character(),
+                         region = character(), sample_type = character(), total = integer(),
+                         methylation_n = integer(), paired_n = integer())
+  if (nrow(catalog)) {
+    samples <- get(paste0("studies/", study, "/samples"), c(projection = "SUMMARY", pageSize = "10000"))
+    fields <- c("sampleId", "patientId", "sampleType")
+    if (!is.data.frame(samples) || !all(fields %in% names(samples)) ||
+        !nrow(samples) || nrow(samples) >= 10000L || anyNA(samples[fields]) ||
+        anyDuplicated(samples$sampleId)) {
+      stop("cBioPortal returned incomplete sample identifiers.", call. = FALSE)
+    }
+    rna_profile <- paste0(study, "_rna_seq_v2_mrna")
+    rna <- protValues(rna_profile, rna_profile, genes, samples)
+    colnames(rna) <- genes$hugoGeneSymbol
+    probes <- unique(catalog$probe)
+    batches <- split(probes, (seq_along(probes) - 1L) %/% 25L)
+    beta <- do.call(cbind, lapply(batches, function(batch) {
+      rows <- exprPortalPost(paste0("generic_assay_data/", profile_id, "/fetch"),
+                            list(sampleListId = paste0(study, "_all"), genericAssayStableIds = I(batch)),
+                            c(projection = "DETAILED", pageNumber = "0",
+                              pageSize = as.character(nrow(samples) * length(batch) + 1L)))
+      if (is.null(rows)) stop("cBioPortal did not return the requested HM450 measurements.", call. = FALSE)
+      mutMethylationValues(rows, batch, study, profile_id, samples)
+    }))
+    groups <- split(seq_len(nrow(samples)), samples$sampleType)
+    coverage <- dplyr::bind_rows(lapply(seq_len(nrow(catalog)), function(i) {
+      row <- catalog[i, ]
+      methylation <- is.finite(beta[, row$probe])
+      paired <- methylation & is.finite(rna[, row$gene])
+      data.frame(row, sample_type = names(groups), total = lengths(groups),
+                 methylation_n = vapply(groups, function(index) sum(methylation[index]), integer(1L)),
+                 paired_n = vapply(groups, function(index) sum(paired[index]), integer(1L)),
+                 row.names = NULL)
+    }))
+  }
+  attr(coverage, "provenance") <- list(source = "cBioPortal TCGA PanCancer Atlas", study = study,
+    methylation_profile = profile_id, expression_profile = paste0(study, "_rna_seq_v2_mrna"),
+    selection = profile$description, study_import = profile[["study"]]$importDate,
+    retrieved = format(Sys.time(), "%Y-%m-%d", tz = "UTC"))
+  coverage
+}
+
+mutProbeCatalog <- function(gene, profile_id) {
+  page <- 0L
+  page_size <- 100L
+  pages <- list()
+  repeat {
+    rows <- exprPortalPost("generic-assay-meta/fetch", list(molecularProfileIds = I(profile_id)),
+                           c(searchTerm = gene, projection = "DETAILED", pageSize = as.character(page_size),
+                             pageNumber = as.character(page)))
+    if (is.null(rows) || (length(rows) && !is.data.frame(rows))) {
+      stop("cBioPortal did not return the requested HM450 probe annotations.", call. = FALSE)
+    }
+    if (!nrow(as.data.frame(rows))) break
+    meta <- rows$genericEntityMetaProperties
+    if (!is.data.frame(meta) || !all(c("NAME", "stableId") %in% c(names(meta), names(rows))) ||
+        anyNA(rows$stableId) || anyDuplicated(rows$stableId) ||
+        any(rows$stableId %in% unlist(lapply(pages, "[[", "stableId"), use.names = FALSE))) {
+      stop("cBioPortal returned incomplete or duplicate HM450 probe annotations.", call. = FALSE)
+    }
+    pages[[length(pages) + 1L]] <- rows
+    if (nrow(rows) < page_size) break
+    page <- page + 1L
+  }
+  hits <- lapply(pages, function(rows) {
+    meta <- rows$genericEntityMetaProperties
+    keep <- !is.na(meta$NAME) & toupper(trimws(meta$NAME)) == gene & grepl("^cg[0-9]{8}$", rows$stableId)
+    missing <- rep(NA_character_, nrow(rows))
+    data.frame(gene = rep(gene, sum(keep)), probe = rows$stableId[keep],
+      transcript = (meta$TRANSCRIPT_ID %||% missing)[keep],
+      region = (meta$DESCRIPTION %||% missing)[keep])
+  })
+  dplyr::bind_rows(hits)
 }
