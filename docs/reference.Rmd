@@ -164,6 +164,8 @@ x[c("rsid", "assembly", "chromosome", "start", "gene", "consequence", "status")]
 
 A variant can span several rows when it has multiple reported consequences. Read `status` before interpreting an empty field. The `rsid` column gives the resolved ID.
 
+Pass a vector of rsIDs for bulk annotation. Genekitr sends large batches concurrently and reuses cached results for the selected assembly and Ensembl release.
+
 ## transProbe — map array probes {#transprobe}
 
 Use this to add gene IDs to a microarray expression table. Select the platform if you know it and check the console's detected platform if you omit it.

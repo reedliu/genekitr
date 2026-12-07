@@ -12,7 +12,7 @@
 
 <meta name="author" content="Yunze" />
 
-<meta name="date" content="2026-12-06" />
+<meta name="date" content="2026-12-07" />
 
 <title>Genekitr V2 Function Guide</title>
 
@@ -1432,7 +1432,7 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; }
 <h1 class="title toc-ignore">Genekitr V2 Function Guide</h1>
 <h3 class="subtitle">Examples and how to read the results</h3>
 <h4 class="author">Yunze</h4>
-<h4 class="date">2026-12-06</h4>
+<h4 class="date">2026-12-07</h4>
 
 
 <div id="TOC">
@@ -1704,6 +1704,9 @@ use <code>org = &quot;mouse&quot;</code> for the GRCm39 lookup.</p>
 <p>A variant can span several rows when it has multiple reported
 consequences. Read <code>status</code> before interpreting an empty
 field. The <code>rsid</code> column gives the resolved ID.</p>
+<p>Pass a vector of rsIDs for bulk annotation. Genekitr sends large
+batches concurrently and reuses cached results for the selected assembly
+and Ensembl release.</p>
 </div>
 <div id="transprobe" class="section level2" number="1.4">
 <h2><span class="header-section-number">1.4</span> transProbe — map
