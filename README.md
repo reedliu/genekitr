@@ -2,9 +2,14 @@
 
 <img src="docs/genekitr-hex.png" width="120" align="right" alt="Genekitr hex logo" />
 
-[![CRAN version](https://www.r-pkg.org/badges/version/genekitr)](https://cran.r-project.org/package=genekitr)
+[![Project status: active](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
+[![CRAN release version](https://www.r-pkg.org/badges/version/genekitr)](https://cran.r-project.org/package=genekitr)
 [![V2 preview version](https://img.shields.io/badge/V2%20preview-1.3.0.9042-blue)](https://github.com/reedliu/genekitr/tree/feat/gene-context-evidence)
-[![V2 package checks](https://github.com/reedliu/genekitr/actions/workflows/id-audit.yaml/badge.svg?branch=feat%2Fgene-context-evidence)](https://github.com/reedliu/genekitr/actions/workflows/id-audit.yaml?query=branch%3Afeat%2Fgene-context-evidence)
+[![On CRAN for over five years](https://img.shields.io/badge/on%20CRAN-5%2B%20years-brightgreen)](https://cran.r-project.org/src/contrib/Archive/genekitr/)
+
+[![Platforms: Linux, macOS and Windows](https://img.shields.io/badge/platforms-Linux%20%7C%20macOS%20%7C%20Windows-blue)](https://cran.r-project.org/web/checks/check_results_genekitr.html)
+[![CRAN check status](https://badges.cranchecks.info/worst/genekitr.svg)](https://cran.r-project.org/web/checks/check_results_genekitr.html)
+[![Codecov](https://codecov.io/gh/reedliu/genekitr/graph/badge.svg)](https://app.codecov.io/gh/reedliu/genekitr)
 
 Genekitr helps you follow up candidate genes in R by linking pathway analysis with public multi-omics evidence you can trace to its source.
 
