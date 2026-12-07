@@ -61,8 +61,16 @@ render_guides <- function() {
     }
 
     page_header <- sub("^title: .*$", sprintf('title: "%s"', page[1L]), header)
+    if (slug == "import-and-plot") {
+      page_header <- page_header[!grepl("^(author|date): ", page_header)]
+      page_header <- sub("toc: true", "toc: false", page_header, fixed = TRUE)
+      page_nav <- c(nav, "",
+                    "[Import an ORA result](#importcp) · [Plot a ranked pathway](#plotgsea) · [Make a volcano plot](#plotvolcano)")
+    } else {
+      page_nav <- nav
+    }
     body <- unlist(sections[anchors], use.names = FALSE)
-    writeLines(enc2utf8(c(page_header, show_examples, nav, "", body)), input, useBytes = TRUE)
+    writeLines(enc2utf8(c(page_header, show_examples, page_nav, "", body)), input, useBytes = TRUE)
     html <- rmarkdown::render(input, output_file = paste0(slug, ".html"),
                               envir = new.env(), quiet = TRUE)
     output <- readLines(html, encoding = "UTF-8")

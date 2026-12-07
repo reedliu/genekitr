@@ -85,7 +85,27 @@ pre {
 
 div.sourceCode pre { margin: 0; }
 
-figure, .figure { margin: 1.25rem 0; }
+figure, .figure, .float { margin: 1.3rem 0 1.55rem; }
+
+figcaption, .figure .caption, .float .figcaption {
+  max-width: 44rem;
+  margin: 0.65rem auto 0;
+  color: #475767;
+  font-size: 0.94rem;
+}
+
+details.guide-example {
+  margin: 1rem 0 1.4rem;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid #d8e0e5;
+  border-radius: 0.35rem;
+}
+
+details.guide-example summary {
+  color: #135d83;
+  cursor: pointer;
+  font-weight: 600;
+}
 
 img {
   display: block;
@@ -1145,15 +1165,44 @@ The returned data frame contains representative GO terms with their statistics. 
 
 ## importCP — import clusterProfiler results {#importcp}
 
-Choose `"go"` for GO ORA, `"other"` for other ORA workflows, or `"gsea"` for GSEA.
+Convert an existing GO result into a dot plot. This example uses the upregulated genes in the bundled GSE42872 data.
+
+![Dot size shows the matching gene count, and color shows the adjusted P value. Homophilic cell-cell adhesion contains 24 selected genes (adjusted P = 6.1 × 10⁻⁸).](guide-ora.png){width=650}
+
+[View full-size figure](guide-ora.png)
+
+<details class="guide-example">
+<summary>Run the import and reproduce this figure in R</summary>
+
+If you already have a clusterProfiler result, start at `importCP()`. To create the demo result, install `org.Hs.eg.db` with `BiocManager::install("org.Hs.eg.db")`.
 
 ```{r importcp, eval=FALSE}
-# cp_go is a clusterProfiler enrichGO() result.
-ora_table <- importCP(cp_go, type = "go")
-plotEnrich(head(ora_table, 10), plot_type = "dot")
+library(genekitr)
+data("deg", package = "genekitr")
+de <- subset(deg, !is.na(entrezid) & nzchar(entrezid))
+de <- de[order(de$adj.P.Val), ]
+de <- de[!duplicated(de$entrezid), ]
+selected <- with(de, entrezid[adj.P.Val < 0.05 & logFC > 1])
+
+cp_go <- clusterProfiler::enrichGO(
+  gene = selected, universe = de$entrezid,
+  OrgDb = org.Hs.eg.db::org.Hs.eg.db, ont = "BP"
+)
+ora <- importCP(cp_go, type = "go")
+
+p_ora <- plotEnrich(head(ora, 6), plot_type = "dot", term_metric = "FoldEnrich",
+                    wrap_length = 29, scale_ratio = 0.3,
+                    up_color = "#175077", down_color = "#88B2CA",
+                    main_text_size = 12, legend_text_size = 10) +
+  ggplot2::labs(y = NULL, colour = "Adjusted P", size = "Genes") +
+  ggplot2::theme(legend.position = "bottom",
+                 plot.margin = ggplot2::margin(8, 16, 8, 12))
+p_ora
 ```
 
-ORA returns a pathway data frame for `plotEnrich()`. GSEA returns a list containing `gsea_df`, the ranking and the gene sets for `plotGSEA()`.
+</details>
+
+Use `type = "go"` for GO ORA, `"other"` for other ORA results, and `"gsea"` for GSEA. ORA returns a pathway data frame for `plotEnrich()`. GSEA returns the pathway table and ranking for `plotGSEA()`. [GSE42872](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE42872) · [GSEA example](#plotgsea)
 
 ## importPanther — import an ORA report from PANTHER {#importpanther}
 
@@ -1200,7 +1249,7 @@ plotEnrich(head(ora, 10), plot_type = "dot",
            term_metric = "GeneRatio", stats_metric = "p.adjust")
 ```
 
-The plot displays the supplied pathways. Read the axis and legend to see which measures are encoded. For export, assign the plot to a variable and use `ggplot2::ggsave()` where supported.
+To export the dot plot from the clusterProfiler example as a vector figure, use `ggplot2::ggsave("enrichment.pdf", p_ora, width = 7, height = 3.9)`.
 
 <span id="plotenrichadv"></span>
 
@@ -1217,13 +1266,32 @@ Bars show the selected `term_metric` for each pathway. Use `plot_type = "one"` f
 
 ## plotGSEA — visualize ranked enrichment {#plotgsea}
 
-Use a bar plot to review several terms or a classic running-score plot to inspect where a pathway's genes fall in the ranking.
+Choose one pathway to see where its genes sit in the full ranking. In the example below, most ribosome biogenesis genes fall toward the lower end of the ranking, where the running enrichment score reaches its minimum.
+
+![A running-score plot for ribosome biogenesis (GO:0042254) using the ranked GSE42872 differential expression results. The vertical ticks mark pathway genes.](guide-gsea.png){width=650}
+
+[View full-size figure](guide-gsea.png)
+
+<details class="guide-example">
+<summary>Run the ranked enrichment example in R</summary>
+
+First run the data setup under `importCP()`.
 
 ```{r plotgsea, eval=FALSE}
-plotGSEA(gsea, plot_type = "bar", show_pathway = 5, label_by = "description")
+ranks <- sort(stats::setNames(de$t, de$entrezid), decreasing = TRUE)
+set.seed(518)
+cp_gsea <- clusterProfiler::gseGO(
+  geneList = ranks, OrgDb = org.Hs.eg.db::org.Hs.eg.db,
+  ont = "BP", verbose = FALSE
+)
+gsea <- importCP(cp_gsea, type = "gsea")
+p_gsea <- plotGSEA(gsea, plot_type = "classic", show_pathway = "GO:0042254",
+                    main_text_size = 12)
 ```
 
-Read the sign of NES in the bar plot to locate enrichment along the ranking. Select a pathway by its exact ID for a running-score plot.
+</details>
+
+For a summary across several pathways, use `plot_type = "bar"`. The sign of the normalized enrichment score (NES) shows which end of the ranking each pathway favors.
 
 ## plotExpr — draw tumor and normal expression distributions {#plotexpr}
 
@@ -1251,14 +1319,32 @@ Each Venn region shows its member count. In an UpSet plot, connected dots identi
 
 ## plotVolcano — review differential expression {#plotvolcano}
 
-Use a table with gene IDs, log2 fold changes and the chosen P-value column. Set `show_gene` to label selected genes.
+Use a volcano plot to see which genes cross your effect size and adjusted P-value cutoffs. In the same GSE42872 example, the dashed lines show the thresholds used to select genes.
+
+![Volcano plot for 18,039 genes in the bundled GSE42872 differential expression table. Blue marks the negative direction and orange marks the positive direction among genes with adjusted P below 0.05 and absolute log2 fold change above 1.](guide-volcano.png){width=620}
+
+[View full-size figure](guide-volcano.png)
+
+<details class="guide-example">
+<summary>Make this volcano plot in R</summary>
 
 ```{r plotvolcano, eval=FALSE}
+library(genekitr)
 data("deg", package = "genekitr")
-plotVolcano(deg, stat_metric = "p.adjust", stat_cutoff = 0.05, logFC_cutoff = 1)
+p_volcano <- plotVolcano(deg, stat_metric = "p.adjust", stat_cutoff = 0.05,
+                         logFC_cutoff = 1, down_color = "#236996",
+                         up_color = "#B84A12", other_color = "#A4ADB5",
+                         dot_size = 0.9, alpha = 0.42, main_text_size = 12,
+                         legend_text_size = 10) +
+  ggplot2::labs(colour = NULL) +
+  ggplot2::theme(legend.position = "bottom",
+                 plot.margin = ggplot2::margin(8, 12, 8, 12))
+p_volcano
 ```
 
-The x-axis gives log2 fold change and the y-axis gives minus log10 of the selected P value. Colors mark genes that pass both cutoffs.
+</details>
+
+Set `show_gene` to label specific genes. The x-axis shows log₂ fold change and the y-axis shows −log₁₀ of the chosen P value.
 
 <span id="plot-theme"></span>
 

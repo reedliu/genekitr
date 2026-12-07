@@ -1494,7 +1494,24 @@ background: #f6f8fa;
 line-height: 1.5;
 }
 div.sourceCode pre { margin: 0; }
-figure, .figure { margin: 1.25rem 0; }
+figure, .figure, .float { margin: 1.3rem 0 1.55rem; }
+figcaption, .figure .caption, .float .figcaption {
+max-width: 44rem;
+margin: 0.65rem auto 0;
+color: #475767;
+font-size: 0.94rem;
+}
+details.guide-example {
+margin: 1rem 0 1.4rem;
+padding: 0.65rem 0.9rem;
+border: 1px solid #d8e0e5;
+border-radius: 0.35rem;
+}
+details.guide-example summary {
+color: #135d83;
+cursor: pointer;
+font-weight: 600;
+}
 img {
 display: block;
 max-width: min(100%, 44rem);
