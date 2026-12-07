@@ -142,17 +142,14 @@ superiority claim is justified from these descriptive times.
 
 ## Run
 
-From a repository checkout with the existing R dependencies, devtools, jsonlite
-and org.Hs.eg.db installed:
+From a repository checkout with the existing R dependencies installed, copy the
+archived inputs and outputs into a working directory and recompute the scores
+offline:
 
 ~~~sh
-python3 benchmarks/run_hgnc_pilot.py --output benchmarks/results/my-new-pilot
-~~~
-
-Existing result manifests are not overwritten. To recompute scores offline:
-
-~~~sh
-Rscript benchmarks/summarise_mapping_pilot.R benchmarks/results/my-new-pilot .
+work="$(mktemp -d)"
+cp -R benchmarks/results/hgnc-pilot-2026-11-30 "$work/pilot"
+Rscript benchmarks/summarise_mapping_pilot.R "$work/pilot" .
 ~~~
 
 See the generated REPORT.md, metrics.tsv, per-query.tsv,
@@ -209,6 +206,6 @@ and the [target-disjoint set](../../benchmarks/results/hgnc-holdout-2026-11-30/R
 
 Use the archived mouse input to replay the comparisons. Run
 `benchmarks/run_mapping_worker.R` with `mmusculus` as the fourth argument for
-each local profile, and `benchmarks/run_mgi_web_profiles.py` for the web tools.
+each local profile. Archived predictions and run statuses cover the web tools.
 The local fallback uses `org.Mm.eg.db`. The mouse [data and results](../../benchmarks/results/mgi-pilot-2026-11-30/REPORT.md)
 include source fingerprints and the completion status of each tool call.
