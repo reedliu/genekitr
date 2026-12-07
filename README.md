@@ -30,14 +30,14 @@ If a dependency download fails on macOS, restart R, set the CRAN mirror with `op
 
 | V2 preview task | What you get |
 | --- | --- |
-| [Resolve mixed IDs and expand GO or KEGG terms](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md#resolve-mixed-ids-and-expand-gene-sets) | Convert Ensembl IDs, Entrez IDs and aliases in one batch with V2 shared annotation. Get term-to-gene membership. |
-| [Explain genes and pathways](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md#explain-genes-and-pathways-in-chinese) | Use `explainBio()` for a short Chinese explanation beside source annotations, enrichment statistics and contributing genes. |
-| [Look up variants](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md#annotate-dbsnp-variants) | Get genomic positions, alleles and consequence terms for human or mouse dbSNP rsIDs. |
-| [Check inputs and compare enrichment by cell type](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md#check-inputs-and-trace-cell-type-enrichment) | Inspect gene-set coverage, compare group-specific ORA or GSEA and trace contributing genes to the original DE rows. |
+| [Resolve mixed IDs and expand GO or KEGG terms](https://reedliu.github.io/genekitr/reference.html#transid) | Convert Ensembl IDs, Entrez IDs and aliases in one batch with V2 shared annotation. Get term-to-gene membership. |
+| [Explain genes and pathways](https://reedliu.github.io/genekitr/reference.html#explainbio) | Use `explainBio()` for a short Chinese explanation beside source annotations, enrichment statistics and contributing genes. |
+| [Look up variants](https://reedliu.github.io/genekitr/reference.html#annotatesnp) | Get genomic positions, alleles and consequence terms for human or mouse dbSNP rsIDs. |
+| [Check inputs and compare enrichment by cell type](https://reedliu.github.io/genekitr/reference.html#checkenrich) | Inspect gene-set coverage, compare group-specific ORA or GSEA and trace contributing genes to the original DE rows. |
 | [Analyze single-cell RNA-seq by sample](https://reedliu.github.io/genekitr/reference.html#cellbulk) | Use `cellBulk()` and `cellDE()` with Seurat or SingleCellExperiment, then trace pathway results with `cellEnrich()` and `genContext()`. |
-| [Look up a gene in public expression atlases](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md#look-up-gene-context) | Retrieve human tissue, cancer cohort or immune-cell expression data from GTEx, TCGA or the Human Protein Atlas. |
+| [Look up a gene in public expression atlases](https://reedliu.github.io/genekitr/reference.html#gencontext) | Retrieve human tissue, cancer cohort or immune-cell expression data from GTEx, TCGA or the Human Protein Atlas. |
 | [Check which assays share samples](https://reedliu.github.io/genekitr/reference.html#check-cross-assay-coverage) | Use `genContext()` to count matched variants, RNA, methylation, copy number and protein by study and sample type. |
-| [Look up gene expression in human and mouse](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md#look-up-expression-for-a-gene-list) | Use `genExpr()` to get a data frame of expression across tissues, cell types or cancer cohorts. Choose `output = "full"` for available group statistics. |
+| [Look up gene expression in human and mouse](https://reedliu.github.io/genekitr/reference.html#genexpr) | Use `genExpr()` to get a data frame of expression across tissues, cell types or cancer cohorts. Choose `output = "full"` for available group statistics. |
 | [Plot genotype expression and tissue eQTLs](https://reedliu.github.io/genekitr/reference.html#plotqtl) | Use `genQtl()` and `plotQtl()` to visualize GTEx v8 expression by genotype, compare tissue eQTLs or show mouse BXD liver peaks. |
 | [Find published trait associations](https://reedliu.github.io/genekitr/reference.html#plotgwas) | Use `genGwas()` to look up human rsIDs and `plotGwas()` to display the reported traits. |
 | [Connect tumor mutations, RNA, methylation and copy number](https://reedliu.github.io/genekitr/reference.html#genmut) | Use `genMut()` to match TCGA measurements by sample. Use `plotMut()` to display mutation frequencies or matched RNA. |
@@ -48,7 +48,7 @@ If a dependency download fails on macOS, restart R, set the CRAN mirror with `op
 | [Find tissue and cell names](https://reedliu.github.io/genekitr/reference.html#listbiosamples) | Use `listBiosamples()` to find labels for expression, eQTL, binding and perturbation queries. |
 | [Query gene regulation](https://reedliu.github.io/genekitr/genreg.html) | Run `genReg(c("CDKN1A", "TP53"))` for upstream candidates and downstream responses. Use `regEvidence(x, "TP53", "JUN")` to view original studies and check for shared evidence. |
 | [Check binding near a target gene](https://reedliu.github.io/genekitr/genbind.html) | Use `genBind()` to check ChIP-Atlas peaks within 1, 5 or 10 kb of a transcription start site and trace supporting experiments to BioProjects. |
-| [Count and export PubMed papers](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md#count-and-export-pubmed-papers) | See counts by year, export a full search to Excel or build a search from a natural-language question using a local model. |
+| [Count and export PubMed papers](https://reedliu.github.io/genekitr/reference.html#getpubmed) | See counts by year, export a full search to Excel or build a search from a natural-language question using a local model. |
 
 ## Core workflows
 
