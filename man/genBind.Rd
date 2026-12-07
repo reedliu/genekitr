@@ -12,7 +12,8 @@ genBind(
   output = c("simple", "full"),
   window = 1,
   projects = FALSE,
-  org = NULL
+  org = NULL,
+  snapshot = TRUE
 )
 }
 \arguments{
@@ -35,6 +36,9 @@ ChIP-Atlas provides windows of 1 (default), 5 and 10 kb.}
 
 \item{projects}{Set to \code{TRUE} to look up BioProject identifiers from ENA.}
 
+\item{snapshot}{Use the verified snapshot for the 1 kb window when available.
+Set to \code{FALSE} to query ChIP-Atlas directly.}
+
 \item{org}{Species, an alias for \code{species}.}
 }
 \value{
@@ -46,6 +50,7 @@ A data frame. The simple table gives the number of selected
   available experiments without a reported peak. Missing targets and
   biosamples have no rows in full output. The \code{provenance} attribute
   records the assembly, window, source URL, download date and checksum.
+  For mirrored tables it also records the snapshot version and date.
   With \code{projects = TRUE}, the simple table counts distinct BioProjects
   and lists how many experiments lack a project mapping.
   Full output adds a BioProject identifier per experiment.
@@ -56,6 +61,8 @@ Look up ChIP-Atlas peaks for one regulator and one or more target genes.
 \details{
 For each experiment, ChIP-Atlas reports the highest MACS2 peak
   score within the selected window around the target's transcription start site.
+  The 1 kb window uses a verified ChIP-Atlas snapshot when available.
+  Other windows and tables unavailable from the snapshot use ChIP-Atlas directly.
   Several experiment IDs can belong to the same BioProject. A missing
   mapping or a temporary ENA outage gives \code{NA} in the experiment
   detail. Summary project counts cover mapped experiments and are

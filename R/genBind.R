@@ -15,6 +15,8 @@
 #' @param window Distance in kb on each side of the transcription start site.
 #'   ChIP-Atlas provides windows of 1 (default), 5 and 10 kb.
 #' @param projects Set to \code{TRUE} to look up BioProject identifiers from ENA.
+#' @param snapshot Use the verified snapshot for the 1 kb window when available.
+#'   Set to \code{FALSE} to query ChIP-Atlas directly.
 #' @return A data frame. The simple table gives the number of selected
 #'   experiments and the number with a reported peak for each target and
 #'   requested biosample. The \code{status} column distinguishes
@@ -23,11 +25,14 @@
 #'   available experiments without a reported peak. Missing targets and
 #'   biosamples have no rows in full output. The \code{provenance} attribute
 #'   records the assembly, window, source URL, download date and checksum.
+#'   For mirrored tables it also records the snapshot version and date.
 #'   With \code{projects = TRUE}, the simple table counts distinct BioProjects
 #'   and lists how many experiments lack a project mapping.
 #'   Full output adds a BioProject identifier per experiment.
 #' @details For each experiment, ChIP-Atlas reports the highest MACS2 peak
 #'   score within the selected window around the target's transcription start site.
+#'   The 1 kb window uses a verified ChIP-Atlas snapshot when available.
+#'   Other windows and tables unavailable from the snapshot use ChIP-Atlas directly.
 #'   Several experiment IDs can belong to the same BioProject. A missing
 #'   mapping or a temporary ENA outage gives \code{NA} in the experiment
 #'   detail. Summary project counts cover mapped experiments and are
@@ -49,11 +54,15 @@
 #' }
 #' @export
 genBind <- function(regulator, target = NULL, cell = NULL, species = c("human", "mouse"),
-                    output = c("simple", "full"), window = 1, projects = FALSE, org = NULL) {
+                    output = c("simple", "full"), window = 1, projects = FALSE, org = NULL,
+                    snapshot = TRUE) {
   species <- biosampleOrg(species, org, missing(species))
   output <- match.arg(output)
   if (!is.logical(projects) || length(projects) != 1L || is.na(projects) || !is.null(dim(projects))) {
     stop("Choose TRUE or FALSE for 'projects'.", call. = FALSE)
+  }
+  if (!is.logical(snapshot) || length(snapshot) != 1L || is.na(snapshot) || !is.null(dim(snapshot))) {
+    stop("Choose TRUE or FALSE for 'snapshot'.", call. = FALSE)
   }
   if (!is.numeric(window) || is.complex(window) || length(window) != 1L || !is.null(dim(window)) ||
       !window %in% c(1, 5, 10)) {
@@ -72,7 +81,7 @@ genBind <- function(regulator, target = NULL, cell = NULL, species = c("human", 
   }
 
   assembly <- if (species == "human") "hg38" else "mm10"
-  atlas <- bindAtlas(assembly, regulator, as.integer(window))
+  atlas <- bindAtlas(assembly, regulator, as.integer(window), snapshot)
   header <- strsplit(atlas$lines[[1L]], "\t", fixed = TRUE)[[1L]]
   experiment_columns <- grep("^[SED]RX[0-9]+\\|.+$", header)
   experiments <- sub("\\|.*$", "", header[experiment_columns])
@@ -211,16 +220,69 @@ bindSymbols <- function(value, argument) {
   trimws(value)
 }
 
+bindMirrorManifest <- local({
+  manifest <- NULL
+  retry_at <- NULL
+  function(base) {
+    if (!is.null(manifest)) return(manifest)
+    now <- Sys.time()
+    if (!is.null(retry_at) && now < retry_at) return(NULL)
+    retry_at <<- now + 30
+    response <- curl::curl_fetch_memory(paste0(base, "/latest.json"),
+                                       curl::new_handle(connecttimeout = 3, timeout = 6))
+    if (response$status_code != 200L) return(NULL)
+    candidate <- jsonlite::fromJSON(rawToChar(response$content), simplifyVector = FALSE)
+    if (!identical(candidate$schema, 1L) || !identical(candidate$tss_kb, 1L) ||
+        !identical(candidate$source, "ChIP-Atlas") || !is.list(candidate$entries) ||
+        !isTRUE(grepl("^[a-f0-9]{12}$", candidate$version))) return(NULL)
+    manifest <<- candidate
+    manifest
+  }
+})
+
+bindMirror <- function(assembly, regulator, source_url) {
+  base <- paste0(web.url, "/info/gene/v2/staging/binding")
+  manifest <- bindMirrorManifest(base)
+  entry <- manifest$entries[[assembly]][[regulator]]
+  if (!isTRUE(grepl("^[a-f0-9]{64}$", entry$sha256)) ||
+      !isTRUE(grepl("^[a-f0-9]{64}$", entry$raw_sha256))) return(NULL)
+  url <- paste0(base, "/data/", assembly, "/", regulator, "/", entry$sha256, ".tsv.gz")
+  file <- tempfile(fileext = ".tsv.gz")
+  on.exit(unlink(file))
+  response <- curl::curl_fetch_disk(url, file, curl::new_handle(connecttimeout = 4, timeout = 25))
+  if (response$status_code != 200L || !identical(file.size(file), as.numeric(entry$bytes)) ||
+      !identical(digest::digest(file, algo = "sha256", file = TRUE), entry$sha256)) return(NULL)
+  lines <- readLines(file, warn = FALSE, encoding = "UTF-8")
+  if (length(lines) < 2L || !startsWith(lines[[1L]], paste0("Target_genes\t", regulator, "|Average\t"))) {
+    return(NULL)
+  }
+  list(lines = lines, provenance = list(source = "ChIP-Atlas", assembly = assembly,
+    tss_kb = 1L, source_url = source_url, retrieved_at = format(Sys.time(), tz = "UTC", usetz = TRUE),
+    sha256 = entry$raw_sha256, snapshot_version = manifest$version, snapshot_date = manifest$date))
+}
+
 bindAtlas <- local({
   cache <- list()
-  function(assembly, regulator, window) {
-    key <- paste(assembly, regulator, window)
+  announced_snapshot <- NULL
+  function(assembly, regulator, window, snapshot) {
+    use_mirror <- snapshot && window == 1L
+    key <- paste(assembly, regulator, window, use_mirror)
     atlas <- cache[[key]]
+    url <- paste0("https://chip-atlas.dbcls.jp/data/", assembly, "/target/", regulator, ".", window, ".tsv")
+    if (is.null(atlas) && interactive()) {
+      message("Downloading ChIP-Atlas binding data for ", regulator, " (\u00b1", window, " kb).")
+    }
+    if (is.null(atlas) && use_mirror) {
+      atlas <- tryCatch(bindMirror(assembly, regulator, url), error = function(error) NULL)
+      if (interactive() && !is.null(atlas) && !identical(announced_snapshot, atlas$provenance$snapshot_version)) {
+        message("ChIP-Atlas snapshot ", atlas$provenance$snapshot_date, " (",
+                atlas$provenance$snapshot_version, "). Use snapshot = FALSE for the live source.")
+        announced_snapshot <<- atlas$provenance$snapshot_version
+      }
+    }
     if (is.null(atlas)) {
-      url <- paste0("https://chip-atlas.dbcls.jp/data/", assembly, "/target/", regulator, ".", window, ".tsv")
       file <- tempfile(fileext = ".tsv")
       on.exit(unlink(file))
-      if (interactive()) message("Downloading ChIP-Atlas binding data for ", regulator, " (\u00b1", window, " kb).")
       handle <- curl::new_handle(connecttimeout = 10, timeout = 90, accept_encoding = "")
       for (attempt in seq_len(2L)) {
         response <- tryCatch(curl::curl_fetch_disk(url, file, handle), error = identity)

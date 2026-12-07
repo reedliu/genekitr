@@ -1,5 +1,5 @@
 test_that("genBind reports peaks, unavailable biosamples and absent target rows", {
-  local_mocked_bindings(bindAtlas = function(assembly, regulator, window) {
+  local_mocked_bindings(bindAtlas = function(assembly, regulator, window, snapshot) {
     expect_identical(assembly, "mm10")
     expect_identical(regulator, "Yy1")
     expect_identical(window, 1L)
@@ -32,6 +32,7 @@ test_that("genBind reports peaks, unavailable biosamples and absent target rows"
 })
 
 test_that("genBind downloads and caches the requested TSS window", {
+  local_mocked_bindings(bindMirrorManifest = function(...) NULL)
   urls <- character()
   local_mocked_bindings(curl_fetch_disk = function(url, path, handle) {
     urls <<- c(urls, url)
@@ -59,10 +60,51 @@ test_that("genBind downloads and caches the requested TSS window", {
   expect_length(urls, 3L)
 })
 
+test_that("genBind verifies mirror downloads and uses the source for damaged tables", {
+  archive <- tempfile(fileext = ".gz")
+  connection <- gzfile(archive, "wt")
+  writeLines(c("Target_genes\tMIRRORTF|Average\tSRX1|A549", "TESTGENE\t8\t8"), connection)
+  close(connection)
+  withr::defer(unlink(archive))
+  entry <- list(sha256 = digest::digest(archive, algo = "sha256", file = TRUE),
+                raw_sha256 = paste(rep("a", 64L), collapse = ""), bytes = file.size(archive))
+  local_mocked_bindings(bindMirrorManifest = function(base) {
+    list(version = "12866e053ee3", date = "2026-12-04",
+         entries = list(hg38 = list(MIRRORTF = entry, DAMAGEDTF = entry)))
+  })
+  urls <- character()
+  local_mocked_bindings(curl_fetch_disk = function(url, path, handle) {
+    urls <<- c(urls, url)
+    if (grepl("/DAMAGEDTF/", url, fixed = TRUE)) {
+      writeBin(raw(entry$bytes), path)
+    } else if (endsWith(url, ".gz")) {
+      file.copy(archive, path)
+    } else {
+      regulator <- sub("\\.1\\.tsv$", "", basename(url))
+      writeLines(c(paste0("Target_genes\t", regulator, "|Average\tSRX1|A549"), "TESTGENE\t5\t5"), path)
+    }
+    list(status_code = 200L)
+  }, .package = "curl")
+  mirrored <- genBind("MIRRORTF", "TESTGENE", output = "full")
+  expect_identical(mirrored$score, 8)
+  expect_identical(attr(mirrored, "provenance")$snapshot_version, "12866e053ee3")
+  expect_identical(attr(mirrored, "provenance")$sha256, entry$raw_sha256)
+  fallback <- genBind("DAMAGEDTF", "TESTGENE", output = "full")
+  expect_identical(fallback$score, 5)
+  expect_null(attr(fallback, "provenance")$snapshot_version)
+  expect_length(urls, 3L)
+  expect_match(urls[3L], "chip-atlas.dbcls.jp", fixed = TRUE)
+  live <- genBind("MIRRORTF", "TESTGENE", output = "full", snapshot = FALSE)
+  expect_identical(live$score, 5)
+  expect_null(attr(live, "provenance")$snapshot_version)
+  expect_identical(genBind("MIRRORTF", "TESTGENE", output = "full"), mirrored)
+  expect_length(urls, 4L)
+})
+
 test_that("project evidence deduplicates experiments and retains missing mappings", {
   experiments <- paste0("SRX", 1001:1004)
   local_mocked_bindings(
-    bindAtlas = function(assembly, regulator, window) {
+    bindAtlas = function(assembly, regulator, window, snapshot) {
       header <- paste(c("Target_genes", "TP53|Average", paste0(experiments, "|HCT_116")), collapse = "\t")
       list(lines = c(header, "CDKN1A\t20\t50\t30\t0\t25"), provenance = list())
     }
@@ -88,7 +130,7 @@ test_that("project evidence deduplicates experiments and retains missing mapping
 })
 
 test_that("temporary metadata failure leaves peak results and can be retried", {
-  local_mocked_bindings(bindAtlas = function(assembly, regulator, window) {
+  local_mocked_bindings(bindAtlas = function(assembly, regulator, window, snapshot) {
     list(lines = c("Target_genes\tYy1|Average\tSRX2101|C2C12", "Tcf4\t30\t30"))
   })
   status <- 503L
