@@ -24,7 +24,7 @@ library(genekitr)
 
 ### Install the V2 preview
 
-Use a separate R project library if you also use the stable release.
+The V2 preview runs ORA in R and GSEA with `fgsea`. Use a separate R project library if you also use the stable release.
 
 <details>
 <summary>Show V2 installation commands</summary>
@@ -104,6 +104,8 @@ gsea <- genGSEA(ranked, geneset = pathways, set_seed = TRUE)
 head(gsea$gsea_df[c("ID", "Description", "NES", "p.adjust")])
 plotGSEA(gsea, plot_type = "bar", label_by = "description")
 ```
+
+With the V2 preview, save the full `gsea` object to reuse its statistics in a pathway table. [Save and redraw a GSEA result](https://reedliu.github.io/genekitr/enrichment.html#save-gsea)
 
 To use GO or Reactome, load a collection with `geneset::getGO()` or `geneset::getReactome()` and check its organism and member ID type before running enrichment.
 
@@ -859,7 +861,7 @@ annotateSnp("rs13475749", org = "mouse")
 
 ### Import enrichment results
 
-Use an `enrichGO()` object from clusterProfiler or a downloaded PANTHER or ShinyGO file. Install `rio` for file import.
+Bring an existing `enrichGO()` object from clusterProfiler, or download a report from PANTHER or ShinyGO. Install `rio` for file import.
 
 ```r
 # ego is your clusterProfiler enrichGO() result.

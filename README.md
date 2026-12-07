@@ -15,7 +15,7 @@ Genekitr helps you follow up candidate genes in R by linking pathway analysis wi
 
 ## Install and try
 
-The task guides use the **Genekitr 2 preview**. Use `BiocManager::install("genekitr")` to install the stable CRAN release.
+The **Genekitr 2 preview** runs ORA in R and GSEA with `fgsea`. `clusterProfiler` is optional for working with its own results. Use `BiocManager::install("genekitr")` to install the stable CRAN release.
 
 ```r
 if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager")
@@ -44,7 +44,7 @@ transId(c("TP53", "BRCA1"), "entrez", org = "human")
 
 | Task | What you get |
 | --- | --- |
-| [Run and compare enrichment](https://reedliu.github.io/genekitr/enrichment.html) | ORA and GSEA tables, contributing genes and pathway comparisons across groups. |
+| [Run and compare enrichment](https://reedliu.github.io/genekitr/enrichment.html) | ORA and GSEA tables, leading-edge genes and pathway comparisons across groups. Save a GSEA result to redraw its pathways. |
 | [Import and plot results](https://reedliu.github.io/genekitr/import-and-plot.html) | Enrichment plots from clusterProfiler, PANTHER or ShinyGO, plus volcano and overlap plots. |
 | [Analyze single-cell data by sample](https://reedliu.github.io/genekitr/single-cell.html) | Sample-level pseudobulk counts, cell-type differential expression and pathway evidence. |
 | [Test correlation in matched samples](https://reedliu.github.io/genekitr/correlation.html) | Gene or assay correlations, sample counts and plots you can compare before and after covariate adjustment. |

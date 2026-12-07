@@ -150,7 +150,7 @@ th[align="right"], td[align="right"] {
 
 # Install the V2 preview {#install-the-v2-preview .unnumbered}
 
-Install the V2 preview and load `genekitr` to run the examples. Use a separate R project library if you also use the stable release.
+Install the V2 preview and load `genekitr` to run the examples. The preview uses `fgsea` for ranked enrichment. Install `clusterProfiler` if you want to run its analyses. Use a separate R project library if you also use the stable release.
 
 ```{r install, eval=FALSE}
 if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager")
@@ -976,7 +976,18 @@ head(gsea$gsea_df[c("Description", "NES", "p.adjust")])
 
 Start with `gsea_df`. Positive and negative `NES` indicate enrichment toward the high and low ends, respectively. `core_enriched_geneID` gives the leading-edge genes driving the score. Pass the full result to `plotGSEA()`.
 
-Genekitr runs weighted, preranked GSEA with `fgseaMultilevel()`. The pathway table uses `p_cutoff` for nominal P values and `q_cutoff` for Storey q values. For repeated plots, `plotGSEA(..., plot_type = "fgsea")` reads the saved statistics.
+Genekitr runs weighted, preranked GSEA with `fgseaMultilevel()`. It calculates `p.adjust` and Storey q values across the tested pathways before applying the reporting cutoffs. `p_cutoff` applies to nominal P values, and `q_cutoff` applies to Storey q values. Use `p.adjust` if your criterion is a Benjamini–Hochberg threshold.
+
+### Save a GSEA result and redraw it later {#save-gsea}
+
+Save the full result to keep the ranking, pathway membership and statistics together. Choose a pathway ID from the result to draw the pathway table with the saved NES, P value and adjusted P value.
+
+```{r save-gsea, eval=FALSE}
+saveRDS(gsea, "gsea.rds")
+saved <- readRDS("gsea.rds")
+pathway <- saved$gsea_df[[1]][1]  # The first column holds pathway IDs.
+plotGSEA(saved, plot_type = "fgsea", show_pathway = pathway)
+```
 
 ## checkEnrich — detect input issues before testing {#checkenrich}
 
@@ -1295,7 +1306,7 @@ p_gsea <- plotGSEA(gsea, plot_type = "classic", show_pathway = "GO:0042254",
 
 </details>
 
-For a summary across several pathways, use `plot_type = "bar"`. The sign of the normalized enrichment score (NES) shows which end of the ranking each pathway favors.
+For a summary across several pathways, use `plot_type = "bar"`. The sign of NES shows which end of the ranking each pathway favors. To draw a pathway table from a Genekitr analysis, reuse the saved `genGSEA()` result. [Save and redraw a GSEA result](enrichment.html#save-gsea)
 
 ## plotExpr — draw tumor and normal expression distributions {#plotexpr}
 
