@@ -1,3 +1,8 @@
+### Development 1.3.0.9043
+- Run ORA with the hypergeometric test and GSEA with fgsea.
+- Reuse saved GSEA statistics for pathway-table plots.
+- Keep clusterProfiler result imports as an optional workflow.
+
 ### Development 1.3.0.9034
 - Run cellDE() directly on single-cell counts with common metadata names and infer clear references and donor designs.
 

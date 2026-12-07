@@ -26,7 +26,7 @@
 #'
 #' @return A plot object for display or export. A summary bar plot shows the normalized
 #'   enrichment score (\code{NES}). A classic plot shows the running score and member
-#'   positions in the ranking.
+#'   positions in the ranking. The \code{fgsea} plot uses the saved statistics.
 #' @seealso \href{https://reedliu.github.io/genekitr/reference.html#plotgsea}{Online function guide}
 #' @export
 #' @examples
@@ -286,40 +286,30 @@ plotGSEA <- function(gsea_list,
 
   #--- fgsea plot ---#
   if (plot_type == "fgsea") {
-    if(is.null(show_pathway)) show_pathway = 3
+    if (is.null(show_pathway)) show_pathway <- 3L
 
-    geneset_list <- geneset %>%
-      split(.[[1]]) %>%
-      lapply("[[", 2)
-    gl1 = gl[,2]
-    names(gl1) = gl[,1]
-    genelist = gl1
-
-    fres <- suppressWarnings(fgsea::fgsea(
-      pathways = geneset_list,
-      stats = genelist
-    ))
-
-    if (is.numeric(show_pathway)) {
-      up_path <- fres %>%
-        dplyr::filter(ES > 0) %>%
-        dplyr::arrange(., pval) %>%
-        dplyr::slice_head(n = show_pathway) %>%
-        dplyr::pull(pathway)
-      down_path <- fres %>%
-        dplyr::filter(ES < 0) %>%
-        dplyr::arrange(., pval) %>%
-        dplyr::slice_head(n = show_pathway) %>%
-        dplyr::pull(pathway)
-      all <- c(up_path, down_path)
-    } else if (any(!show_pathway %in% fres$pathway)) {
-      stop(paste0(show_pathway[!show_pathway %in% fres$pathway], " not in fgsea result!"))
-    } else {
-      all <- show_pathway
+    statistics <- attr(gsea_list, "gsea_statistics", exact = TRUE)
+    if (is.null(statistics)) {
+      # Older and imported results store their statistics in the pathway table.
+      statistics <- data.frame(pathway = gsea_df$ID, ES = gsea_df$enrichmentScore,
+                               NES = gsea_df$NES, pval = gsea_df$pvalue,
+                               padj = gsea_df$p.adjust)
     }
-
-    p <- fgsea::plotGseaTable(geneset_list[all], genelist, fres, render = F) %>%
-      ggplotify::as.ggplot()
+    if (is.numeric(show_pathway)) {
+      by_p <- statistics[order(statistics$pval), , drop = FALSE]
+      up <- utils::head(by_p$pathway[which(by_p$ES > 0)], show_pathway)
+      down <- utils::head(by_p$pathway[which(by_p$ES < 0)], show_pathway)
+      show_pathway <- c(up, down)
+    }
+    if (!length(show_pathway) || any(!show_pathway %in% statistics$pathway)) {
+      stop("Choose a pathway with stored GSEA statistics.", call. = FALSE)
+    }
+    members <- geneset[[1L]] %in% show_pathway
+    pathways <- split(as.character(geneset[[2L]][members]), geneset[[1L]][members])
+    pathways <- lapply(pathways[show_pathway], unique)
+    ranks <- stats::setNames(gl[[2L]], gl[[1L]])
+    p <- fgsea::plotGseaTable(pathways, ranks, statistics,
+                             gseaParam = as.numeric(gsea_list$exponent))
   }
 
   #--- ridge plot ---#

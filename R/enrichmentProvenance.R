@@ -4,6 +4,10 @@ enrichmentProvenance <- function(result, method, geneset, id_type, input, parame
   declared_id <- if (is.list(annotation)) annotation$id_type
   if (!is.null(declared_id)) id_type <- declared_id
   checksum <- function(x) digest::digest(x, algo = "sha256")
+  engine <- if (identical(method, "GSEA")) "fgsea" else "stats"
+  software <- c(genekitr = as.character(utils::packageVersion("genekitr")),
+                qvalue = as.character(utils::packageVersion("qvalue")))
+  software[engine] <- as.character(utils::packageVersion(engine))
   attr(result, "annotation") <- annotation
   attr(result, "enrichment_provenance") <- list(
     method = method,
@@ -15,8 +19,8 @@ enrichmentProvenance <- function(result, method, geneset, id_type, input, parame
     input_sha256 = checksum(input),
     parameters = parameters,
     background = background,
-    software = c(genekitr = as.character(utils::packageVersion("genekitr")),
-                 clusterProfiler = as.character(utils::packageVersion("clusterProfiler")))
+    engine = engine,
+    software = software
   )
   result
 }

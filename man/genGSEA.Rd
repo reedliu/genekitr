@@ -20,13 +20,13 @@ genGSEA(
 entrez, ensembl or symbol. If several ids are mapped to the same gene after
 id conversion (e.g. alias symbols), only the first (highest ranked) one is kept.}
 
-\item{geneset}{Gene set is a two-column data.frame with term id and gene id.
-Please use package \code{geneset} to select available gene set or make new one.}
+\item{geneset}{A collection from \pkg{geneset}, with term membership in
+\code{geneset} and term names in \code{geneset_name}.}
 
 \item{padj_method}{One of "BH", "BY", "bonferroni","fdr","hochberg",
 "holm", "hommel", "none"}
 
-\item{p_cutoff}{Numeric of cutoff for both unadjusted and adjusted pvalue, default is 0.05.}
+\item{p_cutoff}{Maximum nominal P value in the reported table, default is 0.05.}
 
 \item{q_cutoff}{Numeric of cutoff for qvalue, default is 0.05.}
 
@@ -36,10 +36,8 @@ default is 10.}
 \item{max_gset_size}{Numeric of maximal size of each geneset for analyzing,
 default is 500.}
 
-\item{set_seed}{GSEA permutations are performed using random reordering,
-which causes slightly difference results after every time running.
-If user want to get same result every time for same input,
-please set \code{set_seed = TRUE} or \code{set.seed()} prior to running.}
+\item{set_seed}{Use a fixed seed of 1 without changing the caller's random-number state.
+With \code{FALSE}, use the current random-number state.}
 }
 \value{
 A list. Start with \code{gsea_df}, the pathway table. Positive \code{NES}
@@ -51,6 +49,11 @@ A list. Start with \code{gsea_df}, the pathway table. Positive \code{NES}
 \description{
 Use the complete signed ranking to find pathways with genes concentrated at either
 end.
+}
+\details{
+Calculates weighted, preranked GSEA with \code{fgseaMultilevel()}.
+P values are estimated down to \code{1e-10}. The adjusted P values and Storey
+q values use all pathways with an estimated P value before report filtering.
 }
 \examples{
 \donttest{

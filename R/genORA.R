@@ -14,11 +14,10 @@
 #' @param max_gset_size Numeric of maximal size of each geneset for analyzing,
 #'   default is 500.
 #' @param universe Character of background genes. If missing, all genes in
-#' geneset will be used as background.
+#'   the gene sets will be used. A supplied universe is restricted to annotated genes.
 #' @importFrom dplyr pull filter arrange mutate relocate
 #' @importFrom stringr str_split str_to_sentence
 #' @importFrom geneset getEnrichrdb getGO getHgDisease getKEGG getMesh getMsigdb getReactome getWiki
-#' @importFrom clusterProfiler enricher
 #' @importFrom rlang .data
 #'
 #' @return A data frame with one row per reported pathway and group. \code{Count} counts
@@ -26,6 +25,8 @@
 #'   multiple testing. The background and analysis settings are stored in the
 #'   \code{enrichment_provenance} attribute. Use \code{plotEnrich()} to display selected
 #'   rows.
+#' @details Uses a one-sided hypergeometric test. The adjustment includes
+#'   pathways within the size limits that contain at least one selected gene.
 #' @seealso \href{https://reedliu.github.io/genekitr/reference.html#genora}{Online function guide}
 #' @export
 #'
@@ -106,24 +107,28 @@ genORA <- function(id,
 
 
 
-  #--- analyse ---#
+  collection <- enrichmentPathways(geneset)
+  effective_background <- collection$annotated
+  if (is.character(universe)) {
+    supplied <- unique(universe[!is.na(universe) & nzchar(universe)])
+    effective_background <- if (isTRUE(getOption("enrichment_force_universe", FALSE))) {
+      supplied
+    } else {
+      intersect(effective_background, supplied)
+    }
+  } else if (!is.null(universe)) {
+    message("`universe` is not in character and will be ignored...")
+  }
+  pathways <- lapply(collection$pathways, intersect, y = effective_background)
+  sizes <- lengths(pathways)
+  pathways <- pathways[sizes >= min_gset_size & sizes <= max_gset_size]
   run_ora <- function(genes) {
-    suppressMessages(enricher(
-        gene = genes,
-        pvalueCutoff = p_cutoff,
-        qvalueCutoff = q_cutoff,
-        pAdjustMethod = padj_method,
-        universe = universe,
-        minGSSize = min_gset_size,
-        maxGSSize = max_gset_size,
-        TERM2GENE = geneset$geneset,
-        TERM2NAME = geneset$geneset_name
-      ))
+    runORA(genes, pathways, effective_background, geneset$geneset_name,
+           padj_method, p_cutoff, q_cutoff)
   }
   if (is.null(group_list)) {
     ora <- run_ora(id)
-    effective_background <- if (!is.null(ora)) ora@universe
-  }else {
+  } else {
     ## WITH GROUP INFO
     df <- as.data.frame(group_list)
     if(nrow(df) != length(id)) stop('Please check "group_list"! It should have the same length of elements as input id.')
@@ -137,17 +142,14 @@ genORA <- function(id,
         dplyr::mutate(Cluster = .[[1]])
     }
 
-    groups <- df %>%
-      dplyr::select(id, Cluster) %>%
-      split(.$Cluster) %>%
-      lapply(function(x) run_ora(x$id))
-    tested <- Filter(Negate(is.null), groups)
-    effective_background <- if (length(tested)) tested[[1L]]@universe
-    ora <- lapply(groups, as.data.frame) %>%
-      do.call(rbind,.) %>%
-      dplyr::mutate(Cluster = gsub("\\.[^\\.]*$", "", rownames(.), perl=TRUE)) %>%
-      dplyr::relocate(Cluster,.after = ID) %>%
-      `rownames<-`(seq_len(nrow(.)))
+    groups <- split(df$id, df$Cluster)
+    results <- Map(function(ids, label) {
+      result <- run_ora(ids)
+      if (is.null(result) || !nrow(result)) return(NULL)
+      result$Cluster <- label
+      dplyr::relocate(result, Cluster, .after = ID)
+    }, groups, names(groups))
+    ora <- dplyr::bind_rows(results)
   }
 
   #--- post-process ---#

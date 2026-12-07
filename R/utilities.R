@@ -463,19 +463,14 @@ calcFoldEnrich <- function(df) {
   df
 }
 
-get_symbol <- function(id,org){
-  ori_id <- stringr::str_split(id, "\\/") %>% unlist() %>% unique()
-  id_all <- suppressMessages(transId(ori_id, "symbol", org, unique = T))
-
-  new_geneID <- stringr::str_split(id, "\\/") %>%
-    lapply(., function(x) {
-      id_all %>%
-        dplyr::filter(input_id %in% x) %>%
-        dplyr::arrange(match(input_id, x)) %>%
-        dplyr::pull(symbol)
-    }) %>%
-    sapply(., paste0, collapse = "/")
-  return(new_geneID)
+get_symbol <- function(id, org) {
+  genes <- stringr::str_split(id, "/")
+  ids <- unique(unlist(genes, use.names = FALSE))
+  mapped <- suppressMessages(transId(ids, "symbol", org, unique = TRUE))
+  by_id <- split(mapped$symbol, mapped$input_id)
+  vapply(genes, function(term) {
+    paste(unlist(by_id[unique(term)], use.names = FALSE), collapse = "/")
+  }, character(1L))
 }
 
 # keep the same gene order as the input "id" (e.g. "geneID" and "geneID_symbol" columns are aligned)

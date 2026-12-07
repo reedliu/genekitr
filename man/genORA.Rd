@@ -38,7 +38,7 @@ default is 10.}
 default is 500.}
 
 \item{universe}{Character of background genes. If missing, all genes in
-geneset will be used as background.}
+the gene sets will be used. A supplied universe is restricted to annotated genes.}
 }
 \value{
 A data frame with one row per reported pathway and group. \code{Count} counts
@@ -49,6 +49,10 @@ A data frame with one row per reported pathway and group. \code{Count} counts
 }
 \description{
 Find pathways with more selected genes than expected from the eligible background.
+}
+\details{
+Uses a one-sided hypergeometric test. The adjustment includes
+pathways within the size limits that contain at least one selected gene.
 }
 \examples{
 \donttest{

@@ -83,10 +83,6 @@ export(simplifyGO)
 export(simGO)
 export(transId)
 export(transProbe)
-importFrom(clusterProfiler,
-  GSEA,
-  enricher
-)
 importFrom(dplyr,
   all_of,
   arrange,

@@ -41,7 +41,7 @@ is by 'id'.}
 \value{
 A plot object for display or export. A summary bar plot shows the normalized
   enrichment score (\code{NES}). A classic plot shows the running score and member
-  positions in the ranking.
+  positions in the ranking. The \code{fgsea} plot uses the saved statistics.
 }
 \description{
 Use a summary plot to compare pathways or a running-score plot to inspect one pathway

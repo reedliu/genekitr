@@ -1,7 +1,7 @@
 Package: genekitr
 Type: Package
 Title: Gene Analysis Toolkit
-Version: 1.3.0.9042
+Version: 1.3.0.9043
 Authors@R:
     c(person(given = "Yunze",
              family = "Liu",
@@ -17,11 +17,12 @@ LazyData: true
 Depends:
     R (>= 4.0.0)
 Imports:
-    clusterProfiler,
+    BiocParallel,
     curl,
     digest,
     dplyr (>= 1.1.0),
     edgeR,
+    fgsea,
     fst,
     geneset,
     ggplot2 (>= 3.5.0),
@@ -36,6 +37,7 @@ Imports:
     openxlsx,
     parallel,
     patchwork,
+    qvalue,
     stringr,
     stringi,
     survival,
@@ -45,12 +47,10 @@ Imports:
 Suggests:
     testthat (>= 3.0.0),
     AnnotationDbi,
-    BiocParallel,
     DESeq2,
     cowplot,
     ComplexUpset,
     forcats,
-    fgsea,
     GenomicRanges,
     ggplotify,
     ggsci,

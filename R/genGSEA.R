@@ -5,24 +5,21 @@
 #' @param genelist Pre-ranked genelist with decreasing order, gene can be
 #'   entrez, ensembl or symbol. If several ids are mapped to the same gene after
 #'   id conversion (e.g. alias symbols), only the first (highest ranked) one is kept.
-#' @param geneset Gene set is a two-column data.frame with term id and gene id.
-#' Please use package \code{geneset} to select available gene set or make new one.
+#' @param geneset A collection from \pkg{geneset}, with term membership in
+#'   \code{geneset} and term names in \code{geneset_name}.
 #' @param padj_method One of "BH", "BY", "bonferroni","fdr","hochberg",
 #' "holm", "hommel", "none"
-#' @param p_cutoff Numeric of cutoff for both unadjusted and adjusted pvalue, default is 0.05.
+#' @param p_cutoff Maximum nominal P value in the reported table, default is 0.05.
 #' @param q_cutoff Numeric of cutoff for qvalue, default is 0.05.
 #' @param min_gset_size Numeric of minimal size of each geneset for analyzing,
 #'   default is 10.
 #' @param max_gset_size Numeric of maximal size of each geneset for analyzing,
 #'   default is 500.
-#' @param set_seed GSEA permutations are performed using random reordering,
-#' which causes slightly difference results after every time running.
-#' If user want to get same result every time for same input,
-#' please set \code{set_seed = TRUE} or \code{set.seed()} prior to running.
+#' @param set_seed Use a fixed seed of 1 without changing the caller's random-number state.
+#'   With \code{FALSE}, use the current random-number state.
 #' @importFrom dplyr pull filter arrange mutate relocate
 #' @importFrom stringr str_split
 #' @importFrom geneset getEnrichrdb getGO getHgDisease getKEGG getMesh getMsigdb getReactome getWiki
-#' @importFrom clusterProfiler GSEA
 #' @importFrom rlang .data
 #'
 #' @return A list. Start with \code{gsea_df}, the pathway table. Positive \code{NES}
@@ -30,6 +27,9 @@
 #'   bottom. \code{p.adjust} accounts for multiple testing and
 #'   \code{core_enriched_geneID} lists leading-edge genes. Pass the full list to
 #'   \code{plotGSEA()}.
+#' @details Calculates weighted, preranked GSEA with \code{fgseaMultilevel()}.
+#'   P values are estimated down to \code{1e-10}. The adjusted P values and Storey
+#'   q values use all pathways with an estimated P value before report filtering.
 #' @seealso \href{https://reedliu.github.io/genekitr/reference.html#gengsea}{Online function guide}
 #' @export
 #'
@@ -51,6 +51,10 @@ genGSEA <- function(genelist,
                     set_seed = FALSE){
 
   #--- args ---#
+  if (!is.numeric(genelist) || is.complex(genelist) || !is.null(dim(genelist)) ||
+      is.null(names(genelist)) || any(!is.finite(genelist))) {
+    stop("Supply a named numeric ranking with finite scores.", call. = FALSE)
+  }
   id <- as.character(names(genelist))
   if(missing(geneset)) stop('Please provide gene set...\nWe recommend to use package `geneset` to select available gene set or make new one.')
   enrichment_ids <- "unspecified"
@@ -97,7 +101,8 @@ genGSEA <- function(genelist,
   #--- remove duplicated genes after id conversion ---#
   # e.g. alias symbols are mapped to the same entrez id, GSEA does not allow duplicated gene names;
   # genelist is pre-ranked, so the first (highest ranked) one is kept
-  genelist <- genelist[!is.na(names(genelist))]
+  genelist <- sort(genelist[!is.na(names(genelist)) & nzchar(names(genelist))],
+                   decreasing = TRUE)
   if(any(duplicated(names(genelist)))){
     message(sum(duplicated(names(genelist))),
             " gene ids are mapped to the same gene after id conversion, only the first one of each is kept...")
@@ -107,43 +112,49 @@ genGSEA <- function(genelist,
 
 
 
-  #--- analyse ---#
-  fcs <- suppressWarnings(
-    GSEA(
-      geneList = genelist,
-      pvalueCutoff = p_cutoff,
-      pAdjustMethod = padj_method,
-      minGSSize = min_gset_size,
-      maxGSSize = max_gset_size,
-      TERM2GENE = geneset$geneset,
-      TERM2NAME = geneset$geneset_name,
-      exponent = 1,
-      eps  = 0,
-      verbose = FALSE,
-      seed = set_seed
-    ))
-
-
-  #--- post-process ---#
-  if (nrow(as.data.frame(fcs)) == 0) {
-    stop("No terms enriched ...")
-  }else{
-    exponent <- fcs@params[["exponent"]]
-    fcs <- fcs %>%
-      as.data.frame() %>%
-      asEnrich() %>%
-      dplyr::select(-GeneRatio) %>%
-      dplyr::filter(qvalue < q_cutoff)
-    if (nrow(fcs) == 0) stop("No terms enriched after qvalue filtering ...")
+  pathways <- enrichmentPathways(geneset, names(genelist))$pathways
+  # A set that covers the entire ranking has no background for a running-score test.
+  max_size <- min(max_gset_size, length(genelist) - 1L)
+  if (max_size < min_gset_size || length(unique(genelist)) < 2L) {
+    stop("No terms enriched ...", call. = FALSE)
   }
+  if (isTRUE(set_seed)) {
+    seed <- get0(".Random.seed", envir = .GlobalEnv, inherits = FALSE)
+    kind <- RNGkind()
+    on.exit({
+      do.call(RNGkind, as.list(kind))
+      if (!is.null(seed)) {
+        assign(".Random.seed", seed, envir = .GlobalEnv)
+      } else if (exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE)) {
+        rm(".Random.seed", envir = .GlobalEnv)
+      }
+    }, add = TRUE)
+    set.seed(1L, kind = "Mersenne-Twister", normal.kind = "Inversion", sample.kind = "Rejection")
+  }
+  exponent <- 1
+  eps <- 1e-10
+  fit <- as.data.frame(fgsea::fgseaMultilevel(pathways, genelist,
+                                            minSize = min_gset_size, maxSize = max_size,
+                                            eps = eps, gseaParam = exponent,
+                                            BPPARAM = BiocParallel::SerialParam()))
+  fit <- fit[is.finite(fit$pval) & is.finite(fit$NES), , drop = FALSE]
+  padj <- if (padj_method == "BH") fit$padj else stats::p.adjust(fit$pval, padj_method)
+  keep <- fit$pval <= p_cutoff
+  if (!any(keep)) stop("No terms enriched ...", call. = FALSE)
+  q <- enrichmentQvalues(fit$pval)
+  keep <- which(keep & !is.na(q) & q < q_cutoff)
+  if (!length(keep)) stop("No terms enriched after qvalue filtering ...", call. = FALSE)
+  keep <- keep[order(-abs(fit$NES[keep]))]
+  fcs <- gseaResultTable(fit[keep, , drop = FALSE], genelist, geneset$geneset_name,
+                         q[keep], padj[keep])
 
   ## gene ids are kept in the same type as the gene set (e.g. entrez for KEGG/MSigDB, symbol for GO);
   ## for entrez-based gene sets, add "geneID_symbol" for easier interpretation and gene plots in plotEnrich()
   if(!transToSym && !is.null(ens_org)){
     new_fcs <- tryCatch(
       fcs %>%
-        dplyr::mutate(geneID_symbol = get_symbol(geneID, ens_org)) %>%
-        dplyr::relocate(geneID_symbol, .after = geneID),
+        dplyr::mutate(geneID_symbol = get_symbol(core_enriched_geneID, ens_org)) %>%
+        dplyr::relocate(geneID_symbol, .after = core_enriched_geneID),
       error = function(e) fcs
     )
   }else{
@@ -163,21 +174,9 @@ genGSEA <- function(genelist,
     }
   }
 
-  geneAll <- sapply(seq_len(nrow(new_fcs)),function(x){
-    gset_nm <- new_fcs[[1]][x]
-    # gset_gene <- geneset$geneset %>% filter(.[[1]] == gset_nm) %>% pull(2)
-    gset_gene <- geneset$geneset[geneset$geneset[,1] %in% gset_nm,2]
-    ov_genes <- intersect(gset_gene, names(genelist)) %>% paste0(.,collapse = '/')
-    ov_genes_len <- length(ov_genes)
-    return(ov_genes)
-  })
-
-  geneAll_len <- sapply(seq_along(geneAll), function(x){
-    gl <- geneAll[x] %>% strsplit('\\/') %>% unlist() %>% length()
-  })
-
-  new_fcs <- new_fcs %>% dplyr::rename(core_enriched_geneID = geneID, core_enriched_count = Count) %>%
-    mutate(all_enriched_geneID = geneAll, all_enriched_count = geneAll_len)
+  members <- pathways[fit$pathway[keep]]
+  new_fcs$all_enriched_geneID <- vapply(members, paste, collapse = "/", FUN.VALUE = "")
+  new_fcs$all_enriched_count <- lengths(members)
 
   ## save as list
   genelist_df = data.frame(ID = names(genelist), logfc = genelist)
@@ -188,11 +187,16 @@ genGSEA <- function(genelist,
   res <- list(gsea_df = new_fcs, genelist = genelist_df, geneset = new_geneset,  exponent = exponent, org = org)
 
 
+  statistics <- fit[c("pathway", "ES", "NES", "pval")]
+  statistics$padj <- padj
+  attr(res, "gsea_statistics") <- statistics
+
   enrichmentProvenance(
     res, "GSEA", geneset, enrichment_ids, genelist,
     parameters = list(padj_method = padj_method, p_cutoff = p_cutoff, q_cutoff = q_cutoff,
                       min_gset_size = min_gset_size, max_gset_size = max_gset_size,
-                      set_seed = set_seed),
+                      set_seed = set_seed, seed = if (isTRUE(set_seed)) 1L else NULL,
+                      eps = eps, n_perm_simple = 1000L),
     background = list(type = "ranked_list", size = length(genelist))
   )
 
