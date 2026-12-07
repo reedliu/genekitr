@@ -51,6 +51,11 @@ along the gene ranking.
 \dontrun{
 # fit is returned by genGSEA().
 plotGSEA(fit, plot_type = "bar", show_pathway = 5, label_by = "description")
+
+saveRDS(fit, "gsea.rds")
+saved <- readRDS("gsea.rds")
+pathway <- saved$gsea_df[[1]][1]
+plotGSEA(saved, plot_type = "fgsea", show_pathway = pathway)
 }
 }
 \seealso{
