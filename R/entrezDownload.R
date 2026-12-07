@@ -63,11 +63,18 @@ findCachedEntrez <- function(directories, expected = NULL, require_info = FALSE)
 }
 
 downloadEntrezFile <- function(url, path) {
-  old <- options(timeout = min(getOption("timeout", 60), 30))
-  on.exit(options(old))
-  status <- suppressWarnings(utils::download.file(url, path, quiet = TRUE, mode = "wb",
-                                                   method = "libcurl"))
-  if (!identical(status, 0L)) stop("Entrez reference download failed.", call. = FALSE)
+  timeout <- min(getOption("timeout", 60), 30)
+  for (attempt in seq_len(2L)) {
+    handle <- curl::new_handle(timeout = timeout, connecttimeout = min(10, timeout))
+    response <- tryCatch(curl::curl_fetch_disk(url, path, handle), error = identity)
+    failed <- inherits(response, "error")
+    if (!failed && response$status_code == 200L) return(invisible(NULL))
+    unlink(path)
+    if (!failed && !response$status_code %in% c(408L, 500L, 502L, 503L, 504L)) break
+    if (attempt == 1L) Sys.sleep(0.5)
+  }
+  detail <- if (failed) conditionMessage(response) else paste("HTTP", response$status_code)
+  stop("Entrez reference download failed for ", basename(url), ": ", detail, call. = FALSE)
 }
 
 # Check for updates once per R session and reuse a verified local file offline.

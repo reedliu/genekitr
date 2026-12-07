@@ -80,3 +80,24 @@ test_that("published Entrez references verify, reuse and repair the disk cache",
 test_that("shared annotations verify, reuse and repair the complete bundle", {
   test_published_cache(TRUE)
 })
+
+test_that("temporary Entrez download errors retry and permanent errors stop", {
+  path <- tempfile()
+  on.exit(unlink(path))
+  calls <- 0L
+  statuses <- c(503L, 200L, 404L)
+  local_mocked_bindings(curl_fetch_disk = function(url, destfile, handle) {
+    expect_false(file.exists(destfile))
+    calls <<- calls + 1L
+    writeLines(if (statuses[calls] == 200L) "complete" else "partial", destfile)
+    list(status_code = statuses[calls])
+  }, .package = "curl")
+  url <- "https://genekitr-test.invalid/latest.json"
+  downloadEntrezFile(url, path)
+  expect_identical(readLines(path), "complete")
+  expect_identical(calls, 2L)
+  unlink(path)
+  expect_error(downloadEntrezFile(url, path), "HTTP 404")
+  expect_identical(calls, 3L)
+  expect_false(file.exists(path))
+})
