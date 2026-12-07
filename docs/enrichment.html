@@ -1563,7 +1563,9 @@ preview</a></p>
 <div id="genora" class="section level2">
 <h2>genORA — find over-represented pathways</h2>
 <p>Use a selected gene list, the background eligible for selection and a
-matching gene-set collection.</p>
+matching collection from the companion <code>geneset</code> package.
+Check species coverage and gene ID types when choosing a collection. <a href="https://reedliu.github.io/geneset/libraries.html">Gene-set library
+catalog</a></p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">data</span>(<span class="st">&quot;geneList&quot;</span>, <span class="at">package =</span> <span class="st">&quot;genekitr&quot;</span>)</span>
 <span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>gs <span class="ot">&lt;-</span> geneset<span class="sc">::</span><span class="fu">getKEGG</span>(<span class="st">&quot;hsa&quot;</span>)</span>
 <span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>hits <span class="ot">&lt;-</span> <span class="fu">names</span>(geneList)[<span class="fu">abs</span>(geneList) <span class="sc">&gt;</span> <span class="fl">1.5</span>]</span>
@@ -1707,9 +1709,11 @@ list.</p>
 <div id="simplifygo" class="section level2">
 <h2>simplifyGO — reduce redundancy among GO terms</h2>
 <p>Use semantic similarity to choose representative terms for a shorter
-table or plot.</p>
+table or plot. For human GO terms, install the optional dependencies
+with
+<code>BiocManager::install(c(&quot;GOSemSim&quot;, &quot;rrvgo&quot;, &quot;org.Hs.eg.db&quot;))</code>.</p>
 <div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="co"># ego is a human biological-process ORA table from genORA().</span></span>
-<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>short_go <span class="ot">&lt;-</span> <span class="fu">simplifyGO</span>(ego, <span class="at">org =</span> <span class="st">&quot;human&quot;</span>, <span class="at">ont =</span> <span class="st">&quot;bp&quot;</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>short_go <span class="ot">&lt;-</span> <span class="fu">simplifyGO</span>(ego, <span class="at">org =</span> <span class="st">&quot;Hs&quot;</span>, <span class="at">ont =</span> <span class="st">&quot;bp&quot;</span>)</span>
 <span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="fu">plotEnrich</span>(short_go, <span class="at">plot_type =</span> <span class="st">&quot;bar&quot;</span>)</span></code></pre></div>
 <p>The returned data frame contains representative GO terms with their
 statistics. Keep the full ORA table when reviewing individual terms.</p>

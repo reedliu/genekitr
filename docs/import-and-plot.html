@@ -1581,7 +1581,8 @@ pathway table and ranking for <code>plotGSEA()</code>. <a href="https://www.ncbi
 <div id="importpanther" class="section level2">
 <h2>importPanther — import an ORA report from PANTHER</h2>
 <p>Download the PANTHER over-representation report and supply its file
-path.</p>
+path. File import uses <code>rio</code>. Install it with
+<code>install.packages(&quot;rio&quot;)</code>.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>panther <span class="ot">&lt;-</span> <span class="fu">importPanther</span>(<span class="st">&quot;panther_results.txt&quot;</span>)</span>
 <span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">plotEnrich</span>(<span class="fu">head</span>(panther, <span class="dv">10</span>), <span class="at">plot_type =</span> <span class="st">&quot;dot&quot;</span>, <span class="at">stats_metric =</span> <span class="st">&quot;qvalue&quot;</span>)</span></code></pre></div>
 <p>Each row is a term. <code>Count</code> gives the observed member
@@ -1591,7 +1592,8 @@ reference and <code>qvalue</code> gives reported FDR.</p>
 <div id="importshinygo" class="section level2">
 <h2>importShinyGO — import a ShinyGO report</h2>
 <p>Use the ShinyGO export to reuse its pathway results in Genekitr
-plots.</p>
+plots. Install <code>rio</code> with
+<code>install.packages(&quot;rio&quot;)</code> for file import.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>shinygo <span class="ot">&lt;-</span> <span class="fu">importShinyGO</span>(<span class="st">&quot;shinygo_results.csv&quot;</span>)</span>
 <span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">plotEnrich</span>(<span class="fu">head</span>(shinygo, <span class="dv">10</span>), <span class="at">plot_type =</span> <span class="st">&quot;dot&quot;</span>, <span class="at">stats_metric =</span> <span class="st">&quot;qvalue&quot;</span>)</span></code></pre></div>
 <p>Each row gives a pathway, its matching genes, the corresponding

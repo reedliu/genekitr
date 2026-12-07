@@ -15,7 +15,9 @@ Genekitr helps you follow up candidate genes in R by linking pathway analysis wi
 
 ## Install and try
 
-The **Genekitr 2 preview** runs ORA in R and GSEA with `fgsea`. `clusterProfiler` is optional for working with its own results. Use `BiocManager::install("genekitr")` to install the stable CRAN release.
+The **Genekitr 2 preview** runs ORA in R and GSEA with `fgsea`. If you already have `clusterProfiler` results, use `importCP()` to plot them.
+
+For the stable CRAN release, use `BiocManager::install("genekitr")`. [Stable-release guide](https://www.genekitr.fun/)
 
 ```r
 if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager")
@@ -27,11 +29,13 @@ library(genekitr)
 transId(c("TP53", "BRCA1"), "entrez", org = "human")
 ```
 
+Check your installation with `packageVersion("genekitr")`. Follow one gene list from ID conversion to enrichment and Excel export. [Quick Start](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md)
+
 ## Basic
 
 | Task | What you get |
 | --- | --- |
-| [Map IDs and look up genes](https://reedliu.github.io/genekitr/gene-ids.html) | A table linking gene symbols, aliases, IDs or GO and KEGG members, with tools to review ambiguous matches. |
+| [Map IDs and look up genes](https://reedliu.github.io/genekitr/gene-ids.html) | Map symbols, aliases, Entrez, Ensembl and UniProt IDs, plus supported array probes. Look up the genes in GO or KEGG terms. |
 | [Look up RNA expression](https://reedliu.github.io/genekitr/expression.html) | Expression by tissue, cell type or cohort, with plots for tumor and normal samples. |
 | [Look up protein abundance](https://reedliu.github.io/genekitr/protein.html) | Tissue abundance, disease contrasts and paired RNA–protein plots where available. |
 | [Look up variants and associations](https://reedliu.github.io/genekitr/variants.html) | dbSNP annotations, tissue eQTLs, mouse linkage peaks and published GWAS traits. |
@@ -51,6 +55,10 @@ transId(c("TP53", "BRCA1"), "entrez", org = "human")
 | [Analyze survival by gene expression](https://reedliu.github.io/genekitr/survival.html) | Kaplan–Meier curves, numbers at risk and Cox regression estimates. |
 | [Compare tumor molecular profiles](https://reedliu.github.io/genekitr/tumor-profiles.html) | Sample-matched mutation, expression, methylation and copy-number data, plus group effect estimates. |
 | [Inspect regulatory regions and candidate targets](https://reedliu.github.io/genekitr/regulatory-regions.html) | Accessibility, methylation and contact tracks, with a ranked list of candidate target genes. |
+
+## Support
+
+For a bug report, include a minimal example and the output of `sessionInfo()`. [Report an issue](https://github.com/GangLiLab/genekitr/issues) · [V2 changelog](https://github.com/reedliu/genekitr/blob/feat/gene-context-evidence/ChangeLog) · [GPL-3 license](LICENSE.md)
 
 ## Citation
 

@@ -214,6 +214,13 @@ x[c("probe_id", "symbol")]
 
 Join the returned mapping to the original expression table by `probe_id`. Check missing symbols before aggregating probes to genes.
 
+To find a supported human array, look up its name in `Description` and pass the corresponding value from `Platform`.
+
+```{r probe-platforms, eval=FALSE}
+data("hsapiens_probe_platform", package = "genekitr")
+subset(hsapiens_probe_platform, grepl("U133", Description))
+```
+
 ## auditId — review ambiguous matches {#auditid}
 
 Use a reference with stable gene identities to review exact matches and aliases before choosing a mapping.
@@ -949,7 +956,7 @@ Data sources. [TCGA Lung Adenocarcinoma, PanCancer Atlas](https://www.cbioportal
 
 ## genORA — find over-represented pathways {#genora}
 
-Use a selected gene list, the background eligible for selection and a matching gene-set collection.
+Use a selected gene list, the background eligible for selection and a matching collection from the companion `geneset` package. Check species coverage and gene ID types when choosing a collection. [Gene-set library catalog](https://reedliu.github.io/geneset/libraries.html)
 
 ```{r genora, eval=FALSE}
 data("geneList", package = "genekitr")
@@ -1166,11 +1173,11 @@ Use `terms` to see which calls change and `membership_changes` to inspect added 
 
 ## simplifyGO — reduce redundancy among GO terms {#simplifygo}
 
-Use semantic similarity to choose representative terms for a shorter table or plot.
+Use semantic similarity to choose representative terms for a shorter table or plot. For human GO terms, install the optional dependencies with `BiocManager::install(c("GOSemSim", "rrvgo", "org.Hs.eg.db"))`.
 
 ```{r simgo, eval=FALSE}
 # ego is a human biological-process ORA table from genORA().
-short_go <- simplifyGO(ego, org = "human", ont = "bp")
+short_go <- simplifyGO(ego, org = "Hs", ont = "bp")
 plotEnrich(short_go, plot_type = "bar")
 ```
 
@@ -1221,7 +1228,7 @@ Use `type = "go"` for GO ORA, `"other"` for other ORA results, and `"gsea"` for 
 
 ## importPanther — import an ORA report from PANTHER {#importpanther}
 
-Download the PANTHER over-representation report and supply its file path.
+Download the PANTHER over-representation report and supply its file path. File import uses `rio`. Install it with `install.packages("rio")`.
 
 ```{r importpanther, eval=FALSE}
 panther <- importPanther("panther_results.txt")
@@ -1232,7 +1239,7 @@ Each row is a term. `Count` gives the observed member count, `FoldEnrich` gives 
 
 ## importShinyGO — import a ShinyGO report {#importshinygo}
 
-Use the ShinyGO export to reuse its pathway results in Genekitr plots.
+Use the ShinyGO export to reuse its pathway results in Genekitr plots. Install `rio` with `install.packages("rio")` for file import.
 
 ```{r importshinygo, eval=FALSE}
 shinygo <- importShinyGO("shinygo_results.csv")
