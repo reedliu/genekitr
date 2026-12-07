@@ -28,15 +28,8 @@ annotateSnp <- function(rsid, cache_dir = file.path(tools::R_user_dir("genekitr"
     stop("'rsid' must be a character vector.", call. = FALSE)
   }
   hgVersion <- match.arg(hgVersion)
-  org <- mapEnsOrg(tolower(org))
-  if (!org %in% c("hsapiens", "mmusculus")) {
-    stop("SNP annotation is available for human and mouse.", call. = FALSE)
-  }
-  human <- org == "hsapiens"
-  if (!human && hgVersion == "v19") {
-    stop("'hgVersion = \"v19\"' is available for human SNPs only.", call. = FALSE)
-  }
-  assembly <- if (!human) "GRCm39" else if (hgVersion == "v19") "GRCh37" else "GRCh38"
+  assembly <- snpAssembly(org, hgVersion)
+  human <- assembly != "GRCm39"
   site <- if (assembly == "GRCh37") "https://grch37.rest.ensembl.org" else "https://rest.ensembl.org"
   endpoint <- paste0(site, "/vep/", if (human) "human" else "mouse", "/id")
 
@@ -119,6 +112,18 @@ annotateSnp <- function(rsid, cache_dir = file.path(tools::R_user_dir("genekitr"
   result <- do.call(rbind, rows)
   rownames(result) <- NULL
   result
+}
+
+snpAssembly <- function(org, hgVersion) {
+  org <- mapEnsOrg(tolower(org))
+  if (!org %in% c("hsapiens", "mmusculus")) {
+    stop("SNP annotation is available for human and mouse.", call. = FALSE)
+  }
+  human <- org == "hsapiens"
+  if (!human && hgVersion == "v19") {
+    stop("'hgVersion = \"v19\"' is available for human SNPs only.", call. = FALSE)
+  }
+  if (!human) "GRCm39" else if (hgVersion == "v19") "GRCh37" else "GRCh38"
 }
 
 isSnpId <- function(id) {
