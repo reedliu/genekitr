@@ -1,8 +1,12 @@
-<img src="https://github.com/GangLiLab/genekitr/assets/34302878/b7337c2c-076a-46e8-9777-b2dfb742d613" align="right" width="120" alt="Genekitr logo"/>
-
 # genekitr
 
-Genekitr is an R package for following up candidate genes. We built it to connect results from gene lists to pathways and public multi-omics evidence, with source records you can inspect and steps you can rerun.
+<img src="docs/genekitr-hex.png" width="120" align="right" alt="Genekitr hex logo" />
+
+[![CRAN version](https://www.r-pkg.org/badges/version/genekitr)](https://cran.r-project.org/package=genekitr)
+[![V2 preview version](https://img.shields.io/badge/V2%20preview-1.3.0.9042-blue)](https://github.com/reedliu/genekitr/tree/feat/gene-context-evidence)
+[![V2 package checks](https://github.com/reedliu/genekitr/actions/workflows/id-audit.yaml/badge.svg?branch=feat%2Fgene-context-evidence)](https://github.com/reedliu/genekitr/actions/workflows/id-audit.yaml?query=branch%3Afeat%2Fgene-context-evidence)
+
+Genekitr helps you follow up candidate genes in R by linking pathway analysis with public multi-omics evidence you can trace to its source.
 
 ## Install and try
 
