@@ -1608,6 +1608,7 @@ border-left: 3px solid #346682;
 #TOC > ul { margin: 0.3rem 0; }
 code, pre { font-family: "IBM Plex Mono", ui-monospace, monospace; }
 code { font-size: 0.88em; }
+:not(pre) > code { white-space: normal; overflow-wrap: anywhere; }
 pre, div.sourceCode {
 box-sizing: border-box;
 max-width: 100%;
@@ -1621,6 +1622,13 @@ background: #f6f8fa;
 line-height: 1.5;
 }
 div.sourceCode pre { margin: 0; }
+figure, .figure { margin: 1.25rem 0; }
+img {
+display: block;
+max-width: min(100%, 44rem);
+height: auto;
+margin-inline: auto;
+}
 table {
 width: 100%;
 margin: 1rem 0 1.5rem;

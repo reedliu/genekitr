@@ -1,0 +1,75 @@
+# Run from the repository root with Rscript docs/render-task-guides.R.
+# The examples and stylesheet are maintained in docs/reference.Rmd.
+pages <- list(
+  "gene-ids" = c("Map IDs and look up genes", "transid", "geninfo", "transprobe",
+                 "auditid", "scoreid", "compareid"),
+  "expression" = c("Look up RNA expression", "listbiosamples", "genexpr", "plotexpr"),
+  "protein" = c("Look up protein abundance", "genprot", "plotprot"),
+  "variants" = c("Look up variants and associations", "annotatesnp", "genqtl",
+                 "plotqtl", "gengwas", "plotgwas"),
+  "gene-evidence" = c("Review a candidate gene list", "gencontext", "exportxlsx"),
+  "literature" = c("Find papers and explain genes or pathways", "getpubmed",
+                   "setmodel", "explainbio"),
+  "enrichment" = c("Run and compare enrichment", "genora", "gengsea", "checkenrich",
+                   "prepareora", "preparegsea", "compareora", "comparegsea",
+                   "gseapathway", "compareanno", "simplifygo", "exportenrich"),
+  "import-and-plot" = c("Import and plot results", "importcp", "importpanther",
+                        "importshinygo", "asenrich", "plotenrich", "plotupdown",
+                        "plotgsea", "plotvenn", "plotvolcano", "plottheme"),
+  "single-cell" = c("Analyze single-cell data by sample", "cellbulk", "cellde",
+                     "cellenrich"),
+  "correlation" = c("Test correlation in matched samples", "gencor", "plotcor"),
+  "survival" = c("Analyze survival by gene expression", "gensurv", "plotsurv"),
+  "tumor-profiles" = c("Compare tumor molecular profiles", "genmut", "plotmut",
+                       "genmuteffect"),
+  "regulatory-regions" = c("Inspect regulatory regions and candidate targets",
+                            "genregion", "plotregion", "genlink", "plotlink")
+)
+
+render_guides <- function() {
+  docs <- normalizePath("docs", mustWork = TRUE)
+  reference <- readLines(file.path(docs, "reference.Rmd"), encoding = "UTF-8")
+  first_heading <- match("# Install the V2 preview {#install-the-v2-preview .unnumbered}",
+                         reference)
+  header <- reference[seq_len(first_heading - 1L)]
+  header <- header[!grepl("^subtitle: ", header)]
+  header <- sub("number_sections: true", "number_sections: false", header, fixed = TRUE)
+
+  headings <- grep("^#{1,2} .+ \\{#[a-z0-9-]+\\}$", reference)
+  anchors <- sub("^.*\\{#([a-z0-9-]+)\\}$", "\\1", reference[headings])
+  sections <- Map(
+    function(start, end) reference[seq.int(start, end)],
+    headings, c(headings[-1L] - 1L, length(reference))
+  )
+  names(sections) <- anchors
+  nav <- paste(
+    "[Task index](https://github.com/reedliu/genekitr#basic) ·",
+    "[Install the V2 preview](reference.html#install-the-v2-preview)"
+  )
+
+  show_examples <- c("```{r task-examples, include=FALSE}",
+                     "knitr::opts_chunk$set(eval = FALSE)", "```", "")
+
+  input <- tempfile("task-guide-", tmpdir = docs, fileext = ".Rmd")
+  on.exit(unlink(input), add = TRUE)
+  for (slug in names(pages)) {
+    page <- pages[[slug]]
+    anchors <- page[-1L]
+    missing <- setdiff(anchors, names(sections))
+    if (length(missing)) {
+      stop("Unknown reference sections: ", paste(missing, collapse = ", "))
+    }
+
+    page_header <- sub("^title: .*$", sprintf('title: "%s"', page[1L]), header)
+    body <- unlist(sections[anchors], use.names = FALSE)
+    writeLines(enc2utf8(c(page_header, show_examples, nav, "", body)), input, useBytes = TRUE)
+    html <- rmarkdown::render(input, output_file = paste0(slug, ".html"),
+                              envir = new.env(), quiet = TRUE)
+    output <- readLines(html, encoding = "UTF-8")
+    css <- grepl("^code span\\.", output)
+    output[css] <- trimws(output[css], which = "right")
+    writeLines(enc2utf8(output), html, useBytes = TRUE)
+  }
+}
+
+render_guides()

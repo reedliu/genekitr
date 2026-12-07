@@ -67,6 +67,7 @@ a:focus-visible { outline: 2px solid #135d83; outline-offset: 3px; }
 
 code, pre { font-family: "IBM Plex Mono", ui-monospace, monospace; }
 code { font-size: 0.88em; }
+:not(pre) > code { white-space: normal; overflow-wrap: anywhere; }
 
 pre, div.sourceCode {
   box-sizing: border-box;
@@ -83,6 +84,15 @@ pre {
 }
 
 div.sourceCode pre { margin: 0; }
+
+figure, .figure { margin: 1.25rem 0; }
+
+img {
+  display: block;
+  max-width: min(100%, 44rem);
+  height: auto;
+  margin-inline: auto;
+}
 
 table {
   width: 100%;
