@@ -1573,6 +1573,9 @@ matching gene-set collection.</p>
 <code>geneID</code> give the number and identities of selected members.
 Use <code>p.adjust</code> to review statistical evidence after multiple
 testing and <code>plotEnrich()</code> to visualize selected rows.</p>
+<p>The hypergeometric test uses the annotated portion of the supplied
+background and adjusts across eligible terms with at least one selected
+gene.</p>
 </div>
 <div id="gengsea" class="section level2">
 <h2>genGSEA — test pathways along a ranked gene list</h2>
@@ -1587,6 +1590,12 @@ concentrated toward high or low scores.</p>
 respectively. <code>core_enriched_geneID</code> gives the leading-edge
 genes driving the score. Pass the full result to
 <code>plotGSEA()</code>.</p>
+<p>Genekitr runs weighted, preranked GSEA with
+<code>fgseaMultilevel()</code>. The pathway table uses
+<code>p_cutoff</code> for nominal P values and <code>q_cutoff</code> for
+Storey q values. For repeated plots,
+<code>plotGSEA(..., plot_type = &quot;fgsea&quot;)</code> reads the saved
+statistics.</p>
 </div>
 <div id="checkenrich" class="section level2">
 <h2>checkEnrich — detect input issues before testing</h2>

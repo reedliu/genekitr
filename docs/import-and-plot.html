@@ -1548,9 +1548,8 @@ color shows the adjusted P value. Homophilic cell-cell adhesion contains
 Run the import and reproduce this figure in R
 </summary>
 <p>If you already have a clusterProfiler result, start at
-<code>importCP()</code>. To create the demo result, install
-<code>org.Hs.eg.db</code> with
-<code>BiocManager::install(&quot;org.Hs.eg.db&quot;)</code>.</p>
+<code>importCP()</code>. To run the optional clusterProfiler demo, use
+<code>BiocManager::install(c(&quot;clusterProfiler&quot;, &quot;org.Hs.eg.db&quot;))</code>.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(genekitr)</span>
 <span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">data</span>(<span class="st">&quot;deg&quot;</span>, <span class="at">package =</span> <span class="st">&quot;genekitr&quot;</span>)</span>
 <span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>de <span class="ot">&lt;-</span> <span class="fu">subset</span>(deg, <span class="sc">!</span><span class="fu">is.na</span>(entrezid) <span class="sc">&amp;</span> <span class="fu">nzchar</span>(entrezid))</span>

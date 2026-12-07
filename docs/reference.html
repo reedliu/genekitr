@@ -1681,7 +1681,7 @@ font-variant-numeric: tabular-nums;
 examples. Use a separate R project library if you also use the stable
 release.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">requireNamespace</span>(<span class="st">&quot;BiocManager&quot;</span>, <span class="at">quietly =</span> <span class="cn">TRUE</span>)) <span class="fu">install.packages</span>(<span class="st">&quot;BiocManager&quot;</span>)</span>
-<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>BiocManager<span class="sc">::</span><span class="fu">install</span>(<span class="st">&quot;clusterProfiler&quot;</span>, <span class="at">ask =</span> <span class="cn">FALSE</span>, <span class="at">update =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>BiocManager<span class="sc">::</span><span class="fu">install</span>(<span class="fu">c</span>(<span class="st">&quot;edgeR&quot;</span>, <span class="st">&quot;fgsea&quot;</span>, <span class="st">&quot;qvalue&quot;</span>), <span class="at">ask =</span> <span class="cn">FALSE</span>, <span class="at">update =</span> <span class="cn">FALSE</span>)</span>
 <span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">requireNamespace</span>(<span class="st">&quot;remotes&quot;</span>, <span class="at">quietly =</span> <span class="cn">TRUE</span>)) <span class="fu">install.packages</span>(<span class="st">&quot;remotes&quot;</span>)</span>
 <span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>remotes<span class="sc">::</span><span class="fu">install_github</span>(<span class="st">&quot;reedliu/genekitr&quot;</span>, <span class="at">ref =</span> <span class="st">&quot;feat/gene-context-evidence&quot;</span>, <span class="at">upgrade =</span> <span class="st">&quot;never&quot;</span>)</span>
 <span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="fu">library</span>(genekitr)</span></code></pre></div>
@@ -2789,6 +2789,9 @@ matching gene-set collection.</p>
 <code>geneID</code> give the number and identities of selected members.
 Use <code>p.adjust</code> to review statistical evidence after multiple
 testing and <code>plotEnrich()</code> to visualize selected rows.</p>
+<p>The hypergeometric test uses the annotated portion of the supplied
+background and adjusts across eligible terms with at least one selected
+gene.</p>
 </div>
 <div id="gengsea" class="section level2" number="4.2">
 <h2><span class="header-section-number">4.2</span> genGSEA — test
@@ -2804,6 +2807,12 @@ concentrated toward high or low scores.</p>
 respectively. <code>core_enriched_geneID</code> gives the leading-edge
 genes driving the score. Pass the full result to
 <code>plotGSEA()</code>.</p>
+<p>Genekitr runs weighted, preranked GSEA with
+<code>fgseaMultilevel()</code>. The pathway table uses
+<code>p_cutoff</code> for nominal P values and <code>q_cutoff</code> for
+Storey q values. For repeated plots,
+<code>plotGSEA(..., plot_type = &quot;fgsea&quot;)</code> reads the saved
+statistics.</p>
 </div>
 <div id="checkenrich" class="section level2" number="4.3">
 <h2><span class="header-section-number">4.3</span> checkEnrich — detect
@@ -3072,9 +3081,8 @@ color shows the adjusted P value. Homophilic cell-cell adhesion contains
 Run the import and reproduce this figure in R
 </summary>
 <p>If you already have a clusterProfiler result, start at
-<code>importCP()</code>. To create the demo result, install
-<code>org.Hs.eg.db</code> with
-<code>BiocManager::install(&quot;org.Hs.eg.db&quot;)</code>.</p>
+<code>importCP()</code>. To run the optional clusterProfiler demo, use
+<code>BiocManager::install(c(&quot;clusterProfiler&quot;, &quot;org.Hs.eg.db&quot;))</code>.</p>
 <div class="sourceCode" id="cb76"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb76-1"><a href="#cb76-1" tabindex="-1"></a><span class="fu">library</span>(genekitr)</span>
 <span id="cb76-2"><a href="#cb76-2" tabindex="-1"></a><span class="fu">data</span>(<span class="st">&quot;deg&quot;</span>, <span class="at">package =</span> <span class="st">&quot;genekitr&quot;</span>)</span>
 <span id="cb76-3"><a href="#cb76-3" tabindex="-1"></a>de <span class="ot">&lt;-</span> <span class="fu">subset</span>(deg, <span class="sc">!</span><span class="fu">is.na</span>(entrezid) <span class="sc">&amp;</span> <span class="fu">nzchar</span>(entrezid))</span>

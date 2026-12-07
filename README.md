@@ -4,7 +4,7 @@
 
 [![Project status: active](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
 [![CRAN release version](https://www.r-pkg.org/badges/version/genekitr)](https://cran.r-project.org/package=genekitr)
-[![V2 preview version](https://img.shields.io/badge/V2%20preview-1.3.0.9042-blue)](https://github.com/reedliu/genekitr/tree/feat/gene-context-evidence)
+[![V2 preview version](https://img.shields.io/badge/V2%20preview-1.3.0.9043-blue)](https://github.com/reedliu/genekitr/tree/feat/gene-context-evidence)
 [![On CRAN for over five years](https://img.shields.io/badge/on%20CRAN-5%2B%20years-brightgreen)](https://cran.r-project.org/src/contrib/Archive/genekitr/)
 
 [![Platforms: Linux, macOS and Windows](https://img.shields.io/badge/platforms-Linux%20%7C%20macOS%20%7C%20Windows-blue)](https://cran.r-project.org/web/checks/check_results_genekitr.html)
@@ -15,11 +15,11 @@ Genekitr helps you follow up candidate genes in R by linking pathway analysis wi
 
 ## Install and try
 
-The task guides use the **Genekitr 2 preview**. The stable release is available via `install.packages("genekitr")` after installing the Bioconductor dependency below.
+The task guides use the **Genekitr 2 preview**. Use `BiocManager::install("genekitr")` to install the stable CRAN release.
 
 ```r
 if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager")
-BiocManager::install("clusterProfiler", ask = FALSE, update = FALSE)
+BiocManager::install(c("edgeR", "fgsea", "qvalue"), ask = FALSE, update = FALSE)
 if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
 remotes::install_github("reedliu/genekitr", ref = "feat/gene-context-evidence", upgrade = "never")
 

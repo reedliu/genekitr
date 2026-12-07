@@ -18,8 +18,7 @@ Choose one installation. The first five steps cover both versions, with an expor
 
 ```r
 if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager")
-BiocManager::install("clusterProfiler", ask = FALSE, update = FALSE)
-install.packages("genekitr")
+BiocManager::install("genekitr", ask = FALSE, update = FALSE)
 library(genekitr)
 ```
 
@@ -32,7 +31,7 @@ Use a separate R project library if you also use the stable release.
 
 ```r
 if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager")
-BiocManager::install("clusterProfiler", ask = FALSE, update = FALSE)
+BiocManager::install(c("edgeR", "fgsea", "qvalue"), ask = FALSE, update = FALSE)
 install.packages("remotes")
 remotes::install_github("reedliu/genekitr", ref = "feat/gene-context-evidence", upgrade = "never")
 library(genekitr)

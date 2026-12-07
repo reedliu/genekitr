@@ -154,7 +154,7 @@ Install the V2 preview and load `genekitr` to run the examples. Use a separate R
 
 ```{r install, eval=FALSE}
 if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager")
-BiocManager::install("clusterProfiler", ask = FALSE, update = FALSE)
+BiocManager::install(c("edgeR", "fgsea", "qvalue"), ask = FALSE, update = FALSE)
 if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
 remotes::install_github("reedliu/genekitr", ref = "feat/gene-context-evidence", upgrade = "never")
 library(genekitr)
@@ -961,6 +961,8 @@ head(ora[c("Description", "Count", "p.adjust")])
 
 Each result row represents a reported pathway. `Count` and `geneID` give the number and identities of selected members. Use `p.adjust` to review statistical evidence after multiple testing and `plotEnrich()` to visualize selected rows.
 
+The hypergeometric test uses the annotated portion of the supplied background and adjusts across eligible terms with at least one selected gene.
+
 ## genGSEA — test pathways along a ranked gene list {#gengsea}
 
 Use the complete signed gene ranking to look for pathways concentrated toward high or low scores.
@@ -973,6 +975,8 @@ head(gsea$gsea_df[c("Description", "NES", "p.adjust")])
 ```
 
 Start with `gsea_df`. Positive and negative `NES` indicate enrichment toward the high and low ends, respectively. `core_enriched_geneID` gives the leading-edge genes driving the score. Pass the full result to `plotGSEA()`.
+
+Genekitr runs weighted, preranked GSEA with `fgseaMultilevel()`. The pathway table uses `p_cutoff` for nominal P values and `q_cutoff` for Storey q values. For repeated plots, `plotGSEA(..., plot_type = "fgsea")` reads the saved statistics.
 
 ## checkEnrich — detect input issues before testing {#checkenrich}
 
@@ -1174,7 +1178,7 @@ Convert an existing GO result into a dot plot. This example uses the upregulated
 <details class="guide-example">
 <summary>Run the import and reproduce this figure in R</summary>
 
-If you already have a clusterProfiler result, start at `importCP()`. To create the demo result, install `org.Hs.eg.db` with `BiocManager::install("org.Hs.eg.db")`.
+If you already have a clusterProfiler result, start at `importCP()`. To run the optional clusterProfiler demo, use `BiocManager::install(c("clusterProfiler", "org.Hs.eg.db"))`.
 
 ```{r importcp, eval=FALSE}
 library(genekitr)
