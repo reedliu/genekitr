@@ -83,3 +83,45 @@ test_that("merged IDs are requeried on the correct assembly and cached independe
   expect_error(annotateSnp("rs13475749", cache, org = "mouse", hgVersion = "v19"), "human SNPs only")
   expect_error(genInfo("rs429358", org = "rat"), "available for human and mouse")
 })
+
+test_that("parallel SNP replies retain request order and retry only the failed batch", {
+  jobs <- list()
+  retries <- list()
+  ids <- paste0("rs", seq_len(201))
+  mock_reply <- function(id) list(status_code = 200L, content = charToRaw(jsonlite::toJSON(
+    list(snpFixture(id, "GRCh38", "19", 44908684L)), auto_unbox = TRUE)))
+  limited <- FALSE
+  local_mocked_bindings(
+    curl_fetch_multi = function(url, handle, pool, done, fail) {
+      jobs[[length(jobs) + 1L]] <<- list(done = done, fail = fail)
+    },
+    multi_run = function(pool) {
+      jobs[[3L]]$done(mock_reply("rs201"))
+      if (limited) jobs[[2L]]$done(list(status_code = 429L)) else jobs[[2L]]$fail("timeout")
+      jobs[[1L]]$done(mock_reply("rs1"))
+    },
+    .package = "curl"
+  )
+  local_mocked_bindings(snpJson = function(url, body) {
+    retries[[length(retries) + 1L]] <<- body$ids
+    list(snpFixture("rs101", "GRCh38", "19", 44908684L))
+  })
+  records <- querySnpVep(ids, "https://rest.ensembl.org/vep/human/id", "GRCh38")
+  expect_identical(names(records), ids)
+  expect_identical(names(Filter(length, records)), c("rs1", "rs101", "rs201"))
+  expect_identical(retries, list(ids[101:200]))
+  jobs <- list()
+  limited <- TRUE
+  expect_error(querySnpVep(ids, "https://rest.ensembl.org/vep/human/id", "GRCh38"), "HTTP 429")
+  expect_length(retries, 1L)
+})
+
+test_that("SNP feature rows expand multiple consequences in their original order", {
+  rows <- snpResultRow(1L, "rs1", "GRCh38", features = list(
+    list(transcript_id = "ENST1", variant_allele = "A", consequence_terms = list("a", "b")),
+    list(transcript_id = "ENST2", variant_allele = "T", consequence_terms = list("c"))
+  ), feature_type = "transcript")
+  expect_identical(rows$transcript, c("ENST1", "ENST1", "ENST2"))
+  expect_identical(rows$variant_allele, c("A", "A", "T"))
+  expect_identical(rows$consequence, c("a", "b", "c"))
+})

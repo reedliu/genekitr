@@ -36,6 +36,8 @@ Sends rsIDs to Ensembl VEP for annotation and uses the NCBI dbSNP
   RefSNP service to resolve historical human IDs when needed. \code{not_found}
   means that no VEP annotation was available on the selected assembly. A
   resolved ID may still be returned for an unannotated human variant.
+  Large queries send batches concurrently. Cached annotations are reused
+  for the current Ensembl release and reference assembly.
 }
 \examples{
 \donttest{

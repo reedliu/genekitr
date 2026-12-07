@@ -15,6 +15,8 @@
 #'   RefSNP service to resolve historical human IDs when needed. \code{not_found}
 #'   means that no VEP annotation was available on the selected assembly. A
 #'   resolved ID may still be returned for an unannotated human variant.
+#'   Large queries send batches concurrently. Cached annotations are reused
+#'   for the current Ensembl release and reference assembly.
 #' @importFrom rlang %||%
 #' @seealso \href{https://reedliu.github.io/genekitr/reference.html#annotatesnp}{Online function guide}
 #' @export
@@ -109,9 +111,9 @@ annotateSnp <- function(rsid, cache_dir = file.path(tools::R_user_dir("genekitr"
         return(snpResultRow(i, rsid[i], assembly, record$current, variant, release = release))
       }
       do.call(rbind, lapply(seq_along(features), function(j) {
-        do.call(rbind, lapply(features[[j]], function(feature) {
-          snpResultRow(i, rsid[i], assembly, record$current, variant, feature, feature_types[[j]], release)
-        }))
+        if (length(features[[j]])) {
+          snpResultRow(i, rsid[i], assembly, record$current, variant, features[[j]], feature_types[[j]], release)
+        }
       }))
     }))
   })
@@ -128,25 +130,67 @@ isSnpId <- function(id) {
 querySnpVep <- function(ids, endpoint, assembly) {
   records <- stats::setNames(vector("list", length(ids)), ids)
   batches <- split(ids, ceiling(seq_along(ids) / 100))
-  for (batch in batches) {
-    response <- snpJson(endpoint, list(ids = batch))
-    inputs <- vapply(response, function(record) tolower(record$input), character(1))
-    if (any(!inputs %in% batch) ||
-        any(!vapply(response, function(record) identical(record$assembly_name, assembly), logical(1)))) {
-      stop("Unexpected SNP response from Ensembl VEP for ", assembly, ".", call. = FALSE)
+  pool <- if (length(batches) > 1L) curl::new_pool(total_con = 3L, host_con = 3L, multiplex = FALSE)
+  indices <- seq_along(batches)
+  for (wave in split(indices, ceiling(indices / 3L))) {
+    requests <- lapply(batches[wave], function(batch) list(ids = batch))
+    responses <- if (length(wave) == 1L) list(snpJson(endpoint, requests[[1L]])) else
+      snpVepWave(endpoint, requests, pool)
+    for (i in seq_along(wave)) {
+      batch <- batches[[wave[i]]]
+      response <- responses[[i]]
+      inputs <- vapply(response, function(record) tolower(record$input), character(1))
+      if (any(!inputs %in% batch) ||
+          any(!vapply(response, function(record) identical(record$assembly_name, assembly), logical(1)))) {
+        stop("Unexpected SNP response from Ensembl VEP for ", assembly, ".", call. = FALSE)
+      }
+      by_id <- split(response, inputs)
+      records[batch] <- unname(by_id[batch])
     }
-    for (key in batch) records[key] <- list(response[inputs == key])
   }
   records
 }
 
-snpJson <- function(url, body = NULL, allow_missing = FALSE) {
-  handle <- curl::new_handle(timeout = 60, connecttimeout = 15)
+snpVepWave <- function(endpoint, requests, pool) {
+  handles <- lapply(requests, snpHandle)
+  on.exit(invisible(lapply(handles, curl::multi_cancel)))
+  replies <- vector("list", length(handles))
+  for (i in seq_along(handles)) {
+    local({
+      index <- i
+      curl::curl_fetch_multi(endpoint, handle = handles[[index]], pool = pool,
+        done = function(response) replies[[index]] <<- response,
+        fail = function(message) replies[[index]] <<- list(error = message))
+    })
+  }
+  curl::multi_run(pool = pool)
+  status <- vapply(replies, function(response) response$status_code %||% NA_integer_, integer(1L))
+  if (any(status == 429L, na.rm = TRUE)) {
+    stop("Ensembl VEP is rate-limiting SNP queries (HTTP 429). Try again later.", call. = FALSE)
+  }
+  lapply(seq_along(replies), function(i) {
+    # Retry only transient failures, sequentially to reduce pressure on Ensembl.
+    if (is.na(status[i]) || status[i] %in% c(408L, 500L, 502L, 503L, 504L)) {
+      return(snpJson(endpoint, requests[[i]]))
+    }
+    snpDecode(replies[[i]], endpoint, requests[[i]])
+  })
+}
+
+snpHandle <- function(body = NULL) {
+  handle <- curl::new_handle(timeout = 60, connecttimeout = 15, accept_encoding = "")
   curl::handle_setheaders(handle, Accept = "application/json", "Content-Type" = "application/json")
   if (!is.null(body)) {
     curl::handle_setopt(handle, postfields = jsonlite::toJSON(body, auto_unbox = FALSE))
   }
-  response <- curl::curl_fetch_memory(url, handle)
+  handle
+}
+
+snpJson <- function(url, body = NULL, allow_missing = FALSE) {
+  snpDecode(curl::curl_fetch_memory(url, snpHandle(body)), url, body, allow_missing)
+}
+
+snpDecode <- function(response, url, body, allow_missing = FALSE) {
   if (allow_missing && response$status_code == 404L) return(NULL)
   if (response$status_code == 400L && length(body$ids)) {
     detail <- tryCatch(jsonlite::fromJSON(rawToChar(response$content))$error,
@@ -188,17 +232,26 @@ currentSnpId <- function(id, variants) {
 }
 
 snpResultRow <- function(row, input, assembly, current = NULL, variant = list(),
-                         feature = NULL, feature_type = NA_character_, release = NA_integer_,
+                         features = NULL, feature_type = NA_character_, release = NA_integer_,
                          status = "annotated") {
-  consequences <- if (is.null(feature)) variant$most_severe_consequence else
-    unlist(feature$consequence_terms, use.names = FALSE)
+  if (is.null(features)) {
+    consequences <- variant$most_severe_consequence %||% NA_character_
+    field <- function(name) NA_character_
+  } else {
+    terms <- lapply(features, function(feature) {
+      unlist(feature$consequence_terms, use.names = FALSE) %||% NA_character_
+    })
+    consequences <- unlist(terms, use.names = FALSE)
+    index <- rep(seq_along(features), lengths(terms))
+    field <- function(name) vapply(features, function(feature) feature[[name]] %||% NA_character_,
+                                   character(1L))[index]
+  }
   data.frame(input_row = row, input_rsid = input, rsid = current %||% NA_character_,
              assembly = assembly, chromosome = variant$seq_region_name %||% NA_character_,
              start = variant$start %||% NA_integer_, end = variant$end %||% NA_integer_,
              alleles = variant$allele_string %||% NA_character_,
-             variant_allele = feature$variant_allele %||% NA_character_,
-             gene = feature$gene_symbol %||% NA_character_, gene_id = feature$gene_id %||% NA_character_,
-             transcript = feature$transcript_id %||% NA_character_,
-             consequence = consequences %||% NA_character_, ensembl_release = release,
+             variant_allele = field("variant_allele"), gene = field("gene_symbol"),
+             gene_id = field("gene_id"), transcript = field("transcript_id"),
+             consequence = consequences, ensembl_release = release,
              status = status, feature_type = feature_type)
 }
