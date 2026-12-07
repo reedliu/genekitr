@@ -156,6 +156,8 @@ genBind("Yy1", c("Id4", "Tcf4"),
 
 `window` 表示 TSS 上下游各查多少 kb，默认 `1`。ChIP-Atlas 同时提供 `5` 和 `10`。扩大窗口时，可固定同一批实验，查看是否新增峰。
 
+默认窗口优先读取经校验的 ChIP-Atlas 快照。快照缺少所查的调控因子或暂时无法读取时，函数会直接查询源站。`window = 5` 或 `10` 也直接查询源站。如果需要当天源站上可用的实验，设置 `snapshot = FALSE`。
+
 ```{r window}
 genBind("Yy1", c("Tcf4", "Tcf7l2"), cell = "C2C12",
         species = "mouse", window = 5)
@@ -170,4 +172,4 @@ x <- genBind("Yy1", "Tcf4", cell = "C2C12", species = "mouse", output = "full")
 x
 ```
 
-`score` 是该实验在窗口内报告的最高 MACS2 峰分数。打开 `source_url` 可核对实验编号、样本与实验设计。`attr(x, "provenance")` 记录参考组装、窗口大小、下载日期和表文件校验和。要了解扰动后目标基因如何变化，可以再用 `genReg()` 查询响应。 [基因调控指南](genreg.html)
+`score` 是该实验在窗口内报告的最高 MACS2 峰分数。打开 `source_url` 可核对实验编号、样本与实验设计。`attr(x, "provenance")` 记录参考组装、窗口大小、下载日期和表文件校验和。从快照读取时还会保留 `snapshot_version` 和 `snapshot_date`。要了解扰动后目标基因如何变化，可以再用 `genReg()` 查询响应。 [基因调控指南](genreg.html)

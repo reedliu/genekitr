@@ -12,7 +12,7 @@
 
 <meta name="author" content="Yunze" />
 
-<meta name="date" content="2026-12-04" />
+<meta name="date" content="2026-12-07" />
 
 <title>genBind() 查询转录起始位点附近的结合证据</title>
 
@@ -1433,7 +1433,7 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; }
 查询转录起始位点附近的结合证据</h1>
 <h3 class="subtitle">按样本查看 ChIP-Atlas 实验</h3>
 <h4 class="author">Yunze</h4>
-<h4 class="date">2026-12-04</h4>
+<h4 class="date">2026-12-07</h4>
 
 
 <div id="TOC">
@@ -1529,7 +1529,7 @@ ChIP-Atlas 峰。人类查询使用 hg38，小鼠查询使用 mm10。 <a href="h
 <span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">genBind</span>(<span class="st">&quot;TP53&quot;</span>, <span class="st">&quot;CDKN1A&quot;</span>, <span class="at">cell =</span> <span class="st">&quot;HCT 116&quot;</span>)</span></code></pre></div>
 <div data-pagedtable="false">
 <script data-pagedtable-source type="application/json">
-{"columns":[{"label":["regulator"],"name":[1],"type":["chr"],"align":["left"]},{"label":["target"],"name":[2],"type":["chr"],"align":["left"]},{"label":["cell"],"name":[3],"type":["chr"],"align":["left"]},{"label":["experiments"],"name":[4],"type":["int"],"align":["right"]},{"label":["with_peak"],"name":[5],"type":["int"],"align":["right"]},{"label":["status"],"name":[6],"type":["chr"],"align":["left"]}],"data":[{"1":"TP53","2":"CDKN1A","3":"HCT 116","4":"48","5":"39","6":"peak_reported"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+{"columns":[{"label":["regulator"],"name":[1],"type":["chr"],"align":["left"]},{"label":["target"],"name":[2],"type":["chr"],"align":["left"]},{"label":["cell"],"name":[3],"type":["chr"],"align":["left"]},{"label":["experiments"],"name":[4],"type":["int"],"align":["right"]},{"label":["with_peak"],"name":[5],"type":["int"],"align":["right"]},{"label":["status"],"name":[6],"type":["chr"],"align":["left"]}],"data":[{"1":"TP53","2":"CDKN1A","3":"HCT_116","4":"48","5":"39","6":"peak_reported"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
   </script>
 </div>
 <p><code>experiments</code>
@@ -1545,7 +1545,7 @@ ChIP-Atlas 峰。人类查询使用 hg38，小鼠查询使用 mm10。 <a href="h
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">genBind</span>(<span class="st">&quot;TP53&quot;</span>, <span class="st">&quot;CDKN1A&quot;</span>, <span class="at">cell =</span> <span class="st">&quot;HCT 116&quot;</span>, <span class="at">projects =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
 <div data-pagedtable="false">
 <script data-pagedtable-source type="application/json">
-{"columns":[{"label":["regulator"],"name":[1],"type":["chr"],"align":["left"]},{"label":["target"],"name":[2],"type":["chr"],"align":["left"]},{"label":["cell"],"name":[3],"type":["chr"],"align":["left"]},{"label":["experiments"],"name":[4],"type":["int"],"align":["right"]},{"label":["with_peak"],"name":[5],"type":["int"],"align":["right"]},{"label":["status"],"name":[6],"type":["chr"],"align":["left"]},{"label":["unmapped_experiments"],"name":[7],"type":["int"],"align":["right"]},{"label":["projects"],"name":[8],"type":["int"],"align":["right"]},{"label":["projects_with_peak"],"name":[9],"type":["int"],"align":["right"]}],"data":[{"1":"TP53","2":"CDKN1A","3":"HCT 116","4":"48","5":"39","6":"peak_reported","7":"0","8":"15","9":"14"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+{"columns":[{"label":["regulator"],"name":[1],"type":["chr"],"align":["left"]},{"label":["target"],"name":[2],"type":["chr"],"align":["left"]},{"label":["cell"],"name":[3],"type":["chr"],"align":["left"]},{"label":["experiments"],"name":[4],"type":["int"],"align":["right"]},{"label":["with_peak"],"name":[5],"type":["int"],"align":["right"]},{"label":["status"],"name":[6],"type":["chr"],"align":["left"]},{"label":["unmapped_experiments"],"name":[7],"type":["int"],"align":["right"]},{"label":["projects"],"name":[8],"type":["int"],"align":["right"]},{"label":["projects_with_peak"],"name":[9],"type":["int"],"align":["right"]}],"data":[{"1":"TP53","2":"CDKN1A","3":"HCT_116","4":"48","5":"39","6":"peak_reported","7":"0","8":"15","9":"14"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
   </script>
 </div>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">genBind</span>(<span class="st">&quot;Yy1&quot;</span>, <span class="st">&quot;Tcf4&quot;</span>, <span class="at">cell =</span> <span class="st">&quot;C2C12&quot;</span>, <span class="at">species =</span> <span class="st">&quot;mouse&quot;</span>, <span class="at">projects =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
@@ -1580,6 +1580,10 @@ ChIP-Atlas 峰。人类查询使用 hg38，小鼠查询使用 mm10。 <a href="h
 <p><code>window</code> 表示 TSS 上下游各查多少 kb，默认
 <code>1</code>。ChIP-Atlas 同时提供 <code>5</code> 和
 <code>10</code>。扩大窗口时，可固定同一批实验，查看是否新增峰。</p>
+<p>默认窗口优先读取经校验的 ChIP-Atlas
+快照。快照缺少所查的调控因子或暂时无法读取时，函数会直接查询源站。<code>window = 5</code>
+或 <code>10</code> 也直接查询源站。如果需要当天源站上可用的实验，设置
+<code>snapshot = FALSE</code>。</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">genBind</span>(<span class="st">&quot;Yy1&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;Tcf4&quot;</span>, <span class="st">&quot;Tcf7l2&quot;</span>), <span class="at">cell =</span> <span class="st">&quot;C2C12&quot;</span>,</span>
 <span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>        <span class="at">species =</span> <span class="st">&quot;mouse&quot;</span>, <span class="at">window =</span> <span class="dv">5</span>)</span></code></pre></div>
 <div data-pagedtable="false">
@@ -1603,7 +1607,9 @@ ChIP-Atlas 峰。人类查询使用 hg38，小鼠查询使用 mm10。 <a href="h
 <p><code>score</code> 是该实验在窗口内报告的最高 MACS2 峰分数。打开
 <code>source_url</code>
 可核对实验编号、样本与实验设计。<code>attr(x, &quot;provenance&quot;)</code>
-记录参考组装、窗口大小、下载日期和表文件校验和。要了解扰动后目标基因如何变化，可以再用
+记录参考组装、窗口大小、下载日期和表文件校验和。从快照读取时还会保留
+<code>snapshot_version</code> 和
+<code>snapshot_date</code>。要了解扰动后目标基因如何变化，可以再用
 <code>genReg()</code> 查询响应。 <a href="genreg.html">基因调控指南</a></p>
 </div>
 
