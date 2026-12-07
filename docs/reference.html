@@ -1437,6 +1437,7 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; }
 
 <div id="TOC">
 <ul>
+<li><a href="#install-the-v2-preview" id="toc-install-the-v2-preview">Install the V2 preview</a></li>
 <li><a href="#gene-ids-and-annotations" id="toc-gene-ids-and-annotations"><span class="toc-section-number">1</span> Gene IDs and annotations</a>
 <ul>
 <li><a href="#transid" id="toc-transid"><span class="toc-section-number">1.1</span> transId — convert IDs and expand
@@ -1649,17 +1650,25 @@ text-align: right;
 font-variant-numeric: tabular-nums;
 }
 </style>
+<div id="install-the-v2-preview" class="section level1 unnumbered">
+<h1 class="unnumbered">Install the V2 preview</h1>
 <p>Install the V2 preview and load <code>genekitr</code> to run the
-examples. The <a href="https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md">Quick
-Start</a> walks through a complete analysis. To check a function’s
-arguments in RStudio, enter its name with <code>?</code>, for example
-<code>?genExpr</code>.</p>
+examples. Use a separate R project library if you also use the stable
+release.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">requireNamespace</span>(<span class="st">&quot;BiocManager&quot;</span>, <span class="at">quietly =</span> <span class="cn">TRUE</span>)) <span class="fu">install.packages</span>(<span class="st">&quot;BiocManager&quot;</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>BiocManager<span class="sc">::</span><span class="fu">install</span>(<span class="st">&quot;clusterProfiler&quot;</span>, <span class="at">ask =</span> <span class="cn">FALSE</span>, <span class="at">update =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">requireNamespace</span>(<span class="st">&quot;remotes&quot;</span>, <span class="at">quietly =</span> <span class="cn">TRUE</span>)) <span class="fu">install.packages</span>(<span class="st">&quot;remotes&quot;</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>remotes<span class="sc">::</span><span class="fu">install_github</span>(<span class="st">&quot;reedliu/genekitr&quot;</span>, <span class="at">ref =</span> <span class="st">&quot;feat/gene-context-evidence&quot;</span>, <span class="at">upgrade =</span> <span class="st">&quot;never&quot;</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="fu">library</span>(genekitr)</span></code></pre></div>
+<p>To check a function’s arguments in RStudio, enter its name with
+<code>?</code>, for example <code>?genExpr</code>. The Quick Start walks
+through a complete analysis. <a href="https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md">Quick
+Start</a></p>
 <p><strong>Basic</strong> functions retrieve measurements and evidence.
 <strong>Pro</strong> workflows test a question using matched
 measurements or patient follow-up. <a href="#pro-analysis">Correlation
 and survival</a></p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>remotes<span class="sc">::</span><span class="fu">install_github</span>(<span class="st">&quot;reedliu/genekitr&quot;</span>, <span class="at">ref =</span> <span class="st">&quot;feat/gene-context-evidence&quot;</span>, <span class="at">upgrade =</span> <span class="st">&quot;never&quot;</span>)</span>
-<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">library</span>(genekitr)</span></code></pre></div>
+</div>
 <div id="gene-ids-and-annotations" class="section level1" number="1">
 <h1><span class="header-section-number">1</span> Gene IDs and
 annotations</h1>

@@ -118,14 +118,21 @@ th[align="right"], td[align="right"] {
 }
 ```
 
-Install the V2 preview and load `genekitr` to run the examples. The [Quick Start](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md) walks through a complete analysis. To check a function's arguments in RStudio, enter its name with `?`, for example `?genExpr`.
+# Install the V2 preview {#install-the-v2-preview .unnumbered}
 
-**Basic** functions retrieve measurements and evidence. **Pro** workflows test a question using matched measurements or patient follow-up. [Correlation and survival](#pro-analysis)
+Install the V2 preview and load `genekitr` to run the examples. Use a separate R project library if you also use the stable release.
 
 ```{r install, eval=FALSE}
+if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager")
+BiocManager::install("clusterProfiler", ask = FALSE, update = FALSE)
+if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
 remotes::install_github("reedliu/genekitr", ref = "feat/gene-context-evidence", upgrade = "never")
 library(genekitr)
 ```
+
+To check a function's arguments in RStudio, enter its name with `?`, for example `?genExpr`. The Quick Start walks through a complete analysis. [Quick Start](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md)
+
+**Basic** functions retrieve measurements and evidence. **Pro** workflows test a question using matched measurements or patient follow-up. [Correlation and survival](#pro-analysis)
 
 # Gene IDs and annotations {#gene-ids-and-annotations}
 

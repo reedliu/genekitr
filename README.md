@@ -31,25 +31,25 @@ transId(c("TP53", "BRCA1"), "entrez", org = "human")
 
 ## Explore Genekitr 2
 
-Genekitr 2 is in development. The Quick Start includes installation and examples for the GitHub preview. [Install the preview](docs/QUICK_START.md#install-the-v2-preview)
+Genekitr 2 is in development. The online guide includes installation and examples for the GitHub preview. [Install the preview](https://reedliu.github.io/genekitr/reference.html#install-the-v2-preview)
 
 **Basic** functions retrieve data about a gene, tissue or cohort. **Pro** workflows use those measurements to test an association or answer a specific research question.
 
 | V2 preview task | What you get |
 | --- | --- |
-| [Resolve mixed IDs and expand GO or KEGG terms](docs/QUICK_START.md#resolve-mixed-ids-and-expand-gene-sets) | Convert Ensembl IDs, Entrez IDs and aliases in one batch with V2 shared annotation. Get term-to-gene membership. |
-| [Explain genes and pathways](docs/QUICK_START.md#explain-genes-and-pathways-in-chinese) | Use `explainBio()` for a short Chinese explanation beside source annotations, enrichment statistics and contributing genes. |
-| [Look up gene expression in human and mouse](docs/QUICK_START.md#look-up-expression-for-a-gene-list) | Use `genExpr()` to get a data frame of expression across tissues, cell types or cancer cohorts. Choose `output = "full"` for available group statistics. |
-| [Analyze correlation and survival](docs/QUICK_START.md#pro-analyze-correlation-and-survival) | Use `genCor()` for two genes or matched assays. Use `genSurv()` for Kaplan–Meier and Cox analysis and `plotSurv()` for a figure with censor marks and an at-risk table. |
+| [Resolve mixed IDs and expand GO or KEGG terms](https://reedliu.github.io/genekitr/reference.html#transid) | Convert Ensembl IDs, Entrez IDs and aliases in one batch with V2 shared annotation. Get term-to-gene membership. |
+| [Explain genes and pathways](https://reedliu.github.io/genekitr/reference.html#explainbio) | Use `explainBio()` for a short Chinese explanation beside source annotations, enrichment statistics and contributing genes. |
+| [Look up gene expression in human and mouse](https://reedliu.github.io/genekitr/reference.html#genexpr) | Use `genExpr()` to get a data frame of expression across tissues, cell types or cancer cohorts. Choose `output = "full"` for available group statistics. |
+| [Analyze correlation and survival](https://reedliu.github.io/genekitr/reference.html#pro-analysis) | Use `genCor()` for two genes or matched assays. Use `genSurv()` for Kaplan–Meier and Cox analysis and `plotSurv()` for a figure with censor marks and an at-risk table. |
 | [Find upstream regulators](https://reedliu.github.io/genekitr/reference.html#genreg) | Use `genReg()` to compare curated human CollecTRI regulation with GPSAdb perturbation data. |
-| [Prioritize candidate target genes](docs/QUICK_START.md#prioritize-candidate-target-genes-for-a-regulatory-element) | Use `genLink()` and `plotLink()` to compare RefSeq and GENCODE TSS rankings with reported fetal OPC contacts and inspect shared bins. |
-| [Look up variants](docs/QUICK_START.md#annotate-dbsnp-variants) | Get genomic positions, alleles and consequence terms for human or mouse dbSNP rsIDs. |
-| [Check inputs and compare enrichment by cell type](docs/QUICK_START.md#check-inputs-and-trace-cell-type-enrichment) | Inspect gene-set coverage, compare group-specific ORA or GSEA and trace contributing genes to the original DE rows. |
+| [Prioritize candidate target genes](https://reedliu.github.io/genekitr/reference.html#genlink) | Use `genLink()` and `plotLink()` to compare RefSeq and GENCODE TSS rankings with reported fetal OPC contacts and inspect shared bins. |
+| [Look up variants](https://reedliu.github.io/genekitr/reference.html#annotatesnp) | Get genomic positions, alleles and consequence terms for human or mouse dbSNP rsIDs. |
+| [Check inputs and compare enrichment by cell type](https://reedliu.github.io/genekitr/reference.html#checkenrich) | Inspect gene-set coverage, compare group-specific ORA or GSEA and trace contributing genes to the original DE rows. |
 | [Analyze single-cell RNA-seq by sample](https://reedliu.github.io/genekitr/reference.html#cellbulk) | Use `cellBulk()` and `cellDE()` with Seurat or SingleCellExperiment, then trace pathway results with `cellEnrich()` and `genContext()`. |
-| [Look up a gene in public expression atlases](docs/QUICK_START.md#look-up-gene-context) | Retrieve human tissue, cancer cohort or immune-cell expression data from GTEx, TCGA or the Human Protein Atlas. |
-| [Check which assays share samples](docs/QUICK_START.md#check-cross-assay-coverage) | Use `genContext()` to count matched variants, RNA, methylation, copy number and protein by study and sample type. |
-| [Count and export PubMed papers](docs/QUICK_START.md#count-and-export-pubmed-papers) | See counts by year, export a full search to Excel or build a search from a natural-language question using a local model. |
-| [Review and export a candidate list](docs/QUICK_START.md#review-and-export-a-candidate-list) | Resolve mixed IDs, review assay coverage and export evidence with its sources. |
+| [Look up a gene in public expression atlases](https://reedliu.github.io/genekitr/reference.html#gencontext) | Retrieve human tissue, cancer cohort or immune-cell expression data from GTEx, TCGA or the Human Protein Atlas. |
+| [Check which assays share samples](https://reedliu.github.io/genekitr/reference.html#check-cross-assay-coverage) | Use `genContext()` to count matched variants, RNA, methylation, copy number and protein by study and sample type. |
+| [Count and export PubMed papers](https://reedliu.github.io/genekitr/reference.html#getpubmed) | See counts by year, export a full search to Excel or build a search from a natural-language question using a local model. |
+| [Review and export a candidate list](https://reedliu.github.io/genekitr/reference.html#batch-gene-context) | Resolve mixed IDs, review assay coverage and export evidence with its sources. |
 
 ## Citation
 
