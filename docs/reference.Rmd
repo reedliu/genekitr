@@ -570,6 +570,34 @@ genGwas(unique(qtl$rsid), n = 5, output = "full")
 
 Among the published traits for rs174546, the T allele is associated with a lower ratio of omega-3 to total fatty acids in study GCST90301960. Use `study_url` and `pmid` to check the phenotype, population and reported effect. The `p` column keeps the Catalog's scientific notation, including values such as `7e-1217`. Assess a shared genetic signal with regional summary statistics and linkage disequilibrium. [GWAS study GCST90301960](https://www.ebi.ac.uk/gwas/studies/GCST90301960)
 
+## genDis — look up gene–disease associations in large cohorts {#gendis}
+
+Start with a human gene to see which disease associations sequencing studies have reported. Open Targets provides gene-burden results from Genebass, AstraZeneca PheWAS, FinnGen and other projects. Install the optional reader once. The first query downloads and caches the approximate 4 MB release file.
+
+```{r gendis, eval=FALSE}
+install.packages("duckdb")  # One-time setup
+x <- genDis("GIGYF1", disease = "type 2 diabetes", output = "full")
+subset(x, study == "Genebass",
+       select = c(gene, disease_id, study, variant_set, cases, effect, effect_type, p))
+```
+
+<details class="guide-example">
+<summary>Show the Genebass record</summary>
+<pre><code>     gene    disease_id    study variant_set cases     effect effect_type         p
+1  GIGYF1 MONDO_0005148 Genebass        pLoF 24153 0.07326156        beta 1.545e-11</code></pre>
+</details>
+
+Read the effect together with its reported scale. This record gives a beta coefficient for a predicted loss-of-function variant set. Use the cohort, ancestry, study PMID and evidence link to check the model and phenotype. Several projects reuse UK Biobank participants, so check which cohorts contributed before treating two reports as independent. [Genebass study](https://pmc.ncbi.nlm.nih.gov/articles/PMC9903662/)
+
+```{r gendis-batch, eval=FALSE}
+x <- genDis(c("BRCA2", "ENSG00000146830", "675"))
+genDis(disease = "breast cancer")  # Find the phenotype labels and IDs
+attr(x, "queries")
+attr(x, "provenance")
+```
+
+Use the `source` argument to select a data resource. The `study` column identifies the contributing project. Use `no_report` in the query audit to identify pairs with no result in this release. Establishing whether the study tested such a pair requires the original coverage data. Use the variant and eQTL tools in this guide to follow up an individual locus. [Open Targets release](https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/output/evidence_gene_burden/)
+
 ## genMut — match tumor mutations, RNA, methylation and copy number {#genmut}
 
 Use the cancer code and gene symbols to query the cBioPortal TCGA PanCancer Atlas whole-exome profile.

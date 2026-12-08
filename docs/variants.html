@@ -1448,6 +1448,8 @@ and mouse linkage peaks</a></li>
 associations</a></li>
 <li><a href="#plotgwas" id="toc-plotgwas">plotGwas — display the
 reported traits for a variant</a></li>
+<li><a href="#gendis" id="toc-gendis">genDis — look up gene–disease
+associations in large cohorts</a></li>
 </ul>
 </div>
 
@@ -1715,6 +1717,42 @@ GCST90301960</a></p>
 <div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">plotGwas</span>(<span class="fu">genGwas</span>(<span class="st">&quot;rs174546&quot;</span>, <span class="at">n =</span> <span class="dv">8</span>))</span></code></pre></div>
 <p>Each point shows the smallest P value for a trait in the supplied
 table. Counts give the number of supplied records for that trait.</p>
+</div>
+<div id="gendis" class="section level2">
+<h2>genDis — look up gene–disease associations in large cohorts</h2>
+<p>Start with a human gene to see which disease associations sequencing
+studies have reported. Open Targets provides gene-burden results from
+Genebass, AstraZeneca PheWAS, FinnGen and other projects. Install the
+optional reader once. The first query downloads and caches the
+approximate 4 MB release file.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">&quot;duckdb&quot;</span>)  <span class="co"># One-time setup</span></span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">genDis</span>(<span class="st">&quot;GIGYF1&quot;</span>, <span class="at">disease =</span> <span class="st">&quot;type 2 diabetes&quot;</span>, <span class="at">output =</span> <span class="st">&quot;full&quot;</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="fu">subset</span>(x, study <span class="sc">==</span> <span class="st">&quot;Genebass&quot;</span>,</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>       <span class="at">select =</span> <span class="fu">c</span>(gene, disease_id, study, variant_set, cases, effect, effect_type, p))</span></code></pre></div>
+<details class="guide-example">
+<summary>
+Show the Genebass record
+</summary>
+<pre><code>     gene    disease_id    study variant_set cases     effect effect_type         p
+1  GIGYF1 MONDO_0005148 Genebass        pLoF 24153 0.07326156        beta 1.545e-11</code></pre>
+</details>
+<p>Read the effect together with its reported scale. This record gives a
+beta coefficient for a predicted loss-of-function variant set. Use the
+cohort, ancestry, study PMID and evidence link to check the model and
+phenotype. Several projects reuse UK Biobank participants, so check
+which cohorts contributed before treating two reports as independent. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9903662/">Genebass
+study</a></p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">genDis</span>(<span class="fu">c</span>(<span class="st">&quot;BRCA2&quot;</span>, <span class="st">&quot;ENSG00000146830&quot;</span>, <span class="st">&quot;675&quot;</span>))</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="fu">genDis</span>(<span class="at">disease =</span> <span class="st">&quot;breast cancer&quot;</span>)  <span class="co"># Find the phenotype labels and IDs</span></span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="fu">attr</span>(x, <span class="st">&quot;queries&quot;</span>)</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="fu">attr</span>(x, <span class="st">&quot;provenance&quot;</span>)</span></code></pre></div>
+<p>Use the <code>source</code> argument to select a data resource. The
+<code>study</code> column identifies the contributing project. Use
+<code>no_report</code> in the query audit to identify pairs with no
+result in this release. Establishing whether the study tested such a
+pair requires the original coverage data. Use the variant and eQTL tools
+in this guide to follow up an individual locus. <a href="https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/output/evidence_gene_burden/">Open
+Targets release</a></p>
 </div>
 
 
