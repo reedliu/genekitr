@@ -31,18 +31,27 @@
 #'   indicates whether the reported estimate is a beta coefficient or odds
 #'   ratio (OR). Compare effect estimates only for compatible study models
 #'   and populations. Several reports can reuse the same UK Biobank cohort.
-#'   ClinGen links use HGNC IDs. The ClinGen classifications apply to the
-#'   recorded disease and mode of inheritance. Each row keeps its original
-#'   source. If one requested source fails, the available results carry a
-#'   warning and a source status.
+#'   Use Open Targets to find cohort associations. Check ClinGen for expert
+#'   assessment of the same gene, disease and mode of inheritance.
+#'   A \code{Definitive} classification applies to that relationship.
+#'   Assess each specific variant separately using its variant-level evidence,
+#'   for example by reviewing the matching ClinVar record and submissions.
+#'   For ClinGen, \code{no_report} can mean that the pair awaits expert
+#'   review. Use \code{quality = "all"} or the \code{excluded_evidence}
+#'   attribute to check classifications omitted by the default filter.
+#'   If a requested source fails, the other results carry a warning and
+#'   the audit records \code{source_unavailable}.
 #' @seealso \code{\link{genGwas}()}, \code{\link{genQtl}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/variants.html#gendis}{Online function guide}
 #' @examples
 #' \dontrun{
-#' genDis("GIGYF1", disease = "type 2 diabetes")
-#' x <- genDis("BRCA2", output = "full")
-#' x[x$source == "clingen", ]
-#' attr(x, "excluded_evidence")
+#' x <- genDis("GIGYF1", disease = "MONDO_0005148", output = "full")
+#' attr(x, "queries")[c("gene", "source", "status")]
+#' b <- genDis("BRCA2", output = "full")
+#' subset(b, source == "clingen",
+#'        select = c(gene, disease, classification, inheritance, evidence_url))
+#' m <- genDis("MLH1", source = "clingen")
+#' attr(m, "excluded_evidence")
 #' }
 #' @export
 genDis <- function(gene = NULL, disease = NULL, source = c("opentargets", "clingen"),

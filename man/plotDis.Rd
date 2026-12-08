@@ -35,11 +35,14 @@ In the matrix, a filled circle indicates a reported association
   participants. In the forest plot, each point and interval retains the
   reported study and analysis. The plot includes finite positive odds
   ratios with complete intervals. Review the variant set, cohort and
-  ancestry before comparing effects.
+  ancestry before comparing effects. Use evidence from the same source
+  and analysis type for a like-for-like plot. ClinGen classifications
+  and modes of inheritance are available in the underlying
+  \code{genDis()} table.
 }
 \examples{
 \dontrun{
-x <- genDis("GIGYF1", output = "full")
+x <- genDis("GIGYF1", source = "opentargets", output = "full")
 plotDis(x, n = Inf)
 plotDis(x, type = "forest", disease = "MONDO_0005148")
 }
