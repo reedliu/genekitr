@@ -1559,8 +1559,27 @@ the same rsID.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>qtl <span class="ot">&lt;-</span> <span class="fu">genQtl</span>(<span class="st">&quot;FADS1&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;Liver&quot;</span>, <span class="st">&quot;Whole Blood&quot;</span>), <span class="at">rsid =</span> <span class="st">&quot;rs174546&quot;</span>,</span>
 <span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>              <span class="at">output =</span> <span class="st">&quot;full&quot;</span>)</span>
 <span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>gwas <span class="ot">&lt;-</span> <span class="fu">genGwas</span>(<span class="fu">unique</span>(qtl<span class="sc">$</span>rsid), <span class="at">n =</span> <span class="dv">5</span>, <span class="at">output =</span> <span class="st">&quot;full&quot;</span>)</span>
-<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>qtl</span>
-<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>gwas</span></code></pre></div>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>qtl[<span class="fu">c</span>(<span class="st">&quot;gene&quot;</span>, <span class="st">&quot;tissue&quot;</span>, <span class="st">&quot;rsid&quot;</span>, <span class="st">&quot;effect_allele&quot;</span>, <span class="st">&quot;nes&quot;</span>, <span class="st">&quot;p&quot;</span>)]</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>gwas[<span class="fu">c</span>(<span class="st">&quot;rsid&quot;</span>, <span class="st">&quot;allele&quot;</span>, <span class="st">&quot;trait&quot;</span>, <span class="st">&quot;p&quot;</span>, <span class="st">&quot;study&quot;</span>)]</span></code></pre></div>
+<details class="guide-example">
+<summary>
+Show GTEx tissue effects
+</summary>
+<pre><code>   gene      tissue     rsid effect_allele       nes           p
+1 FADS1       Liver rs174546             T -0.383586 4.58033e-06
+2 FADS1 Whole Blood rs174546             T  0.191449 1.56610e-06</code></pre>
+</details>
+<details class="guide-example">
+<summary>
+Show GWAS associations
+</summary>
+<pre><code>      rsid allele                                                   trait       p        study
+1 rs174546      T       Ratio of omega-3 fatty acids to total fatty acids 7e-1217 GCST90301960
+2 rs174546      T Ratio of 22:6 docosahexaenoic acid to total fatty acids  3e-674 GCST90301956
+3 rs174546      T        Lysophosphatidylethanolamine_22:4_[M-H]1- levels  5e-284 GCST90060164
+4 rs174546      T             Lysophosphatidylcholine_20:4_[M+H]1+ levels  3e-261 GCST90060167
+5 rs174546      T              Phosphatidylcholines (18:0/20:4) (Model 1)  1e-256 GCST90830201</code></pre>
+</details>
 <p>Read the effect allele and tissue in the eQTL table. In the GWAS,
 rs174546-T is associated with a lower ratio of omega-3 to total fatty
 acids in study GCST90301960. Use <code>annotateSnp()</code> for assembly
@@ -1575,7 +1594,19 @@ study</a></p>
 annotations. Choose the human assembly with <code>hgVersion</code> or
 use <code>org = &quot;mouse&quot;</code> for the GRCm39 lookup.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">annotateSnp</span>(<span class="st">&quot;rs429358&quot;</span>, <span class="at">hgVersion =</span> <span class="st">&quot;v38&quot;</span>)</span>
-<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>x[<span class="fu">c</span>(<span class="st">&quot;rsid&quot;</span>, <span class="st">&quot;assembly&quot;</span>, <span class="st">&quot;chromosome&quot;</span>, <span class="st">&quot;start&quot;</span>, <span class="st">&quot;gene&quot;</span>, <span class="st">&quot;consequence&quot;</span>, <span class="st">&quot;status&quot;</span>)]</span></code></pre></div>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">head</span>(x[<span class="fu">c</span>(<span class="st">&quot;rsid&quot;</span>, <span class="st">&quot;assembly&quot;</span>, <span class="st">&quot;chromosome&quot;</span>, <span class="st">&quot;start&quot;</span>, <span class="st">&quot;gene&quot;</span>, <span class="st">&quot;consequence&quot;</span>, <span class="st">&quot;status&quot;</span>)])</span></code></pre></div>
+<details class="guide-example">
+<summary>
+Show the first six transcript records
+</summary>
+<pre><code>       rsid assembly chromosome    start   gene             consequence    status
+1  rs429358   GRCh38         19 44908684   APOE        missense_variant annotated
+2  rs429358   GRCh38         19 44908684 TOMM40 downstream_gene_variant annotated
+3  rs429358   GRCh38         19 44908684 TOMM40 downstream_gene_variant annotated
+4  rs429358   GRCh38         19 44908684   APOE        missense_variant annotated
+5  rs429358   GRCh38         19 44908684 TOMM40 downstream_gene_variant annotated
+6  rs429358   GRCh38         19 44908684   APOE        missense_variant annotated</code></pre>
+</details>
 <p>A variant can span several rows when it has multiple reported
 consequences. Read <code>status</code> before interpreting an empty
 field. The <code>rsid</code> column gives the resolved ID.</p>

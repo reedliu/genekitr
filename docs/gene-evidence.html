@@ -1569,6 +1569,16 @@ call uses GTEx for human or the immune atlas for mouse. Use the same
 study, tissue, cell and species names as in <code>genExpr()</code>.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">genContext</span>(<span class="st">&quot;CD274&quot;</span>)</span>
 <span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">genContext</span>(<span class="st">&quot;CD274&quot;</span>, <span class="at">study =</span> <span class="st">&quot;SKCM&quot;</span>)</span></code></pre></div>
+<details class="guide-example">
+<summary>
+Show the CD274 output for the default atlas
+</summary>
+<pre><code>Gene context | CD274
+  RNA
+    GTEx v8 | Separate query | Available
+
+1 row in $evidence, with source links where available.</code></pre>
+</details>
 <p>Printing a result prioritizes the broadest same-sample measurements
 in each study and sample type. Use <code>x$evidence</code> for the full
 table and its <code>source_url</code> column, and

@@ -1663,6 +1663,16 @@ signed ranking.</p>
 <span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>sets <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">term =</span> <span class="fu">c</span>(<span class="st">&quot;T1&quot;</span>, <span class="st">&quot;T2&quot;</span>), <span class="at">gene =</span> <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>))</span>
 <span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>cell_fit <span class="ot">&lt;-</span> <span class="fu">cellEnrich</span>(de, sets, <span class="at">scope =</span> <span class="st">&quot;all_tested&quot;</span>, <span class="at">min_gset_size =</span> <span class="dv">1</span>)</span>
 <span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>cell_fit<span class="sc">$</span>drivers</span></code></pre></div>
+<details class="guide-example">
+<summary>
+Show output
+</summary>
+<div data-pagedtable="false">
+<script data-pagedtable-source type="application/json">
+{"columns":[{"label":["group"],"name":[1],"type":["chr"],"align":["left"]},{"label":["term_id"],"name":[2],"type":["chr"],"align":["left"]},{"label":["gene_id"],"name":[3],"type":["chr"],"align":["left"]},{"label":["input_row_id"],"name":[4],"type":["int"],"align":["right"]},{"label":["input_id"],"name":[5],"type":["chr"],"align":["left"]},{"label":["mapping_status"],"name":[6],"type":["chr"],"align":["left"]},{"label":["effect"],"name":[7],"type":["dbl"],"align":["right"]},{"label":["p_adjust_gene"],"name":[8],"type":["dbl"],"align":["right"]}],"data":[{"1":"NK","2":"T1","3":"A","4":"1","5":"A","6":"as_supplied","7":"1.2","8":"0.01"},{"1":"T","2":"T2","3":"B","4":"4","5":"B","6":"as_supplied","7":"1.4","8":"0.02"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</details>
 <p>Use <code>results</code> to select a term, <code>drivers</code> to
 find the source DE rows behind it, and <code>row_audit</code> to see
 mapping and exclusion decisions. Follow a single gene with

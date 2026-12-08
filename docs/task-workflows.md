@@ -27,6 +27,15 @@ plotExpr("TFAP2A", atlas = "toil", study = "LUAD",
          group = c("tumor", "tcga_normal", "gtex_normal"))
 ```
 
+<details class="guide-example">
+<summary>Show the full Toil summary</summary>
+<pre><code>gene group cohort         sample_type expression    q25     q75   n donors
+1 TFAP2A  LUAD   TCGA       Primary Tumor      2.173  1.008  3.2450 513    513
+2 TFAP2A  LUAD   TCGA     Recurrent Tumor      2.174  1.835  2.5130   2      2
+3 TFAP2A  LUAD   TCGA Solid Tissue Normal     -1.283 -2.114 -0.5125  59     59
+4 TFAP2A  Lung   GTEx       Normal Tissue     -1.392 -2.178 -0.4131 288    266</code></pre>
+</details>
+
 The plot compares these three groups from the full table on the Toil scale, `log2(TPM + 0.001)`.
 
 | Group in the plot | Samples | TFAP2A median |
@@ -57,9 +66,26 @@ A gene-level eQTL result and a GWAS trait can be connected through a variant. `g
 qtl <- genQtl("FADS1", c("Liver", "Whole Blood"), rsid = "rs174546",
               output = "full")
 gwas <- genGwas(unique(qtl$rsid), n = 5, output = "full")
-qtl
-gwas
+qtl[c("gene", "tissue", "rsid", "effect_allele", "nes", "p")]
+gwas[c("rsid", "allele", "trait", "p", "study")]
 ```
+
+<details class="guide-example">
+<summary>Show GTEx tissue effects</summary>
+<pre><code>   gene      tissue     rsid effect_allele       nes           p
+1 FADS1       Liver rs174546             T -0.383586 4.58033e-06
+2 FADS1 Whole Blood rs174546             T  0.191449 1.56610e-06</code></pre>
+</details>
+
+<details class="guide-example">
+<summary>Show GWAS associations</summary>
+<pre><code>      rsid allele                                                   trait       p        study
+1 rs174546      T       Ratio of omega-3 fatty acids to total fatty acids 7e-1217 GCST90301960
+2 rs174546      T Ratio of 22:6 docosahexaenoic acid to total fatty acids  3e-674 GCST90301956
+3 rs174546      T        Lysophosphatidylethanolamine_22:4_[M-H]1- levels  5e-284 GCST90060164
+4 rs174546      T             Lysophosphatidylcholine_20:4_[M+H]1+ levels  3e-261 GCST90060167
+5 rs174546      T              Phosphatidylcholines (18:0/20:4) (Model 1)  1e-256 GCST90830201</code></pre>
+</details>
 
 Read the effect allele and tissue in the eQTL table. In the GWAS, rs174546-T is associated with a lower ratio of omega-3 to total fatty acids in study GCST90301960. Use `annotateSnp()` for assembly and allele checks. To test whether the tissue expression and trait share an underlying signal, take regional summary statistics and linkage disequilibrium into a colocalization analysis. [GWAS study](https://www.ebi.ac.uk/gwas/studies/GCST90301960)
 
@@ -84,9 +110,18 @@ A gene search is easier to review when the exact query, articles and yearly coun
 ```r
 x <- getPubmed("TP53", "glioblastoma", num = 10, trend = TRUE)
 x$TP53$query
-head(x$TP53$papers)
+head(x$TP53$papers[c("pmid", "journal", "year")], 4)
 x$TP53$plot
 ```
+
+<details class="guide-example">
+<summary>Show the first four PubMed records</summary>
+<pre><code>      pmid                        journal year
+1 18772890                         Nature 2008
+2 36544023                         Nature 2023
+3 38821638 Clinics in laboratory medicine 2024
+4 30343896                           Cell 2018</code></pre>
+</details>
 
 The query shows what PubMed received. In this example both `TP53` and `glioblastoma` must appear in the title or abstract. The paper table includes the PMID, year and abstract for screening. The plot counts indexed publications by year. `num` limits the table you see. To review all matches, rerun with `excel = "tp53-glioblastoma.xlsx"`. Use PMIDs to read the study design and match the model or disease to your question. Set up the local model if you want to start with a natural-language query or request an explanation in Chinese. [Local model setup](#setmodel)
 
@@ -177,9 +212,16 @@ The nearest gene can differ from the gene prioritized by a contact track. `genRe
 ```r
 locus <- genRegion("chr10:112945000-113031000", flank = 0, cell = "OPC")
 links <- genLink(locus)
-subset(links, element == "EH38E2925636",
+subset(as.data.frame(links), element == "EH38E2925636",
        select = c(gene, contact, priority, priority_gencode, tss_sensitive))
 plotLink(links, element = "EH38E2925636", annotation = "gencode")
 ```
+
+<details class="guide-example">
+<summary>Show candidate genes and priorities</summary>
+<pre><code>gene   contact priority priority_gencode tss_sensitive
+267       TCF7L2  Recorded        1                1          TRUE
+268 LOC124902502 No record        2                1          TRUE</code></pre>
+</details>
 
 For this fetal OPC element, RefSeq places TCF7L2 first through contact evidence. With GENCODE, a nearby lncRNA has a TSS in the same 2 kb contact bin and shares first priority. Check the bin coordinates and annotation version in the result. Carry both transcripts into an element perturbation follow-up and preserve the region and gene models for reproducibility. [Fetal neocortex study](https://doi.org/10.1038/s41586-026-10987-6)

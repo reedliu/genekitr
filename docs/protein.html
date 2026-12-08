@@ -1570,6 +1570,17 @@ in CPTAC. Choose <code>&quot;LUAD&quot;</code> for lung adenocarcinoma,
 <code>&quot;GBM&quot;</code> for glioblastoma.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">genProt</span>(<span class="fu">c</span>(<span class="st">&quot;CD274&quot;</span>, <span class="st">&quot;B2M&quot;</span>, <span class="st">&quot;JAK1&quot;</span>, <span class="st">&quot;EGFR&quot;</span>), <span class="at">study =</span> <span class="st">&quot;LUAD&quot;</span>)</span>
 <span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">with</span>(x, <span class="fu">table</span>(gene, <span class="at">paired =</span> <span class="fu">is.finite</span>(rna) <span class="sc">&amp;</span> <span class="fu">is.finite</span>(protein)))</span></code></pre></div>
+<details class="guide-example">
+<summary>
+Show paired sample counts
+</summary>
+<pre><code>       paired
+gene    FALSE TRUE
+  B2M       0  110
+  CD274    14   96
+  EGFR      0  110
+  JAK1      0  110</code></pre>
+</details>
 <p>Each row represents one gene and sample. <code>protein</code> gives
 the source log2 abundance ratio and <code>rna</code> gives expression on
 the cohort’s published scale. A measured zero remains zero. Unavailable

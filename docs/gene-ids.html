@@ -1602,6 +1602,15 @@ review which inputs lack a mapping.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">transId</span>(<span class="fu">c</span>(<span class="st">&quot;TP53&quot;</span>, <span class="st">&quot;672&quot;</span>, <span class="st">&quot;ENSG00000146648&quot;</span>),</span>
 <span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>        <span class="fu">c</span>(<span class="st">&quot;symbol&quot;</span>, <span class="st">&quot;entrez&quot;</span>), <span class="at">org =</span> <span class="st">&quot;human&quot;</span>, <span class="at">keepNA =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">transId</span>(<span class="st">&quot;hsa04110&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;symbol&quot;</span>, <span class="st">&quot;entrez&quot;</span>), <span class="at">addinfo =</span> <span class="cn">TRUE</span>))</span></code></pre></div>
+<details class="guide-example">
+<summary>
+Show mixed-ID output
+</summary>
+<pre><code>         input_id symbol entrezid
+1            TP53   TP53     7157
+2             672  BRCA1      672
+3 ENSG00000146648   EGFR     1956</code></pre>
+</details>
 <p>The returned table keeps <code>input_id</code> beside the converted
 IDs. Repeated inputs across rows can have multiple matches. In a pathway
 lookup, <code>gene_id</code> is the original member ID and
@@ -1614,38 +1623,89 @@ adds the available functional summary.</p>
 <code>fields = &quot;all&quot;</code> to inspect the additional annotations
 supplied by the selected reference.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">genInfo</span>(<span class="fu">c</span>(<span class="st">&quot;TP53&quot;</span>, <span class="st">&quot;ENSG00000012048&quot;</span>, <span class="st">&quot;1956&quot;</span>), <span class="at">org =</span> <span class="st">&quot;human&quot;</span>)</span>
-<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>x[<span class="fu">c</span>(<span class="st">&quot;input_id&quot;</span>, <span class="st">&quot;symbol&quot;</span>, <span class="st">&quot;gene_biotype&quot;</span>, <span class="st">&quot;chr&quot;</span>, <span class="st">&quot;start&quot;</span>, <span class="st">&quot;end&quot;</span>, <span class="st">&quot;strand&quot;</span>)]</span>
-<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="fu">genInfo</span>(<span class="st">&quot;rs429358&quot;</span>)</span></code></pre></div>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>x[<span class="fu">c</span>(<span class="st">&quot;input_id&quot;</span>, <span class="st">&quot;symbol&quot;</span>, <span class="st">&quot;gene_biotype&quot;</span>, <span class="st">&quot;chr&quot;</span>, <span class="st">&quot;start&quot;</span>, <span class="st">&quot;end&quot;</span>, <span class="st">&quot;strand&quot;</span>)]</span></code></pre></div>
+<details class="guide-example">
+<summary>
+Show gene annotation output
+</summary>
+<pre><code>         input_id symbol   gene_biotype chr    start      end strand
+1            TP53   TP53 protein_coding  17  7661779  7687546     -1
+2 ENSG00000012048  BRCA1 protein_coding  17 43044292 43170245     -1
+3            1956   EGFR protein_coding   7 55018820 55211628      1</code></pre>
+</details>
 <p>The gene table has the input ID, matched gene and coordinates for the
 selected reference. For human, <code>hgVersion = &quot;v19&quot;</code> selects
 GRCh37. Submit lowercase rsIDs in a separate call to get variant alleles
 and consequences.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>snp <span class="ot">&lt;-</span> <span class="fu">genInfo</span>(<span class="st">&quot;rs429358&quot;</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>snp[<span class="fu">c</span>(<span class="st">&quot;rsid&quot;</span>, <span class="st">&quot;assembly&quot;</span>, <span class="st">&quot;chromosome&quot;</span>, <span class="st">&quot;start&quot;</span>, <span class="st">&quot;gene&quot;</span>, <span class="st">&quot;consequence&quot;</span>)]</span></code></pre></div>
+<details class="guide-example">
+<summary>
+Show rs429358 output
+</summary>
+<pre><code>      rsid assembly chromosome    start   gene             consequence
+1 rs429358   GRCh38         19 44908684   APOE        missense_variant
+2 rs429358   GRCh38         19 44908684 TOMM40 downstream_gene_variant
+3 rs429358   GRCh38         19 44908684   APOE downstream_gene_variant
+4 rs429358   GRCh38         19 44908684   APOE          intron_variant
+5 rs429358   GRCh38         19 44908684  APOC1   upstream_gene_variant
+6 rs429358   GRCh38         19 44908684   APOE     3_prime_UTR_variant</code></pre>
+</details>
 </div>
 <div id="transprobe" class="section level2">
 <h2>transProbe — map array probes</h2>
 <p>Use this to add gene IDs to a microarray expression table. Select the
 platform if you know it and check the console’s detected platform if you
 omit it.</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">transProbe</span>(<span class="fu">c</span>(<span class="st">&quot;202763_at&quot;</span>, <span class="st">&quot;201746_at&quot;</span>), <span class="st">&quot;symbol&quot;</span>, <span class="at">org =</span> <span class="st">&quot;human&quot;</span>)</span>
-<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>x[<span class="fu">c</span>(<span class="st">&quot;probe_id&quot;</span>, <span class="st">&quot;symbol&quot;</span>)]</span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">transProbe</span>(<span class="fu">c</span>(<span class="st">&quot;202763_at&quot;</span>, <span class="st">&quot;201746_at&quot;</span>), <span class="st">&quot;symbol&quot;</span>, <span class="at">org =</span> <span class="st">&quot;human&quot;</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>x[<span class="fu">c</span>(<span class="st">&quot;probe_id&quot;</span>, <span class="st">&quot;symbol&quot;</span>)]</span></code></pre></div>
+<details class="guide-example">
+<summary>
+Show probe mapping output
+</summary>
+<pre><code>   probe_id symbol
+2 202763_at  CASP3
+1 201746_at   TP53</code></pre>
+</details>
 <p>Join the returned mapping to the original expression table by
 <code>probe_id</code>. Check missing symbols before aggregating probes
 to genes.</p>
 <p>To find a supported human array, look up its name in
 <code>Description</code> and pass the corresponding value from
 <code>Platform</code>.</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">data</span>(<span class="st">&quot;hsapiens_probe_platform&quot;</span>, <span class="at">package =</span> <span class="st">&quot;genekitr&quot;</span>)</span>
-<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="fu">subset</span>(hsapiens_probe_platform, <span class="fu">grepl</span>(<span class="st">&quot;U133&quot;</span>, Description))</span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">data</span>(<span class="st">&quot;hsapiens_probe_platform&quot;</span>, <span class="at">package =</span> <span class="st">&quot;genekitr&quot;</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="fu">subset</span>(hsapiens_probe_platform, <span class="fu">grepl</span>(<span class="st">&quot;U133&quot;</span>, Description))</span></code></pre></div>
+<details class="guide-example">
+<summary>
+Show supported U133 platforms
+</summary>
+<pre><code>                  Platform                                 Description         Bioc_anno
+3            affy_hg_u133a                   Affymetrix HG-U133A Array        hgu133a.db
+4          affy_hg_u133a_2                 Affymetrix HG-U133A_2 Array       hgu133a2.db
+5            affy_hg_u133b                   Affymetrix HG-U133B Array        hgu133b.db
+6      affy_hg_u133_plus_2 Affymetrix Human Genome U133 Plus 2.0 Array    hgu133plus2.db
+14 affy_ht_hg_u133_plus_pm         Affymetrix HT_HG-U133_Plus_PM Array hthgu133pluspm.db</code></pre>
+</details>
 </div>
 <div id="auditid" class="section level2">
 <h2>auditId — review ambiguous matches</h2>
 <p>Use a reference with stable gene identities to review exact matches
 and aliases before choosing a mapping.</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>ref <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">gene_id =</span> <span class="fu">c</span>(<span class="st">&quot;gene-A&quot;</span>, <span class="st">&quot;gene-B&quot;</span>),</span>
-<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>                  <span class="at">symbol =</span> <span class="fu">c</span>(<span class="st">&quot;GENEA&quot;</span>, <span class="st">&quot;GENEB&quot;</span>),</span>
-<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>                  <span class="at">alias =</span> <span class="fu">c</span>(<span class="st">&quot;OLD_A; SHARED&quot;</span>, <span class="st">&quot;SHARED&quot;</span>))</span>
-<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>audit <span class="ot">&lt;-</span> <span class="fu">auditId</span>(<span class="fu">c</span>(<span class="st">&quot;GENEA&quot;</span>, <span class="st">&quot;OLD_A&quot;</span>, <span class="st">&quot;SHARED&quot;</span>), ref)</span>
-<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>audit<span class="sc">$</span>mapping</span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>ref <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">gene_id =</span> <span class="fu">c</span>(<span class="st">&quot;gene-A&quot;</span>, <span class="st">&quot;gene-B&quot;</span>),</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>                  <span class="at">symbol =</span> <span class="fu">c</span>(<span class="st">&quot;GENEA&quot;</span>, <span class="st">&quot;GENEB&quot;</span>),</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>                  <span class="at">alias =</span> <span class="fu">c</span>(<span class="st">&quot;OLD_A; SHARED&quot;</span>, <span class="st">&quot;SHARED&quot;</span>))</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>audit <span class="ot">&lt;-</span> <span class="fu">auditId</span>(<span class="fu">c</span>(<span class="st">&quot;GENEA&quot;</span>, <span class="st">&quot;OLD_A&quot;</span>, <span class="st">&quot;SHARED&quot;</span>), ref)</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>audit<span class="sc">$</span>mapping</span></code></pre></div>
+<details class="guide-example">
+<summary>
+Show output
+</summary>
+<div data-pagedtable="false">
+<script data-pagedtable-source type="application/json">
+{"columns":[{"label":["input_row_id"],"name":[1],"type":["int"],"align":["right"]},{"label":["input_id"],"name":[2],"type":["chr"],"align":["left"]},{"label":["normalized_input"],"name":[3],"type":["chr"],"align":["left"]},{"label":["gene_id"],"name":[4],"type":["chr"],"align":["left"]},{"label":["status"],"name":[5],"type":["chr"],"align":["left"]},{"label":["candidate_count"],"name":[6],"type":["int"],"align":["right"]},{"label":["preferred_candidate_count"],"name":[7],"type":["int"],"align":["right"]},{"label":["selection_reason"],"name":[8],"type":["chr"],"align":["left"]},{"label":["duplicated_input"],"name":[9],"type":["lgl"],"align":["right"]},{"label":["target_collision"],"name":[10],"type":["lgl"],"align":["right"]}],"data":[{"1":"1","2":"GENEA","3":"GENEA","4":"gene-A","5":"matched","6":"1","7":"1","8":"Unique exact identifier match.","9":"FALSE","10":"TRUE"},{"1":"2","2":"OLD_A","3":"OLD_A","4":"gene-A","5":"matched","6":"1","7":"1","8":"Unique alias match.","9":"FALSE","10":"TRUE"},{"1":"3","2":"SHARED","3":"SHARED","4":"NA","5":"ambiguous","6":"2","7":"2","8":"Multiple preferred genes; no automatic selection.","9":"FALSE","10":"FALSE"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</details>
 <p><code>mapping</code> has one row per input. Open
 <code>candidates</code> to see which reference records support each
 match. Under the default strict policy, preferred ties stay
@@ -1656,14 +1716,24 @@ unresolved.</p>
 <p>Use the same queries and reference targets to benchmark ID
 converters. Record each run’s status so failed and unsupported queries
 contribute to the end-to-end metrics.</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>q <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">query_id =</span> <span class="fu">c</span>(<span class="st">&quot;q1&quot;</span>, <span class="st">&quot;q2&quot;</span>), <span class="at">input_id =</span> <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;NONE&quot;</span>),</span>
-<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>                <span class="at">task =</span> <span class="fu">c</span>(<span class="st">&quot;unique&quot;</span>, <span class="st">&quot;negative&quot;</span>), <span class="at">stratum =</span> <span class="fu">c</span>(<span class="st">&quot;symbol&quot;</span>, <span class="st">&quot;invalid&quot;</span>),</span>
-<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>                <span class="at">cluster_id =</span> <span class="fu">c</span>(<span class="st">&quot;g1&quot;</span>, <span class="st">&quot;g2&quot;</span>))</span>
-<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>truth <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">query_id =</span> <span class="st">&quot;q1&quot;</span>, <span class="at">target_id =</span> <span class="st">&quot;1&quot;</span>)</span>
-<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>pred <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">tool =</span> <span class="st">&quot;demo&quot;</span>, <span class="at">query_id =</span> <span class="st">&quot;q1&quot;</span>, <span class="at">target_id =</span> <span class="st">&quot;1&quot;</span>)</span>
-<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>runs <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">tool =</span> <span class="st">&quot;demo&quot;</span>, <span class="at">query_id =</span> q<span class="sc">$</span>query_id, <span class="at">status =</span> <span class="st">&quot;ok&quot;</span>)</span>
-<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>benchmark <span class="ot">&lt;-</span> <span class="fu">scoreId</span>(q, truth, pred, runs)</span>
-<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a>benchmark<span class="sc">$</span>metrics[<span class="fu">c</span>(<span class="st">&quot;tool&quot;</span>, <span class="st">&quot;task&quot;</span>, <span class="st">&quot;stratum&quot;</span>, <span class="st">&quot;return_coverage&quot;</span>, <span class="st">&quot;correct_yield&quot;</span>)]</span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>q <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">query_id =</span> <span class="fu">c</span>(<span class="st">&quot;q1&quot;</span>, <span class="st">&quot;q2&quot;</span>), <span class="at">input_id =</span> <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;NONE&quot;</span>),</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>                <span class="at">task =</span> <span class="fu">c</span>(<span class="st">&quot;unique&quot;</span>, <span class="st">&quot;negative&quot;</span>), <span class="at">stratum =</span> <span class="fu">c</span>(<span class="st">&quot;symbol&quot;</span>, <span class="st">&quot;invalid&quot;</span>),</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>                <span class="at">cluster_id =</span> <span class="fu">c</span>(<span class="st">&quot;g1&quot;</span>, <span class="st">&quot;g2&quot;</span>))</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>truth <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">query_id =</span> <span class="st">&quot;q1&quot;</span>, <span class="at">target_id =</span> <span class="st">&quot;1&quot;</span>)</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>pred <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">tool =</span> <span class="st">&quot;demo&quot;</span>, <span class="at">query_id =</span> <span class="st">&quot;q1&quot;</span>, <span class="at">target_id =</span> <span class="st">&quot;1&quot;</span>)</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>runs <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">tool =</span> <span class="st">&quot;demo&quot;</span>, <span class="at">query_id =</span> q<span class="sc">$</span>query_id, <span class="at">status =</span> <span class="st">&quot;ok&quot;</span>)</span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>benchmark <span class="ot">&lt;-</span> <span class="fu">scoreId</span>(q, truth, pred, runs)</span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a>benchmark<span class="sc">$</span>metrics[<span class="fu">c</span>(<span class="st">&quot;tool&quot;</span>, <span class="st">&quot;task&quot;</span>, <span class="st">&quot;stratum&quot;</span>, <span class="st">&quot;return_coverage&quot;</span>, <span class="st">&quot;correct_yield&quot;</span>)]</span></code></pre></div>
+<details class="guide-example">
+<summary>
+Show output
+</summary>
+<div data-pagedtable="false">
+<script data-pagedtable-source type="application/json">
+{"columns":[{"label":["tool"],"name":[1],"type":["chr"],"align":["left"]},{"label":["task"],"name":[2],"type":["chr"],"align":["left"]},{"label":["stratum"],"name":[3],"type":["chr"],"align":["left"]},{"label":["return_coverage"],"name":[4],"type":["dbl"],"align":["right"]},{"label":["correct_yield"],"name":[5],"type":["dbl"],"align":["right"]}],"data":[{"1":"demo","2":"unique","3":"ALL","4":"1","5":"1"},{"1":"demo","2":"unique","3":"symbol","4":"1","5":"1"},{"1":"demo","2":"negative","3":"ALL","4":"0","5":"NA"},{"1":"demo","2":"negative","3":"invalid","4":"0","5":"NA"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</details>
 <p>Use <code>metrics</code> to compare coverage with correct yield and
 <code>per_query</code> to find missed or erroneous matches.
 <code>correct_yield</code> is defined for queries with one reference
@@ -1674,8 +1744,8 @@ target. <code>definitions</code> gives the denominators.</p>
 <p>Use this after benchmarking two tools on the same queries. It
 estimates uncertainty by resampling clusters of related queries
 together.</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="co"># benchmark contains both tools from scoreId().</span></span>
-<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="fu">compareId</span>(benchmark, <span class="at">tool_a =</span> <span class="st">&quot;genekitr-v2&quot;</span>, <span class="at">tool_b =</span> <span class="st">&quot;genekitr-v1&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="co"># benchmark contains both tools from scoreId().</span></span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="fu">compareId</span>(benchmark, <span class="at">tool_a =</span> <span class="st">&quot;genekitr-v2&quot;</span>, <span class="at">tool_b =</span> <span class="st">&quot;genekitr-v1&quot;</span>)</span></code></pre></div>
 <p><code>correct_yield_difference</code> is the proportion correct for
 tool A minus tool B on the unique-target queries. <code>lower</code> and
 <code>upper</code> give the confidence interval if at least two clusters

@@ -19,7 +19,8 @@ output:
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(
   echo = TRUE,
-  collapse = TRUE,
+  collapse = FALSE,
+  results = "hold",
   error = FALSE,
   warning = FALSE,
   message = FALSE,
@@ -30,6 +31,14 @@ knitr::opts_chunk$set(
   comment = "#>"
 )
 options(width = 80)
+suppressPackageStartupMessages(library(genekitr))
+
+default_output <- knitr::knit_hooks$get("output")
+knitr::knit_hooks$set(output = function(x, options) {
+  paste0("\n<details class=\"guide-example\">\n",
+         "<summary>Show output</summary>\n\n",
+         default_output(gsub("(?m)[ \t]+$", "", x, perl = TRUE), options), "\n</details>\n")
+})
 ```
 
 ```{css, echo=FALSE}
@@ -176,6 +185,14 @@ transId(c("TP53", "672", "ENSG00000146648"),
 head(transId("hsa04110", c("symbol", "entrez"), addinfo = TRUE))
 ```
 
+<details class="guide-example">
+<summary>Show mixed-ID output</summary>
+<pre><code>         input_id symbol entrezid
+1            TP53   TP53     7157
+2             672  BRCA1      672
+3 ENSG00000146648   EGFR     1956</code></pre>
+</details>
+
 The returned table keeps `input_id` beside the converted IDs. Repeated inputs across rows can have multiple matches. In a pathway lookup, `gene_id` is the original member ID and `term_name` labels the pathway. `addinfo = TRUE` adds the available functional summary.
 
 ## genInfo — look up gene annotations {#geninfo}
@@ -185,10 +202,33 @@ Use this to identify genes or retrieve genomic coordinates. Use `fields = "all"`
 ```{r geninfo, eval=FALSE}
 x <- genInfo(c("TP53", "ENSG00000012048", "1956"), org = "human")
 x[c("input_id", "symbol", "gene_biotype", "chr", "start", "end", "strand")]
-genInfo("rs429358")
 ```
 
+<details class="guide-example">
+<summary>Show gene annotation output</summary>
+<pre><code>         input_id symbol   gene_biotype chr    start      end strand
+1            TP53   TP53 protein_coding  17  7661779  7687546     -1
+2 ENSG00000012048  BRCA1 protein_coding  17 43044292 43170245     -1
+3            1956   EGFR protein_coding   7 55018820 55211628      1</code></pre>
+</details>
+
 The gene table has the input ID, matched gene and coordinates for the selected reference. For human, `hgVersion = "v19"` selects GRCh37. Submit lowercase rsIDs in a separate call to get variant alleles and consequences.
+
+```{r geninfo-rs, eval=FALSE}
+snp <- genInfo("rs429358")
+snp[c("rsid", "assembly", "chromosome", "start", "gene", "consequence")]
+```
+
+<details class="guide-example">
+<summary>Show rs429358 output</summary>
+<pre><code>      rsid assembly chromosome    start   gene             consequence
+1 rs429358   GRCh38         19 44908684   APOE        missense_variant
+2 rs429358   GRCh38         19 44908684 TOMM40 downstream_gene_variant
+3 rs429358   GRCh38         19 44908684   APOE downstream_gene_variant
+4 rs429358   GRCh38         19 44908684   APOE          intron_variant
+5 rs429358   GRCh38         19 44908684  APOC1   upstream_gene_variant
+6 rs429358   GRCh38         19 44908684   APOE     3_prime_UTR_variant</code></pre>
+</details>
 
 ## annotateSnp — look up an rsID {#annotatesnp}
 
@@ -196,8 +236,19 @@ Use this when you need reported variant consequences or transcript annotations. 
 
 ```{r annotatesnp, eval=FALSE}
 x <- annotateSnp("rs429358", hgVersion = "v38")
-x[c("rsid", "assembly", "chromosome", "start", "gene", "consequence", "status")]
+head(x[c("rsid", "assembly", "chromosome", "start", "gene", "consequence", "status")])
 ```
+
+<details class="guide-example">
+<summary>Show the first six transcript records</summary>
+<pre><code>       rsid assembly chromosome    start   gene             consequence    status
+1  rs429358   GRCh38         19 44908684   APOE        missense_variant annotated
+2  rs429358   GRCh38         19 44908684 TOMM40 downstream_gene_variant annotated
+3  rs429358   GRCh38         19 44908684 TOMM40 downstream_gene_variant annotated
+4  rs429358   GRCh38         19 44908684   APOE        missense_variant annotated
+5  rs429358   GRCh38         19 44908684 TOMM40 downstream_gene_variant annotated
+6  rs429358   GRCh38         19 44908684   APOE        missense_variant annotated</code></pre>
+</details>
 
 A variant can span several rows when it has multiple reported consequences. Read `status` before interpreting an empty field. The `rsid` column gives the resolved ID.
 
@@ -212,6 +263,13 @@ x <- transProbe(c("202763_at", "201746_at"), "symbol", org = "human")
 x[c("probe_id", "symbol")]
 ```
 
+<details class="guide-example">
+<summary>Show probe mapping output</summary>
+<pre><code>   probe_id symbol
+2 202763_at  CASP3
+1 201746_at   TP53</code></pre>
+</details>
+
 Join the returned mapping to the original expression table by `probe_id`. Check missing symbols before aggregating probes to genes.
 
 To find a supported human array, look up its name in `Description` and pass the corresponding value from `Platform`.
@@ -220,6 +278,16 @@ To find a supported human array, look up its name in `Description` and pass the 
 data("hsapiens_probe_platform", package = "genekitr")
 subset(hsapiens_probe_platform, grepl("U133", Description))
 ```
+
+<details class="guide-example">
+<summary>Show supported U133 platforms</summary>
+<pre><code>                  Platform                                 Description         Bioc_anno
+3            affy_hg_u133a                   Affymetrix HG-U133A Array        hgu133a.db
+4          affy_hg_u133a_2                 Affymetrix HG-U133A_2 Array       hgu133a2.db
+5            affy_hg_u133b                   Affymetrix HG-U133B Array        hgu133b.db
+6      affy_hg_u133_plus_2 Affymetrix Human Genome U133 Plus 2.0 Array    hgu133plus2.db
+14 affy_ht_hg_u133_plus_pm         Affymetrix HT_HG-U133_Plus_PM Array hthgu133pluspm.db</code></pre>
+</details>
 
 ## auditId — review ambiguous matches {#auditid}
 
@@ -270,7 +338,7 @@ compareId(benchmark, tool_a = "genekitr-v2", tool_b = "genekitr-v1")
 Search without specifying a source to check expression, eQTL and protein catalogs. Copy a command from the `call` column. Supply a vector of sources or `source = "all"` for a wider search. The catalog adds species, assay, stage and known condition. Pass `details = TRUE` for the same columns with one source, or for a broader default search that includes developmental and region catalogs.
 
 ```{r listbiosamples, eval=FALSE}
-listBiosamples("liver", id = "FADS1")
+head(listBiosamples("liver", id = "FADS1"), 4)
 listBiosamples("brain", source = "region", org = "mouse",
                id = "Tcf7l2", details = TRUE)
 listBiosamples("brain", source = "qtl")
@@ -279,6 +347,21 @@ listBiosamples("C2C12", source = "bind", org = "mouse", id = "Yy1")
 
 genExpr("FADS1", atlas = "gtex", tissue = "liver")
 ```
+
+<details class="guide-example">
+<summary>Show the first four matching biosamples</summary>
+<pre><code>   name species   type   assay stage condition source
+1 Liver   human tissue     RNA Adult    normal   gtex
+2 Liver   human tissue    eQTL Adult    normal    qtl
+3 liver   human tissue Protein  &lt;NA&gt;    normal   prot
+4 liver   human tissue Protein  &lt;NA&gt;   disease   prot
+                                                                                    call
+1                      genExpr(&quot;FADS1&quot;, atlas = &quot;gtex&quot;, tissue = &quot;Liver&quot;, org = &quot;human&quot;)
+2                                       genQtl(&quot;FADS1&quot;, tissue = &quot;Liver&quot;, org = &quot;human&quot;)
+3                    genProt(&quot;FADS1&quot;, study = &quot;normal&quot;, tissue = &quot;liver&quot;, org = &quot;human&quot;)
+4 genProt(&quot;FADS1&quot;, study = &quot;LIHC&quot;, output = &quot;contrast&quot;, tissue = &quot;liver&quot;, org = &quot;human&quot;)
+         status study comparison accession</code></pre>
+</details>
 
 Omit the search term to browse a source. Use `source = "reg"` and a regulator symbol to list its perturbation biosamples. For binding, set `id` to the regulator and match the TSS `window` used in `genBind()`. For developmental mouse brain, set `id` to the gene measured.
 
@@ -301,7 +384,7 @@ Use `atlas` to select the data that answer your question. Use `org = "mouse"` wh
 
 ```{r genexpr, eval=FALSE}
 # Normal tissue and cancer
-genExpr("TFAP2A", atlas = "gtex")
+head(genExpr("TFAP2A", atlas = "gtex"), 4)
 genExpr("BRCA1", study = "BRCA")
 
 # Human and mouse immunity
@@ -316,6 +399,15 @@ genExpr("Mbp", atlas = "dev", org = "mouse")
 genExpr("SPP1", atlas = "fetal", tissue = "Cerebrum")
 ```
 
+<details class="guide-example">
+<summary>Show the GTEx output</summary>
+<pre><code>    gene                        group expression
+1 TFAP2A       Adipose - Subcutaneous   0.219562
+2 TFAP2A Adipose - Visceral (Omentum)   0.189309
+3 TFAP2A                Adrenal Gland   0.184862
+4 TFAP2A               Artery - Aorta   0.751570</code></pre>
+</details>
+
 `full` adds statistics when the atlas supports them. `q25` and `q75` bound the middle half of observations. `n` counts observations and `donors` counts distinct donors. Use `output = "sources"` for links and units. Evaluate expression within the same source and scale. Toil uses `log2(TPM + 0.001)` and the Xena Pan-Cancer Atlas uses `log2(norm_value + 1)`.
 
 <span id="genecontext"></span>
@@ -328,6 +420,15 @@ Start with a gene to see which sources have evidence. A gene-only call uses GTEx
 genContext("CD274")
 genContext("CD274", study = "SKCM")
 ```
+
+<details class="guide-example">
+<summary>Show the CD274 output for the default atlas</summary>
+<pre><code>Gene context | CD274
+  RNA
+    GTEx v8 | Separate query | Available
+
+1 row in $evidence, with source links where available.</code></pre>
+</details>
 
 Printing a result prioritizes the broadest same-sample measurements in each study and sample type. Use `x$evidence` for the full table and its `source_url` column, and `exportXlsx(x)` to share the evidence and details.
 
@@ -480,6 +581,19 @@ samples <- genMut("JAK1", expr = "CD274")
 table(samples$status, has_rna = is.finite(samples$expression_CD274))
 ```
 
+<details class="guide-example">
+<summary>Show the beginning of the mutation output</summary>
+<pre><code>  gene mutated_samples profiled_samples   fraction
+1 JAK1              21              440 0.04772727
+2 JAK2              21              440 0.04772727
+3  B2M               8              440 0.01818182
+                      has_rna
+                       FALSE TRUE
+  mutation_reported        0   21
+  no_mutation_reported     1  418
+  not_profiled             4    4</code></pre>
+</details>
+
 The summary denominator counts samples marked as profiled for mutations. Full output records the reported consequence and assembly. The sample table distinguishes a reported mutation, a profiled sample without a report for the gene, and a sample outside the mutation profile. RNA values are batch-normalized RSEM matched by exact sample ID. Use patient ID and sample type when defining comparison groups. Check individual variants before grouping them by functional effect. [cBioPortal SKCM](https://www.cbioportal.org/study/summary?id=skcm_tcga_pan_can_atlas_2018)
 
 Find HM450 probes by gene, then compare a selected probe with RNA measured in the same samples. The catalog reports the probe's annotated transcript region and the number of complete pairs in each sample type.
@@ -576,6 +690,16 @@ x <- genProt(c("CD274", "B2M", "JAK1", "EGFR"), study = "LUAD")
 with(x, table(gene, paired = is.finite(rna) & is.finite(protein)))
 ```
 
+<details class="guide-example">
+<summary>Show paired sample counts</summary>
+<pre><code>       paired
+gene    FALSE TRUE
+  B2M       0  110
+  CD274    14   96
+  EGFR      0  110
+  JAK1      0  110</code></pre>
+</details>
+
 Each row represents one gene and sample. `protein` gives the source log2 abundance ratio and `rna` gives expression on the cohort's published scale. A measured zero remains zero. Unavailable values are `NA`. Use `rna = FALSE` for protein alone. Read `attr(x, "provenance")` for profile IDs and units. Compare samples within one cohort and sample type. [CPTAC LUAD](https://www.cbioportal.org/study/summary?id=luad_cptac_2020) · [CPTAC LUSC](https://www.cbioportal.org/study/summary?id=lusc_cptac_2021) · [CPTAC GBM](https://www.cbioportal.org/study/summary?id=gbm_cptac_2021)
 
 Use `study = "normal"` to retrieve the Human Protein Atlas tissue mass-spectrometry summary (20 tissues) or the Giansanti adult mouse atlas (41 organs). Omit the gene to list tissues. The first normal query downloads the source and caches the parsed table.
@@ -640,6 +764,20 @@ Which genes are near my peak, and which have contact evidence in the cell type I
 
 ```{r genregion, eval=FALSE}
 x <- genRegion("chr10:112945000-113031000", flank = 0, cell = "OPC")
+head(x[c("type", "id", "chr", "start", "end")], 5)
+```
+
+<details class="guide-example">
+<summary>Show the first five region records</summary>
+<pre><code>      type                        id   chr     start       end
+1    Query chr10:112945000-113031000 chr10 112945000 113031000
+2     Gene                    TCF7L2 chr10 112950247 113167678
+3     Gene              LOC124902502 chr10 112950629 112952342
+4 Promoter          TCF7L2:112950247 chr10 112948247 112950747
+5 Promoter    LOC124902502:112952342 chr10 112951842 112954342</code></pre>
+</details>
+
+```{r genregion-contact, eval=FALSE}
 subset(x, type == "OPC contact",
        select = c(gene, start, end, target_start, target_end, source))
 
@@ -727,9 +865,16 @@ Which genes would you measure after perturbing an accessible element? Compare th
 locus <- genRegion("chr10:112945000-113031000", flank = 0, cell = "OPC")
 links <- genLink(locus)
 summary(links)
-subset(links, element == "EH38E2925636",
+subset(as.data.frame(links), element == "EH38E2925636",
        select = c(gene, contact, priority, priority_gencode, tss_sensitive))
 ```
+
+<details class="guide-example">
+<summary>Show candidate genes and priorities</summary>
+<pre><code>gene   contact priority priority_gencode tss_sensitive
+267       TCF7L2  Recorded        1                1          TRUE
+268 LOC124902502 No record        2                1          TRUE</code></pre>
+</details>
 
 `priority` is the RefSeq rank. `priority_gencode` gives the alternate rank when the candidate can be compared. `tss_sensitive` marks elements whose first-priority set differs across annotations. Candidates with recorded contacts share first priority. For other candidates, the rank uses distance from the element midpoint to the closest available TSS.
 
@@ -838,11 +983,20 @@ Search a gene in a disease, tissue or experimental model. `num` limits the retur
 ```{r getpubmed, eval=FALSE}
 x <- getPubmed("TP53", "glioblastoma", num = 10, trend = TRUE)
 x$TP53$query
-x$TP53$papers
+head(x$TP53$papers[c("pmid", "journal", "year")], 4)
 x$TP53$plot
 # After setModel(), search a question in Chinese or English.
 # getPubmed(question = "找 BRCA1 在胰腺癌中的原始研究", num = 10)
 ```
+
+<details class="guide-example">
+<summary>Show the first four PubMed records</summary>
+<pre><code>      pmid                        journal year
+1 18772890                         Nature 2008
+2 36544023                         Nature 2023
+3 38821638 Clinics in laboratory medicine 2024
+4 30343896                           Cell 2018</code></pre>
+</details>
 
 Use the search string to verify the intended topic and the abstracts to assess study relevance. The trend measures publications indexed by PubMed. For a complete export, add `excel = "tp53-glioblastoma.xlsx"`. The returned `excel` entry gives the workbook path.
 
@@ -881,6 +1035,12 @@ x <- genCor(c("CD274", "STAT1"), study = "LUAD")
 x$summary
 plotCor(x)
 ```
+
+<details class="guide-example">
+<summary>Show the correlation summary</summary>
+<pre><code>      x     y   method  estimate            p lower upper pairs excluded
+1 CD274 STAT1 spearman 0.6189444 2.962949e-55    NA    NA   510        0</code></pre>
+</details>
 
 Use an already paired table for two assays. Here `genProt()` supplies RNA and protein from the same CPTAC samples. For methylation and RNA, use the two measurement columns in a one-probe, one-sample-type table with one row per independent observation. The same interface takes paired mouse or private cohort data. Spearman is the default. Use `method = "pearson"` for linear correlation.
 
@@ -931,6 +1091,16 @@ s$logrank_p
 s$cox
 ```
 
+<details class="guide-example">
+<summary>Show the group counts, log-rank P value and Cox estimate</summary>
+<pre><code>  group   n events
+1   Low 251     77
+2  High 250    104
+[1] 0.001382102
+        hr    lower    upper            p status
+1 1.238575 1.094337 1.401823 0.0007065296     ok</code></pre>
+</details>
+
 `$summary` shows patients and events per group. `$logrank_p` compares the groups over follow-up. `$cox` estimates the unadjusted hazard ratio per one standard deviation of the continuous measurement. These are exploratory associations. A custom cohort needs one row per patient with a numeric measurement, follow-up duration and event status coded 0 for censored and 1 for event.
 
 ```{r gen-surv-custom, eval=FALSE}
@@ -966,6 +1136,16 @@ ora <- genORA(hits, gs, universe = names(geneList))
 head(ora[c("Description", "Count", "p.adjust")])
 ```
 
+<details class="guide-example">
+<summary>Show ORA output</summary>
+<pre><code>                      Description Count     p.adjust
+hsa04110               Cell cycle    23 6.358397e-11
+hsa03030          DNA replication     8 1.104078e-04
+hsa03440 Homologous recombination     6 1.378441e-02
+hsa05206      MicroRNAs in cancer    15 3.059193e-02
+hsa03460   Fanconi anemia pathway     6 3.059193e-02</code></pre>
+</details>
+
 Each result row represents a reported pathway. `Count` and `geneID` give the number and identities of selected members. Use `p.adjust` to review statistical evidence after multiple testing and `plotEnrich()` to visualize selected rows.
 
 The hypergeometric test uses the annotated portion of the supplied background and adjusts across eligible terms with at least one selected gene.
@@ -980,6 +1160,17 @@ gs <- geneset::getKEGG("hsa")
 gsea <- genGSEA(sort(geneList, decreasing = TRUE), gs, set_seed = TRUE)
 head(gsea$gsea_df[c("Description", "NES", "p.adjust")])
 ```
+
+<details class="guide-example">
+<summary>Show GSEA output</summary>
+<pre><code>                               Description       NES     p.adjust
+hsa04110                        Cell cycle -2.801243 1.176667e-08
+hsa03030                   DNA replication -2.661577 1.176667e-08
+hsa03008 Ribosome biogenesis in eukaryotes -2.615228 1.176667e-08
+hsa03460            Fanconi anemia pathway -2.470441 2.264379e-08
+hsa03013       Nucleocytoplasmic transport -2.375304 2.552517e-08
+hsa03440          Homologous recombination -2.245001 6.495165e-05</code></pre>
+</details>
 
 Start with `gsea_df`. Positive and negative `NES` indicate enrichment toward the high and low ends, respectively. `core_enriched_geneID` gives the leading-edge genes driving the score. Pass the full result to `plotGSEA()`.
 

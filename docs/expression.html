@@ -1556,6 +1556,16 @@ comparison depends on the tissue and control group.
 <span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>rna</span>
 <span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="fu">plotExpr</span>(<span class="st">&quot;TFAP2A&quot;</span>, <span class="at">atlas =</span> <span class="st">&quot;toil&quot;</span>, <span class="at">study =</span> <span class="st">&quot;LUAD&quot;</span>,</span>
 <span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>         <span class="at">group =</span> <span class="fu">c</span>(<span class="st">&quot;tumor&quot;</span>, <span class="st">&quot;tcga_normal&quot;</span>, <span class="st">&quot;gtex_normal&quot;</span>))</span></code></pre></div>
+<details class="guide-example">
+<summary>
+Show the full Toil summary
+</summary>
+<pre><code>gene group cohort         sample_type expression    q25     q75   n donors
+1 TFAP2A  LUAD   TCGA       Primary Tumor      2.173  1.008  3.2450 513    513
+2 TFAP2A  LUAD   TCGA     Recurrent Tumor      2.174  1.835  2.5130   2      2
+3 TFAP2A  LUAD   TCGA Solid Tissue Normal     -1.283 -2.114 -0.5125  59     59
+4 TFAP2A  Lung   GTEx       Normal Tissue     -1.392 -2.178 -0.4131 288    266</code></pre>
+</details>
 <p>The plot compares these three groups from the full table on the Toil
 scale, <code>log2(TPM + 0.001)</code>.</p>
 <table>
@@ -1600,7 +1610,7 @@ search. The catalog adds species, assay, stage and known condition. Pass
 <code>details = TRUE</code> for the same columns with one source, or for
 a broader default search that includes developmental and region
 catalogs.</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">listBiosamples</span>(<span class="st">&quot;liver&quot;</span>, <span class="at">id =</span> <span class="st">&quot;FADS1&quot;</span>)</span>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">listBiosamples</span>(<span class="st">&quot;liver&quot;</span>, <span class="at">id =</span> <span class="st">&quot;FADS1&quot;</span>), <span class="dv">4</span>)</span>
 <span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">listBiosamples</span>(<span class="st">&quot;brain&quot;</span>, <span class="at">source =</span> <span class="st">&quot;region&quot;</span>, <span class="at">org =</span> <span class="st">&quot;mouse&quot;</span>,</span>
 <span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>               <span class="at">id =</span> <span class="st">&quot;Tcf7l2&quot;</span>, <span class="at">details =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="fu">listBiosamples</span>(<span class="st">&quot;brain&quot;</span>, <span class="at">source =</span> <span class="st">&quot;qtl&quot;</span>)</span>
@@ -1608,6 +1618,22 @@ catalogs.</p>
 <span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="fu">listBiosamples</span>(<span class="st">&quot;C2C12&quot;</span>, <span class="at">source =</span> <span class="st">&quot;bind&quot;</span>, <span class="at">org =</span> <span class="st">&quot;mouse&quot;</span>, <span class="at">id =</span> <span class="st">&quot;Yy1&quot;</span>)</span>
 <span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a></span>
 <span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="fu">genExpr</span>(<span class="st">&quot;FADS1&quot;</span>, <span class="at">atlas =</span> <span class="st">&quot;gtex&quot;</span>, <span class="at">tissue =</span> <span class="st">&quot;liver&quot;</span>)</span></code></pre></div>
+<details class="guide-example">
+<summary>
+Show the first four matching biosamples
+</summary>
+<pre><code>   name species   type   assay stage condition source
+1 Liver   human tissue     RNA Adult    normal   gtex
+2 Liver   human tissue    eQTL Adult    normal    qtl
+3 liver   human tissue Protein  &lt;NA&gt;    normal   prot
+4 liver   human tissue Protein  &lt;NA&gt;   disease   prot
+                                                                                    call
+1                      genExpr(&quot;FADS1&quot;, atlas = &quot;gtex&quot;, tissue = &quot;Liver&quot;, org = &quot;human&quot;)
+2                                       genQtl(&quot;FADS1&quot;, tissue = &quot;Liver&quot;, org = &quot;human&quot;)
+3                    genProt(&quot;FADS1&quot;, study = &quot;normal&quot;, tissue = &quot;liver&quot;, org = &quot;human&quot;)
+4 genProt(&quot;FADS1&quot;, study = &quot;LIHC&quot;, output = &quot;contrast&quot;, tissue = &quot;liver&quot;, org = &quot;human&quot;)
+         status study comparison accession</code></pre>
+</details>
 <p>Omit the search term to browse a source. Use
 <code>source = &quot;reg&quot;</code> and a regulator symbol to list its
 perturbation biosamples. For binding, set <code>id</code> to the
@@ -1696,7 +1722,7 @@ normal.</td>
 </tbody>
 </table>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co"># Normal tissue and cancer</span></span>
-<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">genExpr</span>(<span class="st">&quot;TFAP2A&quot;</span>, <span class="at">atlas =</span> <span class="st">&quot;gtex&quot;</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">genExpr</span>(<span class="st">&quot;TFAP2A&quot;</span>, <span class="at">atlas =</span> <span class="st">&quot;gtex&quot;</span>), <span class="dv">4</span>)</span>
 <span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="fu">genExpr</span>(<span class="st">&quot;BRCA1&quot;</span>, <span class="at">study =</span> <span class="st">&quot;BRCA&quot;</span>)</span>
 <span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a></span>
 <span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co"># Human and mouse immunity</span></span>
@@ -1709,6 +1735,16 @@ normal.</td>
 <span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="fu">unique</span>(brain<span class="sc">$</span>stage)</span>
 <span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="fu">genExpr</span>(<span class="st">&quot;Mbp&quot;</span>, <span class="at">atlas =</span> <span class="st">&quot;dev&quot;</span>, <span class="at">org =</span> <span class="st">&quot;mouse&quot;</span>)</span>
 <span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="fu">genExpr</span>(<span class="st">&quot;SPP1&quot;</span>, <span class="at">atlas =</span> <span class="st">&quot;fetal&quot;</span>, <span class="at">tissue =</span> <span class="st">&quot;Cerebrum&quot;</span>)</span></code></pre></div>
+<details class="guide-example">
+<summary>
+Show the GTEx output
+</summary>
+<pre><code>    gene                        group expression
+1 TFAP2A       Adipose - Subcutaneous   0.219562
+2 TFAP2A Adipose - Visceral (Omentum)   0.189309
+3 TFAP2A                Adrenal Gland   0.184862
+4 TFAP2A               Artery - Aorta   0.751570</code></pre>
+</details>
 <p><code>full</code> adds statistics when the atlas supports them.
 <code>q25</code> and <code>q75</code> bound the middle half of
 observations. <code>n</code> counts observations and <code>donors</code>

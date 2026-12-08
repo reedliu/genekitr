@@ -1572,6 +1572,13 @@ and source-level exclusions.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">genCor</span>(<span class="fu">c</span>(<span class="st">&quot;CD274&quot;</span>, <span class="st">&quot;STAT1&quot;</span>), <span class="at">study =</span> <span class="st">&quot;LUAD&quot;</span>)</span>
 <span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>x<span class="sc">$</span>summary</span>
 <span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="fu">plotCor</span>(x)</span></code></pre></div>
+<details class="guide-example">
+<summary>
+Show the correlation summary
+</summary>
+<pre><code>      x     y   method  estimate            p lower upper pairs excluded
+1 CD274 STAT1 spearman 0.6189444 2.962949e-55    NA    NA   510        0</code></pre>
+</details>
 <p>Use an already paired table for two assays. Here
 <code>genProt()</code> supplies RNA and protein from the same CPTAC
 samples. For methylation and RNA, use the two measurement columns in a

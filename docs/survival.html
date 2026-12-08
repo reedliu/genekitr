@@ -1574,6 +1574,17 @@ the original measurement scale.</p>
 <span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>s<span class="sc">$</span>summary</span>
 <span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>s<span class="sc">$</span>logrank_p</span>
 <span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>s<span class="sc">$</span>cox</span></code></pre></div>
+<details class="guide-example">
+<summary>
+Show the group counts, log-rank P value and Cox estimate
+</summary>
+<pre><code>  group   n events
+1   Low 251     77
+2  High 250    104
+[1] 0.001382102
+        hr    lower    upper            p status
+1 1.238575 1.094337 1.401823 0.0007065296     ok</code></pre>
+</details>
 <p><code>$summary</code> shows patients and events per group.
 <code>$logrank_p</code> compares the groups over follow-up.
 <code>$cox</code> estimates the unadjusted hazard ratio per one standard

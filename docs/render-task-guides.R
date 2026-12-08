@@ -55,9 +55,6 @@ render_guides <- function() {
     "[Install the V2 preview](reference.html#install-the-v2-preview)"
   )
 
-  show_examples <- c("```{r task-examples, include=FALSE}",
-                     "knitr::opts_chunk$set(eval = FALSE)", "```", "")
-
   input <- tempfile("task-guide-", tmpdir = docs, fileext = ".Rmd")
   on.exit(unlink(input), add = TRUE)
   for (slug in names(pages)) {
@@ -78,7 +75,7 @@ render_guides <- function() {
       page_nav <- nav
     }
     body <- c(walkthroughs[[slug]], "", unlist(sections[anchors], use.names = FALSE))
-    writeLines(enc2utf8(c(page_header, show_examples, page_nav, "", body)), input, useBytes = TRUE)
+    writeLines(enc2utf8(c(page_header, page_nav, "", body)), input, useBytes = TRUE)
     html <- rmarkdown::render(input, output_file = paste0(slug, ".html"),
                               envir = new.env(), quiet = TRUE)
     output <- readLines(html, encoding = "UTF-8")
