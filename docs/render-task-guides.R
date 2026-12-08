@@ -8,7 +8,7 @@ pages <- list(
   "ppi" = c("Find protein interaction partners", "genppi", "plotppi"),
   "protein" = c("Look up protein abundance", "genprot", "plotprot"),
   "variants" = c("Look up variants and associations", "annotatesnp", "genqtl",
-                 "plotqtl", "gengwas", "plotgwas", "gendis", "plotdis"),
+                 "plotqtl", "gengwas", "plotgwas", "genphewas", "plotphewas", "gendis", "plotdis"),
   "gene-evidence" = c("Review a candidate gene list", "gencontext", "exportxlsx"),
   "literature" = c("Find papers and explain genes or pathways", "getpubmed",
                    "setmodel", "explainbio"),

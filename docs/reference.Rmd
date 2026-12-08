@@ -572,6 +572,46 @@ genGwas(unique(qtl$rsid), n = 5, output = "full")
 
 Among the published traits for rs174546, the T allele is associated with a lower ratio of omega-3 to total fatty acids in study GCST90301960. Use `study_url` and `pmid` to check the phenotype, population and reported effect. The `p` column keeps the Catalog's scientific notation, including values such as `7e-1217`. Assess a shared genetic signal with regional summary statistics and linkage disequilibrium. [GWAS study GCST90301960](https://www.ebi.ac.uk/gwas/studies/GCST90301960)
 
+## genPhewas — look up a variant across cohort phenotypes {#genphewas}
+
+If a tissue eQTL gives you an rsID, you can check which phenotypes have an association in UK Biobank SAIGE and FinnGen R13. `genPhewas()` uses dbSNP to match the allele in GRCh37 and GRCh38, then queries the respective public portals. Use `source = "ukb"` or `source = "finngen"` for a single cohort.
+
+```{r genphewas, eval=FALSE}
+x <- genPhewas("rs174546", output = "full")
+subset(x, phenotype_id %in% c("574.1", "K11_CHOLELITH"),
+       select = c(cohort, trait, effect_allele, cases, beta, p))
+attr(x, "queries")
+```
+
+<details class="guide-example">
+<summary>Show the two cholelithiasis records and phenotype coverage</summary>
+<pre><code>          cohort          trait effect_allele cases       beta        p
+UK Biobank SAIGE Cholelithiasis             T 13777  0.0800000  1.2e-09
+     FinnGen R13 Cholelithiasis             T 52042  0.0742179 3.667e-27
+
+          cohort phenotypes reported p_unavailable source_flagged
+UK Biobank SAIGE       1403     1212             0            191
+     FinnGen R13       2754      375          2379              0</code></pre>
+</details>
+
+The T allele has positive log-odds estimates in both cohorts. Use `phenotype_id`, `source_url` and the case counts to check each definition. The UK Biobank response contained numerical P values for 1,403 phenotypes, including 191 source-flagged rows. FinnGen returned P values for 375 of 2,754 rows. A `p_unavailable` row has an unknown P value. The table retains source P values, so any new multiple-testing adjustment requires the intended family of tests and its complete results. [UK Biobank SAIGE](https://pheweb.org/UKB-SAIGE/about) · [FinnGen R13](https://r13.finngen.fi/)
+
+Save the result with `saveRDS(x, "rs174546-phewas.rds")` to retain the coverage and provenance attributes. `output = "full"` also records assembly, position, reference and alternate alleles, standard errors and source links.
+
+## plotPhewas — show the strongest reported associations {#plotphewas}
+
+Use the same table to see which phenotypes rank highest in each cohort. The plot uses a shared −log₁₀(P) axis and includes up to `n` usable results per cohort. It omits rows with unavailable P values or source quality flags.
+
+```{r plotphewas, eval=FALSE}
+p <- plotPhewas(x, n = 8)
+p
+ggplot2::ggsave("rs174546-phewas.pdf", p, width = 7.2, height = 6.3)
+```
+
+![Top reported associations for rs174546 in UK Biobank SAIGE and FinnGen R13.](fads1-phewas.png){width=660px}
+
+Cholelithiasis appears in both panels. Use the original table for direction and effect size. The eQTL and disease results give a candidate for regional colocalization using summary statistics and linkage disequilibrium. [FADS1 tissue eQTLs](#genqtl)
+
 ## genDis — look up gene–disease associations in large cohorts {#gendis}
 
 Start with a human gene to see which disease associations sequencing studies have reported. Open Targets provides gene-burden results from Genebass, AstraZeneca PheWAS, FinnGen and other projects. Install the optional reader once. The first query downloads and caches the approximately 4 MB release file. If the original host is unavailable, Genekitr tries the GitHub mirror and checks the file's SHA-256 checksum. If both downloads fail, the error shows the cache location where you can save the file manually. [Download the snapshot](https://github.com/reedliu/genekitr/releases/download/opentargets-26.09/opentargets-26.09.parquet)
