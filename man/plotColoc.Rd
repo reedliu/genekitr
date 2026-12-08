@@ -4,7 +4,7 @@
 \alias{plotColoc}
 \title{Plot colocalisation support by gene and tissue}
 \usage{
-plotColoc(x, n = 12L, phewas = NULL, eqtl = NULL)
+plotColoc(x, n = 12L, phewas = NULL, eqtl = NULL, phenotype_map = NULL)
 }
 \arguments{
 \item{x}{A \code{genColoc()} data frame.}
@@ -16,6 +16,10 @@ Supply the reported cohort estimates for the phenotype of interest.}
 
 \item{eqtl}{Optional selected rows from \code{genQtl(..., output = "full")}.
 Supply tissue effect estimates for the query variant.}
+
+\item{phenotype_map}{Optional data frame with \code{cohort}, \code{phenotype_id}
+and \code{gwas_study} columns. Provide independently verified phenotype
+correspondences when the PheWAS and GWAS labels differ.}
 }
 \value{
 A ggplot or an editable patchwork figure. Each H4 row retains its GWAS
@@ -24,6 +28,13 @@ A ggplot or an editable patchwork figure. Each H4 row retains its GWAS
 }
 \description{
 Plot colocalisation support by gene and tissue
+}
+\details{
+PheWAS and GWAS phenotype labels must agree after case and whitespace
+  normalisation or be linked through \code{phenotype_map}. Compare the
+  original phenotype definitions before interpreting the plot. GRCh37 cohort
+  records are verified against GRCh38 using dbSNP placements. For older saved
+  results with insufficient placement metadata, this can require internet access.
 }
 \seealso{
 \code{\link{genColoc}()}\cr

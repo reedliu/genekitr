@@ -2,14 +2,15 @@
 #'
 #' @param x A \code{genDrug()} data frame.
 #' @param n Maximum number of rows, ordered by clinical stage, then report count.
-#' @param outcomes Optional table of observed trial percentages with columns
+#' @param outcomes Optional \code{genTrial()} result or table of observed trial percentages with columns
 #'   \code{nct}, \code{endpoint}, \code{arm}, \code{percent} and \code{n}.
 #'   Supply the results of one registered trial shown in the figure. An optional
-#'   \code{timepoint} column labels the report period.
+#'   \code{timepoint} column labels the report period. A trial with unpublished
+#'   outcomes retains its registry status in the chart.
 #' @return A ggplot or an editable patchwork figure. Reported registry stages,
 #'   study status and mechanism curation are shown when available. Outcomes
 #'   are plotted by trial arm with their denominators.
-#' @seealso \code{\link{genDrug}()}\cr
+#' @seealso \code{\link{genDrug}()}, \code{\link{genTrial}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/variants.html#plotdrug}{Online function guide}
 #' @export
 plotDrug <- function(x, n = 12L, outcomes = NULL) {

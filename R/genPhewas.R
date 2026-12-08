@@ -8,8 +8,8 @@
 #' @return A data frame. \code{p} stores P values as text to preserve very small values.
 #'   For very small FinnGen values, \code{p} is represented to the precision of
 #'   the source's \code{neg_log10_p}. The \code{queries} attribute gives coverage
-#'   and lookup problems. \code{provenance} gives the cohort versions and
-#'   retrieval date.
+#'   and lookup problems. \code{provenance} gives the cohort versions, dbSNP
+#'   placements and retrieval date.
 #' @details FinnGen lists more phenotypes than it supplies numerical results
 #'   for in its public variant response. \code{p_unavailable} means the portal
 #'   supplied no numerical P value. \code{source_flagged} carries the source's
@@ -42,9 +42,12 @@ genPhewas <- function(rsid, source = c("ukb", "finngen"),
   output <- match.arg(output)
   providers <- phewasSources()[source]
   ids <- unique(tolower(trimws(rsid)))
-  results <- queries <- list()
+  results <- queries <- placements <- list()
   for (id in ids) {
     resolved <- tryCatch(phewasRefSnp(id), error = identity)
+    if (!inherits(resolved, "error") && NROW(resolved$variants)) {
+      placements[[id]] <- data.frame(rsid = resolved$rsid, resolved$variants)
+    }
     for (label in source) {
       provider <- providers[[label]]
       if (inherits(resolved, "error")) {
@@ -93,6 +96,7 @@ genPhewas <- function(rsid, source = c("ukb", "finngen"),
   attr(result, "queries") <- audit
   attr(result, "provenance") <- list(
     cohorts = providers, dbsnp = "https://api.ncbi.nlm.nih.gov/variation/v0/refsnp/",
+    dbsnp_placements = unique(dplyr::bind_rows(placements)),
     retrieved = format(Sys.time(), "%Y-%m-%d", tz = "UTC")
   )
   result

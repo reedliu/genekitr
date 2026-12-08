@@ -28,10 +28,11 @@ evidencePanels <- function(panels, title, subtitle = NULL, caption = NULL) {
 }
 
 evidenceVariant <- function(variant) {
-  toupper(gsub("[:-]", "_", sub("_b38$", "", sub("^chr", "", variant, ignore.case = TRUE))))
+  variant <- sub("^CHR", "", toupper(variant))
+  gsub("[:-]", "_", sub("_B38$", "", variant))
 }
 
-colocEvidencePanels <- function(p, coloc, phewas, eqtl) {
+colocEvidencePanels <- function(p, coloc, phewas, eqtl, phenotype_map) {
   key <- unique(evidenceVariant(coloc$query_variant))
   if (length(key) != 1L || anyNA(key) || !grepl("^[^_]+_[0-9]+_[ACGT]_[ACGT]$", key)) {
     stop("Use full genColoc() output for one query variant.", call. = FALSE)
@@ -44,18 +45,18 @@ colocEvidencePanels <- function(p, coloc, phewas, eqtl) {
     if (!is.data.frame(phewas) || !all(columns %in% names(phewas))) {
       stop("Supply selected rows from full genPhewas() output.", call. = FALSE)
     }
+    provenance <- attr(phewas, "provenance")
+    queries <- attr(phewas, "queries")
     phewas <- phewas[phewas$status %in% "reported" & phewas$effect_scale %in% "log odds" &
                        is.finite(phewas$beta) & is.finite(phewas$se) & phewas$se > 0, , drop = FALSE]
-    matched <- phewas$assembly %in% "GRCh38" & evidenceVariant(phewas$variant) %in% key
+    if (!nrow(phewas)) stop("Select PheWAS records with reported log odds and standard errors.", call. = FALSE)
+    checkEvidencePhenotype(phewas, coloc, phenotype_map)
     rsids <- unique(phewas$rsid)
-    alleles <- sub("^[^_]+_[^_]+_", "", evidenceVariant(phewas$variant))
-    if (!nrow(phewas) || length(rsids) != 1L || anyNA(rsids) ||
-        anyNA(alleles) || length(unique(alleles)) != 1L ||
-        any(phewas$assembly %in% "GRCh38" & !matched) || !any(matched) ||
-        !all(phewas$effect_allele %in% effect_allele) || length(unique(tolower(phewas$trait))) != 1L) {
-      stop("Select one PheWAS trait and the matching variant in GRCh38 with reported log odds and SE.",
-           call. = FALSE)
+    if (length(rsids) != 1L || is.na(rsids) || !isSnpId(rsids) ||
+        !all(phewas$effect_allele %in% effect_allele)) {
+      stop("Select PheWAS records for one rsID and the same effect allele.", call. = FALSE)
     }
+    checkEvidencePlacement(phewas, key, rsids, provenance$dbsnp_placements, queries)
     phewas$label <- paste0(phewas$cohort, "\n", format(phewas$cases, big.mark = ",", trim = TRUE), " cases")
     phewas$label <- factor(phewas$label, levels = rev(unique(phewas$label)))
     phewas$lower <- phewas$beta - stats::qnorm(0.975) * phewas$se
@@ -105,6 +106,67 @@ colocEvidencePanels <- function(p, coloc, phewas, eqtl) {
   title <- paste0(genes, " at ", if (is.null(phewas)) key else rsids)
   evidencePanels(c(panels, list(last)), title,
                  subtitle = paste0("GRCh38 ", gsub("_", ":", key), "  |  Effect allele ", effect_allele))
+}
+
+checkEvidencePhenotype <- function(phewas, coloc, phenotype_map) {
+  normalise <- function(x) tolower(gsub("[[:space:]]+", " ", trimws(x)))
+  studies <- unique(coloc[c("gwas_study", "phenotype")])
+  phenotype_columns <- c("cohort", "phenotype_id", "gwas_study")
+  if (!is.null(phenotype_map)) {
+    if (!is.data.frame(phenotype_map) || !all(phenotype_columns %in% names(phenotype_map))) {
+      stop("Supply phenotype_map with cohort, phenotype_id and gwas_study columns.", call. = FALSE)
+    }
+    phenotype_map <- phenotype_map[phenotype_columns]
+    if (anyNA(phenotype_map) || any(!nzchar(trimws(unlist(phenotype_map))))) {
+      stop("Supply complete phenotype_map records.", call. = FALSE)
+    }
+  }
+  for (i in seq_len(nrow(studies))) {
+    trait <- normalise(studies$phenotype[i])
+    matches <- !is.na(trait) & nzchar(trait) & normalise(phewas$trait) %in% trait
+    if (!is.null(phenotype_map) && "phenotype_id" %in% names(phewas)) {
+      rows <- phenotype_map$gwas_study %in% studies$gwas_study[i]
+      keys <- paste(phenotype_map$cohort[rows], phenotype_map$phenotype_id[rows], sep = "\n")
+      mapped <- stats::complete.cases(phewas[c("cohort", "phenotype_id")]) &
+        paste(phewas$cohort, phewas$phenotype_id, sep = "\n") %in% keys
+      matches <- matches | mapped
+    }
+    if (!all(matches)) {
+      stop("PheWAS phenotype does not match GWAS study ", studies$gwas_study[i],
+           ". Select the corresponding trait or supply a verified phenotype_map.", call. = FALSE)
+    }
+  }
+}
+
+checkEvidencePlacement <- function(phewas, key, rsid, placements, queries) {
+  observed <- evidenceVariant(phewas$variant)
+  build38 <- phewas$assembly %in% "GRCh38"
+  allele_pair <- function(x) sub("^[^_]+_[^_]+_", "", x)
+  if (anyNA(observed) || any(!phewas$assembly %in% c("GRCh37", "GRCh38")) ||
+      any(observed[build38] != key) || any(allele_pair(observed) != allele_pair(key))) {
+    stop("PheWAS variant coordinates or alleles do not match the colocalisation input.", call. = FALSE)
+  }
+  if (all(build38)) return(invisible(NULL))
+  if (!NROW(placements) && is.data.frame(queries) &&
+      all(c("rsid", "assembly", "variant") %in% names(queries))) {
+    placements <- data.frame(rsid = queries$rsid, assembly = queries$assembly, key = queries$variant)
+  }
+  required <- unique(c(paste("GRCh38", key), paste(phewas$assembly, observed)))
+  recorded <- function(x) {
+    x <- x[x$rsid %in% rsid, , drop = FALSE]
+    paste(x$assembly, evidenceVariant(x$key))
+  }
+  if (NROW(placements) && all(required %in% recorded(placements))) return(invisible(NULL))
+  resolved <- tryCatch(phewasRefSnp(rsid), error = function(e) {
+    stop("Could not verify the GRCh37-to-GRCh38 dbSNP placements for ", rsid,
+         ". ", conditionMessage(e), call. = FALSE)
+  })
+  if (!NROW(resolved$variants) || !identical(resolved$rsid, rsid) ||
+      !all(required %in% recorded(data.frame(rsid = resolved$rsid, resolved$variants)))) {
+    stop("The PheWAS variant does not match the dbSNP cross-assembly placements for ", rsid, ".",
+         call. = FALSE)
+  }
+  invisible(NULL)
 }
 
 drugEvidencePanels <- function(x, reports, outcomes, stages) {
@@ -163,6 +225,13 @@ drugEvidencePanels <- function(x, reports, outcomes, stages) {
   title <- if (length(unique(x$disease)) == 1L) tools::toTitleCase(unique(x$disease)) else "Drug indications"
   subtitle <- paste(unique(x$gene), collapse = " / ")
   if (is.null(outcomes)) return(p + ggplot2::labs(title = paste(subtitle, title, sep = "  |  ")))
+  trial_info <- attr(outcomes, "trials")
+  if (is.data.frame(outcomes) && !nrow(outcomes) && is.data.frame(trial_info) && nrow(trial_info) == 1L &&
+      trial_info$nct %in% registry$nct && trial_info$results %in% c("not_posted", "no_posted_outcomes")) {
+    status <- tools::toTitleCase(tolower(gsub("_", " ", trial_info$status)))
+    caption <- paste(trial_info$nct, status, "Outcome measures not posted", sep = "  |  ")
+    return(p + ggplot2::labs(title = paste(subtitle, title, sep = "  |  "), caption = caption))
+  }
   evidencePanels(list(p, drugOutcomePanel(outcomes, registry)), title, subtitle = subtitle)
 }
 
@@ -179,21 +248,23 @@ drugOutcomePanel <- function(outcomes, registry) {
   nct <- unique(toupper(outcomes$nct))
   trial <- registry[registry$nct %in% nct, , drop = FALSE]
   if (!nrow(trial)) stop("Outcome trial ID must match a displayed NCT record.", call. = FALSE)
+  timepoints <- if ("timepoint" %in% names(outcomes)) unique(stats::na.omit(outcomes$timepoint))
+  if (length(timepoints) > 1L) stop("Select measurements from one outcome time frame.", call. = FALSE)
   outcomes$arm_label <- paste0(outcomes$arm, " (n = ", outcomes$n, ")")
-  outcomes$label <- paste0(outcomes$endpoint, "\n", outcomes$arm_label)
+  outcomes$label <- paste0(stringr::str_wrap(outcomes$endpoint, 34), "\n",
+                            stringr::str_wrap(outcomes$arm_label, 34))
   outcomes$label <- factor(outcomes$label, levels = rev(outcomes$label))
   outcomes$display <- sprintf("%.1f%%", outcomes$percent)
   outcomes$arm <- factor(outcomes$arm, levels = unique(outcomes$arm))
   fill <- stats::setNames(rep_len(c("#176681", "#9EBDCA", "#AD501E", "#556682"),
                                   nlevels(outcomes$arm)), levels(outcomes$arm))
-  detail <- if ("timepoint" %in% names(outcomes)) unique(stats::na.omit(outcomes$timepoint))
   ggplot2::ggplot(outcomes, ggplot2::aes(x = .data$percent, y = .data$label)) +
     ggplot2::geom_col(ggplot2::aes(fill = .data$arm), width = 0.56, alpha = 0.88) +
     ggplot2::geom_text(ggplot2::aes(label = .data$display), hjust = -0.2, size = 3.2, colour = "#26343F") +
     ggplot2::scale_fill_manual(values = fill) +
     ggplot2::scale_x_continuous(limits = c(0, NA), expand = ggplot2::expansion(mult = c(0, 0.22))) +
     ggplot2::labs(title = "Reported trial outcomes",
-                  subtitle = paste(c(nct, detail, "ClinicalTrials.gov"), collapse = "  |  "),
+                  subtitle = paste(c(nct, timepoints, "ClinicalTrials.gov"), collapse = "  |  "),
                   x = "Participants (%)", y = NULL) +
     evidencePanelTheme() + ggplot2::theme(legend.position = "none",
                                           panel.grid.major.y = ggplot2::element_blank())

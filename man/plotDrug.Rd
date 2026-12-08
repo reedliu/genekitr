@@ -11,10 +11,11 @@ plotDrug(x, n = 12L, outcomes = NULL)
 
 \item{n}{Maximum number of rows, ordered by clinical stage, then report count.}
 
-\item{outcomes}{Optional table of observed trial percentages with columns
+\item{outcomes}{Optional \code{genTrial()} result or table of observed trial percentages with columns
 \code{nct}, \code{endpoint}, \code{arm}, \code{percent} and \code{n}.
 Supply the results of one registered trial shown in the figure. An optional
-\code{timepoint} column labels the report period.}
+\code{timepoint} column labels the report period. A trial with unpublished
+outcomes retains its registry status in the chart.}
 }
 \value{
 A ggplot or an editable patchwork figure. Reported registry stages,
@@ -25,6 +26,6 @@ A ggplot or an editable patchwork figure. Reported registry stages,
 Plot clinical development by drug and indication
 }
 \seealso{
-\code{\link{genDrug}()}\cr
+\code{\link{genDrug}()}, \code{\link{genTrial}()}\cr
   \href{https://reedliu.github.io/genekitr/variants.html#plotdrug}{Online function guide}
 }

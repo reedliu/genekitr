@@ -18,8 +18,8 @@ or \code{"full"} for coordinates, standard errors and source links.}
 A data frame. \code{p} stores P values as text to preserve very small values.
   For very small FinnGen values, \code{p} is represented to the precision of
   the source's \code{neg_log10_p}. The \code{queries} attribute gives coverage
-  and lookup problems. \code{provenance} gives the cohort versions and
-  retrieval date.
+  and lookup problems. \code{provenance} gives the cohort versions, dbSNP
+  placements and retrieval date.
 }
 \description{
 Query UK Biobank SAIGE and FinnGen R13 using assembly-specific dbSNP alleles.

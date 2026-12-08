@@ -6,13 +6,21 @@
 #'   Supply the reported cohort estimates for the phenotype of interest.
 #' @param eqtl Optional selected rows from \code{genQtl(..., output = "full")}.
 #'   Supply tissue effect estimates for the query variant.
+#' @param phenotype_map Optional data frame with \code{cohort}, \code{phenotype_id}
+#'   and \code{gwas_study} columns. Provide independently verified phenotype
+#'   correspondences when the PheWAS and GWAS labels differ.
 #' @return A ggplot or an editable patchwork figure. Each H4 row retains its GWAS
 #'   and molecular QTL pairing. Optional panels show cohort log odds with Wald
 #'   intervals and signed tissue eQTL estimates on their respective scales.
+#' @details PheWAS and GWAS phenotype labels must agree after case and whitespace
+#'   normalisation or be linked through \code{phenotype_map}. Compare the
+#'   original phenotype definitions before interpreting the plot. GRCh37 cohort
+#'   records are verified against GRCh38 using dbSNP placements. For older saved
+#'   results with insufficient placement metadata, this can require internet access.
 #' @seealso \code{\link{genColoc}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/variants.html#plotcoloc}{Online function guide}
 #' @export
-plotColoc <- function(x, n = 12L, phewas = NULL, eqtl = NULL) {
+plotColoc <- function(x, n = 12L, phewas = NULL, eqtl = NULL, phenotype_map = NULL) {
   columns <- c("gene", "tissue", "qtl", "phenotype", "gwas_study", "h4", "shared_variants")
   if (!is.data.frame(x) || !all(columns %in% names(x)) ||
       !is.numeric(x$h4) || !is.numeric(x$shared_variants)) {
@@ -49,7 +57,7 @@ plotColoc <- function(x, n = 12L, phewas = NULL, eqtl = NULL) {
     evidencePanelTheme() +
     ggplot2::theme(legend.position = "none", panel.grid.major.y = ggplot2::element_blank())
   if (is.null(phewas) && is.null(eqtl)) return(p)
-  colocEvidencePanels(p, x, phewas, eqtl)
+  colocEvidencePanels(p, x, phewas, eqtl, phenotype_map)
 }
 
 evidenceCountBreaks <- function(counts) {

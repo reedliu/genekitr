@@ -1,0 +1,31 @@
+test_that("genTrial preserves outcome values, denominators and reported CI", {
+  endpoint <- list(title = "Clinical remission", timeFrame = "Week 12",
+                   unitOfMeasure = "Percentage of participants",
+                   groups = list(list(id = "A", title = "Study drug")),
+                   denoms = list(list(units = "Participants", counts = list(list(groupId = "A", value = "68")))),
+                   classes = list(list(categories = list(list(measurements = list(list(groupId = "A", value = "26.5")))))),
+                   analyses = list(list(groupIds = list("A", "B"), paramType = "Risk Difference",
+                                        paramValue = "25", ciLowerLimit = "11.8", ciUpperLimit = "36.5",
+                                        ciPctValue = "95", pValue = "<.0001")))
+  local_mocked_bindings(trialRecord = function(id) {
+    if (id == "NCT99999999") return(NULL)
+    posted <- id == "NCT04996797"
+    list(protocolSection = list(identificationModule = list(nctId = id),
+                                statusModule = list(overallStatus = if (posted) "COMPLETED" else "RECRUITING")),
+         hasResults = posted,
+         resultsSection = if (posted) list(outcomeMeasuresModule = list(outcomeMeasures = list(endpoint))))
+  })
+  x <- genTrial(c("nct04996797", "NCT06651281", "NCT99999999"), endpoint = "remission")
+  expect_equal(x$percent, 26.5)
+  expect_equal(x$n, 68)
+  update <- attr(x, "trials")
+  expect_identical(update$results, c("posted", "not_posted", "trial_not_found"))
+  expect_identical(update$status[2L], "RECRUITING")
+  contrasts <- attr(x, "comparisons")
+  expect_equal(c(contrasts$estimate, contrasts$lower, contrasts$upper), c(25, 11.8, 36.5))
+  expect_identical(contrasts$p, "<.0001")
+  absent <- genTrial("NCT04996797", endpoint = "not an endpoint")
+  expect_equal(nrow(absent), 0)
+  expect_identical(attr(absent, "trials")$results, "no_matching_endpoint")
+  expect_error(genTrial("NCT00000000"), "Supply NCT")
+})
