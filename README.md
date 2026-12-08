@@ -4,7 +4,7 @@
 
 [![Project status: active](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
 [![CRAN release version](https://www.r-pkg.org/badges/version/genekitr)](https://cran.r-project.org/package=genekitr)
-[![V2 preview version](https://img.shields.io/badge/V2%20preview-1.3.0.9051-blue)](https://github.com/reedliu/genekitr/tree/feat/gene-context-evidence)
+[![V2 preview version](https://img.shields.io/badge/V2%20preview-1.3.0.9052-blue)](https://github.com/reedliu/genekitr/tree/feat/gene-context-evidence)
 [![On CRAN for over five years](https://img.shields.io/badge/on%20CRAN-5%2B%20years-brightgreen)](https://cran.r-project.org/src/contrib/Archive/genekitr/)
 
 [![Platforms: Linux, macOS and Windows](https://img.shields.io/badge/platforms-Linux%20%7C%20macOS%20%7C%20Windows-blue)](https://cran.r-project.org/web/checks/check_results_genekitr.html)
@@ -61,7 +61,8 @@ Use the V2 learning path to follow a pathway back to its genes, check a candidat
 | [Look up RNA expression](https://reedliu.github.io/genekitr/expression.html) | Expression by tissue, cell type or cohort, with plots for tumor and normal samples. |
 | [Look up protein abundance](https://reedliu.github.io/genekitr/protein.html) | Tissue abundance, disease contrasts and paired RNA–protein plots where available. |
 | [Find protein interaction partners](https://reedliu.github.io/genekitr/ppi.html) | Protein pairs backed by IntAct and BioGRID, with methods, source records and PubMed links. |
-| [Look up variants and associations](https://reedliu.github.io/genekitr/variants.html) | Gene–disease evidence from cohorts and ClinGen, dbSNP annotations, tissue eQTLs, published GWAS traits and cohort-wide phenotype lookups for an rsID. |
+| [Look up variants and associations](https://reedliu.github.io/genekitr/variants.html) | Gene–disease evidence from cohorts and ClinGen, dbSNP annotations, tissue eQTLs, published GWAS traits, cohort PheWAS and GWAS–QTL colocalisation. |
+| [Trace drugs and trial reports](https://reedliu.github.io/genekitr/variants.html#gendrug) | Drug mechanisms, indication-specific development stage, original trial IDs and linked outcome publications. |
 | [Find upstream regulators and downstream responses](https://reedliu.github.io/genekitr/genreg.html) | Curated relationships and perturbation results, with links to the original experiments. |
 | [Check binding near a gene](https://reedliu.github.io/genekitr/genbind.html) | ChIP-seq peaks near transcription start sites by biosample, with supporting experiment IDs. |
 | [Review a candidate gene list](https://reedliu.github.io/genekitr/gene-evidence.html) | Resolved IDs, assay coverage and source-linked evidence tables you can export to Excel. |

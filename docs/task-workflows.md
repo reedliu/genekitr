@@ -103,7 +103,7 @@ gwas[c("rsid", "allele", "trait", "p", "study")]
 
 Read the effect allele and tissue in the eQTL table. In the GWAS, rs174546-T is associated with a lower ratio of omega-3 to total fatty acids in study GCST90301960. Use `annotateSnp()` for assembly and allele checks. To test whether the tissue expression and trait share an underlying signal, take regional summary statistics and linkage disequilibrium into a colocalization analysis. [GWAS study](https://www.ebi.ac.uk/gwas/studies/GCST90301960)
 
-Use the same rsID to scan the phenotypes tested by two cohorts. For rs174546-T, both report a positive log-odds estimate for cholelithiasis. Compare phenotype definitions and inspect the coverage before choosing associations for follow-up. [Run the PheWAS example](#genphewas)
+Use the same rsID to scan the phenotypes tested by two cohorts. For rs174546-T, both report a positive log-odds estimate for cholelithiasis. Compare phenotype definitions and inspect the coverage before choosing associations for follow-up. [Run the PheWAS example](#genphewas) For a follow-up, query the FinnGen R12 study to see which liver eQTL credible sets support a shared signal with the disease association. [Check FADS1 and FADS3](#gencoloc)
 
 For a gene-level result in a large cohort, start with the reported variant set and phenotype ID, then check cohort overlap and expert curation. [GIGYF1 and type 2 diabetes](learning-path.html#cohort-association)
 

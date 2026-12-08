@@ -612,6 +612,40 @@ ggplot2::ggsave("rs174546-phewas.pdf", p, width = 7.2, height = 6.3)
 
 Cholelithiasis appears in both panels. Use the original table for direction and effect size. The eQTL and disease results give a candidate for regional colocalization using summary statistics and linkage disequilibrium. [FADS1 tissue eQTLs](#genqtl)
 
+## genColoc — check candidate genes at a disease locus {#gencoloc}
+
+A GWAS association may point to several neighbouring genes. Use `genColoc()` to check which molecular QTL credible sets Open Targets reports for a GWAS signal, and what each study measured. Start with an rsID or GRCh38 allele. Add a GWAS study ID or a phenotype keyword to focus on the question. With several matching GWAS sets, `n` limits the number queried in GWAS P-value order.
+
+```{r gencoloc, eval=FALSE}
+bile <- genColoc("rs174546", study = "FINNGEN_R12_K11_CHOLELITH",
+                 tissue = "liver", qtl = "eqtl", output = "full")
+bile[c("gene", "tissue", "h4", "clpp", "shared_variants")]
+attr(bile, "queries")
+```
+
+<details class="guide-example">
+<summary>Show the FinnGen R12 and liver eQTL results from Open Targets 26.12</summary>
+<pre><code>   gene              tissue       h4       clpp shared_variants
+1 FADS1 right lobe of liver 0.943663 0.01497657              20
+2 FADS3 right lobe of liver 0.866976 0.00594164               2</code></pre>
+</details>
+
+Both genes merit follow-up. The GWAS credible set contains rs174546, with a different lead variant and a fine-mapping probability of 0.058 for rs174546. H4 is the COLOC-PIP posterior for a shared signal in the selected credible sets. CLPP is the eCAVIAR result on its own scale. The number of overlapping variants adds context. The two studies use a source-specific fine-mapping method and molecular phenotype. Use their links in the full table before planning follow-up experiments. `no_matching_gwas_set` and `no_reported_colocalisation` record gaps in portal coverage. [Open Targets methods](https://platform-docs.opentargets.org/gentropy/colocalisation)
+
+In the omega-3 example, full-region analysis of 2,127 shared SNPs with the same `coloc.abf()` settings gave FADS1 H4 of 0.953 in the original GTEx liver statistics and 0.649 in a reanalysis of the same cohort. FADS3 moved from 0.683 to 0.885. Compare candidates across input pipelines before choosing a target. The released Open Targets credible-set results use a different model, so label the method in any comparison. [GWAS summary statistics](https://www.ebi.ac.uk/gwas/studies/GCST90301960) · [eQTL Catalogue](https://www.ebi.ac.uk/eqtl/) · [Regional colocalisation model](https://doi.org/10.1371/journal.pgen.1004383)
+
+## plotColoc — compare reported H4 and credible-set overlap {#plotcoloc}
+
+The dot position shows H4. Dot area shows the number of shared variants. Save the table as an RDS to keep the release and study attributes with your figure.
+
+```{r plotcoloc, eval=FALSE}
+p <- plotColoc(bile)
+p
+ggplot2::ggsave("fads-coloc.pdf", p, width = 6.8, height = 2.7)
+```
+
+![FADS1 and FADS3 liver eQTL colocalisation with FinnGen R12 cholelithiasis.](fads-coloc.png){width=660px}
+
 ## genDis — look up gene–disease associations in large cohorts {#gendis}
 
 Start with a human gene to see which disease associations sequencing studies have reported. Open Targets provides gene-burden results from Genebass, AstraZeneca PheWAS, FinnGen and other projects. Install the optional reader once. The first query downloads and caches the approximately 4 MB release file. If the original host is unavailable, Genekitr tries the GitHub mirror and checks the file's SHA-256 checksum. If both downloads fail, the error shows the cache location where you can save the file manually. [Download the snapshot](https://github.com/reedliu/genekitr/releases/download/opentargets-26.09/opentargets-26.09.parquet)
@@ -705,6 +739,46 @@ The matrix groups records by phenotype ID and project. Filled circles mark repor
 ![Reported odds ratios for GIGYF1 and type 2 diabetes.](gendis-forest.png){width=700px}
 
 Five of the 34 type 2 diabetes records have an odds ratio and a complete interval. The forest plot preserves the variant set and cohort for each estimate. AstraZeneca's two rows represent two variant definitions. Compare the study definitions and participant overlap before interpreting agreement. Use `f$data` to inspect the entries behind the plotted points.
+
+## genDrug — trace a target to drug and trial evidence {#gendrug}
+
+Use a human gene and a disease to see which compounds have reported clinical development for that indication. The table records the action, its provenance and the most advanced development stage in the matched indication. Read the original reports to check recruitment, completion, stop reasons and outcome publications.
+
+```{r gendrug, eval=FALSE}
+uc <- genDrug("TNFSF15", disease = "ulcerative colitis", output = "full")
+uc[c("drug", "action", "indication_stage", "mechanism_source", "reports")]
+reports <- attr(uc, "clinical_reports")
+subset(reports, drug_id == "CHEMBL5095370" & !is.na(nct),
+       select = c(nct, stage, status, result_pmid))
+```
+
+<details class="guide-example">
+<summary>Show the three drugs and the tulisokibart trial reports</summary>
+<pre><code>         drug    action indication_stage mechanism_source reports
+    DUVAKITUG INHIBITOR          PHASE_3       electronic       5
+ TULISOKIBART INHIBITOR          PHASE_3       electronic       5
+   AFIMKIBART INHIBITOR          PHASE_3       electronic       4
+
+        nct   stage                status result_pmid
+NCT06052059 PHASE_3 ACTIVE_NOT_RECRUITING        &lt;NA&gt;
+NCT06651281 PHASE_3            RECRUITING        &lt;NA&gt;
+NCT04996797 PHASE_2             COMPLETED    39321363</code></pre>
+</details>
+
+The example uses Open Targets 26.12. `electronic` identifies a mechanism inferred from public text. `reports` counts source records, which can include registries and other references. Check the individual registry and publication for the actual outcome. Retain the original indication and report identity when comparing stages across diseases. [Open Targets clinical reports](https://platform-docs.opentargets.org/drug/clinical-report) · [Phase II publication](https://pubmed.ncbi.nlm.nih.gov/39321363/) · [Phase III registry](https://clinicaltrials.gov/study/NCT06651281)
+
+## plotDrug — compare reported development stages {#plotdrug}
+
+Dot position shows stage for the selected indication. Dot area uses the report count. Recruitment and outcome information are available in the associated clinical reports table.
+
+```{r plotdrug, eval=FALSE}
+p <- plotDrug(uc)
+p
+ggplot2::ggsave("tnfsf15-drugs.pdf", p, width = 6.8, height = 2.7)
+```
+
+![Development stages for TNFSF15 candidate drugs in ulcerative colitis.](tnfsf15-drugs.png){width=660px}
+
 
 ## genMut — match tumor mutations, RNA, methylation and copy number {#genmut}
 
