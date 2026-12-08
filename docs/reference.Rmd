@@ -599,25 +599,52 @@ attr(x, "provenance")
 
 Use the `source` argument to select a data resource. The `study` column identifies the contributing project. Use `no_report` in the query audit to identify pairs with no result in this release. Establishing whether the study tested such a pair requires the original coverage data. Use the variant and eQTL tools in this guide to follow up an individual locus. [Open Targets release](https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/output/evidence_gene_burden/)
 
-### Compare cohort evidence with ClinGen expert curations
+### From a cohort association to a clinical evidence check {#gendis-evidence-workflow}
 
-The default query uses Open Targets and ClinGen. The `source` column names the database, and `study` gives the project or expert panel. Gene-burden rows report study statistics. ClinGen rows report a classification for a specific disease and mode of inheritance. ClinGen's **Definitive** and **Strong** assertions appear in the default table.
+Start with Open Targets to find reported associations. Note the disease ID, cohort and variant set before comparing results. Use ClinGen to check whether an expert panel has assessed the same gene, disease and mode of inheritance. The \`source\` column identifies the database and \`study\` gives the project or expert panel.
 
-```{r gendis-clingen, eval=FALSE}
+\`\`\`{r gendis-coverage, eval=FALSE}
+x <- genDis("GIGYF1", disease = "MONDO_0005148", output = "full")
+attr(x, "queries")[c("gene", "source", "status")]
+\`\`\`
+
+<details class="guide-example">
+<summary>Show the source coverage for type 2 diabetes</summary>
+<pre><code>   gene      source    status
+ GIGYF1 opentargets  reported
+ GIGYF1     clingen no_report</code></pre>
+</details>
+
+For this query, Open Targets has cohort associations. ClinGen's \`no_report\` means the retrieved release has no matching curation. The gene–disease pair may still be awaiting expert review. When the audit shows \`excluded_evidence\`, inspect the original classification with \`attr(x, "excluded_evidence")\` or rerun with \`quality = "all"\`. The default ClinGen table includes **Definitive** and **Strong** curations. A source failure appears as \`source_unavailable\`. [ClinGen gene–disease validity](https://clinicalgenome.org/curation-activities/gene-disease-validity/)
+
+### Read the ClinGen assertion, then assess the specific variant {#gendis-variant-followup}
+
+\`\`\`{r gendis-clingen, eval=FALSE}
 x <- genDis("BRCA2", output = "full")
 subset(x, source == "clingen",
        select = c(gene, disease, classification, inheritance, evidence_url))
+\`\`\`
 
+<details class="guide-example">
+<summary>Show the BRCA2 ClinGen assertions</summary>
+<pre><code>  gene                                 disease classification inheritance
+ BRCA2 Fanconi anemia complementation group D1     Definitive          AR
+ BRCA2     BRCA2-related cancer predisposition     Definitive          AD</code></pre>
+</details>
+
+Both assertions are **Definitive** for their recorded disease and mode of inheritance. Assess any specific variant separately. For example, to review BRCA2 \`NM_000059.4:c.5946del\`, open its ClinVar record and check the transcript, allele, condition, review status and supporting submissions. The ClinGen assertion supplies the context for that review. [ClinVar record VCV000009325](https://www.ncbi.nlm.nih.gov/clinvar/variation/9325/)
+
+\`\`\`{r gendis-excluded, eval=FALSE}
 m <- genDis("MLH1", source = "clingen")
 attr(m, "excluded_evidence")
 genDis("MLH1", source = "clingen", quality = "all")
-```
+\`\`\`
 
-BRCA2 has separate ClinGen assertions for dominant cancer predisposition and recessive Fanconi anemia. For MLH1, the default retains the definitive Lynch syndrome assertion. The audit includes ClinGen's refuted hereditary breast carcinoma assertion. The full result and audit link back to the original reports. The review collapses identical records and retains distinct phenotypes, study analyses, modes of inheritance and expert-panel assertions. [ClinGen validity resource](https://search.clinicalgenome.org/kb/gene-validity)
+The default retains the definitive Lynch syndrome assertion. The audit includes ClinGen's refuted hereditary breast carcinoma assertion. The full result and audit link back to the original reports. Identical records are collapsed, and distinct phenotypes, study analyses, modes of inheritance and expert-panel assertions are retained. [ClinGen validity resource](https://search.clinicalgenome.org/kb/gene-validity)
 
 ## plotDis — show gene–disease associations across projects {#plotdis}
 
-Use the matrix to scan reported phenotypes across projects. For one gene and phenotype, use the forest plot to review individual odds ratios and reported intervals.
+Use the matrix to scan evidence across projects, then use the forest plot to review reported odds ratios and intervals for one gene and phenotype. Use results from the same source and evidence type when comparing projects. A ClinGen curation can appear in the matrix as a reported record. Its classification and inheritance are read from the table returned by `genDis()`. [Evidence workflow](#gendis-evidence-workflow)
 
 ```{r plotdis, eval=FALSE}
 x <- genDis("GIGYF1", source = "opentargets", output = "full")
