@@ -35,6 +35,7 @@
 #' @seealso \code{\link{plotProt}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#genprot}{Online function guide}
 #' @examples
+#' listStudies(source = "cptac")
 #' \donttest{
 #' x <- genProt(c("CD274", "B2M", "EGFR"), study = "LUAD")
 #' plotProt(x)

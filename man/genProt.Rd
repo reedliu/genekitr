@@ -61,6 +61,7 @@ Pairing uses exact sample and patient identifiers. Compare
   \code{table(x$gene, is.finite(x$protein) & is.finite(x$rna))}.
 }
 \examples{
+listStudies(source = "cptac")
 \donttest{
 x <- genProt(c("CD274", "B2M", "EGFR"), study = "LUAD")
 plotProt(x)

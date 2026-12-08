@@ -15,7 +15,8 @@
 #'   For mouse tumors, supply model names such as \code{"MC38"} or
 #'   \code{c("MC38", "CT26")}.
 #' @param tissue Optional GTEx tissue, developmental brain region or fetal organ.
-#'   Names ignore case and accept unique partial matches.
+#'   Names ignore case and accept unique partial matches. Use
+#'   \code{listBiosamples(source = "gtex")} to see GTEx tissue names.
 #' @param cell Optional cell names for \code{"immune"}, \code{"cell"},
 #'   \code{"dice"} or \code{"fetal"}. Use \code{listBiosamples()} to find labels.
 #' @param org Species, \code{"human"} or \code{"mouse"}.

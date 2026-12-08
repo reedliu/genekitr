@@ -22,6 +22,8 @@ Find cancer study codes by name
 \details{
 TCGA codes describe the disease catalog. Sample and assay coverage
   depends on the dataset selected by the analysis.
+  For example, \code{listStudies("lung")} returns LUAD and LUSC. Pass the
+  code or full cancer name for the desired cohort to \code{study}.
 }
 \examples{
 listStudies("lung")

@@ -4,8 +4,9 @@
 #' @param gene Human gene symbols, Entrez IDs or Ensembl gene IDs. Mix ID
 #'   types in one call. Omit to list available diseases and phenotypes.
 #' @param disease One disease name or ontology ID, such as
-#'   \code{"type 2 diabetes"} or \code{"MONDO_0005148"}. Omit to see all
-#'   reported phenotypes for the requested genes.
+#'   \code{"type 2 diabetes"} or \code{"MONDO_0005148"}. Use
+#'   \code{output = "choices"} with a gene to see its reported diseases and
+#'   select a \code{disease_id} under the same source and quality settings.
 #' @param source Data resources. The default queries \code{"opentargets"} for
 #'   gene-burden results and \code{"clingen"} for expert curations.
 #'   The \code{study} column names the project or ClinGen expert panel.
@@ -46,6 +47,7 @@
 #'   \href{https://reedliu.github.io/genekitr/variants.html#gendis}{Online function guide}
 #' @examples
 #' \dontrun{
+#' genDis("GIGYF1", output = "choices")
 #' x <- genDis("GIGYF1", disease = "MONDO_0005148", output = "full")
 #' attr(x, "queries")[c("gene", "source", "status")]
 #' b <- genDis("BRCA2", output = "full")

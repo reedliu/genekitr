@@ -2,12 +2,16 @@
 #'
 #' @param nct One or more ClinicalTrials.gov identifiers.
 #' @param endpoint Optional case-insensitive outcome title or keyword, such as
-#'   \code{"remission"}. With one NCT ID, you can also use the outcome numbers
-#'   from the choices table for that trial revision.
+#'   \code{"remission"}. A keyword can match multiple outcomes. Compare the
+#'   populations and time frames in \code{output = "choices"}. With one NCT ID,
+#'   you can pass an \code{outcome_index} from that trial revision. Use the
+#'   complete outcome title in scripts intended for later runs.
 #' @param output Use \code{"results"} for outcome measurements or
-#'   \code{"choices"} for outcome numbers, titles, types and time frames.
-#' @return A data frame of posted outcome measurements, with the original arm,
-#'   outcome, time frame, units, denominator and any reported arm interval.
+#'   \code{"choices"} for posted outcome numbers, titles, types, populations
+#'   and time frames.
+#' @return A data frame of outcome choices or posted measurements. Measurements
+#'   include the original arm, outcome, time frame, units, denominator and any
+#'   reported arm interval.
 #'   \code{attr(x, "trials")} records trial status, result availability and
 #'   source links. \code{attr(x, "comparisons")} holds reported between-arm
 #'   estimates, confidence intervals and P values.
@@ -20,7 +24,12 @@
 #'   \href{https://reedliu.github.io/genekitr/variants.html#gentrial}{Online function guide}
 #' @examples
 #' \dontrun{
-#' x <- genTrial("NCT04996797", endpoint = "Cohort 1 Achieving Clinical Remission")
+#' genTrial("NCT04996797", output = "choices")
+#' genTrial("NCT04996797", endpoint = "remission", output = "choices")
+#' # In the example registry revision, outcome 1 is clinical remission in cohort 1.
+#' genTrial("NCT04996797", endpoint = 1L)
+#' title <- "Percentage of Participants in Cohort 1 Achieving Clinical Remission"
+#' x <- genTrial("NCT04996797", endpoint = title)
 #' x[c("endpoint", "arm", "percent", "n")]
 #' attr(x, "comparisons")
 #' }

@@ -7,6 +7,8 @@
 #'   the cancer name. The CPTAC table also provides cBioPortal study IDs.
 #' @details TCGA codes describe the disease catalog. Sample and assay coverage
 #'   depends on the dataset selected by the analysis.
+#'   For example, \code{listStudies("lung")} returns LUAD and LUSC. Pass the
+#'   code or full cancer name for the desired cohort to \code{study}.
 #' @seealso \code{\link{listBiosamples}()}, \code{\link{genExpr}()}, \code{\link{genProt}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/expression.html#liststudies}{Online function guide}
 #' @examples

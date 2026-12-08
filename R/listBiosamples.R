@@ -25,7 +25,10 @@
 #'   accessions. Close spellings return
 #'   suggestions with a message. Some atlases download their reference on first use.
 #'   A cross-source search adds \code{call} with an example and \code{status}
-#'   for lookup failures. Available names describe catalog coverage.
+#'   for lookup failures. Available names describe catalog coverage. Use the
+#'   returned \code{name} in the analysis function or copy the example from
+#'   \code{call}. The \code{argument} column for region tracks identifies whether
+#'   to supply the label as \code{region} or \code{cell}.
 #' @seealso \code{\link{genExpr}()}, \code{\link{genQtl}()},
 #'   \code{\link{genBind}()}, \code{\link{genReg}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#listbiosamples}{Online function guide}

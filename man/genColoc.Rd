@@ -17,7 +17,8 @@ genColoc(
 \item{variant}{One human rsID or GRCh38 SNV such as \code{"11:61802358:C:T"}.}
 
 \item{study}{Optional GWAS study ID or phenotype text, such as
-\code{"GCST90301960"} or \code{"cholelithiasis"}.}
+\code{"GCST90301960"} or \code{"cholelithiasis"}. Use
+\code{output = "choices"} to find study IDs for the input variant.}
 
 \item{tissue}{Optional tissue or cell type name. Matching is case-insensitive.}
 
@@ -32,7 +33,9 @@ Use \code{Inf} to retrieve every matching set.}
 or \code{"choices"} to list candidate GWAS studies before querying QTLs.}
 }
 \value{
-A data frame with one row per reported GWAS and molecular QTL
+\code{output = "choices"} returns GWAS study IDs, phenotypes and
+  credible set IDs for the variant, subject to the study search and \code{n}.
+  Other outputs return a data frame with one row per reported GWAS and molecular QTL
   credible-set pair. Its \code{queries} attribute records the GWAS sets
   found, queried, and pair counts or missing results. The \code{provenance}
   attribute records the Open Targets release.
@@ -49,6 +52,7 @@ Open Targets reports COLOC-PIP H3 and H4 and/or eCAVIAR CLPP for
 }
 \examples{
 \dontrun{
+genColoc("rs174546", study = "GCST90301960", output = "choices")
 x <- genColoc("rs174546", study = "GCST90301960", tissue = "liver",
               qtl = "eqtl", output = "full")
 attr(x, "queries")

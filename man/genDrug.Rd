@@ -10,15 +10,19 @@ genDrug(gene, disease = NULL, output = c("simple", "full", "choices"))
 \item{gene}{One or more human gene symbols or IDs accepted by \code{transId()}.}
 
 \item{disease}{Optional disease name or ontology ID. A partial name must
-match one disease. Source-specific names without an ontology ID are retained.
-Use \code{output = "choices"} to see the indications reported for the gene.}
+match one disease. Start with \code{output = "choices"} to see the
+indications reported for the specified gene. Use \code{disease_id} from
+that table when several indications match. Where an ID is unavailable,
+use the reported disease name.}
 
 \item{output}{Use \code{"simple"} for drug, mechanism, and indication
 summaries, \code{"full"} for stable identifiers and source links, or
 \code{"choices"} for a table of indication names and IDs.}
 }
 \value{
-A data frame with one row per target, drug, disease and mechanism.
+With \code{output = "choices"}, a data frame with gene, disease
+  name and disease ID. Other outputs have one row per target, drug,
+  disease and mechanism.
   \code{attr(x, "clinical_reports")} provides original report IDs, reported
   stages, trial status, stop reasons and publication identifiers.
   \code{attr(x, "queries")} gives gene resolution and source coverage.
@@ -36,7 +40,8 @@ Look up drugs and clinical reports for human gene targets
 }
 \examples{
 \dontrun{
-x <- genDrug("TNFSF15", disease = "ulcerative colitis")
+genDrug("TNFSF15", output = "choices")
+x <- genDrug("TNFSF15", disease = "MONDO_0005101")
 subset(attr(x, "clinical_reports"), drug_id == "CHEMBL5095370")
 }
 }

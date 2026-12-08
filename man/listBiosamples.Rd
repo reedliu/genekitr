@@ -47,7 +47,10 @@ A data frame with the label (\code{name}), sample type and source.
   accessions. Close spellings return
   suggestions with a message. Some atlases download their reference on first use.
   A cross-source search adds \code{call} with an example and \code{status}
-  for lookup failures. Available names describe catalog coverage.
+  for lookup failures. Available names describe catalog coverage. Use the
+  returned \code{name} in the analysis function or copy the example from
+  \code{call}. The \code{argument} column for region tracks identifies whether
+  to supply the label as \code{region} or \code{cell}.
 }
 \description{
 Find labels for expression, eQTL, binding, perturbation and region queries.

@@ -2,7 +2,8 @@
 #'
 #' @param variant One human rsID or GRCh38 SNV such as \code{"11:61802358:C:T"}.
 #' @param study Optional GWAS study ID or phenotype text, such as
-#'   \code{"GCST90301960"} or \code{"cholelithiasis"}.
+#'   \code{"GCST90301960"} or \code{"cholelithiasis"}. Use
+#'   \code{output = "choices"} to find study IDs for the input variant.
 #' @param tissue Optional tissue or cell type name. Matching is case-insensitive.
 #' @param qtl One or more of \code{"eqtl"}, \code{"sqtl"}, \code{"pqtl"},
 #'   \code{"sceqtl"}, or \code{"scsqtl"}.
@@ -11,7 +12,9 @@
 #' @param output Use \code{"simple"} for candidate genes and their results or
 #'   \code{"full"} for study and credible set identifiers, lead variants and links,
 #'   or \code{"choices"} to list candidate GWAS studies before querying QTLs.
-#' @return A data frame with one row per reported GWAS and molecular QTL
+#' @return \code{output = "choices"} returns GWAS study IDs, phenotypes and
+#'   credible set IDs for the variant, subject to the study search and \code{n}.
+#'   Other outputs return a data frame with one row per reported GWAS and molecular QTL
 #'   credible-set pair. Its \code{queries} attribute records the GWAS sets
 #'   found, queried, and pair counts or missing results. The \code{provenance}
 #'   attribute records the Open Targets release.
@@ -24,6 +27,7 @@
 #'   \href{https://reedliu.github.io/genekitr/variants.html#gencoloc}{Online function guide}
 #' @examples
 #' \dontrun{
+#' genColoc("rs174546", study = "GCST90301960", output = "choices")
 #' x <- genColoc("rs174546", study = "GCST90301960", tissue = "liver",
 #'               qtl = "eqtl", output = "full")
 #' attr(x, "queries")
