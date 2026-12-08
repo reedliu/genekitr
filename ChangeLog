@@ -1,3 +1,6 @@
+### Development 1.3.0.9052
+- Look up and plot GWAS–molecular QTL colocalisation and drug–indication clinical reports from Open Targets.
+
 ### Development 1.3.0.9051
 - Query UK Biobank SAIGE and FinnGen R13 by rsID with genPhewas() and plot the reported associations by cohort with plotPhewas().
 
