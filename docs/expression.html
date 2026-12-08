@@ -1615,7 +1615,7 @@ catalogs.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">listBiosamples</span>(<span class="st">&quot;liver&quot;</span>, <span class="at">id =</span> <span class="st">&quot;FADS1&quot;</span>), <span class="dv">4</span>)</span>
 <span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">listBiosamples</span>(<span class="st">&quot;brain&quot;</span>, <span class="at">source =</span> <span class="st">&quot;region&quot;</span>, <span class="at">org =</span> <span class="st">&quot;mouse&quot;</span>,</span>
 <span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>               <span class="at">id =</span> <span class="st">&quot;Tcf7l2&quot;</span>, <span class="at">details =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="fu">listBiosamples</span>(<span class="st">&quot;brain&quot;</span>, <span class="at">source =</span> <span class="st">&quot;qtl&quot;</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="fu">listBiosamples</span>(<span class="st">&quot;liver&quot;</span>, <span class="at">source =</span> <span class="st">&quot;qtl&quot;</span>, <span class="at">details =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="fu">listBiosamples</span>(<span class="st">&quot;T cell&quot;</span>, <span class="at">source =</span> <span class="st">&quot;immune&quot;</span>)</span>
 <span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="fu">listBiosamples</span>(<span class="st">&quot;C2C12&quot;</span>, <span class="at">source =</span> <span class="st">&quot;bind&quot;</span>, <span class="at">org =</span> <span class="st">&quot;mouse&quot;</span>, <span class="at">id =</span> <span class="st">&quot;Yy1&quot;</span>)</span>
 <span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a></span>
@@ -1656,11 +1656,12 @@ correlation and survival queries. The CPTAC catalog lists the
 sample-level protein cohorts accepted by <code>genProt()</code>.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">listStudies</span>(<span class="st">&quot;lung&quot;</span>)                <span class="co"># LUAD and LUSC</span></span>
 <span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">listStudies</span>(<span class="at">source =</span> <span class="st">&quot;cptac&quot;</span>)      <span class="co"># LUAD, LUSC and GBM</span></span>
-<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="fu">genExpr</span>(<span class="st">&quot;TP53&quot;</span>, <span class="at">study =</span> <span class="st">&quot;Lung Adenocarcinoma&quot;</span>)</span>
-<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="fu">listBiosamples</span>(<span class="st">&quot;liver&quot;</span>, <span class="at">source =</span> <span class="st">&quot;qtl&quot;</span>)</span></code></pre></div>
-<p>A study name can also be used in the query when it uniquely
-identifies a cancer. If a search shows several cohorts, select a code.
-Measurements depend on the selected dataset.</p>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="fu">genExpr</span>(<span class="st">&quot;TP53&quot;</span>, <span class="at">study =</span> <span class="st">&quot;LUAD&quot;</span>)  <span class="co"># Lung Adenocarcinoma</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="fu">genProt</span>(<span class="st">&quot;EGFR&quot;</span>, <span class="at">study =</span> <span class="st">&quot;LUAD&quot;</span>)  <span class="co"># CPTAC protein cohort</span></span></code></pre></div>
+<p>For TCGA, <code>&quot;lung&quot;</code> finds both LUAD (lung adenocarcinoma)
+and LUSC (lung squamous cell carcinoma). Use the code or the full name
+in the analysis call. The catalog lists cohort names. Sample and assay
+coverage depends on the selected dataset.</p>
 </div>
 <div id="genexpr" class="section level2">
 <h2>genExpr — look up expression across tissues, cell types or

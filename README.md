@@ -53,7 +53,7 @@ Check your installation with `packageVersion("genekitr")`. Follow one gene list 
 
 Use the V2 learning path to follow a pathway back to its genes, check a candidate enhancer in the developing brain, or trace a gene–disease association to its cohort. [Worked examples](https://reedliu.github.io/genekitr/learning-path.html)
 
-Use `listStudies("lung")` to find TCGA cancer codes and `listBiosamples("liver")` to find tissue labels. For disease, trial and colocalisation queries, use `output = "choices"` to see the available input values. [Study lookup](https://reedliu.github.io/genekitr/expression.html#liststudies) · [Clinical examples](https://reedliu.github.io/genekitr/variants.html#gendrug)
+Use `listStudies("lung")` to find TCGA cancer codes and `listBiosamples("liver")` to find tissue labels. For disease, trial and colocalisation queries, use `output = "choices"` to see the available input values. [Find valid parameter values](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md#find-valid-parameter-values)
 
 ## Basic
 

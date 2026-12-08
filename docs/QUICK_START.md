@@ -157,6 +157,32 @@ Use **Basic** functions to get gene-level data. Use **Pro** when you have a spec
 | Seurat or SingleCellExperiment object | `cellBulk()` and `cellDE()` for sample-level DE | Pass the full result to `cellEnrich()`. [Single-cell example](#analyze-single-cell-rna-seq-by-sample) |
 | Differential expression results by cell type | `cellEnrich()` to compare pathway results | Give the result and a candidate gene to `genContext()` to trace it back to the input rows. [Cell-type enrichment example](#check-inputs-and-trace-cell-type-enrichment) |
 
+### Find valid parameter values
+
+Start with the input you already have. The lookup returns labels or IDs you can copy into the analysis call. Use the same source and species in both calls when those arguments apply. If a search matches several labels, select one by its full name or ID.
+
+| If you need to fill in | Run this first | Use this from the result |
+| --- | --- | --- |
+| `disease` for a gene–drug or gene–disease query | `genDrug("TNFSF15", output = "choices")` or `genDis("GIGYF1", output = "choices")` | `disease_id` or the reported disease name from that function. |
+| `endpoint` for a trial | `genTrial("NCT04996797", endpoint = "remission", output = "choices")` | `endpoint` for the exact title, or `outcome_index` for the current revision of a single trial. |
+| `study` for colocalisation | `genColoc("rs174546", output = "choices")` | `study` for the GWAS ID. Narrow the list with a phenotype keyword if needed. |
+| `study` for a cancer cohort | `listStudies("lung")` or `listStudies(source = "cptac")` | `study` for the code or `name` for the full cancer name. |
+| `tissue` or `cell` for an atlas | `listBiosamples("liver", source = "qtl")` or `listBiosamples("T cell", source = "immune")` | Copy the name, or set `details = TRUE` and reuse the command in `call` where available. |
+
+For TNFSF15, the indication list gives `MONDO_0005101` for ulcerative colitis. In ARTEMIS-UC, searching for `"remission"` brings up several endpoints. Check the population and follow-up time, then copy the title for the outcome you want.
+
+```r
+genDrug("TNFSF15", output = "choices")
+uc <- genDrug("TNFSF15", disease = "MONDO_0005101")
+
+genTrial("NCT04996797", endpoint = "remission", output = "choices")
+endpoint <- "Percentage of Participants in Cohort 1 Achieving Clinical Remission"
+arms <- genTrial("NCT04996797", endpoint = endpoint)
+arms[c("arm", "percent", "n")]
+```
+
+[Drug indications and trial outcomes](https://reedliu.github.io/genekitr/variants.html#gendrug) · [Cohort and biosample lookup](https://reedliu.github.io/genekitr/expression.html#listbiosamples)
+
 ### Analyze single-cell RNA-seq by sample
 
 With raw counts and metadata named `sample_id`, `cell_type`, `condition` and, for repeated samples, `donor_id`:
