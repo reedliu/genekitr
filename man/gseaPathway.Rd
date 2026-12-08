@@ -4,17 +4,22 @@
 \alias{gseaPathway}
 \title{Inspect one pathway across GSEA groups}
 \usage{
-gseaPathway(fit, term_id)
+gseaPathway(fit, term_id, gene_id = NULL, group = NULL)
 }
 \arguments{
 \item{fit}{Result from \code{compareGSEA()}.}
 
 \item{term_id}{Exact term ID used in the gene-set table.}
+
+\item{gene_id}{Optional gene IDs to trace with \code{pathwayGenes()}.}
+
+\item{group}{Optional group name for the gene lookup.}
 }
 \value{
 A list. \code{results} holds the pathway statistics and \code{leading_edge}
   gives the contributing genes by group. If a reference was used, \code{comparison}
-  and \code{edge_comparison} describe overlap with that group.
+  and \code{edge_comparison} describe overlap with that group. When
+  \code{gene_id} is supplied, \code{genes} gives the gene lookup.
 }
 \description{
 Extract a single pathway from \code{compareGSEA()} to see which genes drive it in

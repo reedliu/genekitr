@@ -52,12 +52,7 @@ regEvidence <- function(x, gene, regulator) {
   }
   full <- full[which(toupper(full$gene) == gene & toupper(full$regulator) == regulator), , drop = FALSE]
 
-  study_value <- function(field) {
-    if (field %in% names(full)) return(full[[field]])
-    vapply(full$metadata, function(study) {
-      if (is.null(study[[field]])) NA_character_ else as.character(study[[field]])
-    }, character(1L))
-  }
+  study_value <- function(field) regStudyField(full, field)
   databases <- study_value("source")
   datasets <- study_value("dataset")
   gpsadb <- databases == "GPSAdb" & !is.na(datasets)
@@ -114,6 +109,13 @@ regEvidence <- function(x, gene, regulator) {
   attr(result, "regulator") <- regulator
   attr(result, "provenance") <- current
   result
+}
+
+regStudyField <- function(x, field) {
+  if (field %in% names(x)) return(as.character(x[[field]]))
+  vapply(x$metadata, function(study) {
+    if (is.null(study[[field]])) NA_character_ else as.character(study[[field]])
+  }, character(1L))
 }
 
 regCollectriPmids <- function(gene, regulator) {

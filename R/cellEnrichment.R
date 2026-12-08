@@ -106,6 +106,13 @@ cellEnrich <- function(de, geneset, scope = "unknown", method = c("ORA", "GSEA")
   row_audit$eligible <- de_input$eligible
   row_audit$status[is.na(mapped$gene_id)] <- mapped$status[is.na(mapped$gene_id)]
   row_audit$status[duplicates] <- "duplicate_gene"
+  for (column in c(effect_col, "p_value", p_adjust_col)) {
+    if (is.numeric(de[[column]]) && is.null(dim(de[[column]]))) {
+      if (identical(column, effect_col)) row_audit$log2fc <- de[[column]]
+      if (identical(column, "p_value")) row_audit$p_value <- de[[column]]
+      if (identical(column, p_adjust_col)) row_audit$p_adjust <- de[[column]]
+    }
+  }
   row_audit$in_effective_background <- FALSE
   driver_rows <- integer(nrow(drivers))
   rows <- split(seq_len(nrow(row_audit)), group)
@@ -132,6 +139,10 @@ cellEnrich <- function(de, geneset, scope = "unknown", method = c("ORA", "GSEA")
   fit$metadata$cell_enrichment <- list(scope = scope, inference = "descriptive",
                                      input_columns = unlist(columns),
                                      eligible_col = eligible_col,
+                                     statistic_columns = list(
+                                       score = if (method == "GSEA") score_col,
+                                       log2fc = effect_col, p_adjust = p_adjust_col
+                                     ),
                                      preparation = preparation,
                                      id_mapping = mapping$metadata)
   fit$metadata$cell_enrichment$de_coverage <- de_coverage

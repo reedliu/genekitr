@@ -281,10 +281,13 @@ print.genekitr_gsea_result <- function(x, ..., row.names = FALSE) {
 #' each group.
 #' @param fit Result from \code{compareGSEA()}.
 #' @param term_id Exact term ID used in the gene-set table.
+#' @param gene_id Optional gene IDs to trace with \code{pathwayGenes()}.
+#' @param group Optional group name for the gene lookup.
 #'
 #' @return A list. \code{results} holds the pathway statistics and \code{leading_edge}
 #'   gives the contributing genes by group. If a reference was used, \code{comparison}
-#'   and \code{edge_comparison} describe overlap with that group.
+#'   and \code{edge_comparison} describe overlap with that group. When
+#'   \code{gene_id} is supplied, \code{genes} gives the gene lookup.
 #' @seealso \href{https://reedliu.github.io/genekitr/reference.html#gseapathway}{Online function guide}
 #' @export
 #' @examples
@@ -292,7 +295,7 @@ print.genekitr_gsea_result <- function(x, ..., row.names = FALSE) {
 #' # fit is returned by compareGSEA().
 #' gseaPathway(fit, "T1")$leading_edge
 #' }
-gseaPathway <- function(fit, term_id) {
+gseaPathway <- function(fit, term_id, gene_id = NULL, group = NULL) {
   if (!is.list(fit) || !is.data.frame(fit$results) ||
       !all(c("group", "term_id", "status") %in% names(fit$results)) ||
       !is.data.frame(fit$leading_edge) || !"term_id" %in% names(fit$leading_edge)) {
@@ -306,6 +309,8 @@ gseaPathway <- function(fit, term_id) {
     if (is.null(table)) return(NULL)
     table[table$term_id == term_id, , drop = FALSE]
   }
-  list(results = select_term(fit$results), leading_edge = select_term(fit$leading_edge),
-       comparison = select_term(fit$comparison), edge_comparison = select_term(fit$edge_comparison))
+  result <- list(results = select_term(fit$results), leading_edge = select_term(fit$leading_edge),
+                 comparison = select_term(fit$comparison), edge_comparison = select_term(fit$edge_comparison))
+  if (!is.null(gene_id) || !is.null(group)) result$genes <- pathwayGenes(fit, term_id, gene_id, group)
+  result
 }

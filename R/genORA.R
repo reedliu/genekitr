@@ -235,6 +235,11 @@ genORA <- function(id,
     colnames(new_ora)[1] = paste0(org,'_',toupper(genesetType),'_ID')
   }
 
+  attr(new_ora, "ora_membership") <- list(
+    pathways = collection$pathways[unique(as.character(new_ora[[1L]]))],
+    foregrounds = if (is.null(group_list)) list(all = id) else groups
+  )
+
   enrichmentProvenance(
     new_ora, "ORA", geneset, enrichment_ids, list(id = id, group = group_list),
     parameters = list(padj_method = padj_method, p_cutoff = p_cutoff, q_cutoff = q_cutoff,

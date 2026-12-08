@@ -60,6 +60,11 @@ plotGSEA <- function(gsea_list,
   geneset <- gsea_list$geneset
   gl <- gsea_list$genelist
 
+  if (is.null(gl) && plot_type %in% c("classic", "fgsea", "ridge")) {
+    stop("Supply the original ranks and gene sets when importing fgsea to draw this plot.",
+         call. = FALSE)
+  }
+
   legends <- c("p.adjust", "pvalue", "qvalue")
   if (!stats_metric %in% colnames(gsea_list$gsea_df)) {
     stop(

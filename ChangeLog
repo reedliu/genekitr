@@ -1,3 +1,8 @@
+### Development 1.3.0.9049
+- Trace pathway membership, contribution and gene-level statistics with pathwayGenes().
+- Compare pathway gene effects with candidate perturbations and binding using pathwayReg().
+- Import fgsea and g:Profiler results for Genekitr plotting.
+
 ### Development 1.3.0.9048
 - Add ClinGen gene-disease validity evidence, source labels and an audit of excluded records.
 
