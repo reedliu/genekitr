@@ -15,16 +15,36 @@ Genekitr helps you follow up candidate genes in R by linking pathway analysis wi
 
 ## Install and try
 
-The **Genekitr 2 preview** runs ORA in R and GSEA with `fgsea`. If you already have `clusterProfiler` results, use `importCP()` to plot them.
+### Stable release from CRAN
 
-For the stable CRAN release, use `BiocManager::install("genekitr")`. [Stable-release guide](https://www.genekitr.fun/)
+```r
+install.packages("genekitr")
+```
+
+If you are starting with a fresh R library, run the setup below. The CRAN release needs `clusterProfiler` from Bioconductor.
+
+```r
+if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager")
+BiocManager::install("clusterProfiler", ask = FALSE, update = FALSE)
+install.packages("genekitr")
+```
+
+[Stable-release guide](https://www.genekitr.fun/)
+
+### V2 preview from GitHub
+
+V2 runs ORA in R and GSEA with `fgsea`. The task guides below use this preview. Use a separate R project library if you also work with the CRAN release.
 
 ```r
 if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager")
 BiocManager::install(c("edgeR", "fgsea", "qvalue"), ask = FALSE, update = FALSE)
 if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
 remotes::install_github("reedliu/genekitr", ref = "feat/gene-context-evidence", upgrade = "never")
+```
 
+### Try either installation
+
+```r
 library(genekitr)
 transId(c("TP53", "BRCA1"), "entrez", org = "human")
 ```

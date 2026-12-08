@@ -16,9 +16,12 @@ Choose one installation. The first five steps cover both versions, with an expor
 
 ### Start with the stable release
 
+On a fresh R installation, install the CRAN release’s Bioconductor dependency first.
+
 ```r
 if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager")
-BiocManager::install("genekitr", ask = FALSE, update = FALSE)
+BiocManager::install("clusterProfiler", ask = FALSE, update = FALSE)
+install.packages("genekitr")
 library(genekitr)
 ```
 

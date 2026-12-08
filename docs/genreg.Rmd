@@ -124,11 +124,7 @@ th[align="right"], td[align="right"] {
 
 `genReg()` 把这两种查询放在同一个 R 接口里。人类结果可以把 GPSAdb 和 KnockTF 的实验记录放到一起，再拿 CollecTRI 的文献方向对照。小鼠可以查 KnockTF 实验，匹配到 TRRUST 时还能看引文和已核对的模型。找到想追的基因对以后，用 `regEvidence()` 打开原始实验和论文。[GPSAdb](https://gpsadb.gzdlab.com/) · [KnockTF](https://doi.org/10.1093/nar/gkad1016) · [CollecTRI](https://doi.org/10.1093/nar/gkad841) · [TRRUST](https://doi.org/10.1093/nar/gkx1013)
 
-```{r install, eval=FALSE}
-# 在 R 项目库中安装 Genekitr V2 内测版
-remotes::install_github("reedliu/genekitr", ref = "feat/gene-context-evidence",
-                        upgrade = "never")
-```
+本页使用 GitHub 内测版。 [V2 安装说明](reference.html#install-the-v2-preview)
 
 ```{r load}
 library(genekitr)
@@ -223,6 +219,16 @@ write.csv(up, "TP53-upstream.csv", row.names = FALSE)
 write.csv(e, "JUN-TP53-evidence.csv", row.names = FALSE)
 attr(up, "provenance")
 ```
+
+# 从扰动响应接到结合证据 {#next-binding}
+
+JUN 扰动实验给出了 TP53 表达变化的方向，也提供了可以回查的细胞背景。要判断是否值得检查近端启动子，先用 `listBiosamples()` 查找覆盖同一细胞背景的结合实验，再用 `genBind()` 查看转录起始位点附近的峰。
+
+```{r follow-binding, eval=FALSE}
+listBiosamples(source = "bind", id = "JUN")
+```
+
+后续设计实验时，保留扰动的方法、时间点和效应量，以及结合证据的参考组装、窗口和 BioProject。表达响应和结合峰可以分别为假设提供依据。 [从细胞背景查结合](genbind.html#human)
 
 延伸阅读可看 YGC 如何从 GPSAdb 的扰动数据追到原始样本和对照组。 [GPSAdb，进了 R](https://yulab-smu.top/ygc-blog/09_%E5%85%AC%E4%BC%97%E5%8F%B7%E6%96%87%E7%AB%A0/gpsadb_%E6%8A%8A%E6%89%B0%E5%8A%A8%E5%AE%9E%E9%AA%8C%E6%8E%A5%E8%BF%9BR)
 

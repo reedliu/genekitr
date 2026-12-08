@@ -12,7 +12,7 @@
 
 <meta name="author" content="Yunze" />
 
-<meta name="date" content="2026-12-07" />
+<meta name="date" content="2026-12-08" />
 
 <title>Genekitr V2 Function Guide</title>
 
@@ -1432,7 +1432,7 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; }
 <h1 class="title toc-ignore">Genekitr V2 Function Guide</h1>
 <h3 class="subtitle">Examples and how to read the results</h3>
 <h4 class="author">Yunze</h4>
-<h4 class="date">2026-12-07</h4>
+<h4 class="date">2026-12-08</h4>
 
 
 <div id="TOC">
@@ -1686,9 +1686,10 @@ Use a separate R project library if you also use the stable release.</p>
 <span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">requireNamespace</span>(<span class="st">&quot;remotes&quot;</span>, <span class="at">quietly =</span> <span class="cn">TRUE</span>)) <span class="fu">install.packages</span>(<span class="st">&quot;remotes&quot;</span>)</span>
 <span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>remotes<span class="sc">::</span><span class="fu">install_github</span>(<span class="st">&quot;reedliu/genekitr&quot;</span>, <span class="at">ref =</span> <span class="st">&quot;feat/gene-context-evidence&quot;</span>, <span class="at">upgrade =</span> <span class="st">&quot;never&quot;</span>)</span>
 <span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="fu">library</span>(genekitr)</span></code></pre></div>
-<p>To check a function’s arguments in RStudio, enter its name with
-<code>?</code>, for example <code>?genExpr</code>. The Quick Start walks
-through a complete analysis. <a href="https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md">Quick
+<p>Start with a research question and follow the corresponding task
+guide from inputs to results and follow-up analysis. In RStudio, enter
+<code>?genExpr</code> or another function name to check its arguments.
+<a href="https://github.com/reedliu/genekitr#basic">Task guides</a> · <a href="https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md">Quick
 Start</a></p>
 <p><strong>Basic</strong> functions retrieve measurements and evidence.
 <strong>Pro</strong> workflows test a question using matched

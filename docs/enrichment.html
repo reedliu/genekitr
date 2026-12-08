@@ -12,7 +12,7 @@
 
 <meta name="author" content="Yunze" />
 
-<meta name="date" content="2026-12-07" />
+<meta name="date" content="2026-12-08" />
 
 <title>Run and compare enrichment</title>
 
@@ -1431,11 +1431,13 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; }
 
 <h1 class="title toc-ignore">Run and compare enrichment</h1>
 <h4 class="author">Yunze</h4>
-<h4 class="date">2026-12-07</h4>
+<h4 class="date">2026-12-08</h4>
 
 
 <div id="TOC">
 <ul>
+<li><a href="#enrichment-workflow" id="toc-enrichment-workflow">Decide
+whether to test a selected list or a full ranking</a></li>
 <li><a href="#genora" id="toc-genora">genORA — find over-represented
 pathways</a></li>
 <li><a href="#gengsea" id="toc-gengsea">genGSEA — test pathways along a
@@ -1560,6 +1562,49 @@ font-variant-numeric: tabular-nums;
 <p><a href="https://github.com/reedliu/genekitr#basic">Task index</a> ·
 <a href="reference.html#install-the-v2-preview">Install the V2
 preview</a></p>
+<div id="enrichment-workflow" class="section level2">
+<h2>Decide whether to test a selected list or a full ranking</h2>
+<p>Start with what your differential analysis produced. ORA asks whether
+a selected list contains more pathway members than expected in the
+eligible background. GSEA asks where a pathway’s genes fall in the full
+signed ranking.</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Input</th>
+<th>Method</th>
+<th>What to read first</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Selected genes and eligible background</td>
+<td><a href="#genora">genORA()</a></td>
+<td><code>Count</code> and <code>geneID</code> identify overlapping
+genes. Read <code>p.adjust</code> alongside the background and effect
+measure.</td>
+</tr>
+<tr class="even">
+<td>All tested genes with signed scores</td>
+<td><a href="#gengsea">genGSEA()</a></td>
+<td>Read <code>NES</code> for direction, <code>p.adjust</code> for
+adjusted evidence and <code>core_enriched_geneID</code> for the leading
+edge.</td>
+</tr>
+</tbody>
+</table>
+<p>In the bundled human example below, KEGG Cell cycle has 23 selected
+genes in ORA and a GSEA NES of about −2.80. The first result reflects
+overlap with a list selected by absolute fold change. The second locates
+the pathway toward the negative end of the ranking. Use the leading edge
+to inspect individual genes or save the full GSEA object to preserve the
+statistics for plotting. <a href="#save-gsea">Save and redraw</a></p>
+</div>
 <div id="genora" class="section level2">
 <h2>genORA — find over-represented pathways</h2>
 <p>Use a selected gene list, the background eligible for selection and a

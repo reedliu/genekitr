@@ -12,7 +12,7 @@
 
 <meta name="author" content="Yunze" />
 
-<meta name="date" content="2026-12-07" />
+<meta name="date" content="2026-12-08" />
 
 <title>Review a candidate gene list</title>
 
@@ -1431,11 +1431,13 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; }
 
 <h1 class="title toc-ignore">Review a candidate gene list</h1>
 <h4 class="author">Yunze</h4>
-<h4 class="date">2026-12-07</h4>
+<h4 class="date">2026-12-08</h4>
 
 
 <div id="TOC">
 <ul>
+<li><a href="#gene-evidence-workflow" id="toc-gene-evidence-workflow">Check which evidence is available for
+your candidate</a></li>
 <li><a href="#gencontext" id="toc-gencontext">genContext — inspect
 evidence for candidate genes</a></li>
 <li><a href="#exportxlsx" id="toc-exportxlsx">exportXlsx — write tables
@@ -1542,21 +1544,39 @@ font-variant-numeric: tabular-nums;
 <p><a href="https://github.com/reedliu/genekitr#basic">Task index</a> ·
 <a href="reference.html#install-the-v2-preview">Install the V2
 preview</a></p>
+<div id="gene-evidence-workflow" class="section level2">
+<h2>Check which evidence is available for your candidate</h2>
+<p>A candidate can have RNA, protein and methylation evidence from
+several cohorts. For a matched analysis, the number of samples shared by
+the assays determines what can be tested. <code>genContext()</code>
+keeps the sources and coverage with the gene.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>variants <span class="ot">&lt;-</span> <span class="fu">genMut</span>(<span class="st">&quot;JAK1&quot;</span>, <span class="at">study =</span> <span class="st">&quot;SKCM&quot;</span>, <span class="at">expr =</span> <span class="st">&quot;CD274&quot;</span>, <span class="at">meth =</span> <span class="st">&quot;cg02823866&quot;</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">genContext</span>(<span class="st">&quot;CD274&quot;</span>, <span class="at">variants =</span> variants)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>x</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>x<span class="sc">$</span>evidence</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="fu">exportXlsx</span>(x, <span class="at">filename =</span> <span class="st">&quot;cd274-evidence.xlsx&quot;</span>)</span></code></pre></div>
+<p>Read the complete-case count <code>n</code> and total
+<code>total</code> per study and sample type. The evidence table also
+gives links to the source records. Check <code>x$problems</code> if one
+of the requested sources is unavailable. Use the matched sample table
+for methylation–RNA analysis and the exported workbook to track which
+source and probe you used. <a href="#check-cross-assay-coverage">Sample-matching example</a> · <a href="tumor-profiles.html#genmut">Tumor profiles</a></p>
+</div>
 <div id="gencontext" class="section level2">
 <h2>genContext — inspect evidence for candidate genes</h2>
 <p>Start with a gene to see which sources have evidence. A gene-only
 call uses GTEx for human or the immune atlas for mouse. Use the same
 study, tissue, cell and species names as in <code>genExpr()</code>.</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">genContext</span>(<span class="st">&quot;CD274&quot;</span>)</span>
-<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">genContext</span>(<span class="st">&quot;CD274&quot;</span>, <span class="at">study =</span> <span class="st">&quot;SKCM&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">genContext</span>(<span class="st">&quot;CD274&quot;</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">genContext</span>(<span class="st">&quot;CD274&quot;</span>, <span class="at">study =</span> <span class="st">&quot;SKCM&quot;</span>)</span></code></pre></div>
 <p>Printing a result prioritizes the broadest same-sample measurements
 in each study and sample type. Use <code>x$evidence</code> for the full
 table and its <code>source_url</code> column, and
 <code>exportXlsx(x)</code> to share the evidence and details.</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>context <span class="ot">&lt;-</span> <span class="fu">genContext</span>(<span class="st">&quot;TCF7L2&quot;</span>, <span class="at">atlas =</span> <span class="st">&quot;dev&quot;</span>, <span class="at">tissue =</span> <span class="st">&quot;occipital neocortex&quot;</span>)</span>
-<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">head</span>(context<span class="sc">$</span>atlas<span class="sc">$</span>dev<span class="sc">$</span>data)</span>
-<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="fu">genContext</span>(<span class="st">&quot;Mbp&quot;</span>, <span class="at">atlas =</span> <span class="st">&quot;dev&quot;</span>, <span class="at">org =</span> <span class="st">&quot;mouse&quot;</span>)</span>
-<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co"># With fit from cellEnrich(), use genContext(fit, gene_id = &quot;7157&quot;).</span></span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>context <span class="ot">&lt;-</span> <span class="fu">genContext</span>(<span class="st">&quot;TCF7L2&quot;</span>, <span class="at">atlas =</span> <span class="st">&quot;dev&quot;</span>, <span class="at">tissue =</span> <span class="st">&quot;occipital neocortex&quot;</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">head</span>(context<span class="sc">$</span>atlas<span class="sc">$</span>dev<span class="sc">$</span>data)</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="fu">genContext</span>(<span class="st">&quot;Mbp&quot;</span>, <span class="at">atlas =</span> <span class="st">&quot;dev&quot;</span>, <span class="at">org =</span> <span class="st">&quot;mouse&quot;</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co"># With fit from cellEnrich(), use genContext(fit, gene_id = &quot;7157&quot;).</span></span></code></pre></div>
 <p>For <code>cellEnrich()</code> input, inspect <code>coverage</code>
 for observed and unresolved groups and <code>pathways</code> to see
 where the gene contributed. <code>atlas</code> holds each expression
@@ -1570,11 +1590,11 @@ gives sample and patient IDs with RSEM values. Omitting
 <code>study</code> in a legacy TCGA call selects cBioPortal BRCA.</p>
 <div id="batch-gene-context" class="section level3">
 <h3>Review and export a candidate list</h3>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>protein <span class="ot">&lt;-</span> <span class="fu">genProt</span>(<span class="fu">c</span>(<span class="st">&quot;CD274&quot;</span>, <span class="st">&quot;B2M&quot;</span>), <span class="at">study =</span> <span class="st">&quot;LUSC&quot;</span>)</span>
-<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">genContext</span>(<span class="fu">c</span>(<span class="st">&quot;cd274&quot;</span>, <span class="st">&quot;29126&quot;</span>, <span class="st">&quot;B2M&quot;</span>), <span class="at">protein =</span> protein)</span>
-<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>x<span class="sc">$</span>mapping</span>
-<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>x<span class="sc">$</span>evidence</span>
-<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="fu">exportXlsx</span>(x, <span class="at">filename =</span> <span class="st">&quot;candidates.xlsx&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>protein <span class="ot">&lt;-</span> <span class="fu">genProt</span>(<span class="fu">c</span>(<span class="st">&quot;CD274&quot;</span>, <span class="st">&quot;B2M&quot;</span>), <span class="at">study =</span> <span class="st">&quot;LUSC&quot;</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">genContext</span>(<span class="fu">c</span>(<span class="st">&quot;cd274&quot;</span>, <span class="st">&quot;29126&quot;</span>, <span class="st">&quot;B2M&quot;</span>), <span class="at">protein =</span> protein)</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>x<span class="sc">$</span>mapping</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>x<span class="sc">$</span>evidence</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="fu">exportXlsx</span>(x, <span class="at">filename =</span> <span class="st">&quot;candidates.xlsx&quot;</span>)</span></code></pre></div>
 <p>The mapping table records one decision per input. Look under
 <code>genes</code> for details by gene. The workbook includes evidence,
 mappings, available detail tables and sources.</p>
@@ -1596,14 +1616,14 @@ analysis.</p>
 methylation probe and copy number alongside JAK1 variant status. Add a
 CPTAC lung cancer table to check protein and RNA coverage in that
 cohort.</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>variants <span class="ot">&lt;-</span> <span class="fu">genMut</span>(<span class="st">&quot;JAK1&quot;</span>, <span class="at">study =</span> <span class="st">&quot;SKCM&quot;</span>, <span class="at">expr =</span> <span class="st">&quot;CD274&quot;</span>,</span>
-<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>                   <span class="at">meth =</span> <span class="st">&quot;cg02823866&quot;</span>, <span class="at">cna =</span> <span class="st">&quot;CD274&quot;</span>, <span class="at">classify =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>protein <span class="ot">&lt;-</span> <span class="fu">genProt</span>(<span class="st">&quot;CD274&quot;</span>, <span class="at">study =</span> <span class="st">&quot;LUAD&quot;</span>)</span>
-<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">genContext</span>(<span class="st">&quot;CD274&quot;</span>, <span class="at">variants =</span> variants, <span class="at">protein =</span> protein)</span>
-<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>x</span>
-<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a></span>
-<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="fu">genMutEffect</span>(x<span class="sc">$</span>variants, <span class="st">&quot;CD274&quot;</span>)</span>
-<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="fu">genCor</span>(<span class="at">data =</span> x<span class="sc">$</span>protein, <span class="at">x =</span> <span class="st">&quot;rna&quot;</span>, <span class="at">y =</span> <span class="st">&quot;protein&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>variants <span class="ot">&lt;-</span> <span class="fu">genMut</span>(<span class="st">&quot;JAK1&quot;</span>, <span class="at">study =</span> <span class="st">&quot;SKCM&quot;</span>, <span class="at">expr =</span> <span class="st">&quot;CD274&quot;</span>,</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>                   <span class="at">meth =</span> <span class="st">&quot;cg02823866&quot;</span>, <span class="at">cna =</span> <span class="st">&quot;CD274&quot;</span>, <span class="at">classify =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>protein <span class="ot">&lt;-</span> <span class="fu">genProt</span>(<span class="st">&quot;CD274&quot;</span>, <span class="at">study =</span> <span class="st">&quot;LUAD&quot;</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">genContext</span>(<span class="st">&quot;CD274&quot;</span>, <span class="at">variants =</span> variants, <span class="at">protein =</span> protein)</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>x</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="fu">genMutEffect</span>(x<span class="sc">$</span>variants, <span class="st">&quot;CD274&quot;</span>)</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="fu">genCor</span>(<span class="at">data =</span> x<span class="sc">$</span>protein, <span class="at">x =</span> <span class="st">&quot;rna&quot;</span>, <span class="at">y =</span> <span class="st">&quot;protein&quot;</span>)</span></code></pre></div>
 <p><code>n</code> is the number of samples with all assays named in that
 row. <code>total</code> is the number of input samples of that type. For
 variant rows, the numerator requires known variant reporting status. The
@@ -1613,13 +1633,13 @@ value.</p>
 </div>
 <div id="review-developmental-target" class="section level3">
 <h3>Follow a candidate in the developing brain</h3>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>region <span class="ot">&lt;-</span> <span class="fu">genRegion</span>(<span class="st">&quot;chr10:112945000-113031000&quot;</span>, <span class="at">flank =</span> <span class="dv">0</span>, <span class="at">cell =</span> <span class="st">&quot;OPC&quot;</span>)</span>
-<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>links <span class="ot">&lt;-</span> <span class="fu">genLink</span>(region)</span>
-<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>brain <span class="ot">&lt;-</span> <span class="fu">genContext</span>(<span class="st">&quot;TCF7L2&quot;</span>, <span class="at">links =</span> links, <span class="at">atlas =</span> <span class="st">&quot;dev&quot;</span>,</span>
-<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>                    <span class="at">tissue =</span> <span class="st">&quot;occipital neocortex&quot;</span>)</span>
-<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>brain</span>
-<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>brain<span class="sc">$</span>regulatory<span class="sc">$</span>candidates</span>
-<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>brain<span class="sc">$</span>regulatory<span class="sc">$</span>gencode</span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>region <span class="ot">&lt;-</span> <span class="fu">genRegion</span>(<span class="st">&quot;chr10:112945000-113031000&quot;</span>, <span class="at">flank =</span> <span class="dv">0</span>, <span class="at">cell =</span> <span class="st">&quot;OPC&quot;</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>links <span class="ot">&lt;-</span> <span class="fu">genLink</span>(region)</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>brain <span class="ot">&lt;-</span> <span class="fu">genContext</span>(<span class="st">&quot;TCF7L2&quot;</span>, <span class="at">links =</span> links, <span class="at">atlas =</span> <span class="st">&quot;dev&quot;</span>,</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>                    <span class="at">tissue =</span> <span class="st">&quot;occipital neocortex&quot;</span>)</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>brain</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>brain<span class="sc">$</span>regulatory<span class="sc">$</span>candidates</span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>brain<span class="sc">$</span>regulatory<span class="sc">$</span>gencode</span></code></pre></div>
 <p>The fetal OPC contact row records genomic-coordinate evidence. The
 BrainSpan row reports RNA from a separate tissue atlas. Inspect both
 annotation tables to see whether the contact interval can support more
@@ -1629,8 +1649,8 @@ than one candidate.</p>
 <div id="exportxlsx" class="section level2">
 <h2>exportXlsx — write tables to Excel</h2>
 <p>Pass a list of tables and one sheet name per table.</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">exportXlsx</span>(<span class="fu">list</span>(mtcars, ToothGrowth), <span class="fu">c</span>(<span class="st">&quot;Cars&quot;</span>, <span class="st">&quot;Teeth&quot;</span>),</span>
-<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>          <span class="at">filename =</span> <span class="st">&quot;tables.xlsx&quot;</span>, <span class="at">dir =</span> <span class="fu">tempdir</span>())</span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">exportXlsx</span>(<span class="fu">list</span>(mtcars, ToothGrowth), <span class="fu">c</span>(<span class="st">&quot;Cars&quot;</span>, <span class="st">&quot;Teeth&quot;</span>),</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>          <span class="at">filename =</span> <span class="st">&quot;tables.xlsx&quot;</span>, <span class="at">dir =</span> <span class="fu">tempdir</span>())</span></code></pre></div>
 <p>Open the workbook in <code>dir</code>. A <code>genGSEA()</code>
 result contributes its <code>gsea_df</code> table. Enrichment provenance
 is included when available. For <code>genContext()</code> workbooks, see

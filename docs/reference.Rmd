@@ -160,7 +160,7 @@ remotes::install_github("reedliu/genekitr", ref = "feat/gene-context-evidence", 
 library(genekitr)
 ```
 
-To check a function's arguments in RStudio, enter its name with `?`, for example `?genExpr`. The Quick Start walks through a complete analysis. [Quick Start](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md)
+Start with a research question and follow the corresponding task guide from inputs to results and follow-up analysis. In RStudio, enter `?genExpr` or another function name to check its arguments. [Task guides](https://github.com/reedliu/genekitr#basic) · [Quick Start](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md)
 
 **Basic** functions retrieve measurements and evidence. **Pro** workflows test a question using matched measurements or patient follow-up. [Correlation and survival](#pro-analysis)
 

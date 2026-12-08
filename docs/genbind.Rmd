@@ -118,6 +118,8 @@ th[align="right"], td[align="right"] {
 }
 ```
 
+本页使用 GitHub 内测版。 [V2 安装说明](reference.html#install-the-v2-preview)
+
 # 在指定细胞里有没有结合峰？ {#human}
 
 如果扰动 TP53 后看到 CDKN1A 表达改变，可以用 `genBind()` 查询同一细胞背景下，CDKN1A 转录起始位点上下游 1 kb 范围内有没有 TP53 的 ChIP-Atlas 峰。人类查询使用 hg38，小鼠查询使用 mm10。 [ChIP-Atlas 方法](https://github.com/inutano/chip-atlas/wiki#5-target-genes)
@@ -173,3 +175,7 @@ x
 ```
 
 `score` 是该实验在窗口内报告的最高 MACS2 峰分数。打开 `source_url` 可核对实验编号、样本与实验设计。`attr(x, "provenance")` 记录参考组装、窗口大小、下载日期和表文件校验和。从快照读取时还会保留 `snapshot_version` 和 `snapshot_date`。要了解扰动后目标基因如何变化，可以再用 `genReg()` 查询响应。 [基因调控指南](genreg.html)
+
+# 用结合证据安排下游核查 {#next-regulation}
+
+例如，C2C12 中的两个 YY1 阳性实验来自同一个 BioProject。先打开原始实验，核对处理条件和样本是否独立，再用 `genReg()` 找到最接近这一细胞背景的表达响应。对已经有转录组结果的研究，可核对候选靶基因在对应物种和细胞中的方向，并在跟进实验中同时记录目标基因的表达与结合读出。 [从调控表回查原始实验](genreg.html#evidence)

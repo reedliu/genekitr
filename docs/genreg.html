@@ -12,7 +12,7 @@
 
 <meta name="author" content="Yunze" />
 
-<meta name="date" content="2026-12-04" />
+<meta name="date" content="2026-12-08" />
 
 <title>genReg() 基因调控查询</title>
 
@@ -1432,7 +1432,7 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; }
 <h1 class="title toc-ignore">genReg() 基因调控查询</h1>
 <h3 class="subtitle">从手里的候选基因查到能用的实验依据</h3>
 <h4 class="author">Yunze</h4>
-<h4 class="date">2026-12-04</h4>
+<h4 class="date">2026-12-08</h4>
 
 
 <div id="TOC">
@@ -1452,6 +1452,7 @@ SRSF7，哪些下游基因值得留意？</a></li>
 <li><a href="#mouse" id="toc-mouse"><span class="toc-section-number">4</span>
 小鼠文献的细胞模型和我的样本一致吗？</a></li>
 <li><a href="#export" id="toc-export"><span class="toc-section-number">5</span> 把同样的查法用到自己的基因</a></li>
+<li><a href="#next-binding" id="toc-next-binding"><span class="toc-section-number">6</span> 从扰动响应接到结合证据</a></li>
 </ul>
 </div>
 
@@ -1537,10 +1538,8 @@ GPSAdb 和 KnockTF 的实验记录放到一起，再拿 CollecTRI
 的文献方向对照。小鼠可以查 KnockTF 实验，匹配到 TRRUST
 时还能看引文和已核对的模型。找到想追的基因对以后，用
 <code>regEvidence()</code> 打开原始实验和论文。<a href="https://gpsadb.gzdlab.com/">GPSAdb</a> · <a href="https://doi.org/10.1093/nar/gkad1016">KnockTF</a> · <a href="https://doi.org/10.1093/nar/gkad841">CollecTRI</a> · <a href="https://doi.org/10.1093/nar/gkx1013">TRRUST</a></p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># 在 R 项目库中安装 Genekitr V2 内测版</span></span>
-<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>remotes<span class="sc">::</span><span class="fu">install_github</span>(<span class="st">&quot;reedliu/genekitr&quot;</span>, <span class="at">ref =</span> <span class="st">&quot;feat/gene-context-evidence&quot;</span>,</span>
-<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>                        <span class="at">upgrade =</span> <span class="st">&quot;never&quot;</span>)</span></code></pre></div>
-<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">library</span>(genekitr)</span></code></pre></div>
+<p>本页使用 GitHub 内测版。 <a href="reference.html#install-the-v2-preview">V2 安装说明</a></p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(genekitr)</span></code></pre></div>
 </div>
 <div id="summary" class="section level1" number="2">
 <h1><span class="header-section-number">2</span> 想改变 TP53
@@ -1550,8 +1549,8 @@ GPSAdb 和 KnockTF 的实验记录放到一起，再拿 CollecTRI
 是在实验中被扰动的因子。扩展版人类上游数据会同时返回 CollecTRI
 收录的关系，以及扰动后显著改变 TP53
 表达的其他候选。后者也可能通过间接途径影响 TP53。</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>up <span class="ot">&lt;-</span> <span class="fu">genReg</span>(<span class="st">&quot;TP53&quot;</span>, <span class="at">direction =</span> <span class="st">&quot;upstream&quot;</span>)</span>
-<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">subset</span>(up, regulator <span class="sc">==</span> <span class="st">&quot;JUN&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>up <span class="ot">&lt;-</span> <span class="fu">genReg</span>(<span class="st">&quot;TP53&quot;</span>, <span class="at">direction =</span> <span class="st">&quot;upstream&quot;</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">subset</span>(up, regulator <span class="sc">==</span> <span class="st">&quot;JUN&quot;</span>)</span></code></pre></div>
 <div data-pagedtable="false">
 <script data-pagedtable-source type="application/json">
 {"columns":[{"label":[""],"name":["_rn_"],"type":[""],"align":["left"]},{"label":["gene"],"name":[1],"type":["chr"],"align":["left"]},{"label":["regulator"],"name":[2],"type":["chr"],"align":["left"]},{"label":["response"],"name":[3],"type":["chr"],"align":["left"]},{"label":["significant"],"name":[4],"type":["chr"],"align":["left"]},{"label":["source"],"name":[5],"type":["chr"],"align":["left"]},{"label":["literature"],"name":[6],"type":["chr"],"align":["left"]},{"label":["direction_agreement"],"name":[7],"type":["chr"],"align":["left"]}],"data":[{"1":"TP53","2":"JUN","3":"3 up / 2 down","4":"5/16","5":"GPSAdb | knockTF","6":"CollecTRI / repression","7":"3 agree / 2 disagree","_rn_":"3"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
@@ -1563,14 +1562,23 @@ GPSAdb 和 KnockTF 的实验记录放到一起，再拿 CollecTRI
 显示这些显著响应来自 GPSAdb 和 KnockTF。</p>
 <p>CollecTRI 给 <code>JUN → TP53</code>
 的文献方向标为抑制。按这个预期，削弱 JUN 后，TP53
-应会上调。<code>direction_agreement</code>（早期内测版叫 <code>literature_fit</code>）按显著且可比较的扰动对比计数，这里是 3 个方向一致、2 个方向相反。要判断哪个对比适合做参照，可以接着按细胞和方法筛选。</p>
-<p>以 <code>EZH2 → TP53</code> 为例，<code>response</code> 的 <code>8 up / 12 down</code> 统计 TP53 在显著扰动对比中的上下调次数。CollecTRI 将这条关系标为抑制，因此削弱 EZH2 后，预期 TP53 上调。这里的 8 个上调和 12 个下调分别计入 <code>direction_agreement</code> 的 <code>8 agree / 12 disagree</code>。如果标注的是激活，削弱调控因子后预期靶基因下调。缺少可比较的对比时，<code>direction_agreement</code> 留空。</p>
+应会上调。<code>direction_agreement</code>（早期内测版叫
+<code>literature_fit</code>）按显著且可比较的扰动对比计数，这里是 3
+个方向一致、2
+个方向相反。要判断哪个对比适合做参照，可以接着按细胞和方法筛选。</p>
+<p>以 <code>EZH2 → TP53</code> 为例，<code>response</code> 的
+<code>8 up / 12 down</code> 统计 TP53
+在显著扰动对比中的上下调次数。CollecTRI 将这条关系标为抑制，因此削弱
+EZH2 后，预期 TP53 上调。这里的 8 个上调和 12 个下调分别计入
+<code>direction_agreement</code> 的
+<code>8 agree / 12 disagree</code>。如果标注的是激活，削弱调控因子后预期靶基因下调。缺少可比较的对比时，<code>direction_agreement</code>
+留空。</p>
 <div id="evidence" class="section level2" number="2.1">
 <h2><span class="header-section-number">2.1</span>
 打开原始实验，看看方向在哪里变了</h2>
-<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>e <span class="ot">&lt;-</span> <span class="fu">regEvidence</span>(up, <span class="at">gene =</span> <span class="st">&quot;TP53&quot;</span>, <span class="at">regulator =</span> <span class="st">&quot;JUN&quot;</span>)</span>
-<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">subset</span>(e, evidence_type <span class="sc">==</span> <span class="st">&quot;Perturbation&quot;</span>,</span>
-<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>       <span class="at">select =</span> <span class="fu">c</span>(source, accession, cell, method, log2fc, evidence))</span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>e <span class="ot">&lt;-</span> <span class="fu">regEvidence</span>(up, <span class="at">gene =</span> <span class="st">&quot;TP53&quot;</span>, <span class="at">regulator =</span> <span class="st">&quot;JUN&quot;</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">subset</span>(e, evidence_type <span class="sc">==</span> <span class="st">&quot;Perturbation&quot;</span>,</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>       <span class="at">select =</span> <span class="fu">c</span>(source, accession, cell, method, log2fc, evidence))</span></code></pre></div>
 <div data-pagedtable="false">
 <script data-pagedtable-source type="application/json">
 {"columns":[{"label":[""],"name":["_rn_"],"type":[""],"align":["left"]},{"label":["source"],"name":[1],"type":["chr"],"align":["left"]},{"label":["accession"],"name":[2],"type":["chr"],"align":["left"]},{"label":["cell"],"name":[3],"type":["chr"],"align":["left"]},{"label":["method"],"name":[4],"type":["chr"],"align":["left"]},{"label":["log2fc"],"name":[5],"type":["dbl"],"align":["right"]},{"label":["evidence"],"name":[6],"type":["chr"],"align":["left"]}],"data":[{"1":"GPSAdb","2":"GSE128458","3":"MCF7","4":"shRNA","5":"-1.4630346","6":"opposing","_rn_":"1"},{"1":"GPSAdb","2":"GSE186618","3":"HCT 116","4":"knockout","5":"-0.3038279","6":"opposing","_rn_":"2"},{"1":"knockTF","2":"GSE46333","3":"CD4+ T cells","4":"siRNA","5":"1.0004100","6":"supporting","_rn_":"3"},{"1":"knockTF","2":"GSE144397","3":"WI38","4":"siRNA","5":"0.4107143","6":"supporting","_rn_":"4"},{"1":"knockTF","2":"GSE122918","3":"WI38","4":"siRNA","5":"0.4107143","6":"supporting","_rn_":"5"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
@@ -1582,15 +1590,18 @@ GPSAdb 和 KnockTF 的实验记录放到一起，再拿 CollecTRI
 +1.00。读到这两个方向，可以先追与自己实验更接近的细胞和扰动方式，再看原始样本与对照组。<a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE128458">MCF7
 对比 GSE128458</a> · <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE46333">CD4+
 T 细胞对比 GSE46333</a></p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">subset</span>(e, source <span class="sc">==</span> <span class="st">&quot;CollecTRI&quot;</span>, <span class="at">select =</span> <span class="fu">c</span>(pmid, original_url)), <span class="dv">3</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">subset</span>(e, source <span class="sc">==</span> <span class="st">&quot;CollecTRI&quot;</span>, <span class="at">select =</span> <span class="fu">c</span>(pmid, original_url)), <span class="dv">3</span>)</span></code></pre></div>
 <div data-pagedtable="false">
 <script data-pagedtable-source type="application/json">
-{"columns":[{"label":[""],"name":["_rn_"],"type":[""],"align":["left"]},{"label":["pmid"],"name":[1],"type":["chr"],"align":["left"]},{"label":["original_url"],"name":[2],"type":["chr"],"align":["left"]}],"data":[{"1":"22353755","2":"https://pubmed.ncbi.nlm.nih.gov/22353755/","_rn_":"6"},{"1":"22859294","2":"https://pubmed.ncbi.nlm.nih.gov/22859294/","_rn_":"7"},{"1":"18604200","2":"https://pubmed.ncbi.nlm.nih.gov/18604200/","_rn_":"8"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+{"columns":[{"label":[""],"name":["_rn_"],"type":[""],"align":["left"]},{"label":["pmid"],"name":[1],"type":["chr"],"align":["left"]},{"label":["original_url"],"name":[2],"type":["chr"],"align":["left"]}],"data":[{"1":"17321721","2":"https://pubmed.ncbi.nlm.nih.gov/17321721/","_rn_":"6"},{"1":"10072388","2":"https://pubmed.ncbi.nlm.nih.gov/10072388/","_rn_":"7"},{"1":"22353755","2":"https://pubmed.ncbi.nlm.nih.gov/22353755/","_rn_":"8"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
   </script>
 </div>
 <p><code>regEvidence()</code> 的 <code>Perturbation</code>
-行带有实验模型、方法和效应量，其中 <code>supporting</code> 和 <code>opposing</code> 对应简表中的 <code>agree</code> 和 <code>disagree</code>。<code>Literature</code> 行列出数据库为该关系关联的文献。点
-<code>original_url</code> 可查原始数据或论文。GPSAdb 行还带有
+行带有实验模型、方法和效应量，其中 <code>supporting</code> 和
+<code>opposing</code> 对应简表中的 <code>agree</code> 和
+<code>disagree</code>。<code>Literature</code>
+行列出数据库为该关系关联的文献。点 <code>original_url</code>
+可查原始数据或论文。GPSAdb 行还带有
 <code>dataset_url</code>，可打开对应的对比页。</p>
 </div>
 <div id="shared-study" class="section level2" number="2.2">
@@ -1601,8 +1612,8 @@ T 细胞对比 GSE46333</a></p>
 值相同。<code>same_study = TRUE</code> 提醒你回查两条记录。GEO
 显示其中一个编号是另一个的总项目，两者引用同一篇论文。 <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE233498">GEO
 总项目</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/39356106/">原始研究</a></p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>rbmx <span class="ot">&lt;-</span> <span class="fu">regEvidence</span>(up, <span class="at">gene =</span> <span class="st">&quot;TP53&quot;</span>, <span class="at">regulator =</span> <span class="st">&quot;RBMX&quot;</span>)</span>
-<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="fu">subset</span>(rbmx, cell <span class="sc">==</span> <span class="st">&quot;MDA-MB-231&quot;</span>, <span class="at">select =</span> <span class="fu">c</span>(accession, pmid, log2fc, same_study))</span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>rbmx <span class="ot">&lt;-</span> <span class="fu">regEvidence</span>(up, <span class="at">gene =</span> <span class="st">&quot;TP53&quot;</span>, <span class="at">regulator =</span> <span class="st">&quot;RBMX&quot;</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="fu">subset</span>(rbmx, cell <span class="sc">==</span> <span class="st">&quot;MDA-MB-231&quot;</span>, <span class="at">select =</span> <span class="fu">c</span>(accession, pmid, log2fc, same_study))</span></code></pre></div>
 <div data-pagedtable="false">
 <script data-pagedtable-source type="application/json">
 {"columns":[{"label":[""],"name":["_rn_"],"type":[""],"align":["left"]},{"label":["accession"],"name":[1],"type":["chr"],"align":["left"]},{"label":["pmid"],"name":[2],"type":["chr"],"align":["left"]},{"label":["log2fc"],"name":[3],"type":["dbl"],"align":["right"]},{"label":["same_study"],"name":[4],"type":["lgl"],"align":["right"]}],"data":[{"1":"GSE158770","2":"39356106","3":"-1.246531","4":"TRUE","_rn_":"1"},{"1":"GSE233498","2":"39356106","3":"-1.246531","4":"TRUE","_rn_":"2"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
@@ -1616,15 +1627,15 @@ SRSF7，哪些下游基因值得留意？</h1>
 <p>假设你的样本是 HepG2，想知道扰动 SRSF7 后，<code>APOC3</code>
 的表达曾怎么变。用 <code>downstream</code> 向下查，输入基因对应结果中的
 <code>regulator</code>。</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>down <span class="ot">&lt;-</span> <span class="fu">genReg</span>(<span class="st">&quot;SRSF7&quot;</span>, <span class="at">cell =</span> <span class="st">&quot;HepG2&quot;</span>, <span class="at">direction =</span> <span class="st">&quot;downstream&quot;</span>)</span>
-<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="fu">subset</span>(down, gene <span class="sc">==</span> <span class="st">&quot;APOC3&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>down <span class="ot">&lt;-</span> <span class="fu">genReg</span>(<span class="st">&quot;SRSF7&quot;</span>, <span class="at">cell =</span> <span class="st">&quot;HepG2&quot;</span>, <span class="at">direction =</span> <span class="st">&quot;downstream&quot;</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="fu">subset</span>(down, gene <span class="sc">==</span> <span class="st">&quot;APOC3&quot;</span>)</span></code></pre></div>
 <div data-pagedtable="false">
 <script data-pagedtable-source type="application/json">
 {"columns":[{"label":[""],"name":["_rn_"],"type":[""],"align":["left"]},{"label":["gene"],"name":[1],"type":["chr"],"align":["left"]},{"label":["regulator"],"name":[2],"type":["chr"],"align":["left"]},{"label":["response"],"name":[3],"type":["chr"],"align":["left"]},{"label":["significant"],"name":[4],"type":["chr"],"align":["left"]},{"label":["source"],"name":[5],"type":["chr"],"align":["left"]}],"data":[{"1":"APOC3","2":"SRSF7","3":"2 up / 2 down","4":"4/4","5":"GPSAdb | knockTF","_rn_":"5"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
   </script>
 </div>
-<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>apoc3 <span class="ot">&lt;-</span> <span class="fu">regEvidence</span>(down, <span class="at">gene =</span> <span class="st">&quot;APOC3&quot;</span>, <span class="at">regulator =</span> <span class="st">&quot;SRSF7&quot;</span>)</span>
-<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>apoc3[<span class="fu">c</span>(<span class="st">&quot;source&quot;</span>, <span class="st">&quot;accession&quot;</span>, <span class="st">&quot;method&quot;</span>, <span class="st">&quot;log2fc&quot;</span>, <span class="st">&quot;overlap_candidate&quot;</span>)]</span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>apoc3 <span class="ot">&lt;-</span> <span class="fu">regEvidence</span>(down, <span class="at">gene =</span> <span class="st">&quot;APOC3&quot;</span>, <span class="at">regulator =</span> <span class="st">&quot;SRSF7&quot;</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>apoc3[<span class="fu">c</span>(<span class="st">&quot;source&quot;</span>, <span class="st">&quot;accession&quot;</span>, <span class="st">&quot;method&quot;</span>, <span class="st">&quot;log2fc&quot;</span>, <span class="st">&quot;overlap_candidate&quot;</span>)]</span></code></pre></div>
 <div data-pagedtable="false">
 <script data-pagedtable-source type="application/json">
 {"columns":[{"label":["source"],"name":[1],"type":["chr"],"align":["left"]},{"label":["accession"],"name":[2],"type":["chr"],"align":["left"]},{"label":["method"],"name":[3],"type":["chr"],"align":["left"]},{"label":["log2fc"],"name":[4],"type":["dbl"],"align":["right"]},{"label":["overlap_candidate"],"name":[5],"type":["lgl"],"align":["right"]}],"data":[{"1":"GPSAdb","2":"ENCSR845MNM","3":"knockout","4":"2.381381","5":"TRUE"},{"1":"GPSAdb","2":"ENCSR017PRS","3":"shRNA","4":"-2.088843","5":"TRUE"},{"1":"knockTF","2":"ENCSR845MNM","3":"CRISPRedit","4":"2.459690","5":"TRUE"},{"1":"knockTF","2":"ENCSR017PRS","3":"shRNA","4":"-2.205540","5":"TRUE"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
@@ -1648,12 +1659,12 @@ ENCSR017PRS</a></p>
 <code>Yy1</code> 扰动后这两个基因怎么变。用
 <code>species = &quot;mouse&quot;</code> 并指定 <code>cell</code>，再从上游结果找
 <code>Yy1</code>。</p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">genReg</span>(<span class="fu">c</span>(<span class="st">&quot;Id4&quot;</span>, <span class="st">&quot;Tcf4&quot;</span>), <span class="at">species =</span> <span class="st">&quot;mouse&quot;</span>,</span>
-<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>            <span class="at">cell =</span> <span class="st">&quot;Skeletal muscle&quot;</span>, <span class="at">direction =</span> <span class="st">&quot;upstream&quot;</span>)</span>
-<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="fu">subset</span>(m, regulator <span class="sc">==</span> <span class="st">&quot;Yy1&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">genReg</span>(<span class="fu">c</span>(<span class="st">&quot;Id4&quot;</span>, <span class="st">&quot;Tcf4&quot;</span>), <span class="at">species =</span> <span class="st">&quot;mouse&quot;</span>,</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>            <span class="at">cell =</span> <span class="st">&quot;Skeletal muscle&quot;</span>, <span class="at">direction =</span> <span class="st">&quot;upstream&quot;</span>)</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="fu">subset</span>(m, regulator <span class="sc">==</span> <span class="st">&quot;Yy1&quot;</span>)</span></code></pre></div>
 <div data-pagedtable="false">
 <script data-pagedtable-source type="application/json">
-{"columns":[{"label":[""],"name":["_rn_"],"type":[""],"align":["left"]},{"label":["gene"],"name":[1],"type":["chr"],"align":["left"]},{"label":["regulator"],"name":[2],"type":["chr"],"align":["left"]},{"label":["response"],"name":[3],"type":["chr"],"align":["left"]},{"label":["significant"],"name":[4],"type":["chr"],"align":["left"]},{"label":["literature"],"name":[5],"type":["chr"],"align":["left"]},{"label":["direction_agreement"],"name":[6],"type":["chr"],"align":["left"]},{"label":["literature_pmid"],"name":[7],"type":["chr"],"align":["left"]},{"label":["literature_context"],"name":[8],"type":["chr"],"align":["left"]}],"data":[{"1":"Id4","2":"Yy1","3":"1 up / 0 down","4":"1/1","5":"TRRUST / repression","6":"1 agree / 0 disagree","7":"17640524","8":"Oligodendrocyte lineage (different model)","_rn_":"1"},{"1":"Tcf4","2":"Yy1","3":"0 up / 1 down","4":"1/1","5":"TRRUST / repression","6":"0 agree / 1 disagree","7":"17640524","8":"Oligodendrocyte lineage (different model)","_rn_":"94"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+{"columns":[{"label":[""],"name":["_rn_"],"type":[""],"align":["left"]},{"label":["gene"],"name":[1],"type":["chr"],"align":["left"]},{"label":["regulator"],"name":[2],"type":["chr"],"align":["left"]},{"label":["response"],"name":[3],"type":["chr"],"align":["left"]},{"label":["significant"],"name":[4],"type":["chr"],"align":["left"]},{"label":["literature"],"name":[5],"type":["chr"],"align":["left"]},{"label":["direction_agreement"],"name":[6],"type":["chr"],"align":["left"]},{"label":["literature_pmid"],"name":[7],"type":["chr"],"align":["left"]},{"label":["literature_context"],"name":[8],"type":["chr"],"align":["left"]}],"data":[{"1":"Id4","2":"Yy1","3":"1 up / 0 down","4":"1/1","5":"TRRUST / repression","6":"1 agree / 0 disagree","7":"17640524","8":"Oligodendrocyte lineage (different model)","_rn_":"1"},{"1":"Tcf4","2":"Yy1","3":"0 up / 1 down","4":"1/1","5":"NA","6":"NA","7":"NA","8":"NA","_rn_":"94"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
   </script>
 </div>
 <p>同一个骨骼肌敲除对比中，<code>Id4</code> 上调，<code>Tcf4</code>
@@ -1662,8 +1673,8 @@ ENCSR017PRS</a></p>
 的响应方向相反。<code>literature_context</code>
 显示两条引文都来自少突胶质细胞研究。这个差异给出了下一步该核对的条件，即组织和细胞谱系。<a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE39009">骨骼肌实验
 GSE39009</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/17640524/">少突胶质细胞研究</a></p>
-<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>em <span class="ot">&lt;-</span> <span class="fu">regEvidence</span>(m, <span class="at">gene =</span> <span class="st">&quot;Id4&quot;</span>, <span class="at">regulator =</span> <span class="st">&quot;Yy1&quot;</span>)</span>
-<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>em[<span class="fu">c</span>(<span class="st">&quot;evidence_type&quot;</span>, <span class="st">&quot;source&quot;</span>, <span class="st">&quot;pmid&quot;</span>, <span class="st">&quot;log2fc&quot;</span>, <span class="st">&quot;context&quot;</span>, <span class="st">&quot;original_url&quot;</span>)]</span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>em <span class="ot">&lt;-</span> <span class="fu">regEvidence</span>(m, <span class="at">gene =</span> <span class="st">&quot;Id4&quot;</span>, <span class="at">regulator =</span> <span class="st">&quot;Yy1&quot;</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>em[<span class="fu">c</span>(<span class="st">&quot;evidence_type&quot;</span>, <span class="st">&quot;source&quot;</span>, <span class="st">&quot;pmid&quot;</span>, <span class="st">&quot;log2fc&quot;</span>, <span class="st">&quot;context&quot;</span>, <span class="st">&quot;original_url&quot;</span>)]</span></code></pre></div>
 <div data-pagedtable="false">
 <script data-pagedtable-source type="application/json">
 {"columns":[{"label":[""],"name":["_rn_"],"type":[""],"align":["left"]},{"label":["evidence_type"],"name":[1],"type":["chr"],"align":["left"]},{"label":["source"],"name":[2],"type":["chr"],"align":["left"]},{"label":["pmid"],"name":[3],"type":["chr"],"align":["left"]},{"label":["log2fc"],"name":[4],"type":["dbl"],"align":["right"]},{"label":["context"],"name":[5],"type":["chr"],"align":["left"]},{"label":["original_url"],"name":[6],"type":["chr"],"align":["left"]}],"data":[{"1":"Perturbation","2":"knockTF","3":"22711985","4":"0.7749466","5":"NA","6":"https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE39009","_rn_":"knockTF"},{"1":"Literature","2":"TRRUST","3":"17640524","4":"NA","5":"different_model","6":"https://pubmed.ncbi.nlm.nih.gov/17640524/","_rn_":"...2"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
@@ -1707,9 +1718,20 @@ GSE39009</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/17640524/">少突胶质
 </tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">write.csv</span>(up, <span class="st">&quot;TP53-upstream.csv&quot;</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="fu">write.csv</span>(e, <span class="st">&quot;JUN-TP53-evidence.csv&quot;</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="fu">attr</span>(up, <span class="st">&quot;provenance&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="fu">write.csv</span>(up, <span class="st">&quot;TP53-upstream.csv&quot;</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="fu">write.csv</span>(e, <span class="st">&quot;JUN-TP53-evidence.csv&quot;</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="fu">attr</span>(up, <span class="st">&quot;provenance&quot;</span>)</span></code></pre></div>
+</div>
+<div id="next-binding" class="section level1" number="6">
+<h1><span class="header-section-number">6</span>
+从扰动响应接到结合证据</h1>
+<p>JUN 扰动实验给出了 TP53
+表达变化的方向，也提供了可以回查的细胞背景。要判断是否值得检查近端启动子，先用
+<code>listBiosamples()</code> 查找覆盖同一细胞背景的结合实验，再用
+<code>genBind()</code> 查看转录起始位点附近的峰。</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">listBiosamples</span>(<span class="at">source =</span> <span class="st">&quot;bind&quot;</span>, <span class="at">id =</span> <span class="st">&quot;JUN&quot;</span>)</span></code></pre></div>
+<p>后续设计实验时，保留扰动的方法、时间点和效应量，以及结合证据的参考组装、窗口和
+BioProject。表达响应和结合峰可以分别为假设提供依据。 <a href="genbind.html#human">从细胞背景查结合</a></p>
 <p>延伸阅读可看 YGC 如何从 GPSAdb 的扰动数据追到原始样本和对照组。 <a href="https://yulab-smu.top/ygc-blog/09_%E5%85%AC%E4%BC%97%E5%8F%B7%E6%96%87%E7%AB%A0/gpsadb_%E6%8A%8A%E6%89%B0%E5%8A%A8%E5%AE%9E%E9%AA%8C%E6%8E%A5%E8%BF%9BR">GPSAdb，进了
 R</a></p>
 <p><a href="https://reedliu.github.io/genekitr/reference.html#genreg">返回

@@ -1532,6 +1532,55 @@ font-variant-numeric: tabular-nums;
 preview</a></p>
 <p><a href="#importcp">Import an ORA result</a> · <a href="#plotgsea">Plot a ranked pathway</a> · <a href="#plotvolcano">Make
 a volcano plot</a></p>
+<div id="import-and-plot-workflow" class="section level2">
+<h2>Reuse the statistics from an existing enrichment report</h2>
+<p>You may already have a tool’s pathway table and want a figure or a
+workbook that fits the rest of your analysis. Choose the importer for
+its format and keep the original background and statistical columns with
+the result.</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Input</th>
+<th>Import</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>clusterProfiler R object</td>
+<td><a href="#importcp">importCP()</a></td>
+<td>Draw the ORA table with <code>plotEnrich()</code> or the GSEA list
+with <code>plotGSEA()</code>.</td>
+</tr>
+<tr class="even">
+<td>PANTHER report</td>
+<td><a href="#importpanther">importPanther()</a></td>
+<td>Use <code>stats_metric = &quot;qvalue&quot;</code> for the reported FDR.</td>
+</tr>
+<tr class="odd">
+<td>ShinyGO export</td>
+<td><a href="#importshinygo">importShinyGO()</a></td>
+<td>Check the selected genes and pathway counts before plotting.</td>
+</tr>
+<tr class="even">
+<td>Other enrichment table</td>
+<td><a href="#asenrich">asEnrich()</a></td>
+<td>Verify the standardized column names and units from the original
+analysis.</td>
+</tr>
+</tbody>
+</table>
+<p>In the dot plot below, compare the fold enrichment along the x-axis
+with the number of genes and adjusted P value encoded by each dot. Keep
+the table alongside the PDF so a collaborator can see which terms were
+selected and check the reported values. <a href="gene-evidence.html#exportxlsx">Excel export</a></p>
+</div>
 <div id="importcp" class="section level2">
 <h2>importCP — import clusterProfiler results</h2>
 <p>Convert an existing GO result into a dot plot. This example uses the

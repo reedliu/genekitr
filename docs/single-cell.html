@@ -12,7 +12,7 @@
 
 <meta name="author" content="Yunze" />
 
-<meta name="date" content="2026-12-07" />
+<meta name="date" content="2026-12-08" />
 
 <title>Analyze single-cell data by sample</title>
 
@@ -1431,11 +1431,13 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; }
 
 <h1 class="title toc-ignore">Analyze single-cell data by sample</h1>
 <h4 class="author">Yunze</h4>
-<h4 class="date">2026-12-07</h4>
+<h4 class="date">2026-12-08</h4>
 
 
 <div id="TOC">
 <ul>
+<li><a href="#single-cell-workflow" id="toc-single-cell-workflow">Compare treatments at the donor
+level</a></li>
 <li><a href="#cellbulk" id="toc-cellbulk">cellBulk — sum single-cell
 counts by sample</a></li>
 <li><a href="#cellde" id="toc-cellde">cellDE — compare conditions by
@@ -1544,16 +1546,38 @@ font-variant-numeric: tabular-nums;
 <p><a href="https://github.com/reedliu/genekitr#basic">Task index</a> ·
 <a href="reference.html#install-the-v2-preview">Install the V2
 preview</a></p>
+<div id="single-cell-workflow" class="section level2">
+<h2>Compare treatments at the donor level</h2>
+<p>Thousands of cells from one person do not represent thousands of
+biological replicates. For differential expression by cell type,
+Genekitr groups raw counts by sample and cell type, fits the donor-level
+comparison, and keeps the eligibility decisions.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># sc contains raw counts and sample, donor, cell type and condition metadata.</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>bulk <span class="ot">&lt;-</span> <span class="fu">cellBulk</span>(sc)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>bulk<span class="sc">$</span>replicates</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>de <span class="ot">&lt;-</span> <span class="fu">cellDE</span>(sc, <span class="at">contrast =</span> <span class="fu">c</span>(<span class="st">&quot;control&quot;</span>, <span class="st">&quot;treated&quot;</span>))</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="fu">attr</span>(de, <span class="st">&quot;coverage&quot;</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">cellEnrich</span>(de, sets, <span class="at">method =</span> <span class="st">&quot;GSEA&quot;</span>, <span class="at">scope =</span> <span class="st">&quot;all_tested&quot;</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="fu">head</span>(fit<span class="sc">$</span>drivers)</span></code></pre></div>
+<p>Review the donor and sample counts before interpreting a
+<code>log2fc</code> or <code>p_adjust</code> value. Positive
+<code>log2fc</code> in this contrast means higher expression in the
+treated condition. Supply your pathway collection as <code>sets</code>
+and keep all tested genes in the GSEA ranking. Its <code>drivers</code>
+table links a pathway back to the differential-expression rows. Try the
+paired example for a full workflow. <a href="https://github.com/reedliu/genekitr/blob/feat/gene-context-evidence/docs/v2/cell-enrichment-pbmc.R">Paired
+example</a></p>
+</div>
 <div id="cellbulk" class="section level2">
 <h2>cellBulk — sum single-cell counts by sample</h2>
 <p>Use raw counts from Seurat, SingleCellExperiment or a gene-by-cell
 matrix. Standard names such as <code>sample_id</code> and
 <code>cell_type</code> are read automatically. Supply the donor column
 when a person or animal contributes several samples.</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>bulk <span class="ot">&lt;-</span> <span class="fu">cellBulk</span>(sc, <span class="at">sample =</span> <span class="st">&quot;sample_id&quot;</span>, <span class="at">cell =</span> <span class="st">&quot;cell_type&quot;</span>,</span>
-<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>                 <span class="at">condition =</span> <span class="st">&quot;condition&quot;</span>, <span class="at">donor =</span> <span class="st">&quot;donor_id&quot;</span>, <span class="at">min_cells =</span> <span class="dv">10</span>)</span>
-<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>bulk<span class="sc">$</span>replicates</span>
-<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="fu">head</span>(bulk<span class="sc">$</span>samples)</span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>bulk <span class="ot">&lt;-</span> <span class="fu">cellBulk</span>(sc, <span class="at">sample =</span> <span class="st">&quot;sample_id&quot;</span>, <span class="at">cell =</span> <span class="st">&quot;cell_type&quot;</span>,</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>                 <span class="at">condition =</span> <span class="st">&quot;condition&quot;</span>, <span class="at">donor =</span> <span class="st">&quot;donor_id&quot;</span>, <span class="at">min_cells =</span> <span class="dv">10</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>bulk<span class="sc">$</span>replicates</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="fu">head</span>(bulk<span class="sc">$</span>samples)</span></code></pre></div>
 <p><code>counts</code> contains one column per sample and cell type.
 <code>samples</code> gives the cell count and inclusion status for each
 column. <code>replicates</code> counts eligible samples and distinct
@@ -1569,12 +1593,12 @@ sets use a paired model. For partial overlap, choose
 <code>paired = TRUE</code> to fit complete pairs. Provide
 <code>contrast = c(reference, comparison)</code> when the reference is
 ambiguous.</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>de <span class="ot">&lt;-</span> <span class="fu">cellDE</span>(sc)</span>
-<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">attr</span>(de, <span class="st">&quot;coverage&quot;</span>)</span>
-<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="fu">head</span>(de)</span>
-<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="fu">plotVolcano</span>(<span class="fu">subset</span>(de, group <span class="sc">==</span> <span class="st">&quot;CD4 T cells&quot;</span>))</span>
-<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">cellEnrich</span>(de, sets, <span class="at">scope =</span> <span class="st">&quot;all_tested&quot;</span>)</span>
-<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="fu">genContext</span>(fit, <span class="st">&quot;ISG15&quot;</span>)<span class="sc">$</span>coverage</span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>de <span class="ot">&lt;-</span> <span class="fu">cellDE</span>(sc)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">attr</span>(de, <span class="st">&quot;coverage&quot;</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="fu">head</span>(de)</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="fu">plotVolcano</span>(<span class="fu">subset</span>(de, group <span class="sc">==</span> <span class="st">&quot;CD4 T cells&quot;</span>))</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">cellEnrich</span>(de, sets, <span class="at">scope =</span> <span class="st">&quot;all_tested&quot;</span>)</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="fu">genContext</span>(fit, <span class="st">&quot;ISG15&quot;</span>)<span class="sc">$</span>coverage</span></code></pre></div>
 <p><code>de</code> lists all tested genes. Positive <code>log2fc</code>
 means higher expression in the comparison condition.
 <code>p_adjust</code> is the BH-adjusted P value within each cell type.
@@ -1587,9 +1611,9 @@ enrichment table.</p>
 <code>BiocManager::install(c(&quot;limma&quot;, &quot;DESeq2&quot;))</code>. Use
 <code>compare = TRUE</code> to retain edgeR ranking and see which
 effects agree in direction.</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>de <span class="ot">&lt;-</span> <span class="fu">cellDE</span>(sc, <span class="at">compare =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">head</span>(de)</span>
-<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="fu">subset</span>(<span class="fu">attr</span>(de, <span class="st">&quot;methods&quot;</span>), group <span class="sc">==</span> <span class="st">&quot;B cells&quot;</span> <span class="sc">&amp;</span> gene_id <span class="sc">==</span> <span class="st">&quot;ISG15&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>de <span class="ot">&lt;-</span> <span class="fu">cellDE</span>(sc, <span class="at">compare =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">head</span>(de)</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="fu">subset</span>(<span class="fu">attr</span>(de, <span class="st">&quot;methods&quot;</span>), group <span class="sc">==</span> <span class="st">&quot;B cells&quot;</span> <span class="sc">&amp;</span> gene_id <span class="sc">==</span> <span class="st">&quot;ISG15&quot;</span>)</span></code></pre></div>
 <p><code>reference_cpm</code> and <code>comparison_cpm</code> are
 medians across donor libraries. The two detected columns count donors
 with nonzero counts. In the paired PBMC example, ISG15 is up across all
@@ -1607,18 +1631,18 @@ type.</p>
 Each sample supplies one value per covariate. Inspect
 <code>attr(de, &quot;design&quot;)</code> for terms absorbed by the donor effect
 and <code>attr(de, &quot;coverage&quot;)</code> for unestimable designs.</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>de <span class="ot">&lt;-</span> <span class="fu">cellDE</span>(sc, <span class="at">adjust =</span> <span class="st">&quot;batch&quot;</span>)</span>
-<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">attr</span>(de, <span class="st">&quot;design&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>de <span class="ot">&lt;-</span> <span class="fu">cellDE</span>(sc, <span class="at">adjust =</span> <span class="st">&quot;batch&quot;</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="fu">attr</span>(de, <span class="st">&quot;design&quot;</span>)</span></code></pre></div>
 <p>Use <code>cells = c(reference, comparison)</code> to test whether two
 cell types respond differently to the same condition. Both types must be
 available from the same biological specimen. If assays are stored as
 separate files, use the specimen ID as the sample column.</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>interaction <span class="ot">&lt;-</span> <span class="fu">cellDE</span>(sc, <span class="at">cells =</span> <span class="fu">c</span>(<span class="st">&quot;B cells&quot;</span>, <span class="st">&quot;CD14+ Monocytes&quot;</span>))</span>
-<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="fu">attr</span>(interaction, <span class="st">&quot;coverage&quot;</span>)</span>
-<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="fu">subset</span>(interaction, gene_id <span class="sc">==</span> <span class="st">&quot;ISG15&quot;</span>)</span>
-<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">plotVolcano</span>(interaction) <span class="sc">+</span></span>
-<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Treatment effect in CD14 minus B cells (log2 CPM)&quot;</span>)</span>
-<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>ggplot2<span class="sc">::</span><span class="fu">ggsave</span>(<span class="st">&quot;cell-interaction.pdf&quot;</span>, p, <span class="at">width =</span> <span class="dv">6</span>, <span class="at">height =</span> <span class="dv">4</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>interaction <span class="ot">&lt;-</span> <span class="fu">cellDE</span>(sc, <span class="at">cells =</span> <span class="fu">c</span>(<span class="st">&quot;B cells&quot;</span>, <span class="st">&quot;CD14+ Monocytes&quot;</span>))</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="fu">attr</span>(interaction, <span class="st">&quot;coverage&quot;</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="fu">subset</span>(interaction, gene_id <span class="sc">==</span> <span class="st">&quot;ISG15&quot;</span>)</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">plotVolcano</span>(interaction) <span class="sc">+</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Treatment effect in CD14 minus B cells (log2 CPM)&quot;</span>)</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>ggplot2<span class="sc">::</span><span class="fu">ggsave</span>(<span class="st">&quot;cell-interaction.pdf&quot;</span>, p, <span class="at">width =</span> <span class="dv">6</span>, <span class="at">height =</span> <span class="dv">4</span>)</span></code></pre></div>
 <p>Positive effects mean the treatment response is more positive in the
 second cell type. The result includes 95% confidence intervals and
 BH-adjusted P values. Set <code>paired = TRUE</code> for repeated donors
@@ -1632,13 +1656,13 @@ expression</h2>
 <p>Use a complete differential expression table with one group label for
 each cell type and contrast. Choose ORA for selected genes or GSEA for a
 signed ranking.</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>de <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">gene_id =</span> <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>, <span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>),</span>
-<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>                 <span class="at">group =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;NK&quot;</span>, <span class="st">&quot;T&quot;</span>), <span class="at">each =</span> <span class="dv">2</span>),</span>
-<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>                 <span class="at">log2fc =</span> <span class="fu">c</span>(<span class="fl">1.2</span>, <span class="fl">0.1</span>, <span class="fl">0.3</span>, <span class="fl">1.4</span>),</span>
-<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>                 <span class="at">p_adjust =</span> <span class="fu">c</span>(<span class="fl">0.01</span>, <span class="fl">0.8</span>, <span class="fl">0.6</span>, <span class="fl">0.02</span>))</span>
-<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>sets <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">term =</span> <span class="fu">c</span>(<span class="st">&quot;T1&quot;</span>, <span class="st">&quot;T2&quot;</span>), <span class="at">gene =</span> <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>))</span>
-<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>cell_fit <span class="ot">&lt;-</span> <span class="fu">cellEnrich</span>(de, sets, <span class="at">scope =</span> <span class="st">&quot;all_tested&quot;</span>, <span class="at">min_gset_size =</span> <span class="dv">1</span>)</span>
-<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>cell_fit<span class="sc">$</span>drivers</span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>de <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">gene_id =</span> <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>, <span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>),</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>                 <span class="at">group =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;NK&quot;</span>, <span class="st">&quot;T&quot;</span>), <span class="at">each =</span> <span class="dv">2</span>),</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>                 <span class="at">log2fc =</span> <span class="fu">c</span>(<span class="fl">1.2</span>, <span class="fl">0.1</span>, <span class="fl">0.3</span>, <span class="fl">1.4</span>),</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>                 <span class="at">p_adjust =</span> <span class="fu">c</span>(<span class="fl">0.01</span>, <span class="fl">0.8</span>, <span class="fl">0.6</span>, <span class="fl">0.02</span>))</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>sets <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">term =</span> <span class="fu">c</span>(<span class="st">&quot;T1&quot;</span>, <span class="st">&quot;T2&quot;</span>), <span class="at">gene =</span> <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>))</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>cell_fit <span class="ot">&lt;-</span> <span class="fu">cellEnrich</span>(de, sets, <span class="at">scope =</span> <span class="st">&quot;all_tested&quot;</span>, <span class="at">min_gset_size =</span> <span class="dv">1</span>)</span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>cell_fit<span class="sc">$</span>drivers</span></code></pre></div>
 <p>Use <code>results</code> to select a term, <code>drivers</code> to
 find the source DE rows behind it, and <code>row_audit</code> to see
 mapping and exclusion decisions. Follow a single gene with

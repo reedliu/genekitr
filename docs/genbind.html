@@ -12,7 +12,7 @@
 
 <meta name="author" content="Yunze" />
 
-<meta name="date" content="2026-12-07" />
+<meta name="date" content="2026-12-08" />
 
 <title>genBind() 查询转录起始位点附近的结合证据</title>
 
@@ -1433,7 +1433,7 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; }
 查询转录起始位点附近的结合证据</h1>
 <h3 class="subtitle">按样本查看 ChIP-Atlas 实验</h3>
 <h4 class="author">Yunze</h4>
-<h4 class="date">2026-12-07</h4>
+<h4 class="date">2026-12-08</h4>
 
 
 <div id="TOC">
@@ -1444,6 +1444,7 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; }
 <li><a href="#mouse" id="toc-mouse"><span class="toc-section-number">3</span> 如何看出实验覆盖缺口？</a></li>
 <li><a href="#window" id="toc-window"><span class="toc-section-number">4</span> 按研究问题选择窗口</a></li>
 <li><a href="#evidence" id="toc-evidence"><span class="toc-section-number">5</span> 回查原始实验</a></li>
+<li><a href="#next-regulation" id="toc-next-regulation"><span class="toc-section-number">6</span> 用结合证据安排下游核查</a></li>
 </ul>
 </div>
 
@@ -1518,6 +1519,7 @@ text-align: right;
 font-variant-numeric: tabular-nums;
 }
 </style>
+<p>本页使用 GitHub 内测版。 <a href="reference.html#install-the-v2-preview">V2 安装说明</a></p>
 <div id="human" class="section level1" number="1">
 <h1><span class="header-section-number">1</span>
 在指定细胞里有没有结合峰？</h1>
@@ -1611,6 +1613,15 @@ ChIP-Atlas 峰。人类查询使用 hg38，小鼠查询使用 mm10。 <a href="h
 <code>snapshot_version</code> 和
 <code>snapshot_date</code>。要了解扰动后目标基因如何变化，可以再用
 <code>genReg()</code> 查询响应。 <a href="genreg.html">基因调控指南</a></p>
+</div>
+<div id="next-regulation" class="section level1" number="6">
+<h1><span class="header-section-number">6</span>
+用结合证据安排下游核查</h1>
+<p>例如，C2C12 中的两个 YY1 阳性实验来自同一个
+BioProject。先打开原始实验，核对处理条件和样本是否独立，再用
+<code>genReg()</code>
+找到最接近这一细胞背景的表达响应。对已经有转录组结果的研究，可核对候选靶基因在对应物种和细胞中的方向，并在跟进实验中同时记录目标基因的表达与结合读出。
+<a href="genreg.html#evidence">从调控表回查原始实验</a></p>
 </div>
 
 

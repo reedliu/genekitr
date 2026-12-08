@@ -42,6 +42,14 @@ render_guides <- function() {
     headings, c(headings[-1L] - 1L, length(reference))
   )
   names(sections) <- anchors
+
+  workflows <- readLines(file.path(docs, "task-workflows.md"), encoding = "UTF-8")
+  starts <- grep("^## .+ \\{#[a-z0-9-]+-workflow\\}$", workflows)
+  slugs <- sub("^.*\\{#([a-z0-9-]+)-workflow\\}$", "\\1", workflows[starts])
+  walkthroughs <- Map(function(start, end) workflows[seq.int(start, end)],
+                      starts, c(starts[-1L] - 1L, length(workflows)))
+  names(walkthroughs) <- slugs
+  stopifnot(!anyDuplicated(slugs), setequal(slugs, names(pages)))
   nav <- paste(
     "[Task index](https://github.com/reedliu/genekitr#basic) ·",
     "[Install the V2 preview](reference.html#install-the-v2-preview)"
@@ -69,7 +77,7 @@ render_guides <- function() {
     } else {
       page_nav <- nav
     }
-    body <- unlist(sections[anchors], use.names = FALSE)
+    body <- c(walkthroughs[[slug]], "", unlist(sections[anchors], use.names = FALSE))
     writeLines(enc2utf8(c(page_header, show_examples, page_nav, "", body)), input, useBytes = TRUE)
     html <- rmarkdown::render(input, output_file = paste0(slug, ".html"),
                               envir = new.env(), quiet = TRUE)

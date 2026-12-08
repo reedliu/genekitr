@@ -12,7 +12,7 @@
 
 <meta name="author" content="Yunze" />
 
-<meta name="date" content="2026-12-07" />
+<meta name="date" content="2026-12-08" />
 
 <title>Find papers and explain genes or pathways</title>
 
@@ -1432,11 +1432,13 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; }
 <h1 class="title toc-ignore">Find papers and explain genes or
 pathways</h1>
 <h4 class="author">Yunze</h4>
-<h4 class="date">2026-12-07</h4>
+<h4 class="date">2026-12-08</h4>
 
 
 <div id="TOC">
 <ul>
+<li><a href="#literature-workflow" id="toc-literature-workflow">Turn a
+gene name into a literature search you can audit</a></li>
 <li><a href="#getpubmed" id="toc-getpubmed">getPubmed — find articles
 and track research activity</a></li>
 <li><a href="#setmodel" id="toc-setmodel">setModel — set up the local
@@ -1545,17 +1547,38 @@ font-variant-numeric: tabular-nums;
 <p><a href="https://github.com/reedliu/genekitr#basic">Task index</a> ·
 <a href="reference.html#install-the-v2-preview">Install the V2
 preview</a></p>
+<div id="literature-workflow" class="section level2">
+<h2>Turn a gene name into a literature search you can audit</h2>
+<p>A gene search is easier to review when the exact query, articles and
+yearly counts are available together. Start with a specific gene and
+disease, then check whether the search captured the studies you
+need.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">getPubmed</span>(<span class="st">&quot;TP53&quot;</span>, <span class="st">&quot;glioblastoma&quot;</span>, <span class="at">num =</span> <span class="dv">10</span>, <span class="at">trend =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>x<span class="sc">$</span>TP53<span class="sc">$</span>query</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="fu">head</span>(x<span class="sc">$</span>TP53<span class="sc">$</span>papers)</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>x<span class="sc">$</span>TP53<span class="sc">$</span>plot</span></code></pre></div>
+<p>The query shows what PubMed received. In this example both
+<code>TP53</code> and <code>glioblastoma</code> must appear in the title
+or abstract. The paper table includes the PMID, year and abstract for
+screening. The plot counts indexed publications by year.
+<code>num</code> limits the table you see. To review all matches, rerun
+with <code>excel = &quot;tp53-glioblastoma.xlsx&quot;</code>. Use PMIDs to read
+the study design and match the model or disease to your question. Set up
+the local model if you want to start with a natural-language query or
+request an explanation in Chinese. <a href="#setmodel">Local model
+setup</a></p>
+</div>
 <div id="getpubmed" class="section level2">
 <h2>getPubmed — find articles and track research activity</h2>
 <p>Search a gene in a disease, tissue or experimental model.
 <code>num</code> limits the returned article rows. Yearly counts and the
 optional Excel export use all matches.</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">getPubmed</span>(<span class="st">&quot;TP53&quot;</span>, <span class="st">&quot;glioblastoma&quot;</span>, <span class="at">num =</span> <span class="dv">10</span>, <span class="at">trend =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>x<span class="sc">$</span>TP53<span class="sc">$</span>query</span>
-<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>x<span class="sc">$</span>TP53<span class="sc">$</span>papers</span>
-<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>x<span class="sc">$</span>TP53<span class="sc">$</span>plot</span>
-<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="co"># After setModel(), search a question in Chinese or English.</span></span>
-<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="co"># getPubmed(question = &quot;找 BRCA1 在胰腺癌中的原始研究&quot;, num = 10)</span></span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">getPubmed</span>(<span class="st">&quot;TP53&quot;</span>, <span class="st">&quot;glioblastoma&quot;</span>, <span class="at">num =</span> <span class="dv">10</span>, <span class="at">trend =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>x<span class="sc">$</span>TP53<span class="sc">$</span>query</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>x<span class="sc">$</span>TP53<span class="sc">$</span>papers</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>x<span class="sc">$</span>TP53<span class="sc">$</span>plot</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co"># After setModel(), search a question in Chinese or English.</span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co"># getPubmed(question = &quot;找 BRCA1 在胰腺癌中的原始研究&quot;, num = 10)</span></span></code></pre></div>
 <p>Use the search string to verify the intended topic and the abstracts
 to assess study relevance. The trend measures publications indexed by
 PubMed. For a complete export, add
@@ -1566,8 +1589,8 @@ PubMed. For a complete export, add
 <h2>setModel — set up the local model</h2>
 <p>Install and open Ollama, then select a model for PubMed question
 parsing and Chinese gene or pathway explanations.</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>ready <span class="ot">&lt;-</span> <span class="fu">setModel</span>()</span>
-<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">isTRUE</span>(ready)) <span class="fu">explainBio</span>(<span class="st">&quot;TP53&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>ready <span class="ot">&lt;-</span> <span class="fu">setModel</span>()</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">isTRUE</span>(ready)) <span class="fu">explainBio</span>(<span class="st">&quot;TP53&quot;</span>)</span></code></pre></div>
 <p><code>TRUE</code> means the selected model is ready. The choice
 persists across sessions. Refer to the <a href="https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md#if-the-model-download-fails">model
 download guide</a> if setup cannot download the model.</p>
@@ -1576,10 +1599,10 @@ download guide</a> if setup cannot download the model.</p>
 <h2>explainBio — explain genes and pathways in Chinese</h2>
 <p>After setting up the local model, use a gene ID, pathway ID or
 selected enrichment term to get a concise explanation.</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">explainBio</span>(<span class="st">&quot;TP53&quot;</span>)</span>
-<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">explainBio</span>(<span class="st">&quot;hsa04110&quot;</span>)</span>
-<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co"># With a GSEA fit, explain a term already present in the result.</span></span>
-<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co"># explainBio(gsea, term = &quot;hsa04110&quot;)</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">explainBio</span>(<span class="st">&quot;TP53&quot;</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">explainBio</span>(<span class="st">&quot;hsa04110&quot;</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co"># With a GSEA fit, explain a term already present in the result.</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co"># explainBio(gsea, term = &quot;hsa04110&quot;)</span></span></code></pre></div>
 <p>Gene and pathway lookups return a data frame. Review the source
 material in <code>basis</code> and <code>context</code> when present.
 For an enrichment result, read <code>pathways</code> beside the original
