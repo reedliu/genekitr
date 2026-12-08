@@ -9,7 +9,7 @@ pages <- list(
   "protein" = c("Look up protein abundance", "genprot", "plotprot"),
   "variants" = c("Look up variants and associations", "annotatesnp", "genqtl",
                  "plotqtl", "gengwas", "plotgwas", "genphewas", "plotphewas", "gencoloc", "plotcoloc",
-                 "gendis", "plotdis", "gendrug", "plotdrug"),
+                 "gendis", "plotdis", "gendrug", "gentrial", "plotdrug"),
   "gene-evidence" = c("Review a candidate gene list", "gencontext", "exportxlsx"),
   "literature" = c("Find papers and explain genes or pathways", "getpubmed",
                    "setmodel", "explainbio"),

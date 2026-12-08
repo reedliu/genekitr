@@ -640,7 +640,7 @@ Use the same rsID and effect allele to connect three observations. UK Biobank SA
 
 ```{r plotcoloc, eval=FALSE}
 cohorts <- genPhewas("rs174546", output = "full")
-cohorts <- subset(cohorts, phenotype_id %in% c("574.1", "K11_CHOLELITH"))
+cohorts <- cohorts[cohorts$phenotype_id %in% c("574.1", "K11_CHOLELITH"), ]
 tissues <- genQtl("FADS1", c("Liver", "Whole Blood"),
                   rsid = "rs174546", output = "full")
 p <- plotColoc(bile, phewas = cohorts, eqtl = tissues)
@@ -649,6 +649,8 @@ ggplot2::ggsave("fads-integrated.pdf", p, width = 6.8, height = 7.1)
 ```
 
 [![FADS integrated evidence from two cohort associations, tissue eQTLs and colocalisation.](fads-integrated.png){width=660px}](fads-integrated.png)
+
+Keep the disease consistent across the panels. Use the original source codes and study definitions to supply `phenotype_map` if two confirmed labels differ. Each row of that table records `cohort`, `phenotype_id` and `gwas_study`. To show UK Biobank alone, select its rows. The saved dbSNP placements verify the GRCh37 allele against the GRCh38 study variant. Subsetting by rows with `x[rows, ]` retains the placement metadata.
 
 The cohort panel uses separate log-odds estimates and 95% Wald intervals. The expression panel shows normalized effects on its own scale. The colocalisation panel reports H4 and shared variant counts. Use all three to choose a tissue and candidate for validation. [GTEx](https://gtexportal.org/) · [Open Targets colocalisation](https://platform-docs.opentargets.org/gentropy/colocalisation)
 
@@ -773,12 +775,38 @@ NCT04996797 PHASE_2             COMPLETED    39321363</code></pre>
 
 The example uses Open Targets 26.12. `electronic` identifies a mechanism inferred from public text. `reports` counts source records, which can include registries and other references. Check the individual registry and publication for the actual outcome. Retain the original indication and report identity when comparing stages across diseases. [Open Targets clinical reports](https://platform-docs.opentargets.org/drug/clinical-report) · [Phase II publication](https://pubmed.ncbi.nlm.nih.gov/39321363/) · [Phase III registry](https://clinicaltrials.gov/study/NCT06651281)
 
+## genTrial — read posted outcomes by NCT number {#gentrial}
+
+Use an NCT number from `attr(uc, "clinical_reports")` to retrieve registry results. Filter by outcome title to keep the exact population and endpoint. The table preserves the registry units and the denominator for each arm. Read reported between-arm estimates and intervals through the comparisons attribute.
+
+```{r gentrial, eval=FALSE}
+arms <- genTrial("NCT04996797", endpoint = c(
+  "Cohort 1 Achieving Clinical Remission",
+  "Cohort 1 With Endoscopic Improvement"
+))
+arms[c("endpoint", "arm", "percent", "n")]
+attr(arms, "comparisons")[c("endpoint", "statistic", "estimate", "lower", "upper")]
+pending <- genTrial("NCT06651281")
+attr(pending, "trials")[c("nct", "status", "results")]
+```
+
+<details class="guide-example">
+<summary>Show the registry result and availability status</summary>
+<pre><code>ARTEMIS-UC cohort 1, week 12           Tulisokibart (n = 68)   Placebo (n = 67)
+Clinical remission                             26.5%                1.5%
+Endoscopic improvement                         36.8%                6.0%
+
+Clinical remission risk difference    25.0 percentage points (95% CI 11.8 to 36.5)
+NCT06651281                           RECRUITING · not_posted</code></pre>
+</details>
+
+A recruiting study can have a registry entry and an empty outcome table. The trials attribute retains the status and link. Save the result with `saveRDS()` to preserve the reported comparisons and source metadata. [ARTEMIS-UC registry](https://clinicaltrials.gov/study/NCT04996797?tab=results) · [Phase III registry](https://clinicaltrials.gov/study/NCT06651281)
+
 ## plotDrug — connect mechanisms, trial stages and outcomes {#plotdrug}
 
 Use the TNFSF15 result to compare registered phases and study statuses. Add outcomes for a trial in the displayed records to see its actual arm-level results. The example reads the ARTEMIS-UC registry results for the week 12 clinical remission and endoscopic improvement endpoints in cohort 1.
 
 ```{r plotdrug, eval=FALSE}
-arms <- read.csv("https://reedliu.github.io/genekitr/artemis-outcomes.csv")
 p <- plotDrug(uc, outcomes = arms)
 p
 ggplot2::ggsave("tnfsf15-integrated.pdf", p, width = 6.8, height = 6.1)
