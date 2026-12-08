@@ -576,7 +576,8 @@ Start with a human gene to see which disease associations sequencing studies hav
 
 ```{r gendis, eval=FALSE}
 install.packages("duckdb")  # One-time setup
-x <- genDis("GIGYF1", disease = "type 2 diabetes", output = "full")
+x <- genDis("GIGYF1", disease = "type 2 diabetes", source = "opentargets",
+            output = "full")
 subset(x, study == "Genebass",
        select = c(gene, disease_id, study, variant_set, cases, effect, effect_type, p))
 ```
@@ -598,12 +599,28 @@ attr(x, "provenance")
 
 Use the `source` argument to select a data resource. The `study` column identifies the contributing project. Use `no_report` in the query audit to identify pairs with no result in this release. Establishing whether the study tested such a pair requires the original coverage data. Use the variant and eQTL tools in this guide to follow up an individual locus. [Open Targets release](https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/output/evidence_gene_burden/)
 
+### Compare cohort evidence with ClinGen expert curations
+
+The default query uses Open Targets and ClinGen. The `source` column names the database, and `study` gives the project or expert panel. Gene-burden rows report study statistics. ClinGen rows report a classification for a specific disease and mode of inheritance. ClinGen's **Definitive** and **Strong** assertions appear in the default table.
+
+```{r gendis-clingen, eval=FALSE}
+x <- genDis("BRCA2", output = "full")
+subset(x, source == "clingen",
+       select = c(gene, disease, classification, inheritance, evidence_url))
+
+m <- genDis("MLH1", source = "clingen")
+attr(m, "excluded_evidence")
+genDis("MLH1", source = "clingen", quality = "all")
+```
+
+BRCA2 has separate ClinGen assertions for dominant cancer predisposition and recessive Fanconi anemia. For MLH1, the default retains the definitive Lynch syndrome assertion. The audit includes ClinGen's refuted hereditary breast carcinoma assertion. The full result and audit link back to the original reports. The review collapses identical records and retains distinct phenotypes, study analyses, modes of inheritance and expert-panel assertions. [ClinGen validity resource](https://search.clinicalgenome.org/kb/gene-validity)
+
 ## plotDis — show gene–disease associations across projects {#plotdis}
 
 Use the matrix to scan reported phenotypes across projects. For one gene and phenotype, use the forest plot to review individual odds ratios and reported intervals.
 
 ```{r plotdis, eval=FALSE}
-x <- genDis("GIGYF1", output = "full")
+x <- genDis("GIGYF1", source = "opentargets", output = "full")
 p <- plotDis(x, n = Inf)
 f <- plotDis(x, type = "forest", disease = "MONDO_0005148")
 ggplot2::ggsave("GIGYF1-matrix.pdf", p, device = "pdf",
