@@ -1,3 +1,6 @@
+### Development 1.3.0.9045
+- Load network and Venn plotting, Excel export and gene-set lookup dependencies when first used.
+
 ### Development 1.3.0.9044
 - Query reported gene–disease associations from human sequencing cohorts with genDis().
 

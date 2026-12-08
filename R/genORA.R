@@ -17,7 +17,6 @@
 #'   the gene sets will be used. A supplied universe is restricted to annotated genes.
 #' @importFrom dplyr pull filter arrange mutate relocate
 #' @importFrom stringr str_split str_to_sentence
-#' @importFrom geneset getEnrichrdb getGO getHgDisease getKEGG getMesh getMsigdb getReactome getWiki
 #' @importFrom rlang .data
 #'
 #' @return A data frame with one row per reported pathway and group. \code{Count} counts

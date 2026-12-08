@@ -42,11 +42,6 @@
 #' @importFrom stringr str_replace str_split
 #' @importFrom rlang .data
 #' @importFrom stats setNames
-#' @importFrom ggraph ggraph geom_node_text geom_edge_link circle geom_node_point
-#'   geom_node_label
-#' @importFrom igraph graph_from_data_frame delete_edges
-#' @importFrom igraph V "V<-"
-#' @importFrom igraph E "E<-"
 #'
 #' @return A plot object for display or export. In an overview, \code{term_metric}
 #'   selects the pathway measure and \code{stats_metric} selects the significance
@@ -533,22 +528,22 @@ plotEnrich <- function(enrich_df,
     mm <- mm[mm[, 1] != mm[, 2], ]
     mm <- mm[!is.na(mm[, 3]), ]
     # construct igraph
-    g <- graph_from_data_frame(mm[, -3], directed = FALSE)
-    E(g)$width <- sqrt(mm[, 3] * 5) * scale_ratio
-    E(g)$weight <- mm[, 3]
-    g <- delete_edges(g, E(g)[mm[, 3] < 0.2])
-    id_order <- unlist(sapply(V(g)$name, function(x) which(x == enrich_df$Description)))
+    g <- igraph::graph_from_data_frame(mm[, -3], directed = FALSE)
+    igraph::E(g)$width <- sqrt(mm[, 3] * 5) * scale_ratio
+    igraph::E(g)$weight <- mm[, 3]
+    g <- igraph::delete_edges(g, igraph::E(g)[mm[, 3] < 0.2])
+    id_order <- unlist(sapply(igraph::V(g)$name, function(x) which(x == enrich_df$Description)))
     id_genes <- sapply(enrichGenes[id_order], length)
-    V(g)$size <- id_genes
-    V(g)$color <- enrich_df[id_order, stats_metric]
+    igraph::V(g)$size <- id_genes
+    igraph::V(g)$color <- enrich_df[id_order, stats_metric]
 
     # default main and lengend text size
     if (!"main_text_size" %in% names(lst)) lst$main_text_size <- 3
     if (!"legend_text_size" %in% names(lst)) lst$legend_text_size <- 8
 
     # igraph to ggplot
-    p <- ggraph(g, layout) +
-      geom_edge_link(
+    p <- ggraph::ggraph(g, layout) +
+      ggraph::geom_edge_link(
         alpha = .8, aes(width = I(.data$width)),
         colour = "darkgrey"
       ) +
@@ -561,14 +556,14 @@ plotEnrich <- function(enrich_df,
       scale_size_continuous(
         name = "Number of genes",
         guide = "legend",
-        range = c(min(V(g)$size) / 2, max(V(g)$size) / 2) * scale_ratio
+        range = c(min(igraph::V(g)$size) / 2, max(igraph::V(g)$size) / 2) * scale_ratio
       ) +
       scale_fill_continuous(
         low = up_color, high = down_color,
         name = stats_metric_label
       ) +
       theme(panel.background = element_blank()) +
-      geom_node_text(aes(label = .data$name),
+      ggraph::geom_node_text(aes(label = .data$name),
         data = NULL,
         size = lst$main_text_size,
         bg.color = "white",
@@ -741,26 +736,26 @@ plotEnrich <- function(enrich_df,
 
 
     g <- igraph::graph_from_data_frame(edge, directed = TRUE, vertices = sub_node)
-    E(g)$Relationship <- edge[, 3]
+    igraph::E(g)$Relationship <- edge[, 3]
 
     # default main and lengend text size
     if (!"main_text_size" %in% names(lst)) lst$main_text_size <- 3
     if (!"legend_text_size" %in% names(lst)) lst$legend_text_size <- 8
 
-    p <- ggraph(g, layout = "sugiyama") +
-      geom_edge_link(aes(linetype = .data$Relationship),
+    p <- ggraph::ggraph(g, layout = "sugiyama") +
+      ggraph::geom_edge_link(aes(linetype = .data$Relationship),
         arrow = grid::arrow(length = unit(1, "mm")),
-        end_cap = circle(1, "mm"),
+        end_cap = ggraph::circle(1, "mm"),
         colour = "darkgrey"
       ) +
       # explicit edge scale, otherwise ggplot2 cannot find it unless ggraph is attached
       ggraph::scale_edge_linetype(name = "Relationship") +
-      geom_node_point(size = 3 * scale_ratio, aes(color = .data$color)) +
+      ggraph::geom_node_point(size = 3 * scale_ratio, aes(color = .data$color)) +
       scale_color_continuous(
         low = up_color, high = down_color, name = stats_metric_label,
         guide = guide_colorbar(reverse = TRUE)
       ) +
-      geom_node_label(aes(label = .data$Term, color = .data$color),
+      ggraph::geom_node_label(aes(label = .data$Term, color = .data$color),
         size = lst$main_text_size,
         repel = TRUE, segment.size = 0.2,
         max.overlaps = 16

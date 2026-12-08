@@ -10,8 +10,6 @@
 #'   directory. Exports with explicit worksheet names default to \code{tempdir()}.
 #' @param overwrite If TRUE, overwrite any existing file.
 #' @importFrom rlang .data
-#' @importFrom openxlsx createWorkbook addWorksheet writeData createStyle addStyle setColWidths
-#'   saveWorkbook
 #'
 #' @return Writes an XLSX file and invisibly returns its path. A gene context
 #'   workbook includes evidence, ID mappings, available details and sources.

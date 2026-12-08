@@ -1,19 +1,4 @@
-##' @importFrom utils packageDescription
-
-.onLoad <- function(...) {
-  invisible(suppressPackageStartupMessages(
-    sapply(c(
-      "stringi", "stringr",
-      "ggplot2", "dplyr"
-    ),
-    requireNamespace,
-    quietly = TRUE
-    )
-  ))
-}
-
 .onAttach <- function(libname, pkgname) {
-  pkgVersion <- packageDescription(pkgname, fields = "Version")
   welcome_message <- paste0("Welcome to use ", pkgname, "! (",
                 "Vignette: https://www.genekitr.fun)\n")
   citation <- paste0("Citation for ", pkgname, ":\n",

@@ -9,7 +9,6 @@
 #' @param ... other arguments transfer to \code{plotTheme} function
 #' @return A plot object showing counts of shared and unique genes. In the UpSet view,
 #'   the connected dots identify the sets in each intersection.
-#' @importFrom ggvenn ggvenn
 #' @importFrom ggplot2 ggplot geom_bar aes geom_text after_stat theme
 #'   element_blank scale_y_continuous geom_segment geom_point element_text
 #' @importFrom rlang .data
@@ -53,7 +52,7 @@ plotVenn <- function(venn_list,
     }
     if(is.null(names(venn_list))) names(venn_list) = paste0('group',1:length(venn_list))
 
-    p <- ggvenn(venn_list,
+    p <- ggvenn::ggvenn(venn_list,
            show_elements = F,
            show_percentage = venn_percent,
            digits = 2,

@@ -104,16 +104,6 @@ importFrom(dplyr,
   summarise,
   ungroup
 )
-importFrom(geneset,
-  getEnrichrdb,
-  getGO,
-  getHgDisease,
-  getKEGG,
-  getMesh,
-  getMsigdb,
-  getReactome,
-  getWiki
-)
 importFrom(ggplot2,
   aes,
   after_stat,
@@ -163,33 +153,7 @@ importFrom(ggplot2,
   ylab,
   ylim
 )
-importFrom(ggraph,
-  circle,
-  geom_edge_link,
-  geom_node_label,
-  geom_node_point,
-  geom_node_text,
-  ggraph
-)
-importFrom(ggvenn,ggvenn)
-importFrom(igraph,
-  "E<-",
-  "V<-",
-  E,
-  V,
-  delete_edges,
-  graph_from_data_frame
-)
 importFrom(magrittr,"%>%")
-importFrom(openxlsx,
-  addStyle,
-  addWorksheet,
-  createStyle,
-  createWorkbook,
-  saveWorkbook,
-  setColWidths,
-  writeData
-)
 importFrom(rlang,"%||%")
 importFrom(rlang,.data)
 importFrom(stats,setNames)
@@ -205,4 +169,3 @@ importFrom(tidyr,
   fill,
   separate_rows
 )
-importFrom(utils,packageDescription)

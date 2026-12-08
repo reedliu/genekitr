@@ -19,7 +19,6 @@
 #'   With \code{FALSE}, use the current random-number state.
 #' @importFrom dplyr pull filter arrange mutate relocate
 #' @importFrom stringr str_split
-#' @importFrom geneset getEnrichrdb getGO getHgDisease getKEGG getMesh getMsigdb getReactome getWiki
 #' @importFrom rlang .data
 #'
 #' @return A list. Start with \code{gsea_df}, the pathway table. Positive \code{NES}
