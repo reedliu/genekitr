@@ -634,17 +634,23 @@ Both genes merit follow-up. The GWAS credible set contains rs174546, with a diff
 
 In the omega-3 example, full-region analysis of 2,127 shared SNPs with the same `coloc.abf()` settings gave FADS1 H4 of 0.953 in the original GTEx liver statistics and 0.649 in a reanalysis of the same cohort. FADS3 moved from 0.683 to 0.885. Compare candidates across input pipelines before choosing a target. The released Open Targets credible-set results use a different model, so label the method in any comparison. [GWAS summary statistics](https://www.ebi.ac.uk/gwas/studies/GCST90301960) · [eQTL Catalogue](https://www.ebi.ac.uk/eqtl/) · [Regional colocalisation model](https://doi.org/10.1371/journal.pgen.1004383)
 
-## plotColoc — compare reported H4 and credible-set overlap {#plotcoloc}
+## plotColoc — connect cohort, tissue and colocalisation evidence {#plotcoloc}
 
-The dot position shows H4. Dot area shows the number of shared variants. Save the table as an RDS to keep the release and study attributes with your figure.
+Use the same rsID and effect allele to connect three observations. UK Biobank SAIGE and FinnGen R13 have positive cohort estimates for cholelithiasis. GTEx v8 expression effects for FADS1 point in opposite directions in liver and whole blood. Open Targets 26.12 reports credible-set results for FADS1 and FADS3 in the right lobe of liver, using the FinnGen R12 GWAS and GTEx v10.
 
 ```{r plotcoloc, eval=FALSE}
-p <- plotColoc(bile)
+cohorts <- genPhewas("rs174546", output = "full")
+cohorts <- subset(cohorts, phenotype_id %in% c("574.1", "K11_CHOLELITH"))
+tissues <- genQtl("FADS1", c("Liver", "Whole Blood"),
+                  rsid = "rs174546", output = "full")
+p <- plotColoc(bile, phewas = cohorts, eqtl = tissues)
 p
-ggplot2::ggsave("fads-coloc.pdf", p, width = 6.8, height = 2.7)
+ggplot2::ggsave("fads-integrated.pdf", p, width = 6.8, height = 7.1)
 ```
 
-![FADS1 and FADS3 liver eQTL colocalisation with FinnGen R12 cholelithiasis.](fads-coloc.png){width=660px}
+[![FADS integrated evidence from two cohort associations, tissue eQTLs and colocalisation.](fads-integrated.png){width=660px}](fads-integrated.png)
+
+The cohort panel uses separate log-odds estimates and 95% Wald intervals. The expression panel shows normalized effects on its own scale. The colocalisation panel reports H4 and shared variant counts. Use all three to choose a tissue and candidate for validation. [GTEx](https://gtexportal.org/) · [Open Targets colocalisation](https://platform-docs.opentargets.org/gentropy/colocalisation)
 
 ## genDis — look up gene–disease associations in large cohorts {#gendis}
 
@@ -767,18 +773,20 @@ NCT04996797 PHASE_2             COMPLETED    39321363</code></pre>
 
 The example uses Open Targets 26.12. `electronic` identifies a mechanism inferred from public text. `reports` counts source records, which can include registries and other references. Check the individual registry and publication for the actual outcome. Retain the original indication and report identity when comparing stages across diseases. [Open Targets clinical reports](https://platform-docs.opentargets.org/drug/clinical-report) · [Phase II publication](https://pubmed.ncbi.nlm.nih.gov/39321363/) · [Phase III registry](https://clinicaltrials.gov/study/NCT06651281)
 
-## plotDrug — compare reported development stages {#plotdrug}
+## plotDrug — connect mechanisms, trial stages and outcomes {#plotdrug}
 
-Dot position shows stage for the selected indication. Dot area uses the report count. Recruitment and outcome information are available in the associated clinical reports table.
+Use the TNFSF15 result to compare registered phases and study statuses. Add outcomes for a trial in the displayed records to see its actual arm-level results. The example reads the ARTEMIS-UC registry results for the week 12 clinical remission and endoscopic improvement endpoints in cohort 1.
 
 ```{r plotdrug, eval=FALSE}
-p <- plotDrug(uc)
+arms <- read.csv("https://reedliu.github.io/genekitr/artemis-outcomes.csv")
+p <- plotDrug(uc, outcomes = arms)
 p
-ggplot2::ggsave("tnfsf15-drugs.pdf", p, width = 6.8, height = 2.7)
+ggplot2::ggsave("tnfsf15-integrated.pdf", p, width = 6.8, height = 6.1)
 ```
 
-![Development stages for TNFSF15 candidate drugs in ulcerative colitis.](tnfsf15-drugs.png){width=660px}
+[![TNFSF15 mechanisms and trial stages with ARTEMIS-UC week 12 outcomes.](tnfsf15-integrated.png){width=660px}](tnfsf15-integrated.png)
 
+The trial grid counts distinct NCT records by stage and status in the Open Targets snapshot. The outcome panel shows observed percentages for tulisokibart and placebo, with the corresponding arm denominators. [Frozen outcome table](artemis-outcomes.csv) · [Trial registry](https://clinicaltrials.gov/study/NCT04996797) · [Phase II publication](https://pubmed.ncbi.nlm.nih.gov/39321363/)
 
 ## genMut — match tumor mutations, RNA, methylation and copy number {#genmut}
 
