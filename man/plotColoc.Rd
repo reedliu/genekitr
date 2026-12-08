@@ -4,16 +4,23 @@
 \alias{plotColoc}
 \title{Plot colocalisation support by gene and tissue}
 \usage{
-plotColoc(x, n = 12L)
+plotColoc(x, n = 12L, phewas = NULL, eqtl = NULL)
 }
 \arguments{
 \item{x}{A \code{genColoc()} data frame.}
 
 \item{n}{Maximum number of credible-set pairs, ranked by H4.}
+
+\item{phewas}{Optional selected rows from \code{genPhewas(..., output = "full")}.
+Supply the reported cohort estimates for the phenotype of interest.}
+
+\item{eqtl}{Optional selected rows from \code{genQtl(..., output = "full")}.
+Supply tissue effect estimates for the query variant.}
 }
 \value{
-A ggplot object. The point area represents the number of overlapping
-  variants. Each row retains its GWAS and molecular QTL pairing.
+A ggplot or an editable patchwork figure. Each H4 row retains its GWAS
+  and molecular QTL pairing. Optional panels show cohort log odds with Wald
+  intervals and signed tissue eQTL estimates on their respective scales.
 }
 \description{
 Plot colocalisation support by gene and tissue

@@ -2,12 +2,17 @@
 #'
 #' @param x A \code{genColoc()} data frame.
 #' @param n Maximum number of credible-set pairs, ranked by H4.
-#' @return A ggplot object. The point area represents the number of overlapping
-#'   variants. Each row retains its GWAS and molecular QTL pairing.
+#' @param phewas Optional selected rows from \code{genPhewas(..., output = "full")}.
+#'   Supply the reported cohort estimates for the phenotype of interest.
+#' @param eqtl Optional selected rows from \code{genQtl(..., output = "full")}.
+#'   Supply tissue effect estimates for the query variant.
+#' @return A ggplot or an editable patchwork figure. Each H4 row retains its GWAS
+#'   and molecular QTL pairing. Optional panels show cohort log odds with Wald
+#'   intervals and signed tissue eQTL estimates on their respective scales.
 #' @seealso \code{\link{genColoc}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/variants.html#plotcoloc}{Online function guide}
 #' @export
-plotColoc <- function(x, n = 12L) {
+plotColoc <- function(x, n = 12L, phewas = NULL, eqtl = NULL) {
   columns <- c("gene", "tissue", "qtl", "phenotype", "gwas_study", "h4", "shared_variants")
   if (!is.data.frame(x) || !all(columns %in% names(x)) ||
       !is.numeric(x$h4) || !is.numeric(x$shared_variants)) {
@@ -21,25 +26,30 @@ plotColoc <- function(x, n = 12L) {
   if (!nrow(x)) stop("No reported H4 values to plot.", call. = FALSE)
   x <- utils::head(x[order(-x$h4, -x$shared_variants, x$gene), , drop = FALSE], n)
   title <- unique(x$phenotype)
-  label <- paste(x$gene, x$tissue, x$qtl, sep = " \u00b7 ")
+  label <- paste0(stringr::str_wrap(paste(x$gene, x$tissue, sep = "  |  "), width = 32),
+                  "\n", x$shared_variants, " shared variants")
   if (length(unique(x$gwas_study)) > 1L) label <- paste0(label, "\n", x$gwas_study)
   if (!is.null(x$qtl_project) && anyDuplicated(label)) label <- paste0(label, "\n", x$qtl_project)
   keys <- as.character(seq_len(nrow(x)))
   x$plot_row <- factor(keys, levels = rev(keys))
-  labels <- stats::setNames(stringr::str_wrap(label, width = 42), keys)
-  ggplot2::ggplot(x, ggplot2::aes(y = .data$plot_row, x = .data$h4)) +
+  labels <- stats::setNames(label, keys)
+  x$value <- sprintf("%.3f", x$h4)
+  p <- ggplot2::ggplot(x, ggplot2::aes(y = .data$plot_row, x = .data$h4)) +
     ggplot2::geom_segment(ggplot2::aes(x = 0, xend = .data$h4, yend = .data$plot_row),
                          colour = "#BACAD4", linewidth = 0.45) +
-    ggplot2::geom_point(ggplot2::aes(size = .data$shared_variants), colour = "#176681") +
-    ggplot2::scale_x_continuous(breaks = seq(0, 1, 0.25), limits = c(0, 1),
-                                expand = ggplot2::expansion(mult = c(0, 0.04))) +
+    ggplot2::geom_point(colour = "#176681", size = 3) +
+    ggplot2::geom_text(ggplot2::aes(label = .data$value), nudge_x = 0.03,
+                       hjust = 0, size = 3, colour = "#26343F") +
+    ggplot2::scale_x_continuous(breaks = seq(0, 1, 0.25), limits = c(0, 1.11),
+                                expand = ggplot2::expansion(mult = c(0, 0.15))) +
     ggplot2::scale_y_discrete(labels = labels) +
-    ggplot2::scale_size_area(name = "Shared variants", max_size = 5,
-                            breaks = evidenceCountBreaks(x$shared_variants)) +
     ggplot2::labs(title = if (length(title) == 1L) title else "GWAS and molecular QTLs",
+                  subtitle = if (length(unique(x$gwas_study)) == 1L) unique(x$gwas_study),
                   x = "COLOC-PIP H4", y = NULL) +
-    plotEvidenceTheme() +
-    ggplot2::theme(axis.ticks.y = ggplot2::element_blank())
+    evidencePanelTheme() +
+    ggplot2::theme(legend.position = "none", panel.grid.major.y = ggplot2::element_blank())
+  if (is.null(phewas) && is.null(eqtl)) return(p)
+  colocEvidencePanels(p, x, phewas, eqtl)
 }
 
 evidenceCountBreaks <- function(counts) {

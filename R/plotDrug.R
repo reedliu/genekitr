@@ -2,12 +2,17 @@
 #'
 #' @param x A \code{genDrug()} data frame.
 #' @param n Maximum number of rows, ordered by clinical stage, then report count.
-#' @return A ggplot object. The point position marks the stage of a reported
-#'   indication and the point area represents the number of clinical reports.
+#' @param outcomes Optional table of observed trial percentages with columns
+#'   \code{nct}, \code{endpoint}, \code{arm}, \code{percent} and \code{n}.
+#'   Supply the results of one registered trial shown in the figure. An optional
+#'   \code{timepoint} column labels the report period.
+#' @return A ggplot or an editable patchwork figure. Reported registry stages,
+#'   study status and mechanism curation are shown when available. Outcomes
+#'   are plotted by trial arm with their denominators.
 #' @seealso \code{\link{genDrug}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/variants.html#plotdrug}{Online function guide}
 #' @export
-plotDrug <- function(x, n = 12L) {
+plotDrug <- function(x, n = 12L, outcomes = NULL) {
   columns <- c("gene", "drug", "disease", "action", "indication_stage", "reports")
   if (!is.data.frame(x) || !all(columns %in% names(x)) || !is.numeric(x$reports)) {
     stop("Supply a genDrug() table.", call. = FALSE)
@@ -15,6 +20,7 @@ plotDrug <- function(x, n = 12L) {
   if (!is.numeric(n) || length(n) != 1L || is.na(n) || n < 1 || n != floor(n)) {
     stop("'n' must be a positive whole number or Inf.", call. = FALSE)
   }
+  reports <- attr(x, "clinical_reports")
   stages <- c(PRECLINICAL = "Preclinical", IND = "IND", EARLY_PHASE_1 = "Early Phase 1",
               PHASE_1 = "Phase 1", PHASE_1_2 = "Phase 1/2", PHASE_2 = "Phase 2",
               PHASE_2_3 = "Phase 2/3", PHASE_3 = "Phase 3", PREAPPROVAL = "Pre-approval",
@@ -23,6 +29,8 @@ plotDrug <- function(x, n = 12L) {
   if (!nrow(x)) stop("No reported clinical stages to plot.", call. = FALSE)
   x$stage <- factor(x$indication_stage, levels = names(stages))
   x <- utils::head(x[order(-as.integer(x$stage), -x$reports, x$drug), , drop = FALSE], n)
+  integrated <- drugEvidencePanels(x, reports, outcomes, stages)
+  if (!is.null(integrated)) return(integrated)
   label <- tools::toTitleCase(tolower(x$drug))
   if (length(unique(x$gene)) > 1L) label <- paste(label, x$gene, sep = " \u00b7 ")
   if (length(unique(x$disease)) > 1L) label <- paste0(label, "\n", x$disease)

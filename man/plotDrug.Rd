@@ -4,16 +4,22 @@
 \alias{plotDrug}
 \title{Plot clinical development by drug and indication}
 \usage{
-plotDrug(x, n = 12L)
+plotDrug(x, n = 12L, outcomes = NULL)
 }
 \arguments{
 \item{x}{A \code{genDrug()} data frame.}
 
 \item{n}{Maximum number of rows, ordered by clinical stage, then report count.}
+
+\item{outcomes}{Optional table of observed trial percentages with columns
+\code{nct}, \code{endpoint}, \code{arm}, \code{percent} and \code{n}.
+Supply the results of one registered trial shown in the figure. An optional
+\code{timepoint} column labels the report period.}
 }
 \value{
-A ggplot object. The point position marks the stage of a reported
-  indication and the point area represents the number of clinical reports.
+A ggplot or an editable patchwork figure. Reported registry stages,
+  study status and mechanism curation are shown when available. Outcomes
+  are plotted by trial arm with their denominators.
 }
 \description{
 Plot clinical development by drug and indication
