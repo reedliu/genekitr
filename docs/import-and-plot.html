@@ -1569,6 +1569,18 @@ with <code>plotGSEA()</code>.</td>
 <td>Check the selected genes and pathway counts before plotting.</td>
 </tr>
 <tr class="even">
+<td>fgsea result</td>
+<td><a href="#importfgsea">importFGSEA()</a></td>
+<td>Add the original ranking and full gene sets to redraw the
+curve.</td>
+</tr>
+<tr class="odd">
+<td>g:Profiler report</td>
+<td><a href="#importgprofiler">importGProfiler()</a></td>
+<td>Plot with its original adjusted P values and effective
+background.</td>
+</tr>
+<tr class="even">
 <td>Other enrichment table</td>
 <td><a href="#asenrich">asEnrich()</a></td>
 <td>Verify the standardized column names and units from the original
@@ -1649,13 +1661,53 @@ plots. Install <code>rio</code> with
 count, fold enrichment and reported FDR.</p>
 <p><span id="as-enrichdat"></span></p>
 </div>
+<div id="importfgsea" class="section level2">
+<h2>importFGSEA — use an existing ranked enrichment result</h2>
+<p>Import the data frame from fgsea. For a running-score plot, supply
+the original signed ranking and complete sets used for the test. If the
+original run set <code>gseaParam</code>, use that value as
+<code>exponent</code>.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="co"># raw, ranks and sets are from the original fgsea run.</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">importFGSEA</span>(raw, ranks, sets)</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>term <span class="ot">&lt;-</span> x<span class="sc">$</span>gsea_df<span class="sc">$</span>ID[<span class="dv">1</span>]</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="fu">plotGSEA</span>(x, <span class="at">plot_type =</span> <span class="st">&quot;fgsea&quot;</span>, <span class="at">show_pathway =</span> term)</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="fu">pathwayGenes</span>(x, term)</span></code></pre></div>
+<p>The pathway table uses the original NES, P values and adjusted P
+values. <code>x$source_result$leadingEdge</code> retains the original
+gene vectors. With the table alone, use the bar or volcano view of the
+stored statistics. Complete pathway membership is needed for the running
+score.</p>
+</div>
+<div id="importgprofiler" class="section level2">
+<h2>importGProfiler — read g:Profiler output</h2>
+<p>Pass a <code>gprofiler2::gost()</code> result or a g:GOSt report
+containing term size, query size, overlap and effective domain size. The
+example loads a saved API JSON report.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>g <span class="ot">&lt;-</span> <span class="fu">importGProfiler</span>(<span class="st">&quot;gprofiler-results.json&quot;</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="fu">head</span>(g[<span class="fu">c</span>(<span class="st">&quot;ID&quot;</span>, <span class="st">&quot;Count&quot;</span>, <span class="st">&quot;FoldEnrich&quot;</span>, <span class="st">&quot;p.adjust&quot;</span>)], <span class="dv">3</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="fu">plotEnrich</span>(<span class="fu">head</span>(g, <span class="dv">10</span>), <span class="at">plot_type =</span> <span class="st">&quot;dot&quot;</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="fu">attr</span>(g, <span class="st">&quot;enrichment_provenance&quot;</span>)</span></code></pre></div>
+<details class="guide-example">
+<summary>
+Show one matching term for the TP53 example
+</summary>
+<pre><code>ID                 Count  FoldEnrich  p.adjust
+REAC:R-HSA-3700989      9    27.95056  8.854313e-11</code></pre>
+</details>
+<p>The saved query for ten TP53-related genes reports nine matches to
+<em>Transcriptional Regulation by TP53</em>. The adjusted P value uses
+g:Profiler’s g:SCS correction. The fold enrichment uses the effective
+background reported for that term. Filter the <code>query</code> column
+before plotting a report with several queries. Query the original result
+metadata to recover the correction, release and options. <a href="https://biit.cs.ut.ee/gprofiler/">g:Profiler</a></p>
+</div>
 <div id="asenrich" class="section level2">
 <h2>asEnrich — standardize an enrichment table</h2>
 <p>Use this when your enrichment table comes from another workflow and
 needs standardized fields for plotting.</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>table_for_plot <span class="ot">&lt;-</span> <span class="fu">asEnrich</span>(enrichment_table)</span>
-<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">head</span>(table_for_plot)</span>
-<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="fu">plotEnrich</span>(table_for_plot, <span class="at">plot_type =</span> <span class="st">&quot;dot&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>table_for_plot <span class="ot">&lt;-</span> <span class="fu">asEnrich</span>(enrichment_table)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="fu">head</span>(table_for_plot)</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="fu">plotEnrich</span>(table_for_plot, <span class="at">plot_type =</span> <span class="st">&quot;dot&quot;</span>)</span></code></pre></div>
 <p>Inspect <code>Description</code>, <code>Count</code> and the
 available significance and ratio columns after conversion. Their
 interpretation comes from the original analysis.</p>
@@ -1665,8 +1717,8 @@ interpretation comes from the original analysis.</p>
 <p>Pass selected rows of an ORA result. Use <code>term_metric</code> for
 the pathway measure and <code>stats_metric</code> for the significance
 measure.</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">plotEnrich</span>(<span class="fu">head</span>(ora, <span class="dv">10</span>), <span class="at">plot_type =</span> <span class="st">&quot;dot&quot;</span>,</span>
-<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>           <span class="at">term_metric =</span> <span class="st">&quot;GeneRatio&quot;</span>, <span class="at">stats_metric =</span> <span class="st">&quot;p.adjust&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">plotEnrich</span>(<span class="fu">head</span>(ora, <span class="dv">10</span>), <span class="at">plot_type =</span> <span class="st">&quot;dot&quot;</span>,</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>           <span class="at">term_metric =</span> <span class="st">&quot;GeneRatio&quot;</span>, <span class="at">stats_metric =</span> <span class="st">&quot;p.adjust&quot;</span>)</span></code></pre></div>
 <p>To export the dot plot from the clusterProfiler example as a vector
 figure, use
 <code>ggplot2::ggsave(&quot;enrichment.pdf&quot;, p_ora, width = 7, height = 3.9)</code>.</p>
@@ -1676,8 +1728,8 @@ figure, use
 <h2>plotUpDown — show enrichment for up and down gene lists</h2>
 <p>Run ORA separately for upregulated and downregulated genes, then pass
 both tables for a side-by-side overview.</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">plotUpDown</span>(<span class="fu">head</span>(ora_up, <span class="dv">10</span>), <span class="fu">head</span>(ora_down, <span class="dv">10</span>), <span class="at">plot_type =</span> <span class="st">&quot;two&quot;</span>,</span>
-<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>              <span class="at">color =</span> <span class="fu">c</span>(<span class="st">&quot;#B2182B&quot;</span>, <span class="st">&quot;#2166AC&quot;</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="fu">plotUpDown</span>(<span class="fu">head</span>(ora_up, <span class="dv">10</span>), <span class="fu">head</span>(ora_down, <span class="dv">10</span>), <span class="at">plot_type =</span> <span class="st">&quot;two&quot;</span>,</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>              <span class="at">color =</span> <span class="fu">c</span>(<span class="st">&quot;#B2182B&quot;</span>, <span class="st">&quot;#2166AC&quot;</span>))</span></code></pre></div>
 <p>Bars show the selected <code>term_metric</code> for each pathway. Use
 <code>plot_type = &quot;one&quot;</code> for one shared panel or
 <code>&quot;two&quot;</code> for separate panels.</p>
@@ -1700,15 +1752,15 @@ genes.</div>
 Run the ranked enrichment example in R
 </summary>
 <p>First run the data setup under <code>importCP()</code>.</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>ranks <span class="ot">&lt;-</span> <span class="fu">sort</span>(stats<span class="sc">::</span><span class="fu">setNames</span>(de<span class="sc">$</span>t, de<span class="sc">$</span>entrezid), <span class="at">decreasing =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">518</span>)</span>
-<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>cp_gsea <span class="ot">&lt;-</span> clusterProfiler<span class="sc">::</span><span class="fu">gseGO</span>(</span>
-<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>  <span class="at">geneList =</span> ranks, <span class="at">OrgDb =</span> org.Hs.eg.db<span class="sc">::</span>org.Hs.eg.db,</span>
-<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>  <span class="at">ont =</span> <span class="st">&quot;BP&quot;</span>, <span class="at">verbose =</span> <span class="cn">FALSE</span></span>
-<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>)</span>
-<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>gsea <span class="ot">&lt;-</span> <span class="fu">importCP</span>(cp_gsea, <span class="at">type =</span> <span class="st">&quot;gsea&quot;</span>)</span>
-<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a>p_gsea <span class="ot">&lt;-</span> <span class="fu">plotGSEA</span>(gsea, <span class="at">plot_type =</span> <span class="st">&quot;classic&quot;</span>, <span class="at">show_pathway =</span> <span class="st">&quot;GO:0042254&quot;</span>,</span>
-<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a>                    <span class="at">main_text_size =</span> <span class="dv">12</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>ranks <span class="ot">&lt;-</span> <span class="fu">sort</span>(stats<span class="sc">::</span><span class="fu">setNames</span>(de<span class="sc">$</span>t, de<span class="sc">$</span>entrezid), <span class="at">decreasing =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">518</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>cp_gsea <span class="ot">&lt;-</span> clusterProfiler<span class="sc">::</span><span class="fu">gseGO</span>(</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>  <span class="at">geneList =</span> ranks, <span class="at">OrgDb =</span> org.Hs.eg.db<span class="sc">::</span>org.Hs.eg.db,</span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>  <span class="at">ont =</span> <span class="st">&quot;BP&quot;</span>, <span class="at">verbose =</span> <span class="cn">FALSE</span></span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a>)</span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a>gsea <span class="ot">&lt;-</span> <span class="fu">importCP</span>(cp_gsea, <span class="at">type =</span> <span class="st">&quot;gsea&quot;</span>)</span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a>p_gsea <span class="ot">&lt;-</span> <span class="fu">plotGSEA</span>(gsea, <span class="at">plot_type =</span> <span class="st">&quot;classic&quot;</span>, <span class="at">show_pathway =</span> <span class="st">&quot;GO:0042254&quot;</span>,</span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a>                    <span class="at">main_text_size =</span> <span class="dv">12</span>)</span></code></pre></div>
 </details>
 <p>For a summary across several pathways, use
 <code>plot_type = &quot;bar&quot;</code>. The sign of NES shows which end of the
@@ -1719,8 +1771,8 @@ analysis, reuse the saved <code>genGSEA()</code> result. <a href="enrichment.htm
 <h2>plotVenn — see overlap between gene lists</h2>
 <p>Pass a named list of genes. Select an UpSet plot with
 <code>use_venn = FALSE</code> when working with more groups.</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="fu">plotVenn</span>(<span class="fu">list</span>(<span class="at">Tumor =</span> <span class="fu">c</span>(<span class="st">&quot;TP53&quot;</span>, <span class="st">&quot;EGFR&quot;</span>), <span class="at">Normal =</span> <span class="fu">c</span>(<span class="st">&quot;TP53&quot;</span>, <span class="st">&quot;BRCA1&quot;</span>)),</span>
-<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>         <span class="at">color =</span> <span class="fu">c</span>(<span class="st">&quot;#B2182B&quot;</span>, <span class="st">&quot;#2166AC&quot;</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="fu">plotVenn</span>(<span class="fu">list</span>(<span class="at">Tumor =</span> <span class="fu">c</span>(<span class="st">&quot;TP53&quot;</span>, <span class="st">&quot;EGFR&quot;</span>), <span class="at">Normal =</span> <span class="fu">c</span>(<span class="st">&quot;TP53&quot;</span>, <span class="st">&quot;BRCA1&quot;</span>)),</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>         <span class="at">color =</span> <span class="fu">c</span>(<span class="st">&quot;#B2182B&quot;</span>, <span class="st">&quot;#2166AC&quot;</span>))</span></code></pre></div>
 <p>Each Venn region shows its member count. In an UpSet plot, connected
 dots identify the sets whose intersection is counted.</p>
 </div>
@@ -1741,17 +1793,17 @@ adjusted P below 0.05 and absolute log2 fold change above 1.</div>
 <summary>
 Make this volcano plot in R
 </summary>
-<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">library</span>(genekitr)</span>
-<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="fu">data</span>(<span class="st">&quot;deg&quot;</span>, <span class="at">package =</span> <span class="st">&quot;genekitr&quot;</span>)</span>
-<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>p_volcano <span class="ot">&lt;-</span> <span class="fu">plotVolcano</span>(deg, <span class="at">stat_metric =</span> <span class="st">&quot;p.adjust&quot;</span>, <span class="at">stat_cutoff =</span> <span class="fl">0.05</span>,</span>
-<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>                         <span class="at">logFC_cutoff =</span> <span class="dv">1</span>, <span class="at">down_color =</span> <span class="st">&quot;#236996&quot;</span>,</span>
-<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>                         <span class="at">up_color =</span> <span class="st">&quot;#B84A12&quot;</span>, <span class="at">other_color =</span> <span class="st">&quot;#A4ADB5&quot;</span>,</span>
-<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a>                         <span class="at">dot_size =</span> <span class="fl">0.9</span>, <span class="at">alpha =</span> <span class="fl">0.42</span>, <span class="at">main_text_size =</span> <span class="dv">12</span>,</span>
-<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a>                         <span class="at">legend_text_size =</span> <span class="dv">10</span>) <span class="sc">+</span></span>
-<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">labs</span>(<span class="at">colour =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
-<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">&quot;bottom&quot;</span>,</span>
-<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a>                 <span class="at">plot.margin =</span> ggplot2<span class="sc">::</span><span class="fu">margin</span>(<span class="dv">8</span>, <span class="dv">12</span>, <span class="dv">8</span>, <span class="dv">12</span>))</span>
-<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a>p_volcano</span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">library</span>(genekitr)</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="fu">data</span>(<span class="st">&quot;deg&quot;</span>, <span class="at">package =</span> <span class="st">&quot;genekitr&quot;</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>p_volcano <span class="ot">&lt;-</span> <span class="fu">plotVolcano</span>(deg, <span class="at">stat_metric =</span> <span class="st">&quot;p.adjust&quot;</span>, <span class="at">stat_cutoff =</span> <span class="fl">0.05</span>,</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a>                         <span class="at">logFC_cutoff =</span> <span class="dv">1</span>, <span class="at">down_color =</span> <span class="st">&quot;#236996&quot;</span>,</span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a>                         <span class="at">up_color =</span> <span class="st">&quot;#B84A12&quot;</span>, <span class="at">other_color =</span> <span class="st">&quot;#A4ADB5&quot;</span>,</span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a>                         <span class="at">dot_size =</span> <span class="fl">0.9</span>, <span class="at">alpha =</span> <span class="fl">0.42</span>, <span class="at">main_text_size =</span> <span class="dv">12</span>,</span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a>                         <span class="at">legend_text_size =</span> <span class="dv">10</span>) <span class="sc">+</span></span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">labs</span>(<span class="at">colour =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">&quot;bottom&quot;</span>,</span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a>                 <span class="at">plot.margin =</span> ggplot2<span class="sc">::</span><span class="fu">margin</span>(<span class="dv">8</span>, <span class="dv">12</span>, <span class="dv">8</span>, <span class="dv">12</span>))</span>
+<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a>p_volcano</span></code></pre></div>
 </details>
 <p>Set <code>show_gene</code> to label specific genes. The x-axis shows
 log₂ fold change and the y-axis shows −log₁₀ of the chosen P value.</p>
@@ -1761,9 +1813,9 @@ log₂ fold change and the y-axis shows −log₁₀ of the chosen P value.</p>
 <h2>plotTheme — apply a consistent ggplot style</h2>
 <p>Add the theme to a ggplot when you want to set typography, borders,
 grid or legend display across related figures.</p>
-<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>ggplot2<span class="sc">::</span><span class="fu">ggplot</span>(mtcars, ggplot2<span class="sc">::</span><span class="fu">aes</span>(wt, mpg)) <span class="sc">+</span></span>
-<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">geom_point</span>() <span class="sc">+</span></span>
-<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>  <span class="fu">plotTheme</span>(<span class="at">main_text_size =</span> <span class="dv">10</span>, <span class="at">remove_grid =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>ggplot2<span class="sc">::</span><span class="fu">ggplot</span>(mtcars, ggplot2<span class="sc">::</span><span class="fu">aes</span>(wt, mpg)) <span class="sc">+</span></span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">geom_point</span>() <span class="sc">+</span></span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>  <span class="fu">plotTheme</span>(<span class="at">main_text_size =</span> <span class="dv">10</span>, <span class="at">remove_grid =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
 <p>The function returns a theme. Add it with <code>+</code> to apply it
 to a figure.</p>
 </div>

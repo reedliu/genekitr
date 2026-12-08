@@ -4,7 +4,7 @@
 
 [![Project status: active](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
 [![CRAN release version](https://www.r-pkg.org/badges/version/genekitr)](https://cran.r-project.org/package=genekitr)
-[![V2 preview version](https://img.shields.io/badge/V2%20preview-1.3.0.9048-blue)](https://github.com/reedliu/genekitr/tree/feat/gene-context-evidence)
+[![V2 preview version](https://img.shields.io/badge/V2%20preview-1.3.0.9049-blue)](https://github.com/reedliu/genekitr/tree/feat/gene-context-evidence)
 [![On CRAN for over five years](https://img.shields.io/badge/on%20CRAN-5%2B%20years-brightgreen)](https://cran.r-project.org/src/contrib/Archive/genekitr/)
 
 [![Platforms: Linux, macOS and Windows](https://img.shields.io/badge/platforms-Linux%20%7C%20macOS%20%7C%20Windows-blue)](https://cran.r-project.org/web/checks/check_results_genekitr.html)
@@ -70,8 +70,8 @@ Use the V2 learning path to follow a pathway back to its genes, check a candidat
 
 | Task | What you get |
 | --- | --- |
-| [Run and compare enrichment](https://reedliu.github.io/genekitr/enrichment.html) | ORA and GSEA tables, leading-edge genes and pathway comparisons across groups. Save a GSEA result to redraw its pathways. |
-| [Import and plot results](https://reedliu.github.io/genekitr/import-and-plot.html) | Enrichment plots from clusterProfiler, PANTHER or ShinyGO, plus volcano and overlap plots. |
+| [Run and compare enrichment](https://reedliu.github.io/genekitr/enrichment.html) | ORA and GSEA tables, original gene statistics, pathway comparisons and candidate perturbation evidence. |
+| [Import and plot results](https://reedliu.github.io/genekitr/import-and-plot.html) | Enrichment plots from fgsea, g:Profiler, clusterProfiler, PANTHER or ShinyGO, plus volcano and overlap plots. |
 | [Analyze single-cell data by sample](https://reedliu.github.io/genekitr/single-cell.html) | Sample-level pseudobulk counts, cell-type differential expression and pathway evidence. |
 | [Test correlation in matched samples](https://reedliu.github.io/genekitr/correlation.html) | Gene or assay correlations, sample counts and plots you can compare before and after covariate adjustment. |
 | [Analyze survival by gene expression](https://reedliu.github.io/genekitr/survival.html) | Kaplan–Meier curves, numbers at risk and Cox regression estimates. |

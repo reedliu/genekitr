@@ -1365,6 +1365,57 @@ pathway$leading_edge
 
 `comparison` and `edge_comparison` are available if the run included a reference group. Use the gene membership table to identify which genes are shared or specific to each leading edge.
 
+## pathwayGenes — trace a term to the original gene statistics {#pathwaygenes}
+
+After enrichment, ask whether a particular gene was present in the tested input, belongs to the pathway, or helped drive the result. Each of those questions has its own column. Pass gene IDs in the namespace that the fit used.
+
+~~~r
+# fit is the result of cellEnrich() for the GluN2 versus RG comparison.
+pathwayGenes(fit, "GO:0007409", "ENSG00000164600")
+~~~
+
+<details class="guide-example">
+<summary>Show the NEUROD6 gene lookup</summary>
+<pre><code>group  gene_id          in_pathway  in_analysis  contributes  log2fc    score
+GluN2  ENSG00000164600   FALSE       TRUE         FALSE         2.868743  15.4408</code></pre>
+</details>
+
+NEUROD6 is in the ranking and has higher expression in GluN2. The axonogenesis gene set used here excludes it, so it cannot be a leading-edge member of `GO:0007409` (axonogenesis). `score` is the signed ranking statistic. `log2fc` comes from the DE row. For a group omitted from the fit, check the coverage table in `cellDE()`. A contributing gene can belong to a pathway that failed the chosen significance threshold. Read that threshold in the fit's pathway table. [Source study](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162170)
+
+Use the bundled ranking to try the same distinction without rerunning single-cell DE. With no gene IDs, the function returns all pathway members. Use **Entrez 7157** for TP53 in this collection.
+
+~~~r
+data("geneList", package = "genekitr")
+gs <- geneset::getKEGG("hsa", version = "2026-12-08-c4a5396c72f3")
+x <- genGSEA(sort(geneList, decreasing = TRUE), gs, set_seed = TRUE)
+pathwayGenes(x, "hsa04110", "7157")
+~~~
+
+For a grouped GSEA fit, `gseaPathway(fit, term_id, gene_id = ...)$genes` shows the same lookup alongside the pathway statistics and leading edge. Saved older fits can be queried with the data they contain. Rerun `cellEnrich()` with the original DE table to save effect sizes and gene P values missing from an older GSEA fit.
+
+## pathwayReg — check a candidate regulator against a pathway {#pathwayreg}
+
+Start with a regulator you want to follow up. In the Cell cycle example, compare the signed input ranking with reported TP53 perturbation responses in HCT 116. Pass a named symbol map because the KEGG collection uses Entrez IDs.
+
+~~~r
+ids <- pathwayGenes(x, "hsa04110")$gene_id
+map <- transId(ids, "symbol", org = "human", unique = TRUE)
+z <- pathwayReg(x, "hsa04110", "TP53", cell = "HCT 116",
+                symbols = setNames(map$symbol, map$input_id))
+z$summary
+subset(z$perturbation, gene %in% c("CDKN1A", "CCNB1"))
+subset(z$binding, target == "CDKN1A" & score > 0)
+p <- plotPathwayReg(z)
+ggplot2::ggsave("TP53-cell-cycle.pdf", p, device = grDevices::pdf,
+                width = 183, height = 104, units = "mm")
+~~~
+
+![Same, opposite and mixed responses among Cell cycle genes in HCT 116 TP53 perturbation records. The 154 mapped pathway genes with nonzero scores are the analysis denominator.](pathway-reg.png){width=650px}
+
+Among the 154 mapped genes with signed scores, the GSE111798 siRNA report has 65 responses at the source cutoff. Eighteen match the ranking's direction and 47 oppose it. CDKN1A responds in different directions across studies. Its HCT 116 ChIP-Atlas records can be opened using the accession links. Check the model and perturbation method before comparing records. In this example the ranking and the perturbation measurements come from separate experiments, so prioritize candidates for follow-up and preserve each source context. [GSE111798](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE111798) · [ChIP-Atlas](https://chip-atlas.org/)
+
+Use `z$genes` for coverage, `z$perturbation` for the original effects and adjusted P values, and `z$binding` for individual peak scores. Same-cell binding requires a matched label. `NA` denotes unavailable binding coverage for the gene or cell. For offline replay, save and pass the full downstream `genReg()` and `genBind()` tables with the same context.
+
 ## cellBulk — sum single-cell counts by sample {#cellbulk}
 
 Use raw counts from Seurat, SingleCellExperiment or a gene-by-cell matrix. Standard names such as `sample_id` and `cell_type` are read automatically. Supply the donor column when a person or animal contributes several samples.
@@ -1536,6 +1587,39 @@ plotEnrich(head(shinygo, 10), plot_type = "dot", stats_metric = "qvalue")
 Each row gives a pathway, its matching genes, the corresponding count, fold enrichment and reported FDR.
 
 <span id="as-enrichdat"></span>
+
+## importFGSEA — use an existing ranked enrichment result {#importfgsea}
+
+Import the data frame from fgsea. For a running-score plot, supply the original signed ranking and complete sets used for the test. If the original run set `gseaParam`, use that value as `exponent`.
+
+~~~r
+# raw, ranks and sets are from the original fgsea run.
+x <- importFGSEA(raw, ranks, sets)
+term <- x$gsea_df$ID[1]
+plotGSEA(x, plot_type = "fgsea", show_pathway = term)
+pathwayGenes(x, term)
+~~~
+
+The pathway table uses the original NES, P values and adjusted P values. `x$source_result$leadingEdge` retains the original gene vectors. With the table alone, use the bar or volcano view of the stored statistics. Complete pathway membership is needed for the running score.
+
+## importGProfiler — read g:Profiler output {#importgprofiler}
+
+Pass a `gprofiler2::gost()` result or a g:GOSt report containing term size, query size, overlap and effective domain size. The example loads a saved API JSON report.
+
+~~~r
+g <- importGProfiler("gprofiler-results.json")
+head(g[c("ID", "Count", "FoldEnrich", "p.adjust")], 3)
+plotEnrich(head(g, 10), plot_type = "dot")
+attr(g, "enrichment_provenance")
+~~~
+
+<details class="guide-example">
+<summary>Show one matching term for the TP53 example</summary>
+<pre><code>ID                 Count  FoldEnrich  p.adjust
+REAC:R-HSA-3700989      9    27.95056  8.854313e-11</code></pre>
+</details>
+
+The saved query for ten TP53-related genes reports nine matches to *Transcriptional Regulation by TP53*. The adjusted P value uses g:Profiler's g:SCS correction. The fold enrichment uses the effective background reported for that term. Filter the `query` column before plotting a report with several queries. Query the original result metadata to recover the correction, release and options. [g:Profiler](https://biit.cs.ut.ee/gprofiler/)
 
 ## asEnrich — standardize an enrichment table {#asenrich}
 

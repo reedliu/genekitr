@@ -194,6 +194,8 @@ The saved object preserves the inputs that produced the table and plot. [Redraw 
 
 When comparing several conditions, keep the database and gene ID namespace fixed. Check each group’s tested background and signed ranking. A term can appear in only one group because of coverage or filtering. The group-term table and leading edges show where the comparison differs. [Compare ranked groups](#comparegsea) · [Inspect one term across groups](#gseapathway)
 
+Follow the tested genes back to their original fold changes with [pathwayGenes()](#pathwaygenes), then use [pathwayReg()](#pathwayreg) for a candidate regulator.
+
 ## Reuse the statistics from an existing enrichment report {#import-and-plot-workflow}
 
 You may already have a tool's pathway table and want a figure or a workbook that fits the rest of your analysis. Choose the importer for its format and keep the original background and statistical columns with the result.
@@ -203,6 +205,8 @@ You may already have a tool's pathway table and want a figure or a workbook that
 | clusterProfiler R object | [importCP()](#importcp) | Draw the ORA table with `plotEnrich()` or the GSEA list with `plotGSEA()`. |
 | PANTHER report | [importPanther()](#importpanther) | Use `stats_metric = "qvalue"` for the reported FDR. |
 | ShinyGO export | [importShinyGO()](#importshinygo) | Check the selected genes and pathway counts before plotting. |
+| fgsea result | [importFGSEA()](#importfgsea) | Add the original ranking and full gene sets to redraw the curve. |
+| g:Profiler report | [importGProfiler()](#importgprofiler) | Plot with its original adjusted P values and effective background. |
 | Other enrichment table | [asEnrich()](#asenrich) | Verify the standardized column names and units from the original analysis. |
 
 In the dot plot below, compare the fold enrichment along the x-axis with the number of genes and adjusted P value encoded by each dot. Keep the table alongside the PDF so a collaborator can see which terms were selected and check the reported values. [Excel export](gene-evidence.html#exportxlsx)
@@ -299,7 +303,7 @@ Start in an R session with the V2 preview loaded. Each example shows the input, 
 
 Start with the bundled signed human ranking. The enrichment chapter uses the same KEGG Cell cycle term for ORA and GSEA. The selected list for ORA contains genes at both ends of the ranking. The GSEA result places the pathway toward the negative end and identifies the genes contributing to that signal.
 
-TP53 is in the Cell cycle collection. Check whether it contributes to the leading edge before using it to explain the result in this experiment. Start with the input check, then inspect the pathway and save the ranking and result for a collaborator. [Run the Cell cycle example](enrichment.html#enrichment-workflow)
+TP53 is in the Cell cycle collection. Check whether it contributes to the leading edge before using it to explain the result in this experiment. Start with the input check, then inspect the pathway and save the ranking and result for a collaborator. [Run the Cell cycle example](enrichment.html#enrichment-workflow) · [Check a candidate regulator](enrichment.html#pathwayreg)
 
 ## Which transcripts should we measure in fetal OPCs? {#brain-development}
 
