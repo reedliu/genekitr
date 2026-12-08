@@ -1560,7 +1560,7 @@ font-variant-numeric: tabular-nums;
 }
 </style>
 <p><a href="https://github.com/reedliu/genekitr#basic">Task index</a> ·
-<a href="reference.html#install-the-v2-preview">Install the V2
+<a href="learning-path.html">Learning path</a> · <a href="reference.html#install-the-v2-preview">Install the V2
 preview</a></p>
 <div id="enrichment-workflow" class="section level2">
 <h2>Decide whether to test a selected list or a full ranking</h2>
@@ -1598,12 +1598,76 @@ edge.</td>
 </tr>
 </tbody>
 </table>
-<p>In the bundled human example below, KEGG Cell cycle has 23 selected
-genes in ORA and a GSEA NES of about −2.80. The first result reflects
-overlap with a list selected by absolute fold change. The second locates
-the pathway toward the negative end of the ranking. Use the leading edge
-to inspect individual genes or save the full GSEA object to preserve the
-statistics for plotting. <a href="#save-gsea">Save and redraw</a></p>
+<div id="enrichment-input-check" class="section level3">
+<h3>Check the input before running either test</h3>
+<p>A complete ranking includes every gene that passed the upstream
+testing filters. For this exercise, the entire bundled object provides
+the available ranking. With your own data, confirm the sign of your
+contrast and the source of the rank statistic before declaring
+<code>all_tested</code>. Use the companion package’s GitHub version for
+the date-pinned collection. <a href="https://reedliu.github.io/geneset/quick-start.html#install-and-get-your-first-gene-sets">Install
+geneset</a></p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">data</span>(<span class="st">&quot;geneList&quot;</span>, <span class="at">package =</span> <span class="st">&quot;genekitr&quot;</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>gs <span class="ot">&lt;-</span> geneset<span class="sc">::</span><span class="fu">getKEGG</span>(<span class="st">&quot;hsa&quot;</span>, <span class="at">version =</span> <span class="st">&quot;2026-12-08-c4a5396c72f3&quot;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>ranked <span class="ot">&lt;-</span> <span class="fu">sort</span>(geneList, <span class="at">decreasing =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>qc <span class="ot">&lt;-</span> <span class="fu">checkEnrich</span>(ranked, <span class="at">geneset =</span> gs, <span class="at">ranked_scope =</span> <span class="st">&quot;all_tested&quot;</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>qc<span class="sc">$</span>ready</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>qc<span class="sc">$</span>issues</span></code></pre></div>
+<p>The commands use the KEGG snapshot published on 2026-12-08. The
+bundled example has 18,591 ranked genes, 348 genes passing the 1.5
+absolute-score cutoff for ORA, and repeated scores in the GSEA ranking.
+The audit reports IDs absent from the collection as annotation coverage.
+Check their mapping separately.</p>
+</div>
+<div id="cell-cycle-genes" class="section level3">
+<h3>Trace Cell cycle back to individual genes</h3>
+<p>Use the same background and collection for both tests. Keep the
+collection to look up the full pathway membership alongside the leading
+edge.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>hits <span class="ot">&lt;-</span> <span class="fu">names</span>(ranked)[<span class="fu">abs</span>(ranked) <span class="sc">&gt;</span> <span class="fl">1.5</span>]</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>ora <span class="ot">&lt;-</span> <span class="fu">genORA</span>(hits, gs, <span class="at">universe =</span> <span class="fu">names</span>(ranked))</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>gsea <span class="ot">&lt;-</span> <span class="fu">genGSEA</span>(ranked, gs, <span class="at">set_seed =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>term <span class="ot">&lt;-</span> <span class="st">&quot;hsa04110&quot;</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>ora[term, <span class="fu">c</span>(<span class="st">&quot;ID&quot;</span>, <span class="st">&quot;Count&quot;</span>, <span class="st">&quot;p.adjust&quot;</span>)]</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>members <span class="ot">&lt;-</span> <span class="fu">unique</span>(<span class="fu">as.character</span>(gs<span class="sc">$</span>geneset[[<span class="dv">2</span>]][gs<span class="sc">$</span>geneset[[<span class="dv">1</span>]] <span class="sc">==</span> term]))</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>cycle <span class="ot">&lt;-</span> <span class="fu">subset</span>(gsea<span class="sc">$</span>gsea_df, ID <span class="sc">==</span> term)</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>leading <span class="ot">&lt;-</span> <span class="fu">strsplit</span>(cycle<span class="sc">$</span>core_enriched_geneID, <span class="st">&quot;/&quot;</span>, <span class="at">fixed =</span> <span class="cn">TRUE</span>)[[<span class="dv">1</span>]]</span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>cycle[<span class="fu">c</span>(<span class="st">&quot;ID&quot;</span>, <span class="st">&quot;NES&quot;</span>, <span class="st">&quot;p.adjust&quot;</span>, <span class="st">&quot;core_enriched_count&quot;</span>)]</span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="fu">c</span>(<span class="at">member =</span> <span class="st">&quot;7157&quot;</span> <span class="sc">%in%</span> members, <span class="at">leading_edge =</span> <span class="st">&quot;7157&quot;</span> <span class="sc">%in%</span> leading)</span></code></pre></div>
+<details class="guide-example">
+<summary>
+Show Cell cycle and TP53 results
+</summary>
+<pre><code>               ID Count     p.adjust
+hsa04110 hsa04110    23 6.358397e-11
+
+               ID       NES     p.adjust core_enriched_count
+hsa04110 hsa04110 -2.801243 1.176667e-08                  66
+
+      member leading_edge
+        TRUE        FALSE</code></pre>
+</details>
+<p>ORA finds 23 selected Cell cycle members. GSEA places the term toward
+the negative end of the ranking. Entrez 7157 is TP53. It belongs to Cell
+cycle. In this ranking, 66 other members contribute to the negative
+leading edge. Check their signed scores before selecting genes for
+follow-up. Use the running score plot to see where those members
+fall.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">plotGSEA</span>(gsea, <span class="at">plot_type =</span> <span class="st">&quot;fgsea&quot;</span>, <span class="at">show_pathway =</span> term)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">saveRDS</span>(<span class="fu">list</span>(<span class="at">genesets =</span> gs, <span class="at">selected =</span> hits, <span class="at">ranking =</span> ranked,</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>             <span class="at">ora =</span> ora, <span class="at">gsea =</span> gsea), <span class="st">&quot;cell-cycle-analysis.rds&quot;</span>)</span></code></pre></div>
+<p>The saved object preserves the inputs that produced the table and
+plot. <a href="#save-gsea">Redraw a saved pathway</a></p>
+</div>
+<div id="enrichment-next" class="section level3">
+<h3>Repeat the comparison for a new group</h3>
+<p>When comparing several conditions, keep the database and gene ID
+namespace fixed. Check each group’s tested background and signed
+ranking. A term can appear in only one group because of coverage or
+filtering. The group-term table and leading edges show where the
+comparison differs. <a href="#comparegsea">Compare ranked groups</a> ·
+<a href="#gseapathway">Inspect one term across groups</a></p>
+</div>
 </div>
 <div id="genora" class="section level2">
 <h2>genORA — find over-represented pathways</h2>
@@ -1611,11 +1675,11 @@ statistics for plotting. <a href="#save-gsea">Save and redraw</a></p>
 matching collection from the companion <code>geneset</code> package.
 Check species coverage and gene ID types when choosing a collection. <a href="https://reedliu.github.io/geneset/libraries.html">Gene-set library
 catalog</a></p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">data</span>(<span class="st">&quot;geneList&quot;</span>, <span class="at">package =</span> <span class="st">&quot;genekitr&quot;</span>)</span>
-<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>gs <span class="ot">&lt;-</span> geneset<span class="sc">::</span><span class="fu">getKEGG</span>(<span class="st">&quot;hsa&quot;</span>)</span>
-<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>hits <span class="ot">&lt;-</span> <span class="fu">names</span>(geneList)[<span class="fu">abs</span>(geneList) <span class="sc">&gt;</span> <span class="fl">1.5</span>]</span>
-<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>ora <span class="ot">&lt;-</span> <span class="fu">genORA</span>(hits, gs, <span class="at">universe =</span> <span class="fu">names</span>(geneList))</span>
-<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="fu">head</span>(ora[<span class="fu">c</span>(<span class="st">&quot;Description&quot;</span>, <span class="st">&quot;Count&quot;</span>, <span class="st">&quot;p.adjust&quot;</span>)])</span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">data</span>(<span class="st">&quot;geneList&quot;</span>, <span class="at">package =</span> <span class="st">&quot;genekitr&quot;</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>gs <span class="ot">&lt;-</span> geneset<span class="sc">::</span><span class="fu">getKEGG</span>(<span class="st">&quot;hsa&quot;</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>hits <span class="ot">&lt;-</span> <span class="fu">names</span>(geneList)[<span class="fu">abs</span>(geneList) <span class="sc">&gt;</span> <span class="fl">1.5</span>]</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>ora <span class="ot">&lt;-</span> <span class="fu">genORA</span>(hits, gs, <span class="at">universe =</span> <span class="fu">names</span>(geneList))</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="fu">head</span>(ora[<span class="fu">c</span>(<span class="st">&quot;Description&quot;</span>, <span class="st">&quot;Count&quot;</span>, <span class="st">&quot;p.adjust&quot;</span>)])</span></code></pre></div>
 <details class="guide-example">
 <summary>
 Show ORA output
@@ -1639,10 +1703,10 @@ gene.</p>
 <h2>genGSEA — test pathways along a ranked gene list</h2>
 <p>Use the complete signed gene ranking to look for pathways
 concentrated toward high or low scores.</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">data</span>(<span class="st">&quot;geneList&quot;</span>, <span class="at">package =</span> <span class="st">&quot;genekitr&quot;</span>)</span>
-<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>gs <span class="ot">&lt;-</span> geneset<span class="sc">::</span><span class="fu">getKEGG</span>(<span class="st">&quot;hsa&quot;</span>)</span>
-<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>gsea <span class="ot">&lt;-</span> <span class="fu">genGSEA</span>(<span class="fu">sort</span>(geneList, <span class="at">decreasing =</span> <span class="cn">TRUE</span>), gs, <span class="at">set_seed =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="fu">head</span>(gsea<span class="sc">$</span>gsea_df[<span class="fu">c</span>(<span class="st">&quot;Description&quot;</span>, <span class="st">&quot;NES&quot;</span>, <span class="st">&quot;p.adjust&quot;</span>)])</span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">data</span>(<span class="st">&quot;geneList&quot;</span>, <span class="at">package =</span> <span class="st">&quot;genekitr&quot;</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>gs <span class="ot">&lt;-</span> geneset<span class="sc">::</span><span class="fu">getKEGG</span>(<span class="st">&quot;hsa&quot;</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>gsea <span class="ot">&lt;-</span> <span class="fu">genGSEA</span>(<span class="fu">sort</span>(geneList, <span class="at">decreasing =</span> <span class="cn">TRUE</span>), gs, <span class="at">set_seed =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="fu">head</span>(gsea<span class="sc">$</span>gsea_df[<span class="fu">c</span>(<span class="st">&quot;Description&quot;</span>, <span class="st">&quot;NES&quot;</span>, <span class="st">&quot;p.adjust&quot;</span>)])</span></code></pre></div>
 <details class="guide-example">
 <summary>
 Show GSEA output
@@ -1672,21 +1736,21 @@ threshold.</p>
 <p>Save the full result to keep the ranking, pathway membership and
 statistics together. Choose a pathway ID from the result to draw the
 pathway table with the saved NES, P value and adjusted P value.</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">saveRDS</span>(gsea, <span class="st">&quot;gsea.rds&quot;</span>)</span>
-<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>saved <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">&quot;gsea.rds&quot;</span>)</span>
-<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>pathway <span class="ot">&lt;-</span> saved<span class="sc">$</span>gsea_df[[<span class="dv">1</span>]][<span class="dv">1</span>]  <span class="co"># The first column holds pathway IDs.</span></span>
-<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="fu">plotGSEA</span>(saved, <span class="at">plot_type =</span> <span class="st">&quot;fgsea&quot;</span>, <span class="at">show_pathway =</span> pathway)</span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">saveRDS</span>(gsea, <span class="st">&quot;gsea.rds&quot;</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>saved <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">&quot;gsea.rds&quot;</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>pathway <span class="ot">&lt;-</span> saved<span class="sc">$</span>gsea_df[[<span class="dv">1</span>]][<span class="dv">1</span>]  <span class="co"># The first column holds pathway IDs.</span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="fu">plotGSEA</span>(saved, <span class="at">plot_type =</span> <span class="st">&quot;fgsea&quot;</span>, <span class="at">show_pathway =</span> pathway)</span></code></pre></div>
 </div>
 </div>
 <div id="checkenrich" class="section level2">
 <h2>checkEnrich — detect input issues before testing</h2>
 <p>Use this to check identifier coverage, the ranking and the usable
 gene sets before ORA or GSEA.</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>sets <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">term =</span> <span class="fu">c</span>(<span class="st">&quot;T1&quot;</span>, <span class="st">&quot;T1&quot;</span>, <span class="st">&quot;T2&quot;</span>), <span class="at">gene =</span> <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>, <span class="st">&quot;C&quot;</span>))</span>
-<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>qc <span class="ot">&lt;-</span> <span class="fu">checkEnrich</span>(<span class="fu">c</span>(<span class="at">A =</span> <span class="dv">3</span>, <span class="at">B =</span> <span class="dv">1</span>, <span class="at">C =</span> <span class="sc">-</span><span class="dv">2</span>), <span class="at">geneset =</span> sets,</span>
-<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>                  <span class="at">ranked_scope =</span> <span class="st">&quot;all_tested&quot;</span>, <span class="at">min_gset_size =</span> <span class="dv">1</span>)</span>
-<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>qc<span class="sc">$</span>ready</span>
-<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>qc<span class="sc">$</span>term_coverage</span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>sets <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">term =</span> <span class="fu">c</span>(<span class="st">&quot;T1&quot;</span>, <span class="st">&quot;T1&quot;</span>, <span class="st">&quot;T2&quot;</span>), <span class="at">gene =</span> <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>, <span class="st">&quot;C&quot;</span>))</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>qc <span class="ot">&lt;-</span> <span class="fu">checkEnrich</span>(<span class="fu">c</span>(<span class="at">A =</span> <span class="dv">3</span>, <span class="at">B =</span> <span class="dv">1</span>, <span class="at">C =</span> <span class="sc">-</span><span class="dv">2</span>), <span class="at">geneset =</span> sets,</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>                  <span class="at">ranked_scope =</span> <span class="st">&quot;all_tested&quot;</span>, <span class="at">min_gset_size =</span> <span class="dv">1</span>)</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>qc<span class="sc">$</span>ready</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>qc<span class="sc">$</span>term_coverage</span></code></pre></div>
 <details class="guide-example">
 <summary>
 Show output
@@ -1713,12 +1777,12 @@ function’s input checks.</p>
 <p>Supply a complete differential expression table. Select an effect
 direction and cutoffs so the eligible background comes from the same
 experiment as the selected genes.</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>de <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">gene_id =</span> <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>, <span class="st">&quot;A&quot;</span>, <span class="st">&quot;C&quot;</span>),</span>
-<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>                 <span class="at">group =</span> <span class="fu">c</span>(<span class="st">&quot;NK&quot;</span>, <span class="st">&quot;NK&quot;</span>, <span class="st">&quot;T&quot;</span>, <span class="st">&quot;T&quot;</span>),</span>
-<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>                 <span class="at">log2fc =</span> <span class="fu">c</span>(<span class="fl">1.2</span>, <span class="sc">-</span><span class="fl">0.1</span>, <span class="sc">-</span><span class="fl">1.5</span>, <span class="fl">0.3</span>),</span>
-<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>                 <span class="at">p_adjust =</span> <span class="fu">c</span>(<span class="fl">0.01</span>, <span class="fl">0.7</span>, <span class="fl">0.02</span>, <span class="fl">0.6</span>))</span>
-<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>ora_input <span class="ot">&lt;-</span> <span class="fu">prepareORA</span>(de, <span class="at">direction =</span> <span class="st">&quot;up&quot;</span>)</span>
-<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>ora_input<span class="sc">$</span>summary</span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>de <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">gene_id =</span> <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>, <span class="st">&quot;A&quot;</span>, <span class="st">&quot;C&quot;</span>),</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>                 <span class="at">group =</span> <span class="fu">c</span>(<span class="st">&quot;NK&quot;</span>, <span class="st">&quot;NK&quot;</span>, <span class="st">&quot;T&quot;</span>, <span class="st">&quot;T&quot;</span>),</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>                 <span class="at">log2fc =</span> <span class="fu">c</span>(<span class="fl">1.2</span>, <span class="sc">-</span><span class="fl">0.1</span>, <span class="sc">-</span><span class="fl">1.5</span>, <span class="fl">0.3</span>),</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>                 <span class="at">p_adjust =</span> <span class="fu">c</span>(<span class="fl">0.01</span>, <span class="fl">0.7</span>, <span class="fl">0.02</span>, <span class="fl">0.6</span>))</span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>ora_input <span class="ot">&lt;-</span> <span class="fu">prepareORA</span>(de, <span class="at">direction =</span> <span class="st">&quot;up&quot;</span>)</span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a>ora_input<span class="sc">$</span>summary</span></code></pre></div>
 <details class="guide-example">
 <summary>
 Show output
@@ -1737,9 +1801,9 @@ to each input row.</p>
 <h2>prepareGSEA — build a signed ranking by group</h2>
 <p>Supply a signed numeric statistic, such as the Wald statistic, for
 the genes tested in each group.</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>de_rank <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">gene_id =</span> <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>, <span class="st">&quot;C&quot;</span>), <span class="at">group =</span> <span class="st">&quot;NK&quot;</span>, <span class="at">stat =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">0</span>))</span>
-<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>gsea_input <span class="ot">&lt;-</span> <span class="fu">prepareGSEA</span>(de_rank, <span class="st">&quot;stat&quot;</span>, <span class="at">ranked_scope =</span> <span class="st">&quot;all_tested&quot;</span>)</span>
-<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>gsea_input<span class="sc">$</span>rankings</span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>de_rank <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">gene_id =</span> <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>, <span class="st">&quot;C&quot;</span>), <span class="at">group =</span> <span class="st">&quot;NK&quot;</span>, <span class="at">stat =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">0</span>))</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>gsea_input <span class="ot">&lt;-</span> <span class="fu">prepareGSEA</span>(de_rank, <span class="st">&quot;stat&quot;</span>, <span class="at">ranked_scope =</span> <span class="st">&quot;all_tested&quot;</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>gsea_input<span class="sc">$</span>rankings</span></code></pre></div>
 <details class="guide-example">
 <summary>
 Show output
@@ -1757,11 +1821,11 @@ rows. Pass the preparation result to <code>compareGSEA()</code>.</p>
 <p>Use one selected list per group and a shared or group-specific
 background. Set <code>reference</code> to inspect how pathway membership
 overlaps differ across groups.</p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>sets <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">term =</span> <span class="fu">c</span>(<span class="st">&quot;T1&quot;</span>, <span class="st">&quot;T1&quot;</span>, <span class="st">&quot;T2&quot;</span>), <span class="at">gene =</span> <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>, <span class="st">&quot;C&quot;</span>))</span>
-<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>grouped_ora <span class="ot">&lt;-</span> <span class="fu">compareORA</span>(<span class="fu">list</span>(<span class="at">NK =</span> <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>), <span class="at">T =</span> <span class="st">&quot;C&quot;</span>),</span>
-<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>                         <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>, <span class="st">&quot;C&quot;</span>), sets,</span>
-<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>                         <span class="at">min_gset_size =</span> <span class="dv">1</span>, <span class="at">reference =</span> <span class="st">&quot;T&quot;</span>)</span>
-<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>grouped_ora<span class="sc">$</span>results</span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>sets <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">term =</span> <span class="fu">c</span>(<span class="st">&quot;T1&quot;</span>, <span class="st">&quot;T1&quot;</span>, <span class="st">&quot;T2&quot;</span>), <span class="at">gene =</span> <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>, <span class="st">&quot;C&quot;</span>))</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>grouped_ora <span class="ot">&lt;-</span> <span class="fu">compareORA</span>(<span class="fu">list</span>(<span class="at">NK =</span> <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>), <span class="at">T =</span> <span class="st">&quot;C&quot;</span>),</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>                         <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>, <span class="st">&quot;C&quot;</span>), sets,</span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a>                         <span class="at">min_gset_size =</span> <span class="dv">1</span>, <span class="at">reference =</span> <span class="st">&quot;T&quot;</span>)</span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a>grouped_ora<span class="sc">$</span>results</span></code></pre></div>
 <details class="guide-example">
 <summary>
 Show output
@@ -1781,12 +1845,12 @@ a direct between-group test for inference about group differences.</p>
 <h2>compareGSEA — compare ranked enrichment by group</h2>
 <p>Use signed rankings in the same ID namespace to examine whether
 pathways have similar directions and driving genes across groups.</p>
-<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>ranks <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">NK =</span> <span class="fu">c</span>(<span class="at">A =</span> <span class="dv">4</span>, <span class="at">B =</span> <span class="dv">3</span>, <span class="at">C =</span> <span class="dv">1</span>, <span class="at">D =</span> <span class="sc">-</span><span class="dv">1</span>, <span class="at">E =</span> <span class="sc">-</span><span class="dv">3</span>, <span class="at">F =</span> <span class="sc">-</span><span class="dv">4</span>),</span>
-<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>              <span class="at">T =</span> <span class="fu">c</span>(<span class="at">A =</span> <span class="sc">-</span><span class="dv">4</span>, <span class="at">B =</span> <span class="sc">-</span><span class="dv">3</span>, <span class="at">C =</span> <span class="sc">-</span><span class="dv">1</span>, <span class="at">D =</span> <span class="dv">1</span>, <span class="at">E =</span> <span class="dv">3</span>, <span class="at">F =</span> <span class="dv">4</span>))</span>
-<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>sets <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">term =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;T1&quot;</span>, <span class="st">&quot;T2&quot;</span>), <span class="at">each =</span> <span class="dv">2</span>), <span class="at">gene =</span> <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>, <span class="st">&quot;E&quot;</span>, <span class="st">&quot;F&quot;</span>))</span>
-<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>grouped_gsea <span class="ot">&lt;-</span> <span class="fu">compareGSEA</span>(ranks, sets, <span class="at">min_gset_size =</span> <span class="dv">2</span>,</span>
-<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>                            <span class="at">ranked_scope =</span> <span class="st">&quot;all_tested&quot;</span>, <span class="at">reference =</span> <span class="st">&quot;NK&quot;</span>)</span>
-<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a>grouped_gsea<span class="sc">$</span>results</span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>ranks <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">NK =</span> <span class="fu">c</span>(<span class="at">A =</span> <span class="dv">4</span>, <span class="at">B =</span> <span class="dv">3</span>, <span class="at">C =</span> <span class="dv">1</span>, <span class="at">D =</span> <span class="sc">-</span><span class="dv">1</span>, <span class="at">E =</span> <span class="sc">-</span><span class="dv">3</span>, <span class="at">F =</span> <span class="sc">-</span><span class="dv">4</span>),</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>              <span class="at">T =</span> <span class="fu">c</span>(<span class="at">A =</span> <span class="sc">-</span><span class="dv">4</span>, <span class="at">B =</span> <span class="sc">-</span><span class="dv">3</span>, <span class="at">C =</span> <span class="sc">-</span><span class="dv">1</span>, <span class="at">D =</span> <span class="dv">1</span>, <span class="at">E =</span> <span class="dv">3</span>, <span class="at">F =</span> <span class="dv">4</span>))</span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>sets <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">term =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;T1&quot;</span>, <span class="st">&quot;T2&quot;</span>), <span class="at">each =</span> <span class="dv">2</span>), <span class="at">gene =</span> <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>, <span class="st">&quot;E&quot;</span>, <span class="st">&quot;F&quot;</span>))</span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>grouped_gsea <span class="ot">&lt;-</span> <span class="fu">compareGSEA</span>(ranks, sets, <span class="at">min_gset_size =</span> <span class="dv">2</span>,</span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a>                            <span class="at">ranked_scope =</span> <span class="st">&quot;all_tested&quot;</span>, <span class="at">reference =</span> <span class="st">&quot;NK&quot;</span>)</span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a>grouped_gsea<span class="sc">$</span>results</span></code></pre></div>
 <p>Use <code>results</code> for test status, NES and adjusted P values.
 <code>leading_edge</code> identifies the genes driving each term.
 <code>comparison</code> and <code>edge_comparison</code> describe
@@ -1796,9 +1860,9 @@ overlap and membership changes against the reference.</p>
 <h2>gseaPathway — inspect one pathway across groups</h2>
 <p>Choose a pathway ID from <code>compareGSEA()</code> to read its
 statistics and leading-edge genes together.</p>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>pathway <span class="ot">&lt;-</span> <span class="fu">gseaPathway</span>(grouped_gsea, <span class="st">&quot;T1&quot;</span>)</span>
-<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>pathway<span class="sc">$</span>results</span>
-<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>pathway<span class="sc">$</span>leading_edge</span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>pathway <span class="ot">&lt;-</span> <span class="fu">gseaPathway</span>(grouped_gsea, <span class="st">&quot;T1&quot;</span>)</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>pathway<span class="sc">$</span>results</span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>pathway<span class="sc">$</span>leading_edge</span></code></pre></div>
 <p><code>comparison</code> and <code>edge_comparison</code> are
 available if the run included a reference group. Use the gene membership
 table to identify which genes are shared or specific to each leading
@@ -1808,10 +1872,10 @@ edge.</p>
 <h2>compareAnno — check the effect of a gene-set release</h2>
 <p>Keep the selected list and background fixed. Use collections with the
 same species, gene ID system and comparable term IDs.</p>
-<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>old <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">term =</span> <span class="fu">c</span>(<span class="st">&quot;T1&quot;</span>, <span class="st">&quot;T2&quot;</span>), <span class="at">gene =</span> <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>))</span>
-<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>new <span class="ot">&lt;-</span> <span class="fu">rbind</span>(old, <span class="fu">data.frame</span>(<span class="at">term =</span> <span class="st">&quot;T1&quot;</span>, <span class="at">gene =</span> <span class="st">&quot;C&quot;</span>))</span>
-<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>version_check <span class="ot">&lt;-</span> <span class="fu">compareAnno</span>(<span class="st">&quot;A&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>, <span class="st">&quot;C&quot;</span>), old, new, <span class="at">min_gset_size =</span> <span class="dv">1</span>)</span>
-<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a>version_check<span class="sc">$</span>membership_changes</span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>old <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">term =</span> <span class="fu">c</span>(<span class="st">&quot;T1&quot;</span>, <span class="st">&quot;T2&quot;</span>), <span class="at">gene =</span> <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>))</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>new <span class="ot">&lt;-</span> <span class="fu">rbind</span>(old, <span class="fu">data.frame</span>(<span class="at">term =</span> <span class="st">&quot;T1&quot;</span>, <span class="at">gene =</span> <span class="st">&quot;C&quot;</span>))</span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>version_check <span class="ot">&lt;-</span> <span class="fu">compareAnno</span>(<span class="st">&quot;A&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>, <span class="st">&quot;C&quot;</span>), old, new, <span class="at">min_gset_size =</span> <span class="dv">1</span>)</span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a>version_check<span class="sc">$</span>membership_changes</span></code></pre></div>
 <details class="guide-example">
 <summary>
 Show output
@@ -1834,9 +1898,9 @@ list.</p>
 table or plot. For human GO terms, install the optional dependencies
 with
 <code>BiocManager::install(c(&quot;GOSemSim&quot;, &quot;rrvgo&quot;, &quot;org.Hs.eg.db&quot;))</code>.</p>
-<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="co"># ego is a human biological-process ORA table from genORA().</span></span>
-<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>short_go <span class="ot">&lt;-</span> <span class="fu">simplifyGO</span>(ego, <span class="at">org =</span> <span class="st">&quot;Hs&quot;</span>, <span class="at">ont =</span> <span class="st">&quot;bp&quot;</span>)</span>
-<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a><span class="fu">plotEnrich</span>(short_go, <span class="at">plot_type =</span> <span class="st">&quot;bar&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="co"># ego is a human biological-process ORA table from genORA().</span></span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>short_go <span class="ot">&lt;-</span> <span class="fu">simplifyGO</span>(ego, <span class="at">org =</span> <span class="st">&quot;Hs&quot;</span>, <span class="at">ont =</span> <span class="st">&quot;bp&quot;</span>)</span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a><span class="fu">plotEnrich</span>(short_go, <span class="at">plot_type =</span> <span class="st">&quot;bar&quot;</span>)</span></code></pre></div>
 <p>The returned data frame contains representative GO terms with their
 statistics. Keep the full ORA table when reviewing individual terms.</p>
 </div>
@@ -1845,8 +1909,8 @@ statistics. Keep the full ORA table when reviewing individual terms.</p>
 <p>Use a result from <code>compareORA()</code>,
 <code>compareGSEA()</code> or <code>cellEnrich()</code> and supply a new
 output directory.</p>
-<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>directory <span class="ot">&lt;-</span> <span class="fu">exportEnrich</span>(grouped_ora, <span class="fu">tempfile</span>(<span class="st">&quot;grouped-ora-&quot;</span>))</span>
-<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a><span class="fu">file.path</span>(directory, <span class="st">&quot;results.tsv&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a>directory <span class="ot">&lt;-</span> <span class="fu">exportEnrich</span>(grouped_ora, <span class="fu">tempfile</span>(<span class="st">&quot;grouped-ora-&quot;</span>))</span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a><span class="fu">file.path</span>(directory, <span class="st">&quot;results.tsv&quot;</span>)</span></code></pre></div>
 <p>The returned directory contains result tables, diagnostics, the
 analysis object and a manifest. The replay script verifies the archive
 and reruns the saved inference.</p>

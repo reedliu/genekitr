@@ -89,6 +89,8 @@ gwas[c("rsid", "allele", "trait", "p", "study")]
 
 Read the effect allele and tissue in the eQTL table. In the GWAS, rs174546-T is associated with a lower ratio of omega-3 to total fatty acids in study GCST90301960. Use `annotateSnp()` for assembly and allele checks. To test whether the tissue expression and trait share an underlying signal, take regional summary statistics and linkage disequilibrium into a colocalization analysis. [GWAS study](https://www.ebi.ac.uk/gwas/studies/GCST90301960)
 
+For a gene-level result in a large cohort, start with the reported variant set and phenotype ID, then check cohort overlap and expert curation. [GIGYF1 and type 2 diabetes](learning-path.html#cohort-association)
+
 ## Check which evidence is available for your candidate {#gene-evidence-workflow}
 
 A candidate can have RNA, protein and methylation evidence from several cohorts. For a matched analysis, the number of samples shared by the assays determines what can be tested. `genContext()` keeps the sources and coverage with the gene.
@@ -134,7 +136,63 @@ Start with what your differential analysis produced. ORA asks whether a selected
 | Selected genes and eligible background | [genORA()](#genora) | `Count` and `geneID` identify overlapping genes. Read `p.adjust` alongside the background and effect measure. |
 | All tested genes with signed scores | [genGSEA()](#gengsea) | Read `NES` for direction, `p.adjust` for adjusted evidence and `core_enriched_geneID` for the leading edge. |
 
-In the bundled human example below, KEGG Cell cycle has 23 selected genes in ORA and a GSEA NES of about −2.80. The first result reflects overlap with a list selected by absolute fold change. The second locates the pathway toward the negative end of the ranking. Use the leading edge to inspect individual genes or save the full GSEA object to preserve the statistics for plotting. [Save and redraw](#save-gsea)
+### Check the input before running either test {#enrichment-input-check}
+
+A complete ranking includes every gene that passed the upstream testing filters. For this exercise, the entire bundled object provides the available ranking. With your own data, confirm the sign of your contrast and the source of the rank statistic before declaring `all_tested`. Use the companion package's GitHub version for the date-pinned collection. [Install geneset](https://reedliu.github.io/geneset/quick-start.html#install-and-get-your-first-gene-sets)
+
+```r
+data("geneList", package = "genekitr")
+gs <- geneset::getKEGG("hsa", version = "2026-12-08-c4a5396c72f3")
+ranked <- sort(geneList, decreasing = TRUE)
+qc <- checkEnrich(ranked, geneset = gs, ranked_scope = "all_tested")
+qc$ready
+qc$issues
+```
+
+The commands use the KEGG snapshot published on 2026-12-08. The bundled example has 18,591 ranked genes, 348 genes passing the 1.5 absolute-score cutoff for ORA, and repeated scores in the GSEA ranking. The audit reports IDs absent from the collection as annotation coverage. Check their mapping separately.
+
+### Trace Cell cycle back to individual genes {#cell-cycle-genes}
+
+Use the same background and collection for both tests. Keep the collection to look up the full pathway membership alongside the leading edge.
+
+```r
+hits <- names(ranked)[abs(ranked) > 1.5]
+ora <- genORA(hits, gs, universe = names(ranked))
+gsea <- genGSEA(ranked, gs, set_seed = TRUE)
+term <- "hsa04110"
+ora[term, c("ID", "Count", "p.adjust")]
+members <- unique(as.character(gs$geneset[[2]][gs$geneset[[1]] == term]))
+cycle <- subset(gsea$gsea_df, ID == term)
+leading <- strsplit(cycle$core_enriched_geneID, "/", fixed = TRUE)[[1]]
+cycle[c("ID", "NES", "p.adjust", "core_enriched_count")]
+c(member = "7157" %in% members, leading_edge = "7157" %in% leading)
+```
+
+<details class="guide-example">
+<summary>Show Cell cycle and TP53 results</summary>
+<pre><code>               ID Count     p.adjust
+hsa04110 hsa04110    23 6.358397e-11
+
+               ID       NES     p.adjust core_enriched_count
+hsa04110 hsa04110 -2.801243 1.176667e-08                  66
+
+      member leading_edge
+        TRUE        FALSE</code></pre>
+</details>
+
+ORA finds 23 selected Cell cycle members. GSEA places the term toward the negative end of the ranking. Entrez 7157 is TP53. It belongs to Cell cycle. In this ranking, 66 other members contribute to the negative leading edge. Check their signed scores before selecting genes for follow-up. Use the running score plot to see where those members fall.
+
+~~~r
+plotGSEA(gsea, plot_type = "fgsea", show_pathway = term)
+saveRDS(list(genesets = gs, selected = hits, ranking = ranked,
+             ora = ora, gsea = gsea), "cell-cycle-analysis.rds")
+~~~
+
+The saved object preserves the inputs that produced the table and plot. [Redraw a saved pathway](#save-gsea)
+
+### Repeat the comparison for a new group {#enrichment-next}
+
+When comparing several conditions, keep the database and gene ID namespace fixed. Check each group’s tested background and signed ranking. A term can appear in only one group because of coverage or filtering. The group-term table and leading edges show where the comparison differs. [Compare ranked groups](#comparegsea) · [Inspect one term across groups](#gseapathway)
 
 ## Reuse the statistics from an existing enrichment report {#import-and-plot-workflow}
 
@@ -225,3 +283,117 @@ plotLink(links, element = "EH38E2925636", annotation = "gencode")
 </details>
 
 For this fetal OPC element, RefSeq places TCF7L2 first through contact evidence. With GENCODE, a nearby lncRNA has a TSS in the same 2 kb contact bin and shares first priority. Check the bin coordinates and annotation version in the result. Carry both transcripts into an element perturbation follow-up and preserve the region and gene models for reproducibility. [Fetal neocortex study](https://doi.org/10.1038/s41586-026-10987-6)
+
+Follow the example through a saved result, then rerun the candidate ranking with just the RefSeq annotation. [TCF7L2 walkthrough](learning-path.html#brain-development)
+## Choose the question you want to answer {#learning-path-workflow}
+
+Start in an R session with the V2 preview loaded. Each example shows the input, a result to check, and one decision you can revisit. The output panels contain results recorded with Genekitr 1.3.0.9048. Live sources can change as they are updated. [Installation and ID conversion](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md)
+
+| What you have | Question to follow |
+| --- | --- |
+| A thresholded gene list or a signed ranking | [Which genes drive a pathway signal?](#pathway-to-gene) |
+| A candidate gene and a fetal brain regulatory element | [Which transcripts should we measure after perturbing the element?](#brain-development) |
+| A candidate disease gene | [Which cohort and variant set support the association?](#cohort-association) |
+
+## From a pathway to a gene {#pathway-to-gene}
+
+Start with the bundled signed human ranking. The enrichment chapter uses the same KEGG Cell cycle term for ORA and GSEA. The selected list for ORA contains genes at both ends of the ranking. The GSEA result places the pathway toward the negative end and identifies the genes contributing to that signal.
+
+TP53 is in the Cell cycle collection. Check whether it contributes to the leading edge before using it to explain the result in this experiment. Start with the input check, then inspect the pathway and save the ranking and result for a collaborator. [Run the Cell cycle example](enrichment.html#enrichment-workflow)
+
+## Which transcripts should we measure in fetal OPCs? {#brain-development}
+
+A distal element near TCF7L2 has a recorded chromatin contact in human fetal oligodendrocyte precursor cells (OPCs). If you plan to perturb that element, the choice of RNA readouts depends on which promoters the contact could reach. Start with one element in a GRCh38 window and compare two transcript annotations against the same contact data. [Fetal neocortex study](https://doi.org/10.1038/s41586-026-10987-6) · [GENCODE v49](https://www.gencodegenes.org/human/release_49.html)
+
+### Retrieve the locus and inspect one element {#brain-candidates}
+
+~~~r
+library(genekitr)
+locus <- genRegion("chr10:112945000-113031000", flank = 0, cell = "OPC")
+links <- genLink(locus)
+element_id <- "EH38E2925636"
+subset(as.data.frame(links), element == element_id,
+       select = c(gene, contact, priority, priority_gencode, tss_sensitive))
+~~~
+
+<details class="guide-example">
+<summary>Show the candidate table</summary>
+<pre><code>        gene   contact priority priority_gencode tss_sensitive
+      TCF7L2  Recorded        1                1          TRUE
+LOC124902502 No record        2                1          TRUE</code></pre>
+</details>
+
+### Locate the shared contact and decide what to measure {#brain-readouts}
+
+~~~r
+plotLink(links, element = element_id, annotation = "gencode")
+~~~
+
+![Two candidate promoters share the contact bin for EH38E2925636 under GENCODE v49.](tcf7l2-gencode-candidates.png){width=660px}
+
+Read the ranks for each annotation and find the promoter positions on the plot. RefSeq prioritizes TCF7L2 alone. GENCODE puts the transcription start site of the nearby noncoding transcript in the same 2 kb contact bin, so both candidates rank first. Measuring both transcripts after perturbation can distinguish their responses. The current data show which promoters share a contact bin. [Trace the contact coordinates and candidate models](regulatory-regions.html#genlink)
+
+### Change one choice and rerun {#brain-replay}
+
+~~~r
+saveRDS(list(locus = locus, links = links), "TCF7L2-locus.rds")
+saved <- readRDS("TCF7L2-locus.rds")
+refseq <- genLink(saved$locus, compare_tss = FALSE)
+subset(as.data.frame(refseq), element == element_id,
+       select = c(gene, contact, priority))
+
+replayed <- genLink(saved$locus, gencode_input = attr(saved$links, "gencode_input"))
+~~~
+
+The first rerun uses RefSeq on the saved tracks. The second also reuses the GENCODE input recorded in the initial result. Change the expression atlas only after identifying the candidate transcripts, and record the atlas and tissue separately from the OPC contact experiment. [Check developmental expression with genContext()](gene-evidence.html#review-developmental-target)
+
+## What supports GIGYF1 and type 2 diabetes? {#cohort-association}
+
+Start with one disease identifier to compare records for the same phenotype. Read what variants were grouped, who was sampled and which effect scale each study used. The Open Targets release used here is 26.09. Install the optional `duckdb` package before running the query. [Source and setup](variants.html#gendis)
+
+### Get the reports and check the sources {#cohort-sources}
+
+~~~r
+library(genekitr)
+disease_id <- "MONDO_0005148"
+x <- genDis("GIGYF1", disease = disease_id, output = "full")
+attr(x, "queries")[c("source", "status")]
+subset(x, study == "Genebass",
+       select = c(variant_set, cases, effect, effect_type, p))
+~~~
+
+<details class="guide-example">
+<summary>Show source coverage and the Genebass record</summary>
+<pre><code>     source    status
+opentargets  reported
+    clingen no_report
+
+variant_set cases     effect effect_type         p
+       pLoF 24153 0.07326156        beta 1.545e-11</code></pre>
+</details>
+
+The Genebass row tests a group of predicted loss-of-function variants and reports a beta coefficient. ClinGen had no matching assertion for this pair in the 2026-12-08 data. Use the audit and source records before interpreting the availability of an expert assessment. [Genebass](https://pmc.ncbi.nlm.nih.gov/articles/PMC9903662/) · [ClinGen gene–disease validity](https://clinicalgenome.org/curation-activities/gene-disease-validity/)
+
+### Find studies with odds ratios you can plot {#cohort-forest}
+
+~~~r
+forest <- plotDis(x, type = "forest", disease = disease_id)
+forest
+c(reported = nrow(x), plotted = nrow(forest$data))
+~~~
+
+![Reported odds ratios and confidence intervals for GIGYF1 and type 2 diabetes, labelled by project and variant set.](gendis-forest.png){width=660px}
+
+Five of 34 records supply a plottable odds ratio and interval. The Genebass beta remains in the result table. Before comparing estimates, check the variant definitions and whether projects reuse participants. Reuse the saved result with its audit and provenance when discussing the figure.
+
+~~~r
+saveRDS(x, "GIGYF1-type-2-diabetes.rds")
+~~~
+
+For a clinical follow-up on a single allele, the BRCA2 example shows how to read a ClinGen disease and inheritance assertion and then open the corresponding variant record. [From gene validity to a variant review](variants.html#gendis-variant-followup)
+
+## Hand the analysis to a collaborator {#handoff}
+
+Save the exact input or its accession and release, the full result object, and the code that draws the figure. Include the contrast and background for enrichment, or the assembly and selected annotation for a locus. Save the R session with `writeLines(capture.output(sessionInfo()), "sessionInfo.txt")`. Give your collaborator one analysis choice to change, such as the transcript model, and tell them which rows should be checked after rerunning. [Export evidence tables](gene-evidence.html#exportxlsx)
+
+The guide structure draws on the worked analyses and reporting chapters of Guangchuang Yu’s *Biomedical Knowledge Mining Toolkit*. [First complete workflow](https://yulab-smu.top/biomedical-knowledge-mining-book/first-workflow.html) · [Reproducible reporting](https://yulab-smu.top/biomedical-knowledge-mining-book/reproducible-report.html)

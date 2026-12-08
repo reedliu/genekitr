@@ -1,6 +1,7 @@
 # Run from the repository root with Rscript docs/render-task-guides.R.
 # The examples and stylesheet are maintained in docs/reference.Rmd.
 pages <- list(
+  "learning-path" = "Learn Genekitr with worked examples",
   "gene-ids" = c("Map IDs and look up genes", "transid", "geninfo", "transprobe",
                  "auditid", "scoreid", "compareid"),
   "expression" = c("Look up RNA expression", "listbiosamples", "genexpr", "plotexpr"),
@@ -51,7 +52,7 @@ render_guides <- function() {
   names(walkthroughs) <- slugs
   stopifnot(!anyDuplicated(slugs), setequal(slugs, names(pages)))
   nav <- paste(
-    "[Task index](https://github.com/reedliu/genekitr#basic) ·",
+    "[Task index](https://github.com/reedliu/genekitr#basic) · [Learning path](learning-path.html) ·",
     "[Install the V2 preview](reference.html#install-the-v2-preview)"
   )
 

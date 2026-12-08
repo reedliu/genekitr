@@ -51,6 +51,8 @@ transId(c("TP53", "BRCA1"), "entrez", org = "human")
 
 Check your installation with `packageVersion("genekitr")`. Follow one gene list from ID conversion to enrichment and Excel export. [Quick Start](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md)
 
+Use the V2 learning path to follow a pathway back to its genes, check a candidate enhancer in the developing brain, or trace a gene–disease association to its cohort. [Worked examples](https://reedliu.github.io/genekitr/learning-path.html)
+
 ## Basic
 
 | Task | What you get |
@@ -58,7 +60,7 @@ Check your installation with `packageVersion("genekitr")`. Follow one gene list 
 | [Map IDs and look up genes](https://reedliu.github.io/genekitr/gene-ids.html) | Map symbols, aliases, Entrez, Ensembl and UniProt IDs, plus supported array probes. Look up the genes in GO or KEGG terms. |
 | [Look up RNA expression](https://reedliu.github.io/genekitr/expression.html) | Expression by tissue, cell type or cohort, with plots for tumor and normal samples. |
 | [Look up protein abundance](https://reedliu.github.io/genekitr/protein.html) | Tissue abundance, disease contrasts and paired RNA–protein plots where available. |
-| [Look up variants and associations](https://reedliu.github.io/genekitr/variants.html) | Genetic evidence from human cohorts, dbSNP annotations, tissue eQTLs and published GWAS traits. |
+| [Look up variants and associations](https://reedliu.github.io/genekitr/variants.html) | Gene–disease evidence from cohorts and ClinGen, dbSNP annotations, tissue eQTLs and published GWAS traits. |
 | [Find upstream regulators and downstream responses](https://reedliu.github.io/genekitr/genreg.html) | Curated relationships and perturbation results, with links to the original experiments. |
 | [Check binding near a gene](https://reedliu.github.io/genekitr/genbind.html) | ChIP-seq peaks near transcription start sites by biosample, with supporting experiment IDs. |
 | [Review a candidate gene list](https://reedliu.github.io/genekitr/gene-evidence.html) | Resolved IDs, assay coverage and source-linked evidence tables you can export to Excel. |

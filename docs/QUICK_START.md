@@ -10,6 +10,8 @@ Start with three human genes from the bundled `geneList` example. Map their IDs,
 6. [Try the V2 preview](#try-the-v2-preview)
 7. [Open function help in RStudio](#open-function-help-in-rstudio)
 
+The V2 learning path continues from the Cell cycle example to a brain-development locus and a cohort association. [Worked examples](https://reedliu.github.io/genekitr/learning-path.html)
+
 ## Set up R
 
 Choose one installation. The first five steps cover both versions, with an export example for each. Annotation, gene sets and literature examples use online resources.
