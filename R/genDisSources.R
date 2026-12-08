@@ -15,7 +15,10 @@ disOpenTargets <- local({
                   "/output/evidence_gene_burden/",
                   "part-00000-e194df45-8c97-44bb-9d85-55beb0cf0944-c000.zstd.parquet")
     checksum <- "3850d85c0dfebd002c7ddd1b2f243ac1909924268693da66e1092e29d122554f"
-    path <- disSnapshot(url, checksum, paste0("opentargets-", release, ".parquet"))
+    filename <- paste0("opentargets-", release, ".parquet")
+    mirror <- paste0("https://github.com/reedliu/genekitr/releases/download/opentargets-",
+                     release, "/", filename)
+    path <- disSnapshot(c(url, mirror), checksum, filename)
     db <- suppressMessages(DBI::dbConnect(duckdb::duckdb()))
     on.exit(DBI::dbDisconnect(db, shutdown = TRUE), add = TRUE)
     query <- paste(
@@ -37,13 +40,14 @@ disOpenTargets <- local({
     data$evidence_url <- paste0("https://platform.opentargets.org/evidence/",
                                data$ensembl, "/", data$disease_id)
     attr(data, "provenance") <- list(source = "Open Targets Platform", release = release,
-                                      dataset = "evidence_gene_burden", url = url, sha256 = checksum)
+                                      dataset = "evidence_gene_burden", url = url,
+                                      mirror_url = mirror, sha256 = checksum)
     records <<- data
     records
   }
 })
 
-disSnapshot <- function(url, checksum, filename) {
+disSnapshot <- function(urls, checksum, filename) {
   directory <- file.path(tools::R_user_dir("genekitr", "cache"), "disease")
   valid <- function(path) {
     file.exists(path) && identical(digest::digest(file = path, algo = "sha256"), checksum)
@@ -51,15 +55,44 @@ disSnapshot <- function(url, checksum, filename) {
   path <- file.path(directory, filename)
   if (valid(path)) return(path)
   dir.create(directory, recursive = TRUE, showWarnings = FALSE)
+  if (!dir.exists(directory)) {
+    stop("Could not create the gene-disease cache at ", directory, ".", call. = FALSE)
+  }
   temporary <- tempfile(tmpdir = directory)
   on.exit(unlink(temporary))
   message("Downloading the Open Targets gene-disease snapshot (about 4 MB) for the first query.")
-  curl::curl_download(url, temporary, quiet = !interactive(),
-                      handle = curl::new_handle(connecttimeout = 10, timeout = 90))
-  if (!valid(temporary)) stop("The gene-disease snapshot did not match its SHA-256 checksum.", call. = FALSE)
-  if (valid(path)) return(path)
-  if (!file.rename(temporary, path) && !valid(path)) {
-    stop("Could not save the gene-disease snapshot to ", directory, ".", call. = FALSE)
+  failures <- character()
+  pending <- urls
+  for (attempt in seq_len(2L)) {
+    retry <- character()
+    for (url in pending) {
+      if (valid(path)) return(path)
+      unlink(temporary)
+      handle <- curl::new_handle(connecttimeout = 8, timeout = 25, followlocation = TRUE)
+      result <- tryCatch(curl::curl_fetch_disk(url, temporary, handle), error = identity)
+      if (!inherits(result, "error") && result$status_code == 200L && valid(temporary)) {
+        if (valid(path) || file.rename(temporary, path) || valid(path)) return(path)
+        stop("Could not save the gene-disease snapshot to ", path, ".", call. = FALSE)
+      }
+      host <- sub("^https?://([^/]+).*", "\\1", url)
+      if (inherits(result, "error")) {
+        failures <- c(failures, paste0(host, " (", conditionMessage(result), ")"))
+        retry <- c(retry, url)
+      } else if (result$status_code == 200L) {
+        failures <- c(failures, paste0(host, " (SHA-256 checksum mismatch)"))
+      } else {
+        failures <- c(failures, paste0(host, " (HTTP ", result$status_code, ")"))
+        if (result$status_code %in% c(408L, 429L, 500L, 502L, 503L, 504L)) retry <- c(retry, url)
+      }
+    }
+    pending <- retry
+    if (!length(pending)) break
+    if (attempt == 1L) message("Retrying the Open Targets gene-disease download.")
   }
-  path
+  if (valid(path)) return(path)
+  stop("Could not download the Open Targets gene-disease snapshot. ",
+       paste(unique(failures), collapse = "; "), ".\n",
+       "Download the file from ", utils::tail(urls, 1L), "\n",
+       "Save it at ", path, " and rerun genDis().",
+       call. = FALSE)
 }
