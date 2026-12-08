@@ -46,6 +46,20 @@ The plot compares these three groups from the full table on the Toil scale, `log
 
 The full table also reports two recurrent tumors in a separate row. Compare the medians and interquartile ranges to see the difference in expression and the overlap between groups. Check the sample and donor counts before deciding which comparison to follow. For a question about two genes in the same tumors, continue with sample-matched measurements. [Correlation workflow](correlation.html#gencor)
 
+## Which proteins interact with your candidate? {#ppi-workflow}
+
+Start with CD274 (PD-L1) to see which protein partners have published interaction evidence. Use the ranked plot to pick a pair and open the experiments to check how the interaction was measured.
+
+~~~r
+library(genekitr)
+x <- genPPI("CD274")
+plotPPI(x, n = 10)
+details <- genPPI("CD274", "PDCD1", output = "full")
+unique(details[c("source", "method", "pmid", "pubmed_url")])
+~~~
+
+The example has 26 distinct database records for CD274–PDCD1 and eight distinct PubMed IDs. An article can contribute several records and may appear in both sources. IntAct reports direct interaction for this pair, including surface plasmon resonance experiments. BioGRID records include reconstituted complexes. [Open the interaction evidence](#genppi)
+
 ## Check whether RNA and protein track together {#protein-workflow}
 
 RNA and protein summaries can come from different people and different assays. To check concordance in a tumor cohort, pair the two measurements by sample and count how many pairs are available.

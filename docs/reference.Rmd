@@ -777,6 +777,45 @@ ggplot2::ggsave("ERBB2-BRCA.pdf", p, width = 7.2, height = 4)
 
 [TCGA melanoma](https://www.cbioportal.org/study/summary?id=skcm_tcga_pan_can_atlas_2018) · [TCGA breast cancer](https://www.cbioportal.org/study/summary?id=brca_tcga_pan_can_atlas_2018)
 
+## genPPI — look up experimentally reported protein interactions {#genppi}
+
+Use a human or mouse gene symbol, Entrez ID, Ensembl gene ID or supported UniProt accession. Supply a partner to focus on one pair. The sources each retain the record, annotation and experimental method.
+
+~~~r
+genPPI("CD274", "PDCD1")
+mouse <- genPPI("Cd274", "Pdcd1", org = "mouse", output = "full")
+mouse[c("gene", "partner", "source", "evidence", "pmid")]
+attr(mouse, "queries")
+~~~
+
+<details class="guide-example">
+<summary>Show the mouse PD-L1 and PD-1 records</summary>
+<pre><code> gene   partner source evidence              pmid
+ Cd274  Pdcd1   IntAct Direct interaction    23417675
+ Cd274  Pdcd1   IntAct Direct interaction    18641123
+ Cd274  Pdcd1   IntAct Physical association  21884581</code></pre>
+</details>
+
+The IntAct records link to surface plasmon resonance studies. The queried BioGRID release has no matching mouse pair. The query audit distinguishes this outcome from an unavailable source or an unresolved ID. Read the evidence and methods before applying an interaction to a cell model. ChIP-seq and expression responses answer separate questions about regulation. [IntAct](https://www.ebi.ac.uk/intact/) · [BioGRID 5.0.264](https://downloads.thebiogrid.org/BioGRID/Release-Archive/BIOGRID-5.0.264/)
+
+BioGRID uses a fixed, cached snapshot. The initial download is about 17 MB for human or 1 MB for mouse. IntAct searches the live index and records the query date. Save the full result if you need to preserve the evidence table and provenance. [BioGRID reference files and license](https://github.com/reedliu/genekitr/releases/tag/ppi-biogrid-5.0.264)
+
+## plotPPI — rank partners by cited studies {#plotppi}
+
+Plot up to ten PD-L1 partners by the number of distinct reported PubMed IDs. The marker shows the most specific source evidence for each pair. The adjacent label gives the number of distinct database records. Inspect the full table to see which method, species, host and protein identifiers support the selected pair.
+
+~~~r
+x <- genPPI("CD274")
+p <- plotPPI(x, n = 10)
+p
+ggplot2::ggsave("CD274-PPI.pdf", p, width = 160, height = 125,
+                units = "mm", device = grDevices::pdf)
+~~~
+
+![Top ten human CD274 partners, ranked by distinct PubMed IDs. PDCD1 and CD80 each have eight cited studies.](cd274-ppi.png){width=620px}
+
+A high count reflects repeated reporting. It can also reflect a well-studied pair or multiple experiments from the same publication. To follow up a list of leading-edge genes, pass their IDs to `genPPI()` and use the same list as `partner` to get reported interactions within that list. [Trace a pathway to its genes](enrichment.html#pathwaygenes)
+
 ## genProt — look up tissue protein and matched tumor RNA {#genprot}
 
 Use human gene symbols to look up gene-level mass-spectrometry data in CPTAC. Choose `"LUAD"` for lung adenocarcinoma, `"LUSC"` for lung squamous cell carcinoma, or `"GBM"` for glioblastoma.
