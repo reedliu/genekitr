@@ -1440,6 +1440,8 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; }
 tumor and normal RNA in one atlas</a></li>
 <li><a href="#listbiosamples" id="toc-listbiosamples">listBiosamples —
 find tissue and cell names</a></li>
+<li><a href="#liststudies" id="toc-liststudies">listStudies — find
+cancer study names and codes</a></li>
 <li><a href="#genexpr" id="toc-genexpr">genExpr — look up expression
 across tissues, cell types or cohorts</a></li>
 <li><a href="#plotexpr" id="toc-plotexpr">plotExpr — draw tumor and
@@ -1647,6 +1649,19 @@ want. If the spelling is close, use the suggested label.
 developmental or fetal data and <code>cell</code> for immune,
 single-cell, DICE or fetal data.</p>
 </div>
+<div id="liststudies" class="section level2">
+<h2>listStudies — find cancer study names and codes</h2>
+<p>Search by name fragment to find the codes for expression, mutation,
+correlation and survival queries. The CPTAC catalog lists the
+sample-level protein cohorts accepted by <code>genProt()</code>.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">listStudies</span>(<span class="st">&quot;lung&quot;</span>)                <span class="co"># LUAD and LUSC</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">listStudies</span>(<span class="at">source =</span> <span class="st">&quot;cptac&quot;</span>)      <span class="co"># LUAD, LUSC and GBM</span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="fu">genExpr</span>(<span class="st">&quot;TP53&quot;</span>, <span class="at">study =</span> <span class="st">&quot;Lung Adenocarcinoma&quot;</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="fu">listBiosamples</span>(<span class="st">&quot;liver&quot;</span>, <span class="at">source =</span> <span class="st">&quot;qtl&quot;</span>)</span></code></pre></div>
+<p>A study name can also be used in the query when it uniquely
+identifies a cancer. If a search shows several cohorts, select a code.
+Measurements depend on the selected dataset.</p>
+</div>
 <div id="genexpr" class="section level2">
 <h2>genExpr — look up expression across tissues, cell types or
 cohorts</h2>
@@ -1721,20 +1736,20 @@ normal.</td>
 </tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co"># Normal tissue and cancer</span></span>
-<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">genExpr</span>(<span class="st">&quot;TFAP2A&quot;</span>, <span class="at">atlas =</span> <span class="st">&quot;gtex&quot;</span>), <span class="dv">4</span>)</span>
-<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="fu">genExpr</span>(<span class="st">&quot;BRCA1&quot;</span>, <span class="at">study =</span> <span class="st">&quot;BRCA&quot;</span>)</span>
-<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a></span>
-<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co"># Human and mouse immunity</span></span>
-<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="fu">genExpr</span>(<span class="st">&quot;FOXP3&quot;</span>, <span class="at">atlas =</span> <span class="st">&quot;immune&quot;</span>)</span>
-<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="fu">genExpr</span>(<span class="st">&quot;IL2RA&quot;</span>, <span class="at">atlas =</span> <span class="st">&quot;dice&quot;</span>, <span class="at">output =</span> <span class="st">&quot;activation&quot;</span>)</span>
-<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="fu">genExpr</span>(<span class="st">&quot;Spp1&quot;</span>, <span class="at">atlas =</span> <span class="st">&quot;immune&quot;</span>, <span class="at">org =</span> <span class="st">&quot;mouse&quot;</span>)</span>
-<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a></span>
-<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co"># Brain development and a fetal organ</span></span>
-<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a>brain <span class="ot">&lt;-</span> <span class="fu">genExpr</span>(<span class="st">&quot;MBP&quot;</span>, <span class="at">atlas =</span> <span class="st">&quot;dev&quot;</span>, <span class="at">output =</span> <span class="st">&quot;full&quot;</span>)</span>
-<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="fu">unique</span>(brain<span class="sc">$</span>stage)</span>
-<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="fu">genExpr</span>(<span class="st">&quot;Mbp&quot;</span>, <span class="at">atlas =</span> <span class="st">&quot;dev&quot;</span>, <span class="at">org =</span> <span class="st">&quot;mouse&quot;</span>)</span>
-<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="fu">genExpr</span>(<span class="st">&quot;SPP1&quot;</span>, <span class="at">atlas =</span> <span class="st">&quot;fetal&quot;</span>, <span class="at">tissue =</span> <span class="st">&quot;Cerebrum&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="co"># Normal tissue and cancer</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">genExpr</span>(<span class="st">&quot;TFAP2A&quot;</span>, <span class="at">atlas =</span> <span class="st">&quot;gtex&quot;</span>), <span class="dv">4</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="fu">genExpr</span>(<span class="st">&quot;BRCA1&quot;</span>, <span class="at">study =</span> <span class="st">&quot;BRCA&quot;</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co"># Human and mouse immunity</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="fu">genExpr</span>(<span class="st">&quot;FOXP3&quot;</span>, <span class="at">atlas =</span> <span class="st">&quot;immune&quot;</span>)</span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="fu">genExpr</span>(<span class="st">&quot;IL2RA&quot;</span>, <span class="at">atlas =</span> <span class="st">&quot;dice&quot;</span>, <span class="at">output =</span> <span class="st">&quot;activation&quot;</span>)</span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="fu">genExpr</span>(<span class="st">&quot;Spp1&quot;</span>, <span class="at">atlas =</span> <span class="st">&quot;immune&quot;</span>, <span class="at">org =</span> <span class="st">&quot;mouse&quot;</span>)</span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co"># Brain development and a fetal organ</span></span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a>brain <span class="ot">&lt;-</span> <span class="fu">genExpr</span>(<span class="st">&quot;MBP&quot;</span>, <span class="at">atlas =</span> <span class="st">&quot;dev&quot;</span>, <span class="at">output =</span> <span class="st">&quot;full&quot;</span>)</span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="fu">unique</span>(brain<span class="sc">$</span>stage)</span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a><span class="fu">genExpr</span>(<span class="st">&quot;Mbp&quot;</span>, <span class="at">atlas =</span> <span class="st">&quot;dev&quot;</span>, <span class="at">org =</span> <span class="st">&quot;mouse&quot;</span>)</span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="fu">genExpr</span>(<span class="st">&quot;SPP1&quot;</span>, <span class="at">atlas =</span> <span class="st">&quot;fetal&quot;</span>, <span class="at">tissue =</span> <span class="st">&quot;Cerebrum&quot;</span>)</span></code></pre></div>
 <details class="guide-example">
 <summary>
 Show the GTEx output
@@ -1758,10 +1773,10 @@ uses <code>log2(TPM + 0.001)</code> and the Xena Pan-Cancer Atlas uses
 <h2>plotExpr — draw tumor and normal expression distributions</h2>
 <p>Choose the cancer codes, sample groups and UCSC Xena atlas. Use
 <code>atlas = &quot;toil&quot;</code> to include GTEx tissue.</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">plotExpr</span>(<span class="st">&quot;TFAP2A&quot;</span>, <span class="at">study =</span> <span class="fu">c</span>(<span class="st">&quot;LUAD&quot;</span>, <span class="st">&quot;LUSC&quot;</span>),</span>
-<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>              <span class="at">group =</span> <span class="fu">c</span>(<span class="st">&quot;tumor&quot;</span>, <span class="st">&quot;tcga_normal&quot;</span>, <span class="st">&quot;gtex_normal&quot;</span>), <span class="at">atlas =</span> <span class="st">&quot;toil&quot;</span>)</span>
-<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>p</span>
-<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="fu">head</span>(p<span class="sc">$</span>data)</span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">plotExpr</span>(<span class="st">&quot;TFAP2A&quot;</span>, <span class="at">study =</span> <span class="fu">c</span>(<span class="st">&quot;LUAD&quot;</span>, <span class="st">&quot;LUSC&quot;</span>),</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>              <span class="at">group =</span> <span class="fu">c</span>(<span class="st">&quot;tumor&quot;</span>, <span class="st">&quot;tcga_normal&quot;</span>, <span class="st">&quot;gtex_normal&quot;</span>), <span class="at">atlas =</span> <span class="st">&quot;toil&quot;</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>p</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="fu">head</span>(p<span class="sc">$</span>data)</span></code></pre></div>
 <p>Dots and lines mark the median and interquartile range. The plot’s
 <code>data</code> contains donor-level expression values and group
 labels. Use the displayed scale for interpretation.</p>

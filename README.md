@@ -4,7 +4,7 @@
 
 [![Project status: active](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
 [![CRAN release version](https://www.r-pkg.org/badges/version/genekitr)](https://cran.r-project.org/package=genekitr)
-[![V2 preview version](https://img.shields.io/badge/V2%20preview-1.3.0.9054-blue)](https://github.com/reedliu/genekitr/tree/feat/gene-context-evidence)
+[![V2 preview version](https://img.shields.io/badge/V2%20preview-1.3.0.9055-blue)](https://github.com/reedliu/genekitr/tree/feat/gene-context-evidence)
 [![On CRAN for over five years](https://img.shields.io/badge/on%20CRAN-5%2B%20years-brightgreen)](https://cran.r-project.org/src/contrib/Archive/genekitr/)
 
 [![Platforms: Linux, macOS and Windows](https://img.shields.io/badge/platforms-Linux%20%7C%20macOS%20%7C%20Windows-blue)](https://cran.r-project.org/web/checks/check_results_genekitr.html)
@@ -52,6 +52,8 @@ transId(c("TP53", "BRCA1"), "entrez", org = "human")
 Check your installation with `packageVersion("genekitr")`. Follow one gene list from ID conversion to enrichment and Excel export. [Quick Start](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md)
 
 Use the V2 learning path to follow a pathway back to its genes, check a candidate enhancer in the developing brain, or trace a gene–disease association to its cohort. [Worked examples](https://reedliu.github.io/genekitr/learning-path.html)
+
+Use `listStudies("lung")` to find TCGA cancer codes and `listBiosamples("liver")` to find tissue labels. For disease, trial and colocalisation queries, use `output = "choices"` to see the available input values. [Study lookup](https://reedliu.github.io/genekitr/expression.html#liststudies) · [Clinical examples](https://reedliu.github.io/genekitr/variants.html#gendrug)
 
 ## Basic
 

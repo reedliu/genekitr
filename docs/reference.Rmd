@@ -369,6 +369,19 @@ Omit the search term to browse a source. Use `source = "reg"` and a regulator sy
 
 The analysis functions accept case-insensitive labels and unique partial names. If a phrase matches multiple labels, enter the one you want. If the spelling is close, use the suggested label. `genExpr()` accepts `tissue` for GTEx, developmental or fetal data and `cell` for immune, single-cell, DICE or fetal data.
 
+## listStudies — find cancer study names and codes {#liststudies}
+
+Search by name fragment to find the codes for expression, mutation, correlation and survival queries. The CPTAC catalog lists the sample-level protein cohorts accepted by `genProt()`.
+
+```{r liststudies, eval=FALSE}
+listStudies("lung")                # LUAD and LUSC
+listStudies(source = "cptac")      # LUAD, LUSC and GBM
+genExpr("TP53", study = "Lung Adenocarcinoma")
+listBiosamples("liver", source = "qtl")
+```
+
+A study name can also be used in the query when it uniquely identifies a cancer. If a search shows several cohorts, select a code. Measurements depend on the selected dataset.
+
 ## genExpr — look up expression across tissues, cell types or cohorts {#genexpr}
 
 Use `atlas` to select the data that answer your question. Use `org = "mouse"` when querying mouse data. Calls return data frames.
@@ -614,7 +627,7 @@ Cholelithiasis appears in both panels. Use the original table for direction and 
 
 ## genColoc — check candidate genes at a disease locus {#gencoloc}
 
-A GWAS association may point to several neighbouring genes. Use `genColoc()` to check which molecular QTL credible sets Open Targets reports for a GWAS signal, and what each study measured. Start with an rsID or GRCh38 allele. Add a GWAS study ID or a phenotype keyword to focus on the question. With several matching GWAS sets, `n` limits the number queried in GWAS P-value order.
+A GWAS association may point to several neighbouring genes. Begin with `genColoc(variant, output = "choices")` to see GWAS study IDs and traits within the selected search and `n` limit. Use `genColoc()` to check which molecular QTL credible sets Open Targets reports for a GWAS signal, and what each study measured. Start with an rsID or GRCh38 allele. Add a GWAS study ID or a phenotype keyword to focus on the question. With several matching GWAS sets, `n` limits the number queried in GWAS P-value order.
 
 ```{r gencoloc, eval=FALSE}
 bile <- genColoc("rs174546", study = "FINNGEN_R12_K11_CHOLELITH",
@@ -655,6 +668,8 @@ Keep the disease consistent across the panels. Use the original source codes and
 The cohort panel uses separate log-odds estimates and 95% Wald intervals. The expression panel shows normalized effects on its own scale. The colocalisation panel reports H4 and shared variant counts. Use all three to choose a tissue and candidate for validation. [GTEx](https://gtexportal.org/) · [Open Targets colocalisation](https://platform-docs.opentargets.org/gentropy/colocalisation)
 
 ## genDis — look up gene–disease associations in large cohorts {#gendis}
+
+Use `genDis("GIGYF1", output = "choices")` for diseases reported for this gene by the selected sources and evidence settings. Use `genDis()` for the broader catalog.
 
 Start with a human gene to see which disease associations sequencing studies have reported. Open Targets provides gene-burden results from Genebass, AstraZeneca PheWAS, FinnGen and other projects. Install the optional reader once. The first query downloads and caches the approximately 4 MB release file. If the original host is unavailable, Genekitr tries the GitHub mirror and checks the file's SHA-256 checksum. If both downloads fail, the error shows the cache location where you can save the file manually. [Download the snapshot](https://github.com/reedliu/genekitr/releases/download/opentargets-26.09/opentargets-26.09.parquet)
 
@@ -750,9 +765,10 @@ Five of the 34 type 2 diabetes records have an odds ratio and a complete interva
 
 ## genDrug — trace a target to drug and trial evidence {#gendrug}
 
-Use a human gene and a disease to see which compounds have reported clinical development for that indication. The table records the action, its provenance and the most advanced development stage in the matched indication. Read the original reports to check recruitment, completion, stop reasons and outcome publications.
+Start with a human gene and list the indications reported for its drugs. Supply a disease name, a unique fragment, or an ontology ID to select one indication. The list follows the selected gene and the evidence available in Open Targets. The table records the action, its provenance and the most advanced development stage in the matched indication. Read the original reports to check recruitment, completion, stop reasons and outcome publications.
 
 ```{r gendrug, eval=FALSE}
+genDrug("TNFSF15", output = "choices")
 uc <- genDrug("TNFSF15", disease = "ulcerative colitis", output = "full")
 uc[c("drug", "action", "indication_stage", "mechanism_source", "reports")]
 reports <- attr(uc, "clinical_reports")
@@ -777,9 +793,12 @@ The example uses Open Targets 26.12. `electronic` identifies a mechanism inferre
 
 ## genTrial — read posted outcomes by NCT number {#gentrial}
 
-Use an NCT number from `attr(uc, "clinical_reports")` to retrieve registry results. Filter by outcome title to keep the exact population and endpoint. The table preserves the registry units and the denominator for each arm. Read reported between-arm estimates and intervals through the comparisons attribute.
+Use an NCT number from `attr(uc, "clinical_reports")` to retrieve registry results. Start with `output = "choices"` to see outcome titles, numbers, populations and time frames. A keyword like `"remission"` can match several outcomes. Select the number shown for that trial revision, or copy the exact title to reuse it later. The table preserves the registry units and the denominator for each arm. Read reported between-arm estimates and intervals through the comparisons attribute.
 
 ```{r gentrial, eval=FALSE}
+genTrial("NCT04996797", output = "choices")
+genTrial("NCT04996797", endpoint = "remission", output = "choices")
+
 arms <- genTrial("NCT04996797", endpoint = c(
   "Cohort 1 Achieving Clinical Remission",
   "Cohort 1 With Endoscopic Improvement"

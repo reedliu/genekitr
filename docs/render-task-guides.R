@@ -4,7 +4,7 @@ pages <- list(
   "learning-path" = "Learn Genekitr with worked examples",
   "gene-ids" = c("Map IDs and look up genes", "transid", "geninfo", "transprobe",
                  "auditid", "scoreid", "compareid"),
-  "expression" = c("Look up RNA expression", "listbiosamples", "genexpr", "plotexpr"),
+  "expression" = c("Look up RNA expression", "listbiosamples", "liststudies", "genexpr", "plotexpr"),
   "ppi" = c("Find protein interaction partners", "genppi", "plotppi"),
   "protein" = c("Look up protein abundance", "genprot", "plotprot"),
   "variants" = c("Look up variants and associations", "annotatesnp", "genqtl",

@@ -1803,12 +1803,15 @@ disequilibrium. <a href="#genqtl">FADS1 tissue eQTLs</a></p>
 </div>
 <div id="gencoloc" class="section level2">
 <h2>genColoc — check candidate genes at a disease locus</h2>
-<p>A GWAS association may point to several neighbouring genes. Use
-<code>genColoc()</code> to check which molecular QTL credible sets Open
-Targets reports for a GWAS signal, and what each study measured. Start
-with an rsID or GRCh38 allele. Add a GWAS study ID or a phenotype
-keyword to focus on the question. With several matching GWAS sets,
-<code>n</code> limits the number queried in GWAS P-value order.</p>
+<p>A GWAS association may point to several neighbouring genes. Begin
+with <code>genColoc(variant, output = &quot;choices&quot;)</code> to see GWAS
+study IDs and traits within the selected search and <code>n</code>
+limit. Use <code>genColoc()</code> to check which molecular QTL credible
+sets Open Targets reports for a GWAS signal, and what each study
+measured. Start with an rsID or GRCh38 allele. Add a GWAS study ID or a
+phenotype keyword to focus on the question. With several matching GWAS
+sets, <code>n</code> limits the number queried in GWAS P-value
+order.</p>
 <div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>bile <span class="ot">&lt;-</span> <span class="fu">genColoc</span>(<span class="st">&quot;rs174546&quot;</span>, <span class="at">study =</span> <span class="st">&quot;FINNGEN_R12_K11_CHOLELITH&quot;</span>,</span>
 <span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>                 <span class="at">tissue =</span> <span class="st">&quot;liver&quot;</span>, <span class="at">qtl =</span> <span class="st">&quot;eqtl&quot;</span>, <span class="at">output =</span> <span class="st">&quot;full&quot;</span>)</span>
 <span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>bile[<span class="fu">c</span>(<span class="st">&quot;gene&quot;</span>, <span class="st">&quot;tissue&quot;</span>, <span class="st">&quot;h4&quot;</span>, <span class="st">&quot;clpp&quot;</span>, <span class="st">&quot;shared_variants&quot;</span>)]</span>
@@ -1875,6 +1878,9 @@ Targets colocalisation</a></p>
 </div>
 <div id="gendis" class="section level2">
 <h2>genDis — look up gene–disease associations in large cohorts</h2>
+<p>Use <code>genDis(&quot;GIGYF1&quot;, output = &quot;choices&quot;)</code> for diseases
+reported for this gene by the selected sources and evidence settings.
+Use <code>genDis()</code> for the broader catalog.</p>
 <p>Start with a human gene to see which disease associations sequencing
 studies have reported. Open Targets provides gene-burden results from
 Genebass, AstraZeneca PheWAS, FinnGen and other projects. Install the
@@ -2011,16 +2017,19 @@ entries behind the plotted points.</p>
 </div>
 <div id="gendrug" class="section level2">
 <h2>genDrug — trace a target to drug and trial evidence</h2>
-<p>Use a human gene and a disease to see which compounds have reported
-clinical development for that indication. The table records the action,
-its provenance and the most advanced development stage in the matched
+<p>Start with a human gene and list the indications reported for its
+drugs. Supply a disease name, a unique fragment, or an ontology ID to
+select one indication. The list follows the selected gene and the
+evidence available in Open Targets. The table records the action, its
+provenance and the most advanced development stage in the matched
 indication. Read the original reports to check recruitment, completion,
 stop reasons and outcome publications.</p>
-<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a>uc <span class="ot">&lt;-</span> <span class="fu">genDrug</span>(<span class="st">&quot;TNFSF15&quot;</span>, <span class="at">disease =</span> <span class="st">&quot;ulcerative colitis&quot;</span>, <span class="at">output =</span> <span class="st">&quot;full&quot;</span>)</span>
-<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a>uc[<span class="fu">c</span>(<span class="st">&quot;drug&quot;</span>, <span class="st">&quot;action&quot;</span>, <span class="st">&quot;indication_stage&quot;</span>, <span class="st">&quot;mechanism_source&quot;</span>, <span class="st">&quot;reports&quot;</span>)]</span>
-<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a>reports <span class="ot">&lt;-</span> <span class="fu">attr</span>(uc, <span class="st">&quot;clinical_reports&quot;</span>)</span>
-<span id="cb20-4"><a href="#cb20-4" tabindex="-1"></a><span class="fu">subset</span>(reports, drug_id <span class="sc">==</span> <span class="st">&quot;CHEMBL5095370&quot;</span> <span class="sc">&amp;</span> <span class="sc">!</span><span class="fu">is.na</span>(nct),</span>
-<span id="cb20-5"><a href="#cb20-5" tabindex="-1"></a>       <span class="at">select =</span> <span class="fu">c</span>(nct, stage, status, result_pmid))</span></code></pre></div>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a><span class="fu">genDrug</span>(<span class="st">&quot;TNFSF15&quot;</span>, <span class="at">output =</span> <span class="st">&quot;choices&quot;</span>)</span>
+<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a>uc <span class="ot">&lt;-</span> <span class="fu">genDrug</span>(<span class="st">&quot;TNFSF15&quot;</span>, <span class="at">disease =</span> <span class="st">&quot;ulcerative colitis&quot;</span>, <span class="at">output =</span> <span class="st">&quot;full&quot;</span>)</span>
+<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a>uc[<span class="fu">c</span>(<span class="st">&quot;drug&quot;</span>, <span class="st">&quot;action&quot;</span>, <span class="st">&quot;indication_stage&quot;</span>, <span class="st">&quot;mechanism_source&quot;</span>, <span class="st">&quot;reports&quot;</span>)]</span>
+<span id="cb20-4"><a href="#cb20-4" tabindex="-1"></a>reports <span class="ot">&lt;-</span> <span class="fu">attr</span>(uc, <span class="st">&quot;clinical_reports&quot;</span>)</span>
+<span id="cb20-5"><a href="#cb20-5" tabindex="-1"></a><span class="fu">subset</span>(reports, drug_id <span class="sc">==</span> <span class="st">&quot;CHEMBL5095370&quot;</span> <span class="sc">&amp;</span> <span class="sc">!</span><span class="fu">is.na</span>(nct),</span>
+<span id="cb20-6"><a href="#cb20-6" tabindex="-1"></a>       <span class="at">select =</span> <span class="fu">c</span>(nct, stage, status, result_pmid))</span></code></pre></div>
 <details class="guide-example">
 <summary>
 Show the three drugs and the tulisokibart trial reports
@@ -2048,18 +2057,24 @@ registry</a></p>
 <div id="gentrial" class="section level2">
 <h2>genTrial — read posted outcomes by NCT number</h2>
 <p>Use an NCT number from <code>attr(uc, &quot;clinical_reports&quot;)</code> to
-retrieve registry results. Filter by outcome title to keep the exact
-population and endpoint. The table preserves the registry units and the
-denominator for each arm. Read reported between-arm estimates and
-intervals through the comparisons attribute.</p>
-<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a>arms <span class="ot">&lt;-</span> <span class="fu">genTrial</span>(<span class="st">&quot;NCT04996797&quot;</span>, <span class="at">endpoint =</span> <span class="fu">c</span>(</span>
-<span id="cb21-2"><a href="#cb21-2" tabindex="-1"></a>  <span class="st">&quot;Cohort 1 Achieving Clinical Remission&quot;</span>,</span>
-<span id="cb21-3"><a href="#cb21-3" tabindex="-1"></a>  <span class="st">&quot;Cohort 1 With Endoscopic Improvement&quot;</span></span>
-<span id="cb21-4"><a href="#cb21-4" tabindex="-1"></a>))</span>
-<span id="cb21-5"><a href="#cb21-5" tabindex="-1"></a>arms[<span class="fu">c</span>(<span class="st">&quot;endpoint&quot;</span>, <span class="st">&quot;arm&quot;</span>, <span class="st">&quot;percent&quot;</span>, <span class="st">&quot;n&quot;</span>)]</span>
-<span id="cb21-6"><a href="#cb21-6" tabindex="-1"></a><span class="fu">attr</span>(arms, <span class="st">&quot;comparisons&quot;</span>)[<span class="fu">c</span>(<span class="st">&quot;endpoint&quot;</span>, <span class="st">&quot;statistic&quot;</span>, <span class="st">&quot;estimate&quot;</span>, <span class="st">&quot;lower&quot;</span>, <span class="st">&quot;upper&quot;</span>)]</span>
-<span id="cb21-7"><a href="#cb21-7" tabindex="-1"></a>pending <span class="ot">&lt;-</span> <span class="fu">genTrial</span>(<span class="st">&quot;NCT06651281&quot;</span>)</span>
-<span id="cb21-8"><a href="#cb21-8" tabindex="-1"></a><span class="fu">attr</span>(pending, <span class="st">&quot;trials&quot;</span>)[<span class="fu">c</span>(<span class="st">&quot;nct&quot;</span>, <span class="st">&quot;status&quot;</span>, <span class="st">&quot;results&quot;</span>)]</span></code></pre></div>
+retrieve registry results. Start with <code>output = &quot;choices&quot;</code> to
+see outcome titles, numbers, populations and time frames. A keyword like
+<code>&quot;remission&quot;</code> can match several outcomes. Select the number
+shown for that trial revision, or copy the exact title to reuse it
+later. The table preserves the registry units and the denominator for
+each arm. Read reported between-arm estimates and intervals through the
+comparisons attribute.</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a><span class="fu">genTrial</span>(<span class="st">&quot;NCT04996797&quot;</span>, <span class="at">output =</span> <span class="st">&quot;choices&quot;</span>)</span>
+<span id="cb21-2"><a href="#cb21-2" tabindex="-1"></a><span class="fu">genTrial</span>(<span class="st">&quot;NCT04996797&quot;</span>, <span class="at">endpoint =</span> <span class="st">&quot;remission&quot;</span>, <span class="at">output =</span> <span class="st">&quot;choices&quot;</span>)</span>
+<span id="cb21-3"><a href="#cb21-3" tabindex="-1"></a></span>
+<span id="cb21-4"><a href="#cb21-4" tabindex="-1"></a>arms <span class="ot">&lt;-</span> <span class="fu">genTrial</span>(<span class="st">&quot;NCT04996797&quot;</span>, <span class="at">endpoint =</span> <span class="fu">c</span>(</span>
+<span id="cb21-5"><a href="#cb21-5" tabindex="-1"></a>  <span class="st">&quot;Cohort 1 Achieving Clinical Remission&quot;</span>,</span>
+<span id="cb21-6"><a href="#cb21-6" tabindex="-1"></a>  <span class="st">&quot;Cohort 1 With Endoscopic Improvement&quot;</span></span>
+<span id="cb21-7"><a href="#cb21-7" tabindex="-1"></a>))</span>
+<span id="cb21-8"><a href="#cb21-8" tabindex="-1"></a>arms[<span class="fu">c</span>(<span class="st">&quot;endpoint&quot;</span>, <span class="st">&quot;arm&quot;</span>, <span class="st">&quot;percent&quot;</span>, <span class="st">&quot;n&quot;</span>)]</span>
+<span id="cb21-9"><a href="#cb21-9" tabindex="-1"></a><span class="fu">attr</span>(arms, <span class="st">&quot;comparisons&quot;</span>)[<span class="fu">c</span>(<span class="st">&quot;endpoint&quot;</span>, <span class="st">&quot;statistic&quot;</span>, <span class="st">&quot;estimate&quot;</span>, <span class="st">&quot;lower&quot;</span>, <span class="st">&quot;upper&quot;</span>)]</span>
+<span id="cb21-10"><a href="#cb21-10" tabindex="-1"></a>pending <span class="ot">&lt;-</span> <span class="fu">genTrial</span>(<span class="st">&quot;NCT06651281&quot;</span>)</span>
+<span id="cb21-11"><a href="#cb21-11" tabindex="-1"></a><span class="fu">attr</span>(pending, <span class="st">&quot;trials&quot;</span>)[<span class="fu">c</span>(<span class="st">&quot;nct&quot;</span>, <span class="st">&quot;status&quot;</span>, <span class="st">&quot;results&quot;</span>)]</span></code></pre></div>
 <details class="guide-example">
 <summary>
 Show the registry result and availability status
