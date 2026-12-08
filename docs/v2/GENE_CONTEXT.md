@@ -16,7 +16,7 @@ immune$atlas$immune$summary
 immune$atlas$immune$data
 
 brain <- genContext("TCF7L2", atlas = "dev", tissue = "occipital neocortex")
-head(brain$atlas$dev$data)
+brain$atlas$dev$data[c("group", "stage", "expression", "donors")]
 
 melanoma <- genContext("CD274", atlas = "tcga", study = "SKCM")
 melanoma$atlas$tcga$data
@@ -92,11 +92,18 @@ x <- genContext("TCF7L2", links = links, atlas = "dev",
 x$evidence
 x$regulatory$candidates
 x$regulatory$gencode
+x$regulatory$shared
+x$regulatory$models
+exportXlsx(x, filename = "TCF7L2-evidence.xlsx")
 ~~~
 
 The contact row describes genomic coordinates in fetal OPCs. The RNA row
 describes an independent brain tissue atlas. Read the two annotation
 tables to see whether the contact can support more than one candidate.
+The shared contact sheet gives the other gene and both contact intervals.
+The model sheet records the original annotation labels and matching rule.
+BrainSpan occipital neocortex contributes two ages with one donor each.
+Use the donor counts to assess the coverage of the selected regions.
 
 ## Literature by disease or model
 

@@ -40,4 +40,21 @@ test_that("outcome catalog distinguishes a keyword from one registry index", {
   expect_identical(options$outcome_index, 1:2)
   expect_identical(genTrial("NCT04996797", 2L, output = "choices")$endpoint, "Symptomatic remission")
   expect_message(genTrial("NCT04996797", "clinical remision"), "Clinical remission")
+  expect_message(out <- genTrial("NCT04996797", "clinical remision", output = "choices"),
+                 "No posted endpoint matched.*Clinical remission")
+  expect_identical(attr(out, "trials")$results, "no_matching_endpoint")
+  expect_message(genTrial("NCT04996797", 999L, output = "choices"), "range from 1 to 2")
+})
+
+test_that("both trial views explain missing records and unpublished results", {
+  local_mocked_bindings(trialRecord = function(id) {
+    if (id == "NCT99999999") return(NULL)
+    list(hasResults = FALSE)
+  })
+  for (mode in c("results", "choices")) {
+    expect_message(x <- genTrial("NCT06651281", output = mode), "have not been posted")
+    expect_identical(attr(x, "trials")$results, "not_posted")
+    expect_message(x <- genTrial("NCT99999999", output = mode), "Trial ID not found")
+    expect_identical(attr(x, "trials")$results, "trial_not_found")
+  }
 })

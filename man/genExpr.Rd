@@ -97,7 +97,9 @@ development or immunity.
     }
     \item{Development}{
       Use \code{atlas = "dev"} for median RNA-seq expression (RPKM) across
-      human brain regions and ages in BrainSpan. With \code{org = "mouse"},
+      human brain regions and ages in BrainSpan, with donor counts per
+      region and age. The first BrainSpan query downloads about 62 MB.
+      With \code{org = "mouse"},
       \code{"dev"} gives median in situ hybridization expression energy by
       Allen brain region and age. Use human \code{atlas = "fetal"} to
       compare cell types within fetal organs using CPM and detection

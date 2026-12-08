@@ -244,6 +244,7 @@ contextOnlineEvidence <- function(result, plan, study, tissue, cell, literature)
     atlases <- lapply(names(result$atlas), function(label) {
       a <- result$atlas[[label]]
       data.frame(assay = "Expression", source = paste(a$dataset, collapse = ", "),
+                 source_url = a$url %||% NA_character_,
                  cell = if (label %in% plan$cell_atlases && length(cell)) paste(cell, collapse = ", ") else NA_character_,
                  tissue = if (label %in% plan$tissue_atlases && length(tissue)) paste(tissue, collapse = ", ") else NA_character_,
                  assembly = NA_character_, resolution_bp = NA_real_, status = a$status %||% "unknown")
@@ -289,6 +290,17 @@ contextLinkEvidence <- function(links, gene, provenance) {
   candidates <- select(links)
   evidence <- select(attr(links, "evidence"))
   alternate <- attr(links, "gencode")
+  alternate_evidence <- select(attr(alternate, "evidence"))
+  shared <- dplyr::bind_rows(
+    contextSharedContacts(attr(links, "evidence"), evidence, "RefSeq"),
+    contextSharedContacts(attr(alternate, "evidence"), alternate_evidence, "GENCODE")
+  )
+  models <- attr(alternate, "model_matches")
+  if (NROW(models)) {
+    relevant <- unique(dplyr::bind_rows(candidates[c("query", "gene")],
+      select(alternate)[c("query", "gene")], if (nrow(shared)) shared[c("query", "gene")]))
+    models <- dplyr::semi_join(models, relevant, by = c("query", "refseq_gene" = "gene"))
+  }
   info <- provenance$contact_info
   if (is.null(info) && identical(provenance$cell, "OPC") && !is.null(provenance$study)) {
     info <- list(cell = "Human fetal neocortex OPC", source = "Human fetal OPC PLAC-seq",
@@ -301,8 +313,21 @@ contextLinkEvidence <- function(links, gene, provenance) {
     assembly = provenance$assembly, resolution_bp = if (is.null(info)) NA_real_ else info$resolution_bp,
     status = if (is.null(info)) "unavailable" else "available")
   list(data = list(candidates = candidates, evidence = evidence,
-                   gencode = select(alternate), gencode_evidence = select(attr(alternate, "evidence"))),
+                   gencode = select(alternate), gencode_evidence = alternate_evidence,
+                   shared = if (nrow(shared)) shared, models = if (NROW(models)) models),
        source = source)
+}
+
+contextSharedContacts <- function(all_evidence, focal, annotation) {
+  if (!NROW(focal) || !any(focal$shared_contact %in% TRUE)) return(NULL)
+  key <- c("query", "element", "chr", "start", "end", "contact_start", "contact_end",
+           "promoter_start", "promoter_end", "contact_source")
+  focal <- focal[focal$shared_contact %in% TRUE, , drop = FALSE]
+  partners <- all_evidence[!all_evidence$gene %in% focal$gene, , drop = FALSE]
+  partners <- dplyr::semi_join(partners, focal, by = key)
+  partners <- unique(partners[c(key, "gene")])
+  partners$annotation <- rep(annotation, nrow(partners))
+  partners
 }
 
 cellGeneContext <- function(fit, gene_id) {

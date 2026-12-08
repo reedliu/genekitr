@@ -83,6 +83,13 @@ test_that("genLink reranks a promoter across a bin boundary and preserves the tw
   mapping <- attr(alt, "model_matches")
   expect_identical(mapping$match[mapping$refseq_gene == "Near"], "Shared splice junction")
   expect_setequal(subset(attr(alt, "evidence"), element == "distal")$tss, c(290, 291))
+  comparison <- subset(summary(x), element == "distal")
+  expect_match(comparison$gencode_first, "ENSG00000000001")
+  expect_match(comparison$gencode_first_aligned, "Near")
+  expect_identical(comparison$gencode_basis, "Contact")
+  context <- contextLinkEvidence(x, "Near", attr(x, "provenance"))$data
+  expect_identical(subset(context$shared, element == "distal")$gene, "Far")
+  expect_identical(subset(context$models, refseq_gene == "Near")$gencode_gene, "ENSG00000000001")
   expect_s3_class(plotLink(x, element = "distal", annotation = "gencode"), "ggplot")
   expect_null(attr(genLink(region, compare_tss = FALSE), "gencode"))
 

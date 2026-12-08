@@ -63,6 +63,7 @@ exprProfileTable <- function(data, providers, full = FALSE) {
     }
     if (any(providers %in% c("tcga", "toil", "dev"))) columns <- c(columns, "donors")
   }
+  if (!full && "dev" %in% providers) columns <- c(columns, "donors")
   data[columns]
 }
 

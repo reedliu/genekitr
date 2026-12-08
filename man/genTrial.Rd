@@ -17,7 +17,7 @@ complete outcome title in scripts intended for later runs.}
 
 \item{output}{Use \code{"results"} for outcome measurements or
 \code{"choices"} for posted outcome numbers, titles, types, populations
-and time frames.}
+and time frames. Both modes explain empty results in the console.}
 }
 \value{
 A data frame of outcome choices or posted measurements. Measurements

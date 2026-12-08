@@ -52,7 +52,10 @@ comparison offline.}
 A data frame with one row per query, element and candidate gene.
   Printing previews the first-priority candidates per element. Use
   \code{summary(x)} for the complete per-element table and \code{as.data.frame(x)}
-  for the candidate rows.
+  for the candidate rows. The summary shows first candidates in native
+  annotation labels, aligned GENCODE labels, and whether contact or
+  distance determined first priority under each annotation. \code{basis_changed}
+  is missing when the alternate ranking is unavailable.
   \code{distance_bp} is the distance from the element midpoint to the
   closest annotated TSS of that gene inside the window.
   \code{nearest} marks the nearest candidate within the window.

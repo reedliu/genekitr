@@ -57,7 +57,9 @@
 #'     }
 #'     \item{Development}{
 #'       Use \code{atlas = "dev"} for median RNA-seq expression (RPKM) across
-#'       human brain regions and ages in BrainSpan. With \code{org = "mouse"},
+#'       human brain regions and ages in BrainSpan, with donor counts per
+#'       region and age. The first BrainSpan query downloads about 62 MB.
+#'       With \code{org = "mouse"},
 #'       \code{"dev"} gives median in situ hybridization expression energy by
 #'       Allen brain region and age. Use human \code{atlas = "fetal"} to
 #'       compare cell types within fetal organs using CPM and detection
@@ -234,6 +236,13 @@ exprLookup <- function(id, atlas, study, tissue, org, output, cell, with_status 
         biosampleTumorCondition(if (portal && source == "tcga") data$group else data$sample_type)
       data <- data[biosampleConditionKeep(data$condition, condition), , drop = FALSE]
     }
+    if (source == "dev" && output != "status" && NROW(data)) {
+      single_donor <- sum(data$donors %in% 1L)
+      if (single_donor) {
+        message("BrainSpan: ", single_donor, " of ", nrow(data),
+                " gene-region-age rows have one donor. See the 'donors' column.")
+      }
+    }
     status <- rep(if (is.null(error)) "not_found" else "unavailable", length(ids))
     status[!valid] <- "missing_input"
     if (!is.null(data)) status[data$input_row] <- "available"
@@ -365,7 +374,6 @@ exprArchive <- function(atlas) {
                    toil_phenotype = exprSource("toil"), toil_genes = exprSource("toil"),
                    fetal_genes = exprSource("fetal"), fetal_detection = exprSource("fetal"),
                    exprSource(atlas))
-  message("Downloading ", file, " (", source$release, ") for the first query.")
   temporary <- tempfile(tmpdir = directory)
   on.exit(unlink(temporary))
   url <- switch(atlas, dice_symbols = source$annotation_url, fetal_genes = source$annotation_url,
@@ -373,8 +381,10 @@ exprArchive <- function(atlas) {
                 fetal_detection = source$detection_url, source$url)
   bytes <- switch(atlas, dev = 62218535, fetal = 34658175, fetal_detection = 26784791,
                   fetal_genes = 578232, NULL)
+  size_note <- if (!is.null(bytes)) paste0(", about ", round(bytes / 1e6, 1L), " MB")
+  message("Downloading ", file, " (", source$release, size_note, ") for the first query.")
   if (!is.null(bytes)) {
-    exprDownloadRanges(url, temporary, bytes)
+    exprDownloadRanges(url, temporary, bytes, log_progress = atlas == "dev")
   } else {
     curl::curl_download(url, temporary, quiet = !interactive(),
                         handle = curl::new_handle(connecttimeout = 10, timeout = 120))
@@ -404,7 +414,7 @@ exprArchive <- function(atlas) {
   target
 }
 
-exprDownloadRanges <- function(url, path, size) {
+exprDownloadRanges <- function(url, path, size, log_progress = FALSE) {
   block <- 4000000
   stream <- file(path, "wb")
   on.exit(close(stream))
@@ -430,7 +440,13 @@ exprDownloadRanges <- function(url, path, size) {
     }
     if (is.null(response)) stop("Could not download expression archive bytes ", range, ".", call. = FALSE)
     writeBin(response$content, stream)
-    if (!is.null(progress)) utils::setTxtProgressBar(progress, end + 1)
+    downloaded <- end + 1
+    if (!is.null(progress)) {
+      utils::setTxtProgressBar(progress, downloaded)
+    } else if (log_progress && floor(4 * downloaded / size) > floor(4 * start / size)) {
+      message("BrainSpan download: ", floor(100 * downloaded / size), "% (",
+              round(downloaded / 1e6, 1L), " of ", round(size / 1e6, 1L), " MB).")
+    }
   }
 }
 

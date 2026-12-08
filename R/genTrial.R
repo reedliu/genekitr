@@ -8,7 +8,7 @@
 #'   complete outcome title in scripts intended for later runs.
 #' @param output Use \code{"results"} for outcome measurements or
 #'   \code{"choices"} for posted outcome numbers, titles, types, populations
-#'   and time frames.
+#'   and time frames. Both modes explain empty results in the console.
 #' @return A data frame of outcome choices or posted measurements. Measurements
 #'   include the original arm, outcome, time frame, units, denominator and any
 #'   reported arm interval.
@@ -48,7 +48,7 @@ genTrial <- function(nct, endpoint = NULL, output = c("results", "choices")) {
   } else if (!is.null(endpoint)) endpoint <- disInput(endpoint, "endpoint")
   records <- lapply(nct, function(id) tryCatch(trialRecord(id), error = identity))
   trials <- Map(trialInfo, records, nct)
-  data <- comparisons <- catalogs <- list()
+  data <- comparisons <- catalogs <- selected <- list()
   for (i in seq_along(records)) {
     record <- records[[i]]
     if (inherits(record, "error") || is.null(record)) next
@@ -59,7 +59,10 @@ genTrial <- function(nct, endpoint = NULL, output = c("results", "choices")) {
     catalogs[[i]] <- catalog
     kept <- trialChoiceRows(catalog, endpoint)
     if (length(measures) && !length(kept)) trials[[i]]$results <- "no_matching_endpoint"
-    if (output == "choices") next
+    if (output == "choices") {
+      selected[[i]] <- catalog[kept, , drop = FALSE]
+      next
+    }
     for (j in kept) {
       measure <- measures[[j]]
       data <- c(data, trialMeasurements(nct[i], j, measure))
@@ -72,23 +75,36 @@ genTrial <- function(nct, endpoint = NULL, output = c("results", "choices")) {
     warning("ClinicalTrials.gov could not complete every lookup. See attr(x, 'trials').", call. = FALSE)
   }
   choices <- dplyr::bind_rows(c(list(trialChoice()[0, ]), catalogs))
+  hint <- "Use genTrial(nct, output = 'choices') for outcome titles and numbers."
+  for (state in c("trial_not_found", "not_posted", "no_posted_outcomes")) {
+    ids <- trials$nct[trials$results == state]
+    if (!length(ids)) next
+    reason <- switch(state,
+      trial_not_found = "Trial ID not found. Check the NCT number for ",
+      not_posted = "Results have not been posted for ",
+      no_posted_outcomes = "Results are posted without outcome tables for ")
+    action <- if (state == "trial_not_found") "." else ". See attr(x, 'trials') for registry links."
+    message(reason, toString(ids), action)
+  }
+  missed <- choices[choices$nct %in% trials$nct[trials$results == "no_matching_endpoint"], , drop = FALSE]
+  if (nrow(missed)) {
+    candidates <- if (is.character(endpoint)) unique(unlist(lapply(endpoint, choiceTitleSuggestions,
+                                                                    labels = missed$endpoint)))
+    index_note <- if (is.numeric(endpoint)) {
+      paste0(" Outcome numbers range from 1 to ", max(missed$outcome_index), ".")
+    }
+    message("No posted endpoint matched in ", toString(unique(missed$nct)), ".",
+            choiceExamples(candidates), index_note, " ", hint)
+  }
   if (output == "choices") {
-    out <- choices[trialChoiceRows(choices, endpoint), , drop = FALSE]
+    out <- dplyr::bind_rows(c(list(trialChoice()[0, ]), selected))
     attr(out, "trials") <- trials
     return(out)
   }
   out <- dplyr::bind_rows(c(list(trialMeasurement()[0, ]), data))
   if (nrow(choices)) {
     report <- unique(out[c("nct", "outcome_index")])
-    hint <- "Use genTrial(nct, output = 'choices') for outcome titles and numbers."
     if (is.null(endpoint) && interactive()) message(hint)
-    if (!is.null(endpoint) && any(trials$results == "no_matching_endpoint")) {
-      missed <- choices[choices$nct %in% trials$nct[trials$results == "no_matching_endpoint"], , drop = FALSE]
-      candidates <- if (is.character(endpoint)) unique(unlist(lapply(endpoint, choiceTitleSuggestions,
-                                                                       labels = missed$endpoint)))
-      message("No posted endpoint matched in ", paste(unique(missed$nct), collapse = ", "), ".",
-              choiceExamples(candidates), " ", hint)
-    }
     if (is.character(endpoint) && any(table(report$nct) > length(unique(endpoint)))) {
       matched <- choices[paste(choices$nct, choices$outcome_index) %in% paste(report$nct, report$outcome_index), ]
       message("The endpoint search matched several outcomes.",

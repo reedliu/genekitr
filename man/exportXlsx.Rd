@@ -38,6 +38,8 @@ directory. Exports with explicit worksheet names default to \code{tempdir()}.}
 \value{
 Writes an XLSX file and invisibly returns its path. A gene context
   workbook includes evidence, ID mappings, available details and sources.
+  Chromatin contact exports include shared candidates and matched annotation
+  labels when available.
   The \code{run_settings} sheet records atlas and query filters when set.
   \code{source_details} records the analysis software when known and the
   Genekitr version used to export the workbook.
