@@ -6,7 +6,7 @@ pages <- list(
   "expression" = c("Look up RNA expression", "listbiosamples", "genexpr", "plotexpr"),
   "protein" = c("Look up protein abundance", "genprot", "plotprot"),
   "variants" = c("Look up variants and associations", "annotatesnp", "genqtl",
-                 "plotqtl", "gengwas", "plotgwas", "gendis"),
+                 "plotqtl", "gengwas", "plotgwas", "gendis", "plotdis"),
   "gene-evidence" = c("Review a candidate gene list", "gencontext", "exportxlsx"),
   "literature" = c("Find papers and explain genes or pathways", "getpubmed",
                    "setmodel", "explainbio"),
