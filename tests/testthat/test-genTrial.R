@@ -29,3 +29,15 @@ test_that("genTrial preserves outcome values, denominators and reported CI", {
   expect_identical(attr(absent, "trials")$results, "no_matching_endpoint")
   expect_error(genTrial("NCT00000000"), "Supply NCT")
 })
+
+test_that("outcome catalog distinguishes a keyword from one registry index", {
+  local_mocked_bindings(trialRecord = function(id) {
+    list(hasResults = TRUE, resultsSection = list(outcomeMeasuresModule = list(
+      outcomeMeasures = list(list(title = "Clinical remission", type = "PRIMARY"),
+                             list(title = "Symptomatic remission", type = "SECONDARY")))))
+  })
+  options <- genTrial("NCT04996797", "remission", output = "choices")
+  expect_identical(options$outcome_index, 1:2)
+  expect_identical(genTrial("NCT04996797", 2L, output = "choices")$endpoint, "Symptomatic remission")
+  expect_message(genTrial("NCT04996797", "clinical remision"), "Clinical remission")
+})

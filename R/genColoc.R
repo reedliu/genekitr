@@ -9,7 +9,8 @@
 #' @param n Maximum number of GWAS credible sets, ordered by GWAS P value.
 #'   Use \code{Inf} to retrieve every matching set.
 #' @param output Use \code{"simple"} for candidate genes and their results or
-#'   \code{"full"} for study and credible set identifiers, lead variants and links.
+#'   \code{"full"} for study and credible set identifiers, lead variants and links,
+#'   or \code{"choices"} to list candidate GWAS studies before querying QTLs.
 #' @return A data frame with one row per reported GWAS and molecular QTL
 #'   credible-set pair. Its \code{queries} attribute records the GWAS sets
 #'   found, queried, and pair counts or missing results. The \code{provenance}
@@ -30,7 +31,7 @@
 #' @export
 genColoc <- function(variant, study = NULL, tissue = NULL,
                      qtl = c("eqtl", "sqtl", "pqtl"), n = 5L,
-                     output = c("simple", "full")) {
+                     output = c("simple", "full", "choices")) {
   variant <- disInput(variant, "variant")
   if (length(variant) != 1L) stop("Supply one rsID or GRCh38 variant.", call. = FALSE)
   if (!is.null(study)) study <- disInput(study, "study")
@@ -47,6 +48,7 @@ genColoc <- function(variant, study = NULL, tissue = NULL,
   client <- otClient()
   keys <- colocVariantKeys(variant)
   results <- list()
+  catalog <- list()
   queries <- list()
   study_search <- if (!is.null(study)) {
     paste0(",search:{text:", otQuote(study), ",fields:[STUDY_ID,TRAIT_FROM_SOURCE]}")
@@ -71,6 +73,11 @@ genColoc <- function(variant, study = NULL, tissue = NULL,
                         pairs = 0L, status = "reported")
     if (!sets$found) audit$status <- "variant_not_found"
     if (sets$found && sets$count == 0L) audit$status <- "no_matching_gwas_set"
+    if (output == "choices") {
+      catalog <- c(catalog, lapply(sets$rows, colocStudyChoice, key = key))
+      queries[[length(queries) + 1L]] <- audit
+      next
+    }
     for (gwas in sets$rows) {
       result <- otPages(function(index, size) {
         query <- sprintf(paste0("credibleSet(credibleSetId:%s) { credibleSetId ",
@@ -97,13 +104,23 @@ genColoc <- function(variant, study = NULL, tissue = NULL,
                                 pairs = 0L, status = "no_grch38_snv")
   }
   rows <- unique(dplyr::bind_rows(c(list(colocRow()[0, ]), results)))
+  if (output == "choices") rows <- unique(dplyr::bind_rows(c(list(colocStudyChoice()[0, ]), catalog)))
   if (output == "simple") {
     rows <- rows[c("gene", "tissue", "qtl", "phenotype", "gwas_study", "h4", "clpp", "shared_variants")]
   }
   attr(rows, "queries") <- dplyr::bind_rows(queries)
+  if (output != "choices" && !nrow(rows) && length(keys) && (!is.null(study) || !is.null(tissue))) {
+    message("No colocalisation pairs for this selection. Use genColoc(variant, output = 'choices') for GWAS studies, ",
+            "or omit tissue to see biosamples in the results.")
+  }
   attr(rows, "provenance") <- c(client(), list(assembly = "GRCh38", study = study,
                                               tissue = tissue, qtl = qtl, n = n))
   rows
+}
+
+colocStudyChoice <- function(gwas = list(), key = NA_character_) {
+  data.frame(variant = key, study = otTake(gwas, "studyId"), phenotype = otTake(gwas, "traitFromSource"),
+             credible_set = otTake(gwas, "credibleSetId"))
 }
 
 colocVariantKeys <- function(variant) {

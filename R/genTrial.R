@@ -1,8 +1,11 @@
 #' Read registered trial results by NCT number
 #'
 #' @param nct One or more ClinicalTrials.gov identifiers.
-#' @param endpoint Optional case-insensitive text in an outcome title. Supply
-#'   several strings to keep outcomes that match any of them.
+#' @param endpoint Optional case-insensitive outcome title or keyword, such as
+#'   \code{"remission"}. With one NCT ID, you can also use the outcome numbers
+#'   from the choices table for that trial revision.
+#' @param output Use \code{"results"} for outcome measurements or
+#'   \code{"choices"} for outcome numbers, titles, types and time frames.
 #' @return A data frame of posted outcome measurements, with the original arm,
 #'   outcome, time frame, units, denominator and any reported arm interval.
 #'   \code{attr(x, "trials")} records trial status, result availability and
@@ -22,24 +25,32 @@
 #' attr(x, "comparisons")
 #' }
 #' @export
-genTrial <- function(nct, endpoint = NULL) {
+genTrial <- function(nct, endpoint = NULL, output = c("results", "choices")) {
+  output <- match.arg(output)
   nct <- unique(toupper(disInput(nct, "nct")))
   if (!all(grepl("^NCT[0-9]{8}$", nct)) || "NCT00000000" %in% nct) {
     stop("Supply NCT identifiers such as 'NCT04996797'.", call. = FALSE)
   }
-  if (!is.null(endpoint)) endpoint <- tolower(disInput(endpoint, "endpoint"))
+  if (is.numeric(endpoint)) {
+    if (length(nct) != 1L || !length(endpoint) || !is.null(dim(endpoint)) ||
+        any(!is.finite(endpoint) | endpoint < 1 | endpoint != floor(endpoint))) {
+      stop("Use positive outcome numbers with one NCT ID. Run genTrial(nct, output = 'choices').", call. = FALSE)
+    }
+  } else if (!is.null(endpoint)) endpoint <- disInput(endpoint, "endpoint")
   records <- lapply(nct, function(id) tryCatch(trialRecord(id), error = identity))
   trials <- Map(trialInfo, records, nct)
-  data <- comparisons <- list()
+  data <- comparisons <- catalogs <- list()
   for (i in seq_along(records)) {
     record <- records[[i]]
     if (inherits(record, "error") || is.null(record)) next
     measures <- record$resultsSection$outcomeMeasuresModule$outcomeMeasures
-    kept <- which(vapply(measures, function(measure) {
-      is.null(endpoint) || any(vapply(endpoint, grepl, logical(1),
-                                      x = tolower(measure$title), fixed = TRUE))
-    }, logical(1)))
+    catalog <- dplyr::bind_rows(c(list(trialChoice()[0, ]), lapply(seq_along(measures), function(j) {
+      trialChoice(nct[i], j, measures[[j]])
+    })))
+    catalogs[[i]] <- catalog
+    kept <- trialChoiceRows(catalog, endpoint)
     if (length(measures) && !length(kept)) trials[[i]]$results <- "no_matching_endpoint"
+    if (output == "choices") next
     for (j in kept) {
       measure <- measures[[j]]
       data <- c(data, trialMeasurements(nct[i], j, measure))
@@ -51,10 +62,51 @@ genTrial <- function(nct, endpoint = NULL) {
   if (any(trials$results == "source_unavailable")) {
     warning("ClinicalTrials.gov could not complete every lookup. See attr(x, 'trials').", call. = FALSE)
   }
+  choices <- dplyr::bind_rows(c(list(trialChoice()[0, ]), catalogs))
+  if (output == "choices") {
+    out <- choices[trialChoiceRows(choices, endpoint), , drop = FALSE]
+    attr(out, "trials") <- trials
+    return(out)
+  }
   out <- dplyr::bind_rows(c(list(trialMeasurement()[0, ]), data))
+  if (nrow(choices)) {
+    report <- unique(out[c("nct", "outcome_index")])
+    hint <- "Use genTrial(nct, output = 'choices') for outcome titles and numbers."
+    if (is.null(endpoint) && interactive()) message(hint)
+    if (!is.null(endpoint) && any(trials$results == "no_matching_endpoint")) {
+      missed <- choices[choices$nct %in% trials$nct[trials$results == "no_matching_endpoint"], , drop = FALSE]
+      candidates <- if (is.character(endpoint)) unique(unlist(lapply(endpoint, choiceTitleSuggestions,
+                                                                       labels = missed$endpoint)))
+      message("No posted endpoint matched in ", paste(unique(missed$nct), collapse = ", "), ".",
+              choiceExamples(candidates), " ", hint)
+    }
+    if (is.character(endpoint) && any(table(report$nct) > length(unique(endpoint)))) {
+      matched <- choices[paste(choices$nct, choices$outcome_index) %in% paste(report$nct, report$outcome_index), ]
+      message("The endpoint search matched several outcomes.",
+              choiceExamples(paste0(matched$outcome_index, " = ", matched$endpoint)), " ", hint)
+    }
+  }
   attr(out, "trials") <- trials
+  attr(out, "choices") <- choices
   attr(out, "comparisons") <- dplyr::bind_rows(c(list(trialComparison()[0, ]), comparisons))
   out
+}
+
+trialChoice <- function(nct = NA_character_, index = NA_integer_, measure = list()) {
+  data.frame(nct = nct, outcome_index = index, endpoint = otTake(measure, "title"),
+             outcome_type = otTake(measure, "type"), timepoint = otTake(measure, "timeFrame"),
+             population = otTake(measure, "populationDescription"), unit = otTake(measure, "unitOfMeasure"))
+}
+
+trialChoiceRows <- function(catalog, endpoint) {
+  if (is.null(endpoint)) return(seq_len(nrow(catalog)))
+  if (is.numeric(endpoint)) return(which(catalog$outcome_index %in% endpoint))
+  titles <- biosampleKey(catalog$endpoint)
+  matched <- lapply(biosampleKey(endpoint), function(key) {
+    exact <- which(titles %in% key)
+    if (length(exact)) exact else which(grepl(key, titles, fixed = TRUE))
+  })
+  sort(unique(unlist(matched, use.names = FALSE)))
 }
 
 trialRecord <- function(id) {

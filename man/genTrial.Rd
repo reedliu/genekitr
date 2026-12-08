@@ -4,13 +4,17 @@
 \alias{genTrial}
 \title{Read registered trial results by NCT number}
 \usage{
-genTrial(nct, endpoint = NULL)
+genTrial(nct, endpoint = NULL, output = c("results", "choices"))
 }
 \arguments{
 \item{nct}{One or more ClinicalTrials.gov identifiers.}
 
-\item{endpoint}{Optional case-insensitive text in an outcome title. Supply
-several strings to keep outcomes that match any of them.}
+\item{endpoint}{Optional case-insensitive outcome title or keyword, such as
+\code{"remission"}. With one NCT ID, you can also use the outcome numbers
+from the choices table for that trial revision.}
+
+\item{output}{Use \code{"results"} for outcome measurements or
+\code{"choices"} for outcome numbers, titles, types and time frames.}
 }
 \value{
 A data frame of posted outcome measurements, with the original arm,

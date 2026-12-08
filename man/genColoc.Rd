@@ -10,7 +10,7 @@ genColoc(
   tissue = NULL,
   qtl = c("eqtl", "sqtl", "pqtl"),
   n = 5L,
-  output = c("simple", "full")
+  output = c("simple", "full", "choices")
 )
 }
 \arguments{
@@ -28,7 +28,8 @@ genColoc(
 Use \code{Inf} to retrieve every matching set.}
 
 \item{output}{Use \code{"simple"} for candidate genes and their results or
-\code{"full"} for study and credible set identifiers, lead variants and links.}
+\code{"full"} for study and credible set identifiers, lead variants and links,
+or \code{"choices"} to list candidate GWAS studies before querying QTLs.}
 }
 \value{
 A data frame with one row per reported GWAS and molecular QTL

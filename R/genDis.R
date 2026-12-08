@@ -11,7 +11,8 @@
 #'   The \code{study} column names the project or ClinGen expert panel.
 #' @param output Use \code{"simple"} for the main statistics or \code{"full"}
 #'   for cohort, ancestry, confidence intervals where reported, original trait
-#'   identifiers, PMIDs and evidence links.
+#'   identifiers, PMIDs and evidence links. Use \code{"choices"} to list reported
+#'   diseases for the selected gene and evidence sources.
 #' @param quality Use \code{"high"} (default) for ClinGen Definitive and
 #'   Strong assertions, or \code{"all"} to include every reported classification.
 #'   Both settings validate source identifiers and remove duplicate rows.
@@ -55,7 +56,7 @@
 #' }
 #' @export
 genDis <- function(gene = NULL, disease = NULL, source = c("opentargets", "clingen"),
-                   output = c("simple", "full"), quality = c("high", "all")) {
+                   output = c("simple", "full", "choices"), quality = c("high", "all")) {
   output <- match.arg(output)
   quality <- match.arg(quality)
   sources <- disSources()
@@ -147,7 +148,10 @@ genDis <- function(gene = NULL, disease = NULL, source = c("opentargets", "cling
   simple <- c("gene", "disease", "disease_id", "source", "study", "evidence_type",
               "classification", "inheritance", "variant_set", "cases", "effect", "effect_type", "p")
   simple <- intersect(simple, names(selected))
-  result <- selected[if (output == "simple") simple else c(simple, setdiff(names(selected), simple))]
+  result <- switch(output,
+    simple = selected[simple],
+    full = selected[c(simple, setdiff(names(selected), simple))],
+    choices = unique(selected[c("gene", "disease", "disease_id", "source")]))
   rownames(result) <- NULL
 
   audit <- dplyr::bind_rows(lapply(source, function(s) {

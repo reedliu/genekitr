@@ -2,7 +2,8 @@
 #'
 #' Visualize expression for selected human genes and cancer types in UCSC Xena.
 #' @param id One or more human gene symbols or Ensembl gene IDs.
-#' @param study TCGA cancer codes, such as \code{c("LUAD", "LUSC")}.
+#' @param study TCGA cancer names or codes, such as \code{c("LUAD", "LUSC")}.
+#'   See \code{listStudies()}.
 #'   Use \code{NULL} for all available cancer types.
 #' @param group One or more of \code{"tumor"}, \code{"tcga_normal"} and \code{"gtex_normal"}.
 #'   Defaults to all groups available for the selected atlas.
@@ -38,11 +39,10 @@ plotExpr <- function(id, study = NULL, group = c("tumor", "tcga_normal", "gtex_n
     stop("Use atlas = \"toil\" to plot GTEx normal tissue.", call. = FALSE)
   }
   group <- unique(match.arg(group, groups, several.ok = TRUE))
-  if (!is.null(study) && (!is.character(study) || !length(study) ||
-      anyNA(study) || any(!grepl("^[A-Za-z]{2,5}$", trimws(study))))) {
-    stop("Supply TCGA cancer codes such as \"LUAD\".", call. = FALSE)
+  study <- if (!is.null(study)) studyCodes(study)
+  if (any(grepl("_tcga_pan_can_atlas_2018$", study))) {
+    stop("Use the cancer code or name from listStudies() in plotExpr().", call. = FALSE)
   }
-  study <- if (is.null(study)) NULL else trimws(study)
   scope <- if (toil) exprToilScope(study) else exprXenaScope(study)
   apply_expression <- if (toil) exprToilApply else exprXenaApply
   unit <- if (toil) exprToilUnit else exprXenaUnit

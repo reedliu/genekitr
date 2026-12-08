@@ -1,3 +1,6 @@
+### Development 1.3.0.9055
+- List reported indications, trial outcomes and GWAS study choices. Find TCGA and CPTAC study codes by name.
+
 ### Development 1.3.0.9054
 - Verify phenotype and dbSNP placements before plotting cohort and colocalisation results together.
 - Read posted ClinicalTrials.gov outcomes and registry status by NCT identifier with genTrial().

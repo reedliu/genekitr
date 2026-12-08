@@ -5,6 +5,7 @@
 #' @param id One or more official human gene symbols.
 #' @param study TCGA cancer code, such as \code{"SKCM"} or \code{"LUAD"},
 #'   or the corresponding cBioPortal PanCancer Atlas study ID. Defaults to SKCM.
+#'   Use \code{listStudies()} for cancer names and codes.
 #' @param output Use \code{"simple"} for mutation frequencies,
 #'   \code{"full"} for individual variant records or \code{"samples"} for
 #'   sample-level mutation status. Supplying \code{expr}, \code{meth} or \code{cna} defaults to
@@ -56,9 +57,8 @@ genMut <- function(id, study = "SKCM", output = c("simple", "full", "samples", "
   if (!is.character(study) || length(study) != 1L || is.na(study) || !is.null(dim(study))) {
     stop("Supply one TCGA cancer code or PanCancer Atlas study ID.", call. = FALSE)
   }
-  study <- tolower(trimws(study))
-  if (grepl("^[a-z]{2,5}$", study)) study <- paste0(study, "_tcga_pan_can_atlas_2018")
-  if (!isExprPortalStudy(study)) stop("Supply a TCGA PanCancer Atlas study, such as 'SKCM'.", call. = FALSE)
+  study <- studyCodes(study)
+  if (!isExprPortalStudy(study)) study <- tcgaStudyId(study)
   if (!is.logical(classify) || length(classify) != 1L || is.na(classify)) {
     stop("'classify' must be TRUE or FALSE.", call. = FALSE)
   }

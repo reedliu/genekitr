@@ -8,7 +8,7 @@ genDis(
   gene = NULL,
   disease = NULL,
   source = c("opentargets", "clingen"),
-  output = c("simple", "full"),
+  output = c("simple", "full", "choices"),
   quality = c("high", "all")
 )
 }
@@ -26,7 +26,8 @@ The \code{study} column names the project or ClinGen expert panel.}
 
 \item{output}{Use \code{"simple"} for the main statistics or \code{"full"}
 for cohort, ancestry, confidence intervals where reported, original trait
-identifiers, PMIDs and evidence links.}
+identifiers, PMIDs and evidence links. Use \code{"choices"} to list reported
+diseases for the selected gene and evidence sources.}
 
 \item{quality}{Use \code{"high"} (default) for ClinGen Definitive and
 Strong assertions, or \code{"all"} to include every reported classification.

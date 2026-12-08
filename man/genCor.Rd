@@ -19,7 +19,7 @@ genCor(
 \arguments{
 \item{id}{Two distinct human gene symbols for a TCGA RNA query.}
 
-\item{study}{TCGA cancer code, such as \code{"LUAD"}.}
+\item{study}{TCGA cancer name or code, such as \code{"LUAD"}. See \code{listStudies()}.}
 
 \item{data}{Optional data frame with one row per independent matched unit.
 Tables with a \code{patient} column must use distinct patient IDs among

@@ -4,16 +4,18 @@
 \alias{genDrug}
 \title{Look up drugs and clinical reports for human gene targets}
 \usage{
-genDrug(gene, disease = NULL, output = c("simple", "full"))
+genDrug(gene, disease = NULL, output = c("simple", "full", "choices"))
 }
 \arguments{
 \item{gene}{One or more human gene symbols or IDs accepted by \code{transId()}.}
 
 \item{disease}{Optional disease name or ontology ID. A partial name must
-match one disease. Source-specific names without an ontology ID are retained.}
+match one disease. Source-specific names without an ontology ID are retained.
+Use \code{output = "choices"} to see the indications reported for the gene.}
 
 \item{output}{Use \code{"simple"} for drug, mechanism, and indication
-summaries or \code{"full"} for stable identifiers and source links.}
+summaries, \code{"full"} for stable identifiers and source links, or
+\code{"choices"} for a table of indication names and IDs.}
 }
 \value{
 A data frame with one row per target, drug, disease and mechanism.

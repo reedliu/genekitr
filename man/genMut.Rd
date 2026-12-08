@@ -18,7 +18,8 @@ genMut(
 \item{id}{One or more official human gene symbols.}
 
 \item{study}{TCGA cancer code, such as \code{"SKCM"} or \code{"LUAD"},
-or the corresponding cBioPortal PanCancer Atlas study ID. Defaults to SKCM.}
+or the corresponding cBioPortal PanCancer Atlas study ID. Defaults to SKCM.
+Use \code{listStudies()} for cancer names and codes.}
 
 \item{output}{Use \code{"simple"} for mutation frequencies,
 \code{"full"} for individual variant records or \code{"samples"} for

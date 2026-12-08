@@ -14,7 +14,8 @@ plotExpr(
 \arguments{
 \item{id}{One or more human gene symbols or Ensembl gene IDs.}
 
-\item{study}{TCGA cancer codes, such as \code{c("LUAD", "LUSC")}.
+\item{study}{TCGA cancer names or codes, such as \code{c("LUAD", "LUSC")}.
+See \code{listStudies()}.
 Use \code{NULL} for all available cancer types.}
 
 \item{group}{One or more of \code{"tumor"}, \code{"tcga_normal"} and \code{"gtex_normal"}.

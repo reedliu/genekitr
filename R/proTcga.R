@@ -1,9 +1,7 @@
 proTcgaRna <- function(id, study) {
-  if (is.character(study) && length(study) == 1L && !is.na(study)) {
-    study <- tolower(trimws(study))
-    if (grepl("^[a-z]{2,5}$", study)) study <- paste0(study, "_tcga_pan_can_atlas_2018")
-  }
-  if (!isExprPortalStudy(study)) stop("Supply a TCGA cancer code, such as 'LUAD'.", call. = FALSE)
+  if (length(study) != 1L) stop("Choose one TCGA study. Run listStudies() for the catalog.", call. = FALSE)
+  study <- studyCodes(study)
+  if (!isExprPortalStudy(study)) study <- tcgaStudyId(study)
   genes <- mutPortalGenes(id)
   base <- paste0("https://www.cbioportal.org/api/studies/", study)
   samples <- contextJson(paste0(base, "/samples"), c(projection = "DETAILED", pageSize = "10000"))

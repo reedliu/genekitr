@@ -21,6 +21,7 @@ tissue catalog.}
 
 \item{study}{CPTAC cohort code: \code{"LUAD"} (default), \code{"LUSC"},
 or \code{"GBM"}. A corresponding full cBioPortal study ID also works.
+Use \code{listStudies(source = "cptac")} for cohort names and IDs.
 Use \code{"normal"} for tissue atlas measurements, the default for mouse.}
 
 \item{rna}{Include same-sample RNA in CPTAC. Defaults to \code{TRUE} for CPTAC.}

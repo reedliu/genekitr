@@ -18,7 +18,7 @@ genSurv(
 \arguments{
 \item{id}{One human gene symbol for a TCGA RNA query.}
 
-\item{study}{TCGA cancer code, such as \code{"LUAD"}.}
+\item{study}{TCGA cancer name or code, such as \code{"LUAD"}. See \code{listStudies()}.}
 
 \item{data}{Optional table with one row per independent patient.}
 

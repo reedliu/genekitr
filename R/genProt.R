@@ -6,6 +6,7 @@
 #'   tissue catalog.
 #' @param study CPTAC cohort code: \code{"LUAD"} (default), \code{"LUSC"},
 #'   or \code{"GBM"}. A corresponding full cBioPortal study ID also works.
+#'   Use \code{listStudies(source = "cptac")} for cohort names and IDs.
 #'   Use \code{"normal"} for tissue atlas measurements, the default for mouse.
 #' @param rna Include same-sample RNA in CPTAC. Defaults to \code{TRUE} for CPTAC.
 #' @param org Species, \code{"human"} or \code{"mouse"}.
@@ -57,11 +58,11 @@ genProt <- function(id = NULL, study = "LUAD", rna = TRUE, org = c("human", "mou
     return(protContrast(id, if (missing(study)) NULL else study, org, tissue))
   }
   if (missing(study) && (org == "mouse" || identical(condition, "normal"))) study <- "normal"
-  cohorts <- c(LUAD = "luad_cptac_2020", LUSC = "lusc_cptac_2021", GBM = "gbm_cptac_2021")
+  cohorts <- protCptacStudies
   if (!is.character(study) || length(study) != 1L || is.na(study) || !is.null(dim(study))) {
     stop("Choose one CPTAC study: LUAD, LUSC or GBM.", call. = FALSE)
   }
-  study <- trimws(study)
+  study <- if (org == "human") studyCodes(study, "cptac") else trimws(study)
   if (tolower(study) == "normal") {
     if (!missing(rna) && rna) stop("Same-sample RNA is available for CPTAC queries.", call. = FALSE)
     if (length(setdiff(condition, "normal"))) {
@@ -72,9 +73,7 @@ genProt <- function(id = NULL, study = "LUAD", rna = TRUE, org = c("human", "mou
     return(x)
   }
   if (org == "mouse") stop("Use study = 'normal' for mouse tissue queries.", call. = FALSE)
-  code <- if (toupper(study) %in% names(cohorts)) toupper(study) else
-    names(cohorts)[match(tolower(study), cohorts)]
-  if (is.na(code)) stop("Choose 'normal' or one CPTAC study: LUAD, LUSC or GBM.", call. = FALSE)
+  code <- study
   if (!is.null(tissue)) {
     if (!is.character(tissue) || !length(tissue) || anyNA(tissue) ||
         !is.null(dim(tissue)) || any(!nzchar(trimws(tissue)))) {
@@ -145,3 +144,5 @@ protValues <- function(profile, sample_list, genes, samples) {
   result[cbind(sample, gene)] <- rows$value
   result
 }
+
+protCptacStudies <- c(LUAD = "luad_cptac_2020", LUSC = "lusc_cptac_2021", GBM = "gbm_cptac_2021")

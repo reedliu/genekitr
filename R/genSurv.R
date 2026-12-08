@@ -1,7 +1,7 @@
 #' Analyze overall survival by gene expression or another measurement
 #'
 #' @param id One human gene symbol for a TCGA RNA query.
-#' @param study TCGA cancer code, such as \code{"LUAD"}.
+#' @param study TCGA cancer name or code, such as \code{"LUAD"}. See \code{listStudies()}.
 #' @param data Optional table with one row per independent patient.
 #' @param value,time,event Column names for the measurement, follow-up time
 #'   and event (0 censored, 1 event) when supplying \code{data}.

@@ -3,8 +3,10 @@
 #' @param gene One or more human gene symbols or IDs accepted by \code{transId()}.
 #' @param disease Optional disease name or ontology ID. A partial name must
 #'   match one disease. Source-specific names without an ontology ID are retained.
+#'   Use \code{output = "choices"} to see the indications reported for the gene.
 #' @param output Use \code{"simple"} for drug, mechanism, and indication
-#'   summaries or \code{"full"} for stable identifiers and source links.
+#'   summaries, \code{"full"} for stable identifiers and source links, or
+#'   \code{"choices"} for a table of indication names and IDs.
 #' @return A data frame with one row per target, drug, disease and mechanism.
 #'   \code{attr(x, "clinical_reports")} provides original report IDs, reported
 #'   stages, trial status, stop reasons and publication identifiers.
@@ -23,7 +25,7 @@
 #' subset(attr(x, "clinical_reports"), drug_id == "CHEMBL5095370")
 #' }
 #' @export
-genDrug <- function(gene, disease = NULL, output = c("simple", "full")) {
+genDrug <- function(gene, disease = NULL, output = c("simple", "full", "choices")) {
   gene <- unique(disInput(gene, "gene"))
   if (!is.null(disease)) disease <- disInput(disease, "disease")
   if (length(disease) > 1L) stop("Supply one disease name or ontology ID.", call. = FALSE)
@@ -67,7 +69,32 @@ genDrug <- function(gene, disease = NULL, output = c("simple", "full")) {
   }
   reports <- unique(dplyr::bind_rows(c(list(drugReportRow()[0, ]), reports)))
   mechanisms <- unique(dplyr::bind_rows(c(list(drugMechanismRow()[0, ]), mechanisms)))
-  if (!is.null(disease)) reports <- reports[drugDiseaseMatch(disease, reports), , drop = FALSE]
+  if (output == "choices") {
+    rows <- unique(reports[c("ensembl", "disease", "disease_id")])
+    rows$gene <- queries$gene[match(rows$ensembl, queries$ensembl)]
+    rows <- unique(rows[c("gene", "disease", "disease_id")])
+    if (!is.null(disease)) {
+      keep <- rows$disease_id %in% sub("^([A-Z]+):", "\\1_", toupper(disease)) |
+        grepl(biosampleKey(disease), biosampleKey(rows$disease), fixed = TRUE)
+      rows <- rows[keep, , drop = FALSE]
+    }
+    rows <- rows[order(rows$gene, rows$disease, rows$disease_id), , drop = FALSE]
+    rownames(rows) <- NULL
+    attr(rows, "provenance") <- c(client(), list(gene_annotation = annotation))
+    return(rows)
+  }
+  if (!is.null(disease)) {
+    selected <- drugDiseaseMatch(disease, reports)
+    if (!any(selected) && nrow(reports)) {
+      labels <- unique(reports$disease[!is.na(reports$disease)])
+      suggestions <- biosampleSuggestions(biosampleKey(disease), labels, biosampleKey(labels))
+      message("No reported indication matched ", sQuote(disease), ".",
+              choiceExamples(suggestions), " Use genDrug(gene, output = 'choices') for available indications.")
+    }
+    reports <- reports[selected, , drop = FALSE]
+  } else if (interactive() && nrow(reports)) {
+    message("Use genDrug(gene, output = 'choices') to list disease names and IDs for these genes.")
+  }
   queries$reports <- vapply(queries$ensembl, function(id) {
     if (is.na(id)) return(0L)
     length(unique(reports$report_id[reports$ensembl %in% id]))
@@ -155,7 +182,8 @@ drugDiseaseMatch <- function(disease, rows) {
   if (length(choices) > 1L) {
     examples <- unique(paste0(rows$disease[matches], " (", rows$disease_id[matches], ")"))
     stop("The disease name matches multiple terms. Use a disease ID. ",
-         paste(utils::head(examples, 6), collapse = ", "), call. = FALSE)
+         paste(utils::head(examples, 6), collapse = ", "),
+         ". Run genDrug(gene, output = 'choices') for the full list.", call. = FALSE)
   }
   matches
 }

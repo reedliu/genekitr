@@ -3,7 +3,7 @@
 #' Compare two genes in the same TCGA primary tumors, or two numeric columns
 #' from a table of paired observations.
 #' @param id Two distinct human gene symbols for a TCGA RNA query.
-#' @param study TCGA cancer code, such as \code{"LUAD"}.
+#' @param study TCGA cancer name or code, such as \code{"LUAD"}. See \code{listStudies()}.
 #' @param data Optional data frame with one row per independent matched unit.
 #'   Tables with a \code{patient} column must use distinct patient IDs among
 #'   the complete pairs within each group. Select one gene from a long-form

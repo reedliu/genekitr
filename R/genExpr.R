@@ -11,6 +11,7 @@
 #' @param study One or more TCGA cancer codes for UCSC Xena, such as
 #'   \code{"BRCA"} or \code{c("BRCA", "LUAD")}. The default uses all available
 #'   cancer types. A cBioPortal PanCancer Atlas study ID selects that profile.
+#'   Use \code{listStudies()} for human cancer names and codes.
 #'   For mouse tumors, supply model names such as \code{"MC38"} or
 #'   \code{c("MC38", "CT26")}.
 #' @param tissue Optional GTEx tissue, developmental brain region or fetal organ.
@@ -117,6 +118,9 @@ genExpr <- function(id, atlas = "toil", study = NULL, tissue = NULL, org = "huma
     }
     if (org == "mouse") atlas <- if (is.null(condition)) "immune" else "tumor"
     if (org == "human" && identical(condition, "normal") && is.null(study)) atlas <- "gtex"
+  }
+  if (org == "human" && !is.null(study) && any(atlas %in% c("tcga", "toil", "tumor"))) {
+    study <- studyCodes(study)
   }
   exprLookup(id, atlas, study, tissue, org, output, cell, condition = condition)
 }

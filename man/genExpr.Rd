@@ -39,6 +39,7 @@ and the questions each answers.}
 \item{study}{One or more TCGA cancer codes for UCSC Xena, such as
 \code{"BRCA"} or \code{c("BRCA", "LUAD")}. The default uses all available
 cancer types. A cBioPortal PanCancer Atlas study ID selects that profile.
+Use \code{listStudies()} for human cancer names and codes.
 For mouse tumors, supply model names such as \code{"MC38"} or
 \code{c("MC38", "CT26")}.}
 
