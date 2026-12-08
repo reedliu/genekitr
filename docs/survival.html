@@ -1591,7 +1591,8 @@ Show the group counts, log-rank P value and Cox estimate
 deviation of the continuous measurement. These are exploratory
 associations. A custom cohort needs one row per patient with a numeric
 measurement, follow-up duration and event status coded 0 for censored
-and 1 for event.</p>
+and 1 for event. Use <code>names(data)</code> to choose the columns for
+<code>value</code>, <code>time</code> and <code>event</code>.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">genSurv</span>(<span class="at">data =</span> patients, <span class="at">value =</span> <span class="st">&quot;protein&quot;</span>, <span class="at">time =</span> <span class="st">&quot;os_days&quot;</span>,</span>
 <span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>        <span class="at">event =</span> <span class="st">&quot;death&quot;</span>, <span class="at">unit =</span> <span class="st">&quot;days&quot;</span>)</span></code></pre></div>
 </div>

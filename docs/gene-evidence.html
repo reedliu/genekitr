@@ -1610,7 +1610,8 @@ gives sample and patient IDs with RSEM values. Omitting
 mappings, available detail tables and sources.</p>
 <p>Check <code>x$problems</code> for the affected inputs and source
 messages. Run <code>retryContext(x)</code> to retry only unavailable
-atlas and PubMed queries and keep the evidence already retrieved. Use
+atlas and PubMed queries and keep the evidence already retrieved. Read
+<code>x$problems$source</code> to find the labels you can retry. Use
 <code>retryContext(x, source = &quot;dev&quot;)</code> to restrict the retry to
 one atlas. Export the updated context with
 <code>exportXlsx()</code>.</p>

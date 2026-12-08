@@ -1587,9 +1587,10 @@ observation. The same interface takes paired mouse or private cohort
 data. Spearman is the default. Use <code>method = &quot;pearson&quot;</code> for
 linear correlation.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">genProt</span>(<span class="st">&quot;CD274&quot;</span>, <span class="at">study =</span> <span class="st">&quot;LUAD&quot;</span>)</span>
-<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">genCor</span>(<span class="at">data =</span> d, <span class="at">x =</span> <span class="st">&quot;rna&quot;</span>, <span class="at">y =</span> <span class="st">&quot;protein&quot;</span>)</span>
-<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>x<span class="sc">$</span>summary</span>
-<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="fu">plotCor</span>(x)</span></code></pre></div>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">names</span>(d)</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">genCor</span>(<span class="at">data =</span> d, <span class="at">x =</span> <span class="st">&quot;rna&quot;</span>, <span class="at">y =</span> <span class="st">&quot;protein&quot;</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>x<span class="sc">$</span>summary</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="fu">plotCor</span>(x)</span></code></pre></div>
 <p>Use <code>by</code> to estimate correlations within sample types or
 cohorts. This TCGA example retrieves RNA and one methylation probe for
 the same melanoma samples.</p>

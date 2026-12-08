@@ -167,7 +167,11 @@ Start with the input you already have. The lookup returns labels or IDs you can 
 | `endpoint` for a trial | `genTrial("NCT04996797", endpoint = "remission", output = "choices")` | `endpoint` for the exact title, or `outcome_index` for the current revision of a single trial. |
 | `study` for colocalisation | `genColoc("rs174546", output = "choices")` | `study` for the GWAS ID. Narrow the list with a phenotype keyword if needed. |
 | `study` for a cancer cohort | `listStudies("lung")` or `listStudies(source = "cptac")` | `study` for the code or `name` for the full cancer name. |
+| `study` for a mouse tumor model | `listStudies(source = "mouse_tumor")` | Copy `study` to `genExpr(..., org = "mouse", atlas = "tumor")`. |
+| `platform` for a microarray | `transProbe(org = "human")` | Copy `platform` to the probe conversion call. |
 | `tissue` or `cell` for an atlas | `listBiosamples("liver", source = "qtl")` or `listBiosamples("T cell", source = "immune")` | Copy the name, or set `details = TRUE` and reuse the command in `call` where available. |
+
+For your own table, check `names(data)` before choosing measurement or metadata columns. For grouped enrichment, use `fit$results$term_id` and `fit$results$group` to choose a pathway and group. [Pathway tracing](https://reedliu.github.io/genekitr/enrichment.html#pathwaygenes)
 
 For TNFSF15, the indication list gives `MONDO_0005101` for ulcerative colitis. In ARTEMIS-UC, searching for `"remission"` brings up several endpoints. Check the population and follow-up time, then copy the title for the outcome you want.
 

@@ -1459,8 +1459,8 @@ between converters</a></li>
 <ul>
 <li><a href="#listbiosamples" id="toc-listbiosamples"><span class="toc-section-number">2.1</span> listBiosamples — find tissue and
 cell names</a></li>
-<li><a href="#liststudies" id="toc-liststudies"><span class="toc-section-number">2.2</span> listStudies — find cancer study
-names and codes</a></li>
+<li><a href="#liststudies" id="toc-liststudies"><span class="toc-section-number">2.2</span> listStudies — find cancer cohorts
+and mouse tumor models</a></li>
 <li><a href="#genexpr" id="toc-genexpr"><span class="toc-section-number">2.3</span> genExpr — look up expression
 across tissues, cell types or cohorts</a></li>
 <li><a href="#gencontext" id="toc-gencontext"><span class="toc-section-number">2.4</span> genContext — inspect evidence for
@@ -1823,11 +1823,15 @@ and Ensembl release.</p>
 <div id="transprobe" class="section level2" number="1.4">
 <h2><span class="header-section-number">1.4</span> transProbe — map
 array probes</h2>
-<p>Use this to add gene IDs to a microarray expression table. Select the
-platform if you know it and check the console’s detected platform if you
-omit it.</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">transProbe</span>(<span class="fu">c</span>(<span class="st">&quot;202763_at&quot;</span>, <span class="st">&quot;201746_at&quot;</span>), <span class="st">&quot;symbol&quot;</span>, <span class="at">org =</span> <span class="st">&quot;human&quot;</span>)</span>
-<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>x[<span class="fu">c</span>(<span class="st">&quot;probe_id&quot;</span>, <span class="st">&quot;symbol&quot;</span>)]</span></code></pre></div>
+<p>Use this to add gene IDs to a microarray expression table. List human
+platform IDs with <code>transProbe(org = &quot;human&quot;)</code>. Copy an ID
+from <code>platform</code>, or omit it in a mapping call to see the
+detected platform. Human platform IDs are bundled. Mapping may download
+the probe reference on first use. Mouse and rat require an available
+species reference.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">transProbe</span>(<span class="at">org =</span> <span class="st">&quot;human&quot;</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">transProbe</span>(<span class="fu">c</span>(<span class="st">&quot;202763_at&quot;</span>, <span class="st">&quot;201746_at&quot;</span>), <span class="st">&quot;symbol&quot;</span>, <span class="at">org =</span> <span class="st">&quot;human&quot;</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>x[<span class="fu">c</span>(<span class="st">&quot;probe_id&quot;</span>, <span class="st">&quot;symbol&quot;</span>)]</span></code></pre></div>
 <details class="guide-example">
 <summary>
 Show probe mapping output
@@ -1976,18 +1980,24 @@ single-cell, DICE or fetal data.</p>
 </div>
 <div id="liststudies" class="section level2" number="2.2">
 <h2><span class="header-section-number">2.2</span> listStudies — find
-cancer study names and codes</h2>
+cancer cohorts and mouse tumor models</h2>
 <p>Search by name fragment to find the codes for expression, mutation,
 correlation and survival queries. The CPTAC catalog lists the
-sample-level protein cohorts accepted by <code>genProt()</code>.</p>
+sample-level protein cohorts accepted by <code>genProt()</code>. The
+mouse catalog lists syngeneic models from the RNA atlas used by
+<code>genExpr()</code>.</p>
 <div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">listStudies</span>(<span class="st">&quot;lung&quot;</span>)                <span class="co"># LUAD and LUSC</span></span>
 <span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a><span class="fu">listStudies</span>(<span class="at">source =</span> <span class="st">&quot;cptac&quot;</span>)      <span class="co"># LUAD, LUSC and GBM</span></span>
 <span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a><span class="fu">genExpr</span>(<span class="st">&quot;TP53&quot;</span>, <span class="at">study =</span> <span class="st">&quot;LUAD&quot;</span>)  <span class="co"># Lung Adenocarcinoma</span></span>
-<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a><span class="fu">genProt</span>(<span class="st">&quot;EGFR&quot;</span>, <span class="at">study =</span> <span class="st">&quot;LUAD&quot;</span>)  <span class="co"># CPTAC protein cohort</span></span></code></pre></div>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a><span class="fu">genProt</span>(<span class="st">&quot;EGFR&quot;</span>, <span class="at">study =</span> <span class="st">&quot;LUAD&quot;</span>)  <span class="co"># CPTAC protein cohort</span></span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a></span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a><span class="fu">listStudies</span>(<span class="at">source =</span> <span class="st">&quot;mouse_tumor&quot;</span>)</span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a><span class="fu">genExpr</span>(<span class="st">&quot;Spp1&quot;</span>, <span class="at">study =</span> <span class="st">&quot;MC38&quot;</span>, <span class="at">atlas =</span> <span class="st">&quot;tumor&quot;</span>, <span class="at">org =</span> <span class="st">&quot;mouse&quot;</span>)</span></code></pre></div>
 <p>For TCGA, <code>&quot;lung&quot;</code> finds both LUAD (lung adenocarcinoma)
 and LUSC (lung squamous cell carcinoma). Use the code or the full name
-in the analysis call. The catalog lists cohort names. Sample and assay
-coverage depends on the selected dataset.</p>
+in the analysis call. Sample and assay coverage depends on the selected
+dataset. The mouse catalog reads the atlas header, and the first query
+may download that atlas.</p>
 </div>
 <div id="genexpr" class="section level2" number="2.3">
 <h2><span class="header-section-number">2.3</span> genExpr — look up
@@ -2146,7 +2156,8 @@ candidate list</h3>
 mappings, available detail tables and sources.</p>
 <p>Check <code>x$problems</code> for the affected inputs and source
 messages. Run <code>retryContext(x)</code> to retry only unavailable
-atlas and PubMed queries and keep the evidence already retrieved. Use
+atlas and PubMed queries and keep the evidence already retrieved. Read
+<code>x$problems$source</code> to find the labels you can retry. Use
 <code>retryContext(x, source = &quot;dev&quot;)</code> to restrict the retry to
 one atlas. Export the updated context with
 <code>exportXlsx()</code>.</p>
@@ -2807,9 +2818,10 @@ patients.</p>
 <div class="figcaption">Median differences by JAK1 variant class in TCGA
 melanoma metastases. The rare class shows the leave-one-out range.</div>
 </div>
-<p>Use a <code>cna_</code> column to compare with the GISTIC neutral
-group. The TCGA breast cancer example connects ERBB2 RNA and copy number
-by sample.</p>
+<p>Check <code>names(x)</code> to see the available grouping columns.
+Use a <code>cna_</code> column to compare with the GISTIC neutral group.
+The TCGA breast cancer example connects ERBB2 RNA and copy number by
+sample.</p>
 <div class="sourceCode" id="cb44"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">genMut</span>(<span class="st">&quot;ERBB2&quot;</span>, <span class="at">study =</span> <span class="st">&quot;BRCA&quot;</span>, <span class="at">expr =</span> <span class="st">&quot;ERBB2&quot;</span>, <span class="at">cna =</span> <span class="st">&quot;ERBB2&quot;</span>)</span>
 <span id="cb44-2"><a href="#cb44-2" tabindex="-1"></a>e <span class="ot">&lt;-</span> <span class="fu">genMutEffect</span>(y, <span class="at">group =</span> <span class="st">&quot;cna_ERBB2&quot;</span>)</span>
 <span id="cb44-3"><a href="#cb44-3" tabindex="-1"></a>e</span>
@@ -3357,9 +3369,10 @@ observation. The same interface takes paired mouse or private cohort
 data. Spearman is the default. Use <code>method = &quot;pearson&quot;</code> for
 linear correlation.</p>
 <div class="sourceCode" id="cb73"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb73-1"><a href="#cb73-1" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">genProt</span>(<span class="st">&quot;CD274&quot;</span>, <span class="at">study =</span> <span class="st">&quot;LUAD&quot;</span>)</span>
-<span id="cb73-2"><a href="#cb73-2" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">genCor</span>(<span class="at">data =</span> d, <span class="at">x =</span> <span class="st">&quot;rna&quot;</span>, <span class="at">y =</span> <span class="st">&quot;protein&quot;</span>)</span>
-<span id="cb73-3"><a href="#cb73-3" tabindex="-1"></a>x<span class="sc">$</span>summary</span>
-<span id="cb73-4"><a href="#cb73-4" tabindex="-1"></a><span class="fu">plotCor</span>(x)</span></code></pre></div>
+<span id="cb73-2"><a href="#cb73-2" tabindex="-1"></a><span class="fu">names</span>(d)</span>
+<span id="cb73-3"><a href="#cb73-3" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">genCor</span>(<span class="at">data =</span> d, <span class="at">x =</span> <span class="st">&quot;rna&quot;</span>, <span class="at">y =</span> <span class="st">&quot;protein&quot;</span>)</span>
+<span id="cb73-4"><a href="#cb73-4" tabindex="-1"></a>x<span class="sc">$</span>summary</span>
+<span id="cb73-5"><a href="#cb73-5" tabindex="-1"></a><span class="fu">plotCor</span>(x)</span></code></pre></div>
 <p>Use <code>by</code> to estimate correlations within sample types or
 cohorts. This TCGA example retrieves RNA and one methylation probe for
 the same melanoma samples.</p>
@@ -3434,7 +3447,8 @@ Show the group counts, log-rank P value and Cox estimate
 deviation of the continuous measurement. These are exploratory
 associations. A custom cohort needs one row per patient with a numeric
 measurement, follow-up duration and event status coded 0 for censored
-and 1 for event.</p>
+and 1 for event. Use <code>names(data)</code> to choose the columns for
+<code>value</code>, <code>time</code> and <code>event</code>.</p>
 <div class="sourceCode" id="cb77"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb77-1"><a href="#cb77-1" tabindex="-1"></a><span class="fu">genSurv</span>(<span class="at">data =</span> patients, <span class="at">value =</span> <span class="st">&quot;protein&quot;</span>, <span class="at">time =</span> <span class="st">&quot;os_days&quot;</span>,</span>
 <span id="cb77-2"><a href="#cb77-2" tabindex="-1"></a>        <span class="at">event =</span> <span class="st">&quot;death&quot;</span>, <span class="at">unit =</span> <span class="st">&quot;days&quot;</span>)</span></code></pre></div>
 </div>
@@ -3674,7 +3688,11 @@ a term to the original gene statistics</h2>
 <p>After enrichment, ask whether a particular gene was present in the
 tested input, belongs to the pathway, or helped drive the result. Each
 of those questions has its own column. Pass gene IDs in the namespace
-that the fit used.</p>
+that the fit used. Find grouped pathway IDs in
+<code>fit$results$term_id</code> and group labels in
+<code>fit$results$group</code>. For a single GSEA fit, check
+<code>fit$gsea_df$ID</code>. For a <code>genORA()</code> table, check
+<code>fit$ID</code>.</p>
 <div class="sourceCode" id="cb90"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb90-1"><a href="#cb90-1" tabindex="-1"></a><span class="co"># fit is the result of cellEnrich() for the GluN2 versus RG comparison.</span></span>
 <span id="cb90-2"><a href="#cb90-2" tabindex="-1"></a><span class="fu">pathwayGenes</span>(fit, <span class="st">&quot;GO:0007409&quot;</span>, <span class="st">&quot;ENSG00000164600&quot;</span>)</span></code></pre></div>
 <details class="guide-example">

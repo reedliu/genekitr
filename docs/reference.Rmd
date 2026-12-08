@@ -258,9 +258,10 @@ Pass a vector of rsIDs for bulk annotation. Genekitr sends large batches concurr
 
 ## transProbe — map array probes {#transprobe}
 
-Use this to add gene IDs to a microarray expression table. Select the platform if you know it and check the console's detected platform if you omit it.
+Use this to add gene IDs to a microarray expression table. List human platform IDs with `transProbe(org = "human")`. Copy an ID from `platform`, or omit it in a mapping call to see the detected platform. Human platform IDs are bundled. Mapping may download the probe reference on first use. Mouse and rat require an available species reference.
 
 ```{r transprobe, eval=FALSE}
+transProbe(org = "human")
 x <- transProbe(c("202763_at", "201746_at"), "symbol", org = "human")
 x[c("probe_id", "symbol")]
 ```
@@ -369,18 +370,21 @@ Omit the search term to browse a source. Use `source = "reg"` and a regulator sy
 
 The analysis functions accept case-insensitive labels and unique partial names. If a phrase matches multiple labels, enter the one you want. If the spelling is close, use the suggested label. `genExpr()` accepts `tissue` for GTEx, developmental or fetal data and `cell` for immune, single-cell, DICE or fetal data.
 
-## listStudies — find cancer study names and codes {#liststudies}
+## listStudies — find cancer cohorts and mouse tumor models {#liststudies}
 
-Search by name fragment to find the codes for expression, mutation, correlation and survival queries. The CPTAC catalog lists the sample-level protein cohorts accepted by `genProt()`.
+Search by name fragment to find the codes for expression, mutation, correlation and survival queries. The CPTAC catalog lists the sample-level protein cohorts accepted by `genProt()`. The mouse catalog lists syngeneic models from the RNA atlas used by `genExpr()`.
 
 ```{r liststudies, eval=FALSE}
 listStudies("lung")                # LUAD and LUSC
 listStudies(source = "cptac")      # LUAD, LUSC and GBM
 genExpr("TP53", study = "LUAD")  # Lung Adenocarcinoma
 genProt("EGFR", study = "LUAD")  # CPTAC protein cohort
+
+listStudies(source = "mouse_tumor")
+genExpr("Spp1", study = "MC38", atlas = "tumor", org = "mouse")
 ```
 
-For TCGA, `"lung"` finds both LUAD (lung adenocarcinoma) and LUSC (lung squamous cell carcinoma). Use the code or the full name in the analysis call. The catalog lists cohort names. Sample and assay coverage depends on the selected dataset.
+For TCGA, `"lung"` finds both LUAD (lung adenocarcinoma) and LUSC (lung squamous cell carcinoma). Use the code or the full name in the analysis call. Sample and assay coverage depends on the selected dataset. The mouse catalog reads the atlas header, and the first query may download that atlas.
 
 ## genExpr — look up expression across tissues, cell types or cohorts {#genexpr}
 
@@ -470,7 +474,7 @@ exportXlsx(x, filename = "candidates.xlsx")
 
 The mapping table records one decision per input. Look under `genes` for details by gene. The workbook includes evidence, mappings, available detail tables and sources.
 
-Check `x$problems` for the affected inputs and source messages. Run `retryContext(x)` to retry only unavailable atlas and PubMed queries and keep the evidence already retrieved. Use `retryContext(x, source = "dev")` to restrict the retry to one atlas. Export the updated context with `exportXlsx()`.
+Check `x$problems` for the affected inputs and source messages. Run `retryContext(x)` to retry only unavailable atlas and PubMed queries and keep the evidence already retrieved. Read `x$problems$source` to find the labels you can retry. Use `retryContext(x, source = "dev")` to restrict the retry to one atlas. Export the updated context with `exportXlsx()`.
 
 The workbook records the query filters in `run_settings` and the source details and available software versions in `source_details`. Save `x` and any input tables with `saveRDS()` to keep the R objects for further analysis.
 
@@ -943,7 +947,7 @@ plotMut(d)
 
 ![Median differences by JAK1 variant class in TCGA melanoma metastases. The rare class shows the leave-one-out range.](skcm-jak1-contrasts.png)
 
-Use a `cna_` column to compare with the GISTIC neutral group. The TCGA breast cancer example connects ERBB2 RNA and copy number by sample.
+Check `names(x)` to see the available grouping columns. Use a `cna_` column to compare with the GISTIC neutral group. The TCGA breast cancer example connects ERBB2 RNA and copy number by sample.
 
 ```{r genmut-effect-cna, eval=FALSE}
 y <- genMut("ERBB2", study = "BRCA", expr = "ERBB2", cna = "ERBB2")
@@ -1359,6 +1363,7 @@ Use an already paired table for two assays. Here `genProt()` supplies RNA and pr
 
 ```{r gen-cor-protein, eval=FALSE}
 d <- genProt("CD274", study = "LUAD")
+names(d)
 x <- genCor(data = d, x = "rna", y = "protein")
 x$summary
 plotCor(x)
@@ -1414,7 +1419,7 @@ s$cox
 1 1.238575 1.094337 1.401823 0.0007065296     ok</code></pre>
 </details>
 
-`$summary` shows patients and events per group. `$logrank_p` compares the groups over follow-up. `$cox` estimates the unadjusted hazard ratio per one standard deviation of the continuous measurement. These are exploratory associations. A custom cohort needs one row per patient with a numeric measurement, follow-up duration and event status coded 0 for censored and 1 for event.
+`$summary` shows patients and events per group. `$logrank_p` compares the groups over follow-up. `$cox` estimates the unadjusted hazard ratio per one standard deviation of the continuous measurement. These are exploratory associations. A custom cohort needs one row per patient with a numeric measurement, follow-up duration and event status coded 0 for censored and 1 for event. Use `names(data)` to choose the columns for `value`, `time` and `event`.
 
 ```{r gen-surv-custom, eval=FALSE}
 genSurv(data = patients, value = "protein", time = "os_days",
@@ -1584,7 +1589,7 @@ pathway$leading_edge
 
 ## pathwayGenes — trace a term to the original gene statistics {#pathwaygenes}
 
-After enrichment, ask whether a particular gene was present in the tested input, belongs to the pathway, or helped drive the result. Each of those questions has its own column. Pass gene IDs in the namespace that the fit used.
+After enrichment, ask whether a particular gene was present in the tested input, belongs to the pathway, or helped drive the result. Each of those questions has its own column. Pass gene IDs in the namespace that the fit used. Find grouped pathway IDs in `fit$results$term_id` and group labels in `fit$results$group`. For a single GSEA fit, check `fit$gsea_df$ID`. For a `genORA()` table, check `fit$ID`.
 
 ~~~r
 # fit is the result of cellEnrich() for the GluN2 versus RG comparison.

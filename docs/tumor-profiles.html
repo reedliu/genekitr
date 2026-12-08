@@ -1689,9 +1689,10 @@ patients.</p>
 <div class="figcaption">Median differences by JAK1 variant class in TCGA
 melanoma metastases. The rare class shows the leave-one-out range.</div>
 </div>
-<p>Use a <code>cna_</code> column to compare with the GISTIC neutral
-group. The TCGA breast cancer example connects ERBB2 RNA and copy number
-by sample.</p>
+<p>Check <code>names(x)</code> to see the available grouping columns.
+Use a <code>cna_</code> column to compare with the GISTIC neutral group.
+The TCGA breast cancer example connects ERBB2 RNA and copy number by
+sample.</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">genMut</span>(<span class="st">&quot;ERBB2&quot;</span>, <span class="at">study =</span> <span class="st">&quot;BRCA&quot;</span>, <span class="at">expr =</span> <span class="st">&quot;ERBB2&quot;</span>, <span class="at">cna =</span> <span class="st">&quot;ERBB2&quot;</span>)</span>
 <span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>e <span class="ot">&lt;-</span> <span class="fu">genMutEffect</span>(y, <span class="at">group =</span> <span class="st">&quot;cna_ERBB2&quot;</span>)</span>
 <span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>e</span>

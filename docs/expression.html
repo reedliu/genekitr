@@ -1441,7 +1441,7 @@ tumor and normal RNA in one atlas</a></li>
 <li><a href="#listbiosamples" id="toc-listbiosamples">listBiosamples —
 find tissue and cell names</a></li>
 <li><a href="#liststudies" id="toc-liststudies">listStudies — find
-cancer study names and codes</a></li>
+cancer cohorts and mouse tumor models</a></li>
 <li><a href="#genexpr" id="toc-genexpr">genExpr — look up expression
 across tissues, cell types or cohorts</a></li>
 <li><a href="#plotexpr" id="toc-plotexpr">plotExpr — draw tumor and
@@ -1650,18 +1650,24 @@ developmental or fetal data and <code>cell</code> for immune,
 single-cell, DICE or fetal data.</p>
 </div>
 <div id="liststudies" class="section level2">
-<h2>listStudies — find cancer study names and codes</h2>
+<h2>listStudies — find cancer cohorts and mouse tumor models</h2>
 <p>Search by name fragment to find the codes for expression, mutation,
 correlation and survival queries. The CPTAC catalog lists the
-sample-level protein cohorts accepted by <code>genProt()</code>.</p>
+sample-level protein cohorts accepted by <code>genProt()</code>. The
+mouse catalog lists syngeneic models from the RNA atlas used by
+<code>genExpr()</code>.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">listStudies</span>(<span class="st">&quot;lung&quot;</span>)                <span class="co"># LUAD and LUSC</span></span>
 <span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">listStudies</span>(<span class="at">source =</span> <span class="st">&quot;cptac&quot;</span>)      <span class="co"># LUAD, LUSC and GBM</span></span>
 <span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="fu">genExpr</span>(<span class="st">&quot;TP53&quot;</span>, <span class="at">study =</span> <span class="st">&quot;LUAD&quot;</span>)  <span class="co"># Lung Adenocarcinoma</span></span>
-<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="fu">genProt</span>(<span class="st">&quot;EGFR&quot;</span>, <span class="at">study =</span> <span class="st">&quot;LUAD&quot;</span>)  <span class="co"># CPTAC protein cohort</span></span></code></pre></div>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="fu">genProt</span>(<span class="st">&quot;EGFR&quot;</span>, <span class="at">study =</span> <span class="st">&quot;LUAD&quot;</span>)  <span class="co"># CPTAC protein cohort</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="fu">listStudies</span>(<span class="at">source =</span> <span class="st">&quot;mouse_tumor&quot;</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="fu">genExpr</span>(<span class="st">&quot;Spp1&quot;</span>, <span class="at">study =</span> <span class="st">&quot;MC38&quot;</span>, <span class="at">atlas =</span> <span class="st">&quot;tumor&quot;</span>, <span class="at">org =</span> <span class="st">&quot;mouse&quot;</span>)</span></code></pre></div>
 <p>For TCGA, <code>&quot;lung&quot;</code> finds both LUAD (lung adenocarcinoma)
 and LUSC (lung squamous cell carcinoma). Use the code or the full name
-in the analysis call. The catalog lists cohort names. Sample and assay
-coverage depends on the selected dataset.</p>
+in the analysis call. Sample and assay coverage depends on the selected
+dataset. The mouse catalog reads the atlas header, and the first query
+may download that atlas.</p>
 </div>
 <div id="genexpr" class="section level2">
 <h2>genExpr — look up expression across tissues, cell types or

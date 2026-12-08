@@ -1878,7 +1878,11 @@ edge.</p>
 <p>After enrichment, ask whether a particular gene was present in the
 tested input, belongs to the pathway, or helped drive the result. Each
 of those questions has its own column. Pass gene IDs in the namespace
-that the fit used.</p>
+that the fit used. Find grouped pathway IDs in
+<code>fit$results$term_id</code> and group labels in
+<code>fit$results$group</code>. For a single GSEA fit, check
+<code>fit$gsea_df$ID</code>. For a <code>genORA()</code> table, check
+<code>fit$ID</code>.</p>
 <div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="co"># fit is the result of cellEnrich() for the GluN2 versus RG comparison.</span></span>
 <span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a><span class="fu">pathwayGenes</span>(fit, <span class="st">&quot;GO:0007409&quot;</span>, <span class="st">&quot;ENSG00000164600&quot;</span>)</span></code></pre></div>
 <details class="guide-example">

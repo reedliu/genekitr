@@ -1654,11 +1654,15 @@ Show rs429358 output
 </div>
 <div id="transprobe" class="section level2">
 <h2>transProbe — map array probes</h2>
-<p>Use this to add gene IDs to a microarray expression table. Select the
-platform if you know it and check the console’s detected platform if you
-omit it.</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">transProbe</span>(<span class="fu">c</span>(<span class="st">&quot;202763_at&quot;</span>, <span class="st">&quot;201746_at&quot;</span>), <span class="st">&quot;symbol&quot;</span>, <span class="at">org =</span> <span class="st">&quot;human&quot;</span>)</span>
-<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>x[<span class="fu">c</span>(<span class="st">&quot;probe_id&quot;</span>, <span class="st">&quot;symbol&quot;</span>)]</span></code></pre></div>
+<p>Use this to add gene IDs to a microarray expression table. List human
+platform IDs with <code>transProbe(org = &quot;human&quot;)</code>. Copy an ID
+from <code>platform</code>, or omit it in a mapping call to see the
+detected platform. Human platform IDs are bundled. Mapping may download
+the probe reference on first use. Mouse and rat require an available
+species reference.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">transProbe</span>(<span class="at">org =</span> <span class="st">&quot;human&quot;</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">transProbe</span>(<span class="fu">c</span>(<span class="st">&quot;202763_at&quot;</span>, <span class="st">&quot;201746_at&quot;</span>), <span class="st">&quot;symbol&quot;</span>, <span class="at">org =</span> <span class="st">&quot;human&quot;</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>x[<span class="fu">c</span>(<span class="st">&quot;probe_id&quot;</span>, <span class="st">&quot;symbol&quot;</span>)]</span></code></pre></div>
 <details class="guide-example">
 <summary>
 Show probe mapping output
