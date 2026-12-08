@@ -347,10 +347,11 @@ locus <- genRegion("chr10:112945000-113031000", flank = 0, cell = "OPC")
 brain <- genContext("TCF7L2", links = genLink(locus), atlas = "dev",
                     tissue = "occipital neocortex")
 brain
-head(brain$atlas$dev$data)
+brain$atlas$dev$data[c("group", "stage", "expression", "donors")]
+brain$regulatory$shared
 ```
 
-BrainSpan measures tissue-level RNA across ages. The contact track comes from fetal OPC samples in a separate study. [Region and contact guide](https://reedliu.github.io/genekitr/reference.html#genregion)
+The first BrainSpan query shows progress for a download of about 62 MB. The example returns one donor at each of two ages. Read the donor counts alongside expression. The contact track comes from fetal OPC samples in a separate study. Use `exportXlsx(brain)` for the shared contact intervals and candidate names from both annotations. [Region and contact guide](https://reedliu.github.io/genekitr/reference.html#genregion)
 
 #### Follow a candidate across developmental RNA and chromatin data
 
@@ -472,7 +473,7 @@ with(m, cor(methylation_cg02823866, expression_CD274,
             method = "spearman", use = "complete.obs"))
 ```
 
-The result table links JAK1 mutation status, CD274 RNA and the selected CD274 probe by sample ID. Analyze primary tumors and metastases separately and check the probe's genomic annotation. [Online function guide](https://reedliu.github.io/genekitr/reference.html#genmut)
+The result table links JAK1 mutation status, CD274 RNA and the selected CD274 probe by sample ID. For cg02823866, the metastases have 367 RNA–methylation pairs, with 363 also profiled for JAK1 variants. The corresponding counts for cg15837913 are 366 and 362. Analyze primary tumors and metastases separately and check the probe annotation. [Online function guide](https://reedliu.github.io/genekitr/reference.html#genmut)
 
 Add `cna = "CD274"` to the same call for a `cna_CD274` column with GISTIC calls from −2 (deep deletion) to 2 (amplification). Check the available calls by sample type with `with(x, table(sample_type, is.na(cna_CD274)))`. [Online function guide](https://reedliu.github.io/genekitr/reference.html#genmut)
 
@@ -537,7 +538,7 @@ subset(links, element == "EH38E2925636",
 plotLink(links, element = "EH38E2925636", annotation = "gencode")
 ```
 
-Use the human fetal OPC locus `x` from the example above. TCF7L2 ranks first with RefSeq. It ties with the nearby lncRNA when the GENCODE TSS places both candidates in the same contact bin. [Online function guide](https://reedliu.github.io/genekitr/reference.html#genlink)
+Use the human fetal OPC locus `x` from the example above. TCF7L2 ranks first with RefSeq. It ties with the nearby lncRNA when the GENCODE TSS places both candidates in the same contact bin. Use `basis_changed` in the summary to see which elements switch between contact and distance as the basis for first rank. [Online function guide](https://reedliu.github.io/genekitr/reference.html#genlink)
 
 For a local contact track, import BEDPE pairs with `genRegion(contacts = pairs, contact_info = info)`. Use `genLink(locus, elements = "input", tested = outcomes)` to label the exact input peak with any supplied experimental outcomes. [K562 walkthrough](https://reedliu.github.io/genekitr/reference.html#check-candidates-against-experimental-readouts)
 

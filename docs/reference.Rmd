@@ -453,7 +453,7 @@ Printing a result prioritizes the broadest same-sample measurements in each stud
 
 ```{r genecontext, eval=FALSE}
 context <- genContext("TCF7L2", atlas = "dev", tissue = "occipital neocortex")
-head(context$atlas$dev$data)
+context$atlas$dev$data[c("group", "stage", "expression", "donors")]
 genContext("Mbp", atlas = "dev", org = "mouse")
 # With fit from cellEnrich(), use genContext(fit, gene_id = "7157").
 ```
@@ -512,11 +512,13 @@ brain <- genContext("TCF7L2", links = links, atlas = "dev",
 brain
 brain$regulatory$candidates
 brain$regulatory$gencode
+brain$regulatory$shared
+brain$regulatory$models
+exportXlsx(brain, filename = "TCF7L2-evidence.xlsx")
 ```
 
 The fetal OPC contact row records genomic-coordinate evidence. The BrainSpan
-row reports RNA from a separate tissue atlas. Inspect both annotation tables
-to see whether the contact interval can support more than one candidate.
+row reports RNA from a separate tissue atlas. For occipital neocortex, BrainSpan has one donor at 8 pcw and one at 9 pcw. Keep source region names when comparing coverage. The first query downloads about 62 MB and displays progress. The workbook includes both contact intervals and the other candidate in `contact_shared`. The `contact_models` worksheet gives the original annotation labels and their matching rule.
 
 ## genQtl — find variants associated with expression {#genqtl}
 
@@ -832,7 +834,7 @@ Clinical remission risk difference    25.0 percentage points (95% CI 11.8 to 36.
 NCT06651281                           RECRUITING · not_posted</code></pre>
 </details>
 
-A recruiting study can have a registry entry and an empty outcome table. The trials attribute retains the status and link. Save the result with `saveRDS()` to preserve the reported comparisons and source metadata. [ARTEMIS-UC registry](https://clinicaltrials.gov/study/NCT04996797?tab=results) · [Phase III registry](https://clinicaltrials.gov/study/NCT06651281)
+Both output modes explain an empty result in the console. For an endpoint that fails to match, check the suggested titles or list all outcomes. When results have yet to be posted, see `attr(x, "trials")` for the registry link and query status. Save the result with `saveRDS()` to preserve the reported comparisons and source metadata. [ARTEMIS-UC registry](https://clinicaltrials.gov/study/NCT04996797?tab=results) · [Phase III registry](https://clinicaltrials.gov/study/NCT06651281)
 
 ## plotDrug — connect mechanisms, trial stages and outcomes {#plotdrug}
 
@@ -902,7 +904,7 @@ with(m, cor(methylation_cg02823866, expression_CD274,
             method = "spearman", use = "complete.obs"))
 ```
 
-Columns beginning with `methylation_` give the source beta values from 0 to 1. Missing measurements are `NA`. Check the probe annotation, sample type and patient duplication before computing an association. The source HM450 profile contains selected probes. In SKCM, its description reports using RNA correlation when selecting probes for genes with multiple candidates. Treat associations from this profile as exploratory and use independent data to check them. [SKCM HM450 profile](https://www.cbioportal.org/api/molecular-profiles/skcm_tcga_pan_can_atlas_2018_methylation_hm450)
+In SKCM metastases there are 367 input samples. CD274 RNA and methylation are paired in 367 samples for cg02823866 and 366 for cg15837913. Requiring JAK1 mutation profiling reduces those counts to 363 and 362, including samples with and without reported variants. Columns beginning with `methylation_` give the source beta values from 0 to 1. Missing measurements are `NA`. Check the probe annotation, sample type and patient duplication before computing an association. The source HM450 profile contains selected probes. In SKCM, its description reports using RNA correlation when selecting probes for genes with multiple candidates. Treat associations from this profile as exploratory and use independent data to check them. [SKCM HM450 profile](https://www.cbioportal.org/api/molecular-profiles/skcm_tcga_pan_can_atlas_2018_methylation_hm450)
 
 Add `cna` with gene symbols to append gene-level GISTIC calls on the same sample rows.
 
@@ -1193,7 +1195,7 @@ subset(as.data.frame(links), element == "EH38E2925636",
 268 LOC124902502 No record        2                1          TRUE</code></pre>
 </details>
 
-`priority` is the RefSeq rank. `priority_gencode` gives the alternate rank when the candidate can be compared. `tss_sensitive` marks elements whose first-priority set differs across annotations. Candidates with recorded contacts share first priority. For other candidates, the rank uses distance from the element midpoint to the closest available TSS.
+`priority` is the RefSeq rank. `priority_gencode` gives the alternate rank when the candidate can be compared. `tss_sensitive` marks elements whose first-priority set differs across annotations. Candidates with recorded contacts share first priority. For other candidates, the rank uses distance from the element midpoint to the closest available TSS. In `summary(links)`, compare `refseq_basis` and `gencode_basis`. The `basis_changed` field also catches a switch from contact to distance when the first candidate is the same. Use `gencode_first_aligned` to compare names and `gencode_first` for the native GENCODE label.
 
 ```{r genlink-evidence, eval=FALSE}
 alternate <- attr(links, "gencode")

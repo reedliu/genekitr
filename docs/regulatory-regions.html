@@ -1738,8 +1738,12 @@ Show candidate genes and priorities
 candidate can be compared. <code>tss_sensitive</code> marks elements
 whose first-priority set differs across annotations. Candidates with
 recorded contacts share first priority. For other candidates, the rank
-uses distance from the element midpoint to the closest available
-TSS.</p>
+uses distance from the element midpoint to the closest available TSS. In
+<code>summary(links)</code>, compare <code>refseq_basis</code> and
+<code>gencode_basis</code>. The <code>basis_changed</code> field also
+catches a switch from contact to distance when the first candidate is
+the same. Use <code>gencode_first_aligned</code> to compare names and
+<code>gencode_first</code> for the native GENCODE label.</p>
 <div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>alternate <span class="ot">&lt;-</span> <span class="fu">attr</span>(links, <span class="st">&quot;gencode&quot;</span>)</span>
 <span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="fu">subset</span>(alternate, element <span class="sc">==</span> <span class="st">&quot;EH38E2925636&quot;</span>)</span>
 <span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="fu">subset</span>(<span class="fu">attr</span>(alternate, <span class="st">&quot;evidence&quot;</span>), element <span class="sc">==</span> <span class="st">&quot;EH38E2925636&quot;</span>)</span>

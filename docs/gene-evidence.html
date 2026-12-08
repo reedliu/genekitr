@@ -1584,7 +1584,7 @@ in each study and sample type. Use <code>x$evidence</code> for the full
 table and its <code>source_url</code> column, and
 <code>exportXlsx(x)</code> to share the evidence and details.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>context <span class="ot">&lt;-</span> <span class="fu">genContext</span>(<span class="st">&quot;TCF7L2&quot;</span>, <span class="at">atlas =</span> <span class="st">&quot;dev&quot;</span>, <span class="at">tissue =</span> <span class="st">&quot;occipital neocortex&quot;</span>)</span>
-<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">head</span>(context<span class="sc">$</span>atlas<span class="sc">$</span>dev<span class="sc">$</span>data)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>context<span class="sc">$</span>atlas<span class="sc">$</span>dev<span class="sc">$</span>data[<span class="fu">c</span>(<span class="st">&quot;group&quot;</span>, <span class="st">&quot;stage&quot;</span>, <span class="st">&quot;expression&quot;</span>, <span class="st">&quot;donors&quot;</span>)]</span>
 <span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="fu">genContext</span>(<span class="st">&quot;Mbp&quot;</span>, <span class="at">atlas =</span> <span class="st">&quot;dev&quot;</span>, <span class="at">org =</span> <span class="st">&quot;mouse&quot;</span>)</span>
 <span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co"># With fit from cellEnrich(), use genContext(fit, gene_id = &quot;7157&quot;).</span></span></code></pre></div>
 <p>For <code>cellEnrich()</code> input, inspect <code>coverage</code>
@@ -1650,11 +1650,18 @@ value.</p>
 <span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>                    <span class="at">tissue =</span> <span class="st">&quot;occipital neocortex&quot;</span>)</span>
 <span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>brain</span>
 <span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>brain<span class="sc">$</span>regulatory<span class="sc">$</span>candidates</span>
-<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>brain<span class="sc">$</span>regulatory<span class="sc">$</span>gencode</span></code></pre></div>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>brain<span class="sc">$</span>regulatory<span class="sc">$</span>gencode</span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>brain<span class="sc">$</span>regulatory<span class="sc">$</span>shared</span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a>brain<span class="sc">$</span>regulatory<span class="sc">$</span>models</span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="fu">exportXlsx</span>(brain, <span class="at">filename =</span> <span class="st">&quot;TCF7L2-evidence.xlsx&quot;</span>)</span></code></pre></div>
 <p>The fetal OPC contact row records genomic-coordinate evidence. The
-BrainSpan row reports RNA from a separate tissue atlas. Inspect both
-annotation tables to see whether the contact interval can support more
-than one candidate.</p>
+BrainSpan row reports RNA from a separate tissue atlas. For occipital
+neocortex, BrainSpan has one donor at 8 pcw and one at 9 pcw. Keep
+source region names when comparing coverage. The first query downloads
+about 62 MB and displays progress. The workbook includes both contact
+intervals and the other candidate in <code>contact_shared</code>. The
+<code>contact_models</code> worksheet gives the original annotation
+labels and their matching rule.</p>
 </div>
 </div>
 <div id="exportxlsx" class="section level2">

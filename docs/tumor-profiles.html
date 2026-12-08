@@ -1626,7 +1626,11 @@ exon and 5′ UTR of B2M.</p>
 <span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">subset</span>(x, sample_type <span class="sc">==</span> <span class="st">&quot;Metastatic&quot;</span> <span class="sc">&amp;</span> status <span class="sc">!=</span> <span class="st">&quot;not_profiled&quot;</span>)</span>
 <span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="fu">with</span>(m, <span class="fu">cor</span>(methylation_cg02823866, expression_CD274,</span>
 <span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>            <span class="at">method =</span> <span class="st">&quot;spearman&quot;</span>, <span class="at">use =</span> <span class="st">&quot;complete.obs&quot;</span>))</span></code></pre></div>
-<p>Columns beginning with <code>methylation_</code> give the source beta
+<p>In SKCM metastases there are 367 input samples. CD274 RNA and
+methylation are paired in 367 samples for cg02823866 and 366 for
+cg15837913. Requiring JAK1 mutation profiling reduces those counts to
+363 and 362, including samples with and without reported variants.
+Columns beginning with <code>methylation_</code> give the source beta
 values from 0 to 1. Missing measurements are <code>NA</code>. Check the
 probe annotation, sample type and patient duplication before computing
 an association. The source HM450 profile contains selected probes. In

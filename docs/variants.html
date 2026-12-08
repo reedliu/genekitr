@@ -2102,10 +2102,12 @@ Endoscopic improvement                         36.8%                6.0%
 Clinical remission risk difference    25.0 percentage points (95% CI 11.8 to 36.5)
 NCT06651281                           RECRUITING · not_posted</code></pre>
 </details>
-<p>A recruiting study can have a registry entry and an empty outcome
-table. The trials attribute retains the status and link. Save the result
-with <code>saveRDS()</code> to preserve the reported comparisons and
-source metadata. <a href="https://clinicaltrials.gov/study/NCT04996797?tab=results">ARTEMIS-UC
+<p>Both output modes explain an empty result in the console. For an
+endpoint that fails to match, check the suggested titles or list all
+outcomes. When results have yet to be posted, see
+<code>attr(x, &quot;trials&quot;)</code> for the registry link and query status.
+Save the result with <code>saveRDS()</code> to preserve the reported
+comparisons and source metadata. <a href="https://clinicaltrials.gov/study/NCT04996797?tab=results">ARTEMIS-UC
 registry</a> · <a href="https://clinicaltrials.gov/study/NCT06651281">Phase III
 registry</a></p>
 </div>

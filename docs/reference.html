@@ -2129,7 +2129,7 @@ in each study and sample type. Use <code>x$evidence</code> for the full
 table and its <code>source_url</code> column, and
 <code>exportXlsx(x)</code> to share the evidence and details.</p>
 <div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>context <span class="ot">&lt;-</span> <span class="fu">genContext</span>(<span class="st">&quot;TCF7L2&quot;</span>, <span class="at">atlas =</span> <span class="st">&quot;dev&quot;</span>, <span class="at">tissue =</span> <span class="st">&quot;occipital neocortex&quot;</span>)</span>
-<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a><span class="fu">head</span>(context<span class="sc">$</span>atlas<span class="sc">$</span>dev<span class="sc">$</span>data)</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>context<span class="sc">$</span>atlas<span class="sc">$</span>dev<span class="sc">$</span>data[<span class="fu">c</span>(<span class="st">&quot;group&quot;</span>, <span class="st">&quot;stage&quot;</span>, <span class="st">&quot;expression&quot;</span>, <span class="st">&quot;donors&quot;</span>)]</span>
 <span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a><span class="fu">genContext</span>(<span class="st">&quot;Mbp&quot;</span>, <span class="at">atlas =</span> <span class="st">&quot;dev&quot;</span>, <span class="at">org =</span> <span class="st">&quot;mouse&quot;</span>)</span>
 <span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a><span class="co"># With fit from cellEnrich(), use genContext(fit, gene_id = &quot;7157&quot;).</span></span></code></pre></div>
 <p>For <code>cellEnrich()</code> input, inspect <code>coverage</code>
@@ -2198,11 +2198,18 @@ in the developing brain</h3>
 <span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a>                    <span class="at">tissue =</span> <span class="st">&quot;occipital neocortex&quot;</span>)</span>
 <span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a>brain</span>
 <span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a>brain<span class="sc">$</span>regulatory<span class="sc">$</span>candidates</span>
-<span id="cb18-7"><a href="#cb18-7" tabindex="-1"></a>brain<span class="sc">$</span>regulatory<span class="sc">$</span>gencode</span></code></pre></div>
+<span id="cb18-7"><a href="#cb18-7" tabindex="-1"></a>brain<span class="sc">$</span>regulatory<span class="sc">$</span>gencode</span>
+<span id="cb18-8"><a href="#cb18-8" tabindex="-1"></a>brain<span class="sc">$</span>regulatory<span class="sc">$</span>shared</span>
+<span id="cb18-9"><a href="#cb18-9" tabindex="-1"></a>brain<span class="sc">$</span>regulatory<span class="sc">$</span>models</span>
+<span id="cb18-10"><a href="#cb18-10" tabindex="-1"></a><span class="fu">exportXlsx</span>(brain, <span class="at">filename =</span> <span class="st">&quot;TCF7L2-evidence.xlsx&quot;</span>)</span></code></pre></div>
 <p>The fetal OPC contact row records genomic-coordinate evidence. The
-BrainSpan row reports RNA from a separate tissue atlas. Inspect both
-annotation tables to see whether the contact interval can support more
-than one candidate.</p>
+BrainSpan row reports RNA from a separate tissue atlas. For occipital
+neocortex, BrainSpan has one donor at 8 pcw and one at 9 pcw. Keep
+source region names when comparing coverage. The first query downloads
+about 62 MB and displays progress. The workbook includes both contact
+intervals and the other candidate in <code>contact_shared</code>. The
+<code>contact_models</code> worksheet gives the original annotation
+labels and their matching rule.</p>
 </div>
 </div>
 <div id="genqtl" class="section level2" number="2.5">
@@ -2671,10 +2678,12 @@ Endoscopic improvement                         36.8%                6.0%
 Clinical remission risk difference    25.0 percentage points (95% CI 11.8 to 36.5)
 NCT06651281                           RECRUITING · not_posted</code></pre>
 </details>
-<p>A recruiting study can have a registry entry and an empty outcome
-table. The trials attribute retains the status and link. Save the result
-with <code>saveRDS()</code> to preserve the reported comparisons and
-source metadata. <a href="https://clinicaltrials.gov/study/NCT04996797?tab=results">ARTEMIS-UC
+<p>Both output modes explain an empty result in the console. For an
+endpoint that fails to match, check the suggested titles or list all
+outcomes. When results have yet to be posted, see
+<code>attr(x, &quot;trials&quot;)</code> for the registry link and query status.
+Save the result with <code>saveRDS()</code> to preserve the reported
+comparisons and source metadata. <a href="https://clinicaltrials.gov/study/NCT04996797?tab=results">ARTEMIS-UC
 registry</a> · <a href="https://clinicaltrials.gov/study/NCT06651281">Phase III
 registry</a></p>
 </div>
@@ -2754,7 +2763,11 @@ exon and 5′ UTR of B2M.</p>
 <span id="cb40-5"><a href="#cb40-5" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">subset</span>(x, sample_type <span class="sc">==</span> <span class="st">&quot;Metastatic&quot;</span> <span class="sc">&amp;</span> status <span class="sc">!=</span> <span class="st">&quot;not_profiled&quot;</span>)</span>
 <span id="cb40-6"><a href="#cb40-6" tabindex="-1"></a><span class="fu">with</span>(m, <span class="fu">cor</span>(methylation_cg02823866, expression_CD274,</span>
 <span id="cb40-7"><a href="#cb40-7" tabindex="-1"></a>            <span class="at">method =</span> <span class="st">&quot;spearman&quot;</span>, <span class="at">use =</span> <span class="st">&quot;complete.obs&quot;</span>))</span></code></pre></div>
-<p>Columns beginning with <code>methylation_</code> give the source beta
+<p>In SKCM metastases there are 367 input samples. CD274 RNA and
+methylation are paired in 367 samples for cg02823866 and 366 for
+cg15837913. Requiring JAK1 mutation profiling reduces those counts to
+363 and 362, including samples with and without reported variants.
+Columns beginning with <code>methylation_</code> give the source beta
 values from 0 to 1. Missing measurements are <code>NA</code>. Check the
 probe annotation, sample type and patient duplication before computing
 an association. The source HM450 profile contains selected probes. In
@@ -3161,8 +3174,12 @@ Show candidate genes and priorities
 candidate can be compared. <code>tss_sensitive</code> marks elements
 whose first-priority set differs across annotations. Candidates with
 recorded contacts share first priority. For other candidates, the rank
-uses distance from the element midpoint to the closest available
-TSS.</p>
+uses distance from the element midpoint to the closest available TSS. In
+<code>summary(links)</code>, compare <code>refseq_basis</code> and
+<code>gencode_basis</code>. The <code>basis_changed</code> field also
+catches a switch from contact to distance when the first candidate is
+the same. Use <code>gencode_first_aligned</code> to compare names and
+<code>gencode_first</code> for the native GENCODE label.</p>
 <div class="sourceCode" id="cb60"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" tabindex="-1"></a>alternate <span class="ot">&lt;-</span> <span class="fu">attr</span>(links, <span class="st">&quot;gencode&quot;</span>)</span>
 <span id="cb60-2"><a href="#cb60-2" tabindex="-1"></a><span class="fu">subset</span>(alternate, element <span class="sc">==</span> <span class="st">&quot;EH38E2925636&quot;</span>)</span>
 <span id="cb60-3"><a href="#cb60-3" tabindex="-1"></a><span class="fu">subset</span>(<span class="fu">attr</span>(alternate, <span class="st">&quot;evidence&quot;</span>), element <span class="sc">==</span> <span class="st">&quot;EH38E2925636&quot;</span>)</span>
