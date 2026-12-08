@@ -13,7 +13,8 @@
 #'   cancer types. A cBioPortal PanCancer Atlas study ID selects that profile.
 #'   Use \code{listStudies()} for human cancer names and codes.
 #'   For mouse tumors, supply model names such as \code{"MC38"} or
-#'   \code{c("MC38", "CT26")}.
+#'   \code{c("MC38", "CT26")}. Browse with
+#'   \code{listStudies(source = "mouse_tumor")}.
 #' @param tissue Optional GTEx tissue, developmental brain region or fetal organ.
 #'   Names ignore case and accept unique partial matches. Use
 #'   \code{listBiosamples(source = "gtex")} to see GTEx tissue names.
@@ -86,7 +87,7 @@
 #'   subtracts the TCGA normal median from the tumor median. \code{paired_delta}
 #'   summarizes within-donor differences. For Toil, \code{gtex_delta} uses the
 #'   matched GTEx tissue. Counts below ten indicate sparse groups.
-#' @seealso \code{\link{plotExpr}()}, \code{\link{listBiosamples}()}
+#' @seealso \code{\link{plotExpr}()}, \code{\link{listBiosamples}()}, \code{\link{listStudies}()}
 #'   \cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#genexpr}{Online function guide}
 #' @export
@@ -149,7 +150,7 @@ exprAtlasPlan <- function(atlas, study, tissue, org, cell) {
   if (org == "mouse" && !is.null(study) &&
       (!"tumor" %in% atlas || !is.character(study) || !length(study) ||
        anyNA(study) || any(!nzchar(trimws(study))))) {
-    stop("Use 'study' with the mouse tumor atlas and supply model names such as \"MC38\".",
+    stop("Use 'study' with the mouse tumor atlas. Run listStudies(source = 'mouse_tumor') for model names.",
          call. = FALSE)
   }
   if ("toil" %in% providers && isExprPortalStudy(study)) {

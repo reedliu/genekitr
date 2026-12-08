@@ -4,27 +4,32 @@
 \alias{transProbe}
 \title{Map microarray probes to gene IDs}
 \usage{
-transProbe(id, transTo, org = "human", platform = NULL)
+transProbe(id = NULL, transTo, org = "human", platform = NULL)
 }
 \arguments{
-\item{id}{probe ids.}
+\item{id}{Probe IDs. Omit to list platform IDs for the selected species.}
 
 \item{transTo}{Transform to what type. User could select one or more from
 "symbol", "entrez", "ensembl" or "uniprot."}
 
 \item{org}{Species. Use \code{human}, \code{mouse} or \code{rat}.}
 
-\item{platform}{Probe platform. If NULL, program will detect automatically.}
+\item{platform}{Probe platform ID. Omit to detect the platform, or copy an
+ID from the \code{platform} column of \code{transProbe(org = ...)}.}
 }
 \value{
 A data frame with the probe ID and requested gene identifier columns. Use the
   probe column to join the mapping back to the original expression table.
+  With no probe IDs supplied, returns one row per platform. The human
+  platform catalog is included in the package. Mouse and rat lookups need
+  an available species probe reference.
 }
 \description{
 Convert probe identifiers before joining expression data to gene annotations.
 }
 \examples{
 \donttest{
+transProbe(org = "human")
 transProbe(c("202763_at", "201746_at"), "symbol", org = "human")
 }
 }

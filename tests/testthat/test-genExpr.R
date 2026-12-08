@@ -350,7 +350,12 @@ test_that("mouse tumor and immune lookups keep the sample groups and units", {
   selected <- genExpr("Spp1", "tumor", study = "a", org = "mouse")
   expect_identical(selected$group, rep("A", 3L))
   expect_message(genExpr("Spp1", "tumor", study = "missing", org = "mouse"),
-                 "Available mouse tumor models", fixed = TRUE)
+                 "listStudies(source = 'mouse_tumor')", fixed = TRUE)
+  models <- listStudies(source = "mouse_tumor")
+  expect_equal(models$study, c("A", "B"))
+  expect_identical(listStudies("a", source = "mouse_tumor")$study, "A")
+  expect_equal(genExpr("Spp1", "tumor", study = models$study, org = "mouse"),
+               genExpr("Spp1", "tumor", org = "mouse"))
   expect_identical(genExpr("Spp1", org = "mouse", output = "status")$atlas, "immune")
   expect_error(genExpr("Spp1", "tcga", org = "mouse"))
 })

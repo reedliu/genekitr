@@ -23,7 +23,8 @@ genSurv(
 \item{data}{Optional table with one row per independent patient.}
 
 \item{value, time, event}{Column names for the measurement, follow-up time
-and event (0 censored, 1 event) when supplying \code{data}.}
+and event (0 censored, 1 event) when supplying \code{data}.
+Use \code{names(data)} to inspect the column names.}
 
 \item{unit}{Follow-up time unit for supplied data. TCGA uses months.}
 

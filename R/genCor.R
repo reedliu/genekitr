@@ -8,7 +8,8 @@
 #'   Tables with a \code{patient} column must use distinct patient IDs among
 #'   the complete pairs within each group. Select one gene from a long-form
 #'   source table. Use `by = "sample_type"` for multiple sample types.
-#' @param x,y Names of the two measurement columns when supplying \code{data}.
+#' @param x,y Names of the two numeric measurement columns in \code{data}.
+#'   Use \code{names(data)} to inspect the column names.
 #' @param method Use \code{"spearman"} (default) or \code{"pearson"}.
 #' @param by Optional grouping column in \code{data}. Each group is analyzed
 #'   separately. Rows with a missing group are counted in \code{missing_group}.
@@ -61,7 +62,8 @@ genCor <- function(id = NULL, study = "LUAD", data = NULL, x = NULL, y = NULL,
   }
   if (!is.character(x) || !is.character(y) || length(x) != 1L ||
       length(y) != 1L || identical(x, y)) {
-    stop("Choose two distinct measurement columns with 'x' and 'y'.", call. = FALSE)
+    stop("Choose two distinct measurement columns with 'x' and 'y'.",
+         choiceExamples(names(data)), " Run names(data) for all column names.", call. = FALSE)
   }
   proNumericColumns(data, c(x, y))
   gene <- unique(data[["gene"]])
@@ -119,7 +121,8 @@ proCorGrouped <- function(data, x, y, method, by, adjust, boot, gene, source) {
   if (!is.null(by)) {
     if (!is.character(by) || length(by) != 1L || is.na(by) || !by %in% names(data) ||
         !is.atomic(data[[by]]) || !is.null(dim(data[[by]]))) {
-      stop("'by' must name one grouping column in 'data'.", call. = FALSE)
+      stop("'by' must name one grouping column in 'data'.",
+           choiceExamples(names(data)), " Run names(data) for all column names.", call. = FALSE)
     }
     group <- trimws(as.character(data[[by]]))
   }

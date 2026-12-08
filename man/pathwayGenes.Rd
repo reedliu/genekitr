@@ -10,7 +10,9 @@ pathwayGenes(fit, term_id, gene_id = NULL, group = NULL)
 \item{fit}{Result from \code{cellEnrich()}, \code{compareGSEA()},
 \code{compareORA()}, \code{genORA()}, \code{genGSEA()} or \code{importFGSEA()}.}
 
-\item{term_id}{Exact term ID in the collection.}
+\item{term_id}{Exact term ID in the collection. For reported terms, see
+\code{fit$results$term_id} in grouped fits, \code{fit$gsea_df$ID} in single
+GSEA fits, or \code{fit$ID} in \code{genORA()} tables.}
 
 \item{gene_id}{Optional gene IDs in the analysis namespace. By default,
 return the full membership of the term.}

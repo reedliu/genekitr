@@ -11,7 +11,8 @@ regEvidence(x, gene, regulator)
 
 \item{gene}{The responding gene.}
 
-\item{regulator}{The candidate regulator.}
+\item{regulator}{The candidate regulator. See \code{unique(x[c("gene", "regulator")])}
+for the available pairs.}
 }
 \value{
 A data frame of experiments and literature references. Experiment

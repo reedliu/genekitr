@@ -13,7 +13,8 @@
 #' @param study Cancer codes such as \code{"SKCM"} for Xena TCGA or Toil,
 #'   or mouse tumor models such as \code{"MC38"}. Supply a full cBioPortal
 #'   PanCancer Atlas study ID for sample-level RSEM. For legacy TCGA calls
-#'   with omitted study, see Details.
+#'   with omitted study, see Details. Browse human names or codes with
+#'   \code{listStudies()}, or mouse models with \code{listStudies(source = "mouse_tumor")}.
 #' @param literature Optional disease or model phrases to pass to
 #'   \code{getPubmed(evidence = TRUE)}. Use a symbol or a gene resolved by an atlas.
 #' @param tissue GTEx tissue, developmental region or fetal organ, as in
@@ -114,6 +115,9 @@ genContext <- function(fit = NULL, gene_id, atlas = NULL,
   }
   contextSampleInput(variants, org, "variants")
   contextSampleInput(protein, org, "protein")
+  if (org == "human" && !is.null(study) && any(atlas %in% c("tcga", "toil", "tumor"))) {
+    study <- studyCodes(study)
+  }
   plan <- if (length(atlas)) exprAtlasPlan(atlas, study, tissue, org, cell)
   if (missing(study) && org == "human" && "tcga" %in% plan$atlas && !"toil" %in% plan$atlas) {
     study <- "brca_tcga_pan_can_atlas_2018"

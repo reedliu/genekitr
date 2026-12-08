@@ -13,7 +13,7 @@ genMutEffect(x, expr = NULL, group = "consequence", boot = 1000L)
 
 \item{group}{Use `"consequence"` (requires `classify = TRUE`),
 `"status"` for pooled mutations, or a copy-number column such as
-`"cna_ERBB2"`.}
+`"cna_ERBB2"`. Use `names(x)` to see the columns in the sample table.}
 
 \item{boot}{Bootstrap resamples for the 95 percent interval. Use
 `set.seed()` to reproduce it.}

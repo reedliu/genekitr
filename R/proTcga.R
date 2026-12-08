@@ -29,9 +29,15 @@ proTcgaRna <- function(id, study) {
 }
 
 proNumericColumns <- function(data, columns) {
-  if (!is.data.frame(data) || !is.character(columns) || anyNA(columns) ||
-      any(!columns %in% names(data)) ||
-      !all(vapply(data[columns], function(x) is.numeric(x) && !is.complex(x) && is.null(dim(x)), logical(1L)))) {
-    stop("Supply a data frame with the requested numeric columns.", call. = FALSE)
+  if (!is.data.frame(data) || !is.character(columns)) {
+    stop("Supply a data frame and the names of its numeric columns.", call. = FALSE)
+  }
+  numeric <- names(data)[vapply(data, function(x) {
+    is.numeric(x) && !is.complex(x) && is.null(dim(x))
+  }, logical(1L))]
+  invalid <- setdiff(columns, numeric)
+  if (length(invalid)) {
+    stop("Unavailable or nonnumeric column(s): ", toString(invalid), ".",
+         choiceExamples(numeric), " Run names(data) for all column names.", call. = FALSE)
   }
 }

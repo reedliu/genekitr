@@ -76,7 +76,8 @@ mutRnaGene <- function(x, expr) {
   columns <- sub("^expression_", "", grep("^expression_", names(x), value = TRUE))
   if (is.null(expr) && length(columns) == 1L) expr <- columns
   if (!is.character(expr) || length(expr) != 1L || is.na(expr) || !toupper(expr) %in% toupper(columns)) {
-    stop("Choose an RNA gene from the expression columns with 'expr'.", call. = FALSE)
+    stop("Choose an RNA gene from the expression columns with 'expr'.",
+         choiceExamples(columns), " Use expr in genMut() to request more RNA genes.", call. = FALSE)
   }
   columns[match(toupper(expr), toupper(columns))]
 }

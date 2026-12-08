@@ -4,7 +4,7 @@
 #' @param expr RNA gene to compare. Defaults to the only RNA column.
 #' @param group Use `"consequence"` (requires `classify = TRUE`),
 #'   `"status"` for pooled mutations, or a copy-number column such as
-#'   `"cna_ERBB2"`.
+#'   `"cna_ERBB2"`. Use `names(x)` to see the columns in the sample table.
 #' @param boot Bootstrap resamples for the 95 percent interval. Use
 #'   `set.seed()` to reproduce it.
 #' @return A data frame with sample type, group, patient count, median,
@@ -35,10 +35,10 @@ genMutEffect <- function(x, expr = NULL, group = "consequence", boot = 1000L) {
   if (!is.data.frame(x) || !nrow(x) || !all(keys %in% names(x)) || length(unique(x$gene)) != 1L) {
     stop("Supply a sample table from genMut() for one variant gene.", call. = FALSE)
   }
-  if (!is.character(group) || length(group) != 1L || is.na(group) ||
-      !grepl("^(consequence|status|cna_.+)$", group) || !group %in% names(x)) {
-    stop("Choose 'consequence' with classify = TRUE, 'status', or an available 'cna_' column.",
-         call. = FALSE)
+  groups <- grep("^(consequence|status|cna_.+)$", names(x), value = TRUE)
+  if (!is.character(group) || length(group) != 1L || is.na(group) || !group %in% groups) {
+    stop("Choose a 'group' column from the sample table.", choiceExamples(groups),
+         " Use classify = TRUE in genMut() to add 'consequence'.", call. = FALSE)
   }
   if (!is.numeric(boot) || is.complex(boot) || length(boot) != 1L || !is.finite(boot) ||
       boot < 100 || boot > .Machine$integer.max || boot %% 1 != 0) {

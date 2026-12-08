@@ -41,7 +41,8 @@ and the questions each answers.}
 cancer types. A cBioPortal PanCancer Atlas study ID selects that profile.
 Use \code{listStudies()} for human cancer names and codes.
 For mouse tumors, supply model names such as \code{"MC38"} or
-\code{c("MC38", "CT26")}.}
+\code{c("MC38", "CT26")}. Browse with
+\code{listStudies(source = "mouse_tumor")}.}
 
 \item{tissue}{Optional GTEx tissue, developmental brain region or fetal organ.
 Names ignore case and accept unique partial matches. Use
@@ -147,7 +148,7 @@ genExpr("TFAP2A", study = "LUAD", output = "full")
 }
 }
 \seealso{
-\code{\link{plotExpr}()}, \code{\link{listBiosamples}()}
+\code{\link{plotExpr}()}, \code{\link{listBiosamples}()}, \code{\link{listStudies}()}
   \cr
   \href{https://reedliu.github.io/genekitr/reference.html#genexpr}{Online function guide}
 }

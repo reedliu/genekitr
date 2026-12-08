@@ -5,7 +5,8 @@
 #'
 #' @param x A data frame returned by \code{genReg()}.
 #' @param gene The responding gene.
-#' @param regulator The candidate regulator.
+#' @param regulator The candidate regulator. See \code{unique(x[c("gene", "regulator")])}
+#'   for the available pairs.
 #' @return A data frame of experiments and literature references. Experiment
 #'   rows include expression changes and links to original studies when known.
 #'   Online queries fill missing study PMIDs from GEO when available.
@@ -37,7 +38,12 @@ regEvidence <- function(x, gene, regulator) {
   regulator <- toupper(trimws(regulator))
   matches <- toupper(x$gene) == gene & toupper(x$regulator) == regulator
   selected <- x[which(matches), , drop = FALSE]
-  if (!nrow(selected)) stop("Choose a gene and regulator pair from the result.", call. = FALSE)
+  if (!nrow(selected)) {
+    candidates <- x$regulator[which(toupper(x$gene) == gene)]
+    hint <- if (length(candidates)) paste0(" Regulators for ", gene, ".", choiceExamples(candidates))
+    stop("Choose a gene and regulator pair from the result.", hint,
+         ' Run unique(x[c("gene", "regulator")]) for all pairs.', call. = FALSE)
+  }
 
   upstream <- identical(info$direction, "upstream") || "upstream" %in% selected$direction
   species <- if (is.null(info$species)) "human" else info$species

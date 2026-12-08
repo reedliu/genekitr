@@ -1,18 +1,22 @@
-exprMouseTumor <- function(ids, study = NULL) {
-  table <- utils::read.delim(exprArchive("mouse_tumor"), check.names = FALSE, quote = "")
-  samples <- setdiff(names(table), c("GeneID", "gene_short_name"))
-  if (!all(c("GeneID", "gene_short_name") %in% names(table)) ||
+exprMouseTumorModels <- function(columns) {
+  samples <- setdiff(columns, c("GeneID", "gene_short_name"))
+  if (!all(c("GeneID", "gene_short_name") %in% columns) ||
       !length(samples) || any(!grepl("^.+-(Base|NT|LEN)-[0-9]+$", samples)) ||
-      anyDuplicated(names(table))) {
+      anyDuplicated(columns)) {
     stop("The mouse tumor TPM fields have changed.", call. = FALSE)
   }
-  model <- sub("-(Base|NT|LEN)-[0-9]+$", "", samples)
+  stats::setNames(sub("-(Base|NT|LEN)-[0-9]+$", "", samples), samples)
+}
+
+exprMouseTumor <- function(ids, study = NULL) {
+  table <- utils::read.delim(exprArchive("mouse_tumor"), check.names = FALSE, quote = "")
+  model <- exprMouseTumorModels(names(table))
+  samples <- names(model)
+  model <- unname(model)
   if (!is.null(study)) {
-    selected <- unique(toupper(trimws(study)))
-    if (any(!selected %in% toupper(model))) {
-      stop("Available mouse tumor models: ", toString(sort(unique(model))), ".", call. = FALSE)
-    }
-    keep <- toupper(model) %in% selected
+    selected <- biosampleMatch(study, sort(unique(model)), "mouse tumor model",
+                               "listStudies(source = 'mouse_tumor')")
+    keep <- model %in% selected
     samples <- samples[keep]
     model <- model[keep]
   }

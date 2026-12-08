@@ -4,7 +4,9 @@
 #' it contributed to the reported result.
 #' @param fit Result from \code{cellEnrich()}, \code{compareGSEA()},
 #'   \code{compareORA()}, \code{genORA()}, \code{genGSEA()} or \code{importFGSEA()}.
-#' @param term_id Exact term ID in the collection.
+#' @param term_id Exact term ID in the collection. For reported terms, see
+#'   \code{fit$results$term_id} in grouped fits, \code{fit$gsea_df$ID} in single
+#'   GSEA fits, or \code{fit$ID} in \code{genORA()} tables.
 #' @param gene_id Optional gene IDs in the analysis namespace. By default,
 #'   return the full membership of the term.
 #' @param group Optional group names. The default includes all fitted groups.
@@ -59,7 +61,12 @@ pathwayGenes <- function(fit, term_id, gene_id = NULL, group = NULL) {
     stop("Supply a supported result with its gene sets. See ?pathwayGenes.", call. = FALSE)
   }
   members <- unique(as.character(sets[[2L]][which(sets[[1L]] == term_id)]))
-  if (!length(members)) stop("Choose a term ID from the fitted gene sets.", call. = FALSE)
+  if (!length(members)) {
+    reported <- if (single) fit$gsea_df$ID else fit$results$term_id
+    guide <- if (single) "fit$gsea_df$ID" else "fit$results$term_id"
+    stop("Choose a term ID from the fitted gene sets.", choiceExamples(as.character(reported)),
+         " See ", guide, " for result IDs.", call. = FALSE)
+  }
   genes <- if (is.null(gene_id)) members else unique(trimws(as.character(gene_id)))
   if (single) {
     rank_vectors <- list(all = stats::setNames(fit$genelist[[2L]], fit$genelist[[1L]]))
@@ -139,7 +146,10 @@ pathwayGenes <- function(fit, term_id, gene_id = NULL, group = NULL) {
 
 oraPathwayGenes <- function(fit, input, term_id, gene_id, group) {
   members <- input$pathways[[term_id]]
-  if (!length(members)) stop("Choose a pathway reported by genORA().", call. = FALSE)
+  if (!length(members)) {
+    stop("Choose a pathway reported by genORA().", choiceExamples(as.character(fit$ID)),
+         " See fit$ID for reported terms.", call. = FALSE)
+  }
   genes <- if (is.null(gene_id)) members else unique(trimws(as.character(gene_id)))
   groups <- if (is.null(group)) names(input$foregrounds) else unique(group)
   if (!is.character(groups) || !length(groups) || anyNA(groups) ||

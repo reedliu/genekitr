@@ -5,6 +5,7 @@
 #' @param data Optional table with one row per independent patient.
 #' @param value,time,event Column names for the measurement, follow-up time
 #'   and event (0 censored, 1 event) when supplying \code{data}.
+#'   Use \code{names(data)} to inspect the column names.
 #' @param unit Follow-up time unit for supplied data. TCGA uses months.
 #' @param cutoff Optional fixed cutoff on the measurement scale. The default
 #'   uses the median of eligible patients. Values equal to the cutoff join

@@ -1,10 +1,13 @@
-#' Find cancer study codes by name
+#' Find cancer study codes and mouse tumor models
 #'
 #' @param query Optional cancer name, text fragment, study code or ID.
 #' @param source Use \code{"tcga"} for TCGA cancer codes or \code{"cptac"} for
 #'   the sample-level protein cohorts supported by \code{genProt()}.
+#'   Use \code{"mouse_tumor"} for the models accepted by mouse \code{genExpr()}.
 #' @return A data frame with \code{study} for use in the analysis function,
-#'   the cancer name. The CPTAC table also provides cBioPortal study IDs.
+#'   and the study or model name. The CPTAC table also provides cBioPortal
+#'   study IDs. The mouse catalog reads the header of the expression atlas
+#'   and caches that atlas on first use.
 #' @details TCGA codes describe the disease catalog. Sample and assay coverage
 #'   depends on the dataset selected by the analysis.
 #'   For example, \code{listStudies("lung")} returns LUAD and LUSC. Pass the
@@ -14,12 +17,21 @@
 #' @examples
 #' listStudies("lung")
 #' listStudies(source = "cptac")
+#' \dontrun{
+#' listStudies(source = "mouse_tumor")
+#' }
 #' @export
-listStudies <- function(query = NULL, source = c("tcga", "cptac")) {
+listStudies <- function(query = NULL, source = c("tcga", "cptac", "mouse_tumor")) {
   source <- match.arg(source)
-  codes <- if (source == "tcga") names(exprToilDiseases) else names(protCptacStudies)
-  catalog <- data.frame(study = codes, name = unname(exprToilDiseases[codes]))
-  if (source == "cptac") catalog$study_id <- unname(protCptacStudies)
+  if (source == "mouse_tumor") {
+    models <- exprMouseTumorModels(names(exprBiosampleHeader("mouse_tumor", "\t")))
+    codes <- sort(unique(models))
+    catalog <- data.frame(study = codes, name = codes)
+  } else {
+    codes <- if (source == "tcga") names(exprToilDiseases) else names(protCptacStudies)
+    catalog <- data.frame(study = codes, name = unname(exprToilDiseases[codes]))
+    if (source == "cptac") catalog$study_id <- unname(protCptacStudies)
+  }
   if (is.null(query)) return(catalog)
   query <- disInput(query, "query")
   keys <- biosampleKey(do.call(paste, catalog))

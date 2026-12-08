@@ -26,7 +26,8 @@ Tables with a \code{patient} column must use distinct patient IDs among
 the complete pairs within each group. Select one gene from a long-form
 source table. Use `by = "sample_type"` for multiple sample types.}
 
-\item{x, y}{Names of the two measurement columns when supplying \code{data}.}
+\item{x, y}{Names of the two numeric measurement columns in \code{data}.
+Use \code{names(data)} to inspect the column names.}
 
 \item{method}{Use \code{"spearman"} (default) or \code{"pearson"}.}
 

@@ -55,7 +55,9 @@ pathwayReg <- function(fit, term_id, regulator, cell = NULL, group = NULL,
     stop("Supply one biosample name.", call. = FALSE)
   }
   genes <- pathwayGenes(fit, term_id, group = group)
-  if (length(unique(genes$group)) != 1L) stop("Choose one analysis group in 'group'.", call. = FALSE)
+  if (length(unique(genes$group)) != 1L) {
+    stop("Choose one analysis group in 'group'.", choiceExamples(genes$group), call. = FALSE)
+  }
   if (anyDuplicated(genes$gene_id)) genes <- genes[!duplicated(genes$gene_id), , drop = FALSE]
   reference <- if ("log2fc" %in% names(genes)) "log2fc" else "score"
   if (!reference %in% names(genes)) {

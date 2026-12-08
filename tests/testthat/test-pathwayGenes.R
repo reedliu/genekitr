@@ -12,6 +12,7 @@ test_that("pathway tracing distinguishes input, membership and contribution", {
   expect_identical(x$log2fc, c(2, -1, 0.5, NA))
   expect_identical(x$p_value, c(.001, .02, .4, NA))
   expect_equal(x$input_status[4], "absent_from_input")
+  expect_error(pathwayGenes(fit, "unknown"), "Choices include.*T1.*fit\\$results\\$term_id")
 
   legacy <- fit
   legacy$row_audit$log2fc <- NULL

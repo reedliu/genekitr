@@ -2,22 +2,25 @@
 % Please edit documentation in R/listStudies.R
 \name{listStudies}
 \alias{listStudies}
-\title{Find cancer study codes by name}
+\title{Find cancer study codes and mouse tumor models}
 \usage{
-listStudies(query = NULL, source = c("tcga", "cptac"))
+listStudies(query = NULL, source = c("tcga", "cptac", "mouse_tumor"))
 }
 \arguments{
 \item{query}{Optional cancer name, text fragment, study code or ID.}
 
 \item{source}{Use \code{"tcga"} for TCGA cancer codes or \code{"cptac"} for
-the sample-level protein cohorts supported by \code{genProt()}.}
+the sample-level protein cohorts supported by \code{genProt()}.
+Use \code{"mouse_tumor"} for the models accepted by mouse \code{genExpr()}.}
 }
 \value{
 A data frame with \code{study} for use in the analysis function,
-  the cancer name. The CPTAC table also provides cBioPortal study IDs.
+  and the study or model name. The CPTAC table also provides cBioPortal
+  study IDs. The mouse catalog reads the header of the expression atlas
+  and caches that atlas on first use.
 }
 \description{
-Find cancer study codes by name
+Find cancer study codes and mouse tumor models
 }
 \details{
 TCGA codes describe the disease catalog. Sample and assay coverage
@@ -28,6 +31,9 @@ TCGA codes describe the disease catalog. Sample and assay coverage
 \examples{
 listStudies("lung")
 listStudies(source = "cptac")
+\dontrun{
+listStudies(source = "mouse_tumor")
+}
 }
 \seealso{
 \code{\link{listBiosamples}()}, \code{\link{genExpr}()}, \code{\link{genProt}()}\cr

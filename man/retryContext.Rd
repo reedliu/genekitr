@@ -10,7 +10,8 @@ retryContext(x, source = NULL)
 \item{x}{A result from \code{genContext()}.}
 
 \item{source}{Optional atlas names or \code{"PubMed"}. By default, retry
-all unavailable atlas and literature queries.}
+all unavailable atlas and literature queries. Read \code{x$problems$source}
+to find the labels of unavailable sources.}
 }
 \value{
 An updated gene context. Successful measurements and local

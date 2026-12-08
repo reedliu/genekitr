@@ -2,7 +2,8 @@
 #'
 #' @param x A result from \code{genContext()}.
 #' @param source Optional atlas names or \code{"PubMed"}. By default, retry
-#'   all unavailable atlas and literature queries.
+#'   all unavailable atlas and literature queries. Read \code{x$problems$source}
+#'   to find the labels of unavailable sources.
 #' @return An updated gene context. Successful measurements and local
 #'   evidence are retained. Remaining source or ID issues stay in
 #'   \code{$problems}.
@@ -15,7 +16,8 @@ retryContext <- function(x, source = NULL) {
   }
   allowed <- c(request$plan$atlas, if (length(request$literature)) "PubMed")
   if (!is.null(source) && (!is.character(source) || anyNA(source) || any(!source %in% allowed))) {
-    stop("Choose a source from the original atlas or PubMed query.", call. = FALSE)
+    stop("Choose a source from the original atlas or PubMed query.",
+         choiceExamples(allowed), " See x$problems for failed lookups.", call. = FALSE)
   }
   failed <- intersect(source %||% allowed, x$problems$source)
   if (!length(failed)) return(x)

@@ -1,11 +1,12 @@
 #' Map microarray probes to gene IDs
 #'
 #' Convert probe identifiers before joining expression data to gene annotations.
-#' @param id probe ids.
+#' @param id Probe IDs. Omit to list platform IDs for the selected species.
 #' @param transTo Transform to what type. User could select one or more from
 #' "symbol", "entrez", "ensembl" or "uniprot."
 #' @param org Species. Use \code{human}, \code{mouse} or \code{rat}.
-#' @param platform Probe platform. If NULL, program will detect automatically.
+#' @param platform Probe platform ID. Omit to detect the platform, or copy an
+#'   ID from the \code{platform} column of \code{transProbe(org = ...)}.
 #'
 #' @importFrom dplyr all_of filter select relocate everything pull rename group_by full_join distinct
 #' @importFrom tidyr separate_rows fill
@@ -13,19 +14,37 @@
 #'
 #' @return A data frame with the probe ID and requested gene identifier columns. Use the
 #'   probe column to join the mapping back to the original expression table.
+#'   With no probe IDs supplied, returns one row per platform. The human
+#'   platform catalog is included in the package. Mouse and rat lookups need
+#'   an available species probe reference.
 #' @seealso \href{https://reedliu.github.io/genekitr/reference.html#transprobe}{Online function guide}
 #' @export
 #' @examples
 #' \donttest{
+#' transProbe(org = "human")
 #' transProbe(c("202763_at", "201746_at"), "symbol", org = "human")
 #' }
 
-transProbe <- function(id,
+transProbe <- function(id = NULL,
                        transTo,
                        org = "human",
                        platform = NULL) {
 
   #--- args ---#
+  if (org %in% c("hg", "human", "hsa", "hs")) org <- "hsapiens"
+  if (org %in% c("mm", "mouse")) org <- "mmusculus"
+  if (org %in% c("rn", "rat")) org <- "rnorvegicus"
+
+  if (is.null(id)) {
+    if (identical(org, "hsapiens")) {
+      platforms <- hsapiens_probe_data()$Platform
+      rm(hsapiens_probe_platform, envir = .genekitrEnv)
+      return(data.frame(platform = unique(as.character(platforms))))
+    }
+    probe_dat <- probAnno(org)
+    return(data.frame(platform = setdiff(names(probe_dat), "ensembl")))
+  }
+
   transTo <- sapply(tolower(transTo), function(x) {
     if (grepl(x, "entrezid")) x <- "entrezid"
     if (grepl(x, "ensemblid")) x <- "ensembl"
@@ -38,26 +57,22 @@ transProbe <- function(id,
     stop("\nChoose 'transTo' argument from: \nsymbol | entrezid | ensembl | uniprot")
   }
 
-  if (org == "hg" | org == "human" | org == "hsa" | org == "hs") org <- "hsapiens"
-  if (org == "mm" | org == "mouse") org <- "mmusculus"
-  if (org == "rn" | org == "rat") org <- "rnorvegicus"
-
-  #--- codes ---#
   probe_dat <- probAnno(org)
+  platforms <- setdiff(names(probe_dat), "ensembl")
+  guide <- paste0("transProbe(org = '", org, "')")
 
   # get platform
   if (is.null(platform)) {
-    platform <- which.max(apply(probe_dat, 2, function(x) {
+    platform <- which.max(apply(probe_dat[platforms], 2, function(x) {
       sum(id %in% x)
     })) %>% names()
-    message(paste0(
-      "Genekitr assumes probe ids derive from: ", platform,
-      "\nIf not, please specify the platform from `genekitr::", org, "_probe_platform`..."
-    ))
-  } else if (!tolower(platform) %in% colnames(probe_dat)) {
-    stop(paste0("Please select platform from `genekitr::", org, "_probe_platform`"))
+    message("Detected probe platform: ", platform, ". Run ", guide, " for platform IDs.")
   } else {
-    platform <- tolower(platform)
+    platform <- disInput(platform, "platform")
+    if (length(platform) != 1L) {
+      stop("Choose one platform ID. Run ", guide, " for platform IDs.", call. = FALSE)
+    }
+    platform <- biosampleMatch(platform, platforms, "probe platform", guide)
   }
 
   # first get ensembl probe data

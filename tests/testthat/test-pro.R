@@ -8,6 +8,7 @@ test_that("correlation retains only complete independent pairs", {
   expect_equal(c(x$summary$lower, x$summary$upper), as.numeric(ref$conf.int))
   expect_equal(x$data$sample, d$sample[1:4])
   expect_equal(x$summary$excluded, 1)
+  expect_error(genCor(data = d, x = "rnaa", y = "protein"), "rnaa.*Choices include.*rna.*protein")
   expect_s3_class(plotCor(x), "ggplot")
   d$patient[2] <- "A"
   expect_error(genCor(data = d, x = "rna", y = "protein"), "unique.*patient")
@@ -56,6 +57,7 @@ test_that("survival preserves tie assignment, exclusions and risk counts", {
                   event = c(0, 1, 1, 0, 1, 1, 0, 1, 1))
   s <- genSurv(data = d)
   expect_equal(s$cutoff, 4)
+  expect_error(genSurv(data = d, time = "followup"), "followup.*Choices include.*time.*event")
   expect_equal(s$summary$n, c(5, 3))
   expect_equal(s$summary$events, c(3, 2))
   expect_equal(s$excluded, 1)
