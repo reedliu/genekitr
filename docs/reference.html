@@ -2254,7 +2254,11 @@ gene–disease associations in large cohorts</h2>
 studies have reported. Open Targets provides gene-burden results from
 Genebass, AstraZeneca PheWAS, FinnGen and other projects. Install the
 optional reader once. The first query downloads and caches the
-approximate 4 MB release file.</p>
+approximately 4 MB release file. If the original host is unavailable,
+Genekitr tries the GitHub mirror and checks the file’s SHA-256 checksum.
+If both downloads fail, the error shows the cache location where you can
+save the file manually. <a href="https://github.com/reedliu/genekitr/releases/download/opentargets-26.09/opentargets-26.09.parquet">Download
+the snapshot</a></p>
 <div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">&quot;duckdb&quot;</span>)  <span class="co"># One-time setup</span></span>
 <span id="cb24-2"><a href="#cb24-2" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">genDis</span>(<span class="st">&quot;GIGYF1&quot;</span>, <span class="at">disease =</span> <span class="st">&quot;type 2 diabetes&quot;</span>, <span class="at">output =</span> <span class="st">&quot;full&quot;</span>)</span>
 <span id="cb24-3"><a href="#cb24-3" tabindex="-1"></a><span class="fu">subset</span>(x, study <span class="sc">==</span> <span class="st">&quot;Genebass&quot;</span>,</span>

@@ -4,7 +4,7 @@
 
 [![Project status: active](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
 [![CRAN release version](https://www.r-pkg.org/badges/version/genekitr)](https://cran.r-project.org/package=genekitr)
-[![V2 preview version](https://img.shields.io/badge/V2%20preview-1.3.0.9045-blue)](https://github.com/reedliu/genekitr/tree/feat/gene-context-evidence)
+[![V2 preview version](https://img.shields.io/badge/V2%20preview-1.3.0.9046-blue)](https://github.com/reedliu/genekitr/tree/feat/gene-context-evidence)
 [![On CRAN for over five years](https://img.shields.io/badge/on%20CRAN-5%2B%20years-brightgreen)](https://cran.r-project.org/src/contrib/Archive/genekitr/)
 
 [![Platforms: Linux, macOS and Windows](https://img.shields.io/badge/platforms-Linux%20%7C%20macOS%20%7C%20Windows-blue)](https://cran.r-project.org/web/checks/check_results_genekitr.html)

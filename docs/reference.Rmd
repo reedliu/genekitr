@@ -572,7 +572,7 @@ Among the published traits for rs174546, the T allele is associated with a lower
 
 ## genDis — look up gene–disease associations in large cohorts {#gendis}
 
-Start with a human gene to see which disease associations sequencing studies have reported. Open Targets provides gene-burden results from Genebass, AstraZeneca PheWAS, FinnGen and other projects. Install the optional reader once. The first query downloads and caches the approximate 4 MB release file.
+Start with a human gene to see which disease associations sequencing studies have reported. Open Targets provides gene-burden results from Genebass, AstraZeneca PheWAS, FinnGen and other projects. Install the optional reader once. The first query downloads and caches the approximately 4 MB release file. If the original host is unavailable, Genekitr tries the GitHub mirror and checks the file's SHA-256 checksum. If both downloads fail, the error shows the cache location where you can save the file manually. [Download the snapshot](https://github.com/reedliu/genekitr/releases/download/opentargets-26.09/opentargets-26.09.parquet)
 
 ```{r gendis, eval=FALSE}
 install.packages("duckdb")  # One-time setup
