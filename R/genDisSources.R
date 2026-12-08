@@ -1,4 +1,4 @@
-disSources <- function() list(opentargets = disOpenTargets)
+disSources <- function() list(opentargets = disOpenTargets, clingen = disClinGen)
 
 # Readers return the same evidence columns keyed by human Ensembl gene and
 # disease ID. genDis() adds the resource name and combines their results.
@@ -37,6 +37,7 @@ disOpenTargets <- local({
     )
     data <- DBI::dbGetQuery(db, query, params = list(path))
     data$p <- paste0(format(data$p_mantissa, digits = 15, trim = TRUE, scientific = FALSE), "e", data$p_exponent)
+    data$evidence_type <- "gene_burden"
     data$evidence_url <- paste0("https://platform.opentargets.org/evidence/",
                                data$ensembl, "/", data$disease_id)
     attr(data, "provenance") <- list(source = "Open Targets Platform", release = release,
@@ -95,4 +96,29 @@ disSnapshot <- function(urls, checksum, filename) {
        "Download the file from ", utils::tail(urls, 1L), "\n",
        "Save it at ", path, " and rerun genDis().",
        call. = FALSE)
+}
+
+disReviewRecords <- function(x, quality) {
+  reason <- rep(NA_character_, nrow(x))
+  if (!nrow(x)) return(reason)
+  clinical <- x$source == "clingen"
+  key <- function(value) !is.na(value) & nzchar(value)
+  valid <- key(x$disease_id) & key(x$disease) & key(x$record_id)
+  burden_rows <- x$source == "opentargets"
+  p <- suppressWarnings(log10(x$p_mantissa)) + x$p_exponent
+  valid[burden_rows] <- valid[burden_rows] & is.finite(p[burden_rows]) & p[burden_rows] <= 0
+  if (any(clinical)) {
+    valid[clinical] <- valid[clinical] & key(x$study[clinical]) &
+      grepl("^https://search[.]clinicalgenome[.]org/kb/gene-validity/", x$evidence_url[clinical]) &
+      grepl("^MONDO_[0-9]+$", x$disease_id[clinical]) & key(x$classification[clinical])
+  }
+  reason[!valid] <- "incomplete_source_record"
+  # The adapter contract keeps original assertion IDs and all reported fields.
+  # A different variant mask, cohort, disease ID or expert panel stays visible.
+  reason[valid & duplicated(x)] <- "duplicate_record"
+  if (quality == "high" && any(clinical)) {
+    supported <- x$classification %in% c("Definitive", "Strong")
+    reason[clinical & !supported & is.na(reason)] <- "below_clingen_threshold"
+  }
+  reason
 }

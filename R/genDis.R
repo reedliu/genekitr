@@ -1,21 +1,25 @@
 #' Find human gene-disease associations in large cohorts
 #'
-#' Query reported gene-level associations from human sequencing studies.
+#' Query gene-burden associations and expert-curated clinical validity.
 #' @param gene Human gene symbols, Entrez IDs or Ensembl gene IDs. Mix ID
 #'   types in one call. Omit to list available diseases and phenotypes.
 #' @param disease One disease name or ontology ID, such as
 #'   \code{"type 2 diabetes"} or \code{"MONDO_0005148"}. Omit to see all
 #'   reported phenotypes for the requested genes.
-#' @param source One or more data resources. Currently \code{"opentargets"}
-#'   uses the Open Targets gene-burden release. The \code{study} column names
-#'   the contributing project within that release.
+#' @param source Data resources. The default queries \code{"opentargets"} for
+#'   gene-burden results and \code{"clingen"} for expert curations.
+#'   The \code{study} column names the project or ClinGen expert panel.
 #' @param output Use \code{"simple"} for the main statistics or \code{"full"}
 #'   for cohort, ancestry, confidence intervals where reported, original trait
 #'   identifiers, PMIDs and evidence links.
+#' @param quality Use \code{"high"} (default) for ClinGen Definitive and
+#'   Strong assertions, or \code{"all"} to include every reported classification.
+#'   Both settings validate source identifiers and remove duplicate rows.
 #' @return A data frame ordered by input gene and P value. Read
 #'   \code{attr(x, "queries")} for ID resolution and reporting status and
 #'   \code{attr(x, "provenance")} for release, source and checksum.
-#'   Without a gene, returns the disease and phenotype catalog.
+#'   Read \code{attr(x, "excluded_evidence")} for excluded rows and reasons.
+#'   Without a gene, returns the catalog of reported disease and phenotype IDs.
 #' @details Install the optional \pkg{duckdb} package to read the Open Targets
 #'   snapshot. The first call caches the versioned file. Exact phenotype labels
 #'   can correspond to several ontology IDs, all of which are retained. A
@@ -27,17 +31,24 @@
 #'   indicates whether the reported estimate is a beta coefficient or odds
 #'   ratio (OR). Compare effect estimates only for compatible study models
 #'   and populations. Several reports can reuse the same UK Biobank cohort.
+#'   ClinGen links use HGNC IDs. The ClinGen classifications apply to the
+#'   recorded disease and mode of inheritance. Each row keeps its original
+#'   source. If one requested source fails, the available results carry a
+#'   warning and a source status.
 #' @seealso \code{\link{genGwas}()}, \code{\link{genQtl}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/variants.html#gendis}{Online function guide}
 #' @examples
 #' \dontrun{
 #' genDis("GIGYF1", disease = "type 2 diabetes")
-#' genDis(c("BRCA2", "ENSG00000146830"), output = "full")
+#' x <- genDis("BRCA2", output = "full")
+#' x[x$source == "clingen", ]
+#' attr(x, "excluded_evidence")
 #' }
 #' @export
-genDis <- function(gene = NULL, disease = NULL, source = "opentargets",
-                   output = c("simple", "full")) {
+genDis <- function(gene = NULL, disease = NULL, source = c("opentargets", "clingen"),
+                   output = c("simple", "full"), quality = c("high", "all")) {
   output <- match.arg(output)
+  quality <- match.arg(quality)
   sources <- disSources()
   source <- unique(tolower(disInput(source, "source")))
   unknown <- setdiff(source, names(sources))
@@ -51,9 +62,20 @@ genDis <- function(gene = NULL, disease = NULL, source = "opentargets",
     if (length(disease) != 1L) stop("Supply one disease name or ID.", call. = FALSE)
   }
 
-  tables <- lapply(sources[source], function(read) read())
-  provenance <- lapply(tables, attr, "provenance")
-  records <- dplyr::bind_rows(tables, .id = "source")
+  tables <- lapply(sources[source], function(read) tryCatch(read(), error = identity))
+  unavailable <- vapply(tables, inherits, logical(1L), "error")
+  if (all(unavailable)) stop(paste(vapply(tables, conditionMessage, character(1L)),
+                                   collapse = "\n"), call. = FALSE)
+  if (any(unavailable)) {
+    details <- vapply(tables[unavailable], conditionMessage, character(1L))
+    warning("Some sources are unavailable. ", paste(paste(names(details), details), collapse = " | "),
+            call. = FALSE)
+  }
+  provenance <- lapply(tables, function(table) {
+    if (inherits(table, "error")) return(list(status = "unavailable", reason = conditionMessage(table)))
+    attr(table, "provenance")
+  })
+  records <- dplyr::bind_rows(tables[!unavailable], .id = "source")
   catalog <- unique(records[c("disease", "disease_id")])
   catalog <- catalog[order(catalog$disease, catalog$disease_id), , drop = FALSE]
   if (!is.null(disease)) {
@@ -78,6 +100,11 @@ genDis <- function(gene = NULL, disease = NULL, source = "opentargets",
   annotation <- attr(mapped, "annotation_version")
   mapped <- unique(mapped[c("input_id", "symbol", "ensembl")])
   mapped$ensembl <- sub("\\.[0-9]+$", "", mapped$ensembl)
+  # Alternate assembly loci can share one authoritative HGNC identity.
+  if ("clingen" %in% records$source) {
+    ambiguous <- keys[which(!direct & mapping$status == "ambiguous")]
+    if (length(ambiguous)) mapped <- rbind(mapped, disPrimaryLoci(ambiguous))
+  }
   queries <- lapply(seq_along(keys), function(i) {
     rows <- mapped[mapped$input_id == keys[i] & !is.na(mapped$input_id), , drop = FALSE]
     candidates <- unique(stats::na.omit(rows$ensembl))
@@ -93,26 +120,47 @@ genDis <- function(gene = NULL, disease = NULL, source = "opentargets",
   queries <- do.call(rbind, queries)
   # Repeated or equivalent inputs share the result rows and keep their own audit.
   targets <- queries[!is.na(queries$ensembl) & !duplicated(queries$ensembl), , drop = FALSE]
+  missing_hgnc <- character()
+  if ("clingen" %in% records$source) {
+    clinical <- records$source == "clingen"
+    matches <- disClinGenTargets(targets$ensembl)
+    records$ensembl[clinical] <- matches$ensembl[match(records$hgnc_id[clinical], matches$hgnc_id)]
+    missing_hgnc <- setdiff(targets$ensembl, matches$ensembl)
+  }
   selected <- records[records$ensembl %in% targets$ensembl, , drop = FALSE]
   selected$gene <- targets$gene[match(selected$ensembl, targets$ensembl)]
+  reviewed <- selected
+  review <- disReviewRecords(reviewed, quality)
+  selected <- selected[is.na(review), , drop = FALSE]
   rank <- log10(selected$p_mantissa) + selected$p_exponent
   selected <- selected[order(match(selected$ensembl, targets$ensembl), rank,
                              selected$source, selected$record_id), , drop = FALSE]
-  simple <- c("gene", "disease", "disease_id", "study", "variant_set", "cases", "effect", "effect_type", "p")
+  simple <- c("gene", "disease", "disease_id", "source", "study", "evidence_type",
+              "classification", "inheritance", "variant_set", "cases", "effect", "effect_type", "p")
+  simple <- intersect(simple, names(selected))
   result <- selected[if (output == "simple") simple else c(simple, setdiff(names(selected), simple))]
   rownames(result) <- NULL
 
   audit <- dplyr::bind_rows(lapply(source, function(s) {
     out <- queries[match(gene, queries$input), , drop = FALSE]
     reported <- out$ensembl %in% selected$ensembl[selected$source == s]
-    out$status[out$status == "resolved"] <- ifelse(reported[out$status == "resolved"],
-                                                   "reported", "no_report")
+    status <- ifelse(reported, "reported", "no_report")
+    filtered <- out$ensembl %in% reviewed$ensembl[reviewed$source == s]
+    status[!reported & filtered] <- "excluded_evidence"
+    if (s == "clingen") status[out$ensembl %in% missing_hgnc] <- "unresolved_hgnc"
+    if (unavailable[[s]]) status[] <- "source_unavailable"
+    out$status[out$status == "resolved"] <- status[out$status == "resolved"]
     out$source <- s
     out
   }))
   if (any(audit$status != "reported")) {
     message("Some queries have no reported result. See attr(result, \"queries\") for their status.")
   }
+  excluded <- reviewed[!is.na(review), intersect(
+    c("gene", "ensembl", "hgnc_id", "disease", "disease_id", "source", "study",
+      "classification", "inheritance", "record_id", "evidence_url"), names(reviewed)), drop = FALSE]
+  excluded$reason <- review[!is.na(review)]
+  attr(result, "excluded_evidence") <- excluded
   attr(result, "queries") <- audit
   attr(result, "provenance") <- c(provenance, list(gene_annotation = annotation))
   result

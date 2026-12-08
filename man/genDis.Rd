@@ -7,8 +7,9 @@
 genDis(
   gene = NULL,
   disease = NULL,
-  source = "opentargets",
-  output = c("simple", "full")
+  source = c("opentargets", "clingen"),
+  output = c("simple", "full"),
+  quality = c("high", "all")
 )
 }
 \arguments{
@@ -19,22 +20,27 @@ types in one call. Omit to list available diseases and phenotypes.}
 \code{"type 2 diabetes"} or \code{"MONDO_0005148"}. Omit to see all
 reported phenotypes for the requested genes.}
 
-\item{source}{One or more data resources. Currently \code{"opentargets"}
-uses the Open Targets gene-burden release. The \code{study} column names
-the contributing project within that release.}
+\item{source}{Data resources. The default queries \code{"opentargets"} for
+gene-burden results and \code{"clingen"} for expert curations.
+The \code{study} column names the project or ClinGen expert panel.}
 
 \item{output}{Use \code{"simple"} for the main statistics or \code{"full"}
 for cohort, ancestry, confidence intervals where reported, original trait
 identifiers, PMIDs and evidence links.}
+
+\item{quality}{Use \code{"high"} (default) for ClinGen Definitive and
+Strong assertions, or \code{"all"} to include every reported classification.
+Both settings validate source identifiers and remove duplicate rows.}
 }
 \value{
 A data frame ordered by input gene and P value. Read
   \code{attr(x, "queries")} for ID resolution and reporting status and
   \code{attr(x, "provenance")} for release, source and checksum.
-  Without a gene, returns the disease and phenotype catalog.
+  Read \code{attr(x, "excluded_evidence")} for excluded rows and reasons.
+  Without a gene, returns the catalog of reported disease and phenotype IDs.
 }
 \description{
-Query reported gene-level associations from human sequencing studies.
+Query gene-burden associations and expert-curated clinical validity.
 }
 \details{
 Install the optional \pkg{duckdb} package to read the Open Targets
@@ -48,11 +54,17 @@ Install the optional \pkg{duckdb} package to read the Open Targets
   indicates whether the reported estimate is a beta coefficient or odds
   ratio (OR). Compare effect estimates only for compatible study models
   and populations. Several reports can reuse the same UK Biobank cohort.
+  ClinGen links use HGNC IDs. The ClinGen classifications apply to the
+  recorded disease and mode of inheritance. Each row keeps its original
+  source. If one requested source fails, the available results carry a
+  warning and a source status.
 }
 \examples{
 \dontrun{
 genDis("GIGYF1", disease = "type 2 diabetes")
-genDis(c("BRCA2", "ENSG00000146830"), output = "full")
+x <- genDis("BRCA2", output = "full")
+x[x$source == "clingen", ]
+attr(x, "excluded_evidence")
 }
 }
 \seealso{
