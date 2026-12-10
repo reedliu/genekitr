@@ -446,10 +446,23 @@ askAllAges <- function(question) {
 }
 
 # The stage words in a request, such as "fetal", "12 pcw" or "after P14".
+# "16 and 17 pcw", "12\u300116 \u548c 17 pcw": a listed number without a unit takes the unit after the list.
+askSpellListed <- function(question) {
+  listed <- paste0("(?<![A-Za-z0-9.])([0-9]+(?:\\.[0-9]+)?)(\\s*(?:,|\uff0c|\u3001|\\band\\b|\\bor\\b|\u548c|\u53ca|\u4e0e|\u6216)\\s*)",
+                   "([0-9]+(?:\\.[0-9]+)?)\\s*(", askHumanUnit, ")")
+  repeat {
+    spelled <- gsub(listed, "\\1 \\4\\2\\3 \\4", question, ignore.case = TRUE, perl = TRUE)
+    if (identical(spelled, question)) return(question)
+    question <- spelled
+  }
+}
+
 askStagePhrase <- function(question) {
   # "36- to 40-year-olds" reads as "36 to 40 years".
   question <- gsub("([0-9])\\s*-\\s*(to|and)\\s+", "\\1 \\2 ", question, ignore.case = TRUE, perl = TRUE)
   question <- gsub("[- ]?years?[- ]olds?", " years", question, ignore.case = TRUE, perl = TRUE)
+  question <- askSpellListed(question)
+  # "16 and 17 pcw", "12\u300116 \u548c 17 pcw": a listed number without a unit takes the unit after the list.
   unit_number <- paste0("[0-9]+(\\.[0-9]+)?\\s*(", askHumanUnit, ")")
   number <- paste0("(", askStagePrefix, ")?(", askStageNumber, ")\\s*(", askStageBound, ")?")
   mouse <- paste0("(", askStagePrefix, ")?\\b[EP][0-9]+(\\.5)?\\b\\s*(", askStageBound, ")?")
@@ -1089,8 +1102,11 @@ askTakeSuggestion <- function(s, result, question, lang, local) {
     return(s$plan)
   }
   if (identical(s$action, "probe")) {
-    intent <- askCheckIntent(list(task = "refine", change_probe = TRUE))
-    return(askRefine(intent, result$plan, character(), question, local, lang))
+    # "\u6362\u4e2a\u63a2\u9488\uff0c\u53ea\u770b\u539f\u53d1\u7076": the sample scope written with the pick is applied before the probe is chosen.
+    intent <- askGroundContext(askCheckIntent(list(task = "refine", change_probe = TRUE)), question, lang)
+    intent$change_probe <- TRUE
+    intent$model <- result$plan$model
+    return(askRefine(intent, result$plan, intent$notes, question, local, lang))
   }
   if (identical(s$action, "meth")) {
     intent <- askCheckIntent(list(task = "meth_rna", genes = list(s$detail$gene), study = s$detail$study))
@@ -1105,6 +1121,30 @@ askTakeSuggestion <- function(s, result, question, lang, local) {
   message(if (zh) "\u8fd9\u4e2a\u95ee\u9898\u9700\u8981\u7684\u6570\u636e\u5c1a\u672a\u63a5\u5165 genAsk()\uff0c\u4f1a\u5728\u540e\u7eed\u7248\u672c\u4e2d\u63a5\u5165\u3002" else
     "The data for this question are not yet connected to genAsk().")
   askDone()
+}
+
+# An answer to an age or region question written in words, read into the
+# plan being built; genes, cohort and other conditions are kept.
+askAnswerInWords <- function(answer, q, state) {
+  if (identical(q$field, "stage_filter")) {
+    stage <- askStagePhrase(answer)
+    if (!nzchar(stage)) return(NULL)
+    state$intent$stage <- stage
+    state$intent$stage_negated <- startsWith(stage, "- ")
+    state$intent$stage_filter <- NULL
+    state$origin$stage <- "answer"
+    return(askBuild(state))
+  }
+  if (identical(q$field, "tissue")) {
+    mentions <- askRegionMentions(answer)
+    if (!NROW(mentions) || !any(!mentions$negated)) return(NULL)
+    state$intent$regions <- mentions
+    state$intent$region <- ""
+    state$intent$region_negated <- FALSE
+    state$intent$tissue <- NULL
+    return(askBuild(state))
+  }
+  NULL
 }
 
 # Read a continue-or-stop reply in words. A negated "continue" ("\u4e0d\u7ee7\u7eed", "Don't continue",
@@ -1153,6 +1193,16 @@ askAnswer <- function(answer, q, lang = askOr(q$state$lang, "en")) {
   options <- q$options
   pick <- suppressWarnings(as.integer(answer))
   if (is.na(pick)) pick <- askPickNumber(answer)
+  if (is.na(pick) && identical(q$field, "sample_type") && isTRUE(state$keep_scope)) {
+    # "\u7ee7\u7eed" keeps the current samples; "\u4e0d\u7ee7\u7eed" stops before any data are read.
+    reply <- askConfirmReply(answer)
+    if (identical(reply, "stop")) {
+      message(askT("stopped", lang))
+      return(askDone())
+    }
+    if (identical(reply, "continue")) pick <- 1L
+  }
+  state$keep_scope <- NULL
   if (is.na(pick) && identical(q$field, "condition")) {
     pick <- askConfirmReply(answer)
     if (is.na(pick)) {
@@ -1167,7 +1217,41 @@ askAnswer <- function(answer, q, lang = askOr(q$state$lang, "en")) {
     text <- tolower(gsub("[\u7684\u5427\u3002.!\uff01]+$", "", answer))
     hits <- which(grepl(text, tolower(options$label), fixed = TRUE) |
                     grepl(tolower(english), tolower(options$label), fixed = TRUE))
-    if (length(hits) != 1L) return(structure(list(), class = "ask_unmatched"))
+    # Genes and probes are identifiers: "CD27" must not pick "CD274". Cohort options carry names, so
+    # descriptive replies such as "\u76ae\u80a4\u7684" still match them.
+    if (q$field %in% c("genes_one", "probe")) hits <- integer()
+    if (length(hits) != 1L) {
+      # "Just CD274": the reply names exactly one option.
+      reply <- tolower(answer)
+      named <- which(vapply(tolower(options$label), function(l) {
+        if (nchar(l) < 2L) return(FALSE)
+        at <- gregexpr(l, reply, fixed = TRUE)[[1]]
+        if (at[1] < 0) return(FALSE)
+        # Whole word only: "cd274" in "just cd274", not "cd2" in "cd274".
+        any(vapply(at, function(p) {
+          !grepl("[a-z0-9]", substr(reply, p - 1L, p - 1L)) && !grepl("[a-z0-9]", substr(reply, p + nchar(l), p + nchar(l)))
+        }, logical(1)))
+      }, logical(1)))
+      # "\u4e0d\u8981 CD274", "Not CD274": a negated option is left out, and the rest must still be named.
+      if (q$field %in% c("genes_one", "probe")) {
+        negated <- named[vapply(named, function(k) askNegatedOption(reply, tolower(options$label[k])), logical(1))]
+        if (length(negated)) {
+          named <- setdiff(named, negated)
+          if (length(named) != 1L) {
+            message(askT("option_negated", lang, paste(options$label[negated], collapse = ", "),
+                         paste(setdiff(options$label, options$label[negated]), collapse = ", ")))
+            return(q)
+          }
+        }
+      }
+      if (length(named) == 1L) hits <- named
+    }
+    if (length(hits) != 1L) {
+      # "4 \u5c81", "\u6539\u7528\u7736\u989d\u76ae\u5c42": an age or region written in words updates the current plan.
+      read <- askAnswerInWords(answer, q, state)
+      if (!is.null(read)) return(read)
+      return(structure(list(), class = "ask_unmatched"))
+    }
     pick <- options$choice[hits]
   }
   if (!pick %in% options$choice) {
@@ -1207,15 +1291,23 @@ askAnswer <- function(answer, q, lang = askOr(q$state$lang, "en")) {
 askGroundContext <- function(intent, question, lang = "en") {
   notes <- character()
   squash <- function(x) gsub("\\s+", "", tolower(x))
-  written <- function(value) nzchar(value) && grepl(squash(value), squash(question), fixed = TRUE)
+  # "Add 16 and 17 pcw" writes 16 pcw as well.
+  text <- c(squash(question), squash(askSpellListed(question)))
+  written <- function(value) nzchar(value) && any(grepl(squash(value), text, fixed = TRUE))
   for (field in askTextFields) intent[[field]] <- askOr(intent[[field]], "")
   intent$change_probe <- isTRUE(intent$change_probe)
+  ignored <- list()
   for (field in askTextFields) {
     if (nzchar(intent[[field]]) && !written(intent[[field]])) {
-      notes <- c(notes, askT("note_ignored_field", lang, field, intent[[field]]))
+      # A placeholder such as "unknown" is no value, so it is dropped without a note.
+      if (!grepl("^\\s*(unknown|none|null|n/?a|not specified|\u672a\u77e5|\u65e0|\u4e0d\u9650)\\s*$", intent[[field]], ignore.case = TRUE)) {
+        notes <- c(notes, askT("note_ignored_field", lang, field, intent[[field]]))
+        ignored[[length(ignored) + 1L]] <- list(value = intent[[field]], note = notes[length(notes)])
+      }
       intent[[field]] <- ""
     }
   }
+  intent$ignored <- ignored
   found <- function(table) {
     key <- askMatchKey(question, table)
     if (nzchar(key)) regmatches(question, regexpr(key, question, ignore.case = TRUE)) else ""
@@ -1611,11 +1703,38 @@ askBuildMeth <- function(state) {
     if (is.null(probes)) return(askT("not_checked", lang))
     askT("paired_n", lang, max(probes$paired_n[probes$sample_type == t]))
   }
+  type_detail_or <- function(t) if (nzchar(t)) type_detail(t) else ""
   sample_question <- function(text) {
     state$intent <- i
     askQuestion(text, askOptions(c(askSampleLabel(types, lang), askT("all_types", lang)),
                                  c(vapply(types, type_detail, ""), ""), c(as.list(types), list(""))),
                 "sample_type", state)
+  }
+  # Widened to several types: all of the cohort's types means no filter.
+  if (isTRUE(i$sample_union) && length(i$sample_include) > 1L) {
+    # An added type the cohort lacks: say so and let the user decide before anything runs.
+    missing <- setdiff(i$sample_include, types)
+    if (length(missing)) {
+      keep <- intersect(i$sample_include, types)
+      current <- if (length(keep) == 1L) keep else ""
+      i$sample_union <- FALSE
+      i$sample_include <- character()
+      i$sample_exclude <- character()
+      state$intent <- i
+      state$keep_scope <- TRUE
+      paired <- vapply(types, function(t) paste(askSampleText(t, lang), max(probes$paired_n[probes$sample_type == t])), "")
+      text <- askT("sample_add_absent", lang, i$study_code, askJoin(askSampleText(missing, lang), lang), gene,
+                   paste(if (is.null(probes)) types else paired, collapse = if (lang == "zh") "\u3001" else ", "))
+      message(text)
+      keep_label <- askT("keep_scope", lang, if (nzchar(current)) askSampleText(current, lang) else askT("all_types", lang))
+      others <- setdiff(types, current)
+      return(askQuestion(text, askOptions(c(keep_label, askSampleLabel(others, lang), if (nzchar(current)) askT("all_types", lang)),
+                                          c(type_detail_or(current), vapply(others, type_detail, ""), if (nzchar(current)) ""),
+                                          c(list(current), as.list(others), if (nzchar(current)) list(""))),
+                         "sample_type", state))
+    }
+    i$sample_exclude <- if (all(types %in% i$sample_include)) character() else setdiff(types, i$sample_include)
+    i$sample_include <- character()
   }
   # Sample type: written types must be recognized and present in the cohort
   if (is.null(i$sample_type)) {
@@ -1673,15 +1792,32 @@ askBuildMeth <- function(state) {
       return(askQuestion(askT("probe_local", lang, gene), options, "probe_local", state))
     }
     choices <- setdiff(ids, previous_probe)
+    if (!is.null(previous_probe)) {
+      # A switch is checked in the sample scope it will run in: probes without paired samples there are left out.
+      scope <- if (nzchar(i$sample_type)) i$sample_type else setdiff(types, exclude)
+      choices <- choices[vapply(choices, function(id) {
+        sum(probes$paired_n[probes$probe == id & probes$sample_type %in% scope], na.rm = TRUE) > 0
+      }, logical(1))]
+    }
     if (!length(choices)) {
       # A data boundary, not an error: say what is missing and what can be asked instead.
       message(askT(if (is.null(previous_probe)) "probe_none" else "probe_no_other", lang, gene, i$study_code))
       return(askDone())
     }
-    text <- if (!is.null(previous_probe)) askT("probe_instead", lang) else
-      askT("probe_list", lang, gene, length(choices), i$study_code)
-    return(askQuestion(text, askOptions(choices, unname(vapply(choices, pair_text, character(1))), as.list(choices)),
-                       "probe", state))
+    if (!is.null(previous_probe) && length(choices) == 1L) {
+      # One usable alternative: use it, and say which one and how many pairs it has.
+      i$probe <- choices
+      state$intent <- i
+      state$origin$probe <- "only alternative"
+      note <- askT("note_probe_only", lang, choices, pair_text(choices))
+      message(note)
+      state$notes <- c(state$notes, note)
+    } else {
+      text <- if (!is.null(previous_probe)) askT("probe_instead", lang) else
+        askT("probe_list", lang, gene, length(choices), i$study_code)
+      return(askQuestion(text, askOptions(choices, unname(vapply(choices, pair_text, character(1))), as.list(choices)),
+                         "probe", state))
+    }
   }
   if (is.null(probes)) {
     state$notes <- c(state$notes, askT("note_probe_unchecked", lang, i$probe))
@@ -1720,9 +1856,30 @@ askBuildMeth <- function(state) {
   askFinish(plan, state)
 }
 
+# A follow-up that adds to the current selection instead of replacing it.
+# "\u4e0d\u8981 CD274", "not CD274", "I don't want CD274": the option is named after a negation in the same clause.
+askNegatedOption <- function(reply, label) {
+  at <- gregexpr(label, reply, fixed = TRUE)[[1]]
+  any(vapply(at, function(p) {
+    before <- substr(reply, 1L, p - 1L)
+    clause <- sub(".*[,\uff0c;\uff1b\u3002.!?]", "", before)
+    grepl(paste0("(\u4e0d\u8981|\u4e0d\u9009|\u522b\u9009|\u522b\u7528|\u4e0d\u7528|\u522b|\u4e0d\u60f3\u8981?|\u6392\u9664|\u53bb\u6389|\u9664\u4e86|\u4e0d\u662f|",
+                 "\\bnot\\b|\\bno\\b|n't (want|need|use|pick|choose)|\\bwithout\\b|\\bexcept\\b|\\bexclude\\b|\\bskip\\b|\\bdrop\\b|other than|rather than)",
+                 "\\s*(the\\s+)?(gene|probe|\u57fa\u56e0|\u63a2\u9488)?\\s*$"), clause, ignore.case = TRUE, perl = TRUE)
+  }, logical(1)))
+}
+
+askAddsTo <- function(question) {
+  grepl("(\u4e5f|\u4e00\u5e76|\u540c\u65f6|\u8fd8\u8981?|\u987a\u4fbf)(\u7eb3\u5165|\u5305\u62ec|\u52a0\u5165|\u7b97\u4e0a|\u5e26\u4e0a)|\u518d\u52a0\u4e0a|\u518d\u52a0|\u52a0\u4e0a|\u6dfb\u52a0|\u589e\u52a0|\u8865\u4e0a|\u4e5f\u770b|\u4e5f\u52a0|\u4e00\u8d77\u770b|\u540c\u65f6\u770b|\u5305\u62ec.{0,12}\u5728\u5185|\\badd(ing)?\\b|\\balso\\b|\\bplus\\b|as well|in addition|together with",
+        question, ignore.case = TRUE, perl = TRUE)
+}
+
 askRefine <- function(intent, previous, notes, question, local, lang = "en") {
   value <- function(name) previous$slots[[name]]$value
   org <- askOr(value("org"), "human")
+  # A value the model copied from the current plan is kept by the plan, so it is not reported as ignored.
+  kept <- tolower(unlist(lapply(previous$slots, function(s) as.character(unlist(s$value)))))
+  for (item in intent$ignored) if (tolower(item$value) %in% kept) notes <- setdiff(notes, item$note)
   state <- list(task = previous$task, question = question, notes = notes, model = intent$model, local = local,
                 lang = lang, parent = previous$id, accepted = askOr(value("not_applied"), character()),
                 origin = list(org = askOr(previous$slots$org$origin, "user")))
@@ -1746,6 +1903,17 @@ askRefine <- function(intent, previous, notes, question, local, lang = "en") {
         before <- askOr(previous$slots$stages$text, askOr(previous$slots$stage_suffix$text, paste(earlier, collapse = ", ")))
         state$intent$stage_filter <- list(stages = resolved$stages, text = paste(before, intent$stage),
                                           why = "the earlier ages minus the excluded ages")
+        state$origin$stage <- "user"
+      }
+    } else if (nzchar(intent$stage) && length(earlier) && askAddsTo(question)) {
+      # "\u518d\u52a0\u4e0a 8 \u5c81", "Add 16 and 17 pcw": the new ages join the earlier ones.
+      catalog <- if (org == "mouse") askMouseStages else unique(askBrainSpanCoverage()$stage)
+      catalog <- catalog[order(askStageDays(catalog))]
+      added <- askResolveStage(intent$stage, org, catalog)
+      if (!is.null(added) && length(added$stages)) {
+        before <- askOr(previous$slots$stages$text, askOr(previous$slots$stage_suffix$text, paste(earlier, collapse = ", ")))
+        state$intent$stage_filter <- list(stages = catalog[catalog %in% c(earlier, added$stages)],
+                                          text = paste(before, "+", intent$stage), why = "the earlier ages plus the added ages")
         state$origin$stage <- "user"
       }
     } else if (!nzchar(intent$stage) && !askAllAges(question)) {
@@ -1784,6 +1952,13 @@ askRefine <- function(intent, previous, notes, question, local, lang = "en") {
     state$intent$probe <- if (nzchar(intent$probe)) intent$probe else value("probe")
     state$intent$change_probe <- switch_probe
     state$intent$previous_probe <- if (switch_probe) value("probe")
+    widen <- nzchar(intent$sample_type) && nzchar(askOr(value("sample_type"), "")) && askAddsTo(question)
+    if (widen) {
+      # "this time include the primary tumors as well": the written type joins the earlier one.
+      state$intent$sample_include <- union(value("sample_type"), state$intent$sample_include)
+      state$intent$sample_union <- TRUE
+      state$intent$sample_text <- ""
+    }
     if (!nzchar(intent$sample_type)) {
       # Keep the earlier sample selection unless the request changes it.
       state$intent$sample_type <- askOr(value("sample_type"), "")

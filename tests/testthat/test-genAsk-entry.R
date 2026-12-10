@@ -281,9 +281,10 @@ test_that("cohort ambiguity, a probe-only change and an unsupported condition", 
   expect_equal(r$plan$slots$sample_type$value, "Metastatic")
   expect_match(r$answer$text, "\u8f6c\u79fb\u7076\u6837\u672c\u4e2d")
   checkFacts(r)
-  q3 <- suppressMessages(genAsk("\u53ea\u6362\u63a2\u9488"))
-  expect_equal(q3$options$label, "cg15837913")
-  r2 <- suppressMessages(genAsk("1"))
+  # One other probe with paired samples in the scope: it is used directly, with its ID and pair count.
+  expect_message(r2 <- genAsk("\u53ea\u6362\u63a2\u9488"), "\u5df2\u6362\u7528\u8be5\u6837\u672c\u8303\u56f4\u5185\u552f\u4e00\u6709\u914d\u5bf9\u6837\u672c\u7684\u66ff\u4ee3\u63a2\u9488 cg15837913\uff08TSS1500\uff1b\u914d\u5bf9 \u8f6c\u79fb\u7076 30\uff09")
+  expect_s3_class(r2, "gk_result")
+  expect_match(r2$plan$notes, "cg15837913\uff08TSS1500\uff1b\u914d\u5bf9 \u8f6c\u79fb\u7076 30\uff09")
   expect_equal(r2$changes$changed, "\u63a2\u9488 cg02823866 \u2192 cg15837913")
   expect_match(r2$changes$text, "\u961f\u5217 SKCM")
   expect_match(r2$changes$text, "\u6837\u672c\u7c7b\u578b \u8f6c\u79fb\u7076")
@@ -745,4 +746,258 @@ test_that("continue-or-stop replies are read in Chinese and English", {
   for (x in stop_replies) expect_equal(askConfirmReply(x), "stop", info = x)
   for (x in go_replies) expect_equal(askConfirmReply(x), "continue", info = x)
   for (x in unclear) expect_true(is.na(askConfirmReply(x)), info = x)
+})
+
+
+test_that("an age or region answered in words updates the current plan and keeps its genes", {
+  localEntry()
+  model_calls <- 0L
+  reads <- 0L
+  local_mocked_bindings(genExpr = function(id, output = "full", ...) {
+    if (output == "sources") return(NULL)
+    reads <<- reads + 1L
+    data.frame(gene = id,
+               group = c("striatum", "cerebellar cortex", "striatum", "orbital frontal cortex", "orbital frontal cortex",
+                         "orbital frontal cortex", "striatum"),
+               stage = c("4 yrs", "4 yrs", "8 yrs", "13 pcw", "16 pcw", "17 pcw", "13 pcw"),
+               expression = c(10, 20, 30, 4, 5, 6, 7), q25 = NA, q75 = NA, n = 2, donors = 2L, stringsAsFactors = FALSE)
+  })
+  intent <- NULL
+  local_mocked_bindings(askIntent = function(question, previous) {
+    model_calls <<- model_calls + 1L
+    if (!is.null(previous)) return(entryIntent("refine"))
+    intent
+  })
+  # Chinese: an age with no catalog match is asked; "4 \u5c81" answers it, "\u518d\u52a0\u4e0a 8 \u5c81" adds to it.
+  intent <- entryIntent("dev_expression", "MBP", organism = "human", stage = "5 \u5c81")
+  q <- genAsk("MBP \u5728 5 \u5c81\u513f\u7ae5\u5927\u8111\u5404\u8111\u533a\u7684\u8868\u8fbe")
+  expect_equal(q$field, "stage_filter")
+  r <- genAsk("4 \u5c81")
+  expect_equal(model_calls, 1L)
+  expect_equal(r$plan$slots$genes$value, "MBP")
+  expect_equal(unique(r$main$stage), "4 yrs")
+  expect_setequal(r$main$group, c("striatum", "cerebellar cortex"))
+  r2 <- genAsk("\u518d\u52a0\u4e0a 8 \u5c81")
+  expect_equal(r2$plan$slots$genes$value, "MBP")
+  expect_setequal(r2$plan$slots$stages$value, c("4 yrs", "8 yrs"))
+  expect_setequal(unique(r2$main$stage), c("4 yrs", "8 yrs"))
+  expect_equal(r2$versions$mode, "reused")
+  # A region not in BrainSpan is asked; "\u6539\u7528\u7736\u989d\u76ae\u5c42" answers it, keeping the gene and the age.
+  intent <- entryIntent("dev_expression", "TCF7L2", organism = "human", stage = "13 pcw", region = "\u8111\u5c9b")
+  q <- genAsk("TCF7L2 \u5728\u4eba\u8111\u5c9b\u76ae\u5c42 13 pcw \u7684\u8868\u8fbe", previous = NULL)
+  expect_equal(q$field, "tissue")
+  calls_before <- model_calls
+  r <- genAsk("\u6539\u7528\u7736\u989d\u76ae\u5c42")
+  expect_equal(model_calls, calls_before)
+  expect_equal(r$plan$slots$genes$value, "TCF7L2")
+  expect_equal(r$plan$slots$tissue$value, "orbital frontal cortex")
+  expect_equal(unique(r$main$stage), "13 pcw")
+  expect_equal(unique(r$main$group), "orbital frontal cortex")
+  # English: the same, and "Add 16 and 17 pcw" adds both ages.
+  intent <- entryIntent("dev_expression", "TCF7L2", organism = "human", stage = "13 pcw", region = "insular cortex")
+  q <- genAsk("TCF7L2 in the human insular cortex at 13 pcw", previous = NULL)
+  expect_equal(q$field, "tissue")
+  r <- genAsk("Use the orbital frontal cortex instead")
+  expect_equal(r$plan$slots$tissue$value, "orbital frontal cortex")
+  expect_equal(unique(r$main$stage), "13 pcw")
+  r2 <- genAsk("Add 16 and 17 pcw")
+  expect_equal(r2$plan$slots$genes$value, "TCF7L2")
+  expect_equal(unique(r2$main$group), "orbital frontal cortex")
+  expect_setequal(unique(r2$main$stage), c("13 pcw", "16 pcw", "17 pcw"))
+  expect_equal(askStagePhrase("Add 16 and 17 pcw"), "16 pcw + 17 pcw")
+  expect_equal(askStagePhrase("12\u300116 \u548c 17 pcw"), "12 pcw + 16 pcw + 17 pcw")
+})
+
+methProbes3 <- function(primary_third = 0) {
+  data.frame(gene = "CD274", probe = rep(c("cg02823866", "cg15837913", "cg19724470"), each = 2),
+             region = rep(c("TSS200", "TSS1500", "Body"), each = 2),
+             sample_type = rep(c("Metastatic", "Primary Solid Tumor"), 3), total = c(30, 10),
+             methylation_n = c(30, 10), paired_n = c(30, 10, 30, 10, 30, primary_third))
+}
+
+test_that("a gene named in words answers the one-gene question and keeps the cohort", {
+  localEntry()
+  local_mocked_bindings(genMut = function(id, study, expr = NULL, meth = NULL, output = "full", ...) {
+    if (identical(output, "probes")) return(entryProbes(id))
+    d <- entryMeth()
+    d[, c("gene", "sample", "patient", "sample_type", "status", "expression_CD274", paste0("methylation_", meth))]
+  })
+  local_mocked_bindings(askIntent = function(question, previous) {
+    entryIntent("meth_rna", c("CD274", "PDCD1LG2"), study = "TCGA SKCM")
+  })
+  for (reply in c("Just CD274", "\u53ea\u8981 CD274", "cd274 please")) {
+    q <- genAsk("Is methylation correlated with expression for CD274 and PDCD1LG2 in TCGA SKCM?", previous = NULL)
+    expect_equal(q$field, "genes_one")
+    q2 <- suppressMessages(genAsk(reply))
+    expect_equal(q2$field, "probe", info = reply)
+    expect_equal(q2$state$intent$genes, "CD274")
+    expect_equal(q2$state$intent$study_code, "SKCM")
+  }
+  r <- genAsk("cg02823866")
+  expect_equal(r$plan$slots$genes$value, "CD274")
+  expect_equal(r$plan$slots$study$value, "SKCM")
+  expect_equal(r$plan$slots$probe$value, "cg02823866")
+  # A gene that is not one of the options stays an unmatched reply, not a silent pick.
+  q <- genAsk("Is methylation correlated with expression for CD274 and PDCD1LG2 in TCGA SKCM?", previous = NULL)
+  expect_message(kept <- genAsk("CD27", previous = q), "option numbers")
+  expect_equal(kept$field, "genes_one")
+})
+
+test_that("a probe switch applies the written sample scope first, then checks the usable probes", {
+  localEntry()
+  probes <- entryProbes
+  local_mocked_bindings(genMut = function(id, study, expr = NULL, meth = NULL, output = "full", ...) {
+    if (identical(output, "probes")) return(probes(id))
+    d <- entryMeth()
+    d[, c("gene", "sample", "patient", "sample_type", "status", "expression_CD274", paste0("methylation_", meth))]
+  })
+  sample <- ""
+  local_mocked_bindings(askIntent = function(question, previous) {
+    entryIntent("meth_rna", "CD274", study = "SKCM", probe = "cg02823866", sample_type = sample)
+  })
+  start <- function(text, s = "") {
+    sample <<- s
+    suppressMessages(genAsk(text, previous = NULL))
+  }
+  # Chinese: one usable alternative is used directly, with its ID and pair count in the scope.
+  r <- start("SKCM \u4e2d CD274 cg02823866 \u7532\u57fa\u5316\u4e0e RNA \u7684\u76f8\u5173")
+  expect_match(r$answer$suggestions[[1]]$label, "\u63a2\u9488")
+  expect_message(r2 <- genAsk("\u6362\u4e2a\u63a2\u9488\uff0c\u53ea\u770b\u539f\u53d1\u7076"), "cg15837913\uff08TSS1500\uff1b\u914d\u5bf9 \u539f\u53d1\u7076 10\uff09")
+  expect_equal(r2$plan$slots$probe$value, "cg15837913")
+  expect_equal(r2$plan$slots$sample_type$value, "Primary Solid Tumor")
+  expect_equal(unique(r2$tables$s2$sample_type), "Primary Solid Tumor")
+  expect_match(r2$plan$notes, "\u552f\u4e00\u6709\u914d\u5bf9\u6837\u672c\u7684\u66ff\u4ee3\u63a2\u9488 cg15837913")
+  # English, by number.
+  r <- start("CD274 cg02823866 methylation and RNA in SKCM")
+  expect_message(r2 <- genAsk("1, but only the primary tumours"), "cg15837913 \\(TSS1500; paired Primary Solid Tumor 10\\)")
+  expect_equal(r2$plan$slots$sample_type$value, "Primary Solid Tumor")
+  # Widening in words: the earlier metastatic scope plus primary tumours is the whole cohort.
+  r <- start("CD274 methylation (cg02823866) versus mRNA in SKCM, metastatic samples only", "metastatic")
+  expect_equal(r$plan$slots$sample_type$value, "Metastatic")
+  r2 <- suppressMessages(genAsk("Switch to the other probe, and this time include the primary tumors as well"))
+  expect_equal(r2$plan$slots$probe$value, "cg15837913")
+  expect_null(r2$plan$slots$sample_type)
+  expect_null(r2$plan$slots$exclude_sample_type)
+  expect_setequal(r2$main$summary$group, c("Metastatic", "Primary Solid Tumor"))
+  # A probe without primary pairs is left out: still one usable alternative.
+  probes <- function(id) methProbes3(primary_third = 0)
+  r <- start("SKCM \u4e2d CD274 cg02823866 \u7532\u57fa\u5316\u4e0e RNA \u7684\u76f8\u5173")
+  expect_message(r2 <- genAsk("\u6362\u4e2a\u63a2\u9488\uff0c\u53ea\u770b\u539f\u53d1\u7076"), "cg15837913")
+  expect_equal(r2$plan$slots$probe$value, "cg15837913")
+  # Two usable alternatives: only the probe is asked, already within the primary scope.
+  probes <- function(id) methProbes3(primary_third = 6)
+  r <- start("SKCM \u4e2d CD274 cg02823866 \u7532\u57fa\u5316\u4e0e RNA \u7684\u76f8\u5173")
+  q <- suppressMessages(genAsk("\u6362\u4e2a\u63a2\u9488\uff0c\u53ea\u770b\u539f\u53d1\u7076"))
+  expect_s3_class(q, "gk_question")
+  expect_equal(q$field, "probe")
+  expect_setequal(q$options$label, c("cg15837913", "cg19724470"))
+  expect_match(q$options$detail[q$options$label == "cg19724470"], "\u539f\u53d1\u7076 6")
+  expect_false(any(grepl("\u8f6c\u79fb\u7076", q$options$detail)))
+  r2 <- genAsk("cg19724470", run = FALSE)
+  expect_equal(r2$slots$probe$value, "cg19724470")
+  expect_equal(r2$slots$sample_type$value, "Primary Solid Tumor")
+})
+
+test_that("written ages in a list and values kept from the plan are not reported as ignored", {
+  intent <- askGroundContext(list(task = "refine", stage = "16 pcw", region = "unknown"), "Add 16 and 17 pcw", "en")
+  expect_equal(intent$stage, "16 pcw + 17 pcw")
+  expect_equal(intent$region, "")
+  expect_false(any(grepl("Ignored", intent$notes)))
+  intent <- askGroundContext(list(task = "refine", region = "orbital frontal cortex"), "Add 8 pcw", "en")
+  expect_match(intent$notes, "Ignored region 'orbital frontal cortex'", fixed = TRUE)
+  expect_length(intent$ignored, 1L)
+})
+
+test_that("a negated gene is left out of the one-gene question and the question stays open", {
+  localEntry()
+  reads <- 0L
+  local_mocked_bindings(genMut = function(id, study, expr = NULL, meth = NULL, output = "full", ...) {
+    reads <<- reads + 1L
+    if (identical(output, "probes")) return(entryProbes(id))
+    d <- entryMeth()
+    d[, c("gene", "sample", "patient", "sample_type", "status", "expression_CD274", paste0("methylation_", meth))]
+  })
+  local_mocked_bindings(askIntent = function(question, previous) {
+    entryIntent("meth_rna", c("CD274", "PDCD1LG2"), study = "TCGA SKCM")
+  })
+  ask <- function() genAsk("Is methylation correlated with expression for CD274 and PDCD1LG2 in TCGA SKCM?", previous = NULL)
+  # Chinese and English: the named gene is excluded, nothing else is chosen, so the question stays.
+  for (reply in c("不要 CD274", "Not CD274", "别选 CD274", "I don't want CD274")) {
+    q <- ask()
+    reads <- 0L
+    expect_message(q2 <- genAsk(reply), "CD274", info = reply)
+    expect_s3_class(q2, "gk_question")
+    expect_equal(q2$field, "genes_one", info = reply)
+    expect_equal(reads, 0L, info = reply)
+  }
+  # The message follows the session language, set by the first question.
+  zh <- genAsk("TCGA SKCM 中 CD274 和 PDCD1LG2 的甲基化与表达相关吗？", previous = NULL)
+  expect_message(genAsk("不要 CD274", previous = zh), "已排除 CD274。请写明要用哪一个（PDCD1LG2）")
+  expect_message(genAsk("Not CD274", previous = ask()), "Left out CD274")
+  # The other gene named explicitly is chosen.
+  for (reply in c("不要 CD274，选 PDCD1LG2", "Not CD274 but PDCD1LG2")) {
+    q2 <- suppressMessages(genAsk(reply, previous = ask()))
+    expect_equal(q2$field, "probe", info = reply)
+    expect_equal(q2$state$intent$genes, "PDCD1LG2", info = reply)
+    expect_equal(q2$state$intent$study_code, "SKCM")
+  }
+  # Every option negated: still the question.
+  q2 <- suppressMessages(genAsk("两个都不要：不要 CD274，也不要 PDCD1LG2", previous = ask()))
+  expect_equal(q2$field, "genes_one")
+})
+
+test_that("a sample type added in a probe switch is checked against the cohort first", {
+  localEntry()
+  reads <- 0L
+  local_mocked_bindings(genMut = function(id, study, expr = NULL, meth = NULL, output = "full", ...) {
+    if (identical(output, "probes")) return(entryProbes(id))
+    reads <<- reads + 1L
+    d <- entryMeth()
+    d[, c("gene", "sample", "patient", "sample_type", "status", "expression_CD274", paste0("methylation_", meth))]
+  })
+  sample <- "metastatic"
+  local_mocked_bindings(askIntent = function(question, previous) {
+    entryIntent("meth_rna", "CD274", study = "SKCM", probe = "cg02823866", sample_type = sample)
+  })
+  start <- function(text) {
+    sample <<- "metastatic"
+    r <- suppressMessages(genAsk(text, previous = NULL))
+    expect_equal(r$plan$slots$sample_type$value, "Metastatic")
+    sample <<- ""
+    reads <<- 0L
+    r
+  }
+  # Chinese: recurrent tumours are absent from the cohort, so the user decides before any switch runs.
+  start("SKCM 转移灶中 CD274 cg02823866 甲基化与 RNA 的相关")
+  expect_message(q <- genAsk("换探针，也纳入复发灶"), "没有复发灶")
+  expect_s3_class(q, "gk_question")
+  expect_equal(q$field, "sample_type")
+  expect_equal(reads, 0L)
+  expect_match(q$options$label[1], "按现有样本范围继续")
+  expect_match(q$options$label[1], "转移灶")
+  expect_false(any(grepl("复发灶", q$options$label)))
+  # Continuing keeps the metastatic scope and then makes the probe switch.
+  expect_message(r <- genAsk("继续"), "cg15837913")
+  expect_equal(r$plan$slots$probe$value, "cg15837913")
+  expect_equal(r$plan$slots$sample_type$value, "Metastatic")
+  expect_equal(unique(r$tables$s2$sample_type), "Metastatic")
+  # Declining stops without reading data.
+  start("SKCM 转移灶中 CD274 cg02823866 甲基化与 RNA 的相关")
+  q <- suppressMessages(genAsk("换探针，也纳入复发灶"))
+  expect_message(done <- genAsk("不继续", previous = q), "停")
+  expect_false(inherits(done, "gk_question"))
+  expect_equal(reads, 0L)
+  # English.
+  start("CD274 methylation (cg02823866) versus mRNA in SKCM, metastatic samples only")
+  expect_message(q <- genAsk("Switch the probe and also include recurrent tumours"), "no Recurrent Solid Tumor")
+  expect_equal(q$field, "sample_type")
+  expect_match(q$options$label[1], "Continue with the current samples \\(Metastatic\\)")
+  expect_equal(reads, 0L)
+  r <- suppressMessages(genAsk("1"))
+  expect_equal(r$plan$slots$probe$value, "cg15837913")
+  expect_equal(r$plan$slots$sample_type$value, "Metastatic")
+  # A present type is still added directly.
+  start("CD274 methylation (cg02823866) versus mRNA in SKCM, metastatic samples only")
+  r <- suppressMessages(genAsk("Switch the probe and also include primary tumours"))
+  expect_setequal(r$main$summary$group, c("Metastatic", "Primary Solid Tumor"))
 })
