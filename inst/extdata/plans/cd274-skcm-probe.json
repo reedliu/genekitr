@@ -1,0 +1,19 @@
+{
+  "plan_version": "0.1",
+  "id": "cd274-skcm-probe",
+  "parent": "cd274-skcm-strata",
+  "task": "meth_rna",
+  "title": "CD274 methylation and RNA in TCGA SKCM metastases",
+  "slots": {
+    "genes": {"value": "CD274", "origin": "user"},
+    "study": {"value": "SKCM", "origin": "answer", "text": "黑色素瘤"},
+    "probe": {"value": "cg02823866", "origin": "answer"},
+    "sample_type": {"value": "Metastatic", "origin": "user", "text": "转移灶"}
+  },
+  "steps": [
+    {"id": "s1", "call": "genMut", "args": {"id": "{genes}", "study": "{study}", "expr": "{genes}", "meth": "{probe}"}},
+    {"id": "s2", "from": "s1", "keep": [{"column": "sample_type", "op": "equals", "value": "{sample_type}"}]},
+    {"id": "s3", "call": "genCor", "args": {"data": {"step": "s2"}, "x": "methylation_{probe}", "y": "expression_{genes}"}}
+  ],
+  "main": "s3"
+}

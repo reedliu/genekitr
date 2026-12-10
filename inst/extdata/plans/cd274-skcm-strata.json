@@ -1,0 +1,19 @@
+{
+  "plan_version": "0.1",
+  "id": "cd274-skcm-strata",
+  "task": "meth_rna",
+  "title": "CD274 methylation and RNA in TCGA SKCM by sample type",
+  "slots": {
+    "genes": {"value": "CD274", "origin": "user"},
+    "study": {"value": "SKCM", "origin": "answer", "text": "黑色素瘤",
+              "why": "melanoma matches SKCM and UVM; the user chose skin melanoma"},
+    "probe": {"value": "cg02823866", "origin": "answer", "why": "TSS200, listed first by position"}
+  },
+  "steps": [
+    {"id": "s1", "call": "genMut", "args": {"id": "{genes}", "study": "{study}", "expr": "{genes}", "meth": "{probe}"}},
+    {"id": "s2", "call": "genCor", "seed": 247,
+     "args": {"data": {"step": "s1"}, "x": "methylation_{probe}", "y": "expression_{genes}", "by": "sample_type"},
+     "note": "Primary and metastatic samples differ in composition, so they are analyzed separately"}
+  ],
+  "main": "s2"
+}

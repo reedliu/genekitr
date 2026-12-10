@@ -1,0 +1,20 @@
+{
+  "plan_version": "0.1",
+  "id": "explore-opc-mouse",
+  "task": "explore",
+  "title": "What can I do next with Mbp, Pdgfra and Tcf7l2?",
+  "slots": {
+    "genes": {"value": ["Mbp", "Pdgfra", "Tcf7l2"], "origin": "user"},
+    "org": {"value": "mouse", "origin": "inferred", "why": "the symbols use mouse capitalization"},
+    "counterpart_genes": {"value": ["MBP", "PDGFRA", "TCF7L2"], "origin": "counterpart by gene symbol; verify orthology"}
+  },
+  "steps": [
+    {"id": "ids", "call": "transId", "args": {"id": "{genes}", "transTo": "entrez", "org": "{org}"},
+     "note": "Map the genes in the stated species"},
+    {"id": "status_self", "call": "genExpr", "args": {"id": "{genes}", "atlas": "dev", "org": "{org}", "output": "status"},
+     "note": "Precheck: developmental reference in the same species"},
+    {"id": "status_other", "call": "genExpr", "args": {"id": "{counterpart_genes}", "atlas": "dev", "org": "human", "output": "status"},
+     "note": "Precheck: developmental reference for the counterpart genes"}
+  ],
+  "main": "ids"
+}

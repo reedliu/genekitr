@@ -1,0 +1,23 @@
+{
+  "plan_version": "0.1",
+  "id": "tcf7l2-visual",
+  "parent": "tcf7l2-prenatal",
+  "task": "dev_expression",
+  "title": "TCF7L2 in prenatal human visual cortex (BrainSpan)",
+  "slots": {
+    "genes": {"value": "TCF7L2", "origin": "user"},
+    "org": {"value": "human", "origin": "user", "text": "人"},
+    "tissue": {"value": ["primary visual cortex (striate cortex, area V1/17)", "occipital neocortex"],
+               "origin": "answer", "text": "视觉皮层",
+               "why": "8 and 9 pcw samples only carry the broader occipital neocortex label"},
+    "stage_suffix": {"value": "pcw", "origin": "user", "text": "胎儿"}
+  },
+  "steps": [
+    {"id": "s1", "call": "genExpr", "args": {"id": "{genes}", "atlas": "dev", "org": "{org}", "output": "full"}},
+    {"id": "s2", "from": "s1", "keep": [
+      {"column": "group", "op": "in", "value": "{tissue}"},
+      {"column": "stage", "op": "ends_with", "value": "{stage_suffix}"}
+    ], "note": "Prenatal samples with the selected region labels"}
+  ],
+  "main": "s2"
+}

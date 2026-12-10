@@ -1,0 +1,24 @@
+{
+  "plan_version": "0.1",
+  "id": "cd274-skcm-common",
+  "parent": "cd274-skcm-probe",
+  "task": "meth_rna",
+  "title": "Two CD274 probes on the same SKCM metastases",
+  "slots": {
+    "genes": {"value": "CD274", "origin": "user"},
+    "study": {"value": "SKCM", "origin": "answer"},
+    "probe_a": {"value": "cg02823866", "origin": "answer"},
+    "probe_b": {"value": "cg15837913", "origin": "answer"},
+    "sample_type": {"value": "Metastatic", "origin": "user"}
+  },
+  "steps": [
+    {"id": "s1", "call": "genMut", "args": {"id": "{genes}", "study": "{study}", "expr": "{genes}",
+                                            "meth": ["{probe_a}", "{probe_b}"]}},
+    {"id": "s2", "from": "s1", "keep": [{"column": "sample_type", "op": "equals", "value": "{sample_type}"}]},
+    {"id": "s3", "from": "s2", "columns": ["expression_{genes}", "methylation_{probe_a}", "methylation_{probe_b}"],
+     "complete": true, "note": "Keep samples with RNA and both probes"},
+    {"id": "s4", "call": "genCor", "args": {"data": {"step": "s3"}, "x": "methylation_{probe_a}", "y": "expression_{genes}"}},
+    {"id": "s5", "call": "genCor", "args": {"data": {"step": "s3"}, "x": "methylation_{probe_b}", "y": "expression_{genes}"}}
+  ],
+  "main": "s4"
+}
