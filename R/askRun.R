@@ -158,6 +158,11 @@ runPlan <- function(plan, frozen = NULL, freeze = NULL, refresh = FALSE, quiet =
 askBind <- function(rows) {
   rows <- Filter(Negate(is.null), rows)
   if (!length(rows)) return(NULL)
+  columns <- unique(unlist(lapply(rows, names), use.names = FALSE))
+  rows <- lapply(rows, function(r) {
+    for (column in setdiff(columns, names(r))) r[[column]] <- NA
+    r[columns]
+  })
   out <- do.call(rbind, unname(rows))
   rownames(out) <- NULL
   out

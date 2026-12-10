@@ -490,6 +490,11 @@ print.gk_plan <- function(x, ...) {
           "  [", askOr(slot$origin, "user"), "]", if (!is.null(slot$why)) paste0(" ", slot$why), "\n", sep = "")
     }
   }
+  if (!is.null(x$model)) {
+    cat("\nRead by local model ", askOr(x$model$name, ""), " (", askOr(x$model$digest, "unknown digest"), ")\n", sep = "")
+  }
+  for (pre in x$prechecks) cat("Precheck sent ", pre$fields, " to ", pre$call, "\n", sep = "")
+  for (note in x$notes) cat("Note: ", note, "\n", sep = "")
   problems <- checkPlan(x)
   cat("\nSteps\n")
   if (nrow(problems)) {
