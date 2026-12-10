@@ -54,6 +54,7 @@ genORA <- function(id,
 
   #--- args ---#
   id <- as.character(id)
+  input_ids <- id
   if (missing(universe)) universe <- NULL
   if(missing(geneset)) stop('Please provide gene set...\nWe recommend to use package `geneset` to select available gene set or make new one.')
   background_type <- if (is.null(universe)) "geneset" else "user"
@@ -65,8 +66,9 @@ genORA <- function(id,
 
   org <- geneset$organism
   rareOrg <- TRUE
+  id_dat <- NULL
 
-  tryCatch(
+  if (!enrichment_exact_ids(geneset)) tryCatch(
     {
       ens_org <- mapEnsOrg(org)
       keyType <- gentype(id = id, org = ens_org)
@@ -109,6 +111,10 @@ genORA <- function(id,
   )
 
 
+
+  report_enrichment_coverage(input_ids, id, id_dat, geneset, method = "ORA",
+                             min_gset_size = min_gset_size, max_gset_size = max_gset_size,
+                             universe = universe)
 
   #--- analyse ---#
   run_ora <- function(genes) {

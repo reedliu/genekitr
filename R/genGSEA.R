@@ -56,8 +56,9 @@ genGSEA <- function(genelist,
 
   org <- geneset$organism
   ens_org <- NULL
+  id_dat <- NULL
 
-  tryCatch(
+  if (!enrichment_exact_ids(geneset)) tryCatch(
     {
       ens_org <- tryCatch( mapEnsOrg(org), error = function(e) NULL)
       if(is.null(ens_org)) stop('Please make sure the gene types of genelist and geneset are the same.')
@@ -102,6 +103,9 @@ genGSEA <- function(genelist,
 
 
 
+
+  report_enrichment_coverage(id, genelist, id_dat, geneset, method = "GSEA",
+                             min_gset_size = min_gset_size, max_gset_size = max_gset_size)
 
   #--- analyse ---#
   fcs <- suppressWarnings(
