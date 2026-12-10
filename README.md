@@ -166,8 +166,9 @@ all-candidate policy, provenance labels, and limitations.
 
 ### Check enrichment inputs before analysis
 
-Available in this development branch. The example uses a synthetic gene-set
-table and runs offline.
+`genORA()` and `genGSEA()` report the number of usable gene IDs that overlap
+the collection before testing. ORA also reports the effective background.
+Use `checkEnrichInput()` for the detailed offline diagnostics below.
 
 ```r
 ranks <- c(A = 3, B = 1, C = -1, D = -2)
@@ -194,11 +195,9 @@ ora_qc$summary
 The supplied ORA background contains five unique genes; four are annotated in
 these gene sets. This distinction is recorded separately from ID mapping.
 
-The function reports input problems without changing your data or running an
-enrichment test. It does not automatically connect to the legacy analysis
-functions. Match species and ID namespaces explicitly. A ready result means no
-detected error-level findings; warnings and unassessed design still need review.
-See the [input diagnostic guide](docs/v2/INPUT_DIAGNOSTICS.md) for details.
+A `ready` result means the diagnostic found no error-level findings. Use
+`qc$issues` for warnings and `qc$term_coverage` for counts by term.
+[Input diagnostic guide](docs/v2/INPUT_DIAGNOSTICS.md)
 
 ### Run ORA and plot the results
 

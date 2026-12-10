@@ -1,10 +1,12 @@
 # Enrichment input diagnostics
 
-Available in the experimental develop/v2 package build 1.3.0.9001.
+In Genekitr V2, `genORA()` and `genGSEA()` report gene-set overlap before
+testing. ORA reports the effective background size. When the analysis converts
+IDs, it also reports how many input IDs mapped.
 
-checkEnrichInput() is an opt-in diagnostic API. It does not run ORA/GSEA, perform
-ID conversion, sort ranks, discard input rows, or change the existing analysis
-functions. It runs offline.
+Use `checkEnrichInput()` for an offline review of the original ranking or
+foreground before analysis. It uses exact matching and preserves the input
+rows for review.
 
 ## GSEA
 
@@ -74,9 +76,9 @@ an unmapped ID, nor evidence of an absent biological response.
   design separately; it is not certification of validity or readiness of every
   downstream engine configuration.
 
-There is no automatic hand-off to genORA()/genGSEA() yet. Diagnostics describe
-the supplied IDs; the legacy functions may perform additional conversion.
-Re-run diagnostics on the explicitly mapped IDs if conversion changes them.
+The console summary in `genORA()` and `genGSEA()` uses the IDs after any
+conversion. To see per-gene and per-term coverage for those IDs, pass them
+directly to `checkEnrichInput()`.
 
 ## Single-cell use
 

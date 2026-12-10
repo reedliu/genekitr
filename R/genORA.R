@@ -1,8 +1,8 @@
 #' Gene Over-Representation Enrichment Analysis
 #'
 #' @param id A vector of gene id which can be entrezid, ensembl, symbol or uniprot.
-#' @param geneset Gene set is a two-column data.frame with term id and gene id.
-#' Please use package `geneset` to select available gene set or make new one.
+#' @param geneset A collection returned by a geneset getter or by
+#'   \code{geneset::makeGeneSet()}, with membership and term name tables.
 #' @param group_list A list of gene group information, default is NULL.
 #' @param padj_method One of "BH", "BY", "bonferroni","fdr","hochberg",
 #' "holm", "hommel", "none"
@@ -22,6 +22,10 @@
 #'
 #' @return A `data.frame` with `annotation` and `enrichment_provenance`
 #'   attributes describing the gene set, parameters, and effective background.
+#' @details Before testing, the console reports how many usable IDs occur in
+#'   the collection and the size of the effective background. When ID
+#'   conversion runs, the message also reports how many input IDs mapped.
+#'   Use \code{checkEnrichInput()} to inspect foreground and background coverage.
 #' @export
 #'
 #' @examples

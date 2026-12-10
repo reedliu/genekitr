@@ -20,8 +20,8 @@ genGSEA(
 entrez, ensembl or symbol. If several ids are mapped to the same gene after
 id conversion (e.g. alias symbols), only the first (highest ranked) one is kept.}
 
-\item{geneset}{Gene set is a two-column data.frame with term id and gene id.
-Please use package `geneset` to select available gene set or make new one.}
+\item{geneset}{A collection returned by a geneset getter or by
+\code{geneset::makeGeneSet()}, with membership and term name tables.}
 
 \item{padj_method}{One of "BH", "BY", "bonferroni","fdr","hochberg",
 "holm", "hommel", "none"}
@@ -47,6 +47,12 @@ A list of GSEA results and inputs. Its \code{annotation} and
 }
 \description{
 Gene Set Enrichment Analysis
+}
+\details{
+Before testing, the console reports how many usable ranked IDs occur
+in the collection. When ID conversion runs, the message also reports how
+many input IDs mapped. Use \code{checkEnrichInput()} to inspect the ranking
+and coverage by term.
 }
 \examples{
 \donttest{

@@ -11,6 +11,7 @@ experimental; the upstream package and published web server remain separate.
 - An opt-in offline ID audit API, auditId().
 - An opt-in enrichment input diagnostic API, checkEnrichInput(), with ranking,
   foreground/background and gene-set coverage checks.
+- A short pre-analysis coverage summary in `genORA()` and `genGSEA()`.
 - One mapping row for every original input, including repeats and missing values.
 - Candidate evidence with reference row numbers, exact/alias match types,
   ambiguity, selection decisions, and explicit provenance labels.
@@ -77,9 +78,6 @@ Rscript -e 'source("R/auditId.R"); source("R/checkEnrichInput.R"); testthat::tes
 4. Build pathway evidence cards and interactive result exploration.
 5. Validate sensitivity diagnostics and donor-level analyses before exposing
    specificity or robustness claims.
-
-Existing transId(), genInfo(), genORA(), and genGSEA() behavior is preserved.
-The first increment does not implement a web interface or single-cell inference.
 
 Full Chinese product plan: [ROADMAP.zh-CN.md](ROADMAP.zh-CN.md).
 

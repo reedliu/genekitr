@@ -3,8 +3,8 @@
 #' @param genelist Pre-ranked genelist with decreasing order, gene can be
 #'   entrez, ensembl or symbol. If several ids are mapped to the same gene after
 #'   id conversion (e.g. alias symbols), only the first (highest ranked) one is kept.
-#' @param geneset Gene set is a two-column data.frame with term id and gene id.
-#' Please use package `geneset` to select available gene set or make new one.
+#' @param geneset A collection returned by a geneset getter or by
+#'   \code{geneset::makeGeneSet()}, with membership and term name tables.
 #' @param padj_method One of "BH", "BY", "bonferroni","fdr","hochberg",
 #' "holm", "hommel", "none"
 #' @param p_cutoff Numeric of cutoff for both unadjusted and adjusted pvalue, default is 0.05.
@@ -25,6 +25,10 @@
 #'
 #' @return A list of GSEA results and inputs. Its `annotation` and
 #'   `enrichment_provenance` attributes record the gene set and analysis settings.
+#' @details Before testing, the console reports how many usable ranked IDs occur
+#'   in the collection. When ID conversion runs, the message also reports how
+#'   many input IDs mapped. Use \code{checkEnrichInput()} to inspect the ranking
+#'   and coverage by term.
 #' @export
 #'
 #' @examples
