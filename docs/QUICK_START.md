@@ -351,7 +351,7 @@ brain$atlas$dev$data[c("group", "stage", "expression", "donors")]
 brain$regulatory$shared
 ```
 
-The first BrainSpan query shows progress for a download of about 62 MB. The example returns one donor at each of two ages. Read the donor counts alongside expression. The contact track comes from fetal OPC samples in a separate study. Use `exportXlsx(brain)` for the shared contact intervals and candidate names from both annotations. [Region and contact guide](https://reedliu.github.io/genekitr/reference.html#genregion)
+BrainSpan downloads and caches the blocks needed for the query. Large batches or unavailable blocks use the original archive. The example returns one donor at each of two ages. Read the donor counts alongside expression. The contact track comes from fetal OPC samples in a separate study. Use `exportXlsx(brain)` for the shared contact intervals and candidate names from both annotations. [Region and contact guide](https://reedliu.github.io/genekitr/reference.html#genregion)
 
 #### Follow a candidate across developmental RNA and chromatin data
 
@@ -606,7 +606,7 @@ In the current Xena release, LUAD has 58 donors with both sample types. EPCAM ha
 
 `delta` subtracts the median of normal donors from the median of tumor donors. `paired_delta` is the median difference among donors with both sample types. Counts below ten flag sparse data. These are descriptive differences in bulk RNA expression. Use the HPA references to identify cell populations worth checking in your samples.
 
-Use `output = "status"` to inspect gene-by-source availability and `output = "sources"` for reference links. Xena fetches only the requested genes. GTEx v8, HPA Immune Cell, HPA Single Cell Type and BrainSpan first download approximately 7, 3, 16 and 62 MB, respectively, then reuse the local archives. To use a cBioPortal expression profile, pass its full study ID, such as `"brca_tcga_pan_can_atlas_2018"`. Those profiles return group summaries in rows. [UCSC Xena TCGA Pan-Cancer Atlas](https://xenabrowser.net/datapages/?hub=https%3A%2F%2Fpancanatlas.xenahubs.net)
+Use `output = "status"` to inspect gene-by-source availability and `output = "sources"` for reference links. Xena fetches only the requested genes. GTEx v8, HPA Immune Cell and HPA Single Cell Type first download approximately 7, 3 and 16 MB, respectively. BrainSpan typically downloads only the blocks for the requested genes. These lookups reuse validated local files. To use a cBioPortal expression profile, pass its full study ID, such as `"brca_tcga_pan_can_atlas_2018"`. Those profiles return group summaries in rows. [UCSC Xena TCGA Pan-Cancer Atlas](https://xenabrowser.net/datapages/?hub=https%3A%2F%2Fpancanatlas.xenahubs.net)
 
 Use `output = "contrast"` for paired differences and donor counts. To open or export the expression medians, use the default Toil table.
 

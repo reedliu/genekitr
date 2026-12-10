@@ -12,7 +12,7 @@
 
 <meta name="author" content="Yunze" />
 
-<meta name="date" content="2026-12-08" />
+<meta name="date" content="2026-12-10" />
 
 <title>Review a candidate gene list</title>
 
@@ -1431,7 +1431,7 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; }
 
 <h1 class="title toc-ignore">Review a candidate gene list</h1>
 <h4 class="author">Yunze</h4>
-<h4 class="date">2026-12-08</h4>
+<h4 class="date">2026-12-10</h4>
 
 
 <div id="TOC">
@@ -1657,8 +1657,9 @@ value.</p>
 <p>The fetal OPC contact row records genomic-coordinate evidence. The
 BrainSpan row reports RNA from a separate tissue atlas. For occipital
 neocortex, BrainSpan has one donor at 8 pcw and one at 9 pcw. Keep
-source region names when comparing coverage. The first query downloads
-about 62 MB and displays progress. The workbook includes both contact
+source region names when comparing coverage. BrainSpan downloads and
+caches the blocks needed for the query. Large batches or unavailable
+blocks use the original archive. The workbook includes both contact
 intervals and the other candidate in <code>contact_shared</code>. The
 <code>contact_models</code> worksheet gives the original annotation
 labels and their matching rule.</p>

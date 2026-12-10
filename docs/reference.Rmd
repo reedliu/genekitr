@@ -518,7 +518,7 @@ exportXlsx(brain, filename = "TCF7L2-evidence.xlsx")
 ```
 
 The fetal OPC contact row records genomic-coordinate evidence. The BrainSpan
-row reports RNA from a separate tissue atlas. For occipital neocortex, BrainSpan has one donor at 8 pcw and one at 9 pcw. Keep source region names when comparing coverage. The first query downloads about 62 MB and displays progress. The workbook includes both contact intervals and the other candidate in `contact_shared`. The `contact_models` worksheet gives the original annotation labels and their matching rule.
+row reports RNA from a separate tissue atlas. For occipital neocortex, BrainSpan has one donor at 8 pcw and one at 9 pcw. Keep source region names when comparing coverage. BrainSpan downloads and caches the blocks needed for the query. Large batches or unavailable blocks use the original archive. The workbook includes both contact intervals and the other candidate in `contact_shared`. The `contact_models` worksheet gives the original annotation labels and their matching rule.
 
 ## genQtl — find variants associated with expression {#genqtl}
 
