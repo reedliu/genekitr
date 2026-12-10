@@ -2,73 +2,100 @@
 % Please edit documentation in R/askIntent.R
 \name{genAsk}
 \alias{genAsk}
-\title{Ask a question and get a checked analysis plan}
+\title{Ask Genekitr in plain language}
 \usage{
 genAsk(
   question,
-  previous = NULL,
-  run = FALSE,
+  previous,
+  run = getOption("genekitr.ask_run", TRUE),
   local = getOption("genekitr.ask_local", FALSE)
 )
 }
 \arguments{
-\item{question}{The request, such as
-\code{"Where is TCF7L2 expressed in the fetal human brain?"}, or the
-answer to a question returned by an earlier call.}
+\item{question}{A request such as
+\code{"Where is TCF7L2 expressed in the human brain at 12 pcw?"}, a reply
+such as \code{"1"}, \code{"do the first one"} or \code{"only switch the
+probe"}, or a project command: \code{"save"} (optionally
+\code{"save as <name>"}), \code{"continue where I left off"} or
+\code{"list projects"}. Chinese works the same way.}
 
-\item{previous}{Optional earlier plan, result or question to refine or
-answer. Answers to a question are matched by number or by option text
-without using the model.}
+\item{previous}{The result, plan or question to continue. By default
+\code{genAsk()} continues the current project of this R session; pass
+\code{NULL} to start fresh.}
 
-\item{run}{Run the plan with \code{runPlan()} and return the result.}
+\item{run}{Run the analysis when the question is clear. Use
+\code{run = FALSE} to preview the plan. Defaults to
+\code{getOption("genekitr.ask_run", TRUE)}.}
 
 \item{local}{Plan on this computer only: no precheck query is sent to a
-public data source. A methylation plan then needs the probe ID, or your
-permission to query the probe list. Set
-\code{options(genekitr.ask_local = TRUE)} to make this the default.}
+public data source, and plans are not run until you reply "run". A
+methylation plan then needs the probe ID, or your permission to query the
+probe list. Defaults to \code{getOption("genekitr.ask_local", FALSE)}.}
 }
 \value{
-A plan to inspect, edit or run, a \code{gk_question} that needs an
-  answer, or \code{NULL} when the request is out of scope, the user stops,
-  or the model is unavailable. With \code{run = TRUE}, a \code{runPlan()}
-  result.
+A \code{runPlan()} result whose \code{answer} holds the printed
+  answer, the \code{facts} behind every number and the suggested next
+  steps; \code{main} stays a data frame (a \code{genCor()} result for
+  correlations), with \code{versions} and \code{code} for sources and the
+  rerunnable script. A plan with \code{run = FALSE} or in local mode; a
+  \code{gk_question} when a choice would change the result; or \code{NULL}
+  when the request is out of scope, the user stops, or the model is
+  unavailable.
 }
 \description{
-Turn a Chinese or English request into a Genekitr plan with the local model
-chosen by \code{setModel()}. The model only reads the request; Genekitr
-checks genes, species, cohorts, region labels, ages, sample types and
-probes against its data catalogs and asks one question when a choice would
-change the result.
+The single entry point for everyday use: ask a question in Chinese or
+English, and \code{genAsk()} finds the data, runs the analysis and answers
+with the result, its source, the denominators and what you can do next.
+Reply with \code{genAsk()} again to pick a next step, answer a question,
+change a condition, save the project or continue a saved one.
 }
 \details{
 The question, tables and conversation stay on this computer. The
-  local model runs through Ollama at 127.0.0.1. Cohorts, BrainSpan region
-  labels and ages are checked against catalogs bundled with Genekitr. Only
-  the HM450 probe precheck for methylation plans queries cBioPortal,
-  sending the gene symbol and cohort code; it is listed in
-  \code{plan$prechecks} and skipped when \code{local = TRUE}. Running a
-  plan queries the sources it names.
+  local model runs through Ollama at 127.0.0.1 and only reads the request;
+  Genekitr checks genes, species, cohorts, region labels, ages, sample
+  types and probes against its catalogs, runs the registered functions and
+  writes the answer from the result tables by fixed rules. Cohorts,
+  BrainSpan region labels and ages are checked with bundled catalogs. Only
+  the HM450 probe precheck queries cBioPortal before running, sending the
+  gene symbol and cohort code; it is listed in \code{plan$prechecks} and
+  skipped when \code{local = TRUE}. Running queries the sources the plan
+  names; a follow-up reuses data already read when the query is unchanged.
+  A reply that picks a next step can add conditions, as in "the adjacent
+  ages, but not 8 pcw"; they change the suggested plan before it runs. A
+  next step that would add another region label, such as the label
+  BrainSpan uses for thalamic samples at later ages, asks first and keeps the
+  labels and their donor counts separate.
 
-  Genes and conditions are kept only when they are written in the request.
-  Region, age and sample-type conditions enter the plan as slots,
-  including exclusions such as "excluding metastatic samples". Ages can be
-  periods (fetal, infancy, childhood, adolescence, adult), single ages or
-  ranges ("16 pcw", "12 to 24 pcw", "P14"). A condition that has no filter,
-  such as mutation status, sex or metastatic site, is raised as a
-  question; continuing records it in the \code{not_applied} slot. Plans
-  hide the question text when saved with \code{writePlan()}.
+  Genes and conditions are kept only when written in the request. Region,
+  age and sample-type conditions, including exclusions, enter the plan. A
+  condition without a filter, such as mutation status, sex or metastatic
+  site, is raised as a question that names the missing data; if you
+  continue, the answer states the population actually covered. Changes to
+  a plan are listed as what changed and what was kept.
 
-  Supported requests: next steps for a gene list, human or mouse brain
-  development expression, and same-sample methylation and RNA
-  correlation in TCGA cohorts.
+  Saved projects are written to
+  \code{getOption("genekitr.ask_dir")}, by default a folder under
+  \code{tools::R_user_dir("genekitr", "data")}, and never leave this
+  computer. A save keeps the confirmed plans, the data sources and
+  versions, the rerun script and references to local files; resuming
+  reads the data again and reports whether it matches the saved
+  fingerprints. The chat and the data tables are saved only when asked,
+  as in \code{"save the project with the chat and data tables"}. The answer language follows the question; set
+  \code{options(genekitr.ask_lang = "zh")} or \code{"en"} to fix it.
+
+  Supported now: next steps for a gene list, human and mouse brain
+  development expression, and same-sample methylation and RNA correlation
+  in TCGA cohorts.
 }
 \examples{
 \dontrun{
-p <- genAsk("Where is TCF7L2 expressed in the fetal human brain?")
-p
-q <- genAsk("Only the visual cortex", previous = p)
-p2 <- genAsk("2", previous = q)
-runPlan(p2)
+genAsk("Where is TCF7L2 expressed in the human brain at 12 pcw?")
+genAsk("Then look at the adjacent ages")
+genAsk("save")
+# after restarting R
+genAsk("continue where I left off")
+genAsk("Mbp, Pdgfra and Tcf7l2: what can I do next?")
+genAsk("do the first one")
 genAsk("CD274 cg02823866 methylation and RNA in SKCM metastases", local = TRUE)
 }
 }

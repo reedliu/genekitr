@@ -1,3 +1,7 @@
+# These tests check planning; the single-entry flow is in test-genAsk-entry.R.
+withr::local_options(genekitr.ask_run = FALSE, genekitr.ask_session = FALSE, genekitr.ask_lang = "en",
+                     .local_envir = teardown_env())
+
 intent <- function(task, genes = character(), organism = "unknown", study = "", region = "", stage = "",
                    probe = "", sample_type = "", other_condition = "", change_probe = FALSE) {
   list(task = task, genes = genes, organism = organism, study = study, region = region, stage = stage,
@@ -337,8 +341,13 @@ test_that("conditions outside the task are asked or recorded", {
   expect_match(q2$text, "'40岁以上' cannot be applied")
   local_mocked_bindings(askIntent = function(question, previous) intent("explore", c("Mbp", "Pdgfra")))
   p <- genAsk("Mbp 和 Pdgfra 在成年小鼠皮层里，下一步做什么")
-  expect_equal(p$slots$context$value, c("皮层", "成年"))
-  expect_match(p$notes, "does not filter", all = FALSE)
+  # A gene list with an age asks for expression there; the mouse region is asked about once.
+  expect_equal(p$field, "condition")
+  expect_match(p$text, "mouse atlas plan has no region filter")
+  p2 <- askAnswer("1", p)
+  expect_equal(p2$task, "dev_timeline")
+  expect_equal(p2$slots$stages$value, "P56")
+  expect_equal(p2$slots$not_applied$value, "皮层")
 })
 
 test_that("results warn about conditions that were not applied", {

@@ -38,6 +38,25 @@
 #' }
 #' @export
 runPlan <- function(plan, frozen = NULL, freeze = NULL, refresh = FALSE, quiet = TRUE) {
+  askRunPlan(plan, frozen = frozen, freeze = freeze, refresh = refresh, quiet = quiet)
+}
+
+# Network results of an earlier result whose call is unchanged are reused, so a
+# follow-up in genAsk() does not query the source again.
+askReusable <- function(reuse, step, plan) {
+  if (is.null(reuse)) return(NULL)
+  hash <- askCallHash(step, plan)
+  for (old in reuse$plan$steps) {
+    if (identical(old$call, step$call) && !is.null(reuse$tables[[old$id]]) &&
+        identical(askCallHash(old, reuse$plan), hash)) {
+      version <- if (NROW(reuse$versions)) reuse$versions[reuse$versions$step == old$id, , drop = FALSE]
+      return(list(value = reuse$tables[[old$id]], version = version))
+    }
+  }
+  NULL
+}
+
+askRunPlan <- function(plan, frozen = NULL, freeze = NULL, refresh = FALSE, quiet = TRUE, reuse = NULL) {
   plan <- askAsPlan(plan)
   askStopIfInvalid(plan)
   registry <- askRegistry()
@@ -60,6 +79,17 @@ runPlan <- function(plan, frozen = NULL, freeze = NULL, refresh = FALSE, quiet =
     spec <- if (kind == "call") registry[[step$call]] else NULL
     network <- isTRUE(spec$network)
     exprs <- askCompile(step, plan)
+    reused <- if (network && is.null(manifest) && is.null(freeze)) askReusable(reuse, step, plan)
+    if (!is.null(reused)) {
+      assign(step$id, reused$value, envir = env)
+      row <- reused$version
+      if (NROW(row)) {
+        row$step <- step$id
+        row$mode <- "reused"
+        versions[[step$id]] <- row
+      }
+      next
+    }
     if (network && !is.null(manifest) && !refresh) {
       value <- askLoadFrozen(frozen, manifest, step, plan)
       assign(step$id, value, envir = env)
@@ -358,7 +388,10 @@ askCounts <- function(x) {
 }
 
 #' @export
-print.gk_result <- function(x, ...) {
+print.gk_result <- function(x, details = is.null(x$answer), ...) {
+  if (!is.null(x$answer)) askPrintAnswer(x)
+  if (!isTRUE(details)) return(invisible(x))
+  if (!is.null(x$answer)) cat("\n")
   cat("Genekitr result for plan ", x$plan$id, if (!is.null(x$plan$parent)) paste0(" (from ", x$plan$parent, ")"),
       "\n", sep = "")
   if (!is.null(x$choices)) {
@@ -387,7 +420,8 @@ print.gk_result <- function(x, ...) {
     cat("\nSent to public sources: ", paste0(x$requests$step, " (", x$requests$fields, ")", collapse = "; "), "\n",
         sep = "")
   } else if (NROW(x$versions)) {
-    cat("\nNo network requests: all public data came from the frozen run.\n")
+    cat(if (all(x$versions$mode == "reused")) "\nNo network requests: data were reused from the earlier result.\n" else
+      "\nNo network requests: all public data came from the frozen run.\n")
   }
   cat("\nSee $tables, $counts, $versions and $code. cat(x$code) prints the rerunnable script.\n")
   invisible(x)
