@@ -43,6 +43,12 @@ askCatalog <- list(
                  zh = "\u8111\u53d1\u80b2\u6570\u636e\u6765\u81ea\u6b63\u5e38\u4f9b\u4f53\uff0c\u53ea\u80fd\u6309\u8111\u533a\u548c\u65f6\u671f\u7b5b\u9009\u3002"),
   reason_meth = c(en = "Methylation-RNA plans filter by cohort, probe and sample type only.",
                   zh = "\u7532\u57fa\u5316\u4e0e RNA \u76f8\u5173\u53ea\u80fd\u6309\u961f\u5217\u3001\u63a2\u9488\u548c\u6837\u672c\u7c7b\u578b\u7b5b\u9009\u3002"),
+  reason_celltype = c(en = "BrainSpan and the Allen atlas give region-level (tissue) expression only and cannot separate cell types; a region-level result does not show which cells express the gene.",
+                      zh = "BrainSpan \u548c Allen \u56fe\u8c31\u53ea\u63d0\u4f9b\u8111\u533a\u7ea7\uff08\u7ec4\u7ec7\u5757\uff09\u8868\u8fbe\uff0c\u4e0d\u80fd\u533a\u5206\u7ec6\u80de\u7c7b\u578b\uff1b\u8111\u533a\u7ea7\u7ed3\u679c\u4e0d\u80fd\u8bf4\u660e\u662f\u54ea\u7c7b\u7ec6\u80de\u8868\u8fbe\u3002"),
+  cond_continue_cell = c(en = "Look at region-level expression instead (no cell-type filter)", zh = "\u6539\u67e5\u8111\u533a\u7ea7\u8868\u8fbe\uff08\u4e0d\u533a\u5206\u7ec6\u80de\u7c7b\u578b\uff09"),
+  genes_all_dropped = c(en = "That would remove every gene; the plan was not changed.", zh = "\u8fd9\u6837\u4f1a\u53bb\u6389\u5168\u90e8\u57fa\u56e0\uff0c\u8ba1\u5212\u672a\u6539\u52a8\u3002"),
+  cond_unclear = c(en = "It is not clear whether to continue or stop; nothing was run. Reply 1 to continue without the condition or 2 to stop.",
+                   zh = "\u6ca1\u80fd\u786e\u5b9a\u662f\u7ee7\u7eed\u8fd8\u662f\u505c\u6b62\uff0c\u5c1a\u672a\u6267\u884c\u3002\u8bf7\u56de\u590d 1 \u7ee7\u7eed\uff08\u4e0d\u52a0\u8fd9\u4e2a\u6761\u4ef6\uff09\u6216 2 \u505c\u6b62\u3002"),
   reason_other = c(en = "This plan has no filter for it.", zh = "\u8fd9\u9879\u5206\u6790\u6ca1\u6709\u5bf9\u5e94\u7684\u7b5b\u9009\u3002"),
   tissue_broader = c(en = "Early samples are only labeled '%s', which includes %s. Include them, shown as a separate label?",
                      zh = "\u65e9\u671f\u6837\u672c\u53ea\u6807\u4e3a\u300c%s\u300d\uff0c\u5b83\u5305\u542b%s\u3002\u8981\u4e00\u8d77\u7eb3\u5165\u5e76\u5206\u5f00\u663e\u793a\u5417\uff1f"),
@@ -261,6 +267,21 @@ askCompose <- function(result, lang = "zh") {
                 explore = askComposeExplore(result, lang, f),
                 own_table = askComposeOwn(result, lang, f),
                 list(text = paste(result$statements, collapse = " "), suggestions = list()))
+  # Brain atlas answers state a condition the user agreed to continue without, before the numbers.
+  na <- result$plan$slots$not_applied$value
+  if (length(na) && task %in% c("dev_expression", "dev_timeline")) {
+    zh <- lang == "zh"
+    cell <- any(grepl(askCellTypePattern, na, ignore.case = TRUE, perl = TRUE))
+    note <- if (zh) {
+      paste0("\u672a\u5e94\u7528\u7684\u6761\u4ef6\uff1a\u300c", paste(na, collapse = "\u300d\u300c"), "\u300d\u3002",
+             if (cell) "\u6570\u636e\u53ea\u6709\u8111\u533a\u7ea7\uff08\u7ec4\u7ec7\u5757\uff09\u8868\u8fbe\uff0c\u4ee5\u4e0b\u7ed3\u679c\u4e0d\u533a\u5206\u7ec6\u80de\u7c7b\u578b\u3002" else "\u4ee5\u4e0b\u7ed3\u679c\u4e0d\u53d7\u8fd9\u4e2a\u6761\u4ef6\u9650\u5b9a\u3002")
+    } else {
+      paste0("Not applied: '", paste(na, collapse = "', '"), "'. ",
+             if (cell) "The data give region-level (tissue) expression only; the result below does not separate cell types." else
+               "The result below is not restricted by it.")
+    }
+    out$text <- paste0(note, if (zh) "" else " ", out$text)
+  }
   out$lang <- lang
   out$facts <- askFactTable(f)
   out
@@ -376,7 +397,16 @@ askComposeDev <- function(result, lang, f) {
     expr_at <- function(i) askFact(f, main$expression[i], sprintf("x$main$expression[%d]", i))
     donors_at <- function(i) askFact(f, main$donors[i], sprintf("x$main$donors[%d]", i), "int")
     gsel <- sprintf("x$main$gene == \"%s\" & is.finite(x$main$expression)", g)
-    if (length(stages) == 1L) {
+    if (length(stages) == 1L && length(regions) == 1L) {
+      text <- c(text, if (zh) {
+        paste0("\u5728 BrainSpan ", askStageText(stages, lang), "\uff0c", askRegionText(regions, lang),
+               "\u7684 ", g, " \u8868\u8fbe\u4e2d\u4f4d\u6570\u4e3a ", expr_at(top), " RPKM\uff0c\u6765\u81ea ", donors_at(top),
+               " \u540d\u4f9b\u4f53\u3002")
+      } else {
+        paste0("At ", stages, " in BrainSpan, median ", g, " expression in ", regions, " is ", expr_at(top),
+               " RPKM from ", donors_at(top), " donor", if (main$donors[top] != 1L) "s", ".")
+      })
+    } else if (length(stages) == 1L) {
       n <- askFact(f, length(regions), sprintf("length(unique(x$main$group[%s]))", gsel), "int")
       text <- c(text, if (zh) {
         paste0("\u5728 BrainSpan ", askStageText(stages, lang), "\u7684 ", n, " \u4e2a\u6709\u6570\u636e\u8111\u533a\u4e2d\uff0c", askRegionText(main$group[top], lang),
@@ -562,7 +592,7 @@ askComposeTimeline <- function(result, lang, f) {
   if (!is.null(result$plan$slots$stages)) {
     label2 <- if (zh) "\u67e5\u770b\u5168\u90e8\u5c0f\u9f20\u65f6\u671f" else "Look at all mouse ages"
     p2 <- askTemplateDev(genes, "mouse", result$plan$id, "all-ages", "user")
-    suggestions <- c(suggestions, list(askSuggestion(label2, "\u5168\u90e8\u65f6\u671f|\u6240\u6709\u65f6\u671f|all ages|every age", p2)))
+    suggestions <- c(suggestions, list(askSuggestion(label2, "\u5168\u90e8\u65f6\u671f|\u6240\u6709\u65f6\u671f|\u6240\u6709\u5e74\u9f84|all (the )?(mouse )?ages|every age", p2)))
   }
   text <- c(text, if (zh) paste0("\u53ef\u4ee5\u7ee7\u7eed", label, "\u3002") else paste0("Next: ", askLower(label), "."))
   list(text = paste(text, collapse = if (zh) "" else " "), suggestions = suggestions)
@@ -833,6 +863,8 @@ askChanges <- function(old, new, lang = "zh") {
     b <- value(new, n)
     if (identical(a, b)) {
       if (nzchar(a)) kept <- c(kept, paste0(label(n), " ", a))
+    } else if (identical(n, "tissue") && !nzchar(a)) {
+      changed <- c(changed, paste0(label(n), if (zh) "\uff1a\u4ec5\u4fdd\u7559 " else ": restricted to ", b))
     } else if (!nzchar(a)) {
       changed <- c(changed, paste0(label(n), if (zh) "\uff1a\u65b0\u589e " else ": added ", b))
     } else if (!nzchar(b)) {

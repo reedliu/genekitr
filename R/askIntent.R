@@ -161,7 +161,15 @@ askSynonyms <- list(
 askTcgaTypes <- c("Primary Solid Tumor", "Metastatic", "Recurrent Solid Tumor", "Solid Tissue Normal")
 
 # Restrictions on samples or subjects that these plans cannot filter by.
+# Cell types: the brain atlases give region-level (tissue) expression only.
+askCellTypePattern <- paste0(
+  "\u5c11\u7a81\u80f6\u8d28\u524d\u4f53\u7ec6\u80de|\u5c11\u7a81\u80f6\u8d28\u7ec6\u80de|\u5c11\u7a81\u7ec6\u80de|\u661f\u5f62\u80f6\u8d28\u7ec6\u80de|\u5c0f\u80f6\u8d28\u7ec6\u80de|\u80f6\u8d28\u7ec6\u80de|\u5174\u594b\u6027\u795e\u7ecf\u5143|\u6291\u5236\u6027\u795e\u7ecf\u5143|\u4e2d\u95f4\u795e\u7ecf\u5143|\u795e\u7ecf\u5143|",
+  "\u795e\u7ecf\u5e72\u7ec6\u80de|\u653e\u5c04\u72b6\u80f6\u8d28|\u5185\u76ae\u7ec6\u80de|\u5468\u7ec6\u80de|\u7ec6\u80de\u7c7b\u578b|\u5355\u7ec6\u80de|",
+  "\\boligodendrocyte[a-z ]*(cells?)?|\\bOPCs?\\b|\\bastrocytes?|\\bmicroglia[a-z]*|\\b(excitatory |inhibitory )?(inter)?neurons?\\b|",
+  "\\bglia(l cells?)?\\b|radial glia|endothelial cells?|\\bpericytes?|\\bcell[- ]types?\\b|single[- ]cell")
+
 askConditionPattern <- paste0(
+  askCellTypePattern, "|",
   "\u8111\u8f6c\u79fb|\u80ba\u8f6c\u79fb|\u809d\u8f6c\u79fb|\u9aa8\u8f6c\u79fb|\u6dcb\u5df4\u7ed3\u8f6c\u79fb|",
   "(brain|lung|liver|bone|lymph node) metasta[a-z]*|",
   "\u7a81\u53d8|\u91ce\u751f\u578b|\u7537\u6027|\u5973\u6027|\u5438\u70df|\u5316\u7597|\u514d\u75ab\u6cbb\u7597|\u6cbb\u7597|[IV]+\u671f|[\u4e00\u4e8c\u4e09\u56db]\u671f|",
@@ -734,7 +742,10 @@ askPendingCondition <- function(state) {
   lang <- askOr(state$lang, "en")
   condition <- pending[1]
   site <- grepl("\u8111\u8f6c\u79fb|\u80ba\u8f6c\u79fb|\u809d\u8f6c\u79fb|\u9aa8\u8f6c\u79fb|\u6dcb\u5df4\u7ed3\u8f6c\u79fb|(brain|lung|liver|bone|lymph node) metasta", condition, ignore.case = TRUE)
-  key <- if (state$task == "dev_expression" && identical(state$intent$org, "mouse") &&
+  cell <- grepl(askCellTypePattern, condition, ignore.case = TRUE, perl = TRUE)
+  key <- if (cell && state$task == "dev_expression") {
+    "reason_celltype"
+  } else if (state$task == "dev_expression" && identical(state$intent$org, "mouse") &&
              identical(condition, state$intent$region)) {
     "reason_mouse_region"
   } else if (state$task == "dev_expression") {
@@ -750,7 +761,8 @@ askPendingCondition <- function(state) {
   } else if (state$task == "meth_rna") "reason_meth" else "reason_other"
   if (key %in% c("reason_mut", "reason_clin")) key <- c(key, "reason_meth")
   reason <- paste(vapply(key, function(k) askT(k, lang), ""), collapse = if (lang == "zh") "" else " ")
-  continue <- if (site && identical(state$intent$sample_include, "Metastatic")) "cond_continue_site" else "cond_continue"
+  continue <- if (site && identical(state$intent$sample_include, "Metastatic")) "cond_continue_site" else
+    if (cell && state$task == "dev_expression") "cond_continue_cell" else "cond_continue"
   options <- askOptions(c(askT(continue, lang), askT("cond_stop", lang)),
                         c(askT("cond_continue_d", lang), askT("cond_stop_d", lang)), list("continue", "stop"))
   askQuestion(askT("cond_q", lang, condition, reason), options, "condition", state)
@@ -879,8 +891,10 @@ genAsk <- function(question, previous, run = getOption("genekitr.ask_run", TRUE)
     pick <- askFollow(question, base_result)
     if (!is.null(pick)) {
       pick <- askFollowConditions(pick, base_result, question, lang, local)
-      out <- if (is.list(pick) && !is.null(pick$action)) askTakeSuggestion(pick, base_result, question, lang, local) else pick
-      return(askDeliver(out, question, lang, base_result, base_result$plan, run))
+      if (!inherits(pick, "ask_reparse")) {
+        out <- if (is.list(pick) && !is.null(pick$action)) askTakeSuggestion(pick, base_result, question, lang, local) else pick
+        return(askDeliver(out, question, lang, base_result, base_result$plan, run))
+      }
     }
   }
   prev_plan <- if (!is.null(base_plan)) askAsPlan(base_plan)
@@ -964,15 +978,20 @@ askFollow <- function(question, result) {
   if (!length(suggestions)) return(NULL)
   k <- askPickNumber(question)
   if (!is.na(k)) return(if (k <= length(suggestions)) suggestions[[k]])
-  # "2\uff0c\u6392\u9664 8 pcw": a number followed by further conditions.
-  lead <- regmatches(question, regexec("^\\s*(\u7b2c)?([1-9])\\s*(\u4e2a|\u9879|\u6761)?\\s*[\uff0c,\u3001;\uff1b:\uff1a]\\s*\\S", question))[[1]]
+  # "2\uff0c\u6392\u9664 8 pcw", "Option 3, but leave out MBP", "The second one, but only prenatal ages":
+  # a number followed by further conditions.
+  ordinal <- paste(names(askOrdinals), collapse = "|")
+  lead <- regmatches(question, regexec(paste0(
+    "^\\s*(\u7b2c|option|number|no\\.?|choice|#|the)?\\s*([1-9]|", ordinal, ")(st|nd|rd|th)?\\s*(\u4e2a|\u9879|\u6761|one|option)?\\s*",
+    "[\uff0c,\u3001;\uff1b:\uff1a]\\s*\\S"), question, ignore.case = TRUE, perl = TRUE))[[1]]
   if (length(lead)) {
-    k <- as.integer(lead[3])
+    k <- if (grepl("^[1-9]$", lead[3])) as.integer(lead[3]) else unname(askOrdinals[tolower(lead[3])])
     return(if (k <= length(suggestions)) suggestions[[k]])
   }
-  if (nchar(question) > 60L) return(NULL)
+  if (nchar(question) > 80L) return(NULL)
+  # New genes start a new question, unless the reply swaps or drops genes of a suggestion.
   new_genes <- setdiff(toupper(askGeneTokens(question)), toupper(result$plan$slots$genes$value))
-  if (length(new_genes)) return(NULL)
+  if (length(new_genes) && is.null(askGeneEdit(question, result$plan$slots$genes$value))) return(NULL)
   for (s in suggestions) if (grepl(s$keywords, question, ignore.case = TRUE, perl = TRUE)) return(s)
   NULL
 }
@@ -981,8 +1000,65 @@ askFollow <- function(question, result) {
 # "\u90a3\u5c31\u770b\u76f8\u90bb\u51e0\u4e2a\u65f6\u671f\uff0c\u6392\u9664 8 pcw", change the suggested plan before it runs.
 # Returns the suggestion with updated plans, or a question or stop when the
 # conditions cannot be applied.
+# Genes a reply adds, drops or swaps: "2\uff0c\u4f46\u57fa\u56e0\u6362\u6210 TCF7L2", "\u53bb\u6389 Mbp",
+# "for Mbp instead of Pdgfra". Returns NULL when the reply names no gene change.
+askGeneEdit <- function(question, genes) {
+  sym <- "([A-Za-z][A-Za-z0-9-]{1,14})"
+  grab <- function(pattern, at = 2L) {
+    m <- regmatches(question, gregexpr(pattern, question, ignore.case = TRUE, perl = TRUE))[[1]]
+    unlist(lapply(m, function(x) regmatches(x, regexec(pattern, x, ignore.case = TRUE, perl = TRUE))[[1]][at]))
+  }
+  gene_like <- function(x) {
+    x <- x[!is.na(x) & grepl("^[A-Z]", x) & !toupper(x) %in% c("RNA", "DNA", "TCGA", "HM450", "PCW", "ISH", toupper(listStudies()$study))]
+    x[!grepl("^cg[0-9]{8}$|^[EP][0-9]+(\\.5)?$|^V[0-9]$", x)]
+  }
+  # A written gene that is already in the plan, in any capitalization, also counts.
+  words <- unlist(strsplit(question, "[^A-Za-z0-9-]+"))
+  named <- unique(c(askGeneTokens(question), words[toupper(words) %in% toupper(genes)]))
+  added <- gene_like(c(
+    grab(paste0("(\u6362\u6210|\u6539\u6210|\u6362\u4e3a|\u6539\u4e3a|\u6539\u770b|\u6362\u770b|\u6539\u67e5|\u7528)\\s*(\u57fa\u56e0)?\\s*", sym), 4L),
+    grab(paste0("\\b(?:for|with|to|use|on)\\s+", sym, "\\s+(?:instead|rather)"), 2L),
+    grab(paste0("\\breplace\\s+\\S+\\s+with\\s+", sym), 2L),
+    grab(paste0("\\bswitch(?: the gene)? to\\s+", sym), 2L),
+    # After "add" or "also", only a symbol in gene form (MBP, Olig2), not an ordinary word.
+    Filter(function(x) grepl("^[A-Z][A-Z0-9-]{2,}$|^[A-Z][a-z]*[0-9][A-Za-z0-9]*$", x),
+           grab(paste0("(\u52a0\u4e0a|\u518d\u52a0|\u52a0\u5165|\u8fd8\u6709|\\badd|\\balso|\\bplus)\\s*(\u57fa\u56e0)?\\s*", sym), 4L))))
+  dropped <- gene_like(c(
+    grab(paste0("(\u53bb\u6389|\u5220\u6389|\u5220\u9664|\u4e0d\u8981|\u6392\u9664|\u53bb\u9664|\u62ff\u6389|\u9664\u53bb|\\bdrop|\\bremove|leave out|\\bwithout|\\bexclude|\\bexcept|\\bomit)\\s*(\u57fa\u56e0)?\\s*", sym), 4L),
+    grab(paste0("\\b(?:instead of|rather than|in place of)\\s+", sym), 2L),
+    grab(paste0("\\breplace\\s+", sym, "\\s+with"), 2L),
+    grab(paste0(sym, "\\s*(?:\u6362\u6210|\u6539\u6210|\u6362\u4e3a|\u6539\u4e3a)"), 2L),
+    named[vapply(named, function(g) askNegated(question, g), logical(1))]))
+  swap <- grepl("\u6362\u6210|\u6539\u6210|\u6362\u4e3a|\u6539\u4e3a|\u66ff\u6362|\u4ee3\u66ff|\u66ff\u4ee3|instead|replace|swap|switch to|rather than|in place of",
+                question, ignore.case = TRUE)
+  # A gene written next to a swap word ("\u57fa\u56e0\u6362\u6210 TCF7L2") without a cue word still counts as added.
+  if (swap && !length(added)) added <- setdiff(gene_like(named), c(dropped, genes))
+  added <- added[!toupper(added) %in% toupper(c(genes, dropped))]
+  dropped <- genes[toupper(genes) %in% toupper(dropped)]
+  if (!length(added) && !length(dropped)) return(NULL)
+  keep <- setdiff(genes, dropped)
+  # "\u6362\u6210 X" with no gene named to drop replaces the whole gene list.
+  value <- if (swap && length(added) && !length(dropped)) added else unique(c(keep, added))
+  list(genes = value, added = added, dropped = dropped)
+}
+
 askFollowConditions <- function(s, result, question, lang, local) {
   if (!identical(s$action, "plan") || !inherits(s$plan, "gk_plan")) return(s)
+  edit <- askGeneEdit(question, s$plan$slots$genes$value)
+  if (!is.null(edit)) {
+    if (!s$plan$task %in% c("dev_expression", "dev_timeline")) return(structure(list(), class = "ask_reparse"))
+    if (!length(edit$genes)) {
+      message(askT("genes_all_dropped", lang))
+      return(askDone())
+    }
+    regene <- function(plan) {
+      plan$slots$genes <- list(value = edit$genes, origin = "user")
+      askFinish(plan, list(parent = result$plan$id, question = question, local = local, model = result$plan$model,
+                           accepted = plan$slots$not_applied$value))
+    }
+    s$plan <- regene(s$plan)
+    if (!is.null(s$choice)) s$choice$plans <- lapply(s$choice$plans, regene)
+  }
   intent <- askGroundContext(askCheckIntent(list(task = "refine")), question, lang)
   mentions <- askRegionMentions(question)
   kept <- s$plan$slots$tissue$value
@@ -1031,6 +1107,23 @@ askTakeSuggestion <- function(s, result, question, lang, local) {
   askDone()
 }
 
+# Read a continue-or-stop reply in words. A negated "continue" ("\u4e0d\u7ee7\u7eed", "Don't continue",
+# "\u4e0d\u8981\u518d\u505a\u4e86") means stop. Returns "continue", "stop", or NA when the reply says both or neither.
+askConfirmReply <- function(answer) {
+  negated_go <- paste0("(\u4e0d|\u522b|\u4e0d\u8981|\u4e0d\u60f3|\u4e0d\u7528|\u65e0\u9700|\u6ca1\u5fc5\u8981|\u5148\u4e0d|\u6682\u4e0d)\\s*(\u518d|\u8981)?\\s*(\u7ee7\u7eed|\u63a5\u7740|\u505a|\u7b97|\u5206\u6790|\u8dd1|\u6267\u884c|\u67e5|\u770b|\u8fdb\u884c|\u884c|\u53ef\u4ee5)|",
+                       "\\b(don'?t|do not|never|no need to|not)\\s+(\\w+\\s+)?(continue|proceed|go ahead|run|do it|bother)\\b")
+  stop_words <- paste0("\u505c\u6b62|\u505c\u4e0b|\u7b97\u4e86|\u53d6\u6d88|\u4f5c\u7f62|\u4e0d\u7528\u4e86|\u4e0d\u505a\u4e86|\\bstop\\b|\\bcancel|never ?mind|forget it|",
+                       "^\\s*no\\b|\\bnot now\\b|\\babort")
+  go_words <- paste0("\u7ee7\u7eed|\u63a5\u7740|\u7167\u6837|\u8fd8\u662f(\u505a|\u7b97|\u770b|\u8dd1|\u67e5)|\u6ca1\u5173\u7cfb|\u53ef\u4ee5|\u6539\u67e5|\u5c31\u67e5|^\\s*\u884c|\u597d\u7684?|\u6267\u884c\u5427|",
+                     "\\bcontinue|\\bproceed|go ahead|\\bok(ay)?\\b|\\byes\\b|run it|anyway|that'?s fine")
+  negated <- grepl(negated_go, answer, ignore.case = TRUE, perl = TRUE)
+  rest <- gsub(negated_go, " ", answer, ignore.case = TRUE, perl = TRUE)
+  stop_hit <- negated || grepl(stop_words, rest, ignore.case = TRUE, perl = TRUE)
+  go_hit <- grepl(go_words, rest, ignore.case = TRUE, perl = TRUE)
+  if (stop_hit == go_hit) return(NA_character_)
+  if (stop_hit) "stop" else "continue"
+}
+
 askAnswer <- function(answer, q, lang = askOr(q$state$lang, "en")) {
   state <- q$state
   state$lang <- askOr(state$lang, lang)
@@ -1060,6 +1153,15 @@ askAnswer <- function(answer, q, lang = askOr(q$state$lang, "en")) {
   options <- q$options
   pick <- suppressWarnings(as.integer(answer))
   if (is.na(pick)) pick <- askPickNumber(answer)
+  if (is.na(pick) && identical(q$field, "condition")) {
+    pick <- askConfirmReply(answer)
+    if (is.na(pick)) {
+      # Neither clearly continue nor clearly stop: keep the question open, nothing runs.
+      message(askT("cond_unclear", lang))
+      return(q)
+    }
+    pick <- match(pick, unlist(options$value))
+  }
   if (is.na(pick)) {
     english <- askTranslate(answer, c(askSynonyms$study, askSynonyms$region, askSynonyms$sample_type))
     text <- tolower(gsub("[\u7684\u5427\u3002.!\uff01]+$", "", answer))
@@ -1121,6 +1223,8 @@ askGroundContext <- function(intent, question, lang = "en") {
   # The longest synonym wins over a shorter model copy, e.g. hypothalamus over thalamus.
   region <- found(askSynonyms$region)
   if (!nzchar(intent$region) || (nzchar(region) && grepl(intent$region, region, fixed = TRUE))) intent$region <- region
+  # "\u5c11\u7a81\u80f6\u8d28\u7ec6\u80de" is a cell type, which region-level data cannot select; it is raised as a condition.
+  if (nzchar(intent$region) && grepl(askCellTypePattern, intent$region, ignore.case = TRUE, perl = TRUE)) intent$region <- region
   # Words for "brain" or "adult brain", in Chinese or English, name the whole brain, not a region.
   whole <- "^(\u4eba\u7c7b|\u4eba|\u6210\u4eba|\u6210\u5e74|\u80ce\u513f|\u5c0f\u9f20|\u9f20)?(\u7684)?(\u5168|\u6574\u4e2a)?(\u5927)?\u8111(\u90e8)?$|^(the )?((whole|entire|human|developing|adult|fetal|mouse) )*brains?$"
   if (nzchar(intent$region) && !nzchar(askMatchKey(intent$region, askSynonyms$region)) &&

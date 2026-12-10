@@ -91,6 +91,8 @@ test_that("one request runs and answers in Chinese, and a follow-up reuses the d
   expect_equal(unique(r2$main$group), "dorsal thalamus")
   expect_equal(r2$plan$parent, r$plan$id)
   expect_match(r2$changes$text, "\u65f6\u671f 12 pcw \u2192")
+  expect_match(r2$changes$text, "\u8111\u533a\uff1a\u4ec5\u4fdd\u7559 \u80cc\u4fa7\u4e18\u8111")
+  expect_true("region: restricted to dorsal thalamus" %in% askChanges(r$plan, r2$plan, "en")$changed)
   expect_false(grepl("\u4e18\u8111\u80cc\u5185\u4fa7\u6838", r2$answer$text))
   checkFacts(r2)
 })
@@ -139,6 +141,10 @@ test_that("a follow-up that picks a suggestion keeps the conditions written with
   r4 <- genAsk("\u4e0d\u8981\u4e18\u8111\u80cc\u5185\u4fa7\u6838")
   expect_equal(unique(r4$main$group), "dorsal thalamus")
   expect_equal(unique(r4$main$stage), "12 pcw")
+  expect_match(r4$answer$text, "\u7684 TCF7L2 \u8868\u8fbe\u4e2d\u4f4d\u6570\u4e3a 517 RPKM\uff0c\u6765\u81ea 3 \u540d\u4f9b\u4f53")
+  expect_false(grepl("\u6700\u9ad8", r4$answer$text))
+  expect_match(askCompose(r4, "en")$text, "median TCF7L2 expression in dorsal thalamus is 517 RPKM from 3 donors")
+  checkFacts(r4)
   expect_equal(calls, 2L)
 })
 
@@ -565,4 +571,178 @@ test_that("mouse age ranges are read as ranges", {
   read <- function(q) askResolveStage(askStagePhrase(q), "mouse", askMouseStages)$stages
   expect_setequal(read("Mouse Olig2 在 E13.5 到 P14 之间"), c("E13.5", "E15.5", "E18.5", "P4", "P14"))
   expect_setequal(read("Olig2 from E15.5 to P4"), c("E15.5", "E18.5", "P4"))
+})
+
+test_that("picking a next step can swap or drop genes, by number or in words", {
+  localEntry()
+  read <- list()
+  human <- function(id) {
+    d <- entryDev()
+    do.call(rbind, lapply(id, function(g) transform(d, gene = g)))
+  }
+  local_mocked_bindings(
+    transId = function(id, ...) data.frame(input_id = id, entrez = seq_along(id)),
+    genExpr = function(id, org = "human", output = "full", ...) {
+      if (output == "status") return(data.frame(input_id = id, status = "available"))
+      if (output == "sources") return(NULL)
+      read[[length(read) + 1L]] <<- list(id = id, org = org)
+      if (org == "human") return(human(id))
+      data.frame(gene = rep(id, each = 8), stage = rep(askMouseStages, length(id)),
+                 age_days = rep(askStageDays(askMouseStages), length(id)), expression = seq_len(8 * length(id)),
+                 region = "r")
+    })
+  local_mocked_bindings(askIntent = function(question, previous) {
+    if (grepl("E15.5", question)) return(entryIntent("dev_expression", c("Tcf7l2", "Mbp"), organism = "mouse", stage = "E15.5"))
+    if (grepl("P4", question)) return(entryIntent("dev_expression", "Pdgfra", organism = "mouse", stage = "P4"))
+    if (grepl("Mbp", question)) return(entryIntent("explore", c("Mbp", "Pdgfra", "Tcf7l2")))
+    entryIntent("dev_expression", "PDGFRA", organism = "human", stage = "12 pcw")
+  })
+  # Swap by number: "2，但基因换成 TCF7L2" keeps the region of next step 2 and changes the gene.
+  r <- genAsk("PDGFRA 在 12 pcw 人脑里哪个脑区表达最高？")
+  expect_match(r$answer$suggestions[[2]]$label, "全部时期")
+  r2 <- genAsk("2，但基因换成 TCF7L2")
+  expect_equal(r2$plan$slots$genes$value, "TCF7L2")
+  expect_equal(unique(r2$main$gene), "TCF7L2")
+  expect_equal(r2$plan$slots$tissue$value, r$plan$slots$tissue$value %||% r$main$group[which.max(r$main$expression)])
+  expect_null(r2$plan$slots$stages)
+  expect_equal(r2$plan$parent, r$plan$id)
+  expect_equal(read[[length(read)]]$id, "TCF7L2")
+  expect_match(r2$changes$text, "PDGFRA → TCF7L2")
+  # Drop in words from a gene list: the mouse timeline without Mbp.
+  g <- genAsk("我有 Mbp、Pdgfra、Tcf7l2 三个基因，接下来可以做什么？", previous = NULL)
+  t1 <- genAsk("看小鼠脑发育时间线那个，不过去掉 Mbp")
+  expect_equal(t1$plan$task, "dev_timeline")
+  expect_equal(t1$plan$slots$genes$value, c("Pdgfra", "Tcf7l2"))
+  expect_setequal(unique(t1$main$gene), c("Pdgfra", "Tcf7l2"))
+  # Drop by an English ordinal from the human counterparts.
+  genAsk("I have Mbp, Pdgfra and Tcf7l2. What next?", previous = NULL)
+  t3 <- genAsk("Option 3, but leave out MBP")
+  expect_equal(t3$plan$slots$org$value, "human")
+  expect_equal(t3$plan$slots$genes$value, c("PDGFRA", "TCF7L2"))
+  # Drop by number from a mouse result, and swap in words.
+  m <- genAsk("Tcf7l2 and Mbp in the developing mouse brain at E15.5", previous = NULL)
+  expect_match(m$answer$suggestions[[2]]$label, "all mouse ages")
+  m2 <- genAsk("2, but drop Mbp")
+  expect_equal(m2$plan$task, "dev_timeline")
+  expect_equal(m2$plan$slots$genes$value, "Tcf7l2")
+  expect_null(m2$plan$slots$stages)
+  p <- genAsk("How is Pdgfra expressed in the mouse brain at P4?", previous = NULL)
+  p2 <- genAsk("Let's see all the mouse ages, but for Mbp instead of Pdgfra")
+  expect_equal(p2$plan$slots$genes$value, "Mbp")
+  expect_null(p2$plan$slots$stages)
+  expect_equal(p2$plan$parent, p$plan$id)
+})
+
+test_that("a cell type is offered as region-level expression before anything runs", {
+  localEntry()
+  calls <- 0L
+  local_mocked_bindings(genExpr = function(id, output = "full", ...) {
+    if (output == "sources") return(NULL)
+    calls <<- calls + 1L
+    transform(entryDev(), stage = "21 pcw")
+  })
+  intent <- NULL
+  local_mocked_bindings(askIntent = function(question, previous) intent)
+  # The model copied the cell type into the region field, or left it out: both ask first.
+  for (region in c("少突胶质细胞", "")) {
+    intent <- entryIntent("dev_expression", "MBP", organism = "human", stage = "21 pcw", region = region)
+    q <- genAsk("看一下 MBP 在 21 pcw 人脑少突胶质细胞里的表达", previous = NULL)
+    expect_s3_class(q, "gk_question")
+    expect_equal(q$field, "condition")
+    expect_match(q$text, "少突胶质细胞")
+    expect_match(q$text, "脑区级")
+    expect_equal(q$options$label[1], "改查脑区级表达（不区分细胞类型）")
+    expect_equal(calls, 0L)
+  }
+  r <- genAsk("继续，不区分细胞类型")
+  expect_s3_class(r, "gk_result")
+  expect_equal(r$plan$slots$not_applied$value, "少突胶质细胞")
+  expect_null(r$plan$slots$tissue)
+  expect_equal(unique(r$main$stage), "21 pcw")
+  expect_equal(calls, 1L)
+  # Declining in words stops without reading data.
+  intent <- entryIntent("dev_expression", "TCF7L2", organism = "human", stage = "12 pcw")
+  q <- genAsk("TCF7L2 in neurons of the human brain at 12 pcw", previous = NULL)
+  expect_equal(q$field, "condition")
+  expect_match(q$text, "region-level")
+  expect_null(genAsk("No, stop there."))
+  intent <- entryIntent("dev_expression", "MBP", organism = "human", stage = "21 pcw")
+  genAsk("看一下 MBP 在 21 pcw 人脑少突胶质细胞里的表达", previous = NULL)
+  expect_null(genAsk("那算了，先不分析了"))
+  expect_equal(calls, 1L)
+})
+
+test_that("a negated or unclear reply to a confirmation question never runs", {
+  localEntry()
+  reads <- 0L
+  local_mocked_bindings(genExpr = function(id, output = "full", ...) {
+    if (output == "sources") return(NULL)
+    reads <<- reads + 1L
+    transform(entryDev(), stage = "21 pcw")
+  })
+  intent <- NULL
+  local_mocked_bindings(askIntent = function(question, previous) intent)
+  ask_zh <- function() {
+    intent <<- entryIntent("dev_expression", "MBP", organism = "human", stage = "21 pcw")
+    genAsk("看一下 MBP 在 21 pcw 人脑少突胶质细胞里的表达", previous = NULL)
+  }
+  ask_en <- function() {
+    intent <<- entryIntent("dev_expression", "TCF7L2", organism = "human", stage = "21 pcw")
+    genAsk("TCF7L2 in neurons of the human brain at 21 pcw", previous = NULL)
+  }
+  # Chinese: a negated "continue" stops; nothing is read.
+  for (reply in c("不继续", "不要再做了", "不用继续了", "不行")) {
+    ask_zh()
+    expect_message(out <- genAsk(reply), "已停止", info = reply)
+    expect_null(out)
+  }
+  # English: the same.
+  for (reply in c("Don't continue", "Do not proceed", "don't go ahead with it")) {
+    ask_en()
+    expect_message(out <- genAsk(reply), "Stopped", info = reply)
+    expect_null(out)
+  }
+  expect_equal(reads, 0L)
+  # Unclear replies keep the question open; nothing runs until the user decides.
+  q <- ask_zh()
+  for (reply in c("嗯，再想想", "继续吧，算了还是停止")) {
+    expect_message(kept <- genAsk(reply), "没能确定是继续还是停止", info = reply)
+    expect_s3_class(kept, "gk_question")
+    expect_equal(kept$field, "condition")
+    expect_equal(kept$text, q$text)
+  }
+  ask_en()
+  expect_message(kept <- genAsk("maybe"), "not clear whether to continue or stop")
+  expect_equal(kept$field, "condition")
+  expect_equal(reads, 0L)
+  # After an unclear reply, a number still answers the kept question.
+  expect_message(out <- genAsk("2"), "Stopped")
+  expect_null(out)
+  expect_equal(reads, 0L)
+  # "继续，不区分细胞类型" runs region-level and states the condition that was not applied.
+  ask_zh()
+  r <- genAsk("继续，不区分细胞类型")
+  expect_s3_class(r, "gk_result")
+  expect_equal(r$plan$slots$not_applied$value, "少突胶质细胞")
+  expect_match(r$answer$text, paste0("^未应用的条件：「少突胶质细胞」。",
+                                     "数据只有脑区级"))
+  expect_equal(reads, 1L)
+  checkFacts(r)
+  ask_en()
+  r2 <- genAsk("Don't filter by cell type, continue")
+  expect_equal(r2$plan$slots$not_applied$value, "neurons")
+  expect_match(r2$answer$text, "^Not applied: 'neurons'\\. The data give region-level")
+  expect_equal(reads, 2L)
+})
+
+test_that("continue-or-stop replies are read in Chinese and English", {
+  stop_replies <- c("不继续", "Don't continue", "那算了，先不分析了", "No, stop there.",
+                    "不要再做了", "do not proceed", "停止", "cancel")
+  go_replies <- c("继续，不区分细胞类型", "不按突变筛了，继续算",
+                  "Go ahead without the site restriction", "Don't filter by cell type, continue", "Yes",
+                  "不加这个条件继续")
+  unclear <- c("嗯，再想想", "maybe", "继续吧，算了还是停止", "No, continue")
+  for (x in stop_replies) expect_equal(askConfirmReply(x), "stop", info = x)
+  for (x in go_replies) expect_equal(askConfirmReply(x), "continue", info = x)
+  for (x in unclear) expect_true(is.na(askConfirmReply(x)), info = x)
 })
