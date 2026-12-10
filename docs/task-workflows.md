@@ -20,12 +20,27 @@ One input can produce multiple rows. Review repeated `input_id` values before me
 
 A gene can look abundant in a public atlas while the relevant comparison depends on the tissue and control group. `genExpr()` exposes the groups and their coverage. `plotExpr()` displays their distributions.
 
+![Three horizontal TFAP2A expression violins. The primary lung tumor distribution has a higher median than either normal group.](expression-tfap2a-luad.png){width=620}
+
+[View full-size figure](expression-tfap2a-luad.png)
+
+The white dot marks the donor-level median and the bar spans the interquartile
+range. The violins show the central 95% of the donor-level values on the
+`log2(TPM + 0.001)` scale. [UCSC Xena Toil RSEM, 2016-09-03](https://xenabrowser.net/datapages/?dataset=TcgaTargetGtex_rsem_gene_tpm&host=https%3A%2F%2Ftoil.xenahubs.net)
+
+<details class="guide-example">
+<summary>Show the R code</summary>
+
 ```r
 rna <- genExpr("TFAP2A", atlas = "toil", study = "LUAD", output = "full")
 rna
-plotExpr("TFAP2A", atlas = "toil", study = "LUAD",
-         group = c("tumor", "tcga_normal", "gtex_normal"))
+p <- plotExpr("TFAP2A", atlas = "toil", study = "LUAD",
+              group = c("tumor", "tcga_normal", "gtex_normal"))
+p
+head(p$data)
 ```
+
+</details>
 
 <details class="guide-example">
 <summary>Show the full Toil summary</summary>
@@ -36,15 +51,19 @@ plotExpr("TFAP2A", atlas = "toil", study = "LUAD",
 4 TFAP2A  Lung   GTEx       Normal Tissue     -1.392 -2.178 -0.4131 288    266</code></pre>
 </details>
 
-The plot compares these three groups from the full table on the Toil scale, `log2(TPM + 0.001)`.
+| Group | Samples | Donors | Median per donor |
+| ---------------------- | ---: | ---: | --------: |
+| TCGA LUAD primary tumor | 513 | 513 | 2.173 |
+| TCGA adjacent normal | 59 | 59 | −1.283 |
+| GTEx normal lung | 288 | 266 | −1.355 |
 
-| Group in the plot | Samples | TFAP2A median |
-| --- | ---: | ---: |
-| TCGA primary tumor | 513 | 2.17 |
-| TCGA adjacent normal | 59 | −1.28 |
-| GTEx normal lung | 288 | −1.39 |
-
-The full table also reports two recurrent tumors in a separate row. Compare the medians and interquartile ranges to see the difference in expression and the overlap between groups. Check the sample and donor counts before deciding which comparison to follow. For a question about two genes in the same tumors, continue with sample-matched measurements. [Correlation workflow](correlation.html#gencor)
+The GTEx table reports a sample-level median of −1.39. The plot first takes the
+median within each donor, so its GTEx median is −1.355. The full table also lists
+two recurrent tumors. The figure uses primary tumors for the tumor group. The
+sample counts are from `rna`. Donor counts and medians are from `p$data`.
+The violin shapes show overlap across cohorts. To check whether two genes vary
+together, use the same tumor samples for both measurements.
+[Correlation workflow](correlation.html#gencor)
 
 ## Which proteins interact with your candidate? {#ppi-workflow}
 
@@ -111,34 +130,77 @@ For a gene-level result in a large cohort, start with the reported variant set a
 
 A candidate can have RNA, protein and methylation evidence from several cohorts. For a matched analysis, the number of samples shared by the assays determines what can be tested. `genContext()` keeps the sources and coverage with the gene.
 
+![Coverage bars show 363 of 367 metastatic samples and 76 of 81 primary tumors with all three measurements.](gene-evidence-skcm.png){width=620}
+
+[View full-size figure](gene-evidence-skcm.png)
+
+Dark bars count samples with JAK1 mutation profiling, CD274 RNA and cg02823866
+methylation measured in the same sample. Light bars show the cohort denominators
+by sample type. [TCGA SKCM PanCancer Atlas in cBioPortal](https://www.cbioportal.org/study/summary?id=skcm_tcga_pan_can_atlas_2018)
+
+<details class="guide-example">
+<summary>Show the R code and export the evidence</summary>
+
 ```r
-variants <- genMut("JAK1", study = "SKCM", expr = "CD274", meth = "cg02823866")
+variants <- genMut("JAK1", study = "SKCM", expr = "CD274", meth = "cg02823866",
+                   output = "samples")
 x <- genContext("CD274", variants = variants)
-x
 x$evidence
 exportXlsx(x, filename = "cd274-evidence.xlsx")
+
+complete <- subset(x$evidence, grepl("RNA.*Methylation", assay))
+library(ggplot2)
+ggplot(complete, aes(y = context)) +
+  geom_col(aes(x = total), fill = "#D6E0E8", width = 0.52) +
+  geom_col(aes(x = n), fill = "#276583", width = 0.52) +
+  geom_text(aes(x = total, label = paste(n, total, sep = " / ")),
+            hjust = -0.15, size = 3.5) +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.19))) +
+  labs(x = "Samples", y = NULL, title = "Three-assay coverage in TCGA SKCM") +
+  theme_minimal(base_size = 11) +
+  theme(panel.grid = element_blank(),
+        plot.title = element_text(face = "bold"))
 ```
 
-Read the complete-case count `n` and total `total` per study and sample type. The evidence table also gives links to the source records. Check `x$problems` if one of the requested sources is unavailable. Use the matched sample table for methylation–RNA analysis and the exported workbook to track which source and probe you used. [Sample-matching example](#check-cross-assay-coverage) · [Tumor profiles](tumor-profiles.html#genmut)
+</details>
+
+Use `n` and `total` to check coverage before comparing sample types. Check
+`x$problems` when an expected source is missing. The workbook records the source
+and probe used in the match. Continue with the sample table if you want to fit a
+methylation–RNA correlation within either tumor group.
+[Sample-matching example](#check-cross-assay-coverage) · [Matched correlation](correlation.html#gencor)
 
 ## Turn a gene name into a literature search you can audit {#literature-workflow}
 
 A gene search is easier to review when the exact query, articles and yearly counts are available together. Start with a specific gene and disease, then check whether the search captured the studies you need.
 
+![PubMed matches per year for TP53 and glioblastoma from 1991 to 2026. Counts rise from single digits in the early years to more than 60 in recent years.](pubmed-tp53-glioblastoma.png){width=620}
+
+[View full-size figure](pubmed-tp53-glioblastoma.png)
+
+The search found 817 records on 10 December 2026. Each point counts records by
+publication year. The 2026 point reflects indexing through the retrieval date.
+[PubMed query](https://pubmed.ncbi.nlm.nih.gov/?term=%28%22TP53%22%5BTitle%2FAbstract%5D%29+AND+%22glioblastoma%22%5BTitle%2FAbstract%5D)
+
+<details class="guide-example">
+<summary>Show the R code</summary>
+
 ```r
 x <- getPubmed("TP53", "glioblastoma", num = 10, trend = TRUE)
 x$TP53$query
 head(x$TP53$papers[c("pmid", "journal", "year")], 4)
-x$TP53$plot
+x$TP53$plot + plotTheme(main_text_size = 11, border_thick = 0.6)
 ```
+
+</details>
 
 <details class="guide-example">
 <summary>Show the first four PubMed records</summary>
-<pre><code>      pmid                        journal year
-1 18772890                         Nature 2008
-2 36544023                         Nature 2023
-3 38821638 Clinics in laboratory medicine 2024
-4 30343896                           Cell 2018</code></pre>
+<pre><code>      pmid               journal year
+1 33577785           Cancer cell 2021
+2 18772890                Nature 2008
+3 39198433 Nature communications 2024
+4 36544023                Nature 2023</code></pre>
 </details>
 
 The query shows what PubMed received. In this example both `TP53` and `glioblastoma` must appear in the title or abstract. The paper table includes the PMID, year and abstract for screening. The plot counts indexed publications by year. `num` limits the table you see. To review all matches, rerun with `excel = "tp53-glioblastoma.xlsx"`. Use PMIDs to read the study design and match the model or disease to your question. Set up the local model if you want to start with a natural-language query or request an explanation in Chinese. [Local model setup](#setmodel)
@@ -229,19 +291,69 @@ In the dot plot below, compare the fold enrichment along the x-axis with the num
 
 ## Compare treatments at the donor level {#single-cell-workflow}
 
-Thousands of cells from one person do not represent thousands of biological replicates. For differential expression by cell type, Genekitr groups raw counts by sample and cell type, fits the donor-level comparison, and keeps the eligibility decisions.
+A single donor can contribute thousands of cells. `cellBulk()` sums raw counts
+by sample and cell type, and `cellDE()` fits a comparison with the donors as
+biological replicates. Here we ask which genes change in B cells after
+interferon-beta stimulation.
+
+![Volcano plot of 12,518 B-cell genes tested after interferon-beta stimulation. ISG15 is highlighted at a log2 fold change of 5.77 and an adjusted P value of about 1.5e-08.](single-cell-ifnb.png){width=620}
+
+[View full-size figure](single-cell-ifnb.png)
+
+Five healthy donors each contributed an untreated and a stimulated B-cell
+sample. The vertical lines mark log₂ fold changes of −1 and +1. The horizontal
+line marks a BH-adjusted P value of 0.05. Positive values indicate higher
+expression after stimulation. [GEO GSE306664](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE306664)
+
+<details class="guide-example">
+<summary>Show the R code and study inputs</summary>
+
+Use the B-cell and CD14⁺ monocyte libraries for the five matched donors.
+For B cells, the untreated libraries are GSM9205453, GSM9205471, GSM9205504,
+GSM9205522 and GSM9205544. In the same donor order, the IFN-beta libraries are
+GSM9205455, GSM9205473, GSM9205506, GSM9205524 and GSM9205546. Set the condition
+labels to `none` and `IFNb` and use the study donor identifiers.
+[Original counts and sample metadata](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE306664)
 
 ```r
-# sc contains raw counts and sample, donor, cell type and condition metadata.
-bulk <- cellBulk(sc)
-bulk$replicates
-de <- cellDE(sc, contrast = c("control", "treated"))
+# sc is a raw-count Seurat or SingleCellExperiment object for these libraries.
+bulk <- cellBulk(sc, sample = "sample_id", cell = "cell_type",
+                 condition = "condition", donor = "donor_id")
+de <- cellDE(bulk, contrast = c("none", "IFNb"), paired = TRUE)
 attr(de, "coverage")
-fit <- cellEnrich(de, sets, method = "GSEA", scope = "all_tested")
-head(fit$drivers)
+
+b <- subset(de, group == "B cells")
+b$symbol <- ifelse(b$gene_id == "ENSG00000187608", "ISG15", b$gene_id)
+set.seed(34)
+p <- plotVolcano(
+  b, dot_size = 0.95, alpha = 0.45,
+  up_color = "#B74723", down_color = "#246990", other_color = "#A4ADB6",
+  main_text_size = 10, legend_text_size = 9, border_thick = 0.6
+)
+p +
+  ggplot2::geom_point(data = subset(p$data, gene == "ISG15"), shape = 1,
+                      size = 2.3, stroke = 0.7, colour = "#181F25") +
+  ggplot2::labs(title = "B cells after IFN-beta stimulation",
+                subtitle = "Outlined point: ISG15") +
+  ggplot2::scale_colour_manual(
+    values = c(DOWN = "#246990", NOT = "#A4ADB6", UP = "#B74723"),
+    labels = c(DOWN = "Lower", NOT = "Below cutoffs", UP = "Higher")
+  ) +
+  ggplot2::theme(legend.position = "top")
 ```
 
-Review the donor and sample counts before interpreting a `log2fc` or `p_adjust` value. Positive `log2fc` in this contrast means higher expression in the treated condition. Supply your pathway collection as `sets` and keep all tested genes in the GSEA ranking. Its `drivers` table links a pathway back to the differential-expression rows. Try the paired example for a full workflow. [Paired example](https://github.com/reedliu/genekitr/blob/feat/gene-context-evidence/docs/v2/cell-enrichment-pbmc.R)
+</details>
+
+ISG15 increased by 5.77 on the log₂ scale (adjusted P = 1.5 × 10⁻⁸). Check
+`attr(de, "coverage")` for donor counts and tested genes before comparing cell
+types. To test whether interferon-response genes move together, pass the full
+tested ranking to `fit <- cellEnrich(de, sets, method = "GSEA", scope = "all_tested")`.
+Give `sets` in the same Ensembl ID namespace as `de$gene_id`. Read `fit$drivers`
+to trace a pathway back to its gene-level statistics.
+[Pathway tracing](enrichment.html#pathwaygenes)
+
+For your own raw-count object, start with [`cellBulk()`](#cellbulk) and check
+sample, donor and condition metadata before running [`cellDE()`](#cellde).
 
 ## Ask whether two measurements vary together in the same tumors {#correlation-workflow}
 
