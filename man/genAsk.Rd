@@ -4,7 +4,12 @@
 \alias{genAsk}
 \title{Ask a question and get a checked analysis plan}
 \usage{
-genAsk(question, previous = NULL, run = FALSE)
+genAsk(
+  question,
+  previous = NULL,
+  run = FALSE,
+  local = getOption("genekitr.ask_local", FALSE)
+)
 }
 \arguments{
 \item{question}{The request, such as
@@ -16,25 +21,42 @@ answer. Answers to a question are matched by number or by option text
 without using the model.}
 
 \item{run}{Run the plan with \code{runPlan()} and return the result.}
+
+\item{local}{Plan on this computer only: no precheck query is sent to a
+public data source. A methylation plan then needs the probe ID, or your
+permission to query the probe list. Set
+\code{options(genekitr.ask_local = TRUE)} to make this the default.}
 }
 \value{
 A plan to inspect, edit or run, a \code{gk_question} that needs an
-  answer, or \code{NULL} when the request is out of scope or the model is
-  unavailable. With \code{run = TRUE}, a \code{runPlan()} result.
+  answer, or \code{NULL} when the request is out of scope, the user stops,
+  or the model is unavailable. With \code{run = TRUE}, a \code{runPlan()}
+  result.
 }
 \description{
 Turn a Chinese or English request into a Genekitr plan with the local model
 chosen by \code{setModel()}. The model only reads the request; Genekitr
-checks genes, species, cohorts, region labels and probes against its data
-catalogs and asks one question when a choice would change the result.
+checks genes, species, cohorts, region labels, ages, sample types and
+probes against its data catalogs and asks one question when a choice would
+change the result.
 }
 \details{
 The question, tables and conversation stay on this computer. The
-  local model runs through Ollama at 127.0.0.1. Catalog prechecks send only
-  the gene symbols, cohort codes and probe IDs that the data source needs;
-  they are listed in \code{plan$prechecks}. Genes are kept only when they
-  are written in the request or carried from \code{previous}. Plans hide
-  the question text when saved with \code{writePlan()}.
+  local model runs through Ollama at 127.0.0.1. Cohorts, BrainSpan region
+  labels and ages are checked against catalogs bundled with Genekitr. Only
+  the HM450 probe precheck for methylation plans queries cBioPortal,
+  sending the gene symbol and cohort code; it is listed in
+  \code{plan$prechecks} and skipped when \code{local = TRUE}. Running a
+  plan queries the sources it names.
+
+  Genes and conditions are kept only when they are written in the request.
+  Region, age and sample-type conditions enter the plan as slots,
+  including exclusions such as "excluding metastatic samples". Ages can be
+  periods (fetal, infancy, childhood, adolescence, adult), single ages or
+  ranges ("16 pcw", "12 to 24 pcw", "P14"). A condition that has no filter,
+  such as mutation status, sex or metastatic site, is raised as a
+  question; continuing records it in the \code{not_applied} slot. Plans
+  hide the question text when saved with \code{writePlan()}.
 
   Supported requests: next steps for a gene list, human or mouse brain
   development expression, and same-sample methylation and RNA
@@ -47,6 +69,7 @@ p
 q <- genAsk("Only the visual cortex", previous = p)
 p2 <- genAsk("2", previous = q)
 runPlan(p2)
+genAsk("CD274 cg02823866 methylation and RNA in SKCM metastases", local = TRUE)
 }
 }
 \seealso{

@@ -134,6 +134,11 @@ askInterpret <- function(result) {
     }
     next_steps <- c(next_steps, "Compare the direction in your table with the developmental reference option.")
   }
+  not_applied <- plan$slots$not_applied$value
+  if (length(not_applied)) {
+    cautions <- c(cautions, paste0("Requested but not applied: ", paste0("'", not_applied, "'", collapse = ", "),
+                                   ". These results include all samples regardless of it."))
+  }
   result$statements <- statements
   result$cautions <- cautions
   result$next_steps <- next_steps

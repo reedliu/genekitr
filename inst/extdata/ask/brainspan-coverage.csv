@@ -1,0 +1,412 @@
+# BrainSpan RNA-seq Gencode v10 summarized genes: donors per region label and age.
+# Derived from genExpr(atlas = "dev", output = "full") with BrainSpan index release 8506dc9661ea41f0
+# (source ZIP sha256 c0e7293bcffd...). Identical for MBP, PDGFRA and TCF7L2; sample coverage does
+# not depend on the gene. Used by genAsk() to plan region and stage filters without a network query.
+"group","stage","donors"
+"amygdaloid complex","8 pcw",1
+"amygdaloid complex","9 pcw",1
+"amygdaloid complex","12 pcw",3
+"amygdaloid complex","13 pcw",3
+"amygdaloid complex","16 pcw",2
+"amygdaloid complex","17 pcw",1
+"amygdaloid complex","21 pcw",1
+"amygdaloid complex","24 pcw",1
+"amygdaloid complex","37 pcw",1
+"amygdaloid complex","4 mos",3
+"amygdaloid complex","1 yrs",1
+"amygdaloid complex","3 yrs",2
+"amygdaloid complex","4 yrs",1
+"amygdaloid complex","8 yrs",2
+"amygdaloid complex","11 yrs",1
+"amygdaloid complex","13 yrs",1
+"amygdaloid complex","15 yrs",1
+"amygdaloid complex","19 yrs",1
+"amygdaloid complex","21 yrs",1
+"amygdaloid complex","23 yrs",1
+"amygdaloid complex","30 yrs",1
+"amygdaloid complex","36 yrs",1
+"amygdaloid complex","37 yrs",1
+"amygdaloid complex","40 yrs",1
+"anterior (rostral) cingulate (medial prefrontal) cortex","8 pcw",1
+"anterior (rostral) cingulate (medial prefrontal) cortex","9 pcw",1
+"anterior (rostral) cingulate (medial prefrontal) cortex","12 pcw",2
+"anterior (rostral) cingulate (medial prefrontal) cortex","13 pcw",3
+"anterior (rostral) cingulate (medial prefrontal) cortex","16 pcw",3
+"anterior (rostral) cingulate (medial prefrontal) cortex","17 pcw",1
+"anterior (rostral) cingulate (medial prefrontal) cortex","19 pcw",1
+"anterior (rostral) cingulate (medial prefrontal) cortex","21 pcw",1
+"anterior (rostral) cingulate (medial prefrontal) cortex","24 pcw",1
+"anterior (rostral) cingulate (medial prefrontal) cortex","37 pcw",1
+"anterior (rostral) cingulate (medial prefrontal) cortex","4 mos",2
+"anterior (rostral) cingulate (medial prefrontal) cortex","10 mos",1
+"anterior (rostral) cingulate (medial prefrontal) cortex","1 yrs",1
+"anterior (rostral) cingulate (medial prefrontal) cortex","2 yrs",1
+"anterior (rostral) cingulate (medial prefrontal) cortex","3 yrs",1
+"anterior (rostral) cingulate (medial prefrontal) cortex","8 yrs",2
+"anterior (rostral) cingulate (medial prefrontal) cortex","11 yrs",1
+"anterior (rostral) cingulate (medial prefrontal) cortex","13 yrs",1
+"anterior (rostral) cingulate (medial prefrontal) cortex","18 yrs",1
+"anterior (rostral) cingulate (medial prefrontal) cortex","19 yrs",1
+"anterior (rostral) cingulate (medial prefrontal) cortex","21 yrs",1
+"anterior (rostral) cingulate (medial prefrontal) cortex","23 yrs",1
+"anterior (rostral) cingulate (medial prefrontal) cortex","30 yrs",1
+"anterior (rostral) cingulate (medial prefrontal) cortex","36 yrs",1
+"anterior (rostral) cingulate (medial prefrontal) cortex","37 yrs",1
+"caudal ganglionic eminence","8 pcw",1
+"caudal ganglionic eminence","9 pcw",1
+"cerebellar cortex","12 pcw",1
+"cerebellar cortex","16 pcw",1
+"cerebellar cortex","17 pcw",1
+"cerebellar cortex","21 pcw",2
+"cerebellar cortex","24 pcw",1
+"cerebellar cortex","35 pcw",1
+"cerebellar cortex","37 pcw",1
+"cerebellar cortex","4 mos",2
+"cerebellar cortex","10 mos",1
+"cerebellar cortex","1 yrs",1
+"cerebellar cortex","2 yrs",1
+"cerebellar cortex","3 yrs",2
+"cerebellar cortex","4 yrs",1
+"cerebellar cortex","8 yrs",2
+"cerebellar cortex","11 yrs",1
+"cerebellar cortex","13 yrs",1
+"cerebellar cortex","15 yrs",1
+"cerebellar cortex","18 yrs",1
+"cerebellar cortex","19 yrs",1
+"cerebellar cortex","21 yrs",1
+"cerebellar cortex","23 yrs",1
+"cerebellar cortex","30 yrs",1
+"cerebellar cortex","36 yrs",1
+"cerebellar cortex","37 yrs",1
+"cerebellar cortex","40 yrs",1
+"cerebellum","12 pcw",1
+"cerebellum","13 pcw",2
+"dorsal thalamus","8 pcw",1
+"dorsal thalamus","9 pcw",1
+"dorsal thalamus","12 pcw",3
+"dorsolateral prefrontal cortex","8 pcw",1
+"dorsolateral prefrontal cortex","9 pcw",1
+"dorsolateral prefrontal cortex","12 pcw",3
+"dorsolateral prefrontal cortex","13 pcw",3
+"dorsolateral prefrontal cortex","16 pcw",3
+"dorsolateral prefrontal cortex","17 pcw",1
+"dorsolateral prefrontal cortex","19 pcw",1
+"dorsolateral prefrontal cortex","21 pcw",1
+"dorsolateral prefrontal cortex","24 pcw",1
+"dorsolateral prefrontal cortex","26 pcw",1
+"dorsolateral prefrontal cortex","37 pcw",1
+"dorsolateral prefrontal cortex","4 mos",2
+"dorsolateral prefrontal cortex","10 mos",1
+"dorsolateral prefrontal cortex","1 yrs",1
+"dorsolateral prefrontal cortex","2 yrs",1
+"dorsolateral prefrontal cortex","3 yrs",1
+"dorsolateral prefrontal cortex","4 yrs",1
+"dorsolateral prefrontal cortex","8 yrs",2
+"dorsolateral prefrontal cortex","11 yrs",1
+"dorsolateral prefrontal cortex","13 yrs",1
+"dorsolateral prefrontal cortex","18 yrs",1
+"dorsolateral prefrontal cortex","19 yrs",1
+"dorsolateral prefrontal cortex","21 yrs",1
+"dorsolateral prefrontal cortex","30 yrs",1
+"dorsolateral prefrontal cortex","36 yrs",1
+"dorsolateral prefrontal cortex","37 yrs",1
+"dorsolateral prefrontal cortex","40 yrs",1
+"hippocampus (hippocampal formation)","8 pcw",1
+"hippocampus (hippocampal formation)","9 pcw",1
+"hippocampus (hippocampal formation)","12 pcw",3
+"hippocampus (hippocampal formation)","13 pcw",3
+"hippocampus (hippocampal formation)","16 pcw",2
+"hippocampus (hippocampal formation)","17 pcw",1
+"hippocampus (hippocampal formation)","19 pcw",1
+"hippocampus (hippocampal formation)","21 pcw",1
+"hippocampus (hippocampal formation)","24 pcw",1
+"hippocampus (hippocampal formation)","37 pcw",1
+"hippocampus (hippocampal formation)","4 mos",2
+"hippocampus (hippocampal formation)","1 yrs",1
+"hippocampus (hippocampal formation)","2 yrs",1
+"hippocampus (hippocampal formation)","3 yrs",1
+"hippocampus (hippocampal formation)","8 yrs",2
+"hippocampus (hippocampal formation)","11 yrs",1
+"hippocampus (hippocampal formation)","13 yrs",1
+"hippocampus (hippocampal formation)","18 yrs",1
+"hippocampus (hippocampal formation)","19 yrs",1
+"hippocampus (hippocampal formation)","21 yrs",1
+"hippocampus (hippocampal formation)","23 yrs",1
+"hippocampus (hippocampal formation)","30 yrs",1
+"hippocampus (hippocampal formation)","36 yrs",1
+"hippocampus (hippocampal formation)","37 yrs",1
+"hippocampus (hippocampal formation)","40 yrs",1
+"inferolateral temporal cortex (area TEv, area 20)","8 pcw",1
+"inferolateral temporal cortex (area TEv, area 20)","12 pcw",3
+"inferolateral temporal cortex (area TEv, area 20)","13 pcw",3
+"inferolateral temporal cortex (area TEv, area 20)","16 pcw",2
+"inferolateral temporal cortex (area TEv, area 20)","21 pcw",2
+"inferolateral temporal cortex (area TEv, area 20)","24 pcw",1
+"inferolateral temporal cortex (area TEv, area 20)","37 pcw",1
+"inferolateral temporal cortex (area TEv, area 20)","4 mos",3
+"inferolateral temporal cortex (area TEv, area 20)","10 mos",1
+"inferolateral temporal cortex (area TEv, area 20)","1 yrs",1
+"inferolateral temporal cortex (area TEv, area 20)","2 yrs",1
+"inferolateral temporal cortex (area TEv, area 20)","3 yrs",2
+"inferolateral temporal cortex (area TEv, area 20)","8 yrs",2
+"inferolateral temporal cortex (area TEv, area 20)","11 yrs",1
+"inferolateral temporal cortex (area TEv, area 20)","13 yrs",1
+"inferolateral temporal cortex (area TEv, area 20)","15 yrs",1
+"inferolateral temporal cortex (area TEv, area 20)","18 yrs",1
+"inferolateral temporal cortex (area TEv, area 20)","19 yrs",1
+"inferolateral temporal cortex (area TEv, area 20)","21 yrs",1
+"inferolateral temporal cortex (area TEv, area 20)","23 yrs",1
+"inferolateral temporal cortex (area TEv, area 20)","30 yrs",1
+"inferolateral temporal cortex (area TEv, area 20)","36 yrs",1
+"inferolateral temporal cortex (area TEv, area 20)","37 yrs",1
+"inferolateral temporal cortex (area TEv, area 20)","40 yrs",1
+"lateral ganglionic eminence","8 pcw",1
+"lateral ganglionic eminence","9 pcw",1
+"medial ganglionic eminence","8 pcw",1
+"medial ganglionic eminence","9 pcw",1
+"mediodorsal nucleus of thalamus","13 pcw",1
+"mediodorsal nucleus of thalamus","16 pcw",3
+"mediodorsal nucleus of thalamus","17 pcw",1
+"mediodorsal nucleus of thalamus","19 pcw",1
+"mediodorsal nucleus of thalamus","24 pcw",1
+"mediodorsal nucleus of thalamus","37 pcw",1
+"mediodorsal nucleus of thalamus","4 mos",2
+"mediodorsal nucleus of thalamus","10 mos",1
+"mediodorsal nucleus of thalamus","1 yrs",1
+"mediodorsal nucleus of thalamus","2 yrs",1
+"mediodorsal nucleus of thalamus","3 yrs",1
+"mediodorsal nucleus of thalamus","4 yrs",1
+"mediodorsal nucleus of thalamus","8 yrs",1
+"mediodorsal nucleus of thalamus","13 yrs",1
+"mediodorsal nucleus of thalamus","19 yrs",1
+"mediodorsal nucleus of thalamus","21 yrs",1
+"mediodorsal nucleus of thalamus","23 yrs",1
+"mediodorsal nucleus of thalamus","30 yrs",1
+"mediodorsal nucleus of thalamus","36 yrs",1
+"mediodorsal nucleus of thalamus","37 yrs",1
+"mediodorsal nucleus of thalamus","40 yrs",1
+"occipital neocortex","8 pcw",1
+"occipital neocortex","9 pcw",1
+"orbital frontal cortex","8 pcw",1
+"orbital frontal cortex","9 pcw",1
+"orbital frontal cortex","12 pcw",3
+"orbital frontal cortex","13 pcw",3
+"orbital frontal cortex","16 pcw",2
+"orbital frontal cortex","17 pcw",1
+"orbital frontal cortex","21 pcw",1
+"orbital frontal cortex","24 pcw",1
+"orbital frontal cortex","37 pcw",1
+"orbital frontal cortex","4 mos",2
+"orbital frontal cortex","10 mos",1
+"orbital frontal cortex","1 yrs",1
+"orbital frontal cortex","2 yrs",1
+"orbital frontal cortex","3 yrs",1
+"orbital frontal cortex","8 yrs",1
+"orbital frontal cortex","11 yrs",1
+"orbital frontal cortex","13 yrs",1
+"orbital frontal cortex","18 yrs",1
+"orbital frontal cortex","19 yrs",1
+"orbital frontal cortex","21 yrs",1
+"orbital frontal cortex","23 yrs",1
+"orbital frontal cortex","30 yrs",1
+"orbital frontal cortex","36 yrs",1
+"orbital frontal cortex","37 yrs",1
+"orbital frontal cortex","40 yrs",1
+"parietal neocortex","8 pcw",1
+"parietal neocortex","9 pcw",1
+"posterior (caudal) superior temporal cortex (area 22c)","8 pcw",1
+"posterior (caudal) superior temporal cortex (area 22c)","12 pcw",2
+"posterior (caudal) superior temporal cortex (area 22c)","13 pcw",2
+"posterior (caudal) superior temporal cortex (area 22c)","16 pcw",3
+"posterior (caudal) superior temporal cortex (area 22c)","17 pcw",1
+"posterior (caudal) superior temporal cortex (area 22c)","19 pcw",1
+"posterior (caudal) superior temporal cortex (area 22c)","21 pcw",1
+"posterior (caudal) superior temporal cortex (area 22c)","24 pcw",1
+"posterior (caudal) superior temporal cortex (area 22c)","26 pcw",1
+"posterior (caudal) superior temporal cortex (area 22c)","37 pcw",1
+"posterior (caudal) superior temporal cortex (area 22c)","4 mos",3
+"posterior (caudal) superior temporal cortex (area 22c)","10 mos",1
+"posterior (caudal) superior temporal cortex (area 22c)","1 yrs",1
+"posterior (caudal) superior temporal cortex (area 22c)","2 yrs",1
+"posterior (caudal) superior temporal cortex (area 22c)","3 yrs",2
+"posterior (caudal) superior temporal cortex (area 22c)","4 yrs",1
+"posterior (caudal) superior temporal cortex (area 22c)","8 yrs",2
+"posterior (caudal) superior temporal cortex (area 22c)","11 yrs",1
+"posterior (caudal) superior temporal cortex (area 22c)","13 yrs",1
+"posterior (caudal) superior temporal cortex (area 22c)","15 yrs",1
+"posterior (caudal) superior temporal cortex (area 22c)","18 yrs",1
+"posterior (caudal) superior temporal cortex (area 22c)","19 yrs",1
+"posterior (caudal) superior temporal cortex (area 22c)","21 yrs",1
+"posterior (caudal) superior temporal cortex (area 22c)","23 yrs",1
+"posterior (caudal) superior temporal cortex (area 22c)","30 yrs",1
+"posterior (caudal) superior temporal cortex (area 22c)","36 yrs",1
+"posterior (caudal) superior temporal cortex (area 22c)","37 yrs",1
+"posterior (caudal) superior temporal cortex (area 22c)","40 yrs",1
+"posteroventral (inferior) parietal cortex","12 pcw",3
+"posteroventral (inferior) parietal cortex","13 pcw",3
+"posteroventral (inferior) parietal cortex","16 pcw",3
+"posteroventral (inferior) parietal cortex","17 pcw",1
+"posteroventral (inferior) parietal cortex","19 pcw",1
+"posteroventral (inferior) parietal cortex","21 pcw",1
+"posteroventral (inferior) parietal cortex","24 pcw",1
+"posteroventral (inferior) parietal cortex","37 pcw",1
+"posteroventral (inferior) parietal cortex","4 mos",1
+"posteroventral (inferior) parietal cortex","10 mos",1
+"posteroventral (inferior) parietal cortex","1 yrs",1
+"posteroventral (inferior) parietal cortex","2 yrs",1
+"posteroventral (inferior) parietal cortex","3 yrs",2
+"posteroventral (inferior) parietal cortex","8 yrs",2
+"posteroventral (inferior) parietal cortex","11 yrs",1
+"posteroventral (inferior) parietal cortex","13 yrs",1
+"posteroventral (inferior) parietal cortex","15 yrs",1
+"posteroventral (inferior) parietal cortex","18 yrs",1
+"posteroventral (inferior) parietal cortex","19 yrs",1
+"posteroventral (inferior) parietal cortex","21 yrs",1
+"posteroventral (inferior) parietal cortex","23 yrs",1
+"posteroventral (inferior) parietal cortex","30 yrs",1
+"posteroventral (inferior) parietal cortex","36 yrs",1
+"posteroventral (inferior) parietal cortex","37 yrs",1
+"posteroventral (inferior) parietal cortex","40 yrs",1
+"primary auditory cortex (core)","12 pcw",3
+"primary auditory cortex (core)","13 pcw",3
+"primary auditory cortex (core)","16 pcw",3
+"primary auditory cortex (core)","17 pcw",1
+"primary auditory cortex (core)","19 pcw",1
+"primary auditory cortex (core)","24 pcw",1
+"primary auditory cortex (core)","25 pcw",1
+"primary auditory cortex (core)","37 pcw",1
+"primary auditory cortex (core)","4 mos",2
+"primary auditory cortex (core)","1 yrs",1
+"primary auditory cortex (core)","3 yrs",2
+"primary auditory cortex (core)","8 yrs",2
+"primary auditory cortex (core)","11 yrs",1
+"primary auditory cortex (core)","13 yrs",1
+"primary auditory cortex (core)","18 yrs",1
+"primary auditory cortex (core)","19 yrs",1
+"primary auditory cortex (core)","21 yrs",1
+"primary auditory cortex (core)","23 yrs",1
+"primary auditory cortex (core)","30 yrs",1
+"primary auditory cortex (core)","36 yrs",1
+"primary auditory cortex (core)","37 yrs",1
+"primary auditory cortex (core)","40 yrs",1
+"primary motor cortex (area M1, area 4)","12 pcw",3
+"primary motor cortex (area M1, area 4)","13 pcw",3
+"primary motor cortex (area M1, area 4)","16 pcw",1
+"primary motor cortex (area M1, area 4)","21 pcw",1
+"primary motor cortex (area M1, area 4)","24 pcw",1
+"primary motor cortex (area M1, area 4)","37 pcw",1
+"primary motor cortex (area M1, area 4)","4 mos",2
+"primary motor cortex (area M1, area 4)","1 yrs",1
+"primary motor cortex (area M1, area 4)","3 yrs",2
+"primary motor cortex (area M1, area 4)","8 yrs",1
+"primary motor cortex (area M1, area 4)","11 yrs",1
+"primary motor cortex (area M1, area 4)","13 yrs",1
+"primary motor cortex (area M1, area 4)","18 yrs",1
+"primary motor cortex (area M1, area 4)","19 yrs",1
+"primary motor cortex (area M1, area 4)","21 yrs",1
+"primary motor cortex (area M1, area 4)","23 yrs",1
+"primary motor cortex (area M1, area 4)","30 yrs",1
+"primary motor cortex (area M1, area 4)","36 yrs",1
+"primary motor cortex (area M1, area 4)","37 yrs",1
+"primary motor cortex (area M1, area 4)","40 yrs",1
+"primary motor-sensory cortex (samples)","8 pcw",1
+"primary motor-sensory cortex (samples)","9 pcw",1
+"primary motor-sensory cortex (samples)","16 pcw",1
+"primary motor-sensory cortex (samples)","17 pcw",1
+"primary motor-sensory cortex (samples)","19 pcw",1
+"primary somatosensory cortex (area S1, areas 3,1,2)","12 pcw",3
+"primary somatosensory cortex (area S1, areas 3,1,2)","13 pcw",3
+"primary somatosensory cortex (area S1, areas 3,1,2)","16 pcw",1
+"primary somatosensory cortex (area S1, areas 3,1,2)","21 pcw",1
+"primary somatosensory cortex (area S1, areas 3,1,2)","24 pcw",1
+"primary somatosensory cortex (area S1, areas 3,1,2)","37 pcw",1
+"primary somatosensory cortex (area S1, areas 3,1,2)","4 mos",1
+"primary somatosensory cortex (area S1, areas 3,1,2)","10 mos",1
+"primary somatosensory cortex (area S1, areas 3,1,2)","1 yrs",1
+"primary somatosensory cortex (area S1, areas 3,1,2)","2 yrs",1
+"primary somatosensory cortex (area S1, areas 3,1,2)","3 yrs",1
+"primary somatosensory cortex (area S1, areas 3,1,2)","8 yrs",1
+"primary somatosensory cortex (area S1, areas 3,1,2)","11 yrs",1
+"primary somatosensory cortex (area S1, areas 3,1,2)","13 yrs",1
+"primary somatosensory cortex (area S1, areas 3,1,2)","18 yrs",1
+"primary somatosensory cortex (area S1, areas 3,1,2)","19 yrs",1
+"primary somatosensory cortex (area S1, areas 3,1,2)","21 yrs",1
+"primary somatosensory cortex (area S1, areas 3,1,2)","23 yrs",1
+"primary somatosensory cortex (area S1, areas 3,1,2)","30 yrs",1
+"primary somatosensory cortex (area S1, areas 3,1,2)","36 yrs",1
+"primary somatosensory cortex (area S1, areas 3,1,2)","37 yrs",1
+"primary somatosensory cortex (area S1, areas 3,1,2)","40 yrs",1
+"primary visual cortex (striate cortex, area V1/17)","12 pcw",3
+"primary visual cortex (striate cortex, area V1/17)","13 pcw",3
+"primary visual cortex (striate cortex, area V1/17)","16 pcw",3
+"primary visual cortex (striate cortex, area V1/17)","17 pcw",1
+"primary visual cortex (striate cortex, area V1/17)","19 pcw",1
+"primary visual cortex (striate cortex, area V1/17)","21 pcw",1
+"primary visual cortex (striate cortex, area V1/17)","24 pcw",1
+"primary visual cortex (striate cortex, area V1/17)","26 pcw",1
+"primary visual cortex (striate cortex, area V1/17)","37 pcw",1
+"primary visual cortex (striate cortex, area V1/17)","4 mos",2
+"primary visual cortex (striate cortex, area V1/17)","10 mos",1
+"primary visual cortex (striate cortex, area V1/17)","1 yrs",1
+"primary visual cortex (striate cortex, area V1/17)","2 yrs",1
+"primary visual cortex (striate cortex, area V1/17)","3 yrs",2
+"primary visual cortex (striate cortex, area V1/17)","8 yrs",2
+"primary visual cortex (striate cortex, area V1/17)","11 yrs",1
+"primary visual cortex (striate cortex, area V1/17)","13 yrs",1
+"primary visual cortex (striate cortex, area V1/17)","18 yrs",1
+"primary visual cortex (striate cortex, area V1/17)","19 yrs",1
+"primary visual cortex (striate cortex, area V1/17)","21 yrs",1
+"primary visual cortex (striate cortex, area V1/17)","30 yrs",1
+"primary visual cortex (striate cortex, area V1/17)","36 yrs",1
+"primary visual cortex (striate cortex, area V1/17)","37 yrs",1
+"primary visual cortex (striate cortex, area V1/17)","40 yrs",1
+"striatum","12 pcw",3
+"striatum","13 pcw",3
+"striatum","16 pcw",3
+"striatum","17 pcw",1
+"striatum","19 pcw",1
+"striatum","21 pcw",1
+"striatum","24 pcw",1
+"striatum","37 pcw",1
+"striatum","4 mos",2
+"striatum","1 yrs",1
+"striatum","3 yrs",1
+"striatum","4 yrs",1
+"striatum","8 yrs",1
+"striatum","13 yrs",1
+"striatum","19 yrs",1
+"striatum","21 yrs",1
+"striatum","23 yrs",1
+"striatum","30 yrs",1
+"striatum","36 yrs",1
+"striatum","37 yrs",1
+"striatum","40 yrs",1
+"temporal neocortex","9 pcw",1
+"upper (rostral) rhombic lip","8 pcw",1
+"upper (rostral) rhombic lip","9 pcw",1
+"ventrolateral prefrontal cortex","8 pcw",1
+"ventrolateral prefrontal cortex","12 pcw",3
+"ventrolateral prefrontal cortex","13 pcw",3
+"ventrolateral prefrontal cortex","16 pcw",3
+"ventrolateral prefrontal cortex","17 pcw",1
+"ventrolateral prefrontal cortex","19 pcw",1
+"ventrolateral prefrontal cortex","21 pcw",1
+"ventrolateral prefrontal cortex","24 pcw",1
+"ventrolateral prefrontal cortex","35 pcw",1
+"ventrolateral prefrontal cortex","37 pcw",1
+"ventrolateral prefrontal cortex","4 mos",2
+"ventrolateral prefrontal cortex","1 yrs",1
+"ventrolateral prefrontal cortex","2 yrs",1
+"ventrolateral prefrontal cortex","3 yrs",2
+"ventrolateral prefrontal cortex","4 yrs",1
+"ventrolateral prefrontal cortex","8 yrs",2
+"ventrolateral prefrontal cortex","11 yrs",1
+"ventrolateral prefrontal cortex","13 yrs",1
+"ventrolateral prefrontal cortex","18 yrs",1
+"ventrolateral prefrontal cortex","19 yrs",1
+"ventrolateral prefrontal cortex","21 yrs",1
+"ventrolateral prefrontal cortex","23 yrs",1
+"ventrolateral prefrontal cortex","30 yrs",1
+"ventrolateral prefrontal cortex","36 yrs",1
+"ventrolateral prefrontal cortex","37 yrs",1
+"ventrolateral prefrontal cortex","40 yrs",1
