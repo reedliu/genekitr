@@ -58,7 +58,8 @@
 #'     \item{Development}{
 #'       Use \code{atlas = "dev"} for median RNA-seq expression (RPKM) across
 #'       human brain regions and ages in BrainSpan, with donor counts per
-#'       region and age. The first BrainSpan query downloads about 62 MB.
+#'       region and age. BrainSpan downloads and caches the requested gene blocks.
+#'       Large batches and failed index queries use the original ZIP archive.
 #'       With \code{org = "mouse"},
 #'       \code{"dev"} gives median in situ hybridization expression energy by
 #'       Allen brain region and age. Use human \code{atlas = "fetal"} to
@@ -540,6 +541,17 @@ exprSummary <- function(values, groups, donors, row, id, gene, stages = NULL,
 }
 
 exprBrainSpan <- function(ids) {
+  has_override <- !is.null(getOption("genekitr.expr_files")[["dev"]])
+  index <- getOption("genekitr.brainspan_index", if (!has_override) brainSpanPublicIndex())
+  if (is.null(index) || identical(index, FALSE)) return(exprBrainSpanArchive(ids))
+  if (!brainSpanIndexURL(index)) return(exprBrainSpanIndex(ids, index))
+  tryCatch(exprBrainSpanIndex(ids, index), error = function(e) {
+    message("BrainSpan index unavailable. Using the original archive. ", conditionMessage(e))
+    exprBrainSpanArchive(ids)
+  })
+}
+
+exprBrainSpanArchive <- function(ids) {
   path <- exprArchive("dev")
   read_metadata <- function(name) {
     fi <- unz(path, name, open = "r")
@@ -548,9 +560,10 @@ exprBrainSpan <- function(ids) {
   }
   genes <- read_metadata("rows_metadata.csv")
   samples <- read_metadata("columns_metadata.csv")
-  hits <- exprMatches(ids, genes$ensembl_gene_id, genes$gene_symbol, genes$entrez_id)
-  selected <- unique(genes$row_num[unlist(hits, use.names = FALSE)])
-  if (!length(selected)) return(NULL)
+  exprBrainSpanSummary(ids, genes, samples, function(selected) exprBrainSpanRows(path, selected))
+}
+
+exprBrainSpanRows <- function(path, selected) {
   fi <- unz(path, "expression_matrix.csv", open = "r")
   on.exit(close(fi))
   result <- list()
@@ -564,6 +577,15 @@ exprBrainSpan <- function(ids) {
     if (length(result) == length(selected)) break
   }
   if (length(result) != length(selected)) stop("BrainSpan expression rows are missing.", call. = FALSE)
+  result
+}
+
+exprBrainSpanSummary <- function(ids, genes, samples, read_rows,
+                               hits = exprMatches(ids, genes$ensembl_gene_id,
+                                                  genes$gene_symbol, genes$entrez_id)) {
+  selected <- unique(genes$row_num[unlist(hits, use.names = FALSE)])
+  if (!length(selected)) return(NULL)
+  result <- read_rows(selected)
   dplyr::bind_rows(lapply(which(lengths(hits) > 0L), function(i) {
     j <- hits[[i]][1L]
     values <- result[[as.character(genes$row_num[j])]]
