@@ -26,7 +26,14 @@ plotCor <- function(x, log = NULL) {
     stop("Use a logical 'log' setting and nonnegative measurements for log axes.", call. = FALSE)
   }
   if (tcga) {
-    labels <- paste(labels, "(batch-normalized RSEM)")
+    methylation <- startsWith(labels, "methylation_")
+    if (any(methylation)) {
+      labels[methylation] <- paste(labels[methylation], "(HM450 beta value)")
+      expression <- startsWith(labels, "expression_")
+      labels[expression] <- paste(labels[expression], "(batch-normalized RSEM)")
+    } else {
+      labels <- paste(labels, "(batch-normalized RSEM)")
+    }
   } else if (all(c("rna_unit", "protein_unit") %in% names(source))) {
     units <- c(rna = source$rna_unit, protein = source$protein_unit)
     assays <- c(rna = "RNA", protein = "Protein")
@@ -62,16 +69,18 @@ plotCorForest <- function(x) {
   if (adjusted) {
     data$position <- data$position + ifelse(data$model == "Adjusted", 0.17, -0.17)
   }
-  labels <- sprintf("%s (n = %d)", groups$group, groups$pairs)
+  labels <- sprintf("%s\nn = %d", stringr::str_wrap(groups$group, width = 17), groups$pairs)
   incomplete <- unique(data$group[data$status != "ok"])
   labels[groups$group %in% incomplete] <- paste0(labels[groups$group %in% incomplete], " *")
   source <- x$provenance
   caption <- source$label %||% paste(c(source$source, source$study), collapse = " | ")
+  caption <- stringr::str_wrap(caption, width = 43)
   if (length(incomplete)) caption <- paste(caption, "* See estimate status in the result table.", sep = "\n")
   visible <- is.finite(data$estimate)
   intervals <- with(data, is.finite(lower) & is.finite(upper))
-  subtitle <- if (adjusted) paste("Adjusted for", paste(x$adjust, collapse = ", "))
-  axis <- if (x$method == "spearman") "Rank correlation" else "Pearson correlation"
+  subtitle <- if (adjusted) stringr::str_wrap(paste("Adjusted for", toString(x$adjust)), width = 38)
+  axis <- if (x$method == "spearman") "Spearman rho" else "Pearson r"
+  title <- stringr::str_wrap(paste(x$measure, collapse = " and "), width = 32)
   ggplot2::ggplot(data, ggplot2::aes(x = .data$estimate, y = .data$position,
                                      colour = .data$model, shape = .data$model)) +
     ggplot2::geom_vline(xintercept = 0, linetype = "dashed", linewidth = 0.45, colour = "#9BA7AE") +
@@ -82,11 +91,14 @@ plotCorForest <- function(x) {
       limits = range(positions) + c(-0.45, 0.45)) +
     ggplot2::scale_colour_manual(values = c(Unadjusted = "#4E6878", Adjusted = "#A64B2A")) +
     ggplot2::scale_shape_manual(values = c(Unadjusted = 16, Adjusted = 18)) +
-    ggplot2::labs(title = paste(x$measure, collapse = " and "), subtitle = subtitle,
-                  x = paste0(axis, " (95% bootstrap CI)"), y = NULL, caption = caption,
+    ggplot2::labs(title = title, subtitle = subtitle,
+                  x = paste0(axis, "\n95% bootstrap CI"), y = NULL, caption = caption,
                   colour = NULL, shape = NULL) +
     plotEvidenceTheme() +
     ggplot2::theme(axis.line.y = ggplot2::element_blank(), axis.ticks.y = ggplot2::element_blank(),
+                   plot.title.position = "plot", plot.caption.position = "plot",
+                   plot.title = ggplot2::element_text(size = 10, lineheight = 1.1),
+                   axis.text.y = ggplot2::element_text(lineheight = 0.95),
                    legend.position = if (adjusted) "top" else "none",
                    legend.text = ggplot2::element_text(margin = ggplot2::margin(l = 5, r = 5)))
 }

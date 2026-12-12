@@ -3,7 +3,8 @@
 #' Use signed statistics from all tested genes to build one ranking per group.
 #' @param de Data frame containing the differential expression results.
 #' @param score_col Name of the numeric ranking statistic column, such as a
-#'   signed Wald statistic. Its sign determines the enrichment direction.
+#'   signed Wald statistic. Defaults to \code{"stat"}, the column used by
+#'   \code{cellDE()}. Its sign determines the enrichment direction.
 #' @param gene_col,group_col Names of the mapped gene and group columns.
 #' @param eligible_col Optional logical column defining eligible rows.
 #' @param ranked_scope Whether the input is complete, significance-filtered,
@@ -20,11 +21,14 @@
 #' @export
 #' @examples
 #' de <- data.frame(gene_id = c("A", "B", "C"), group = "NK", stat = c(-1, 2, 0))
-#' prepareGSEA(de, "stat", ranked_scope = "all_tested")$rankings
-prepareGSEA <- function(de, score_col, gene_col = "gene_id", group_col = "group",
+#' prepareGSEA(de, ranked_scope = "all_tested")$rankings
+prepareGSEA <- function(de, score_col = "stat", gene_col = "gene_id", group_col = "group",
                         eligible_col = NULL,
                         ranked_scope = c("unknown", "all_tested", "significant_only")) {
   ranked_scope <- match.arg(ranked_scope)
+  if (missing(score_col) && is.data.frame(de) && !"stat" %in% names(de)) {
+    stop("Set 'score_col' to the name of your signed ranking statistic column.", call. = FALSE)
+  }
   columns <- list(gene_col, group_col, score_col)
   de_input <- readEnrichmentColumns(de, columns, eligible_col)
   gene <- de_input$gene

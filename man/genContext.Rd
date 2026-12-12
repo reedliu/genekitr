@@ -52,7 +52,7 @@ with omitted study, see Details. Browse human names or codes with
 \code{listStudies()}, or mouse models with \code{listStudies(source = "mouse_tumor")}.}
 
 \item{literature}{Optional disease or model phrases to pass to
-\code{getPubmed(evidence = TRUE)}. Use a symbol or a gene resolved by an atlas.}
+\code{genekitrAgent::getPubmed(evidence = TRUE)} after loading \pkg{genekitrAgent}. Use a symbol or a gene resolved by an atlas.}
 
 \item{tissue}{GTEx tissue, developmental region or fetal organ, as in
 \code{genExpr()}.}

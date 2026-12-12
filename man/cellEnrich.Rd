@@ -51,8 +51,10 @@ cell type and contrast. Each row represents a gene tested in that group.}
 \code{$geneset}. Its gene IDs must use the same namespace as the mapped IDs.}
 
 \item{scope}{Use \code{"all_tested"} to declare that \code{de} includes
-genes tested above and below the significance cutoff. Filtered marker
-lists and tables of unknown scope cannot supply the analysis background.}
+genes tested above and below the significance cutoff. You can omit this
+for complete \code{cellDE()} output with the original gene and group columns and
+matching coverage counts. Filtered marker lists and tables of unknown
+scope cannot supply the analysis background.}
 
 \item{method}{Use \code{"ORA"} for over-representation analysis or
 \code{"GSEA"} for enrichment of a signed ranking.}

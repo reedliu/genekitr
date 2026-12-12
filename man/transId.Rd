@@ -23,7 +23,9 @@ transId(
 }
 \arguments{
 \item{id}{Gene, protein, GO, or KEGG pathway identifiers. Supply
-\code{geneset} to look up terms from another collection.}
+\code{geneset} to look up terms from another collection.
+Use the lowercase KEGG identifier (\code{"hsa04110"}) or an explicit
+prefix (\code{"path:HSA04110"}) to indicate a KEGG pathway.}
 
 \item{transTo}{Target ID type. Defaults to \code{"entrez"}. Other targets
 include \code{"symbol"}, \code{"ensembl"}, and \code{"uniprot"}.}

@@ -1,3 +1,9 @@
+### Development 1.3.0.9061
+- Reuse verified annotation within an R session and resolve aliases in published GO collections.
+- Map mixed gene and protein IDs for ORA and GSEA while preserving original input rows and mapping status.
+- Connect complete cellDE() results directly to cellEnrich() and use the standard signed statistic in prepareGSEA().
+- Add GSVA and ssGSEA scores, developmental expression plots and views for cross-group GSEA results.
+
 ### Development 1.3.0.9055
 - List reported indications, trial outcomes and GWAS study choices. Find TCGA and CPTAC study codes by name.
 

@@ -65,7 +65,6 @@ test_that("batch context saves completed sources and reports what to retry", {
       lapply(ids, function(id) list(source = atlas, dataset = atlas, status = "available",
         gene = id, data = data.frame(gene = id, expression = 1)))
     },
-    getPubmed = function(...) stop("PubMed request timed out"),
     .package = "genekitr")
   ids <- c("MBP", "TCF7L2")
   x <- genContext(ids, atlas = c("gtex", "dev"), tissue = "brain", literature = "myelin")
@@ -73,6 +72,7 @@ test_that("batch context saves completed sources and reports what to retry", {
   expect_identical(x$genes$TCF7L2$atlas$dev$status, "unavailable")
   expect_identical(x$problems$source, rep(c("dev", "PubMed"), 2L))
   expect_match(x$problems$message[1L], "503")
+  expect_match(x$problems$message[2L], "genekitrAgent")
   path <- exportXlsx(x, filename = tempfile(fileext = ".xlsx"))
   expect_true("problems" %in% openxlsx::getSheetNames(path))
   settings <- openxlsx::read.xlsx(path, "run_settings")
@@ -239,171 +239,4 @@ test_that("biosample search keeps other catalogs when a service is unavailable",
   expect_identical(mouse$stage, regionForebrainCatalog()$stage)
   expect_match(mouse$call[1L], 'stage = "E11.5"')
   expect_identical(names(listBiosamples("liver", source = "gtex")), c("name", "type", "source"))
-})
-
-test_that("literature evidence keeps filtered hits when supplementary counts fail", {
-  lookup <- function(endpoint, query, xml = FALSE) {
-    q <- query[["term"]]
-    expect_match(q, '"TP53"[Title/Abstract] OR "p53"[Title/Abstract]', fixed = TRUE)
-    if (!grepl("glioblastoma", q, fixed = TRUE)) stop("Timeout")
-    if (!grepl("Publication Type", q, fixed = TRUE)) return(list(esearchresult = list(count = "39")))
-    expect_match(q, '"review"[Publication Type]', fixed = TRUE)
-    expect_match(q, '"0028-0836"[ISSN]', fixed = TRUE)
-    list(esearchresult = list(count = "0"))
-  }
-  if ("package:genekitr" %in% search()) {
-    testthat::local_mocked_bindings(pubmedNcbiRequest = lookup, .package = "genekitr")
-  } else {
-    rlang::local_bindings(pubmedNcbiRequest = lookup, .env = .GlobalEnv)
-  }
-  x <- getPubmed("TP53", "glioblastoma", num = 1, evidence = TRUE, aliases = "p53",
-                 publication_type = "review", journal_issn = "0028-0836")$TP53
-  expect_true(is.na(x$summary$gene_hits))
-  expect_equal(x$summary$context_hits, 39)
-  expect_equal(x$summary$filtered_hits, 0)
-  expect_match(x$count_errors$gene, "Timeout")
-  expect_equal(nrow(x$papers), 0)
-})
-
-test_that("Spp1 literature requires all context concepts and can search literal phrases", {
-  lookup <- function(endpoint, query, xml = FALSE) {
-    list(esearchresult = list(count = "0"))
-  }
-  if ("package:genekitr" %in% search()) {
-    testthat::local_mocked_bindings(pubmedNcbiRequest = lookup, .package = "genekitr")
-  } else {
-    rlang::local_bindings(pubmedNcbiRequest = lookup, .env = .GlobalEnv)
-  }
-
-  context <- c("brain", "mouse", "myelin")
-  expanded <- getPubmed("Spp1", context, evidence = TRUE)$Spp1$query[["filtered"]]
-  expect_match(expanded, '"Spp1"[Title/Abstract] OR "osteopontin"[Title/Abstract]',
-               fixed = TRUE)
-  expect_match(expanded, '"Brain"[MeSH Terms]) AND ("mouse"[Title/Abstract]', fixed = TRUE)
-  expect_match(expanded, '"Mice"[MeSH Terms]) AND (myelin*[Title/Abstract]', fixed = TRUE)
-  expect_match(expanded, 'OR remyelin*[Title/Abstract] OR demyelin*[Title/Abstract]', fixed = TRUE)
-
-  strict <- getPubmed("Spp1", context, evidence = TRUE, expand = FALSE)$Spp1$query[["filtered"]]
-  expect_identical(strict, paste('("Spp1"[Title/Abstract]) AND "brain"[Title/Abstract]',
-                                'AND "mouse"[Title/Abstract] AND "myelin"[Title/Abstract]'))
-})
-
-test_that("question searches use an installed local model and preserve the requested genes", {
-  present <- FALSE
-  calls <- character()
-  make_response <- function(body) {
-    list(status_code = 200L, content = charToRaw(jsonlite::toJSON(body, auto_unbox = TRUE)))
-  }
-  request <- function(path, payload = NULL, timeout = 5, on_data = NULL) {
-    calls <<- c(calls, path)
-    if (path == "/api/tags") {
-      models <- if (present) list(list(name = "qwen2.5:1.5b")) else list()
-      return(make_response(list(models = models)))
-    }
-    if (path == "/api/pull") {
-      expect_identical(payload$model, "qwen2.5:1.5b")
-      expect_true(payload$stream)
-      present <<- TRUE
-      on_data(charToRaw('{"status":"success"}\n'))
-      return(list(status_code = 200L))
-    }
-    expect_identical(path, "/api/chat")
-    expect_false(payload$think)
-    question <- utils::tail(payload$messages, 1L)[[1L]]$content
-    plan <- if (grepl("只看多发性硬化", question, fixed = TRUE)) {
-      '{"gene":["Spp1","Mbp"],"concepts":[["multiple sclerosis"]],"replace":[3],"exclude_reviews":false,"notes":[]}'
-    } else if (question == "Find CFTR in ferret airway organoids") {
-      '{"gene":["CFTR"],"concepts":[["ferret"],["airway organoids"]],"exclude_reviews":false,"notes":[]}'
-    } else {
-      '{"gene":["spp1","Mbp"],"concepts":[["mouse"],["myelin"],["disease"]],"exclude_reviews":false,"notes":[]}'
-    }
-    make_response(list(message = list(content = plan)))
-  }
-  ncbi <- function(endpoint, query, xml = FALSE) list(esearchresult = list(count = "0"))
-  if ("package:genekitr" %in% search()) {
-    testthat::local_mocked_bindings(pubmedOllamaRequest = request, pubmedNcbiRequest = ncbi,
-                                    .package = "genekitr")
-  } else {
-    rlang::local_bindings(pubmedOllamaRequest = request, pubmedNcbiRequest = ncbi,
-                         .env = .GlobalEnv)
-  }
-  withr::local_envvar(c(R_USER_CONFIG_DIR = withr::local_tempdir()))
-  old <- options(genekitr.pubmed_model = NULL)
-  on.exit(options(old))
-  question <- "Spp1 和 Mbp 在小鼠髓鞘疾病中的研究"
-  expect_message(empty <- getPubmed(question = question, progress = FALSE), "setModel")
-  expect_null(empty)
-  expect_identical(calls, "/api/tags")
-  expect_message(ready <- setModel("qwen2.5:1.5b"), "Local PubMed model is ready")
-  expect_true(ready)
-  expect_error(setModel("qwen:cloud"), "Choose a local")
-
-  result <- getPubmed(question = question, progress = FALSE)
-  expect_identical(names(result), c("Spp1", "Mbp"))
-  expect_match(result$Mbp$query[["filtered"]], '"Disease Models, Animal"[MeSH Terms]', fixed = TRUE)
-  refined <- getPubmed(question = "只看多发性硬化", previous = result$Spp1$interpretation,
-                       progress = FALSE)
-  expect_identical(names(refined), names(result))
-  expect_identical(refined$Mbp$interpretation$concepts, list("mouse", "myelin", "multiple sclerosis"))
-  expect_match(refined$Mbp$query[["filtered"]], '"multiple sclerosis"[Title/Abstract]', fixed = TRUE)
-  novel <- getPubmed(question = "Find CFTR in ferret airway organoids", progress = FALSE)$CFTR
-  expect_match(novel$query[["filtered"]], '"airway organoids"[Title/Abstract]', fixed = TRUE)
-  expect_message(unverified <- getPubmed(question = "Find TP53 in liver", progress = FALSE),
-                 "could not verify all gene symbols")
-  expect_null(unverified)
-})
-
-test_that("setup saves the selected local model after a successful download", {
-  withr::local_envvar(c(R_USER_CONFIG_DIR = withr::local_tempdir()))
-  withr::local_options(genekitr.pubmed_model = NULL)
-  installed <- list()
-  testthat::local_mocked_bindings(
-    pubmedOllamaModels = function() installed,
-    pubmedPullModel = function(model, progress) {
-      expect_identical(model, "qwen3:8b")
-      installed <<- list(list(name = model))
-    }
-  )
-  expect_identical(pubmedModel(), "qwen2.5:1.5b")
-  expect_true(suppressMessages(setModel("qwen3:8b", progress = FALSE)))
-  options(genekitr.pubmed_model = NULL)
-  expect_identical(pubmedModel(), "qwen3:8b")
-  expect_true(suppressMessages(setModel("qwen3:8b", progress = FALSE)))
-})
-
-test_that("model downloads update one progress bar from partial Ollama events", {
-  failure <- NULL
-  request <- function(path, payload = NULL, timeout = 5, on_data = NULL) {
-    expect_identical(path, "/api/pull")
-    expect_true(payload$stream)
-    on_data(charToRaw('{"status":"pulling manifest"}\n{"status":"pulling a","digest":"sha256:a",'))
-    on_data(charToRaw('"total":80,"completed":20}\n{"status":"pulling a","digest":"sha256:a","total":80,"completed":40}\n'))
-    on_data(charToRaw('{"status":"pulling b","digest":"sha256:b","total":20,"completed":20}\n'))
-    if (!is.null(failure)) {
-      on_data(charToRaw(paste0(jsonlite::toJSON(list(error = failure), auto_unbox = TRUE), "\n")))
-    } else {
-      on_data(charToRaw('{"status":"verifying sha256 digest"}\n{"status":"success"}'))
-    }
-    list(status_code = 200L)
-  }
-
-  if ("package:genekitr" %in% search()) {
-    testthat::local_mocked_bindings(pubmedOllamaRequest = request, .package = "genekitr")
-  } else {
-    rlang::local_bindings(pubmedOllamaRequest = request, .env = .GlobalEnv)
-  }
-
-  expect_message(output <- utils::capture.output(pubmedPullModel("qwen2.5:1.5b", progress = TRUE)),
-                 "Verifying and saving the model.")
-  expect_match(paste(output, collapse = ""), "25%.*50%.*60%.*100%")
-  expect_length(utils::capture.output(pubmedPullModel("qwen2.5:1.5b", progress = FALSE)), 0L)
-  failure <- "network unavailable"
-  error <- expect_error(utils::capture.output(pubmedPullModel("qwen2.5:1.5b", progress = TRUE)),
-                        "could not download")
-  expect_match(conditionMessage(error), "#if-the-model-download-fails", fixed = TRUE)
-  failure <- "Get \"https://example.test/path?token=redacted\": redirect target not allowed: example.test resolves to non-public 198.18.1.1"
-  error <- tryCatch(pubmedPullModel("qwen2.5:1.5b", progress = FALSE), error = identity)
-  expect_match(conditionMessage(error), "resolved to a non-public IP", fixed = TRUE)
-  expect_match(conditionMessage(error), "#if-the-model-download-fails", fixed = TRUE)
-  expect_false(grepl("token=", conditionMessage(error), fixed = TRUE))
 })

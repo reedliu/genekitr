@@ -6,7 +6,7 @@
 \usage{
 prepareGSEA(
   de,
-  score_col,
+  score_col = "stat",
   gene_col = "gene_id",
   group_col = "group",
   eligible_col = NULL,
@@ -17,7 +17,8 @@ prepareGSEA(
 \item{de}{Data frame containing the differential expression results.}
 
 \item{score_col}{Name of the numeric ranking statistic column, such as a
-signed Wald statistic. Its sign determines the enrichment direction.}
+signed Wald statistic. Defaults to \code{"stat"}, the column used by
+\code{cellDE()}. Its sign determines the enrichment direction.}
 
 \item{gene_col, group_col}{Names of the mapped gene and group columns.}
 
@@ -42,7 +43,7 @@ Missing genes, nonfinite scores and ineligible rows are recorded
 }
 \examples{
 de <- data.frame(gene_id = c("A", "B", "C"), group = "NK", stat = c(-1, 2, 0))
-prepareGSEA(de, "stat", ranked_scope = "all_tested")$rankings
+prepareGSEA(de, ranked_scope = "all_tested")$rankings
 }
 \seealso{
 \href{https://reedliu.github.io/genekitr/reference.html#preparegsea}{Online function guide}

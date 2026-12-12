@@ -17,18 +17,21 @@ genGSEA(
 }
 \arguments{
 \item{genelist}{Pre-ranked genelist with decreasing order, gene can be
-entrez, ensembl or symbol. If several ids are mapped to the same gene after
+mixed Entrez, Ensembl, symbol or UniProt IDs for the collection's species.
+If several IDs are mapped to the same gene after
 id conversion (e.g. alias symbols), only the first (highest ranked) one is kept.}
 
 \item{geneset}{A collection from \pkg{geneset}, with term membership in
-\code{geneset} and term names in \code{geneset_name}.}
+\code{geneset} and term names in \code{geneset_name}. When available,
+the collection's ID type determines the conversion target.}
 
 \item{padj_method}{One of "BH", "BY", "bonferroni","fdr","hochberg",
 "holm", "hommel", "none"}
 
 \item{p_cutoff}{Maximum nominal P value in the reported table, default is 0.05.}
 
-\item{q_cutoff}{Numeric of cutoff for qvalue, default is 0.05.}
+\item{q_cutoff}{Numeric q-value cutoff, default 0.05. Use \code{NULL} to
+retain pathways that pass \code{p_cutoff} regardless of the q-value.}
 
 \item{min_gset_size}{Numeric of minimal size of each geneset for analyzing,
 default is 10.}
@@ -45,6 +48,9 @@ A list. Start with \code{gsea_df}, the pathway table. Positive \code{NES}
   bottom. \code{p.adjust} accounts for multiple testing and
   \code{core_enriched_geneID} lists leading-edge genes. Pass the full list to
   \code{plotGSEA()}.
+  \code{id_mapping} records the original input ID, score, mapped gene ID
+  and final rank for each input row. \code{core_enriched_input_id} in the
+  pathway table gives the original IDs for the retained leading-edge rows.
 }
 \description{
 Use the complete signed ranking to find pathways with genes concentrated at either

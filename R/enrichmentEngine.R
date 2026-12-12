@@ -55,8 +55,8 @@ runORA <- function(genes, pathways, background, term_names, padj_method, p_cutof
   expected <- M * n / N
   variance <- expected * (N - n) * (N - M) / N / (N - 1)
   result <- data.frame(ID = ids, Description = enrichmentDescriptions(ids, term_names),
-                       GeneRatio = paste(k, n, sep = "/"), BgRatio = paste(M, N, sep = "/"),
-                       RichFactor = k / M, FoldEnrichment = (k / n) / (M / N),
+                       GeneRatio = k / n, BgRatio = paste(M, N, sep = "/"),
+                       RichFactor = k / M, FoldEnrich = (k / n) / (M / N),
                        zScore = (k - expected) / sqrt(variance),
                        pvalue = p, p.adjust = padj, qvalue = q,
                        geneID = vapply(overlap[tested], paste, collapse = "/", FUN.VALUE = ""),
@@ -92,4 +92,98 @@ gseaResultTable <- function(fit, ranks, term_names, q, padj) {
                                    round(100 * fraction), "%, signal=", round(100 * signal), "%"),
              core_enriched_geneID = core, core_enriched_count = counts,
              row.names = fit$pathway, stringsAsFactors = FALSE)
+}
+
+# Match to the published member namespace. Older collections may lack metadata.
+enrichmentMemberType <- function(declared, members, collection) {
+  if (length(declared) == 1L && !is.na(declared)) {
+    type <- gsub("[^a-z0-9]", "", tolower(declared))
+    if (type %in% c("entrez", "entrezid", "ncbigene", "ncbigeneid")) return("entrezid")
+    if (type %in% c("symbol", "genesymbol")) return("symbol")
+    if (type %in% c("ensembl", "ensemblid", "ensemblgene", "ensemblgeneid")) return("ensembl")
+    if (type %in% c("uniprot", "uniprotkb")) return("uniprot")
+  }
+  if (all(grepl("^[0-9]+$", members))) return("entrezid")
+  if (all(grepl("^ENS[A-Z]*G[0-9]+(?:\\.[0-9]+)?$", members, perl = TRUE))) return("ensembl")
+  if (any(collection %in% c("enrichrdb", "bp", "mf", "cc", "covid19"))) return("symbol")
+  NULL
+}
+
+enrichmentIdContext <- function(geneset, members) {
+  if (!length(members)) stop("The gene sets contain no member IDs.", call. = FALSE)
+  annotation <- attr(geneset, "annotation", exact = TRUE)
+  if (!is.list(annotation)) annotation <- NULL
+  organism <- annotation$organism
+  if (is.null(organism)) organism <- sub(" \\(custom\\)$", "", geneset$organism)
+  target <- enrichmentMemberType(annotation$id_type, members, geneset$type)
+  list(members = members, target = target, organism = organism,
+       resolve_symbols = identical(annotation$source, "go"),
+       id_type = if (is.null(target)) "unspecified" else toupper(target))
+}
+
+enrichmentMapIds <- function(input, context) {
+  ids <- trimws(as.character(input))
+  valid <- !is.na(ids) & nzchar(ids)
+  member <- ids %in% context$members
+  target <- context$target
+  numeric_id <- grepl("^[0-9]+$", ids)
+  ensembl_id <- grepl("^ENS[A-Z]*G[0-9]+(?:\\.[0-9]+)?$", ids, perl = TRUE)
+  protein_id <- isUniProtAccession(ids)
+  stable <- sub("\\.[0-9]+$", "", ids)
+  version_match <- identical(target, "ensembl") & valid & ensembl_id & !member & stable %in% context$members
+  native <- if (is.null(target)) valid else switch(target,
+    entrezid = numeric_id, ensembl = ensembl_id, uniprot = protein_id,
+    symbol = !numeric_id & !ensembl_id & !protein_id)
+  direct <- valid & (member | native)
+  # Check nonmember symbols against annotation for published GO collections.
+  if (identical(target, "symbol") &&
+      (isTRUE(context$resolve_symbols) || any(valid & !direct) || !any(member))) {
+    direct <- member
+  }
+  gene <- replace(ids, !direct, NA_character_)
+  gene[version_match] <- stable[version_match]
+  status <- ifelse(!valid, "missing_id", ifelse(direct, "direct", "unmapped"))
+  status[version_match] <- "mapped"
+  annotation <- NULL
+  pending <- valid & !direct
+  if (any(pending)) {
+    org <- context$organism
+    if (length(org) != 1L || is.na(org) || !nzchar(org) || org == "custom") {
+      stop("Specify the gene set organism for ID conversion or supply IDs in the member ID type.",
+           call. = FALSE)
+    }
+    keys <- unique(ids[pending])
+    mapped <- tryCatch(
+      suppressMessages(convertGeneIds(
+        keys, target, mapEnsOrg(tolower(org)), unique = FALSE, keepNA = FALSE,
+        hgVersion = "v38", fallback = "none", mouse_reference = NULL,
+        entrez_reference = NULL, ensembl_id = NULL, symbol_conflicts = "prioritize",
+        alias_policy = "prioritize", configured = TRUE, addinfo = FALSE, summaries = NULL,
+        input_type = NULL, allow_unmatched = TRUE, mixed = TRUE
+      )),
+      error = function(e) stop("Could not convert gene IDs to ", target, " for ", org,
+                               ". ", conditionMessage(e), call. = FALSE)
+    )
+    annotation <- attr(mapped, "annotation_version", exact = TRUE)
+    audit <- attr(mapped, "mapping_audit", exact = TRUE)$status
+    pairs <- unique(mapped[c("input_id", target)])
+    pairs <- pairs[!is.na(pairs[[target]]) & nzchar(pairs[[target]]), , drop = FALSE]
+    ambiguous <- pairs$input_id[duplicated(pairs$input_id)]
+    if (is.data.frame(audit)) ambiguous <- union(ambiguous, audit$input_id[audit$status == "ambiguous"])
+    pairs <- pairs[!pairs$input_id %in% ambiguous, , drop = FALSE]
+    gene[pending] <- as.character(pairs[[target]][match(ids[pending], pairs$input_id)])
+    status[pending] <- ifelse(ids[pending] %in% ambiguous, "ambiguous",
+                             ifelse(is.na(gene[pending]), "unmapped", "mapped"))
+  }
+  out <- data.frame(input_row_id = seq_along(input), input_id = as.character(input),
+                    gene_id = gene, status = status, in_gene_set = gene %in% context$members)
+  attr(out, "annotation_version") <- annotation
+  out
+}
+
+enrichmentInputLabels <- function(paths, mapping) {
+  by_gene <- split(mapping$input_id, mapping$gene_id)
+  vapply(strsplit(paths, "/", fixed = TRUE), function(genes) {
+    paste(unique(unlist(by_gene[genes], use.names = FALSE)), collapse = "/")
+  }, character(1L))
 }

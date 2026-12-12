@@ -96,7 +96,8 @@ sharedTransId <- function(id, targets, org, unique_only, keep_na, url, use_orgdb
   }
 
   audit <- attr(result, "mapping_audit")
-  links <- annotationLinks(loadEntrezReference(bundle$path), org, setdiff(targets, "entrezid"))
+  links <- annotationLinks(loadEntrezReference(bundle$path, verified = TRUE), org,
+                           setdiff(targets, "entrezid"))
   mapped <- joinAnnotationLinks(selectedAnnotationGenes(audit), links, audit$candidates)
   keys <- c("row", targets)
   if (addinfo) {
@@ -153,7 +154,7 @@ sharedGenInfo <- function(id, org, unique_only, keep_na, url, all_fields = TRUE,
                           add_summary = FALSE) {
   bundle <- sharedAnnotation(url)
   info <- loadSharedGeneInfo(bundle, org)
-  reference <- loadEntrezReference(bundle$path)
+  reference <- loadEntrezReference(bundle$path, verified = TRUE)
   if (is.null(id)) {
     reportAnnotationVersion(paste0("shared gene annotation (", org, ")"), bundle$release)
     genes <- data.frame(entrezid = unique(info$entrezid))

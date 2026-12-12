@@ -30,6 +30,15 @@ test_that("grouped GSEA preserves failed states and compares exact leading-edge 
   expect_identical(fit$results$status[fit$results$group == "NK"],
                    c("tested", "tested", "covers_ranking", "outside_size"))
   expect_true(all(fit$results$status[fit$results$group == "invalid"] == "invalid_ranking"))
+  matrix <- plotGSEACompare(fit, terms = c("top", "all"), groups = c("invalid", "NK", "T"))
+  expect_identical(levels(matrix$data$group), c("invalid", "NK", "T"))
+  expect_true(all(is.na(matrix$data$fill_nes[matrix$data$status != "tested"])))
+  expect_equal(matrix$data$fill_nes[matrix$data$status == "tested"],
+               matrix$data$NES[matrix$data$status == "tested"])
+  edge <- plotGSEACompare(fit, "top", groups = c("invalid", "NK", "T"),
+                          type = "leading_edge", genes = "a")
+  expect_identical(as.character(edge$data$membership),
+                   c("Test unavailable", "Leading edge", "Leading edge"))
   top <- subset(fit$comparison, group == "T" & term_id == "top")
   expect_false(top$same_direction)
   expect_equal(top$jaccard, 1)

@@ -78,10 +78,61 @@ There is no automatic hand-off to genORA()/genGSEA() yet. Diagnostics describe
 the supplied IDs; the legacy functions may perform additional conversion.
 Re-run diagnostics on the explicitly mapped IDs if conversion changes them.
 
+## Trace mixed IDs through ORA
+
+`genORA()` accepts a mix of symbols, Ensembl gene IDs, UniProt accessions and
+Entrez IDs from the same species when the selected collection and annotation
+support them. The foreground and any supplied background use the collection's
+member ID type. Several input rows that resolve to the same gene count once per
+group.
+
+For published GO collections, a symbol outside the collection is checked
+against the species reference for an alias or current name. The audit shows the
+conversion, and unresolved or ambiguous IDs stay out of the analysis.
+
+~~~r
+gs <- geneset::getKEGG("hsa")
+fit <- genORA(c("TP53", "P04637", "ENSG00000141510", "7157", "BRCA1"), gs,
+              p_cutoff = 1, q_cutoff = 1)
+fit[c("ID", "Description", "Count", "p.adjust", "geneID", "geneID_input")]
+audit <- attr(fit, "id_mapping")
+subset(audit, role == "foreground")
+~~~
+
+`geneID` contains the gene set member IDs that contributed to each reported
+term. `geneID_input` lists their original input labels. The mapping table gives
+one record per input row, including unmapped or ambiguous IDs and whether each
+row was eligible under the effective background. Its `in_gene_set` column
+indicates membership somewhere in the input collection.
+
+To find the reported terms to which the original UniProt accession contributed,
+look up its analysis ID in the saved mapping and match whole IDs in the hits.
+This example uses a single foreground list. For grouped ORA, also match the
+audit's `group` to the result's `Cluster`.
+
+~~~r
+mapped <- subset(audit, input_id == "P04637" & role == "foreground" & used)$gene_id
+hit <- vapply(strsplit(fit$geneID, "/", fixed = TRUE),
+              function(ids) any(ids %in% mapped), logical(1))
+fit[hit, c("ID", "Description", "p.adjust", "geneID_input")]
+~~~
+
+Use `p.adjust` to assess enrichment of each returned pathway. This example
+uses relaxed report cutoffs to display membership. Use
+`pathwayGenes(fit, fit[[1L]][1L])` to inspect membership and contribution within
+one returned pathway. Save the full object with `saveRDS(fit, "ora.rds")`, or
+export the result and the mapping table to separate CSV files for sharing.
+
 ## From a single-cell DE table to pathway evidence
+
+Pass the complete output of `cellDE()` directly to `cellEnrich(de, gs)` for ORA,
+or use `cellEnrich(de, gs, method = "GSEA")` for ranked enrichment. The retained
+coverage counts are checked against the number of rows in each group.
+`prepareGSEA(de)` uses the standard signed `stat` column.
 
 Supply a complete DE table with one row per tested gene and one group label
 per cell type and contrast. Each group gets its own eligible population.
+For an imported table, set `scope = "all_tested"` after verifying its coverage.
 For Seurat, keep the tested genes above and below the significance cutoff.
 For Scanpy, export all tested genes and keep the signed test statistic for GSEA.
 Record any upstream filters that restrict which genes were tested.
@@ -125,3 +176,20 @@ The [PBMC walkthrough](cell-enrichment-pbmc.R) uses paired donor pseudobulk
 profiles from the public GSE96583 dataset. It runs ORA and GSEA on the same
 DE tables and verifies that linked genes match the original rows. The
 packaged subset and GO terms make this a workflow example.
+
+## Compare GSEA plots across groups
+
+After saving a result from `compareGSEA()` as `fit`, display selected pathways or
+trace the leading edge for one pathway. Both plots use the stored test
+results. Grey cells indicate an unavailable test, and a dot in the NES view
+marks significance under the recorded adjustment settings.
+
+```r
+p <- plotGSEACompare(fit)
+term <- fit$leading_edge$term_id[1L]
+edge <- plotGSEACompare(fit, terms = term, type = "leading_edge")
+ggplot2::ggsave("gsea-comparison.pdf", p, width = 180, height = 90, units = "mm")
+```
+
+Use `p$data` to recover the NES, adjusted P value and test status for each
+cell. Choose gene IDs with `genes` to show the same set across comparisons.

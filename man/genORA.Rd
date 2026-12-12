@@ -13,16 +13,18 @@ genORA(
   q_cutoff = 0.15,
   min_gset_size = 10,
   max_gset_size = 500,
-  universe
+  universe = NULL
 )
 }
 \arguments{
-\item{id}{A vector of gene id which can be entrezid, ensembl, symbol or uniprot.}
+\item{id}{A vector of gene IDs. Entrez, Ensembl, symbol and UniProt IDs for
+the same species can be mixed when the annotation supports them.}
 
 \item{geneset}{A collection from the \pkg{geneset} package, with term
 membership in \code{geneset} and term names in \code{geneset_name}.}
 
-\item{group_list}{A list of gene group information, default is NULL.}
+\item{group_list}{An optional grouping vector or table with one row per
+input ID. Multiple grouping columns are joined with a period.}
 
 \item{padj_method}{One of "BH", "BY", "bonferroni","fdr","hochberg",
 "holm", "hommel", "none"}
@@ -37,13 +39,16 @@ default is 10.}
 \item{max_gset_size}{Numeric of maximal size of each geneset for analyzing,
 default is 500.}
 
-\item{universe}{Character of background genes. If missing, all genes in
-the gene sets will be used. A supplied universe is restricted to annotated genes.}
+\item{universe}{Vector of background gene IDs. With \code{NULL}, all genes in
+the gene sets will be used. A supplied universe is restricted to annotated genes.
+Background IDs are mapped using the same rules as the selected IDs.}
 }
 \value{
 A data frame with one row per reported pathway and group. \code{Count} counts
   selected pathway members, \code{geneID} names them and \code{p.adjust} accounts for
-  multiple testing. The background and analysis settings are stored in the
+  multiple testing. \code{geneID_input} lists their original input IDs.
+  The \code{id_mapping} attribute records each selected and background input row.
+  The background and analysis settings are stored in the
   \code{enrichment_provenance} attribute. Use \code{plotEnrich()} to display selected
   rows.
 }
@@ -52,7 +57,7 @@ Find pathways with more selected genes than expected from the eligible backgroun
 }
 \details{
 Uses a one-sided hypergeometric test. The adjustment includes
-pathways within the size limits that contain at least one selected gene.
+  pathways within the size limits that contain at least one selected gene.
 }
 \examples{
 \donttest{

@@ -1,14 +1,22 @@
 # Reuse the verified snapshot across batches in an R session.
 loadEntrezReference <- local({
   cached <- NULL
-  function(path) {
+  function(path, verified = FALSE) {
     if (!is.character(path) || length(path) != 1L || is.na(path) || !file.exists(path)) {
       stop("Supply a readable Entrez reference TSV or TSV.GZ.", call. = FALSE)
     }
+    locale <- Sys.getlocale("LC_CTYPE")
+    # The published resolver verifies the files before returning a new cache entry.
+    state <- entrezFileState(path)
+    if (verified && identical(locale, cached$snapshot$locale) &&
+        identical(state, cached$state)) return(cached)
     checksum <- unname(tools::md5sum(path))
     if (is.na(checksum)) stop("Supply a readable Entrez reference TSV or TSV.GZ.", call. = FALSE)
-    snapshot <- list(path = path, checksum = checksum, locale = Sys.getlocale("LC_CTYPE"))
-    if (identical(snapshot, cached$snapshot)) return(cached)
+    snapshot <- list(path = path, checksum = checksum, locale = locale)
+    if (identical(snapshot, cached$snapshot)) {
+      cached$state <<- state
+      return(cached)
+    }
     message("Loading the Genekitr Entrez reference into memory. This may take a moment.")
     ref <- utils::read.delim(path, colClasses = "character", na.strings = "",
                              check.names = FALSE, comment.char = "")
@@ -24,7 +32,8 @@ loadEntrezReference <- local({
     }
     ref$token <- tolower(ref$key)
     tables <- split(ref[setdiff(names(ref), "organism")], ref$organism)
-    cached <<- list(snapshot = snapshot, tables = tables)
+    cached <<- list(snapshot = snapshot, state = state, tables = tables,
+                    protein_releases = lapply(tables, function(ref) unique(ref$record[ref$kind == "uniprot"])))
     cached
   }
 })
@@ -38,7 +47,7 @@ isUniProtAccession <- function(id) {
 evidenceEntrez <- function(id, path, org, unique_only, keep_na, use_orgdb, ensembl_id,
                            symbol_conflicts, alias_policy, target = "entrezid", release = NULL,
                            summaries = NULL) {
-  reference <- loadEntrezReference(path)
+  reference <- loadEntrezReference(path, verified = !is.null(release))
   ref <- reference$tables[[org]]
   if (is.null(ref)) stop("The Entrez reference does not contain this species.", call. = FALSE)
   version <- annotationReferenceVersion(path, reference$snapshot$checksum)
@@ -47,11 +56,16 @@ evidenceEntrez <- function(id, path, org, unique_only, keep_na, use_orgdb, ensem
   } else {
     reportAnnotationVersion(paste0("shared gene annotation (", org, ")"), release)
   }
-  proteins <- ref[ref$kind == "uniprot", c("key", "entrezid", "record"), drop = FALSE]
-  if (target == "uniprot" && !nrow(proteins)) {
+  protein_releases <- reference$protein_releases[[org]]
+  if (target == "uniprot" && !length(protein_releases)) {
     stop("Select a reference containing UniProtKB mappings.", call. = FALSE)
   }
-  if (nrow(proteins)) message("UniProtKB release ", paste(unique(proteins$record), collapse = ", "), ".")
+  if (length(protein_releases)) {
+    message("UniProtKB release ", paste(protein_releases, collapse = ", "), ".")
+  }
+  proteins <- if (target == "uniprot") {
+    ref[ref$kind == "uniprot", c("key", "entrezid", "record"), drop = FALSE]
+  }
   id <- as.character(id)
   input_rows <- seq_along(id)
   if (is.null(ensembl_id)) ensembl_id <- rep(NA_character_, length(id))

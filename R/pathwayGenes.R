@@ -62,7 +62,7 @@ pathwayGenes <- function(fit, term_id, gene_id = NULL, group = NULL) {
   }
   members <- unique(as.character(sets[[2L]][which(sets[[1L]] == term_id)]))
   if (!length(members)) {
-    reported <- if (single) fit$gsea_df$ID else fit$results$term_id
+    reported <- if (single) fit$gsea_df[[1L]] else fit$results$term_id
     guide <- if (single) "fit$gsea_df$ID" else "fit$results$term_id"
     stop("Choose a term ID from the fitted gene sets.", choiceExamples(as.character(reported)),
          " See ", guide, " for result IDs.", call. = FALSE)
@@ -147,8 +147,8 @@ pathwayGenes <- function(fit, term_id, gene_id = NULL, group = NULL) {
 oraPathwayGenes <- function(fit, input, term_id, gene_id, group) {
   members <- input$pathways[[term_id]]
   if (!length(members)) {
-    stop("Choose a pathway reported by genORA().", choiceExamples(as.character(fit$ID)),
-         " See fit$ID for reported terms.", call. = FALSE)
+    stop("Choose a pathway reported by genORA().", choiceExamples(as.character(fit[[1L]])),
+         " See the first column for reported terms.", call. = FALSE)
   }
   genes <- if (is.null(gene_id)) members else unique(trimws(as.character(gene_id)))
   groups <- if (is.null(group)) names(input$foregrounds) else unique(group)

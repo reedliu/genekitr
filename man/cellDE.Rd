@@ -81,7 +81,7 @@ Counts from the same donor and condition in a cell type are summed
   the second cell type. \code{stat} is the moderated t statistic and
   \code{ci_low} and \code{ci_high} give a 95 percent confidence interval.
   Use \code{compare = FALSE} for this mode.
-  Supply the returned table to \code{cellEnrich(scope = "all_tested")}.
+  Supply the complete table and a gene-set collection to \code{cellEnrich()}.
 }
 \seealso{
 \code{\link{cellBulk}()}, \code{\link{cellEnrich}()} \cr

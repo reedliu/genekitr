@@ -34,6 +34,8 @@ plotSurv <- function(x) {
   colours <- c(Low = "#236079", High = "#A64B2A")
   source <- x$provenance
   statistic <- if (is.finite(x$logrank_p)) paste("Log-rank P =", format.pval(x$logrank_p, digits = 2L))
+  notes <- paste(c(statistic, "Shading shows 95% pointwise CI. Crosses mark censoring."),
+                 collapse = "\n")
   axis <- ggplot2::scale_x_continuous(breaks = ticks, limits = c(0, end),
                                        expand = ggplot2::expansion(mult = c(0.045, 0.035)))
   p <- ggplot2::ggplot(curves, ggplot2::aes(.data$time, .data$estimate, colour = .data$group)) +
@@ -49,19 +51,20 @@ plotSurv <- function(x) {
     ggplot2::scale_linetype_manual(values = c(Low = "solid", High = "longdash")) +
     ggplot2::labs(title = paste(x$measurement, "and survival"),
        subtitle = source$label %||% paste(c(source$source, source$study), collapse = " | "),
-       x = paste0("Follow-up (", x$unit, ")"),
+       x = NULL,
        y = paste(x$endpoint %||% "Survival", "probability"),
-       colour = NULL, linetype = NULL, caption = statistic) +
+       colour = NULL, linetype = NULL, caption = notes) +
     plotEvidenceTheme() +
     ggplot2::theme(plot.caption.position = "panel",
+                   axis.text.x = ggplot2::element_blank(),
                    plot.caption = ggplot2::element_text(hjust = 0, margin = ggplot2::margin(t = 3)))
   table <- ggplot2::ggplot(risk, ggplot2::aes(.data$time, .data$group, label = .data$n)) +
     ggplot2::geom_text(size = 3.1, colour = "#26343F") + axis +
-    ggplot2::labs(title = "Number at risk", x = NULL, y = NULL) +
+    ggplot2::labs(title = "Number at risk", x = paste0("Follow-up (", x$unit, ")"), y = NULL) +
     plotEvidenceTheme() +
-    ggplot2::theme(axis.text.x = ggplot2::element_blank(), axis.ticks = ggplot2::element_blank(),
+    ggplot2::theme(axis.ticks = ggplot2::element_blank(),
       axis.line = ggplot2::element_blank(), plot.title.position = "panel",
       plot.title = ggplot2::element_text(size = 9, margin = ggplot2::margin(b = 3)),
-      plot.margin = ggplot2::margin(0, 12, 8, 10))
-  patchwork::wrap_plots(p, table, ncol = 1, heights = c(4.1, 1))
+      plot.margin = ggplot2::margin(6, 12, 8, 10))
+  patchwork::wrap_plots(p, table, ncol = 1, heights = c(3.6, 1.35))
 }

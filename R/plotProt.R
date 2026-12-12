@@ -37,7 +37,7 @@ plotProt <- function(x) {
     if (nrow(paired) >= 3L && length(unique(paired$rna)) > 1L &&
         length(unique(paired$protein)) > 1L) {
       rho <- stats::cor(paired$rna, paired$protein, method = "spearman")
-      label <- paste0(label, sprintf(" | \u03c1 = %.2f", rho))
+      label <- paste0(label, sprintf(" | Spearman rho = %.2f", rho))
     }
     label
   }, character(1L), USE.NAMES = FALSE)

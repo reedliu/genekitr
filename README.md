@@ -4,7 +4,7 @@
 
 [![Project status: active](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
 [![CRAN release version](https://www.r-pkg.org/badges/version/genekitr)](https://cran.r-project.org/package=genekitr)
-[![V2 preview version](https://img.shields.io/badge/V2%20preview-1.3.0.9048-blue)](https://github.com/reedliu/genekitr/tree/feat/gene-context-evidence)
+[![V2 preview version](https://img.shields.io/badge/V2%20preview-1.3.0.9061-blue)](https://github.com/reedliu/genekitr/tree/feat/gene-context-evidence)
 [![On CRAN for over five years](https://img.shields.io/badge/on%20CRAN-5%2B%20years-brightgreen)](https://cran.r-project.org/src/contrib/Archive/genekitr/)
 
 [![Platforms: Linux, macOS and Windows](https://img.shields.io/badge/platforms-Linux%20%7C%20macOS%20%7C%20Windows-blue)](https://cran.r-project.org/web/checks/check_results_genekitr.html)
@@ -39,6 +39,9 @@ V2 runs ORA in R and GSEA with `fgsea`. The task guides below use this preview. 
 if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager")
 BiocManager::install(c("edgeR", "fgsea", "qvalue"), ask = FALSE, update = FALSE)
 if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
+if (!requireNamespace("geneset", quietly = TRUE) || packageVersion("geneset") < "1.0.0") {
+  remotes::install_github("reedliu/geneset", upgrade = "never")
+}
 remotes::install_github("reedliu/genekitr", ref = "feat/gene-context-evidence", upgrade = "never")
 ```
 
@@ -62,13 +65,13 @@ Check your installation with `packageVersion("genekitr")`. Follow one gene list 
 | [Find upstream regulators and downstream responses](https://reedliu.github.io/genekitr/genreg.html) | Curated relationships and perturbation results, with links to the original experiments. |
 | [Check binding near a gene](https://reedliu.github.io/genekitr/genbind.html) | ChIP-seq peaks near transcription start sites by biosample, with supporting experiment IDs. |
 | [Review a candidate gene list](https://reedliu.github.io/genekitr/gene-evidence.html) | Resolved IDs, assay coverage and source-linked evidence tables you can export to Excel. |
-| [Find papers and explain genes or pathways](https://reedliu.github.io/genekitr/literature.html) | PubMed records, year-by-year publication counts and optional explanations in Chinese. |
 
 ## Pro
 
 | Task | What you get |
 | --- | --- |
 | [Run and compare enrichment](https://reedliu.github.io/genekitr/enrichment.html) | ORA and GSEA tables, leading-edge genes and pathway comparisons across groups. Save a GSEA result to redraw its pathways. |
+| [Score pathways by sample](docs/v2/PATHWAY_SCORES.md) | GSVA and ssGSEA scores, measured pathway members and a heatmap. |
 | [Import and plot results](https://reedliu.github.io/genekitr/import-and-plot.html) | Enrichment plots from clusterProfiler, PANTHER or ShinyGO, plus volcano and overlap plots. |
 | [Analyze single-cell data by sample](https://reedliu.github.io/genekitr/single-cell.html) | Sample-level pseudobulk counts, cell-type differential expression and pathway evidence. |
 | [Test correlation in matched samples](https://reedliu.github.io/genekitr/correlation.html) | Gene or assay correlations, sample counts and plots you can compare before and after covariate adjustment. |

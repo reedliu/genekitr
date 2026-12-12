@@ -32,7 +32,8 @@ test_that("cell enrichment audits ambiguous IDs and collisions within groups", {
   expect_identical(context$coverage$status, c("unresolved_candidate", "absent_from_input"))
   expect_identical(context$candidates$input_row_id, 4L)
   expect_equal(nrow(context$pathways), 0L)
-  expect_error(cellEnrich(de, gs, scope = "significant_only"), "complete DE table")
+  expect_error(cellEnrich(de, gs, scope = "significant_only"), "complete external DE table")
+  expect_error(cellEnrich(de, gs), "complete external DE table")
 })
 
 test_that("cell GSEA links leading-edge genes back to the correct group and input rows", {

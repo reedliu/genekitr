@@ -77,12 +77,16 @@ downloadEntrezFile <- function(url, path) {
   stop("Entrez reference download failed for ", basename(url), ": ", detail, call. = FALSE)
 }
 
+entrezFileState <- function(paths) {
+  file.info(paths)[c("size", "mtime", "ctime")]
+}
+
 # Check for updates once per R session and reuse a verified local file offline.
 publishedEntrezReference <- local({
   active <- NULL
   fileState <- function(ref) {
-    file.info(c(ref, paste0(ref, ".version.tsv"), file.path(dirname(ref), "latest.json"),
-                file.path(dirname(ref), "gene-info.tsv.gz")))[c("size", "mtime", "ctime")]
+    entrezFileState(c(ref, paste0(ref, ".version.tsv"), file.path(dirname(ref), "latest.json"),
+                      file.path(dirname(ref), "gene-info.tsv.gz")))
   }
   function(manifest_url, require_info = FALSE) {
     if (!is.character(manifest_url) || length(manifest_url) != 1L || is.na(manifest_url) ||

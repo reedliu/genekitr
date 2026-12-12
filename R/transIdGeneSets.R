@@ -5,7 +5,11 @@ transIdTerms <- function(id, collection) {
                       source = rep("collection", length(token)), kegg_code = rep(NA_character_, length(token))))
   }
   go <- grepl("^GO:[0-9]{7}$", token, ignore.case = TRUE)
-  kegg <- tolower(sub("^path:", "", token, ignore.case = TRUE))
+  explicit <- grepl("^path:", token, ignore.case = TRUE)
+  bare <- sub("^path:", "", token, ignore.case = TRUE)
+  kegg <- ifelse(explicit, tolower(bare), bare)
+  # Bare KEGG prefixes use lowercase. Uppercase gene symbols such as
+  # MGC70870 and LOC93463 can otherwise collide with valid KEGG prefixes.
   pathway <- grepl("^[a-z][a-z0-9]+[0-9]{5}$", kegg)
   if (!any(go | pathway)) return(NULL)
   code <- sub("[0-9]{5}$", "", kegg)

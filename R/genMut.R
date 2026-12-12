@@ -373,7 +373,9 @@ mutProbeCatalog <- function(gene, profile_id) {
   }
   hits <- lapply(pages, function(rows) {
     meta <- rows$genericEntityMetaProperties
-    keep <- !is.na(meta$NAME) & toupper(trimws(meta$NAME)) == gene & grepl("^cg[0-9]{8}$", rows$stableId)
+    # A probe can be annotated to several genes, as in "ELOVL2;ELOVL2-AS1".
+    named <- vapply(strsplit(toupper(meta$NAME), ";", fixed = TRUE), function(n) gene %in% trimws(n), logical(1))
+    keep <- !is.na(meta$NAME) & named & grepl("^cg[0-9]{8}$", rows$stableId)
     missing <- rep(NA_character_, nrow(rows))
     data.frame(gene = rep(gene, sum(keep)), probe = rows$stableId[keep],
       transcript = (meta$TRANSCRIPT_ID %||% missing)[keep],

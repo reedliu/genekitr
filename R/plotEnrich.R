@@ -196,7 +196,7 @@ plotEnrich <- function(enrich_df,
       ## compare groups
       if(missing(n_term)) n_term = 5
       enrich_df <- enrich_df %>%
-        dplyr::arrange(desc(FoldEnrich)) %>%
+        dplyr::arrange(dplyr::desc(FoldEnrich)) %>%
         dplyr::group_by(Cluster) %>%
         dplyr::slice_head(n=n_term)
 
@@ -471,7 +471,7 @@ plotEnrich <- function(enrich_df,
       if (all(rownames(dat) %in% fold_change$geneID)) {
         m1 <- fold_change %>%
           dplyr::filter(geneID %in% rownames(dat)) %>%
-          dplyr::arrange(match(geneID_symbol, rownames(dat))) %>%
+          dplyr::arrange(match(geneID, rownames(dat))) %>%
           dplyr::pull(logfc)
       } else {
         m1 <- merge(id_df, fold_change, by.x = "geneID") %>%
@@ -875,7 +875,7 @@ plotEnrich <- function(enrich_df,
 
 
   # wrap long text
-  if (!is.null(wrap_length) & is.numeric(wrap_length) & plot_type != 'wego') {
+  if (inherits(p, "ggplot") && is.numeric(wrap_length) && plot_type != "wego") {
     p <- p + scale_y_discrete(labels = text_wraper(wrap_length))
   }
 
@@ -914,6 +914,16 @@ get_JC_data <- function(enrich_df) {
 
 get_sim_data <- function(enrich_df, org = NULL, ont = NULL, sim_method) {
   org_name <- biocOrg_name_data()$short_name
+
+  if (is.null(org)) {
+    saved_org <- attr(enrich_df, "go_organism", exact = TRUE)
+    if (length(saved_org) == 1L) {
+      species <- ensOrg_name_data()
+      org <- species$bioc_name[match(tolower(saved_org), tolower(species$latin_short_name))]
+      if (is.na(org)) org <- mapBiocOrg(tolower(saved_org))
+    }
+  }
+  if (is.null(ont)) ont <- attr(enrich_df, "go_ontology", exact = TRUE)
 
   if (is.null(org)) {
     tryCatch(

@@ -4,6 +4,8 @@
 #' for joins or enrichment. Supply a GO or KEGG term to retrieve its member genes.
 #' @param id Gene, protein, GO, or KEGG pathway identifiers. Supply
 #'   \code{geneset} to look up terms from another collection.
+#'   Use the lowercase KEGG identifier (\code{"hsa04110"}) or an explicit
+#'   prefix (\code{"path:HSA04110"}) to indicate a KEGG pathway.
 #' @param transTo Target ID type. Defaults to \code{"entrez"}. Other targets
 #'   include \code{"symbol"}, \code{"ensembl"}, and \code{"uniprot"}.
 #' @param org Species. Defaults to human. Use \code{"mouse"} for mouse or
@@ -162,7 +164,7 @@ transId <- function(id,
 convertGeneIds <- function(id, transTo, org, unique, keepNA, hgVersion, fallback,
                            mouse_reference, entrez_reference, ensembl_id, symbol_conflicts,
                            alias_policy, configured, addinfo, summaries, input_type,
-                           allow_unmatched) {
+                           allow_unmatched, mixed = FALSE) {
 
   if (configured && is.null(mouse_reference)) {
     manifest_url <- sharedAnnotationURL(org, hgVersion)
@@ -251,13 +253,13 @@ convertGeneIds <- function(id, transTo, org, unique, keepNA, hgVersion, fallback
   }
 
   show_annotation <- TRUE
-  lookup_primary <- function(keys) {
+  lookup_primary <- function(keys, type = input_type) {
     tryCatch({
       all <- ensAnno(org, hgVersion = hgVersion, version_note = show_annotation)
       show_annotation <<- FALSE
-      keytype <- input_type
+      keytype <- type
       if (is.null(keytype)) keytype <- tolower(gentype(id = keys, data = all, org = org))
-      info <- legacyGenInfo(keys, org, unique, keepNA, hgVersion, keytype = input_type)
+      info <- legacyGenInfo(keys, org, unique, keepNA, hgVersion, keytype = type)
       if (keytype != "symbol") info[[keytype]] <- info$input_id
       result <- info[c("input_id", transTo)]
       if (addinfo) {
@@ -293,6 +295,23 @@ convertGeneIds <- function(id, transTo, org, unique, keepNA, hgVersion, fallback
                             keep_na = keepNA, org = org)
     if (addinfo) res$summary <- summaries(res$entrezid)
     id <- original_id
+  } else if (mixed) {
+    # The legacy lookup handles one input namespace at a time.
+    ensembl <- grepl("^ENS[A-Z]*G[0-9]+(?:\\.[0-9]+)?$", toupper(id), perl = TRUE)
+    uniprot <- isUniProtAccession(id)
+    type <- ifelse(ensembl, "ensembl", ifelse(grepl("^[0-9]+$", id), "entrezid",
+                   ifelse(uniprot, "uniprot", "symbol")))
+    keys <- replace_greek(id)
+    keys[ensembl] <- sub("\\.[0-9]+$", "", toupper(keys[ensembl]))
+    keys[uniprot] <- toupper(keys[uniprot])
+    res <- dplyr::bind_rows(lapply(split(seq_along(id), type), function(rows) {
+      lookup <- lookup_primary(base::unique(keys[rows]), type[rows[1L]])
+      inputs <- data.frame(key = keys[rows], original = id[rows])
+      matches <- merge(inputs, lookup, by.x = "key", by.y = "input_id", sort = FALSE)
+      names(matches)[names(matches) == "original"] <- "input_id"
+      matches[c("input_id", transTo)]
+    }))
+    if (!keepNA) res <- res[stats::complete.cases(res[transTo]), , drop = FALSE]
   } else {
     if (all(id %>% stringr::str_detect(., "ENS"), na.rm = TRUE)) {
       id <- stringr::str_split(id, "\\.", simplify = TRUE)[, 1]

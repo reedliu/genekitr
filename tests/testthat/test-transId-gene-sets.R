@@ -21,6 +21,18 @@ test_that("a custom collection preserves member provenance and unconverted membe
   expect_error(transId("mmu04110", org = "human"), "prefix does not match")
 })
 
+test_that("gene symbols that resemble KEGG terms stay in gene conversion", {
+  ids <- c("MGC70870", "LOC93463", "MGC34796")
+  local_mocked_bindings(convertGeneIds = function(id, ...) {
+    data.frame(input_id = id, entrezid = seq_along(id))
+  })
+  for (id in ids) expect_identical(transId(id, org = "human")$input_id, id)
+  expect_identical(transId(ids, org = "human")$input_id, ids)
+  terms <- transIdTerms(c(ids, "hsa04110", "path:HSA04110", "GO:0006915"), NULL)
+  expect_identical(terms$source, c(rep("gene", 3), "KEGG", "KEGG", "GO"))
+  expect_identical(terms$token[4:5], rep("hsa04110", 2))
+})
+
 test_that("RefSeq summaries follow the Entrez gene selected for each output row", {
   reference <- tempfile()
   on.exit(unlink(reference))

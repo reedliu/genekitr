@@ -175,3 +175,15 @@ test_that("probe discovery filters exact symbols and counts same-sample RNA cove
   beta$patientId[1L] <- "P1"
   expect_error(genMut("CD274", output = "probes"), "do not match")
 })
+
+test_that("probes annotated to several genes are kept for each of them", {
+  local_mocked_bindings(exprPortalPost = function(path, payload, query = NULL) {
+    rows <- data.frame(stableId = c("cg16867657", "cg25151806", "cg23856967", "cg00000001"))
+    rows$genericEntityMetaProperties <- data.frame(NAME = c("ELOVL2;ELOVL2-AS1", "ELOVL2", "ELOVL2-AS1", NA),
+                                                   DESCRIPTION = c(NA, "TSS1500", NA, NA))
+    rows
+  })
+  catalog <- mutProbeCatalog("ELOVL2", "paad_tcga_pan_can_atlas_2018_methylation_hm450")
+  expect_setequal(catalog$probe, c("cg16867657", "cg25151806"))
+  expect_identical(mutProbeCatalog("ELOVL2-AS1", "x")$probe, c("cg16867657", "cg23856967"))
+})

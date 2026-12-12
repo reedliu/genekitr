@@ -24,9 +24,10 @@ plotGSEA(
 \item{stats_metric}{Statistic metric from one of "pvalue", "p.adjust", "qvalue".}
 
 \item{show_pathway}{Select plotting pathways by number (will choose top N pathways)
-or pathway name (choose from ID column).}
+or exact pathway IDs (choose from the ID column).}
 
-\item{show_gene}{Select genes to show. Default is "all". Used in "classic" plot.}
+\item{show_gene}{Optional genes to label in the classic plot. Use IDs from
+  the saved ranking, or original input IDs when present. Defaults to no labels.}
 
 \item{colour}{Colour vector. Deafault is NULL. Used in volcano, ridge and bar plot.}
 
@@ -42,6 +43,10 @@ is by 'id'.}
 A plot object for display or export. A summary bar plot shows the normalized
   enrichment score (\code{NES}). A classic plot shows the running score and member
   positions in the ranking. The \code{fgsea} plot uses the saved statistics.
+  The classic plot labels each selected pathway with its normalized enrichment
+  score, adjusted P value and number of members found in the saved ranking.
+  The volcano plot marks stored zero probabilities as triangles at a display
+  ceiling and reports rows with unavailable coordinates in the caption.
 }
 \description{
 Use a summary plot to compare pathways or a running-score plot to inspect one pathway

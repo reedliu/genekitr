@@ -7,8 +7,10 @@
 #' @param geneset Term-to-gene table, or a collection with the table in
 #'   \code{$geneset}. Its gene IDs must use the same namespace as the mapped IDs.
 #' @param scope Use \code{"all_tested"} to declare that \code{de} includes
-#'   genes tested above and below the significance cutoff. Filtered marker
-#'   lists and tables of unknown scope cannot supply the analysis background.
+#'   genes tested above and below the significance cutoff. You can omit this
+#'   for complete \code{cellDE()} output with the original gene and group columns and
+#'   matching coverage counts. Filtered marker lists and tables of unknown
+#'   scope cannot supply the analysis background.
 #' @param method Use \code{"ORA"} for over-representation analysis or
 #'   \code{"GSEA"} for enrichment of a signed ranking.
 #' @param gene_col,group_col Names of the gene ID and group columns.
@@ -59,11 +61,14 @@ cellEnrich <- function(de, geneset, scope = "unknown", method = c("ORA", "GSEA")
                            p_cutoff = 0.05, effect_cutoff = 0,
                            direction = c("both", "up", "down"), ...) {
   method <- match.arg(method)
+  de_coverage <- if (identical(group_col, "group")) attr(de, "coverage", exact = TRUE)
+  if (missing(scope) && identical(gene_col, "gene_id") && completeCellDE(de, de_coverage)) {
+    scope <- "all_tested"
+  }
   if (!identical(scope, "all_tested")) {
-    stop("Use the complete DE table and set scope = 'all_tested'.",
+    stop("Supply the complete cellDE() result. For a complete external DE table, set scope = 'all_tested'.",
          call. = FALSE)
   }
-  de_coverage <- if (identical(group_col, "group")) attr(de, "coverage", exact = TRUE)
   if (!is.null(de_coverage) && !nrow(de)) {
     stop("No cell type has tested genes. Check attr(de, 'coverage').", call. = FALSE)
   }
@@ -147,6 +152,20 @@ cellEnrich <- function(de, geneset, scope = "unknown", method = c("ORA", "GSEA")
                                      id_mapping = mapping$metadata)
   fit$metadata$cell_enrichment$de_coverage <- de_coverage
   fit
+}
+
+completeCellDE <- function(de, coverage) {
+  if (!is.data.frame(de) || !all(c("gene_id", "group") %in% names(de)) ||
+      is.null(attr(de, "contrast", exact = TRUE)) ||
+      !is.data.frame(coverage) || !nrow(coverage) ||
+      !all(c("group", "genes_tested") %in% names(coverage)) ||
+      anyNA(coverage$group) || anyDuplicated(coverage$group) ||
+      anyNA(de$gene_id) || anyDuplicated(de[c("group", "gene_id")])) {
+    return(FALSE)
+  }
+  group <- match(de$group, coverage$group)
+  !anyNA(group) && is.numeric(coverage$genes_tested) && !anyNA(coverage$genes_tested) &&
+    all(tabulate(group, nbins = nrow(coverage)) == coverage$genes_tested)
 }
 
 auditCellIds <- function(id, reference, metadata) {
