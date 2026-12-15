@@ -93,3 +93,5 @@ Enrichment input diagnostic examples: [INPUT_DIAGNOSTICS.md](INPUT_DIAGNOSTICS.m
 ID conversion evaluation: [protocol](ID_BENCHMARK.md), with frozen human pilot outputs under benchmarks/results in the repository.
 
 [Protein structure and confidence](STRUCTURE.md)
+
+[Compare candidate genes across paired GEO cohorts](PRIORITY.md)

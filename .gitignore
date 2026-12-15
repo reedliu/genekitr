@@ -13,3 +13,5 @@ inst/doc
 /benchmarks/cache/
 
 /benchmarks/__pycache__/
+
+!/docs/v2/priority.png

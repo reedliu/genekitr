@@ -4,7 +4,7 @@
 
 [![Project status: active](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
 [![CRAN release version](https://www.r-pkg.org/badges/version/genekitr)](https://cran.r-project.org/package=genekitr)
-[![V2 preview version](https://img.shields.io/badge/V2%20preview-1.3.0.9069-blue)](https://github.com/reedliu/genekitr/tree/feat/gene-context-evidence)
+[![V2 preview version](https://img.shields.io/badge/V2%20preview-1.3.0.9070-blue)](https://github.com/reedliu/genekitr/tree/feat/gene-context-evidence)
 [![On CRAN for over five years](https://img.shields.io/badge/on%20CRAN-5%2B%20years-brightgreen)](https://cran.r-project.org/src/contrib/Archive/genekitr/)
 
 [![Platforms: Linux, macOS and Windows](https://img.shields.io/badge/platforms-Linux%20%7C%20macOS%20%7C%20Windows-blue)](https://cran.r-project.org/web/checks/check_results_genekitr.html)
@@ -86,6 +86,7 @@ For UAP1L1, one transcript places the substitution at residue 250 and another at
 
 | Task | What you get |
 | --- | --- |
+| [Prioritize genes across paired tumors](docs/v2/PRIORITY.md) | Use genPrioritize() and plotPriority() to compare 18 GEO cohorts across six tissues, one tissue at a time. Inspect direction, coverage and sensitivity to study selection. |
 | [Run and compare enrichment](https://reedliu.github.io/genekitr/enrichment.html) | ORA and GSEA tables, leading-edge genes and pathway comparisons across groups. Save a GSEA result to redraw its pathways. |
 | [Score pathways by sample](docs/v2/PATHWAY_SCORES.md) | GSVA and ssGSEA scores, measured pathway members and a heatmap. |
 | [Import and plot results](https://reedliu.github.io/genekitr/import-and-plot.html) | Enrichment plots from clusterProfiler, PANTHER or ShinyGO, plus volcano and overlap plots. |
