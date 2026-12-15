@@ -117,7 +117,7 @@ enrichmentIdContext <- function(geneset, members) {
   if (is.null(organism)) organism <- sub(" \\(custom\\)$", "", geneset$organism)
   target <- enrichmentMemberType(annotation$id_type, members, geneset$type)
   list(members = members, target = target, organism = organism,
-       resolve_symbols = identical(annotation$source, "go"),
+       reference = attr(geneset, "enrichment_reference", exact = TRUE),
        id_type = if (is.null(target)) "unspecified" else toupper(target))
 }
 
@@ -135,19 +135,27 @@ enrichmentMapIds <- function(input, context) {
     entrezid = numeric_id, ensembl = ensembl_id, uniprot = protein_id,
     symbol = !numeric_id & !ensembl_id & !protein_id)
   direct <- valid & (member | native)
-  # Check nonmember symbols against annotation for published GO collections.
-  if (identical(target, "symbol") &&
-      (isTRUE(context$resolve_symbols) || any(valid & !direct) || !any(member))) {
-    direct <- member
-  }
+  # Alias resolution must not depend on the other IDs in this batch.
+  org <- context$organism
+  if (identical(target, "symbol") && length(org) == 1L && !is.na(org) &&
+      nzchar(org) && org != "custom") direct <- member
   gene <- replace(ids, !direct, NA_character_)
   gene[version_match] <- stable[version_match]
   status <- ifelse(!valid, "missing_id", ifelse(direct, "direct", "unmapped"))
   status[version_match] <- "mapped"
   annotation <- NULL
   pending <- valid & !direct
-  if (any(pending)) {
-    org <- context$organism
+  if (!is.null(context$reference)) {
+    ref <- context$reference
+    at <- match(ids, ref$input_id)
+    if (!identical(target, "entrezid") || !identical(attr(ref, "organism"), org) ||
+        anyNA(at) || anyDuplicated(ref$input_id) || !all(c("entrezid", "status") %in% names(ref))) {
+      stop("The saved mapping does not match the input IDs or species.", call. = FALSE)
+    }
+    gene <- ref$entrezid[at]
+    status <- ref$status[at]
+    annotation <- attr(ref, "annotation_version", exact = TRUE)
+  } else if (any(pending)) {
     if (length(org) != 1L || is.na(org) || !nzchar(org) || org == "custom") {
       stop("Specify the gene set organism for ID conversion or supply IDs in the member ID type.",
            call. = FALSE)
@@ -179,6 +187,13 @@ enrichmentMapIds <- function(input, context) {
                     gene_id = gene, status = status, in_gene_set = gene %in% context$members)
   attr(out, "annotation_version") <- annotation
   out
+}
+
+enrichmentSymbols <- function(paths, context) {
+  if (is.null(context$reference)) return(get_symbol(paths, context$organism))
+  ref <- context$reference
+  keep <- !is.na(ref$entrezid) & !is.na(ref$symbol)
+  enrichmentInputLabels(paths, data.frame(input_id = ref$symbol[keep], gene_id = ref$entrezid[keep]))
 }
 
 enrichmentInputLabels <- function(paths, mapping) {

@@ -123,7 +123,7 @@ genGSEA <- function(genelist,
   if(identical(context$target, "entrezid") && length(context$organism)){
     new_fcs <- tryCatch(
       fcs %>%
-        dplyr::mutate(geneID_symbol = get_symbol(core_enriched_geneID, context$organism)) %>%
+        dplyr::mutate(geneID_symbol = enrichmentSymbols(core_enriched_geneID, context)) %>%
         dplyr::relocate(geneID_symbol, .after = core_enriched_geneID),
       error = function(e) fcs
     )

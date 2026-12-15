@@ -16,7 +16,8 @@ genDis(
 \item{gene}{Human gene symbols, Entrez IDs or Ensembl gene IDs. Mix ID
 types in one call. Omit to list available diseases and phenotypes.}
 
-\item{disease}{One disease name or ontology ID, such as
+\item{disease}{Cross-database IDs use \code{\link{transDiseaseId}} when unambiguous.
+One disease name or ontology ID, such as
 \code{"type 2 diabetes"} or \code{"MONDO_0005148"}. Use
 \code{output = "choices"} with a gene to see its reported diseases and
 select a \code{disease_id} under the same source and quality settings.}

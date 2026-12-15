@@ -98,6 +98,7 @@ export(scoreId)
 export(scoreIdMappings)
 export(simplifyGO)
 export(simGO)
+export(transDiseaseId)
 export(transId)
 export(transProbe)
 importFrom(dplyr,
@@ -185,3 +186,10 @@ importFrom(tidyr,
   fill,
   separate_rows
 )
+
+export(genCohort)
+export(plotCohort)
+export(metaCohort)
+export(genStructure)
+export(plotStructure)
+export(genVariant)

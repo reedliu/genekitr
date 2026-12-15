@@ -32,7 +32,7 @@
 #'   measurements within the same study and sample type. A protein ratio of
 #'   zero is a measured value. For the number of measured pairs, use
 #'   \code{table(x$gene, is.finite(x$protein) & is.finite(x$rna))}.
-#' @seealso \code{\link{plotProt}()}\cr
+#' @seealso \code{\link{genStructure}()}, \code{\link{plotProt}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#genprot}{Online function guide}
 #' @examples
 #' listStudies(source = "cptac")

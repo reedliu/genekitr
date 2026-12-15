@@ -9,7 +9,8 @@ genDrug(gene, disease = NULL, output = c("simple", "full", "choices"))
 \arguments{
 \item{gene}{One or more human gene symbols or IDs accepted by \code{transId()}.}
 
-\item{disease}{Optional disease name or ontology ID. A partial name must
+\item{disease}{Cross-database IDs use \code{\link{transDiseaseId}} when unambiguous.
+Optional disease name or ontology ID. A partial name must
 match one disease. Start with \code{output = "choices"} to see the
 indications reported for the specified gene. Use \code{disease_id} from
 that table when several indications match. Where an ID is unavailable,

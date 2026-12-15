@@ -46,7 +46,7 @@ plotPhewas(x, n = 8)
 }
 }
 \seealso{
-\code{\link{plotPhewas}()}, \code{\link{genQtl}()},
+\code{\link{genVariant}()}, \code{\link{plotPhewas}()}, \code{\link{genQtl}()},
   \code{\link{genGwas}()}\cr
   \href{https://reedliu.github.io/genekitr/variants.html#genphewas}{Online function guide}
 }

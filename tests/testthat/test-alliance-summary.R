@@ -1,0 +1,12 @@
+test_that("Alliance descriptions preserve species, attribution and existing summaries", {
+  ids <- c("91373", "227620", NA, "91373")
+  z <- c(NA, NA, NA, "RefSeq record")
+  h <- fillGeneSummary(z, ids, "hsapiens")
+  m <- fillGeneSummary(z, ids, "mmusculus")
+  expect_match(h[1], "provided by Alliance of Genome Resources")
+  expect_match(m[2], "Orthologous to human UAP1L1")
+  expect_true(is.na(h[2]) && is.na(m[1]) && is.na(h[3]))
+  expect_identical(h[4], z[4])
+  expect_identical(fillGeneSummary(z, ids, "drerio"), z)
+  expect_identical(fillGeneSummary("-", 91373, "hsapiens"), h[1])
+})

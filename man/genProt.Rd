@@ -70,6 +70,6 @@ genProt("Mbp", org = "mouse", tissue = c("cerebellum", "hippocampus"))
 }
 }
 \seealso{
-\code{\link{plotProt}()}\cr
+\code{\link{genStructure}()}, \code{\link{plotProt}()}\cr
   \href{https://reedliu.github.io/genekitr/reference.html#genprot}{Online function guide}
 }

@@ -1,7 +1,7 @@
 # Genekitr 2 development
 
 Development fork: https://github.com/reedliu/genekitr
-Active branch: develop/v2
+Check the installed version with `packageVersion("genekitr")`. The protein and variant walkthrough uses 1.3.0.9069 or later.
 
 This fork is an incremental development workspace. Its new functions are
 experimental; the upstream package and published web server remain separate.
@@ -91,3 +91,5 @@ Version strategy and competitor findings: [VERSIONING.md](VERSIONING.md).
 Enrichment input diagnostic examples: [INPUT_DIAGNOSTICS.md](INPUT_DIAGNOSTICS.md).
 
 ID conversion evaluation: [protocol](ID_BENCHMARK.md), with frozen human pilot outputs under benchmarks/results in the repository.
+
+[Protein structure and confidence](STRUCTURE.md)

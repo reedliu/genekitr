@@ -1,7 +1,8 @@
 #' Look up drugs and clinical reports for human gene targets
 #'
 #' @param gene One or more human gene symbols or IDs accepted by \code{transId()}.
-#' @param disease Optional disease name or ontology ID. A partial name must
+#' @param disease Cross-database IDs use \code{\link{transDiseaseId}} when unambiguous.
+#'   Optional disease name or ontology ID. A partial name must
 #'   match one disease. Start with \code{output = "choices"} to see the
 #'   indications reported for the specified gene. Use \code{disease_id} from
 #'   that table when several indications match. Where an ID is unavailable,
@@ -79,8 +80,8 @@ genDrug <- function(gene, disease = NULL, output = c("simple", "full", "choices"
     rows$gene <- queries$gene[match(rows$ensembl, queries$ensembl)]
     rows <- unique(rows[c("gene", "disease", "disease_id")])
     if (!is.null(disease)) {
-      keep <- rows$disease_id %in% sub("^([A-Z]+):", "\\1_", toupper(disease)) |
-        grepl(biosampleKey(disease), biosampleKey(rows$disease), fixed = TRUE)
+      keep <- disMatchCode(disease, rows$disease_id)
+      if (is.null(keep)) keep <- grepl(biosampleKey(disease), biosampleKey(rows$disease), fixed = TRUE)
       rows <- rows[keep, , drop = FALSE]
     }
     rows <- rows[order(rows$gene, rows$disease, rows$disease_id), , drop = FALSE]
@@ -176,6 +177,8 @@ drugText <- function(values) {
 
 drugDiseaseMatch <- function(disease, rows) {
   if (!nrow(rows)) return(logical())
+  keep <- disMatchCode(disease, rows$disease_id)
+  if (!is.null(keep)) return(keep)
   id <- sub("^([A-Z]+):", "\\1_", toupper(disease))
   if (grepl("^[A-Z]+_[0-9]+$", id)) return(rows$disease_id %in% id)
   key <- biosampleKey(disease)

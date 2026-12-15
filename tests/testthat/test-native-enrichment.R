@@ -90,6 +90,10 @@ test_that("genGSEA converts ranking names as genes and uses the member ID type",
     transIdTerms = function(...) stop("Unexpected pathway ID detection"),
     convertGeneIds = function(id, transTo, org, ...) {
       calls <<- calls + 1L
+      if (transTo == "symbol") {
+        expect_identical(id, c("PTEN", "TP53"))
+        return(data.frame(input_id = id, symbol = id))
+      }
       expect_identical(id, ids)
       expect_identical(transTo, "entrezid")
       expect_identical(org, "hsapiens")
@@ -103,11 +107,11 @@ test_that("genGSEA converts ranking names as genes and uses the member ID type",
                                set_seed = TRUE)
   direct <- run(sets)
   expect_identical(direct$genelist$ID, ids)
-  expect_identical(calls, 0L)
+  expect_identical(calls, 1L)
   sets$geneset$gene <- entrez[match(sets$geneset$gene, ids)]
   attr(sets, "annotation")$id_type <- "NCBI Gene"
   converted <- run(sets)
-  expect_identical(calls, 1L)
+  expect_identical(calls, 2L)
   expect_identical(converted$genelist$ID, entrez)
   expect_identical(attr(direct, "gsea_statistics"), attr(converted, "gsea_statistics"))
 })
@@ -191,6 +195,7 @@ test_that("GO output and saved rankings work in small GSEA plots offline", {
   sets <- enrichmentCollection(list("GO:0006915" = names(ranks)[1:3]))
   sets$type <- "bp"
   sets$organism <- "hsapiens"
+  local_mocked_bindings(convertGeneIds = function(id, ...) data.frame(input_id = id, symbol = id))
   fit <- genGSEA(ranks, sets, min_gset_size = 2L, p_cutoff = 1, q_cutoff = NULL, set_seed = TRUE)
   expect_identical(names(fit$gsea_df)[1L], "ID")
   expect_identical(attr(fit$gsea_df, "go_ontology"), "bp")

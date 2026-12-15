@@ -80,6 +80,8 @@ sharedTransId <- function(id, targets, org, unique_only, keep_na, url, use_orgdb
     } else {
       legacy_summaries
     }
+    original <- summaries
+    summaries <- function(ids) fillGeneSummary(original(ids), ids, org)
     summary_source <- if (has_summary) {
       "shared Genekitr gene annotation"
     } else if (org %in% c("hsapiens", "mmusculus")) {

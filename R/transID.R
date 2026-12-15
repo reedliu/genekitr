@@ -53,7 +53,8 @@
 #' @param addinfo Set to \code{TRUE} to append the available gene
 #'   functional summary as \code{summary}. The versioned model-organism
 #'   annotations also provide a \code{summary_source} column. Missing
-#'   summaries are NA.
+#'   summaries are NA. For shared human and mouse references, missing summaries
+#'   use Alliance descriptions as in \code{genInfo()}.
 #' @importFrom dplyr filter pull select distinct arrange all_of if_any
 #' @importFrom rlang .data
 #'
@@ -115,19 +116,12 @@ transId <- function(id,
   fallback <- match.arg(fallback)
   symbol_conflicts <- match.arg(symbol_conflicts)
   alias_policy <- match.arg(alias_policy)
-  # if id has ensembl version, remove them
-  # if(all(all %>% stringr::str_detect(.,'ENS'))) id <- stringr::str_split(id, "\\.", simplify = T)[, 1]
-
-  transTo <- sapply(tolower(transTo), function(x) {
-    if (grepl(x, "entrezid")) x <- "entrezid"
-    if (grepl(x, "ensemblid")) x <- "ensembl"
-    if (grepl(x, "symbolid")) x <- "symbol"
-    if (grepl(x, "uniprot")) x <- "uniprot"
-    return(x)
-  }) %>% as.character()
-
-  if (!all(tolower(transTo) %in% c("symbol", "entrezid", "ensembl", "uniprot"))) {
-    stop("\nChoose 'transTo' argument from: \nsymbol | entrezid | ensembl | uniprot")
+  targets <- c(entrez = "entrezid", entrezid = "entrezid", symbol = "symbol",
+               symbolid = "symbol", ensembl = "ensembl", ensemblid = "ensembl",
+               uniprot = "uniprot")
+  transTo <- unname(targets[tolower(trimws(as.character(transTo)))])
+  if (!length(transTo) || anyNA(transTo)) {
+    stop("Choose 'transTo' from symbol, entrez, entrezid, ensembl or uniprot.", call. = FALSE)
   }
   transTo <- base::unique(transTo)
   if (!is.logical(addinfo) || length(addinfo) != 1L || is.na(addinfo)) {

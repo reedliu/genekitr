@@ -3,7 +3,8 @@
 #' Query gene-burden associations and expert-curated clinical validity.
 #' @param gene Human gene symbols, Entrez IDs or Ensembl gene IDs. Mix ID
 #'   types in one call. Omit to list available diseases and phenotypes.
-#' @param disease One disease name or ontology ID, such as
+#' @param disease Cross-database IDs use \code{\link{transDiseaseId}} when unambiguous.
+#'   One disease name or ontology ID, such as
 #'   \code{"type 2 diabetes"} or \code{"MONDO_0005148"}. Use
 #'   \code{output = "choices"} with a gene to see its reported diseases and
 #'   select a \code{disease_id} under the same source and quality settings.
@@ -191,9 +192,13 @@ disInput <- function(x, name) {
 
 disDiseaseIds <- function(disease, catalog, records) {
   code <- sub("^(MONDO|EFO|HP):", "\\1_", toupper(disease))
+  matches <- disMatchCode(disease, catalog$disease_id)
+  if (any(matches)) return(unique(catalog$disease_id[matches]))
   if (code %in% catalog$disease_id) return(code)
   raw <- unique(records$disease_id[toupper(records$original_disease_id) %in% code])
   if (length(raw)) return(raw)
+  if (!is.null(matches)) stop("Unknown disease or phenotype ID '", disease,
+                              "'. Run genDis() for available names.", call. = FALSE)
   labels <- biosampleKey(catalog$disease)
   query <- biosampleKey(disease)
   exact <- unique(catalog$disease_id[labels == query])

@@ -25,14 +25,20 @@
 #'   depends on the reference for the selected species and build. When
 #'   available, the \code{annotation_version} attribute identifies the reference.
 #'   The first lookup may download the versioned annotation.
-#'   Use \code{annotateSnp()} for a variant consequence table or \code{explainBio()}
-#'   for a short gene explanation.
+#'   For human and mouse, use \code{fields = "all"} to inspect \code{summary}.
+#'   Missing summaries are supplemented by taxon and Gene ID from Alliance of
+#'   Genome Resources descriptions in \href{https://ftp.ncbi.nlm.nih.gov/gene/DATA/gene_summary.gz}{NCBI Gene}
+#'   (retrieved 2026-12-15). Inline attribution and dates are retained.
+#'   Predicted activities require independent confirmation.
+#'   Use \code{\link{genVariant}()} for human SNV allele and ClinVar links,
+#'   or pass a resolved protein accession to \code{\link{genStructure}()}.
 #' @seealso \href{https://reedliu.github.io/genekitr/reference.html#geninfo}{Online function guide}
 #' @export
 #'
 #' @examples
 #' \donttest{
 #' genInfo(c("TP53", "ENSG00000012048", "1956"))
+#' genInfo("Uap1l1", org = "mm", fields = "all")$summary
 #' genInfo("rs429358")
 #' }
 genInfo <- function(id = NULL,
@@ -84,6 +90,11 @@ queryGenInfo <- function(id, org, unique, keepNA, hgVersion, fields, add_summary
         attr(info, "summary_source") <- "legacy Genekitr gene annotation"
       }
     }
+  }
+  if ((add_summary || fields == "all") && org %in% c("hsapiens", "mmusculus") &&
+      "entrezid" %in% names(info)) {
+    if (!"summary" %in% names(info)) info$summary <- rep(NA_character_, nrow(info))
+    info$summary <- fillGeneSummary(info$summary, info$entrezid, org)
   }
   if (fields == "all") return(info)
   columns <- c("symbol", "ensembl", "entrezid", "gene_name", "gene_biotype",

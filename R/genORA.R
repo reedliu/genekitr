@@ -114,7 +114,7 @@ genORA <- function(id,
   if (!NROW(ora)) stop("No terms enriched ...", call. = FALSE)
   new_ora <- as.data.frame(ora)
   if (identical(context$target, "entrezid") && length(context$organism)) {
-    symbols <- tryCatch(get_symbol(new_ora$geneID, context$organism), error = function(e) NULL)
+    symbols <- tryCatch(enrichmentSymbols(new_ora$geneID, context), error = function(e) NULL)
     if (!is.null(symbols)) new_ora$geneID_symbol <- symbols
   } else if (identical(context$target, "symbol")) {
     new_ora$geneID_symbol <- new_ora$geneID

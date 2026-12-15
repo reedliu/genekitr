@@ -21,7 +21,7 @@
 #'   Read the original phenotype definitions before comparing cohorts.
 #'   Results carry source P values. Cross-phenotype adjustment requires
 #'   a defined family of tests and its full coverage.
-#' @seealso \code{\link{plotPhewas}()}, \code{\link{genQtl}()},
+#' @seealso \code{\link{genVariant}()}, \code{\link{plotPhewas}()}, \code{\link{genQtl}()},
 #'   \code{\link{genGwas}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/variants.html#genphewas}{Online function guide}
 #' @examples

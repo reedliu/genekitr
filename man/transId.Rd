@@ -86,7 +86,8 @@ When supplied, all inputs are looked up in this collection.}
 \item{addinfo}{Set to \code{TRUE} to append the available gene
 functional summary as \code{summary}. The versioned model-organism
 annotations also provide a \code{summary_source} column. Missing
-summaries are NA.}
+summaries are NA. For shared human and mouse references, missing summaries
+  use Alliance descriptions as in \code{genInfo()}.}
 }
 \value{
 A data frame keyed by \code{input_id}, with columns for the requested IDs. An
