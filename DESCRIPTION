@@ -31,6 +31,7 @@ Imports:
     jsonlite,
     magrittr,
     openxlsx,
+    parallel,
     stringr,
     stringi,
     tidyr,
@@ -38,6 +39,7 @@ Imports:
 Suggests:
     testthat (>= 3.0.0),
     AnnotationDbi,
+    BiocParallel,
     cowplot,
     ComplexUpset,
     forcats,

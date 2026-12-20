@@ -11,7 +11,8 @@ checkEnrichInput(
   geneset = NULL,
   ranked_scope = c("unknown", "all_tested", "significant_only"),
   min_gset_size = 10,
-  max_gset_size = 500
+  max_gset_size = 500,
+  ora_background = c("annotated", "supplied")
 )
 }
 \arguments{
@@ -33,6 +34,10 @@ Scope is declared by the caller, never inferred from list length.}
 
 \item{min_gset_size, max_gset_size}{Minimum and maximum inclusive gene-set
 overlap sizes used to describe term eligibility.}
+
+\item{ora_background}{For ORA, use the annotated intersection
+(\code{"annotated"}) or all IDs in an explicit universe
+(\code{"supplied"}).}
 }
 \value{
 A list containing \code{ready} (no detected error-level findings),
@@ -49,8 +54,8 @@ With gene sets provided, coverage uses unique valid foreground IDs
   or finite-ranked IDs. ORA effective background is the intersection of valid
   unique background IDs and annotated IDs; without a supplied background,
   the annotated union is used for diagnosis and a warning is returned.
-  This describes the default annotated-universe behavior, not every engine
-  configuration. Term sizes are computed after intersection with that
+  Set \code{ora_background = "supplied"} to include unannotated IDs in an
+  explicit background. Term sizes are computed after intersection with that
   effective background (ORA) or usable ranking (GSEA).
 
   A foreground gene outside an explicitly supplied universe is an error.

@@ -16,6 +16,9 @@
 #'   Scope is declared by the caller, never inferred from list length.
 #' @param min_gset_size,max_gset_size Minimum and maximum inclusive gene-set
 #'   overlap sizes used to describe term eligibility.
+#' @param ora_background For ORA, use the annotated intersection
+#'   (\code{"annotated"}) or all IDs in an explicit universe
+#'   (\code{"supplied"}).
 #'
 #' @return A list containing \code{ready} (no detected error-level findings),
 #'   \code{issues}, \code{input_audit}, \code{background_audit}, \code{summary},
@@ -26,8 +29,8 @@
 #'   or finite-ranked IDs. ORA effective background is the intersection of valid
 #'   unique background IDs and annotated IDs; without a supplied background,
 #'   the annotated union is used for diagnosis and a warning is returned.
-#'   This describes the default annotated-universe behavior, not every engine
-#'   configuration. Term sizes are computed after intersection with that
+#'   Set \code{ora_background = "supplied"} to include unannotated IDs in an
+#'   explicit background. Term sizes are computed after intersection with that
 #'   effective background (ORA) or usable ranking (GSEA).
 #'
 #'   A foreground gene outside an explicitly supplied universe is an error.
@@ -52,9 +55,15 @@
 checkEnrichInput <- function(gene, method = c("GSEA", "ORA"),
                              universe = NULL, geneset = NULL,
                              ranked_scope = c("unknown", "all_tested", "significant_only"),
-                             min_gset_size = 10, max_gset_size = 500) {
+                             min_gset_size = 10, max_gset_size = 500,
+                             ora_background = c("annotated", "supplied")) {
   method <- match.arg(method)
   ranked_scope <- match.arg(ranked_scope)
+  ora_background <- match.arg(ora_background)
+  if (ora_background == "supplied" &&
+      (method != "ORA" || is.null(universe))) {
+    stop("'supplied' background requires ORA and an explicit universe.", call. = FALSE)
+  }
   valid_bound <- function(x) {
     is.numeric(x) && !is.complex(x) && length(x) == 1L && is.finite(x) && x >= 1 && x == floor(x)
   }
@@ -207,8 +216,13 @@ checkEnrichInput <- function(gene, method = c("GSEA", "ORA"),
       background_audit$in_geneset[rows] <- background_audit$input_id[rows] %in% annotated_genes
     }
     if (method == "ORA") {
-      effective_background <- if (is.null(background)) annotated_genes else
+      effective_background <- if (is.null(background)) {
+        annotated_genes
+      } else if (ora_background == "annotated") {
         intersect(background, annotated_genes)
+      } else {
+        background
+      }
       eligible_ids <- effective_background
     } else {
       eligible_ids <- foreground
@@ -218,7 +232,8 @@ checkEnrichInput <- function(gene, method = c("GSEA", "ORA"),
       add_issue("unannotated_input", "info", length(missing_annotation),
                 "Some usable IDs are absent from these gene sets; this is not evidence of failed ID mapping.")
     }
-    if (!n_usable_annotated) add_issue("no_geneset_overlap", "error", 0L,
+    no_overlap_severity <- if (ora_background == "supplied") "warning" else "error"
+    if (!n_usable_annotated) add_issue("no_geneset_overlap", no_overlap_severity, 0L,
                                       "No usable input IDs overlap the gene sets; check species and ID namespace.")
     term_ids <- unique(pairs$term_id)
     counts <- function(keep) {
@@ -237,7 +252,7 @@ checkEnrichInput <- function(gene, method = c("GSEA", "ORA"),
                 "No terms meet the size bounds after intersection with the tested population.")
     } else if (method == "ORA" &&
                !any(term_coverage$eligible_size & term_coverage$input_overlap > 0L)) {
-      add_issue("no_eligible_term_overlap", "error", 0L,
+      add_issue("no_eligible_term_overlap", no_overlap_severity, 0L,
                 "Foreground overlaps no size-eligible terms.")
     }
   }
@@ -263,6 +278,7 @@ checkEnrichInput <- function(gene, method = c("GSEA", "ORA"),
                        ranked_scope = if (method == "GSEA") ranked_scope else NA_character_,
                        background_source = if (method == "GSEA") "ranking" else
                          if (is.null(universe)) "annotated_default" else "user_supplied",
+                       ora_background = if (method == "ORA") ora_background else NA_character_,
                        min_gset_size = min_gset_size, max_gset_size = max_gset_size,
                        matching = "Exact, case-sensitive identifiers; no mapping or normalization performed.",
                        excluded_from_coverage = "Missing identifiers and nonfinite ranking scores; rows retained in audit.",
