@@ -6,23 +6,24 @@ Use `transId()` to convert IDs, `genInfo()` to inspect a gene record, and `audit
 
 For a quick lookup, give `transId()` a gene symbol. The first lookup may download and cache the shared annotation.
 
-<!-- lookup-result -->
-
 ```r
 library(genekitr)
 transId("TP53")
 ```
 
+<!-- lookup-result -->
+
 ## Trace a retired Gene ID
 
 Use `transId()` to see where an old ID or alias maps. Then use `genInfo(history = TRUE)` to inspect the change in the gene record.
 
-<!-- history-result -->
-
 ```r
+library(genekitr)
 transId(c("6248", "RSC1A1"), to = "symbol", keepNA = TRUE)
 genInfo("DDI2", history = TRUE, unique = TRUE)$history
 ```
+
+<!-- history-result -->
 
 `keepNA = TRUE` keeps a row for any input that could not be resolved. Keep the original input IDs alongside converted IDs when joining tables.
 
@@ -30,12 +31,7 @@ genInfo("DDI2", history = TRUE, unique = TRUE)$history
 
 Supply one canonical `gene_id` per reference row plus the relevant symbols and aliases. The example below uses a small synthetic reference and runs offline.
 
-<!-- audit-result -->
-
-<details>
-<summary>Run the offline example in R</summary>
-
-~~~r
+```r
 library(genekitr)
 reference <- data.frame(
   gene_id = c("gene-A", "gene-B"),
@@ -49,9 +45,9 @@ result <- auditId(
   release = "example-1",
   organism = "synthetic"
 )
+result$summary
 result$mapping
 result$candidates
-result$summary
-~~~
+```
 
-</details>
+<!-- audit-result -->

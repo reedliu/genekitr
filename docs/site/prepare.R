@@ -93,18 +93,18 @@ for (name in names(guides)) {
     stopifnot(length(export) == 1L, body[export + 1L] == "```")
     body <- append(body, c(
       "", "### Read the result", "",
+      example_text("pro-results.md"), "",
       "Both groups share the same background. T1 overlaps two genes in Group A and one in Group B. The example has no terms below an adjusted P of 0.05.",
       "",
+      '::: {.callout-note collapse="true"}',
+      "## Recreate the bar chart", "",
+      code_block(example_text("plot-comparison.R")), ":::", "",
       example_figure(
         "pro-comparison.png",
         "The bars show gene overlap for each group and pathway. The analysis saved by exportEnrich() contains the results, inputs and replay script.",
         "Group A and B overlap T1 by two and one genes, and T2 by zero and one genes, respectively."
       ),
-      "", "[Download the vector figure (PDF)](assets/pro-comparison.pdf)", "",
-      example_text("pro-results.md"), "",
-      '::: {.callout-note collapse="true"}',
-      "## Recreate the bar chart", "",
-      code_block(example_text("plot-comparison.R")), ":::", ""
+      "", "[Download the vector figure (PDF)](assets/pro-comparison.pdf)", ""
     ), after = export + 1L)
   }
   if (name == "GENE_IDS.md") {
@@ -118,12 +118,7 @@ for (name in names(guides)) {
       ":::"
     ))
     body <- insert_result(body, "<!-- history-result -->", c(
-      example_figure(
-        "ddi2-history.svg",
-        "Both inputs resolve to DDI2. The date applies to the retired ID replacement.",
-        "Retired Gene ID 6248, replaced on 2026-10-22, and the alias RSC1A1 both resolve to DDI2 with current Gene ID 84301."
-      ),
-      "", "::: {.result-panel}", "", "**Lookup output**", "",
+      "::: {.result-panel}", "", "**Lookup output**", "",
       "| Input | Returned symbol |",
       "| --- | --- |",
       "| `6248` | `DDI2` |",
@@ -132,6 +127,11 @@ for (name in names(guides)) {
       "| Previous Gene ID | Current Gene ID | Last change |",
       "| --- | --- | --- |",
       "| `6248` | `84301` | 2026-10-22 |", "", ":::",
+      "", example_figure(
+        "ddi2-history.svg",
+        "Both inputs resolve to DDI2. The date applies to the retired ID replacement.",
+        "Retired Gene ID 6248, replaced on 2026-10-22, and the alias RSC1A1 both resolve to DDI2 with current Gene ID 84301."
+      ),
       "", "Verified with the human annotation release dated 2026-12-02 (`f43b8892cc3a-770abdff4ced`). [NCBI Gene record](https://www.ncbi.nlm.nih.gov/gene/84301)"
     ))
     body <- insert_result(body, "<!-- audit-result -->", c(
@@ -183,16 +183,16 @@ quickstart <- c(
   "First pathway contains all three selected genes and Second pathway contains one. The third pathway has zero overlaps. Both displayed rows have adjusted P values above 0.05. The permissive cutoffs keep them visible for this tutorial.",
   "", "### 3. Draw the dot plot", "",
   code_block('plotEnrich(ora, plot_type = "dot")'), "",
-  "The styled figure below uses the same result table. Expand the plotting code to recreate its appearance.", "",
+  "The figure below uses the same ORA result with custom styling.", "",
+  '::: {.callout-note collapse="true"}',
+  "## Recreate the styled dot plot", "",
+  code_block(example_text("plot-basic.R")), ":::", "",
   example_figure(
     "basic-ora.png",
     "Each dot is a pathway. Position shows fold enrichment, size shows the number of hits, and colour shows the adjusted P value. A fold enrichment of 1 marks overlap equal to the background expectation.",
     "First pathway has three hits and fold enrichment 2.5. Second pathway has one hit and fold enrichment about 0.83."
   ),
   "", "[Download the vector figure (PDF)](assets/basic-ora.pdf)", "",
-  '::: {.callout-note collapse="true"}',
-  "## Recreate the styled dot plot", "",
-  code_block(example_text("plot-basic.R")), ":::", "",
   "### 4. Export the result to Excel", "",
   code_block(c('output <- file.path(tempdir(), "genekitr-ora.xlsx")',
                "exportXlsx(ora, filename = output)", "output")), "",
