@@ -43,7 +43,8 @@ jobs:
           extra-packages: >-
             any::rcmdcheck, any::testthat, any::withr, any::fgsea, any::BiocParallel,
             any::edgeR, any::SeuratObject, any::SingleCellExperiment, any::limma,
-            any::DESeq2, any::xml2, any::png${{ runner.os == 'Linux' && ', BH@1.87.0-1' || '' }}
+            any::DESeq2, any::xml2, any::png
+            ${{ runner.os == 'Linux' && ', BH=url::https://cran.r-project.org/src/contrib/Archive/BH/BH_1.87.0-1.tar.gz' || '' }}
           needs: check
       - uses: r-lib/actions/check-r-package@v2
         with:
