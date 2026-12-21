@@ -191,7 +191,18 @@
     "href": "gene-ids.html",
     "title": "Convert and verify gene identifiers",
     "section": "",
-    "text": "Use transId() for ID conversion, genInfo() for a gene record, and auditId() to review decisions against a fixed reference.",
+    "text": "Use transId() to convert IDs, genInfo() to inspect a gene record, and auditId() to review mapping decisions against a fixed reference.",
+    "crumbs": [
+      "Basic",
+      "Gene identifiers"
+    ]
+  },
+  {
+    "objectID": "gene-ids.html#look-up-an-entrez-gene-id",
+    "href": "gene-ids.html#look-up-an-entrez-gene-id",
+    "title": "Convert and verify gene identifiers",
+    "section": "Look up an Entrez Gene ID",
+    "text": "Look up an Entrez Gene ID\nFor a quick lookup, give transId() a gene symbol. The first lookup may download and cache the shared annotation.\n\nWhat you get\n\n\n\nInput symbol\nEntrez Gene ID\n\n\n\n\nTP53\n7157\n\n\n\n\nlibrary(genekitr)\ntransId(\"TP53\")",
     "crumbs": [
       "Basic",
       "Gene identifiers"
@@ -202,7 +213,7 @@
     "href": "gene-ids.html#trace-a-retired-gene-id",
     "title": "Convert and verify gene identifiers",
     "section": "Trace a retired Gene ID",
-    "text": "Trace a retired Gene ID\nThese examples use the shared annotation for supported organisms. The first lookup may download and cache the reference.\nlibrary(genekitr)\ntransId(\"TP53\")                           # Entrez Gene ID 7157\ntransId(c(\"6248\", \"RSC1A1\"), to = \"symbol\")\ngenInfo(\"DDI2\", history = TRUE, unique = TRUE)$history\nThe two inputs resolve to DDI2. Its NCBI Gene ID history shows 6248 -&gt; 84301 (2026-10-22). The date is the last change in the chain. Use keepNA = TRUE in conversions to retain unresolved rows. See Gene ID examples for mouse records, multiple old IDs and missing values.",
+    "text": "Trace a retired Gene ID\nUse transId() to see where an old ID or alias maps. Then use genInfo(history = TRUE) to inspect the change in the gene record.\n\n\n\n\nBoth inputs resolve to DDI2. The date applies to the retired ID replacement.\n\n\n\n\nLookup output\n\n\n\nInput\nReturned symbol\n\n\n\n\n6248\nDDI2\n\n\nRSC1A1\nDDI2\n\n\n\nHistory record\n\n\n\nPrevious Gene ID\nCurrent Gene ID\nLast change\n\n\n\n\n6248\n84301\n2026-10-22\n\n\n\n\nVerified with the human annotation release dated 2026-12-02 (f43b8892cc3a-770abdff4ced). NCBI Gene record\ntransId(c(\"6248\", \"RSC1A1\"), to = \"symbol\", keepNA = TRUE)\ngenInfo(\"DDI2\", history = TRUE, unique = TRUE)$history\nkeepNA = TRUE keeps a row for any input that could not be resolved. Keep the original input IDs alongside converted IDs when joining tables.",
     "crumbs": [
       "Basic",
       "Gene identifiers"
@@ -213,7 +224,7 @@
     "href": "gene-ids.html#audit-against-a-local-reference",
     "title": "Convert and verify gene identifiers",
     "section": "Audit against a local reference",
-    "text": "Audit against a local reference\nSupply an explicit reference with one canonical gene_id per row, gene symbols and aliases, and record the source, release and organism. This example works offline.\nlibrary(genekitr)\nreference &lt;- data.frame(\n  gene_id = c(\"gene-A\", \"gene-B\"),\n  symbol = c(\"GENEA\", \"GENEB\"),\n  alias = c(\"OLD_A; SHARED\", \"GENEA; SHARED\")\n)\nresult &lt;- auditId(\n  c(\"GENEA\", \"OLD_A\", \"SHARED\", \"UNKNOWN\", \"GENEA\"),\n  reference,\n  source = \"synthetic example\",\n  release = \"example-1\",\n  organism = \"synthetic\"\n)\nresult$mapping\nresult$candidates\nresult$summary\nThe default strict policy prioritizes an exact identifier over aliases. Inspect result$candidates for competing matches and result$summary for mapping counts.\n\nCheck the mapping table\n\n\n\nInput ID\nReturned gene ID\nStatus\n\n\n\n\nGENEA\ngene-A\nmatched\n\n\nOLD_A\ngene-A\nmatched\n\n\nSHARED\n—\nambiguous\n\n\nUNKNOWN\n—\nunmatched\n\n\n\nGENEA and its alias OLD_A resolve to the same gene. Use the candidate table to review SHARED before choosing a mapping. UNKNOWN has no entry in this reference.",
+    "text": "Audit against a local reference\nSupply one canonical gene_id per reference row plus the relevant symbols and aliases. The example below uses a small synthetic reference and runs offline.\n\nMapping summary\n\n\n3Matched\n\n\n1Ambiguous\n\n\n1Unmatched\n\n\n0Missing input\n\n\nCounts refer to input rows. The repeated GENEA input is included twice.\n\nReturned IDs\n\n\n\n\n\n\n\n\n\nRow\nInput ID\nReturned gene ID\nStatus\n\n\n\n\n1\nGENEA\ngene-A\nMatched\n\n\n2\nOLD_A\ngene-A\nMatched\n\n\n3\nSHARED\n—\nAmbiguous\n\n\n4\nUNKNOWN\n—\nUnmatched\n\n\n5\nGENEA\ngene-A\nMatched\n\n\n\n\nGENEA resolves by an exact symbol match and OLD_A resolves by an alias. SHARED matches both gene-A and gene-B, so it has no selected ID. UNKNOWN has no reference match.\n\n\nSee all seven candidate rows\n\n\n\n\n\nInput row\nCandidate gene\nMatch\nSelected\n\n\n\n\n1 · GENEA\ngene-A\nExact symbol\nYes\n\n\n1 · GENEA\ngene-B\nAlias\n—\n\n\n2 · OLD_A\ngene-A\nAlias\nYes\n\n\n3 · SHARED\ngene-A\nAlias\n—\n\n\n3 · SHARED\ngene-B\nAlias\n—\n\n\n5 · GENEA\ngene-A\nExact symbol\nYes\n\n\n5 · GENEA\ngene-B\nAlias\n—\n\n\n\n\n\n\n\nRun the offline example in R\n\nlibrary(genekitr)\nreference &lt;- data.frame(\n  gene_id = c(\"gene-A\", \"gene-B\"),\n  symbol = c(\"GENEA\", \"GENEB\"),\n  alias = c(\"OLD_A; SHARED\", \"GENEA; SHARED\")\n)\nresult &lt;- auditId(\n  c(\"GENEA\", \"OLD_A\", \"SHARED\", \"UNKNOWN\", \"GENEA\"),\n  reference,\n  source = \"synthetic example\",\n  release = \"example-1\",\n  organism = \"synthetic\"\n)\nresult$mapping\nresult$candidates\nresult$summary",
     "crumbs": [
       "Basic",
       "Gene identifiers"
