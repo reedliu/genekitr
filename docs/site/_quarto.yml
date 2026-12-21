@@ -39,7 +39,7 @@ website:
       - section: Pro
         contents:
           - href: workflows.qmd
-            text: Workflow guide
+            text: Workflows & sources
           - href: input-diagnostics.qmd
             text: Input checks and single-cell
           - href: pathway-scores.qmd
@@ -53,7 +53,7 @@ website:
           - href: regulation.qmd
             text: Regulatory evidence
           - href: linked-figures.qmd
-            text: Linked figures
+            text: Linked figure gallery
           - href: pathway-figures.qmd
             text: Pathway figures
       - reference.qmd

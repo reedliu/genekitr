@@ -344,3 +344,46 @@ plot_peak_coverage <- function(data) {
       plot.margin = margin(8, 16, 8, 8)
     )
 }
+
+# Claude's scatterplot uses the frozen complete pairs and the reported estimate.
+plot_cptac_pairs <- function(data, stats) {
+  stopifnot(nrow(data) == stats$pairs)
+  ink <- "#1B1B1B"
+  ink2 <- "#5A5A5A"
+  rule <- "#E6E6E6"
+  accent <- "#4A6A8F"
+  subtitle <- sprintf("Spearman rho = %.2f   |   %d matched samples",
+                      stats$estimate, stats$pairs)
+
+  ggplot2::ggplot(data, ggplot2::aes(x = rna, y = protein)) +
+    ggplot2::geom_point(
+      shape = 21, size = 2.4, stroke = 0.35,
+      fill = accent, colour = "white", alpha = 0.85
+    ) +
+    ggplot2::labs(
+      title    = "CD274 across matched CPTAC samples",
+      subtitle = subtitle,
+      x        = "CD274 RNA (log2 RPKM)",
+      y        = "PD-L1 protein (log2 abundance ratio)"
+    ) +
+    ggplot2::theme_minimal(base_size = 15) +
+    ggplot2::theme(
+      plot.background    = ggplot2::element_rect(fill = "white", colour = NA),
+      panel.background   = ggplot2::element_rect(fill = "white", colour = NA),
+      panel.grid.minor   = ggplot2::element_blank(),
+      panel.grid.major   = ggplot2::element_line(colour = rule, linewidth = 0.35),
+      axis.line          = ggplot2::element_line(colour = ink, linewidth = 0.4),
+      axis.ticks         = ggplot2::element_line(colour = ink, linewidth = 0.4),
+      axis.ticks.length  = grid::unit(3, "pt"),
+      axis.text          = ggplot2::element_text(colour = ink2, size = 14),
+      axis.title         = ggplot2::element_text(colour = ink, size = 14),
+      axis.title.x       = ggplot2::element_text(margin = ggplot2::margin(t = 6)),
+      axis.title.y       = ggplot2::element_text(margin = ggplot2::margin(r = 6), lineheight = 1.05),
+      plot.title         = ggplot2::element_text(colour = ink, size = 17, face = "bold",
+                                                 margin = ggplot2::margin(b = 3)),
+      plot.subtitle      = ggplot2::element_text(colour = ink2, size = 14,
+                                                 margin = ggplot2::margin(b = 8)),
+      plot.title.position   = "plot",
+      plot.margin        = ggplot2::margin(10, 14, 8, 10)
+    )
+}

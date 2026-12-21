@@ -104,7 +104,7 @@ writeLines(insert_result(readLines(regulation, encoding = "UTF-8"), "<!-- bindin
 for (name in names(guides)) {
   source <- readLines(file.path("docs/v2", name), warn = FALSE)
   stopifnot(startsWith(source[1L], "# "))
-  title <- if (name == "README.md") "Basic and Pro workflows" else substring(source[1L], 3L)
+  title <- if (name == "README.md") "Workflows and data sources" else substring(source[1L], 3L)
   body <- rewrite_links(source[-1L])
   if (name == "README.md") {
     body[body == "### Compare two groups offline"] <- "## Compare two groups offline"
@@ -200,6 +200,10 @@ for (name in names(guides)) {
       guide_figure("tp53-gtex",
         "Six highest medians for TP53 in GTEx v8 as retrieved on 21 December 2026. The unit is transcripts per million (TPM). EBV-transformed lymphocytes and cultured fibroblasts are cell culture categories. [GTEx Portal](https://gtexportal.org/home/gene/TP53)",
         "Six highest reported GTEx v8 medians for TP53. The leading category is EBV-transformed lymphocytes at 72.9 TPM."))
+    body <- insert_result(body, "<!-- cptac-pairs-figure -->",
+      guide_figure("cptac-cd274",
+        "Each point is one primary tumor sample with both assays measured. The 21 December 2026 query returned 110 samples. The 96 complete pairs gave a Spearman correlation of 0.79. [CPTAC LUAD study](https://www.cbioportal.org/study/summary?id=luad_cptac_2020)",
+        "Scatterplot of matched CD274 RNA and protein in 96 CPTAC lung adenocarcinoma samples. Spearman correlation is approximately 0.79."))
   }
   if (name == "STRUCTURE.md") {
     body <- c(body, related_functions(c("genColoc", "genDis", "genDrug", "genPhewas",

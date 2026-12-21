@@ -41,6 +41,27 @@ main.content {
   gap: .55rem;
 }
 
+.research-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1rem 1.75rem;
+  margin-block: 1.25rem 1.75rem;
+}
+
+.research-route {
+  border-block-start: 1px solid var(--guide-rule);
+  padding-block-start: .75rem;
+}
+
+.research-route h3 {
+  margin-block: 0 .4rem;
+  font-size: 1.15rem;
+}
+
+.research-route p {
+  margin-block-end: 0;
+}
+
 .workflow-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
@@ -54,7 +75,7 @@ main.content {
   padding-block-start: 1rem;
 }
 
-.workflow-card h2 {
+.workflow-card h3 {
   margin-block: 0 .45rem;
   padding: 0;
   border: 0;

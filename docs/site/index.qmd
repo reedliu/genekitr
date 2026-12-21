@@ -2,15 +2,53 @@
 title: "Genekitr 2.0 User Guide"
 ---
 
-Genekitr is an R package for looking up gene information, interpreting pathways and reviewing evidence for candidate genes. Start with a lookup or a single analysis, then use the Pro workflows to review assumptions, compare groups or trace results back to their inputs.
+Start with a gene list, a count matrix, a variant, or a public study. Genekitr connects gene annotation, bulk and single-cell RNA analysis, pathway testing, and public molecular evidence in R. Follow a result back to its genes, samples, assays, and sources, then carry the figures and tables into your report.
 
 ::: {.guide-actions}
-[Install and run an offline example](quick-start.qmd){.btn .btn-primary} [Find a function](reference.qmd){.btn .btn-outline-primary}
+[Install and run an offline example](quick-start.qmd){.btn .btn-primary} [Browse data sources](workflows.qmd#data-sources){.btn .btn-outline-primary}
 :::
+
+## Start with your data
+
+:::: {.research-grid}
+::: {.research-route}
+### A gene list or a ranked statistic
+
+Resolve symbols, aliases and retired IDs. Run ORA against the genes eligible for selection, or run GSEA from ranked statistics. Compare contrasts, group related GO terms, and recover the genes behind each reported term. [Gene identifiers](gene-ids.qmd) · [Pathway enrichment](enrichment.qmd)
+:::
+
+::: {.research-route}
+### Counts, a DE table, or a sample matrix
+
+Aggregate single-cell counts by biological sample and cell type, run differential expression, and trace pathway hits back to the DE rows. For normalized RNA or protein abundance, score pathways per sample and visualize matched differences. [Single-cell workflow](input-diagnostics.qmd#from-a-single-cell-de-table-to-pathway-evidence) · [Pathway scores](pathway-scores.qmd)
+:::
+
+::: {.research-route}
+### A candidate gene or public cohort
+
+Look up expression in GTEx, BrainSpan or TCGA, and compare RNA with protein for matched CPTAC samples. Inspect RNA, methylation and copy number alongside mutations in TCGA. Use paired GEO studies to check whether the direction recurs across cohorts. [Matched RNA and protein](gene-evidence.qmd#compare-rna-and-protein-in-the-same-samples) · [Paired cohorts](candidate-priority.qmd)
+:::
+
+::: {.research-route}
+### A variant, locus, or candidate regulator
+
+Trace a human rsID through Ensembl VEP and ClinVar, locate substitutions on a UniProt sequence and AlphaFold model, or look for ChIP-Atlas peaks and perturbation responses near a candidate gene. [Variants and structure](variants.qmd) · [Regulatory evidence](regulation.qmd)
+:::
+::::
+
+## Read the evidence in a figure
+
+::: {.example-figure}
+![The same figure aligns running enrichment scores, ranked hits and leading-edge expression across cell types after interferon stimulation.](assets/evidence-gsea.png){fig-alt="Comparison of interferon-response enrichment with aligned curves, leading-edge hits and an expression matrix across four groups."}
+:::
+
+Use `plotPanel()` to align an enrichment result with the gene measurements behind it, place PCA alongside sample correlations, or align protein domains with variants. The resulting ggplot panels are editable in R. Use `plotPathway()` to place enzyme expression changes on a reaction map, or `plotVolcano()` to display directional pathway results beside differential expression. [Linked figures and R code](linked-figures.qmd) · [Pathway maps and volcano plots](pathway-figures.qmd)
+
+## Basic and Pro in practice
 
 :::: {.workflow-grid}
 ::: {.workflow-card}
-## Basic
+### Basic
 
 Start with a gene list, a ranked statistic or a public dataset.
 
@@ -26,7 +64,7 @@ Start with a gene list, a ranked statistic or a public dataset.
 :::
 
 ::: {.workflow-card}
-## Pro
+### Pro
 
 Work with several contrasts, cohorts or sources of evidence.
 
@@ -42,4 +80,6 @@ Work with several contrasts, cohorts or sources of evidence.
 :::
 ::::
 
-Basic and Pro are workflows in the same R package. The [workflow guide](workflows.qmd) gives the expected inputs, functions and results for each path. The [geneset guide](https://reedliu.github.io/geneset/) explains how to choose gene-set collections for enrichment.
+## Review and share your results
+
+Find cohort and tissue labels with `listStudies()` and `listBiosamples()`. Check ID mappings, pathway coverage, and assay denominators before interpreting results. Export reviewable tables to Excel with `exportXlsx()`, or save the inputs, settings, results and replay script from a grouped enrichment run with `exportEnrich()`. [Reproducible workflows](workflows.qmd#save-and-review-your-analysis) · [Function reference](reference.qmd)

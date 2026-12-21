@@ -1,15 +1,18 @@
 # Gene context in public datasets
 
-Use human or mouse genes with the atlas and filters you would pass to
-`genExpr()`. Each source includes its data, unit and lookup status.
+Start with a gene and decide whether to compare expression across atlases,
+measure several assays on the same samples, or check a result across cohorts.
+With `genContext()`, query the atlases you select or supply results from
+`genMut()`, `genProt()`, `genLink()` or `cellEnrich()`. The evidence table
+records the gene, source, scope and lookup status, and the detail tables
+keep the measured units.
 
 ```r
+library(genekitr)
 cancer <- genContext("TP53", atlas = c("gtex", "tcga"),
-                      study = "brca_tcga_pan_can_atlas_2018",
-                      literature = "breast cancer")
+                     study = "brca_tcga_pan_can_atlas_2018")
 cancer$atlas$gtex$data
 cancer$atlas$tcga$summary
-cancer$literature$summary
 
 immune <- genContext("FOXP3", atlas = "immune")
 immune$atlas$immune$summary
@@ -49,31 +52,52 @@ top[c("tissue", "median_tpm")]
 | [BrainSpan](https://www.brainspan.org/) | Regional expression and developmental age | Human developmental brain |
 | [Allen Brain Atlas](https://developingmouse.brain-map.org/) | Regional in situ hybridization expression energy | Mouse developmental brain |
 
-The source tables retain their own measurement units and specimen definitions.
-Use a matched design and compatible expression processing for tumor versus
-normal comparisons. A Blood Atlas classification can be available when the
-source has no cell-specific values to report. Each requested atlas returns
-its source, dataset, retrieval time and lookup status.
+Read each source in its reported measurement units and specimen definitions.
+GTEx tissue medians describe tissue categories, while TCGA PanCancer Atlas
+profiles can return sample-level measurements. A Human Protein Atlas immune
+classification can be available when the source has no cell-specific values to
+report. For tumor versus non-tumor comparisons, use compatible expression
+processing and check the matching within the study.
 
-To keep your differential expression and pathway evidence in the same
-result, supply a human `cellEnrich()` result as `fit` and use its exact
-canonical ID. Use symbols or Ensembl IDs to link GTEx and the Blood Atlas.
+## Compare RNA and protein in the same samples
+
+Ask whether CD274 RNA and protein abundance move together within CPTAC lung
+adenocarcinoma. Select the primary tumor samples and use the RNA–protein
+pairs returned by `genProt()`.
+
+~~~r
+library(genekitr)
+cd274 <- genProt(
+  "CD274", study = "LUAD",
+  rna = TRUE, condition = "tumor"
+)
+association <- genCor(
+  data = cd274, x = "rna", y = "protein",
+  method = "spearman"
+)
+association$summary
+plotCor(association)
+~~~
+
+<!-- cptac-pairs-figure -->
+
+With `genContext("CD274", protein = cd274)`, the CPTAC sample rows and assay
+provenance can travel with the candidate's evidence record. Use
+`listStudies(source = "cptac")` to find the study codes before changing cohorts.
 
 ## Check cross-assay coverage for a gene
 
 Check where CD274 has RNA, DNA methylation and copy-number values before
-comparing samples by JAK1 variant status. The CPTAC query adds a separate
-lung cancer RNA–protein analysis.
+comparing melanoma samples by JAK1 variant status. Pass in `cd274` from the
+previous example to keep the separate CPTAC results in the evidence record.
 
 ~~~r
 variants <- genMut("JAK1", study = "SKCM", expr = "CD274",
                    meth = "cg02823866", cna = "CD274", classify = TRUE)
-protein <- genProt("CD274", study = "LUAD")
-x <- genContext("CD274", variants = variants, protein = protein)
+x <- genContext("CD274", variants = variants, protein = cd274)
 x$evidence
 
 genMutEffect(x$variants, "CD274")
-genCor(data = x$protein, x = "rna", y = "protein")
 ~~~
 
 `n` counts samples with all assays named in a row. `total` counts input
@@ -94,11 +118,15 @@ exportXlsx(x, filename = "candidates.xlsx")
 
 The spreadsheet includes the mapping decisions, evidence, available detail
 tables and source information. The single-gene result still exposes its
-detail tables directly. With multiple inputs, use x$genes for gene details.
+detail tables directly. With multiple inputs, use `x$genes` for gene details.
 An ambiguous identifier appears in the mapping table with its candidates.
 
-Use listBiosamples("liver", id = "FADS1") to find expression, eQTL and
-protein catalogs. The call column gives an example for each match.
+To add your own single-cell results, pass a human `cellEnrich()` result as
+`fit` and query the gene using the ID type used in that analysis. GTEx and
+the Blood Atlas accept gene symbols and Ensembl IDs.
+
+Use `listBiosamples("liver", id = "FADS1")` to find expression, eQTL and
+protein catalogs. The `call` column gives an example for each match.
 
 ## Review a candidate target in the developing brain
 
@@ -126,3 +154,9 @@ Use the donor counts to assess the coverage of the selected regions.
 ## Add literature to a gene context
 
 Load the optional companion package `genekitrAgent` before setting `literature` in `genContext()`. See its [PubMed guide](https://github.com/reedliu/genekitrAgent/blob/main/docs/pubmed.md) for search terms, filters and exports.
+
+~~~r
+library(genekitrAgent)
+x <- genekitr::genContext("TP53", literature = "breast cancer")
+x$literature$summary
+~~~

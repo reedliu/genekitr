@@ -4,9 +4,10 @@
 \docType{package}
 \title{Genekitr 2.0 workflows}
 \description{
-Convert gene identifiers, analyze pathways, and review gene-level evidence
-from public datasets. Use the task index to find a starting function and its
-examples.
+Convert and audit gene identifiers, analyze bulk or single-cell results,
+score pathways by sample, and review candidate evidence across public
+assays and studies. Use the task index to find a starting function and its
+example.
 }
 \section{Basic workflows}{
 \describe{
@@ -40,6 +41,14 @@ examples.
     \code{\link{genPrioritize}()} for paired cohort evidence, and
     \code{\link{genVariant}()} or \code{\link{genStructure}()} for
     variant and protein structure evidence.}
+  \item{Compare assays within a study}{Use \code{\link{listStudies}()}
+    to discover cohort codes, \code{\link{genProt}()} for matched CPTAC RNA
+    and protein, or \code{\link{genMut}()} to align TCGA mutations with
+    available RNA, methylation and copy-number measurements.}
+  \item{Follow up a locus or a regulator}{Use \code{\link{genGwas}()},
+    \code{\link{genQtl}()} and \code{\link{genColoc}()} for reported
+    associations, or \code{\link{genBind}()} and \code{\link{genReg}()}
+    for binding and perturbation evidence.}
   \item{Link evidence in figures}{Use \code{\link{plotPanel}()} for linked
     panels and \code{\link{plotPathway}()} for pathways across genes and samples.}
 }

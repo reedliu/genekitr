@@ -7,15 +7,22 @@
 [![CRAN downloads](https://cranlogs.r-pkg.org/badges/grand-total/genekitr?color=orange)](https://cran.r-project.org/package=genekitr)
 [![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-blue.svg)](https://lifecycle.r-lib.org/articles/stages.html)
 
-Genekitr is an R package for converting gene identifiers, analyzing pathways and following up candidate genes using public molecular evidence. Results retain the gene IDs, inputs and data sources needed to review a finding.
+Genekitr is an R package for following a molecular finding from the original input to a figure you can inspect. Start with gene IDs, bulk or single-cell results, a sample expression or abundance matrix, or a public cohort. Test pathways, follow up candidates across assays, and keep the mappings, coverage and source records alongside the result.
 
 This repository is the home of Genekitr 2.0. The R package name is `genekitr` and the release version is **2.0.0**. [What's new in 2.0.0](NEWS.md)
 
-[User guide](https://reedliu.github.io/genekitr/) · [Basic workflows](#basic-workflows) · [Pro workflows](#pro-workflows)
+[User guide](https://reedliu.github.io/genekitr/) · [Basic workflows](#basic-workflows) · [Pro workflows](#pro-workflows) · [Data sources](https://reedliu.github.io/genekitr/workflows.html#data-sources) · [Figure gallery](https://reedliu.github.io/genekitr/linked-figures.html)
+
+## What you can do with Genekitr
+
+- **Explain a pathway result.** Audit gene ID mappings, run ORA or GSEA, compare contrasts, score pathways in individual samples with GSVA or ssGSEA, and trace GO groups back to the original terms and genes. [Enrichment](docs/v2/ENRICHMENT.md) · [Pathway scores](docs/v2/PATHWAY_SCORES.md)
+- **Follow up a candidate across assays.** Compare RNA with protein in matched CPTAC samples. Look at RNA, DNA methylation and copy number alongside mutation status in TCGA. Check a candidate's expression in GTEx, BrainSpan, or paired GEO studies. [Same-sample RNA–protein example](https://reedliu.github.io/genekitr/gene-evidence.html#compare-rna-and-protein-in-the-same-samples) · [Paired cohorts](docs/v2/PRIORITY.md)
+- **Trace a variant or regulatory hypothesis.** Connect public GWAS and QTL reports to variant annotations, inspect protein domains and structures, or look up binding data and perturbation responses. [Variants and protein structures](docs/v2/STRUCTURE.md) · [Regulatory evidence](https://reedliu.github.io/genekitr/regulation.html)
+- **Build figures that show the data behind a result.** Align enrichment curves with leading-edge genes, map expression changes onto biochemical reactions, or show directional enrichment alongside a volcano plot. Save figures, review tables in Excel, and archive grouped enrichment with its inputs and replay script. [Linked figures](docs/v2/PANELS.md) · [Pathway maps](docs/v2/COMPOSITE.md)
 
 ## Install
 
-Install the tagged 2.0.0 release in a separate R project library if you need to reproduce analyses using Genekitr 1.x.
+Install the tagged 2.0.0 release. To rerun an analysis made with 1.x, keep the two versions in separate R project libraries and run the original analysis in its 1.x library.
 
 ```r
 if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager")

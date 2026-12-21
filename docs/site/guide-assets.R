@@ -64,3 +64,10 @@ gtex <- utils::read.csv(file.path(guide_output, "tp53-gtex.csv"))
 binding <- utils::read.csv(file.path(guide_output, "chip-atlas-tp53.csv"))
 write_guide_plot(plot_tissue_expression(gtex), "tp53-gtex", 560, 325)
 write_guide_plot(plot_peak_coverage(binding), "chip-atlas-tp53", 540, 215)
+
+cptac <- utils::read.csv(file.path(guide_output, "cptac-cd274.csv"))
+cptac_summary <- utils::read.csv(file.path(guide_output, "cptac-cd274-summary.csv"))
+stopifnot(nrow(cptac) == cptac_summary$pairs,
+          isTRUE(all.equal(stats::cor(cptac$rna, cptac$protein, method = "spearman"),
+                           cptac_summary$estimate, tolerance = 1e-12)))
+write_guide_plot(plot_cptac_pairs(cptac, cptac_summary), "cptac-cd274", 530, 325)

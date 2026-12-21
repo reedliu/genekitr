@@ -1,6 +1,8 @@
-# Five integrated figures
+# Linked figures for molecular evidence
 
-The input selects the layout. Inspect `attr(p, "plot_data")` for plotted values. Export with `ggplot2::ggsave("panel.pdf", p, width = 183, height = 115, units = "mm")`. For protein figures use a height of 125 mm. Use short labels and inspect the export at its final size.
+`plotPanel()` selects a layout from the result you supply. A GSEA comparison aligns the enrichment curves, ranked hits, and leading-edge measurements. An ORA result can link terms to the genes they share and the molecular values you measured. Expression matrices, survival results, and protein structures each have a layout that keeps related readouts aligned. For pathway reactions and directional volcano panels, see [pathway figures](COMPOSITE.md).
+
+Inspect `attr(p, "plot_data")` to recover the plotted values and IDs. Save an editable vector PDF with `ggplot2::ggsave("panel.pdf", p, width = 183, height = 115, units = "mm")`. Use a height of 125 mm for protein figures.
 
 ### Is enrichment consistent across groups?
 
