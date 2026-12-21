@@ -6,6 +6,8 @@ Genekitr is an R package for converting gene identifiers, analyzing pathways and
 
 This repository is the home of Genekitr 2.0. The R package name is `genekitr` and the release version is **2.0.0**. [What's new in 2.0.0](NEWS.md)
 
+[Basic workflows](#basic-workflows) · [Pro workflows](#pro-workflows)
+
 ## Install
 
 Install the tagged 2.0.0 release in a separate R project library if you need to reproduce analyses using Genekitr 1.x.
@@ -55,14 +57,31 @@ The two reported pathways contain three hits and one hit, respectively. The exam
 
 ## Find a workflow
 
+Both paths use the same `genekitr` package. Start with Basic for a single lookup or analysis. Use Pro when you need to audit inputs, compare groups, or bring several kinds of evidence together.
+
+### Basic workflows
+
 | I want to | Start with |
 | --- | --- |
-| Convert gene IDs and verify a mapping | [Gene identifiers](docs/v2/GENE_IDS.md) |
-| Test, compare or simplify pathway enrichment | [Pathway enrichment](docs/v2/ENRICHMENT.md) |
-| Follow up a candidate using expression, protein and other gene-level evidence | [Gene context](docs/v2/GENE_CONTEXT.md) |
-| Score pathways per sample or make linked figures | [Analysis and plotting guides](docs/v2/README.md#workflows) |
+| Look up a gene or convert IDs | `genInfo()` and `transId()` · [Gene identifiers](docs/v2/GENE_IDS.md) |
+| Look up expression or protein abundance | `genExpr()` and `genProt()` · [Gene context](docs/v2/GENE_CONTEXT.md) |
+| Test pathways from a selected gene list or ranked statistics | `genORA()` and `genGSEA()` · [Pathway enrichment](docs/v2/ENRICHMENT.md) |
+| Plot enrichment and export results to Excel | `plotEnrich()`, `plotGSEA()` and `exportXlsx()` · [Quick start](#quick-start) |
 
-For input arguments, return values and examples in R, open `help("genekitr")` or `help("genORA", package = "genekitr")`. Use `help(package = "genekitr")` for the full reference.
+### Pro workflows
+
+| I want to | Start with |
+| --- | --- |
+| Review ambiguous mappings and trace retired gene IDs | `auditId()` and `genInfo(history = TRUE)` · [Mapping audit](docs/v2/GENE_IDS.md) |
+| Compare enrichment across groups and keep a rerunnable record | `checkEnrich()`, `compareORA()`, `compareGSEA()` and `exportEnrich()` · [Compare two groups](docs/v2/README.md#compare-two-groups-offline) |
+| Reduce redundant GO terms and recover the original terms | `simplifyEnrich()` and `viewGO()` · [Review grouped terms](docs/v2/ENRICHMENT.md#find-a-go-term-after-simplification) |
+| Go from single-cell counts to sample-level enrichment | `cellBulk()`, `cellDE()` and `cellEnrich()` · [Pseudobulk and enrichment](docs/v2/INPUT_DIAGNOSTICS.md#from-a-single-cell-de-table-to-pathway-evidence) |
+| Score pathways in individual samples | `pathwayScore()` and `plotPathwayScore()` · [Pathway scores](docs/v2/PATHWAY_SCORES.md) |
+| Combine evidence for a gene and compare paired tumor cohorts | `genContext()`, `genCohort()` and `genPrioritize()` · [Gene context](docs/v2/GENE_CONTEXT.md) · [Paired cohort evidence](docs/v2/PRIORITY.md) |
+| Inspect variants, protein structures and regulatory evidence | `genVariant()`, `genStructure()`, `genBind()` and `genReg()` · [Structure and variants](docs/v2/STRUCTURE.md) · [Regulation](docs/genreg.Rmd) |
+| Build figures that connect genes, pathways and samples | `plotPanel()` and `plotPathway()` · [Linked figures](docs/v2/PANELS.md) · [Pathway figures](docs/v2/COMPOSITE.md) |
+
+Use `help("genekitr")` for the R workflow index and `help(package = "genekitr")` for the complete reference. The [workflow guide](docs/v2/README.md#workflows) explains what to check as you move from input to result.
 
 ## Feedback
 
