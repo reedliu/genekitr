@@ -30,7 +30,11 @@ Each representative keeps its own statistics. Grouping leaves enrichment P value
 
 ## Find a GO term after simplification
 
-Try this small example with real GO IDs and illustrative P values and gene labels.
+This example uses real GO IDs with illustrative adjusted P values and gene IDs.
+Install the human GO annotation packages listed under
+[Reduce GO redundancy](#reduce-go-redundancy) to run it offline.
+
+### See the similarity group
 
 ```r
 library(genekitr)
@@ -41,20 +45,47 @@ go <- data.frame(
 )
 short <- simplifyEnrich(go, org = "human")
 v <- viewGO(short)
-viewGO(v, "GO:0034341")
-viewGO(v, "interferon")
+v
+```
+
+<!-- viewgo-overview -->
+
+### Look up an original term by GO ID
+
+```r
+term <- viewGO(v, "GO:0034341")
+term
+```
+
+<!-- viewgo-id-result -->
+
+### Search original terms by name
+
+```r
+matches <- viewGO(v, "interferon")
+matches
+```
+
+<!-- viewgo-name-results -->
+
+Use `as.data.frame(matches)` to get all columns, including the complete hit
+lists. Query by group number with `viewGO(v, 1)`, or supply several complete
+GO IDs. The overview previews up to ten groups. A single-term printout
+previews up to 12 distinct hits.
+
+<!-- go-grouping-figure -->
+
+### Compare with protected grouping
+
+```r
 safe <- simplifyEnrich(go, org = "human", protect = TRUE)
 m <- attr(safe, "enrich_map")
 m[, c("ID", "proposed_representative", "representative", "decision")]
 ```
 
-<!-- go-grouping-figure -->
+<!-- viewgo-protected -->
 
-Use the `extra_hits` column in `attr(short, "enrich_map")` to trace genes like D that contribute to a grouped term but do not appear among the hits for its representative. Grouping can change with annotation versions.
-
-`protect = TRUE` allows a GO term to merge only into a more specific descendant along pure is-a links with the same nonempty set of observed hits (ORA) or leading-edge genes (GSEA). This can keep nearly every row. Check the full result before limiting a figure to ten terms.
-
-The overview prints up to ten groups. Search all original terms by name, group number (`viewGO(v, 1)`) or ID (`viewGO(v, c("GO:0034340", "GO:0034341"))`). A single match previews up to 12 distinct IDs. Use `as.data.frame(viewGO(v, 1))` for all columns, including `geneID` for ORA or `core_enriched_geneID` for GSEA. Only terms present in the original input are searchable.
+`protect = TRUE` allows a GO term to merge only into a more specific descendant along pure is-a links with the same nonempty set of observed hits (ORA) or leading-edge genes (GSEA). Grouping can change with annotation versions.
 
 For plotting, use `plotEnrich(short, plot_type = "dot")` with a complete ORA result after simplification or `plotGSEA(short_gsea, plot_type = "bar")` for GSEA. Save the intact object with `saveRDS(short, "short.rds")` to keep group assignments and settings. For a spreadsheet, export the mapping with `write.csv(attr(short, "enrich_map"), "terms.csv", row.names = FALSE)`.
 

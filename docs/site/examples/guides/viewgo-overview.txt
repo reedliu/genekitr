@@ -1,0 +1,7 @@
+2 GO terms in 1 similarity groups. Showing 1 groups.
+ Group         ID                       GO_name p.adjust Members Separate
+     1 GO:0034340 response to type I interferon    0.001       2        1
+Statistics apply only to the representative. Members may be broader or narrower.
+Members include the representative. Separate counts terms with no is-a path to it.
+Other GO relationships may still exist.
+Use viewGO(v, 1) for a group or viewGO(v, "interferon") to search all terms.

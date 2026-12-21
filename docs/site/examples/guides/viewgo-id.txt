@@ -1,0 +1,5 @@
+response to type II interferon (GO:0034341)
+Group 1 | No is-a path to or from the representative. Other GO links may exist.
+Representative  response to type I interferon GO:0034340
+This term  p.adjust = 0.003
+Hits (3)  A, B, D

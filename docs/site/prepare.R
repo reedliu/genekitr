@@ -46,6 +46,14 @@ guide_figure <- function(stem, caption, alt) {
     "", sprintf("[PDF](assets/%s.pdf) · [Plot data (CSV)](assets/%s.csv)", file, file))
 }
 
+viewgo_output <- function(stem, title, explanation) {
+  c("::: {.result-panel}", "", paste0("**", title, "**"), "",
+    example_text(paste0("guides/", stem, ".md")), "", ":::",
+    "", explanation, "",
+    '<details class="result-details">', "<summary>See the R printout</summary>", "",
+    "```text", example_text(paste0("guides/", stem, ".txt")), "```", "", "</details>")
+}
+
 guides <- c(
   "README.md" = "workflows.qmd",
   "GENE_IDS.md" = "gene-ids.qmd",
@@ -168,10 +176,24 @@ for (name in names(guides)) {
     ))
   }
   if (name == "ENRICHMENT.md") {
+    body <- insert_result(body, "<!-- viewgo-overview -->",
+      viewgo_output("viewgo-overview", "Group overview from viewGO()",
+        "The two original terms form one similarity group. The adjusted P value belongs to the representative. `Separate` counts members that have no pure is-a path to or from that representative."))
+    body <- insert_result(body, "<!-- viewgo-id-result -->",
+      viewgo_output("viewgo-id", "Result for GO:0034341",
+        "The grouped Type II term can still be queried by its original ID. It retains its own adjusted P value and hits. D is present in this term's hits and absent from the representative's hits."))
+    body <- insert_result(body, "<!-- viewgo-name-results -->",
+      viewgo_output("viewgo-search", "Matches for “interferon”",
+        "The search returns both original terms, each with its own adjusted P value and relationship to the representative."))
     body <- insert_result(body, "<!-- go-grouping-figure -->",
       guide_figure("go-grouping",
-        "The two original adjusted P values stay the same. The Type I term represents the group, and the Type II term contributes gene D as an extra hit in this example.",
+        "Adjusted P values for the two original terms. The filled marker identifies the default representative.",
         "Type I interferon response is the representative at adjusted P 0.001. The grouped Type II response has adjusted P 0.003 and extra hit D."))
+    body <- insert_result(body, "<!-- viewgo-protected -->", c(
+      "::: {.result-panel}", "", "**Mapping with protect = TRUE**", "",
+      example_text("guides/viewgo-protected.md"), "", ":::",
+      "", "`keep_direction` keeps the Type II term as its own representative because the proposed merge does not follow the required is-a direction."
+    ))
     body <- c(body, related_functions(c("pathwayGenes", "pathwayReg")))
   }
   if (name == "INPUT_DIAGNOSTICS.md") {

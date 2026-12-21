@@ -45,7 +45,58 @@ stopifnot(all(terms$tested_size == 2L), all(terms$input_overlap == 1L))
 write_guide_data(terms, "ora-coverage")
 write_guide_plot(plot_ora_coverage(terms), "ora-coverage", 540, 210)
 
-grouped <- run_example("docs/v2/ENRICHMENT.md", "## Find a GO term after simplification")
+go_guide <- "docs/v2/ENRICHMENT.md"
+grouped <- run_example(go_guide, "### See the similarity group")
+run_example(go_guide, "### Look up an original term by GO ID", grouped)
+run_example(go_guide, "### Search original terms by name", grouped)
+run_example(go_guide, "### Compare with protected grouping", grouped)
+
+groups <- grouped$v$groups
+term <- as.data.frame(grouped$term)
+matches <- as.data.frame(grouped$matches)
+protected <- grouped$m
+stopifnot(nrow(groups) == 1L, groups$Members == 2L, groups$Separate == 1L,
+          term$ID == "GO:0034341", term$representative == "GO:0034340",
+          term$relation == "no_is_a_path", term$p.adjust == 0.003,
+          term$geneID == "A/B/D", term$extra_hits == "D",
+          identical(matches$ID, c("GO:0034340", "GO:0034341")),
+          all(protected$ID == protected$representative))
+
+write_table(data.frame(
+  "Group" = groups$Group,
+  "Representative" = sprintf("%s (`%s`)", groups$GO_name, groups$ID),
+  "Adjusted P" = groups$p.adjust,
+  "Members" = groups$Members,
+  "Separate" = groups$Separate,
+  check.names = FALSE
+), "guides/viewgo-overview.md")
+write_table(data.frame(
+  "Field" = c("Original term", "Group", "Representative", "Relation to representative",
+              "Adjusted P", "Hits", "Extra hit"),
+  "Returned value" = c(sprintf("%s (`%s`)", term$GO_name, term$ID), term$Group,
+                       sprintf("%s (`%s`)", groups$GO_name, term$representative),
+                       sprintf("`%s`", term$relation), term$p.adjust,
+                       gsub("/", ", ", term$geneID, fixed = TRUE), term$extra_hits),
+  check.names = FALSE
+), "guides/viewgo-id.md")
+write_table(data.frame(
+  "Original term" = sprintf("%s (`%s`)", matches$GO_name, matches$ID),
+  "Relation" = sprintf("`%s`", matches$relation),
+  "Adjusted P" = matches$p.adjust,
+  check.names = FALSE
+), "guides/viewgo-search.md")
+write_table(data.frame(
+  "Original GO ID" = sprintf("`%s`", protected$ID),
+  "Proposed representative" = sprintf("`%s`", protected$proposed_representative),
+  "Final representative" = sprintf("`%s`", protected$representative),
+  "Decision" = sprintf("`%s`", protected$decision),
+  check.names = FALSE
+), "guides/viewgo-protected.md")
+
+writeLines(capture.output(print(grouped$v)), file.path(guide_output, "viewgo-overview.txt"))
+writeLines(capture.output(print(grouped$term)), file.path(guide_output, "viewgo-id.txt"))
+writeLines(capture.output(print(grouped$matches)), file.path(guide_output, "viewgo-search.txt"))
+
 mapping <- attr(grouped$short, "enrich_map")
 stopifnot(identical(mapping$representative, c("GO:0034340", "GO:0034340")),
           identical(mapping$extra_hits, c("", "D")))

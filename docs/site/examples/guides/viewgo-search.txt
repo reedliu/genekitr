@@ -1,0 +1,8 @@
+2 terms. Relation is to the group representative.
+ Group         ID                        GO_name       relation representative
+     1 GO:0034340  response to type I interferon representative     GO:0034340
+     1 GO:0034341 response to type II interferon   no_is_a_path     GO:0034340
+ p.adjust
+    0.001
+    0.003
+Use as.data.frame() for all original columns and hit lists.
