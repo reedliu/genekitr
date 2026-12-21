@@ -399,7 +399,7 @@
     "href": "index.html#basic",
     "title": "Genekitr 2.0 User Guide",
     "section": "Basic",
-    "text": "Basic\nStart with a gene list, a ranked statistic or a public dataset.\n\n\n\n\nA first enrichment plot. Each dot is a pathway, and its size shows the number of genes in your list that matched.\n\n\n\n\nLook up genes and convert IDs\nRun ORA or GSEA\nLook up expression and protein data\nMake a dot plot and export to Excel",
+    "text": "Basic\nStart with a gene list, a ranked statistic or a public dataset.\n\n\n\n\nThree genes overlap the first pathway (2.50× enrichment, adjusted P = 0.067).\n\n\n\n\nLook up genes and convert IDs\nRun ORA or GSEA\nLook up expression and protein data\nRun this example and export to Excel",
     "crumbs": [
       "Genekitr 2.0 User Guide"
     ]
@@ -409,7 +409,7 @@
     "href": "index.html#pro",
     "title": "Genekitr 2.0 User Guide",
     "section": "Pro",
-    "text": "Pro\nWork with several contrasts, cohorts or sources of evidence.\n\n\n\n\nThe same pathway can have different contributing genes across groups. Here, two genes from Group A and one from Group B overlap T1.\n\n\n\n\nCompare groups and save a rerunnable analysis\nTrace inputs and review single-cell results\nScore pathways by sample\nReview candidate support across paired cohorts\nInspect variants and protein structure",
+    "text": "Pro\nWork with several contrasts, cohorts or sources of evidence.\n\n\n\n\nT1 overlaps both groups. For T2, only Group B has an overlap.\n\n\n\n\nCompare groups and save a rerunnable analysis\nTrace inputs and review single-cell results\nScore pathways by sample\nReview candidate support across paired cohorts\nInspect variants and protein structure",
     "crumbs": [
       "Genekitr 2.0 User Guide"
     ]

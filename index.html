@@ -425,15 +425,15 @@ ul.task-list li input[type="checkbox"] {
 <div class="guide-actions">
 <p><a href="./quick-start.html" class="btn btn-primary">Install and run an offline example</a> <a href="./reference.html" class="btn btn-outline-primary">Find a function</a></p>
 </div>
-<div class="grid workflow-grid">
-<section id="basic" class="level2 g-col-12 g-col-md-6 workflow-card">
+<div class="workflow-grid">
+<section id="basic" class="level2 workflow-card">
 <h2 class="anchored" data-anchor-id="basic">Basic</h2>
 <p>Start with a gene list, a ranked statistic or a public dataset.</p>
 <div class="example-figure">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="assets/basic-ora.png" class="img-fluid figure-img" alt="ORA dot plot. Three genes match First pathway and one gene matches Second pathway."></p>
-<figcaption>A first enrichment plot. Each dot is a pathway, and its size shows the number of genes in your list that matched.</figcaption>
+<p><img src="assets/home-basic.svg" class="img-fluid figure-img" alt="Pathway enrichment. First pathway has 2.50-fold enrichment and three matching genes. Second pathway has 0.83-fold enrichment and one matching gene. The dashed line marks one-fold enrichment."></p>
+<figcaption>Three genes overlap the first pathway (2.50× enrichment, adjusted P = 0.067).</figcaption>
 </figure>
 </div>
 </div>
@@ -441,17 +441,17 @@ ul.task-list li input[type="checkbox"] {
 <li><a href="./gene-ids.html">Look up genes and convert IDs</a></li>
 <li><a href="./enrichment.html">Run ORA or GSEA</a></li>
 <li><a href="./gene-evidence.html">Look up expression and protein data</a></li>
-<li><a href="./quick-start.html#quick-start">Make a dot plot and export to Excel</a></li>
+<li><a href="./quick-start.html#quick-start">Run this example and export to Excel</a></li>
 </ul>
 </section>
-<section id="pro" class="level2 g-col-12 g-col-md-6 workflow-card">
+<section id="pro" class="level2 workflow-card">
 <h2 class="anchored" data-anchor-id="pro">Pro</h2>
 <p>Work with several contrasts, cohorts or sources of evidence.</p>
 <div class="example-figure">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="assets/pro-comparison.png" class="img-fluid figure-img" alt="Bar chart. Group A and B overlap T1 by two and one genes, and T2 by zero and one genes, respectively."></p>
-<figcaption>The same pathway can have different contributing genes across groups. Here, two genes from Group A and one from Group B overlap T1.</figcaption>
+<p><img src="assets/home-pro.svg" class="img-fluid figure-img" alt="Pathway overlap. Group A and Group B overlap T1 by two and one genes, respectively, and T2 by zero and one."></p>
+<figcaption>T1 overlaps both groups. For T2, only Group B has an overlap.</figcaption>
 </figure>
 </div>
 </div>
