@@ -2,6 +2,8 @@
 
 Use `transId()` to convert IDs, `genInfo()` to inspect a gene record, and `auditId()` to review mapping decisions against a fixed reference.
 
+See the [identifier conversion benchmark](BENCHMARKS.md#gene-identifier-conversion) for the mixed ID challenge, the human and mouse 10x feature results, and lookup timing.
+
 ## Look up an Entrez Gene ID
 
 For a quick lookup, give `transId()` a gene symbol. The first lookup may download and cache the shared annotation.

@@ -25,6 +25,11 @@ dir.create(guide_assets)
 guide_files <- list.files(file.path(example_dir, "guides"),
                           pattern = "\\.(svg|pdf|csv)$", full.names = TRUE)
 stopifnot(length(guide_files) > 0L, all(file.copy(guide_files, guide_assets)))
+benchmark_assets <- file.path(assets, "benchmarks")
+dir.create(benchmark_assets)
+benchmark_files <- list.files(file.path(example_dir, "benchmarks"),
+                              pattern = "\\.(svg|pdf|csv)$", full.names = TRUE)
+stopifnot(length(benchmark_files) > 0L, all(file.copy(benchmark_files, benchmark_assets)))
 
 example_text <- function(name) {
   readLines(file.path(example_dir, name), warn = FALSE, encoding = "UTF-8")
@@ -56,6 +61,7 @@ viewgo_output <- function(stem, title, explanation) {
 
 guides <- c(
   "README.md" = "workflows.qmd",
+  "BENCHMARKS.md" = "benchmarks.qmd",
   "GENE_IDS.md" = "gene-ids.qmd",
   "ENRICHMENT.md" = "enrichment.qmd",
   "INPUT_DIAGNOSTICS.md" = "input-diagnostics.qmd",
@@ -73,6 +79,7 @@ replacements <- c(
   "NEWS.md" = paste0(github, "/releases/tag/v2.0.0"),
   "../genbind.Rmd" = "regulation.qmd#genbind",
   "../genreg.Rmd" = "regulation.qmd#evidence",
+  "../site/examples/benchmarks/" = "assets/benchmarks/",
   "cell-enrichment-pbmc.R" = paste0(github, "/blob/v2/docs/v2/cell-enrichment-pbmc.R"),
   "docs/v2/ENRICHMENT.md" = "enrichment.qmd",
   guides,
@@ -173,6 +180,20 @@ for (name in names(guides)) {
       "<summary>See all seven candidate rows</summary>", "",
       "::: {.result-panel}", "", example_text("id-candidates.md"), "", ":::",
       "", "</details>"
+    ))
+  }
+  if (name == "BENCHMARKS.md") {
+    body <- insert_result(body, "<!-- benchmark-id-challenge -->", c(
+      example_figure("benchmarks/id-challenge.svg",
+        "Unique Entrez matches on the 400-record challenge for each species. The table below includes additional lookup configurations.",
+        "Genekitr found 395 human and 398 mouse reference IDs. OrgDb with alias fallback found 344 and 313. Direct OrgDb queries found 180 and 178."),
+      "", "[Download the figure (PDF)](assets/benchmarks/id-challenge.pdf) · [Selected chart counts (CSV)](assets/benchmarks/id-challenge.csv)"
+    ))
+    body <- insert_result(body, "<!-- benchmark-go-display-budget -->", c(
+      example_figure("benchmarks/go-display-budget.svg",
+        "Mean held-out gene recall across 34 mouse signatures with a ten-term display budget.",
+        "Weighted set cover had the highest held-out recall at 34.73 percent, compared with 29.22 percent for Genekitr and 25.54 percent for adjusted P ranking."),
+      "", "[Download the figure (PDF)](assets/benchmarks/go-display-budget.pdf)"
     ))
   }
   if (name == "ENRICHMENT.md") {

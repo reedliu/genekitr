@@ -2,6 +2,8 @@
 
 The [Quick start](../../README.md#quick-start) runs a small offline ORA. For your own data, choose the workflow that matches the input.
 
+See the [ORA and GSEA benchmark](BENCHMARKS.md#ora-gsea-and-plot-reuse) for agreement with clusterProfiler and direct fgsea and for the cost of redrawing a saved result.
+
 | Input | Analysis | Inspect and export |
 | --- | --- | --- |
 | Selected genes and all genes eligible for selection | `genORA(hits, gs, universe = tested)` | `plotEnrich(ora, plot_type = "dot")`, `exportXlsx(ora)` |
@@ -33,6 +35,8 @@ Each representative keeps its own statistics. Grouping leaves enrichment P value
 This example uses real GO IDs with illustrative adjusted P values and gene IDs.
 Install the human GO annotation packages listed under
 [Reduce GO redundancy](#reduce-go-redundancy) to run it offline.
+The [original-term lookup benchmark](BENCHMARKS.md#recover-the-original-term-after-simplification)
+checks `viewGO()` against predefined GO terms in stimulation signatures.
 
 ### See the similarity group
 
@@ -92,6 +96,8 @@ For plotting, use `plotEnrich(short, plot_type = "dot")` with a complete ORA res
 ## Reduce GO redundancy
 
 `simplifyGO()` groups terms separately within each Cluster and ontology. Choose the method that matches the annotation you have.
+
+See the [GO reduction benchmark](BENCHMARKS.md#go-redundancy-reduction) for comparisons with GOSemSim, rrvgo and other selection strategies.
 
 | Available annotation | Similarity method | R call |
 | --- | --- | --- |

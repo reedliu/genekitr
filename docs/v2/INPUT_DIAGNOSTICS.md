@@ -128,6 +128,9 @@ or use `cellEnrich(de, gs, method = "GSEA")` for ranked enrichment. The retained
 coverage counts are checked against the number of rows in each group.
 `prepareGSEA(de)` uses the standard signed `stat` column.
 
+The [pseudobulk benchmark](BENCHMARKS.md#single-cell-pseudobulk) describes how
+the edgeR, limma-voom and DESeq2 outputs were checked.
+
 Supply a complete DE table with one row per tested gene and one group label
 per cell type and contrast. Each group gets its own eligible population.
 For an imported table, set `scope = "all_tested"` after verifying its coverage.

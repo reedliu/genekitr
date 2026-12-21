@@ -21,4 +21,6 @@ The home page figures use two frozen output tables. `home-basic.csv` contains fi
 
 The worked-guide figures use the checked-in outputs in `examples/guides/`. Regenerating them with `example-assets.R` also uses GSVA for the sample-score example and GO.db plus org.Hs.eg.db for the human GO grouping example. It reads the frozen GTEx v8 (TP53), ChIP-Atlas (TP53/CDKN1A in HCT 116) and CPTAC LUAD (matched CD274 RNA and protein) query results captured on 21 December 2026. The site itself uses the checked-in SVGs, PDFs and CSVs when rendering.
 
+Run `Rscript docs/site/benchmark-assets.R` to redraw the benchmark figures from the aggregate scores in `examples/benchmarks/`. The [benchmark page](../v2/BENCHMARKS.md) records the data sources, software versions and comparison settings.
+
 The rendered files from `$stage/_site/` are deployed from the root of the GitHub Pages branch `gh-pages`.

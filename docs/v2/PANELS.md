@@ -4,6 +4,8 @@
 
 Inspect `attr(p, "plot_data")` to recover the plotted values and IDs. Save an editable vector PDF with `ggplot2::ggsave("panel.pdf", p, width = 183, height = 115, units = "mm")`. Use a height of 125 mm for protein figures.
 
+The [enrichment benchmark](BENCHMARKS.md#ora-gsea-and-plot-reuse) reports the time to draw GSEA plots from a saved fit and to redraw after refitting.
+
 ### Is enrichment consistent across groups?
 
 Start with compareGSEA output and a named gene label vector. Kang and HIRIS B cells and CD14 monocytes have positive NES after IFN-beta treatment. Dots locate the largest absolute running scores. Each row uses the same colour for its curve, hit marks and leading-edge genes. Adjusted P values come from the saved analysis. Curves use rank percentiles because B cells and monocytes have different ranking sizes. The matrix shows 16 of 70 leading-edge genes. Of the 70 genes, 36 occur in all four leading edges. Gene columns use a different order from the rank axis.

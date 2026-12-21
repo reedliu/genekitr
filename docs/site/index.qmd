@@ -5,7 +5,7 @@ title: "Genekitr 2.0 User Guide"
 Start with a gene list, a count matrix, a variant, or a public study. Genekitr connects gene annotation, bulk and single-cell RNA analysis, pathway testing, and public molecular evidence in R. Follow a result back to its genes, samples, assays, and sources, then carry the figures and tables into your report.
 
 ::: {.guide-actions}
-[Install and run an offline example](quick-start.qmd){.btn .btn-primary} [Browse data sources](workflows.qmd#data-sources){.btn .btn-outline-primary}
+[Install and run an offline example](quick-start.qmd){.btn .btn-primary} [Browse data sources](workflows.qmd#data-sources){.btn .btn-outline-primary} [Benchmarks](benchmarks.qmd){.btn .btn-outline-primary}
 :::
 
 ## Start with your data

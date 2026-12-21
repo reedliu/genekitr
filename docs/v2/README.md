@@ -1,6 +1,6 @@
 # Genekitr 2.0 guides
 
-Choose a route based on the data you have. Start with the [offline quick start](../../README.md#quick-start) or [install Genekitr 2.0.0](../../README.md#install).
+Choose a route based on the data you have. Start with the [offline quick start](../../README.md#quick-start) or [install Genekitr 2.0.0](../../README.md#install). See the [benchmark results](BENCHMARKS.md) for comparisons and release checks.
 
 ## Workflows
 
