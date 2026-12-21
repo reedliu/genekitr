@@ -470,29 +470,106 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Prepare a consistently normalized expression or abundance matrix with feature IDs as row names and sample IDs as column names. Use gene sets for the same organism. Resolve missing values before scoring and record how you handled them. For continuous data such as normalized log-counts per million, you can specify <code>kcdf = "Gaussian"</code> with GSVA.</p>
 <p>Install the optional scoring package once if your R library lacks GSVA.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>BiocManager<span class="sc">::</span><span class="fu">install</span>(<span class="st">"GSVA"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The example uses a small synthetic matrix. Replace it and the pathways with your own matrix and a gene-set collection.</p>
+<section id="run-the-example" class="level3">
+<h3 class="anchored" data-anchor-id="run-the-example">Run the example</h3>
+<p>This offline example simulates normalized expression for five matched donors, each with one control (<code>C</code>) and one treated (<code>T</code>) sample. The simulated treatment increases the first eight features and decreases the next eight.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(genekitr)</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>expression <span class="ot">&lt;-</span> <span class="fu">matrix</span>(</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">4</span>, <span class="dv">7</span>, <span class="dv">9</span>, <span class="dv">3</span>, <span class="dv">8</span>, <span class="dv">6</span>, <span class="dv">4</span>, <span class="dv">2</span>, <span class="dv">5</span>, <span class="dv">7</span>, <span class="dv">2</span>),</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">nrow =</span> <span class="dv">4</span>, <span class="at">dimnames =</span> <span class="fu">list</span>(LETTERS[<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>], <span class="fu">c</span>(<span class="st">"S1"</span>, <span class="st">"S2"</span>, <span class="st">"S3"</span>))</span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>pathways <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">Set1 =</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>), <span class="at">Set2 =</span> <span class="fu">c</span>(<span class="st">"C"</span>, <span class="st">"D"</span>))</span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">pathwayScore</span>(expression, pathways, <span class="at">kcdf =</span> <span class="st">"Gaussian"</span>, <span class="at">min_size =</span> <span class="dv">2</span>)</span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(fit<span class="sc">$</span>scores, <span class="dv">2</span>)</span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>fit<span class="sc">$</span>coverage</span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>fit<span class="sc">$</span>row_audit</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Set <code>method = "ssgsea"</code> to use ssGSEA. It ranks features within each sample, and the GSVA package applies its default ssGSEA score normalization. Compare scores from the same method, preprocessing and input matrix. A heatmap label such as <code>Set1 (2/2)</code> shows two measured members out of two in the supplied set.</p>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">11</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>controls <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">"C"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>treated <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">"T"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>expr <span class="ot">&lt;-</span> <span class="fu">matrix</span>(</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rnorm</span>(<span class="dv">30</span> <span class="sc">*</span> <span class="dv">10</span>, <span class="at">mean =</span> <span class="dv">5</span>, <span class="at">sd =</span> <span class="fl">0.4</span>), <span class="at">nrow =</span> <span class="dv">30</span>,</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">dimnames =</span> <span class="fu">list</span>(<span class="fu">paste0</span>(<span class="st">"g"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">30</span>), <span class="fu">c</span>(controls, treated))</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>expr[<span class="dv">1</span><span class="sc">:</span><span class="dv">8</span>, treated] <span class="ot">&lt;-</span> expr[<span class="dv">1</span><span class="sc">:</span><span class="dv">8</span>, treated] <span class="sc">+</span> <span class="fl">1.3</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>expr[<span class="dv">9</span><span class="sc">:</span><span class="dv">16</span>, treated] <span class="ot">&lt;-</span> expr[<span class="dv">9</span><span class="sc">:</span><span class="dv">16</span>, treated] <span class="sc">-</span> <span class="fl">1.2</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>pathways <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Immune response"</span> <span class="ot">=</span> <span class="fu">paste0</span>(<span class="st">"g"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">8</span>),</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Lipid metabolism"</span> <span class="ot">=</span> <span class="fu">paste0</span>(<span class="st">"g"</span>, <span class="dv">9</span><span class="sc">:</span><span class="dv">16</span>),</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Cell cycle"</span> <span class="ot">=</span> <span class="fu">paste0</span>(<span class="st">"g"</span>, <span class="fu">c</span>(<span class="dv">17</span><span class="sc">:</span><span class="dv">22</span>, <span class="dv">31</span><span class="sc">:</span><span class="dv">32</span>)),</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Low coverage"</span> <span class="ot">=</span> <span class="fu">paste0</span>(<span class="st">"g"</span>, <span class="fu">c</span>(<span class="dv">23</span>, <span class="dv">33</span><span class="sc">:</span><span class="dv">35</span>))</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">pathwayScore</span>(expr, pathways, <span class="at">kcdf =</span> <span class="st">"Gaussian"</span>, <span class="at">min_size =</span> <span class="dv">4</span>)</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>fit<span class="sc">$</span>coverage[<span class="fu">c</span>(<span class="st">"pathway"</span>, <span class="st">"matched"</span>, <span class="st">"members"</span>, <span class="st">"scored"</span>)]</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(fit<span class="sc">$</span>scores[, <span class="fu">c</span>(<span class="st">"C1"</span>, <span class="st">"T1"</span>)], <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="result-panel">
+<p><strong>Which pathways were scored?</strong></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Pathway</th>
+<th>Measured members</th>
+<th>Scored</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Immune response</td>
+<td>8 of 8</td>
+<td>Yes</td>
+</tr>
+<tr class="even">
+<td>Lipid metabolism</td>
+<td>8 of 8</td>
+<td>Yes</td>
+</tr>
+<tr class="odd">
+<td>Cell cycle</td>
+<td>6 of 8</td>
+<td>Yes</td>
+</tr>
+<tr class="even">
+<td>Low coverage</td>
+<td>1 of 4</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Low coverage has one measured member and falls below <code>min_size = 4</code>. It is omitted from the score matrix. Cell cycle is scored with six measured members.</p>
+</section>
+<section id="plot-the-sample-scores" class="level3">
+<h3 class="anchored" data-anchor-id="plot-the-sample-scores">Plot the sample scores</h3>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">plotPathwayScore</span>(fit)</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>ggplot2<span class="sc">::</span><span class="fu">ggsave</span>(<span class="st">"pathway-scores.pdf"</span>, p, <span class="at">width =</span> <span class="dv">6</span>, <span class="at">height =</span> <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>p</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="example-figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="assets/guides/sample-scores.svg" class="img-fluid figure-img" alt="GSVA score heatmap for three pathways across five controls and five treated samples. Immune response scores rise and lipid metabolism scores fall in treated samples."></p>
+<figcaption>One column per sample. C is control and T is treated. The cells show GSVA scores on their original scale. Each pathway label includes measured and total members.</figcaption>
+</figure>
+</div>
+</div>
+<p><a href="assets/guides/sample-scores.pdf">PDF</a> · <a href="assets/guides/sample-scores.csv">Plot data (CSV)</a></p>
+<p>Set <code>method = "ssgsea"</code> in <code>pathwayScore()</code> to rank features within each sample and use the GSVA package’s default ssGSEA normalization. Compare scores from the same method, preprocessing and input matrix.</p>
+</section>
 </section>
 <section id="show-within-pair-differences" class="level2">
 <h2 class="anchored" data-anchor-id="show-within-pair-differences">Show within-pair differences</h2>
 <p>For a matched design, supply one row per pair with its identifier and the reference and comparison sample IDs. The IDs must match the score matrix columns. The heatmap centres the colour scale on zero and displays the comparison score minus the reference score for each pair.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pairs <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">pair =</span> <span class="st">"Donor 1"</span>, <span class="at">reference =</span> <span class="st">"S1"</span>, <span class="at">comparison =</span> <span class="st">"S2"</span>)</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">plotPathwayScore</span>(fit, <span class="at">pairs =</span> pairs)</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>ggplot2<span class="sc">::</span><span class="fu">ggsave</span>(<span class="st">"paired-pathway-scores.pdf"</span>, p, <span class="at">width =</span> <span class="dv">180</span>, <span class="at">height =</span> <span class="dv">85</span>, <span class="at">units =</span> <span class="st">"mm"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pairs <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">pair =</span> <span class="fu">paste0</span>(<span class="st">"D"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>),</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">reference =</span> controls,</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">comparison =</span> treated</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>paired <span class="ot">&lt;-</span> <span class="fu">plotPathwayScore</span>(fit, <span class="at">pairs =</span> pairs)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>paired</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="example-figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="assets/guides/paired-scores.svg" class="img-fluid figure-img" alt="A signed difference heatmap for five matched donors. Immune response rises in all five, lipid metabolism falls in all five, and cell cycle varies."></p>
+<figcaption>Each column shows treated minus control for one donor. D1 has differences of +1.47 for immune response and −1.78 for lipid metabolism. Cell cycle varies in direction across donors.</figcaption>
+</figure>
+</div>
+</div>
+<p><a href="assets/guides/paired-scores.pdf">PDF</a> · <a href="assets/guides/paired-scores.csv">Plot data (CSV)</a></p>
+<p>To save the plot, pass it to <code>ggplot2::ggsave()</code>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>ggplot2<span class="sc">::</span><span class="fu">ggsave</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">"paired-pathway-scores.pdf"</span>, paired,</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">width =</span> <span class="dv">180</span>, <span class="at">height =</span> <span class="dv">85</span>, <span class="at">units =</span> <span class="st">"mm"</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="score-protein-abundance" class="level2">
 <h2 class="anchored" data-anchor-id="score-protein-abundance">Score protein abundance</h2>

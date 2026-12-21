@@ -496,8 +496,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>ora_qc<span class="sc">$</span>summary</span>
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>ora_qc<span class="sc">$</span>background_audit</span>
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>ora_qc<span class="sc">$</span>term_coverage</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="example-figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="assets/guides/ora-coverage.svg" class="img-fluid figure-img" alt="The diagnostic counts two tested members and one input hit for T1 and for T2."></p>
+<figcaption>Four of the five supplied background genes have an annotation in this collection. Each displayed term has two members in that effective background and one selected hit.</figcaption>
+</figure>
+</div>
+</div>
+<p><a href="assets/guides/ora-coverage.pdf">PDF</a> · <a href="assets/guides/ora-coverage.csv">Plot data (CSV)</a></p>
 <p>A foreground gene outside the supplied background is an error. A missing experimental background is a warning; with gene sets supplied, the diagnostic uses their annotated union as the default population. Repeated foreground or background IDs are disclosed, and coverage counts unique genes.</p>
-<p>For the example above, the supplied background has five unique genes, while the effective annotated background has four. An unannotated ID is not automatically an unmapped ID, nor evidence of an absent biological response.</p>
 </section>
 <section id="coverage-and-interpretation" class="level2">
 <h2 class="anchored" data-anchor-id="coverage-and-interpretation">Coverage and interpretation</h2>

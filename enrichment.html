@@ -556,7 +556,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>safe <span class="ot">&lt;-</span> <span class="fu">simplifyEnrich</span>(go, <span class="at">org =</span> <span class="st">"human"</span>, <span class="at">protect =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">attr</span>(safe, <span class="st">"enrich_map"</span>)</span>
 <span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>m[, <span class="fu">c</span>(<span class="st">"ID"</span>, <span class="st">"proposed_representative"</span>, <span class="st">"representative"</span>, <span class="st">"decision"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The type II interferon response has adjusted P = 0.003 and hits A, B and D. If the type I response represents both terms, the type II row in <code>attr(short, "enrich_map")</code> lists D in <code>extra_hits</code>. The two processes can share genes without being interchangeable. Grouping can change with annotation versions.</p>
+<div class="example-figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="assets/guides/go-grouping.svg" class="img-fluid figure-img" alt="Type I interferon response is the representative at adjusted P 0.001. The grouped Type II response has adjusted P 0.003 and extra hit D."></p>
+<figcaption>The two original adjusted P values stay the same. The Type I term represents the group, and the Type II term contributes gene D as an extra hit in this example.</figcaption>
+</figure>
+</div>
+</div>
+<p><a href="assets/guides/go-grouping.pdf">PDF</a> · <a href="assets/guides/go-grouping.csv">Plot data (CSV)</a></p>
+<p>Use the <code>extra_hits</code> column in <code>attr(short, "enrich_map")</code> to trace genes like D that contribute to a grouped term but do not appear among the hits for its representative. Grouping can change with annotation versions.</p>
 <p><code>protect = TRUE</code> allows a GO term to merge only into a more specific descendant along pure is-a links with the same nonempty set of observed hits (ORA) or leading-edge genes (GSEA). This can keep nearly every row. Check the full result before limiting a figure to ten terms.</p>
 <p>The overview prints up to ten groups. Search all original terms by name, group number (<code>viewGO(v, 1)</code>) or ID (<code>viewGO(v, c("GO:0034340", "GO:0034341"))</code>). A single match previews up to 12 distinct IDs. Use <code>as.data.frame(viewGO(v, 1))</code> for all columns, including <code>geneID</code> for ORA or <code>core_enriched_geneID</code> for GSEA. Only terms present in the original input are searchable.</p>
 <p>For plotting, use <code>plotEnrich(short, plot_type = "dot")</code> with a complete ORA result after simplification or <code>plotGSEA(short_gsea, plot_type = "bar")</code> for GSEA. Save the intact object with <code>saveRDS(short, "short.rds")</code> to keep group assignments and settings. For a spreadsheet, export the mapping with <code>write.csv(attr(short, "enrich_map"), "terms.csv", row.names = FALSE)</code>.</p>

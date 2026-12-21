@@ -435,7 +435,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul class="collapse">
-  <li><a href="#check-cross-assay-coverage-for-a-gene" id="toc-check-cross-assay-coverage-for-a-gene" class="nav-link active" data-scroll-target="#check-cross-assay-coverage-for-a-gene">Check cross-assay coverage for a gene</a></li>
+  <li><a href="#compare-expression-within-one-atlas" id="toc-compare-expression-within-one-atlas" class="nav-link active" data-scroll-target="#compare-expression-within-one-atlas">Compare expression within one atlas</a></li>
+  <li><a href="#compare-evidence-sources" id="toc-compare-evidence-sources" class="nav-link" data-scroll-target="#compare-evidence-sources">Compare evidence sources</a></li>
+  <li><a href="#check-cross-assay-coverage-for-a-gene" id="toc-check-cross-assay-coverage-for-a-gene" class="nav-link" data-scroll-target="#check-cross-assay-coverage-for-a-gene">Check cross-assay coverage for a gene</a></li>
   <li><a href="#review-and-export-a-candidate-list" id="toc-review-and-export-a-candidate-list" class="nav-link" data-scroll-target="#review-and-export-a-candidate-list">Review and export a candidate list</a></li>
   <li><a href="#review-a-candidate-target-in-the-developing-brain" id="toc-review-a-candidate-target-in-the-developing-brain" class="nav-link" data-scroll-target="#review-a-candidate-target-in-the-developing-brain">Review a candidate target in the developing brain</a></li>
   <li><a href="#add-literature-to-a-gene-context" id="toc-add-literature-to-a-gene-context" class="nav-link" data-scroll-target="#add-literature-to-a-gene-context">Add literature to a gene context</a></li>
@@ -482,6 +484,26 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>melanoma <span class="ot">&lt;-</span> <span class="fu">genContext</span>(<span class="st">"CD274"</span>, <span class="at">atlas =</span> <span class="st">"tcga"</span>, <span class="at">study =</span> <span class="st">"SKCM"</span>)</span>
 <span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>melanoma<span class="sc">$</span>atlas<span class="sc">$</span>tcga<span class="sc">$</span>data</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="compare-expression-within-one-atlas" class="level2">
+<h2 class="anchored" data-anchor-id="compare-expression-within-one-atlas">Compare expression within one atlas</h2>
+<p>Use the median TPM values in the GTEx result to compare the same expression summary across categories. This example shows the six highest reported medians, including cultured cell categories.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(genekitr)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>tp53 <span class="ot">&lt;-</span> <span class="fu">genContext</span>(<span class="st">"TP53"</span>, <span class="at">atlas =</span> <span class="st">"gtex"</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>tissues <span class="ot">&lt;-</span> tp53<span class="sc">$</span>atlas<span class="sc">$</span>gtex<span class="sc">$</span>data</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>top <span class="ot">&lt;-</span> <span class="fu">head</span>(tissues[<span class="fu">order</span>(<span class="sc">-</span>tissues<span class="sc">$</span>median_tpm, tissues<span class="sc">$</span>tissue), ], <span class="dv">6</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>top[<span class="fu">c</span>(<span class="st">"tissue"</span>, <span class="st">"median_tpm"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="example-figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="assets/guides/tp53-gtex.svg" class="img-fluid figure-img" alt="Six highest reported GTEx v8 medians for TP53. The leading category is EBV-transformed lymphocytes at 72.9 TPM."></p>
+<figcaption>Six highest medians for TP53 in GTEx v8 as retrieved on 21 December 2026. The unit is transcripts per million (TPM). EBV-transformed lymphocytes and cultured fibroblasts are cell culture categories. <a href="https://gtexportal.org/home/gene/TP53">GTEx Portal</a></figcaption>
+</figure>
+</div>
+</div>
+<p><a href="assets/guides/tp53-gtex.pdf">PDF</a> · <a href="assets/guides/tp53-gtex.csv">Plot data (CSV)</a></p>
+</section>
+<section id="compare-evidence-sources" class="level2">
+<h2 class="anchored" data-anchor-id="compare-evidence-sources">Compare evidence sources</h2>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -525,41 +547,42 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 <p>The source tables retain their own measurement units and specimen definitions. Use a matched design and compatible expression processing for tumor versus normal comparisons. A Blood Atlas classification can be available when the source has no cell-specific values to report. Each requested atlas returns its source, dataset, retrieval time and lookup status.</p>
 <p>To keep your differential expression and pathway evidence in the same result, supply a human <code>cellEnrich()</code> result as <code>fit</code> and use its exact canonical ID. Use symbols or Ensembl IDs to link GTEx and the Blood Atlas.</p>
+</section>
 <section id="check-cross-assay-coverage-for-a-gene" class="level2">
 <h2 class="anchored" data-anchor-id="check-cross-assay-coverage-for-a-gene">Check cross-assay coverage for a gene</h2>
 <p>Check where CD274 has RNA, DNA methylation and copy-number values before comparing samples by JAK1 variant status. The CPTAC query adds a separate lung cancer RNA–protein analysis.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>variants <span class="ot">&lt;-</span> <span class="fu">genMut</span>(<span class="st">"JAK1"</span>, <span class="at">study =</span> <span class="st">"SKCM"</span>, <span class="at">expr =</span> <span class="st">"CD274"</span>,</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>                   <span class="at">meth =</span> <span class="st">"cg02823866"</span>, <span class="at">cna =</span> <span class="st">"CD274"</span>, <span class="at">classify =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>protein <span class="ot">&lt;-</span> <span class="fu">genProt</span>(<span class="st">"CD274"</span>, <span class="at">study =</span> <span class="st">"LUAD"</span>)</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">genContext</span>(<span class="st">"CD274"</span>, <span class="at">variants =</span> variants, <span class="at">protein =</span> protein)</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>evidence</span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="fu">genMutEffect</span>(x<span class="sc">$</span>variants, <span class="st">"CD274"</span>)</span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="fu">genCor</span>(<span class="at">data =</span> x<span class="sc">$</span>protein, <span class="at">x =</span> <span class="st">"rna"</span>, <span class="at">y =</span> <span class="st">"protein"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>variants <span class="ot">&lt;-</span> <span class="fu">genMut</span>(<span class="st">"JAK1"</span>, <span class="at">study =</span> <span class="st">"SKCM"</span>, <span class="at">expr =</span> <span class="st">"CD274"</span>,</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>                   <span class="at">meth =</span> <span class="st">"cg02823866"</span>, <span class="at">cna =</span> <span class="st">"CD274"</span>, <span class="at">classify =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>protein <span class="ot">&lt;-</span> <span class="fu">genProt</span>(<span class="st">"CD274"</span>, <span class="at">study =</span> <span class="st">"LUAD"</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">genContext</span>(<span class="st">"CD274"</span>, <span class="at">variants =</span> variants, <span class="at">protein =</span> protein)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>evidence</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="fu">genMutEffect</span>(x<span class="sc">$</span>variants, <span class="st">"CD274"</span>)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="fu">genCor</span>(<span class="at">data =</span> x<span class="sc">$</span>protein, <span class="at">x =</span> <span class="st">"rna"</span>, <span class="at">y =</span> <span class="st">"protein"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>n</code> counts samples with all assays named in a row. <code>total</code> counts input samples of that type. In mutation rows, a sample must have a reported variant or a study record showing it was profiled. The CPTAC and TCGA analyses use their own cohorts. If a methylation probe ID appears in the summary, use its annotation to check the locus and interpret the beta value.</p>
 </section>
 <section id="review-and-export-a-candidate-list" class="level2">
 <h2 class="anchored" data-anchor-id="review-and-export-a-candidate-list">Review and export a candidate list</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>protein <span class="ot">&lt;-</span> <span class="fu">genProt</span>(<span class="fu">c</span>(<span class="st">"CD274"</span>, <span class="st">"B2M"</span>), <span class="at">study =</span> <span class="st">"LUSC"</span>)</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">genContext</span>(<span class="fu">c</span>(<span class="st">"cd274"</span>, <span class="st">"29126"</span>, <span class="st">"B2M"</span>), <span class="at">protein =</span> protein)</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>mapping</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>evidence</span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="fu">exportXlsx</span>(x, <span class="at">filename =</span> <span class="st">"candidates.xlsx"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>protein <span class="ot">&lt;-</span> <span class="fu">genProt</span>(<span class="fu">c</span>(<span class="st">"CD274"</span>, <span class="st">"B2M"</span>), <span class="at">study =</span> <span class="st">"LUSC"</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">genContext</span>(<span class="fu">c</span>(<span class="st">"cd274"</span>, <span class="st">"29126"</span>, <span class="st">"B2M"</span>), <span class="at">protein =</span> protein)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>mapping</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>evidence</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="fu">exportXlsx</span>(x, <span class="at">filename =</span> <span class="st">"candidates.xlsx"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The spreadsheet includes the mapping decisions, evidence, available detail tables and source information. The single-gene result still exposes its detail tables directly. With multiple inputs, use x$genes for gene details. An ambiguous identifier appears in the mapping table with its candidates.</p>
 <p>Use listBiosamples(“liver”, id = “FADS1”) to find expression, eQTL and protein catalogs. The call column gives an example for each match.</p>
 </section>
 <section id="review-a-candidate-target-in-the-developing-brain" class="level2">
 <h2 class="anchored" data-anchor-id="review-a-candidate-target-in-the-developing-brain">Review a candidate target in the developing brain</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>region <span class="ot">&lt;-</span> <span class="fu">genRegion</span>(<span class="st">"chr10:112945000-113031000"</span>, <span class="at">flank =</span> <span class="dv">0</span>, <span class="at">cell =</span> <span class="st">"OPC"</span>)</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>links <span class="ot">&lt;-</span> <span class="fu">genLink</span>(region)</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">genContext</span>(<span class="st">"TCF7L2"</span>, <span class="at">links =</span> links, <span class="at">atlas =</span> <span class="st">"dev"</span>,</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>                <span class="at">tissue =</span> <span class="st">"occipital neocortex"</span>)</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>evidence</span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>regulatory<span class="sc">$</span>candidates</span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>regulatory<span class="sc">$</span>gencode</span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>regulatory<span class="sc">$</span>shared</span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>regulatory<span class="sc">$</span>models</span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="fu">exportXlsx</span>(x, <span class="at">filename =</span> <span class="st">"TCF7L2-evidence.xlsx"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>region <span class="ot">&lt;-</span> <span class="fu">genRegion</span>(<span class="st">"chr10:112945000-113031000"</span>, <span class="at">flank =</span> <span class="dv">0</span>, <span class="at">cell =</span> <span class="st">"OPC"</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>links <span class="ot">&lt;-</span> <span class="fu">genLink</span>(region)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">genContext</span>(<span class="st">"TCF7L2"</span>, <span class="at">links =</span> links, <span class="at">atlas =</span> <span class="st">"dev"</span>,</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>                <span class="at">tissue =</span> <span class="st">"occipital neocortex"</span>)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>evidence</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>regulatory<span class="sc">$</span>candidates</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>regulatory<span class="sc">$</span>gencode</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>regulatory<span class="sc">$</span>shared</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>regulatory<span class="sc">$</span>models</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="fu">exportXlsx</span>(x, <span class="at">filename =</span> <span class="st">"TCF7L2-evidence.xlsx"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The contact row describes genomic coordinates in fetal OPCs. The RNA row describes an independent brain tissue atlas. Read the two annotation tables to see whether the contact can support more than one candidate. The shared contact sheet gives the other gene and both contact intervals. The model sheet records the original annotation labels and matching rule. BrainSpan occipital neocortex contributes two ages with one donor each. Use the donor counts to assess the coverage of the selected regions.</p>
 </section>
 <section id="add-literature-to-a-gene-context" class="level2">
