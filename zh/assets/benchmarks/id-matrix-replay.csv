@@ -1,0 +1,11 @@
+dataset,configuration,reference_n,correct,discordant,unresolved
+Human PBMC 1k v3,clusterProfiler bitr,13417,13062,26,329
+Human PBMC 1k v3,Genekitr 2.0.0 symbols,13417,13097,28,292
+Human PBMC 1k v3,Genekitr 2.0.0 crosscheck,13417,13096,16,305
+Human PBMC 1k v3,Genekitr 2.0.0 with Ensembl IDs,13417,13389,0,28
+Human PBMC 1k v3,clusterProfiler bitr with Ensembl IDs,13417,13389,0,28
+Mouse Neuron 1k v3,clusterProfiler bitr,14353,14285,22,46
+Mouse Neuron 1k v3,Genekitr 2.0.0 symbols,14353,14291,17,45
+Mouse Neuron 1k v3,Genekitr 2.0.0 crosscheck,14353,14291,9,53
+Mouse Neuron 1k v3,Genekitr 2.0.0 with Ensembl IDs,14353,14336,0,17
+Mouse Neuron 1k v3,clusterProfiler bitr with Ensembl IDs,14353,14331,0,22

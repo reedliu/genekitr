@@ -112,6 +112,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     "search-label": "Search"
   }
 }</script>
+<link rel="canonical" href="https://reedliu.github.io/genekitr/candidate-priority.html">
+<link rel="alternate" hreflang="en" href="https://reedliu.github.io/genekitr/candidate-priority.html">
+<link rel="alternate" hreflang="zh" href="https://reedliu.github.io/genekitr/zh/candidate-priority.html">
 
 
 <link rel="stylesheet" href="guide.css">
@@ -469,6 +472,34 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
+<nav class="guide-language" aria-label="Language">
+<span aria-current="true">English</span>
+<a href="zh/candidate-priority.html" hreflang="zh" lang="zh" rel="alternate">简体中文</a>
+</nav>
+<script>
+(function () {
+  const switcher = document.querySelector('.guide-language');
+  const link = switcher.querySelector('a');
+  const position = document.createComment('language switch position');
+  switcher.before(position);
+  const compact = window.matchMedia('(max-width: 991.98px)');
+  function placeSwitcher() {
+    const search = document.querySelector('.quarto-secondary-nav .quarto-search-button');
+    const menu = document.querySelector('#quarto-sidebar .sidebar-menu-container');
+    switcher.classList.toggle('in-mobile-header', compact.matches && !!search);
+    switcher.classList.toggle('in-sidebar', !compact.matches && !!menu);
+    if (compact.matches && search) search.before(switcher);
+    else if (!compact.matches && menu) menu.before(switcher);
+    else position.after(switcher);
+  }
+  function keepSection() { link.hash = window.location.hash; }
+  keepSection();
+  placeSwitcher();
+  compact.addEventListener('change', placeSwitcher);
+  window.addEventListener('hashchange', keepSection);
+  link.addEventListener('click', keepSection);
+})();
+</script>
 <p>The offline GEO panel contains 18 paired tumor and non-tumor studies in six tissues. Pick one tissue per comparison. Supply human gene symbols or Entrez IDs. To see the available studies and pairing counts, run <code>genCohort()</code>.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(genekitr)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>ids <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"INHBA"</span>,<span class="st">"GKN1"</span>,<span class="st">"UAP1L1"</span>,<span class="st">"MKI67"</span>,<span class="st">"CD274"</span>,<span class="st">"ERBB2"</span>,<span class="st">"ESR1"</span>,<span class="st">"GAST"</span>,<span class="st">"FAKEID"</span>)</span>

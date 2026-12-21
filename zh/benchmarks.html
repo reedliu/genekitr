@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-Hans" xml:lang="zh-Hans"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Genekitr 基准评测 – Genekitr 中文使用指南</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./assets/genekitr-hex.png" rel="icon" type="image/png">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-b85bc7c33db8c58e0ec93c3465666fed.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-2a1a49f9244a54972442800e1cb86cbd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-8e732d1a23f40ba8907ccb77d03d49a9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-2a1a49f9244a54972442800e1cb86cbd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "没有结果",
+    "search-matching-documents-text": "匹配的文档",
+    "search-copy-link-title": "复制搜索链接",
+    "search-hide-matches-text": "隐藏其它匹配结果",
+    "search-more-match-text": "更多匹配结果",
+    "search-more-matches-text": "更多匹配结果",
+    "search-clear-button-title": "清除",
+    "search-text-placeholder": "搜索指南",
+    "search-detached-cancel-button-title": "取消",
+    "search-submit-button-title": "提交",
+    "search-label": "搜索"
+  }
+}</script>
+<link rel="canonical" href="https://reedliu.github.io/genekitr/zh/benchmarks.html">
+<link rel="alternate" hreflang="en" href="https://reedliu.github.io/genekitr/benchmarks.html">
+<link rel="alternate" hreflang="zh" href="https://reedliu.github.io/genekitr/zh/benchmarks.html">
+
+
+<link rel="stylesheet" href="guide.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="展开或折叠侧边栏导航" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./benchmarks.html">Genekitr 基准评测</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="展开或折叠侧边栏导航" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="搜索" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+      <a href="./index.html" class="sidebar-logo-link">
+      <img src="./assets/genekitr-hex.png" alt="Genekitr 标志" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="./assets/genekitr-hex.png" alt="Genekitr 标志" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+      <div class="sidebar-tools-main tools-wide">
+    <a href="https://github.com/reedliu/genekitr" title="" class="quarto-navigation-tool px-1" aria-label=""><i class="bi bi-github"></i></a>
+    <a href="https://github.com/reedliu/genekitr/releases/tag/v2.0.0" title="发行说明" class="quarto-navigation-tool px-1" aria-label="发行说明"><i class="bi bi-tag"></i></a>
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="切换深色模式"><i class="bi"></i></a>
+</div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="搜索"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container">
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container">
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Genekitr 2.0 中文使用指南</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container">
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">基础</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="展开或折叠此栏">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a>
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">
+          <li class="sidebar-item">
+  <div class="sidebar-item-container">
+  <a href="./quick-start.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">安装与快速入门</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container">
+  <a href="./gene-ids.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">基因标识符</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container">
+  <a href="./enrichment.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">通路富集</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container">
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">进阶</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="展开或折叠此栏">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a>
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">
+          <li class="sidebar-item">
+  <div class="sidebar-item-container">
+  <a href="./workflows.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">分析流程与数据来源</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container">
+  <a href="./input-diagnostics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">输入检查与单细胞</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container">
+  <a href="./pathway-scores.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">通路评分</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container">
+  <a href="./gene-evidence.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">基因证据</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container">
+  <a href="./candidate-priority.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">配对队列</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container">
+  <a href="./variants.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">变异与蛋白结构</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container">
+  <a href="./regulation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">调控证据</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container">
+  <a href="./linked-figures.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">联动图表</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container">
+  <a href="./pathway-figures.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">通路图表</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container">
+  <a href="./benchmarks.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Genekitr 基准评测</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container">
+  <a href="./reference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">函数参考</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">本页目录</h2>
+
+  <ul class="collapse">
+  <li><a href="#gene-identifier-conversion" id="toc-gene-identifier-conversion" class="nav-link active" data-scroll-target="#gene-identifier-conversion">基因标识符转换</a></li>
+  <li><a href="#go-redundancy-reduction" id="toc-go-redundancy-reduction" class="nav-link" data-scroll-target="#go-redundancy-reduction">GO 去冗余</a></li>
+  <li><a href="#ora-gsea-and-plot-reuse" id="toc-ora-gsea-and-plot-reuse" class="nav-link" data-scroll-target="#ora-gsea-and-plot-reuse">ORA、GSEA 与绘图复用</a></li>
+  <li><a href="#single-cell-pseudobulk" id="toc-single-cell-pseudobulk" class="nav-link" data-scroll-target="#single-cell-pseudobulk">单细胞伪批量（pseudobulk） 分析</a></li>
+  <li><a href="#benchmark-sources" id="toc-benchmark-sources" class="nav-link" data-scroll-target="#benchmark-sources">评测数据来源</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Genekitr 基准评测</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+
+
+
+  </div>
+
+
+
+</header>
+
+
+<nav class="guide-language" aria-label="切换语言">
+<span aria-current="true">简体中文</span>
+<a href="../benchmarks.html" hreflang="en" lang="en" rel="alternate">English</a>
+</nav>
+<script>
+(function () {
+  const switcher = document.querySelector('.guide-language');
+  const link = switcher.querySelector('a');
+  const position = document.createComment('language switch position');
+  switcher.before(position);
+  const compact = window.matchMedia('(max-width: 991.98px)');
+  function placeSwitcher() {
+    const search = document.querySelector('.quarto-secondary-nav .quarto-search-button');
+    const menu = document.querySelector('#quarto-sidebar .sidebar-menu-container');
+    switcher.classList.toggle('in-mobile-header', compact.matches && !!search);
+    switcher.classList.toggle('in-sidebar', !compact.matches && !!menu);
+    if (compact.matches && search) search.before(switcher);
+    else if (!compact.matches && menu) menu.before(switcher);
+    else position.after(switcher);
+  }
+  function keepSection() { link.hash = window.location.hash; }
+  keepSection();
+  placeSwitcher();
+  compact.addEventListener('change', placeSwitcher);
+  window.addEventListener('hashchange', keepSection);
+  link.addEventListener('click', keepSection);
+})();
+</script>
+<p>本页评测涵盖基因标识符转换、GO 去冗余、富集分析和单细胞分析。每项结果均注明所用输入、比较对象和测试版本。计时结果均来自文中注明的开发版构建，属于历史评测。下文另行标注已用 Genekitr 2.0.0 正式版复跑的 ID、GO 与 Reactome 示例。</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>任务</th>
+<th>评测衡量的内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="#gene-identifier-conversion">基因标识符转换</a></td>
+<td>正确的唯一 Entrez 映射、不一致映射、未解析的输入以及查询耗时</td>
+</tr>
+<tr class="even">
+<td><a href="#go-redundancy-reduction">GO 去冗余</a></td>
+<td>Resnik 矩阵的一致性与计时、代表条目的选择，以及原始条目的找回</td>
+</tr>
+<tr class="odd">
+<td><a href="#ora-gsea-and-plot-reuse">ORA、GSEA 与绘图复用</a></td>
+<td>与参考计算结果的一致性，以及复用已有结果绘图所节省的时间</td>
+</tr>
+<tr class="even">
+<td><a href="#single-cell-pseudobulk">单细胞伪批量（pseudobulk） 分析</a></td>
+<td>在“基因 × 细胞类型”层面与各方法自身参考结果的一致性</td>
+</tr>
+</tbody>
+</table>
+<section id="gene-identifier-conversion" class="level2">
+<h2 class="anchored" data-anchor-id="gene-identifier-conversion">基因标识符转换</h2>
+<section id="a-mixed-human-and-mouse-challenge" class="level3">
+<h3 class="anchored" data-anchor-id="a-mixed-human-and-mouse-challenge">人与小鼠混合挑战集</h3>
+<p>每个物种各有 400 个输入，每个输入对应一个参考 Entrez ID。四类输入各 100 条：现行符号、曾用符号、唯一别名和 Ensembl 基因 ID。只有以唯一结果返回该参考 ID 才计为成功。未解析和查询失败的条目仍计入分母。</p>
+<div class="example-figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="assets/benchmarks/id-challenge.svg" class="img-fluid figure-img" alt="Genekitr 人类 395 条、小鼠 398 条。OrgDb 加别名回退为 344 和 313 条。直接查询 OrgDb 为 180 和 178 条。"></p>
+<figcaption>每个物种各有 400 条输入，图中比较唯一正确的 Entrez 映射数。</figcaption>
+</figure>
+</div>
+</div>
+<p><a href="assets/benchmarks/id-challenge.pdf">PDF</a> · <a href="assets/benchmarks/id-challenge.csv">绘图数据（CSV）</a></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>配置</th>
+<th style="text-align: right;">人类，400 条中正确数</th>
+<th style="text-align: right;">小鼠，400 条中正确数</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Genekitr <code>transId()</code>，开发版 1.3.0.9071</td>
+<td style="text-align: right;"><strong>395</strong></td>
+<td style="text-align: right;"><strong>398</strong></td>
+</tr>
+<tr class="even">
+<td>AnnotationDbi / clusterProfiler <code>bitr()</code>，直接按键查询</td>
+<td style="text-align: right;">180</td>
+<td style="text-align: right;">178</td>
+</tr>
+<tr class="odd">
+<td>同一 OrgDb，先查官方符号、再以别名回退</td>
+<td style="text-align: right;">344</td>
+<td style="text-align: right;">313</td>
+</tr>
+<tr class="even">
+<td>NCBI Gene，本地冻结查询</td>
+<td style="text-align: right;">343</td>
+<td style="text-align: right;">313</td>
+</tr>
+<tr class="odd">
+<td>MyGene.info，合并符号与别名候选</td>
+<td style="text-align: right;">344</td>
+<td style="text-align: right;">306</td>
+</tr>
+<tr class="even">
+<td>g:Convert，Entrez 查询</td>
+<td style="text-align: right;">132</td>
+<td style="text-align: right;">147</td>
+</tr>
+<tr class="odd">
+<td>Ensembl BioMart，早期存档查询</td>
+<td style="text-align: right;">230</td>
+<td style="text-align: right;">297</td>
+</tr>
+<tr class="even">
+<td>DAVID，早期存档的首轮查询</td>
+<td style="text-align: right;">181</td>
+<td style="text-align: right;">187</td>
+</tr>
+<tr class="odd">
+<td>bioDBnet，早期存档的首轮查询</td>
+<td style="text-align: right;">331</td>
+<td style="text-align: right;">287</td>
+</tr>
+</tbody>
+</table>
+<p>本地 OrgDb 配置使用 AnnotationDbi 1.74.0、clusterProfiler 4.20.0、org.Hs.eg.db 3.23.1 和 org.Mm.eg.db 3.23.0。Genekitr 共享注释快照的日期为 2026 年 12 月 2 日。HGNC 和 MGI 的信息同时用于上述参考和挑战集标签。这些计数反映的是在这个专门设计的混合测试集上的召回情况。各在线配置的查询日期和命名空间处理方式不同，且部分小鼠请求未能完整返回。 <a href="#benchmark-sources">公开 ID 来源与查询方法</a></p>
+</section>
+<section id="real-10x-features-and-mapping-decisions" class="level3">
+<h3 class="anchored" data-anchor-id="real-10x-features-and-mapping-decisions">真实 10x 特征与映射决策</h3>
+<p>在人 PBMC 1k v3 和小鼠 Neuron 1k v3 上，Genekitr 2.0.0 使用相同的冻结基因参考和 OrgDb 回退，复现了历史存档的 Genekitr 计数。参考目标由原始 Ensembl 特征经冻结的 Ensembl 116 交叉引用得到。表中 <code>bitr()</code> 各行是针对同一批特征的历史存档预测结果（历史评测）。</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 27%">
+<col style="width: 36%">
+<col style="width: 36%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>提供给工具的输入</th>
+<th style="text-align: right;">人 PBMC，正确 / 不一致</th>
+<th style="text-align: right;">小鼠神经元，正确 / 不一致</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>可评估特征数</td>
+<td style="text-align: right;">13,417</td>
+<td style="text-align: right;">14,353</td>
+</tr>
+<tr class="even">
+<td><code>bitr()</code>，符号加别名回退</td>
+<td style="text-align: right;">13,062 / 26</td>
+<td style="text-align: right;">14,285 / 22</td>
+</tr>
+<tr class="odd">
+<td>Genekitr 2.0.0，符号</td>
+<td style="text-align: right;">13,097 / 28</td>
+<td style="text-align: right;">14,291 / 17</td>
+</tr>
+<tr class="even">
+<td>Genekitr 2.0.0，符号加 <code>crosscheck</code></td>
+<td style="text-align: right;">13,096 / 16</td>
+<td style="text-align: right;">14,291 / 9</td>
+</tr>
+<tr class="odd">
+<td><code>bitr()</code>，原始 Ensembl ID</td>
+<td style="text-align: right;">13,389 / 0</td>
+<td style="text-align: right;">14,331 / 0</td>
+</tr>
+<tr class="even">
+<td>Genekitr 2.0.0，提供原始 Ensembl ID</td>
+<td style="text-align: right;">13,389 / 0</td>
+<td style="text-align: right;">14,336 / 0</td>
+</tr>
+</tbody>
+</table>
+<p>额外的 <code>crosscheck</code> 规则在两个矩阵中都减少了不一致的符号映射，但在人 PBMC 上少了一个正确结果。在以 Ensembl 为锚的参考下，保留原始 Ensembl 特征 ID 使两种工具在这两个矩阵上的不一致结果均为零。未解析计数见可下载的汇总文件。<a href="assets/benchmarks/id-matrix-replay.csv">10x 特征计数与正式版复跑（CSV）</a></p>
+</section>
+<section id="lookup-time-depends-on-the-input" class="level3">
+<h3 class="anchored" data-anchor-id="lookup-time-depends-on-the-input">查询耗时取决于输入</h3>
+<p>这是一项较早的开发版测试（历史评测），在一台 arm64 Mac 上使用 Genekitr 1.3.0.9017，参考数据已预先加载。耗时为后续批次的中位数，包含返回对齐结果的时间。Genekitr 的混合批次还包含其映射审计。100,000 行批次重复使用了两个源矩阵中的特征。</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>输入</th>
+<th style="text-align: right;">Genekitr</th>
+<th style="text-align: right;">clusterProfiler <code>bitr()</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>人类，480 个混合 ID</td>
+<td style="text-align: right;">0.697 s</td>
+<td style="text-align: right;">1.440 s</td>
+</tr>
+<tr class="even">
+<td>小鼠，480 个混合 ID</td>
+<td style="text-align: right;">0.530 s</td>
+<td style="text-align: right;">1.097 s</td>
+</tr>
+<tr class="odd">
+<td>人类，100,000 个符号</td>
+<td style="text-align: right;">1.152 s</td>
+<td style="text-align: right;">0.726 s</td>
+</tr>
+<tr class="even">
+<td>小鼠，100,000 个 Ensembl ID</td>
+<td style="text-align: right;">0.615 s</td>
+<td style="text-align: right;">0.250 s</td>
+</tr>
+</tbody>
+</table>
+<p>Genekitr 在一次调用中处理每个混合批次。<code>bitr()</code> 路线则按已知类型拆分输入。在新开的 R 会话中，Genekitr 混合批次的耗时为人 3.477 s、小鼠 3.281 s。在所示的两个单一类型示例上，<code>bitr()</code> 更快。<a href="./gene-ids.html">使用原始 ID 并检查映射决策</a></p>
+</section>
+</section>
+<section id="go-redundancy-reduction" class="level2">
+<h2 class="anchored" data-anchor-id="go-redundancy-reduction">GO 去冗余</h2>
+<section id="resnik-matrix-speed-and-agreement" class="level3">
+<h3 class="anchored" data-anchor-id="resnik-matrix-speed-and-agreement">Resnik 矩阵的速度与一致性</h3>
+<p>受控评测使用 Genekitr 1.3.0.9081 和 GOSemSim 2.38.3（历史评测）。两个引擎均基于预构建的祖先列表和相同的信息量（IC）重新计算矩阵。在 arm64 macOS 上交替运行 7 轮、每轮 5 次调用，仅计量矩阵计算及保留三位小数的舍入。</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 15%">
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 21%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>GO 生物过程输入</th>
+<th style="text-align: right;">Genekitr</th>
+<th style="text-align: right;">GOSemSim</th>
+<th style="text-align: right;">耗时比值</th>
+<th style="text-align: right;">完全相同的矩阵单元</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>人 PBMC3k，410 个条目</td>
+<td style="text-align: right;">0.931 ms</td>
+<td style="text-align: right;">153.605 ms</td>
+<td style="text-align: right;">165.1×</td>
+<td style="text-align: right;">168,100 / 168,100</td>
+</tr>
+<tr class="even">
+<td>小鼠肝脏 GSE288486，500 个条目</td>
+<td style="text-align: right;">1.111 ms</td>
+<td style="text-align: right;">195.925 ms</td>
+<td style="text-align: right;">176.3×</td>
+<td style="text-align: right;">250,000 / 250,000</td>
+</tr>
+</tbody>
+</table>
+<p>在另一项与 GOSemSim + rrvgo 1.24.0 的流程对比中，各包使用各自的信息量时，默认代表条目分配在人的 410 个条目中 410 个一致，在小鼠的 500 个条目中 498 个一致。上表中的计时比值描述的是共享输入下的矩阵计算。Genekitr 2.0.0 使用 GO.db 3.23.1、org.Hs.eg.db 3.23.1 和 org.Mm.eg.db 3.23.0，复现了两个历史存档的 Genekitr 矩阵以及全部 910 个历史存档的 Genekitr 代表条目分配。<a href="assets/benchmarks/go-resnik-matrix.csv">矩阵计时与一致性（CSV）</a> · <a href="#benchmark-sources">数据与比较工具参考</a></p>
+<p>在另一项针对小鼠 500 条目集合的首次使用对比中，从加载包到得到精简结果表的中位耗时，Genekitr 为 0.737 s，GOSemSim + rrvgo 为 22.737 s。每条路线各使用 3 个全新的 R 进程。这些流程耗时包含环境准备和聚类，且 rrvgo 路线还会计算条目大小和冗余度指标。重复运行的计时与一致性会因方法、本体和注释版本而异。在历史存档测试中，不同实现给出的 Wang 得分存在差异。</p>
+</section>
+<section id="which-evidence-stays-visible-in-ten-terms" class="level3">
+<h3 class="anchored" data-anchor-id="which-evidence-stays-visible-in-ten-terms">十个条目中能保留哪些证据？</h3>
+<p>在另一项开发版评测（历史评测）中，来自 MSigDB 2026.1.Mm 的 34 个小鼠表达签名（signature）各自在 ORA 之前留出约 20% 的基因。结果指标为：所展示的十个条目的成员基因并集覆盖这些留出基因的平均百分比。每种策略接收相同的 ORA 结果表。设置包括：Genekitr 1.3.0.9085 Resnik（阈值 0.3）、simplifyEnrichment 2.5.1 binary cut、aPEAR 1.0.0 层次聚类、GOSemSim 2.38.3 配合 rrvgo 1.24.0 的选择规则，以及一个 WebGestaltR 加权集合覆盖实现。</p>
+<div class="example-figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="assets/benchmarks/go-display-budget.svg" class="img-fluid figure-img" alt="加权集合覆盖为 34.73%，Genekitr 为 29.22%，仅按校正 P 值排序为 25.54%。"></p>
+<figcaption>每种方法展示十个条目，比较 34 个小鼠表达签名中留出基因的平均召回率。</figcaption>
+</figure>
+</div>
+</div>
+<p><a href="assets/benchmarks/go-display-budget.pdf">PDF</a></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>选择策略</th>
+<th style="text-align: right;">留出基因召回率</th>
+<th style="text-align: right;">条目并集平均基因数</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Genekitr</td>
+<td style="text-align: right;"><strong>29.22%</strong></td>
+<td style="text-align: right;">1,510</td>
+</tr>
+<tr class="even">
+<td>Genekitr（保护模式）</td>
+<td style="text-align: right;">25.87%</td>
+<td style="text-align: right;">1,135</td>
+</tr>
+<tr class="odd">
+<td>GOSemSim + rrvgo 规则</td>
+<td style="text-align: right;">29.65%</td>
+<td style="text-align: right;">1,499</td>
+</tr>
+<tr class="even">
+<td>simplifyEnrichment binary cut</td>
+<td style="text-align: right;">27.49%</td>
+<td style="text-align: right;">1,463</td>
+</tr>
+<tr class="odd">
+<td>aPEAR 层次聚类</td>
+<td style="text-align: right;">28.01%</td>
+<td style="text-align: right;">1,465</td>
+</tr>
+<tr class="even">
+<td>WebGestaltR 加权集合覆盖</td>
+<td style="text-align: right;">34.73%</td>
+<td style="text-align: right;">2,011</td>
+</tr>
+<tr class="odd">
+<td>仅按校正 P 值</td>
+<td style="text-align: right;">25.54%</td>
+<td style="text-align: right;">1,144</td>
+</tr>
+</tbody>
+</table>
+<p>与仅按校正 P 值相比，Genekitr 多找回 3.68 个百分点的留出基因（配对 95% 区间 1.39–6.00）。加权集合覆盖找回的基因更多，覆盖的成员并集也最大。若通过事后计算将候选基因数量拉平，Genekitr 的期望召回率会低于仅按校正 P 值的策略。因此，这一覆盖优势仅适用于十个条目的展示预算。<a href="assets/benchmarks/go-display-budget.csv">召回率、条目成员计数与选择耗时（CSV）</a> · <a href="./enrichment.html#reduce-go-redundancy">精简 GO 条目</a></p>
+</section>
+<section id="recover-the-original-term-after-simplification" class="level3">
+<h3 class="anchored" data-anchor-id="recover-the-original-term-after-simplification">精简后找回原始条目</h3>
+<p>在 92 个包含预定义响应条目的小鼠免疫刺激表达签名 中，无论采用默认分组还是保护分组，<code>viewGO()</code> 都在 92 例中的 92 例找回了原始 ID、统计量和命中基因。另有 130 个非空输入中不存在该预定义标签，两种模式对这些标签均未返回匹配。在 91 个较长的表达签名 中，在补充代表条目之前，精确目标条目出现在前十个代表条目中的情况为：默认输出 9 例，保护输出 35 例。该比较针对已发表的 GSE202186 表达签名，考察的是已知条目查询与展示选择。<a href="./enrichment.html#find-a-go-term-after-simplification">查找原始条目</a> · <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE202186">GSE202186</a></p>
+</section>
+</section>
+<section id="ora-gsea-and-plot-reuse" class="level2">
+<h2 class="anchored" data-anchor-id="ora-gsea-and-plot-reuse">ORA、GSEA 与绘图复用</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>匹配输入下的测试</th>
+<th>观察到的一致性</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>genORA()</code> 对比 clusterProfiler <code>enricher()</code>，开发版 1.3.0.9043</td>
+<td>三个输入中共 569 个含命中基因的条目，在命中基因、原始 P 值、BH 校正 P 值和 q 值上均一致。</td>
+</tr>
+<tr class="even">
+<td><code>genGSEA()</code> 对比直接调用 fgsea 1.38.0，multilevel 设置相同</td>
+<td>三个输入中全部 1,544 个可估计的统计行和 766 个报告的 核心富集 基因集均一致。</td>
+</tr>
+<tr class="odd">
+<td><code>genGSEA()</code> 对比 clusterProfiler 4.20.0 GSEA</td>
+<td>在 1,543 个可比行中，NES 方向和 核心富集 成员全部一致。其中 1,522 行在 BH 0.05 显著性判定上一致。</td>
+</tr>
+<tr class="even">
+<td>Genekitr 2.0.0 正式版复跑，冻结 Reactome 输入</td>
+<td>492 个 ORA 行与 <code>enricher()</code> 一致。全部 1,436 个 GSEA 统计行和 704 个报告的 核心富集 基因集与匹配的直接 fgsea 运行结果一致。</td>
+</tr>
+</tbody>
+</table>
+<p>三个输入分别为来自 GSE162170 的两个胎脑排序列表，以及一个冻结的人 Reactome 2026.2.Hs 示例（含 18,591 个已排序的 Entrez ID）。ORA 使用相同的背景和基因集、排序前 200 个 ID，基因集大小为 10–500。直接 fgsea 使用随机种子 1、单个 worker、1,000 次简单置换（用于 multilevel 估计）以及 epsilon 1e-10。clusterProfiler 的 GSEA 路线使用其自身的 multilevel 实现。<a href="assets/benchmarks/enrichment-agreement.csv">各数据集的开发版一致性结果（CSV）</a> · <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162170">GSE162170</a></p>
+<p>在 Reactome 示例中，将相同的三条通路绘制为 PDF：Genekitr 复用已保存的拟合结果时中位耗时为 <strong>0.675 s</strong>，而先重新运行 fgsea 拟合再绘图的路线为 <strong>6.495 s</strong>。富集拟合本身耗时相近：Genekitr 为 <strong>5.738 s</strong>，直接 fgsea 为 <strong>5.858 s</strong>。这些计时来自 arm64 macOS 上的开发版构建 1.3.0.9043（历史评测）。<a href="./enrichment.html">富集分析流程</a> · <a href="./linked-figures.html">复用分析结果的图形</a></p>
+</section>
+<section id="single-cell-pseudobulk" class="level2">
+<h2 class="anchored" data-anchor-id="single-cell-pseudobulk">单细胞伪批量（pseudobulk） 分析</h2>
+<p><code>cellDE(compare = TRUE)</code> 开发版检查（1.3.0.9033，历史评测）在共享的供体设计和预过滤条件下，比较了 edgeR 4.10.7、limma-voom 3.68.5 和 DESeq2 1.52.0。各方法自身的参考检查覆盖了人 Kang PBMC 中的 10,261 个“基因 × 细胞类型”行，以及一个小鼠 Crowell 数据集中的 27,130 行。小鼠结果中有 17 个 DESeq2 P 值不可用。<code>cellDE()</code> 保留每种方法的效应量和校正 P 值，并按细胞类型记录拟合问题。<a href="./input-diagnostics.html#from-a-single-cell-de-table-to-pathway-evidence">单细胞分析流程</a> · <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96583">Kang PBMC 研究</a></p>
+</section>
+<section id="benchmark-sources" class="level2">
+<h2 class="anchored" data-anchor-id="benchmark-sources">评测数据来源</h2>
+<ul>
+<li>混合 ID 挑战集使用了 <a href="https://www.genenames.org/">HGNC</a> 和 <a href="https://www.informatics.jax.org/">Mouse Genome Informatics</a>（MGI）的标签。特征层面的检查使用了 <a href="https://cf.10xgenomics.com/samples/cell-exp/3.0.0/pbmc_1k_v3/pbmc_1k_v3_filtered_feature_bc_matrix.tar.gz">10x 人 PBMC 1k v3</a>、<a href="https://cf.10xgenomics.com/samples/cell-exp/3.0.0/neuron_1k_v3/neuron_1k_v3_filtered_feature_bc_matrix.tar.gz">10x 小鼠 Neuron 1k v3</a> 以及 Ensembl 116 交叉引用。本地工具文档见 <a href="https://bioconductor.org/packages/AnnotationDbi/">AnnotationDbi</a> 和 <a href="https://bioconductor.org/packages/clusterProfiler/">clusterProfiler</a>。</li>
+<li>Resnik 输入条目来自 <a href="https://cf.10xgenomics.com/samples/cell-exp/1.1.0/pbmc3k/pbmc3k_filtered_gene_bc_matrices.tar.gz">10x PBMC3k</a> 和 <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE288486">GSE288486</a>。方法参考见 <a href="https://bioconductor.org/packages/GOSemSim/">GOSemSim</a> 和 <a href="https://bioconductor.org/packages/rrvgo/">rrvgo</a>。十条目对比使用了 <a href="https://www.gsea-msigdb.org/gsea/msigdb/mouse/collections.jsp">MSigDB 小鼠表达签名</a> 和 <a href="https://bioconductor.org/packages/GO.db/">GO.db</a>。</li>
+<li>排序富集分析使用了 <a href="https://bioconductor.org/packages/fgsea/">fgsea</a> 和冻结的 <a href="https://reactome.org/">Reactome</a> 集合。上述参考资料说明的是底层数据和工具。本页中的数值比较均为 Genekitr 项目自行开展的评测。</li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "已复制");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "已复制");
+        tooltip = new bootstrap.Tooltip(button,
+          { trigger: "manual",
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/reedliu\.github\.io\/genekitr\/zh\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config);
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined;
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              }
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            }
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

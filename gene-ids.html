@@ -112,6 +112,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     "search-label": "Search"
   }
 }</script>
+<link rel="canonical" href="https://reedliu.github.io/genekitr/gene-ids.html">
+<link rel="alternate" hreflang="en" href="https://reedliu.github.io/genekitr/gene-ids.html">
+<link rel="alternate" hreflang="zh" href="https://reedliu.github.io/genekitr/zh/gene-ids.html">
 
 
 <link rel="stylesheet" href="guide.css">
@@ -470,6 +473,34 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
+<nav class="guide-language" aria-label="Language">
+<span aria-current="true">English</span>
+<a href="zh/gene-ids.html" hreflang="zh" lang="zh" rel="alternate">简体中文</a>
+</nav>
+<script>
+(function () {
+  const switcher = document.querySelector('.guide-language');
+  const link = switcher.querySelector('a');
+  const position = document.createComment('language switch position');
+  switcher.before(position);
+  const compact = window.matchMedia('(max-width: 991.98px)');
+  function placeSwitcher() {
+    const search = document.querySelector('.quarto-secondary-nav .quarto-search-button');
+    const menu = document.querySelector('#quarto-sidebar .sidebar-menu-container');
+    switcher.classList.toggle('in-mobile-header', compact.matches && !!search);
+    switcher.classList.toggle('in-sidebar', !compact.matches && !!menu);
+    if (compact.matches && search) search.before(switcher);
+    else if (!compact.matches && menu) menu.before(switcher);
+    else position.after(switcher);
+  }
+  function keepSection() { link.hash = window.location.hash; }
+  keepSection();
+  placeSwitcher();
+  compact.addEventListener('change', placeSwitcher);
+  window.addEventListener('hashchange', keepSection);
+  link.addEventListener('click', keepSection);
+})();
+</script>
 <p><span id="geninfo"></span></p>
 <p>Use <code>transId()</code> to convert IDs, <code>genInfo()</code> to inspect a gene record, and <code>auditId()</code> to review mapping decisions against a fixed reference.</p>
 <p>See the <a href="./benchmarks.html#gene-identifier-conversion">identifier conversion benchmark</a> for the mixed ID challenge, the human and mouse 10x feature results, and lookup timing.</p>

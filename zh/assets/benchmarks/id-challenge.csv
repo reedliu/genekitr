@@ -1,0 +1,9 @@
+tool,species,correct,reference_n,study
+Genekitr 1.3.0.9071,Human,395,400,1.3.0.9071 comparison
+Genekitr 1.3.0.9071,Mouse,398,400,1.3.0.9071 comparison
+Direct OrgDb / bitr,Human,180,400,1.3.0.9071 comparison
+Direct OrgDb / bitr,Mouse,178,400,1.3.0.9071 comparison
+OrgDb + alias fallback,Human,344,400,1.3.0.9071 comparison
+OrgDb + alias fallback,Mouse,313,400,1.3.0.9071 comparison
+NCBI Gene local lookup,Human,343,400,1.3.0.9071 comparison
+NCBI Gene local lookup,Mouse,313,400,1.3.0.9071 comparison

@@ -77,6 +77,9 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<link rel="canonical" href="https://reedliu.github.io/genekitr/reference.html">
+<link rel="alternate" hreflang="en" href="https://reedliu.github.io/genekitr/reference.html">
+<link rel="alternate" hreflang="zh" href="https://reedliu.github.io/genekitr/zh/reference.html">
 
 
 <link rel="stylesheet" href="guide.css">
@@ -425,6 +428,34 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
+<nav class="guide-language" aria-label="Language">
+<span aria-current="true">English</span>
+<a href="zh/reference.html" hreflang="zh" lang="zh" rel="alternate">简体中文</a>
+</nav>
+<script>
+(function () {
+  const switcher = document.querySelector('.guide-language');
+  const link = switcher.querySelector('a');
+  const position = document.createComment('language switch position');
+  switcher.before(position);
+  const compact = window.matchMedia('(max-width: 991.98px)');
+  function placeSwitcher() {
+    const search = document.querySelector('.quarto-secondary-nav .quarto-search-button');
+    const menu = document.querySelector('#quarto-sidebar .sidebar-menu-container');
+    switcher.classList.toggle('in-mobile-header', compact.matches && !!search);
+    switcher.classList.toggle('in-sidebar', !compact.matches && !!menu);
+    if (compact.matches && search) search.before(switcher);
+    else if (!compact.matches && menu) menu.before(switcher);
+    else position.after(switcher);
+  }
+  function keepSection() { link.hash = window.location.hash; }
+  keepSection();
+  placeSwitcher();
+  compact.addEventListener('change', placeSwitcher);
+  window.addEventListener('hashchange', keepSection);
+  link.addEventListener('click', keepSection);
+})();
+</script>
 <p>Find an R function by its name, or search for a task in the sidebar. Each entry includes the usage, arguments and examples shipped with the package.</p>
 <p><a href="#functions-a">A</a> · <a href="#functions-c">C</a> · <a href="#functions-d">D</a> · <a href="#functions-e">E</a> · <a href="#functions-g">G</a> · <a href="#functions-i">I</a> · <a href="#functions-l">L</a> · <a href="#functions-m">M</a> · <a href="#functions-p">P</a> · <a href="#functions-r">R</a> · <a href="#functions-s">S</a> · <a href="#functions-t">T</a> · <a href="#functions-v">V</a></p>
 <p><span id="functions-a"></span></p>

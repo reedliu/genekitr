@@ -112,6 +112,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     "search-label": "Search"
   }
 }</script>
+<link rel="canonical" href="https://reedliu.github.io/genekitr/linked-figures.html">
+<link rel="alternate" hreflang="en" href="https://reedliu.github.io/genekitr/linked-figures.html">
+<link rel="alternate" hreflang="zh" href="https://reedliu.github.io/genekitr/zh/linked-figures.html">
 
 
 <link rel="stylesheet" href="guide.css">
@@ -462,6 +465,34 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
+<nav class="guide-language" aria-label="Language">
+<span aria-current="true">English</span>
+<a href="zh/linked-figures.html" hreflang="zh" lang="zh" rel="alternate">简体中文</a>
+</nav>
+<script>
+(function () {
+  const switcher = document.querySelector('.guide-language');
+  const link = switcher.querySelector('a');
+  const position = document.createComment('language switch position');
+  switcher.before(position);
+  const compact = window.matchMedia('(max-width: 991.98px)');
+  function placeSwitcher() {
+    const search = document.querySelector('.quarto-secondary-nav .quarto-search-button');
+    const menu = document.querySelector('#quarto-sidebar .sidebar-menu-container');
+    switcher.classList.toggle('in-mobile-header', compact.matches && !!search);
+    switcher.classList.toggle('in-sidebar', !compact.matches && !!menu);
+    if (compact.matches && search) search.before(switcher);
+    else if (!compact.matches && menu) menu.before(switcher);
+    else position.after(switcher);
+  }
+  function keepSection() { link.hash = window.location.hash; }
+  keepSection();
+  placeSwitcher();
+  compact.addEventListener('change', placeSwitcher);
+  window.addEventListener('hashchange', keepSection);
+  link.addEventListener('click', keepSection);
+})();
+</script>
 <p><code>plotPanel()</code> selects a layout from the result you supply. A GSEA comparison aligns the enrichment curves, ranked hits, and leading-edge measurements. An ORA result can link terms to the genes they share and the molecular values you measured. Expression matrices, survival results, and protein structures each have a layout that keeps related readouts aligned. For pathway reactions and directional volcano panels, see <a href="./pathway-figures.html">pathway figures</a>.</p>
 <p>Inspect <code>attr(p, "plot_data")</code> to recover the plotted values and IDs. Save an editable vector PDF with <code>ggplot2::ggsave("panel.pdf", p, width = 183, height = 115, units = "mm")</code>. Use a height of 125 mm for protein figures.</p>
 <p>The <a href="./benchmarks.html#ora-gsea-and-plot-reuse">enrichment benchmark</a> reports the time to draw GSEA plots from a saved fit and to redraw after refitting.</p>

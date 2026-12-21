@@ -1,0 +1,61 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='540.00pt' height='215.00pt' viewBox='0 0 540.00 215.00'>
+<g class='svglite'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: #FFFFFF;'/>
+<defs>
+  <clipPath id='cpMC4wMHw1NDAuMDB8MC4wMHwyMTUuMDA='>
+    <rect x='0.00' y='0.00' width='540.00' height='215.00' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw1NDAuMDB8MC4wMHwyMTUuMDA=)'>
+<rect x='0.00' y='-0.000000000000057' width='540.00' height='215.00' style='stroke-width: 1.55; stroke: none; fill: #FFFFFF;' />
+</g>
+<defs>
+  <clipPath id='cpOTguNTJ8NTI0LjA2fDQ1LjYwfDE4Ni44OQ=='>
+    <rect x='98.52' y='45.60' width='425.54' height='141.29' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpOTguNTJ8NTI0LjA2fDQ1LjYwfDE4Ni44OQ==)'>
+<polyline points='98.52,186.89 98.52,45.60 ' style='stroke-width: 0.53; stroke: #DBDBDB; stroke-linecap: butt;' />
+<polyline points='204.90,186.89 204.90,45.60 ' style='stroke-width: 0.53; stroke: #DBDBDB; stroke-linecap: butt;' />
+<polyline points='311.29,186.89 311.29,45.60 ' style='stroke-width: 0.53; stroke: #DBDBDB; stroke-linecap: butt;' />
+<polyline points='417.67,186.89 417.67,45.60 ' style='stroke-width: 0.53; stroke: #DBDBDB; stroke-linecap: butt;' />
+<polyline points='524.06,186.89 524.06,45.60 ' style='stroke-width: 0.53; stroke: #DBDBDB; stroke-linecap: butt;' />
+<rect x='98.52' y='69.36' width='425.54' height='29.54' style='stroke-width: 1.55; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #EDEDED;' />
+<rect x='98.52' y='133.58' width='425.54' height='29.54' style='stroke-width: 1.55; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #EDEDED;' />
+<rect x='98.52' y='69.36' width='345.75' height='29.54' style='stroke-width: 1.55; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #2F4B66;' />
+<rect x='98.52' y='133.58' width='397.17' height='29.54' style='stroke-width: 1.55; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #2F4B66;' />
+<text x='111.28' y='89.86' style='font-size: 16.00px;fill: #FFFFFF; font-family: "Arial";' textLength='57.77px' lengthAdjust='spacingAndGlyphs'>39 of 48</text>
+<text x='111.28' y='154.08' style='font-size: 16.00px;fill: #FFFFFF; font-family: "Arial";' textLength='57.77px' lengthAdjust='spacingAndGlyphs'>14 of 15</text>
+</g>
+<g clip-path='url(#cpMC4wMHw1NDAuMDB8MC4wMHwyMTUuMDA=)'>
+<text x='91.35' y='153.73' text-anchor='end' style='font-size: 15.00px;fill: #262626; font-family: "Arial";' textLength='75.86px' lengthAdjust='spacingAndGlyphs'>BioProjects</text>
+<text x='91.35' y='89.50' text-anchor='end' style='font-size: 15.00px;fill: #262626; font-family: "Arial";' textLength='83.38px' lengthAdjust='spacingAndGlyphs'>Experiments</text>
+<text x='98.52' y='204.09' text-anchor='middle' style='font-size: 14.00px;fill: #666666; font-family: "Arial";' textLength='20.23px' lengthAdjust='spacingAndGlyphs'>0%</text>
+<text x='204.90' y='204.09' text-anchor='middle' style='font-size: 14.00px;fill: #666666; font-family: "Arial";' textLength='28.02px' lengthAdjust='spacingAndGlyphs'>25%</text>
+<text x='311.29' y='204.09' text-anchor='middle' style='font-size: 14.00px;fill: #666666; font-family: "Arial";' textLength='28.02px' lengthAdjust='spacingAndGlyphs'>50%</text>
+<text x='417.67' y='204.09' text-anchor='middle' style='font-size: 14.00px;fill: #666666; font-family: "Arial";' textLength='28.02px' lengthAdjust='spacingAndGlyphs'>75%</text>
+<text x='524.06' y='204.09' text-anchor='middle' style='font-size: 14.00px;fill: #666666; font-family: "Arial";' textLength='35.80px' lengthAdjust='spacingAndGlyphs'>100%</text>
+<text x='7.97' y='36.46' style='font-size: 15.00px;fill: #4D4D4D; font-family: "Arial";' textLength='266.02px' lengthAdjust='spacingAndGlyphs'>ChIP-Atlas records with a reported peak</text>
+<text x='7.97' y='20.15' style='font-size: 17.00px; font-weight: bold;fill: #1A1A1A; font-family: "Arial";' textLength='313.97px' lengthAdjust='spacingAndGlyphs'>TP53 binding near CDKN1A in HCT 116</text>
+</g>
+</g>
+</svg>

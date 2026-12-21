@@ -112,6 +112,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     "search-label": "Search"
   }
 }</script>
+<link rel="canonical" href="https://reedliu.github.io/genekitr/enrichment.html">
+<link rel="alternate" hreflang="en" href="https://reedliu.github.io/genekitr/enrichment.html">
+<link rel="alternate" hreflang="zh" href="https://reedliu.github.io/genekitr/zh/enrichment.html">
 
 
 <link rel="stylesheet" href="guide.css">
@@ -472,6 +475,34 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
+<nav class="guide-language" aria-label="Language">
+<span aria-current="true">English</span>
+<a href="zh/enrichment.html" hreflang="zh" lang="zh" rel="alternate">简体中文</a>
+</nav>
+<script>
+(function () {
+  const switcher = document.querySelector('.guide-language');
+  const link = switcher.querySelector('a');
+  const position = document.createComment('language switch position');
+  switcher.before(position);
+  const compact = window.matchMedia('(max-width: 991.98px)');
+  function placeSwitcher() {
+    const search = document.querySelector('.quarto-secondary-nav .quarto-search-button');
+    const menu = document.querySelector('#quarto-sidebar .sidebar-menu-container');
+    switcher.classList.toggle('in-mobile-header', compact.matches && !!search);
+    switcher.classList.toggle('in-sidebar', !compact.matches && !!menu);
+    if (compact.matches && search) search.before(switcher);
+    else if (!compact.matches && menu) menu.before(switcher);
+    else position.after(switcher);
+  }
+  function keepSection() { link.hash = window.location.hash; }
+  keepSection();
+  placeSwitcher();
+  compact.addEventListener('change', placeSwitcher);
+  window.addEventListener('hashchange', keepSection);
+  link.addEventListener('click', keepSection);
+})();
+</script>
 <p>The <a href="./quick-start.html#quick-start">Quick start</a> runs a small offline ORA. For your own data, choose the workflow that matches the input.</p>
 <p>See the <a href="./benchmarks.html#ora-gsea-and-plot-reuse">ORA and GSEA benchmark</a> for agreement with clusterProfiler and direct fgsea and for the cost of redrawing a saved result.</p>
 <table class="caption-top table">
