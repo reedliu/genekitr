@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Basic and Pro workflows – Genekitr User Guide</title>
+<title>Workflows and data sources – Genekitr User Guide</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -288,7 +288,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./workflows.html">Pro</a></li><li class="breadcrumb-item"><a href="./workflows.html">Workflow guide</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./workflows.html">Pro</a></li><li class="breadcrumb-item"><a href="./workflows.html">Workflows &amp; sources</a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -366,7 +366,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./workflows.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">Workflow guide</span></a>
+ <span class="menu-text">Workflows &amp; sources</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -408,7 +408,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./linked-figures.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Linked figures</span></a>
+ <span class="menu-text">Linked figure gallery</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -437,6 +437,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul class="collapse">
   <li><a href="#workflows" id="toc-workflows" class="nav-link active" data-scroll-target="#workflows">Workflows</a></li>
   <li><a href="#compare-two-groups-offline" id="toc-compare-two-groups-offline" class="nav-link" data-scroll-target="#compare-two-groups-offline">Compare two groups offline</a></li>
+  <li><a href="#connect-a-result-to-its-evidence" id="toc-connect-a-result-to-its-evidence" class="nav-link" data-scroll-target="#connect-a-result-to-its-evidence">Connect a result to its evidence</a></li>
+  <li><a href="#data-sources" id="toc-data-sources" class="nav-link" data-scroll-target="#data-sources">Data sources</a></li>
+  <li><a href="#build-a-figure-that-shows-the-underlying-data" id="toc-build-a-figure-that-shows-the-underlying-data" class="nav-link" data-scroll-target="#build-a-figure-that-shows-the-underlying-data">Build a figure that shows the underlying data</a></li>
+  <li><a href="#save-and-review-your-analysis" id="toc-save-and-review-your-analysis" class="nav-link" data-scroll-target="#save-and-review-your-analysis">Save and review your analysis</a></li>
   </ul>
 </nav>
     </div>
@@ -444,9 +448,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <main class="content" id="quarto-document-content">
 
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./workflows.html">Pro</a></li><li class="breadcrumb-item"><a href="./workflows.html">Workflow guide</a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./workflows.html">Pro</a></li><li class="breadcrumb-item"><a href="./workflows.html">Workflows &amp; sources</a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title">Basic and Pro workflows</h1>
+<h1 class="title">Workflows and data sources</h1>
 </div>
 
 
@@ -463,10 +467,40 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>Start with <a href="./quick-start.html#install">installation</a> and the <a href="./quick-start.html#quick-start">offline quick start</a>. See the <a href="https://github.com/reedliu/genekitr/releases/tag/v2.0.0">2.0.0 release notes</a> when upgrading from 1.x. Use <code>help("genekitr")</code> in R for the task index or <code>help(package = "genekitr")</code> for the full function reference.</p>
+<p>Choose a route based on the data you have. Start with the <a href="./quick-start.html#quick-start">offline quick start</a> or <a href="./quick-start.html#install">install Genekitr 2.0.0</a>.</p>
 <section id="workflows" class="level2">
 <h2 class="anchored" data-anchor-id="workflows">Workflows</h2>
-<p>Start with Basic for a lookup, one enrichment analysis or a standard figure. Use Pro to check which inputs were used, compare analyses, or review evidence from several sources. Both use the same installation.</p>
+<p>Start with Basic for a lookup, one enrichment analysis or a standard figure. Use Pro to check which inputs were used, compare analyses, or review evidence from several sources.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Your starting point</th>
+<th>What you can produce</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A gene list or full ranked statistic</td>
+<td>An ID and input audit, ORA or GSEA results, GO groups with original terms and extra hits, or a contrast-by-pathway comparison. <a href="./enrichment.html">Enrichment</a></td>
+</tr>
+<tr class="even">
+<td>Single-cell counts or a complete DE table</td>
+<td>Sample-level pseudobulk and cell-type DE, or enrichment directly from the DE table. Keep the pathway hits connected to their original contrasts and tested genes. <a href="./input-diagnostics.html#from-a-single-cell-de-table-to-pathway-evidence">Single-cell evidence</a></td>
+</tr>
+<tr class="odd">
+<td>Normalized RNA or protein by sample</td>
+<td>A pathway-by-sample score matrix, measured gene coverage and paired score differences when samples have a pairing key. <a href="./pathway-scores.html">GSVA and ssGSEA</a></td>
+</tr>
+<tr class="even">
+<td>A gene, variant, or regulatory region</td>
+<td>Source-linked expression and assay summaries, variant annotations, a protein model with mapped sites, or nearby and contact-linked candidate genes. <a href="./gene-evidence.html">Gene evidence</a> · <a href="./variants.html">Variants and structure</a></td>
+</tr>
+<tr class="odd">
+<td>A public study or cohort code</td>
+<td>Matched assays where the source shares sample IDs, or study-by-study effects and coverage for a candidate gene. <a href="./gene-evidence.html#check-cross-assay-coverage-for-a-gene">Same-sample assays</a> · <a href="./candidate-priority.html">Paired GEO cohorts</a></td>
+</tr>
+</tbody>
+</table>
 <section id="basic-workflows" class="level3">
 <h3 class="anchored" data-anchor-id="basic-workflows">Basic workflows</h3>
 <table class="caption-top table">
@@ -527,7 +561,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>Use <code>pathwayScore()</code> for GSVA or ssGSEA scores, then review coverage and plot contrasts with <code>plotPathwayScore()</code>. <a href="./pathway-scores.html">Pathway scores</a></td>
 </tr>
 <tr class="even">
-<td>Which public datasets support a candidate?</td>
+<td>Which public datasets measure a candidate?</td>
 <td>Use <code>genContext()</code> to review source-level evidence and assay coverage. Use <code>genCohort()</code> or <code>genPrioritize()</code> to inspect paired tumor studies and assess sensitivity to cohort exclusions. <a href="./gene-evidence.html">Gene context</a> · <a href="./candidate-priority.html">Paired cohort evidence</a></td>
 </tr>
 <tr class="odd">
@@ -662,10 +696,86 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <p><a href="assets/pro-comparison.pdf">Download the vector figure (PDF)</a></p>
 <p>Use <code>fit$results</code> to review term-level statistics and <code>fit$comparison</code> to inspect changes in term calls and contributing genes. To test whether the groups differ, fit a direct group-level test. <a href="./enrichment.html">Enrichment guide</a></p>
-<p>For natural-language analysis and PubMed searches, use <a href="https://github.com/reedliu/genekitrAgent">genekitrAgent</a>.</p>
-
-
 </section>
+</section>
+<section id="connect-a-result-to-its-evidence" class="level2">
+<h2 class="anchored" data-anchor-id="connect-a-result-to-its-evidence">Connect a result to its evidence</h2>
+<section id="from-an-enriched-term-to-the-measured-genes" class="level3">
+<h3 class="anchored" data-anchor-id="from-an-enriched-term-to-the-measured-genes">From an enriched term to the measured genes</h3>
+<p>Keep the original analysis IDs. <code>pathwayGenes()</code> reports the membership and contribution for a term. <code>viewGO()</code> traces a GO representative to the original terms and their extra hits. After <code>cellEnrich()</code>, the driver table and row audit let you find the original cell type, contrast, and DE row for a selected gene. Use that gene to follow up expression, protein or regulatory evidence. <a href="./enrichment.html">Enrichment</a> · <a href="./input-diagnostics.html#from-a-single-cell-de-table-to-pathway-evidence">Cell-type drivers</a></p>
+</section>
+<section id="compare-measurements-within-a-cohort" class="level3">
+<h3 class="anchored" data-anchor-id="compare-measurements-within-a-cohort">Compare measurements within a cohort</h3>
+<p>For a supported CPTAC study, <code>genProt(rna = TRUE)</code> returns protein and RNA measured on the same samples. Use the complete RNA–protein pairs for <code>genCor()</code>. For TCGA PanCancer Atlas, <code>genMut()</code> can align mutation status with RNA expression, HM450 methylation, and GISTIC copy number where those columns are available. Check the measurement unit, sample type, and number of measured pairs before comparing. Use other atlases as separate lines of evidence, each with its own cohort and unit. <a href="./gene-evidence.html#compare-rna-and-protein-in-the-same-samples">Worked RNA–protein example</a> · <a href="./gene-evidence.html#check-cross-assay-coverage-for-a-gene">Assay coverage</a></p>
+</section>
+<section id="check-whether-a-finding-recurs-across-studies" class="level3">
+<h3 class="anchored" data-anchor-id="check-whether-a-finding-recurs-across-studies">Check whether a finding recurs across studies</h3>
+<p>The packaged GEO panel has 18 paired studies across six tissues. Use <code>genCohort()</code> to inspect per-study tumor-minus-non-tumor effects and <code>genPrioritize()</code> to review coverage, direction and sensitivity to an excluded study. For UAP1L1 in stomach tissue, all four point estimates are positive and two have a within-study adjusted P below 0.05. <a href="./candidate-priority.html">Worked cohort example and figure</a></p>
+</section>
+</section>
+<section id="data-sources" class="level2">
+<h2 class="anchored" data-anchor-id="data-sources">Data sources</h2>
+<p>Use <code>listStudies()</code> and <code>listBiosamples()</code> to find the labels accepted by the source you want to query. For example, this lists the available CPTAC study codes and their cBioPortal identifiers.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(genekitr)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">listStudies</span>(<span class="at">source =</span> <span class="st">"cptac"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><strong>Gene identifiers and annotation.</strong> NCBI Gene history, Ensembl gene IDs, UniProt accessions and aliases, with row-level mapping decisions. <a href="./gene-ids.html">Gene identifiers</a></li>
+<li><strong>Pathway collections.</strong> Read a collection from geneset or supply your own gene-to-term mapping. Use Wang similarity for GO terms from species without an OrgDb. <a href="./enrichment.html#go-analysis-without-a-species-orgdb">Custom GO and gene sets</a></li>
+<li><strong>Tissue and developmental expression.</strong> GTEx tissue medians, BrainSpan developmental expression, Allen mouse brain data and Human Protein Atlas immune expression in their reported units. <a href="./gene-evidence.html#compare-evidence-sources">Public gene expression</a></li>
+<li><strong>Cancer RNA, protein and DNA assays.</strong> TCGA via cBioPortal and UCSC Xena, matched CPTAC RNA and protein, and HPA protein atlases. In TCGA, use available mutation, RNA, methylation and copy-number measurements from the same sample. <a href="./gene-evidence.html#check-cross-assay-coverage-for-a-gene">Cross-assay coverage</a></li>
+<li><strong>Paired tumor and non-tumor expression.</strong> Public GEO studies with one effect per measured gene and study, sample-pair counts and coverage. <a href="./candidate-priority.html">Paired cohorts</a></li>
+<li><strong>GWAS and molecular QTLs.</strong> GWAS Catalog associations, human GTEx and mouse GeneNetwork QTLs, and colocalization estimates reported by Open Targets. Use <code>genGwas()</code>, <code>genQtl()</code> and <code>genColoc()</code>.</li>
+<li><strong>Phenotypes, drugs and trials.</strong> UK Biobank and FinnGen phenotype associations by rsID, Open Targets gene–disease and target–drug records, and registered trial outcomes by NCT number. <a href="./variants.html#does-a-clinical-record-refer-to-the-same-allele">Phenotypes and trial records</a></li>
+<li><strong>Variants, proteins and interactions.</strong> Ensembl VEP and ClinVar allele records, UniProt features, InterPro domains, AlphaFold predictions, PDB mappings, and interaction evidence from IntAct and BioGRID. <a href="./variants.html">Variants and structure</a> · <code>genPPI()</code></li>
+<li><strong>Regulation and genomic context.</strong> ChIP-Atlas binding, KnockTF and GPSAdb perturbations, and candidate-linked regions with genome assembly recorded. <a href="./regulation.html#genbind">Binding and regulation</a> · <code>genReg()</code>, <code>genRegion()</code>, <code>genLink()</code></li>
+</ul>
+<p><code>genContext()</code> records the dataset, lookup status, unit and retrieval details for the atlases it queries. When you pass in variant, protein, regulatory or single-cell results, it keeps the corresponding detail tables. Use matching sample IDs for comparisons within a study and review scope, coverage and direction across studies.</p>
+</section>
+<section id="build-a-figure-that-shows-the-underlying-data" class="level2">
+<h2 class="anchored" data-anchor-id="build-a-figure-that-shows-the-underlying-data">Build a figure that shows the underlying data</h2>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Research question</th>
+<th>Figure and input</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Which genes drive interferon enrichment across groups?</td>
+<td><code>plotPanel()</code> aligns cross-group GSEA curves, hit locations and leading-edge values from the saved comparison. <a href="./linked-figures.html#is-enrichment-consistent-across-groups">Interferon response case</a></td>
+</tr>
+<tr class="even">
+<td>Which selected genes contribute to more than one term?</td>
+<td><code>plotPanel()</code> links ORA terms to overlapping genes and values from the original input matrix. <a href="./linked-figures.html#which-genes-contribute-to-several-terms">Linked ORA figure</a></td>
+</tr>
+<tr class="odd">
+<td>Where do enzyme transcripts change across contrasts?</td>
+<td><code>plotPathway()</code> aligns log2 fold changes to reactions. <code>plotVolcano()</code> can show directional enrichment alongside DE results from the same contrast. <a href="./pathway-figures.html">Pathway maps and volcano plots</a></td>
+</tr>
+<tr class="even">
+<td>Do samples separate, and how does a gene relate to outcomes?</td>
+<td><code>plotPanel()</code> shows PCA with sample correlations, or a single-gene survival analysis with risk counts and a Cox estimate. <a href="./linked-figures.html">PCA and survival panels</a></td>
+</tr>
+<tr class="odd">
+<td>Where do substitutions fall on a protein?</td>
+<td><code>plotStructure()</code> or <code>plotPanel()</code> connects a protein sequence, confidence, annotated sites and domains to the available structural evidence. <a href="./linked-figures.html#where-are-the-annotated-substitutions">Protein evidence panel</a></td>
+</tr>
+</tbody>
+</table>
+<p>The linked figure guides show R calls and their results together. Inspect <code>attr(p, "plot_data")</code> where documented to see the source rows, selected IDs, and intermediate values used in a figure. Save the ggplot-based panels with <code>ggplot2::ggsave()</code>. <a href="./linked-figures.html">Figure gallery</a></p>
+</section>
+<section id="save-and-review-your-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="save-and-review-your-analysis">Save and review your analysis</h2>
+<ul>
+<li>Check ambiguity and retained input rows with <code>auditId()</code>, effective coverage with <code>checkEnrich()</code>, and measured pathway members with <code>pathwayScore()</code> before interpreting a result.</li>
+<li>Use <code>exportXlsx()</code> for review workbooks. A <code>genContext()</code> workbook includes mapping and evidence, source metadata and available detail tables.</li>
+<li>Use <code>exportEnrich()</code> for grouped ORA, grouped GSEA and <code>cellEnrich()</code>. Its archive includes tabular outputs, the saved analysis inputs and settings, a software manifest and a replay script.</li>
+<li>Inspect <code>genContext()</code>’s <code>problems</code> table for unavailable sources and use <code>retryContext()</code> to retry those atlas and PubMed requests.</li>
+</ul>
+<p>Annotation and some public data are cached on first use. Workflow-specific dependencies are listed beside their examples. For upgrades see the <a href="https://github.com/reedliu/genekitr/releases/tag/v2.0.0#upgrading-from-1x">2.0.0 release notes</a>. Use <code>help("genekitr")</code> for the workflow index or <code>help(package = "genekitr")</code> for the installed reference. For natural-language analysis and PubMed search, see the <a href="https://github.com/reedliu/genekitrAgent">genekitrAgent companion package</a>.</p>
+
+
 </section>
 
 </main> <!-- /main -->

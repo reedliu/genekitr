@@ -331,7 +331,7 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./workflows.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Workflow guide</span></a>
+ <span class="menu-text">Workflows &amp; sources</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -373,7 +373,7 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./linked-figures.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Linked figures</span></a>
+ <span class="menu-text">Linked figure gallery</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -395,8 +395,17 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+
+  <ul class="collapse">
+  <li><a href="#start-with-your-data" id="toc-start-with-your-data" class="nav-link active" data-scroll-target="#start-with-your-data">Start with your data</a></li>
+  <li><a href="#read-the-evidence-in-a-figure" id="toc-read-the-evidence-in-a-figure" class="nav-link" data-scroll-target="#read-the-evidence-in-a-figure">Read the evidence in a figure</a></li>
+  <li><a href="#basic-and-pro-in-practice" id="toc-basic-and-pro-in-practice" class="nav-link" data-scroll-target="#basic-and-pro-in-practice">Basic and Pro in practice</a></li>
+  <li><a href="#review-and-share-your-results" id="toc-review-and-share-your-results" class="nav-link" data-scroll-target="#review-and-share-your-results">Review and share your results</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
@@ -411,23 +420,58 @@ ul.task-list li input[type="checkbox"] {
 
 <div class="quarto-title-meta">
 
-    
-  
-    
+
+
+
   </div>
-  
+
 
 
 </header>
 
 
-<p>Genekitr is an R package for looking up gene information, interpreting pathways and reviewing evidence for candidate genes. Start with a lookup or a single analysis, then use the Pro workflows to review assumptions, compare groups or trace results back to their inputs.</p>
+<p>Start with a gene list, a count matrix, a variant, or a public study. Genekitr connects gene annotation, bulk and single-cell RNA analysis, pathway testing, and public molecular evidence in R. Follow a result back to its genes, samples, assays, and sources, then carry the figures and tables into your report.</p>
 <div class="guide-actions">
-<p><a href="./quick-start.html" class="btn btn-primary">Install and run an offline example</a> <a href="./reference.html" class="btn btn-outline-primary">Find a function</a></p>
+<p><a href="./quick-start.html" class="btn btn-primary">Install and run an offline example</a> <a href="./workflows.html#data-sources" class="btn btn-outline-primary">Browse data sources</a></p>
 </div>
+<section id="start-with-your-data" class="level2">
+<h2 class="anchored" data-anchor-id="start-with-your-data">Start with your data</h2>
+<div class="research-grid">
+<section id="a-gene-list-or-a-ranked-statistic" class="level3 research-route">
+<h3 class="anchored" data-anchor-id="a-gene-list-or-a-ranked-statistic">A gene list or a ranked statistic</h3>
+<p>Resolve symbols, aliases and retired IDs. Run ORA against the genes eligible for selection, or run GSEA from ranked statistics. Compare contrasts, group related GO terms, and recover the genes behind each reported term. <a href="./gene-ids.html">Gene identifiers</a> · <a href="./enrichment.html">Pathway enrichment</a></p>
+</section>
+<section id="counts-a-de-table-or-a-sample-matrix" class="level3 research-route">
+<h3 class="anchored" data-anchor-id="counts-a-de-table-or-a-sample-matrix">Counts, a DE table, or a sample matrix</h3>
+<p>Aggregate single-cell counts by biological sample and cell type, run differential expression, and trace pathway hits back to the DE rows. For normalized RNA or protein abundance, score pathways per sample and visualize matched differences. <a href="./input-diagnostics.html#from-a-single-cell-de-table-to-pathway-evidence">Single-cell workflow</a> · <a href="./pathway-scores.html">Pathway scores</a></p>
+</section>
+<section id="a-candidate-gene-or-public-cohort" class="level3 research-route">
+<h3 class="anchored" data-anchor-id="a-candidate-gene-or-public-cohort">A candidate gene or public cohort</h3>
+<p>Look up expression in GTEx, BrainSpan or TCGA, and compare RNA with protein for matched CPTAC samples. Inspect RNA, methylation and copy number alongside mutations in TCGA. Use paired GEO studies to check whether the direction recurs across cohorts. <a href="./gene-evidence.html#compare-rna-and-protein-in-the-same-samples">Matched RNA and protein</a> · <a href="./candidate-priority.html">Paired cohorts</a></p>
+</section>
+<section id="a-variant-locus-or-candidate-regulator" class="level3 research-route">
+<h3 class="anchored" data-anchor-id="a-variant-locus-or-candidate-regulator">A variant, locus, or candidate regulator</h3>
+<p>Trace a human rsID through Ensembl VEP and ClinVar, locate substitutions on a UniProt sequence and AlphaFold model, or look for ChIP-Atlas peaks and perturbation responses near a candidate gene. <a href="./variants.html">Variants and structure</a> · <a href="./regulation.html">Regulatory evidence</a></p>
+</section>
+</div>
+</section>
+<section id="read-the-evidence-in-a-figure" class="level2">
+<h2 class="anchored" data-anchor-id="read-the-evidence-in-a-figure">Read the evidence in a figure</h2>
+<div class="example-figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="assets/evidence-gsea.png" class="img-fluid figure-img" alt="Comparison of interferon-response enrichment with aligned curves, leading-edge hits and an expression matrix across four groups."></p>
+<figcaption>The same figure aligns running enrichment scores, ranked hits and leading-edge expression across cell types after interferon stimulation.</figcaption>
+</figure>
+</div>
+</div>
+<p>Use <code>plotPanel()</code> to align an enrichment result with the gene measurements behind it, place PCA alongside sample correlations, or align protein domains with variants. The resulting ggplot panels are editable in R. Use <code>plotPathway()</code> to place enzyme expression changes on a reaction map, or <code>plotVolcano()</code> to display directional pathway results beside differential expression. <a href="./linked-figures.html">Linked figures and R code</a> · <a href="./pathway-figures.html">Pathway maps and volcano plots</a></p>
+</section>
+<section id="basic-and-pro-in-practice" class="level2">
+<h2 class="anchored" data-anchor-id="basic-and-pro-in-practice">Basic and Pro in practice</h2>
 <div class="workflow-grid">
-<section id="basic" class="level2 workflow-card">
-<h2 class="anchored" data-anchor-id="basic">Basic</h2>
+<section id="basic" class="level3 workflow-card">
+<h3 class="anchored" data-anchor-id="basic">Basic</h3>
 <p>Start with a gene list, a ranked statistic or a public dataset.</p>
 <div class="example-figure">
 <div class="quarto-figure quarto-figure-center">
@@ -444,8 +488,8 @@ ul.task-list li input[type="checkbox"] {
 <li><a href="./quick-start.html#quick-start">Run the offline ORA example</a></li>
 </ul>
 </section>
-<section id="pro" class="level2 workflow-card">
-<h2 class="anchored" data-anchor-id="pro">Pro</h2>
+<section id="pro" class="level3 workflow-card">
+<h3 class="anchored" data-anchor-id="pro">Pro</h3>
 <p>Work with several contrasts, cohorts or sources of evidence.</p>
 <div class="example-figure">
 <div class="quarto-figure quarto-figure-center">
@@ -463,9 +507,13 @@ ul.task-list li input[type="checkbox"] {
 </ul>
 </section>
 </div>
-<p>Basic and Pro are workflows in the same R package. The <a href="./workflows.html">workflow guide</a> gives the expected inputs, functions and results for each path. The <a href="https://reedliu.github.io/geneset/">geneset guide</a> explains how to choose gene-set collections for enrichment.</p>
+</section>
+<section id="review-and-share-your-results" class="level2">
+<h2 class="anchored" data-anchor-id="review-and-share-your-results">Review and share your results</h2>
+<p>Find cohort and tissue labels with <code>listStudies()</code> and <code>listBiosamples()</code>. Check ID mappings, pathway coverage, and assay denominators before interpreting results. Export reviewable tables to Excel with <code>exportXlsx()</code>, or save the inputs, settings, results and replay script from a grouped enrichment run with <code>exportEnrich()</code>. <a href="./workflows.html#save-and-review-your-analysis">Reproducible workflows</a> · <a href="./reference.html">Function reference</a></p>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">

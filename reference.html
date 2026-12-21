@@ -331,7 +331,7 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./workflows.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Workflow guide</span></a>
+ <span class="menu-text">Workflows &amp; sources</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -373,7 +373,7 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./linked-figures.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Linked figures</span></a>
+ <span class="menu-text">Linked figure gallery</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -2564,9 +2564,10 @@ subset(attr(x, "clinical_reports"), drug_id == "CHEMBL5095370")
 
 <h4 class="anchored">Description</h4>
 
-<p>Convert gene identifiers, analyze pathways, and review gene-level evidence
-from public datasets. Use the task index to find a starting function and its
-examples.
+<p>Convert and audit gene identifiers, analyze bulk or single-cell results,
+score pathways by sample, and review candidate evidence across public
+assays and studies. Use the task index to find a starting function and its
+example.
 </p>
 
 
@@ -2615,6 +2616,16 @@ source-linked evidence, <code>genCohort()</code> or
 <code>genPrioritize()</code> for paired cohort evidence, and
 <code>genVariant()</code> or <code>genStructure()</code> for
 variant and protein structure evidence.</p>
+</dd>
+<dt>Compare assays within a study</dt><dd><p>Use <code>listStudies()</code>
+to discover cohort codes, <code>genProt()</code> for matched CPTAC RNA
+and protein, or <code>genMut()</code> to align TCGA mutations with
+available RNA, methylation and copy-number measurements.</p>
+</dd>
+<dt>Follow up a locus or a regulator</dt><dd><p>Use <code>genGwas()</code>,
+<code>genQtl()</code> and <code>genColoc()</code> for reported
+associations, or <code>genBind()</code> and <code>genReg()</code>
+for binding and perturbation evidence.</p>
 </dd>
 <dt>Link evidence in figures</dt><dd><p>Use <code>plotPanel()</code> for linked
 panels and <code>plotPathway()</code> for pathways across genes and samples.</p>
