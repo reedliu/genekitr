@@ -14,7 +14,8 @@ stopifnot(all(file.copy(file.path("docs/site", templates), stage)))
 assets <- file.path(stage, "assets")
 dir.create(assets)
 example_dir <- "docs/site/examples"
-example_files <- file.path(example_dir, c("basic-ora.png", "pro-comparison.png"))
+example_files <- file.path(example_dir, c("basic-ora.png", "basic-ora.pdf",
+                                          "pro-comparison.png", "pro-comparison.pdf"))
 plots <- list.files("docs/v2", pattern = "\\.png$", full.names = TRUE)
 stopifnot(all(file.copy(c("docs/genekitr-hex.png", plots, example_files), assets)))
 
@@ -92,7 +93,8 @@ for (name in names(guides)) {
         "The bars show gene overlap for each group and pathway. The analysis saved by exportEnrich() contains the results, inputs and replay script.",
         "Group A and B overlap T1 by two and one genes, and T2 by zero and one genes, respectively."
       ),
-      "", example_text("pro-results.md"), "",
+      "", "[Download the vector figure (PDF)](assets/pro-comparison.pdf)", "",
+      example_text("pro-results.md"), "",
       '::: {.callout-note collapse="true"}',
       "## Recreate the bar chart", "",
       code_block(example_text("plot-comparison.R")), ":::", ""
@@ -138,13 +140,18 @@ quickstart <- c(
   "", "Expected result", "", example_text("basic-results.md"), "",
   "First pathway contains all three selected genes and Second pathway contains one. The third pathway has zero overlaps. Both displayed rows have adjusted P values above 0.05. The permissive cutoffs keep them visible for this tutorial.",
   "", "### 3. Draw the dot plot", "",
-  code_block(example_text("plot-basic.R")), "",
+  code_block('plotEnrich(ora, plot_type = "dot")'), "",
+  "The styled figure below uses the same result table. Expand the plotting code to recreate its appearance.", "",
   example_figure(
     "basic-ora.png",
-    "Each dot is a pathway. Position shows fold enrichment, size shows the number of hits, and colour shows the adjusted P value.",
+    "Each dot is a pathway. Position shows fold enrichment, size shows the number of hits, and colour shows the adjusted P value. A fold enrichment of 1 marks overlap equal to the background expectation.",
     "First pathway has three hits and fold enrichment 2.5. Second pathway has one hit and fold enrichment about 0.83."
   ),
-  "", "### 4. Export the result to Excel", "",
+  "", "[Download the vector figure (PDF)](assets/basic-ora.pdf)", "",
+  '::: {.callout-note collapse="true"}',
+  "## Recreate the styled dot plot", "",
+  code_block(example_text("plot-basic.R")), ":::", "",
+  "### 4. Export the result to Excel", "",
   code_block(c('output <- file.path(tempdir(), "genekitr-ora.xlsx")',
                "exportXlsx(ora, filename = output)", "output")), "",
   "Open the file at the printed path. Give output a project folder path when you want to keep the file after closing R.",

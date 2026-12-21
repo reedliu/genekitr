@@ -24,6 +24,13 @@ write_table <- function(data, name) {
              file.path(output, name), useBytes = TRUE)
 }
 
+save_figure <- function(plot, stem) {
+  ggplot2::ggsave(file.path(output, paste0(stem, ".png")), plot,
+                  width = 180, height = 105, units = "mm", dpi = 320, bg = "white")
+  ggplot2::ggsave(file.path(output, paste0(stem, ".pdf")), plot,
+                  width = 180, height = 105, units = "mm", device = grDevices::cairo_pdf)
+}
+
 basic <- run_example("README.md", "## Quick start")
 stopifnot(identical(basic$ora$ID, c("Top", "Also")), all(basic$ora$Count == c(3L, 1L)),
           file.exists(file.path(tempdir(), "ora.xlsx")))
@@ -34,14 +41,12 @@ write_table(data.frame(
   check.names = FALSE
 ), "basic-results.md")
 basic_plot <- source(file.path(output, "plot-basic.R"), local = basic)$value
-ggplot2::ggsave(file.path(output, "basic-ora.png"), basic_plot,
-                 width = 7.2, height = 4.1, dpi = 160, bg = "white")
+save_figure(basic_plot, "basic-ora")
 
 pro <- run_example("docs/v2/README.md", "### Compare two groups offline")
 stopifnot(nrow(pro$fit$results) == 4L, identical(pro$fit$results$overlap, c(2L, 0L, 1L, 1L)))
 pro_plot <- source(file.path(output, "plot-comparison.R"), local = pro)$value
-ggplot2::ggsave(file.path(output, "pro-comparison.png"), pro_plot,
-                 width = 7.2, height = 4.1, dpi = 160, bg = "white")
+save_figure(pro_plot, "pro-comparison")
 write_table(data.frame(
   "Group" = pro$fit$results$group,
   "Pathway" = pro$fit$results$term_id,
