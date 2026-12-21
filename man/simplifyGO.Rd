@@ -50,6 +50,10 @@ Install GO.db, DBI and RSQLite. Information-content methods also
   annotation records and records for distinct descendants. Resnik and Jiang
   use the maximum finite information content to normalize the score.
   Wang uses maximum path contributions (is-a 0.8, part-of 0.6, other 0.7).
+  For a species without an organism database, build a GO collection with
+  \code{geneset::buildGOSets()}, set \code{go$type <- "custom"} to preserve the
+  supplied IDs, and run \code{\link{genORA}()}. Then apply Wang to the result.
+  \href{https://reedliu.github.io/geneset/enrichment.html#custom-go}{Custom GO annotation example}.
   Similarities are rounded to three decimal places before complete linkage.
   Large Resnik groups can be partitioned by qualifying shared ancestors
   before clustering. Dense components still require quadratic memory.

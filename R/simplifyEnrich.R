@@ -36,7 +36,9 @@
 #'   Full-table gene retention does not extend to a truncated plot or guarantee
 #'   that two biological functions are equivalent.
 #'   For GO, install GO.db, DBI, RSQLite and the matching organism annotation
-#'   package. Save the intact output with \code{saveRDS()} to preserve the map.
+#'   package for Resnik. If an organism database is unavailable, use
+#'   \code{\link{simplifyGO}(x, sim_method = "Wang")} on a GO enrichment table
+#'   instead. Save the intact output with \code{saveRDS()} to preserve the map.
 #'   On a GSEA list, the reduced table is \code{result$gsea_df}. Retrieve
 #'   \code{attr(result, "enrich_map")} from the list itself.
 #'   \code{representative_row} indexes the original input table.

@@ -24,7 +24,7 @@ Pass one complete result from `genORA()` or `genGSEA()` to `simplifyEnrich()`. U
 
 Each representative keeps its own statistics. Grouping leaves enrichment P values unchanged. Separate clusters and positive, negative and zero NES stay apart. To compare thresholds, start again from the original result.
 
-**GO** uses Resnik similarity within each ontology (default 0.3). Higher thresholds generally keep more terms. Install the matching organism database and GO dependencies once, for example `BiocManager::install(c("GO.db", "org.Hs.eg.db", "DBI", "RSQLite"))` for human data. Supply `org` for a table without organism metadata.
+**GO** uses Resnik similarity within each ontology (default 0.3). Resnik uses annotation counts from the matching Bioconductor organism database. For a species without that database, group GO terms with [the Wang workflow](#go-analysis-without-a-species-orgdb).
 
 **KEGG, Reactome and custom collections** require both full membership and observed hits to meet the Jaccard cutoff (default 0.5), with at least three shared hits. If a table lacks membership, use `simplifyEnrich(tab, geneset = "original.gmt")`. Match the original collection version and gene ID type.
 
@@ -58,7 +58,14 @@ For plotting, use `plotEnrich(short, plot_type = "dot")` with a complete ORA res
 
 ## Reduce GO redundancy
 
-`simplifyGO()` groups terms separately within each Cluster and ontology. Install GO.db and the required organism database with `BiocManager::install(c("GO.db", "org.Hs.eg.db"))`. The local engine reads annotation data with DBI and RSQLite. Wang uses GO.db alone for the graph and needs no organism database.
+`simplifyGO()` groups terms separately within each Cluster and ontology. Choose the method that matches the annotation you have.
+
+| Available annotation | Similarity method | R call |
+| --- | --- | --- |
+| A matching Bioconductor organism database | Resnik uses that species' annotation counts. | `simplifyGO(ego, org = "human")` |
+| GO term IDs and no organism database | Wang uses the GO ontology graph. | `simplifyGO(ego, sim_method = "Wang")` |
+
+Install `GO.db`, `DBI` and `RSQLite` for either method. For human Resnik, also install the human annotation package with `BiocManager::install(c("GO.db", "DBI", "RSQLite", "org.Hs.eg.db"))`.
 
 ```r
 short <- simplifyGO(ego, org = "human")
@@ -69,3 +76,42 @@ attr(short, "go_settings")
 Use `simplifyGO(ego)` when Genekitr recorded the organism. To keep more detail, increase the minimum similarity from 0.3, for example `simplifyGO(ego, org = "human", threshold = 0.5)`. The representative has the lowest q value, with adjusted P as a fallback. Unknown IDs and terms without usable counts stay in the output with a warning. Review the mapping before comparing results across annotation releases. Simplifying the display does not recompute enrichment P values.
 
 For large Resnik groups the engine finds sets of terms connected by shared ancestors at the chosen similarity threshold. Complete linkage runs within each connected component. A connected component may contain multiple final clusters. Dense groups can still need quadratic memory. GO similarity uses local GO.db and organism annotations without GOSemSim or rrvgo. In the same process, ID conversion reuses per-species lookup indices for the current reference. ORA and GSEA filter gene-set memberships in batches. The original inputs and candidate evidence remain available for inspection.
+
+
+## GO analysis without a species OrgDb
+
+Use a gene-to-GO annotation file for your species to run enrichment. Then choose Wang to simplify the resulting GO terms using the ontology graph. The [geneset custom GO guide](https://reedliu.github.io/geneset/enrichment.html#custom-go) includes a worked example for *Lingula anatina* and links to the frozen inputs.
+
+### If you already have enrichment results
+
+With valid GO IDs and adjusted P values in your table, go directly to simplification.
+
+```r
+short <- genekitr::simplifyGO(ego, sim_method = "Wang")
+head(attr(short, "go_map"))
+```
+
+### If you have your own annotations
+
+Use a TSV named `gene-to-go.tsv` with `gene_id` and `go_id` columns, or open an eggNOG-mapper or InterProScan annotation file with `buildGOSets()`. Use the same feature IDs in the annotation and the differential expression table. Start with one GO ontology, such as biological process (BP).
+
+```r
+if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager")
+BiocManager::install(c("GO.db", "AnnotationDbi", "DBI", "RSQLite"),
+                     ask = FALSE, update = FALSE)
+
+go <- geneset::buildGOSets("gene-to-go.tsv", ont = "bp", org = "My species")
+go$type <- "custom"  # Keep the supplied feature IDs for enrichment.
+
+# de.csv contains gene_id, padj and log2FoldChange for all tested features.
+de <- read.csv("de.csv", colClasses = c(gene_id = "character"))
+down <- subset(de, padj < 0.05 & log2FoldChange < 0)$gene_id
+ora <- genekitr::genORA(down, go, universe = de$gene_id)
+
+short <- genekitr::simplifyGO(ora, sim_method = "Wang")
+head(attr(short, "go_map"))
+```
+
+The same route works with the prebuilt *Lingula* GO bundle from the geneset guide. In the checked example, 267 downregulated features and 2,486 tested features gave 168 ORA rows. With GO.db 3.23.1 and the default Wang threshold of 0.3, the grouped display retained 26 representatives. The mapping records how the original terms were assigned. Each representative keeps its original adjusted P value.
+
+For a GSEA result, apply Wang to `fit$gsea_df` separately by NES direction. In 2.0.0, `simplifyEnrich()` uses Resnik for GO and has no Wang option, so use `simplifyGO(..., sim_method = "Wang")` for the workflows on this page.
