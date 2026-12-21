@@ -438,6 +438,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#simplify-ora-and-gsea-results" id="toc-simplify-ora-and-gsea-results" class="nav-link active" data-scroll-target="#simplify-ora-and-gsea-results">Simplify ORA and GSEA results</a></li>
   <li><a href="#find-a-go-term-after-simplification" id="toc-find-a-go-term-after-simplification" class="nav-link" data-scroll-target="#find-a-go-term-after-simplification">Find a GO term after simplification</a></li>
   <li><a href="#reduce-go-redundancy" id="toc-reduce-go-redundancy" class="nav-link" data-scroll-target="#reduce-go-redundancy">Reduce GO redundancy</a></li>
+  <li><a href="#go-analysis-without-a-species-orgdb" id="toc-go-analysis-without-a-species-orgdb" class="nav-link" data-scroll-target="#go-analysis-without-a-species-orgdb">GO analysis without a species OrgDb</a></li>
   <li><a href="#related-functions" id="toc-related-functions" class="nav-link" data-scroll-target="#related-functions">Related functions</a></li>
   </ul>
 </nav>
@@ -536,7 +537,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tbody>
 </table>
 <p>Each representative keeps its own statistics. Grouping leaves enrichment P values unchanged. Separate clusters and positive, negative and zero NES stay apart. To compare thresholds, start again from the original result.</p>
-<p><strong>GO</strong> uses Resnik similarity within each ontology (default 0.3). Higher thresholds generally keep more terms. Install the matching organism database and GO dependencies once, for example <code>BiocManager::install(c("GO.db", "org.Hs.eg.db", "DBI", "RSQLite"))</code> for human data. Supply <code>org</code> for a table without organism metadata.</p>
+<p><strong>GO</strong> uses Resnik similarity within each ontology (default 0.3). Resnik uses annotation counts from the matching Bioconductor organism database. For a species without that database, group GO terms with <a href="#go-analysis-without-a-species-orgdb">the Wang workflow</a>.</p>
 <p><strong>KEGG, Reactome and custom collections</strong> require both full membership and observed hits to meet the Jaccard cutoff (default 0.5), with at least three shared hits. If a table lacks membership, use <code>simplifyEnrich(tab, geneset = "original.gmt")</code>. Match the original collection version and gene ID type.</p>
 </section>
 <section id="find-a-go-term-after-simplification" class="level2">
@@ -562,12 +563,69 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="reduce-go-redundancy" class="level2">
 <h2 class="anchored" data-anchor-id="reduce-go-redundancy">Reduce GO redundancy</h2>
-<p><code>simplifyGO()</code> groups terms separately within each Cluster and ontology. Install GO.db and the required organism database with <code>BiocManager::install(c("GO.db", "org.Hs.eg.db"))</code>. The local engine reads annotation data with DBI and RSQLite. Wang uses GO.db alone for the graph and needs no organism database.</p>
+<p><code>simplifyGO()</code> groups terms separately within each Cluster and ontology. Choose the method that matches the annotation you have.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Available annotation</th>
+<th>Similarity method</th>
+<th>R call</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A matching Bioconductor organism database</td>
+<td>Resnik uses that species’ annotation counts.</td>
+<td><code>simplifyGO(ego, org = "human")</code></td>
+</tr>
+<tr class="even">
+<td>GO term IDs and no organism database</td>
+<td>Wang uses the GO ontology graph.</td>
+<td><code>simplifyGO(ego, sim_method = "Wang")</code></td>
+</tr>
+</tbody>
+</table>
+<p>Install <code>GO.db</code>, <code>DBI</code> and <code>RSQLite</code> for either method. For human Resnik, also install the human annotation package with <code>BiocManager::install(c("GO.db", "DBI", "RSQLite", "org.Hs.eg.db"))</code>.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>short <span class="ot">&lt;-</span> <span class="fu">simplifyGO</span>(ego, <span class="at">org =</span> <span class="st">"human"</span>)</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">attr</span>(short, <span class="st">"go_map"</span>)</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">attr</span>(short, <span class="st">"go_settings"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Use <code>simplifyGO(ego)</code> when Genekitr recorded the organism. To keep more detail, increase the minimum similarity from 0.3, for example <code>simplifyGO(ego, org = "human", threshold = 0.5)</code>. The representative has the lowest q value, with adjusted P as a fallback. Unknown IDs and terms without usable counts stay in the output with a warning. Review the mapping before comparing results across annotation releases. Simplifying the display does not recompute enrichment P values.</p>
 <p>For large Resnik groups the engine finds sets of terms connected by shared ancestors at the chosen similarity threshold. Complete linkage runs within each connected component. A connected component may contain multiple final clusters. Dense groups can still need quadratic memory. GO similarity uses local GO.db and organism annotations without GOSemSim or rrvgo. In the same process, ID conversion reuses per-species lookup indices for the current reference. ORA and GSEA filter gene-set memberships in batches. The original inputs and candidate evidence remain available for inspection.</p>
+</section>
+<section id="go-analysis-without-a-species-orgdb" class="level2">
+<h2 class="anchored" data-anchor-id="go-analysis-without-a-species-orgdb">GO analysis without a species OrgDb</h2>
+<p>Use a gene-to-GO annotation file for your species to run enrichment. Then choose Wang to simplify the resulting GO terms using the ontology graph. The <a href="https://reedliu.github.io/geneset/enrichment.html#custom-go">geneset custom GO guide</a> includes a worked example for <em>Lingula anatina</em> and links to the frozen inputs.</p>
+<section id="if-you-already-have-enrichment-results" class="level3">
+<h3 class="anchored" data-anchor-id="if-you-already-have-enrichment-results">If you already have enrichment results</h3>
+<p>With valid GO IDs and adjusted P values in your table, go directly to simplification.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>short <span class="ot">&lt;-</span> genekitr<span class="sc">::</span><span class="fu">simplifyGO</span>(ego, <span class="at">sim_method =</span> <span class="st">"Wang"</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">attr</span>(short, <span class="st">"go_map"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="if-you-have-your-own-annotations" class="level3">
+<h3 class="anchored" data-anchor-id="if-you-have-your-own-annotations">If you have your own annotations</h3>
+<p>Use a TSV named <code>gene-to-go.tsv</code> with <code>gene_id</code> and <code>go_id</code> columns, or open an eggNOG-mapper or InterProScan annotation file with <code>buildGOSets()</code>. Use the same feature IDs in the annotation and the differential expression table. Start with one GO ontology, such as biological process (BP).</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">requireNamespace</span>(<span class="st">"BiocManager"</span>, <span class="at">quietly =</span> <span class="cn">TRUE</span>)) <span class="fu">install.packages</span>(<span class="st">"BiocManager"</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>BiocManager<span class="sc">::</span><span class="fu">install</span>(<span class="fu">c</span>(<span class="st">"GO.db"</span>, <span class="st">"AnnotationDbi"</span>, <span class="st">"DBI"</span>, <span class="st">"RSQLite"</span>),</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>                     <span class="at">ask =</span> <span class="cn">FALSE</span>, <span class="at">update =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>go <span class="ot">&lt;-</span> geneset<span class="sc">::</span><span class="fu">buildGOSets</span>(<span class="st">"gene-to-go.tsv"</span>, <span class="at">ont =</span> <span class="st">"bp"</span>, <span class="at">org =</span> <span class="st">"My species"</span>)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>go<span class="sc">$</span>type <span class="ot">&lt;-</span> <span class="st">"custom"</span>  <span class="co"># Keep the supplied feature IDs for enrichment.</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="co"># de.csv contains gene_id, padj and log2FoldChange for all tested features.</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>de <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"de.csv"</span>, <span class="at">colClasses =</span> <span class="fu">c</span>(<span class="at">gene_id =</span> <span class="st">"character"</span>))</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>down <span class="ot">&lt;-</span> <span class="fu">subset</span>(de, padj <span class="sc">&lt;</span> <span class="fl">0.05</span> <span class="sc">&amp;</span> log2FoldChange <span class="sc">&lt;</span> <span class="dv">0</span>)<span class="sc">$</span>gene_id</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>ora <span class="ot">&lt;-</span> genekitr<span class="sc">::</span><span class="fu">genORA</span>(down, go, <span class="at">universe =</span> de<span class="sc">$</span>gene_id)</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>short <span class="ot">&lt;-</span> genekitr<span class="sc">::</span><span class="fu">simplifyGO</span>(ora, <span class="at">sim_method =</span> <span class="st">"Wang"</span>)</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">attr</span>(short, <span class="st">"go_map"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The same route works with the prebuilt <em>Lingula</em> GO bundle from the geneset guide. In the checked example, 267 downregulated features and 2,486 tested features gave 168 ORA rows. With GO.db 3.23.1 and the default Wang threshold of 0.3, the grouped display retained 26 representatives. The mapping records how the original terms were assigned. Each representative keeps its original adjusted P value.</p>
+<p>For a GSEA result, apply Wang to <code>fit$gsea_df</code> separately by NES direction. In 2.0.0, <code>simplifyEnrich()</code> uses Resnik for GO and has no Wang option, so use <code>simplifyGO(..., sim_method = "Wang")</code> for the workflows on this page.</p>
+</section>
 </section>
 <section id="related-functions" class="level2">
 <h2 class="anchored" data-anchor-id="related-functions">Related functions</h2>

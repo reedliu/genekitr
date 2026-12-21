@@ -8438,7 +8438,9 @@ is NA for restored terms. same_hits_descendant marks an accepted merge.
 Full-table gene retention does not extend to a truncated plot or guarantee
 that two biological functions are equivalent.
 For GO, install GO.db, DBI, RSQLite and the matching organism annotation
-package. Save the intact output with <code>saveRDS()</code> to preserve the map.
+package for Resnik. If an organism database is unavailable, use
+<code>simplifyGO(x, sim_method = "Wang")</code> on a GO enrichment table
+instead. Save the intact output with <code>saveRDS()</code> to preserve the map.
 On a GSEA list, the reduced table is <code>result$gsea_df</code>. Retrieve
 <code>attr(result, "enrich_map")</code> from the list itself.
 <code>representative_row</code> indexes the original input table.
@@ -8558,6 +8560,10 @@ need the matching Bioconductor organism database. Counts include direct
 annotation records and records for distinct descendants. Resnik and Jiang
 use the maximum finite information content to normalize the score.
 Wang uses maximum path contributions (is-a 0.8, part-of 0.6, other 0.7).
+For a species without an organism database, build a GO collection with
+<code>geneset::buildGOSets()</code>, set <code>go$type &lt;- "custom"</code> to preserve the
+supplied IDs, and run <code>genORA()</code>. Then apply Wang to the result.
+<a href="https://reedliu.github.io/geneset/enrichment.html#custom-go">Custom GO annotation example</a>.
 Similarities are rounded to three decimal places before complete linkage.
 Large Resnik groups can be partitioned by qualifying shared ancestors
 before clustering. Dense components still require quadratic memory.
