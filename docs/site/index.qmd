@@ -8,30 +8,30 @@ Genekitr is an R package for looking up gene information, interpreting pathways 
 [Install and run an offline example](quick-start.qmd){.btn .btn-primary} [Find a function](reference.qmd){.btn .btn-outline-primary}
 :::
 
-:::: {.grid .workflow-grid}
-::: {.g-col-12 .g-col-md-6 .workflow-card}
+:::: {.workflow-grid}
+::: {.workflow-card}
 ## Basic
 
 Start with a gene list, a ranked statistic or a public dataset.
 
 ::: {.example-figure}
-![A first enrichment plot. Each dot is a pathway, and its size shows the number of genes in your list that matched.](assets/basic-ora.png){fig-alt="ORA dot plot. Three genes match First pathway and one gene matches Second pathway."}
+![Three genes overlap the first pathway (2.50× enrichment, adjusted P = 0.067).](assets/home-basic.svg){fig-alt="Pathway enrichment. First pathway has 2.50-fold enrichment and three matching genes. Second pathway has 0.83-fold enrichment and one matching gene. The dashed line marks one-fold enrichment."}
 :::
 
 
 - [Look up genes and convert IDs](gene-ids.qmd)
 - [Run ORA or GSEA](enrichment.qmd)
 - [Look up expression and protein data](gene-evidence.qmd)
-- [Make a dot plot and export to Excel](quick-start.qmd#quick-start)
+- [Run this example and export to Excel](quick-start.qmd#quick-start)
 :::
 
-::: {.g-col-12 .g-col-md-6 .workflow-card}
+::: {.workflow-card}
 ## Pro
 
 Work with several contrasts, cohorts or sources of evidence.
 
 ::: {.example-figure}
-![The same pathway can have different contributing genes across groups. Here, two genes from Group A and one from Group B overlap T1.](assets/pro-comparison.png){fig-alt="Bar chart. Group A and B overlap T1 by two and one genes, and T2 by zero and one genes, respectively."}
+![T1 overlaps both groups. For T2, only Group B has an overlap.](assets/home-pro.svg){fig-alt="Pathway overlap. Group A and Group B overlap T1 by two and one genes, respectively, and T2 by zero and one."}
 :::
 
 

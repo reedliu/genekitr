@@ -55,6 +55,16 @@ write_table(data.frame(
   check.names = FALSE
 ), "pro-results.md")
 
+source(file.path(output, "plot-home.R"), local = TRUE)
+save_home_figure <- function(draw, data, stem) {
+  svglite::svglite(file.path(output, paste0(stem, ".svg")),
+                   width = 420 / 72, height = 250 / 72, bg = "transparent")
+  on.exit(grDevices::dev.off())
+  draw(data)
+}
+save_home_figure(plot_home_basic, basic$ora, "home-basic")
+save_home_figure(plot_home_pro, pro$fit$results, "home-pro")
+
 ids <- run_example("docs/v2/GENE_IDS.md", "## Audit against a local reference")
 map <- ids$result$mapping
 candidates <- ids$result$candidates

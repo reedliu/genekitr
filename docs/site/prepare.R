@@ -14,7 +14,8 @@ stopifnot(all(file.copy(file.path("docs/site", templates), stage)))
 assets <- file.path(stage, "assets")
 dir.create(assets)
 example_dir <- "docs/site/examples"
-example_files <- file.path(example_dir, c("basic-ora.png", "basic-ora.pdf",
+example_files <- file.path(example_dir, c("home-basic.svg", "home-pro.svg",
+                                          "basic-ora.png", "basic-ora.pdf",
                                           "pro-comparison.png", "pro-comparison.pdf", "ddi2-history.svg"))
 plots <- list.files("docs/v2", pattern = "\\.png$", full.names = TRUE)
 stopifnot(all(file.copy(c("docs/genekitr-hex.png", plots, example_files), assets)))
