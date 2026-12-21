@@ -421,6 +421,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./benchmarks.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Genekitr benchmarks</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container">
   <a href="./reference.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Function reference</span></a>
   </div>
@@ -467,6 +473,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <p>The <a href="./quick-start.html#quick-start">Quick start</a> runs a small offline ORA. For your own data, choose the workflow that matches the input.</p>
+<p>See the <a href="./benchmarks.html#ora-gsea-and-plot-reuse">ORA and GSEA benchmark</a> for agreement with clusterProfiler and direct fgsea and for the cost of redrawing a saved result.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -542,7 +549,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="find-a-go-term-after-simplification" class="level2">
 <h2 class="anchored" data-anchor-id="find-a-go-term-after-simplification">Find a GO term after simplification</h2>
-<p>This example uses real GO IDs with illustrative adjusted P values and gene IDs. Install the human GO annotation packages listed under <a href="#reduce-go-redundancy">Reduce GO redundancy</a> to run it offline.</p>
+<p>This example uses real GO IDs with illustrative adjusted P values and gene IDs. Install the human GO annotation packages listed under <a href="#reduce-go-redundancy">Reduce GO redundancy</a> to run it offline. The <a href="./benchmarks.html#recover-the-original-term-after-simplification">original-term lookup benchmark</a> checks <code>viewGO()</code> against predefined GO terms in stimulation signatures.</p>
 <section id="see-the-similarity-group" class="level3">
 <h3 class="anchored" data-anchor-id="see-the-similarity-group">See the similarity group</h3>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(genekitr)</span>
@@ -752,6 +759,7 @@ Use as.data.frame() for all original columns and hit lists.</code></pre>
 <section id="reduce-go-redundancy" class="level2">
 <h2 class="anchored" data-anchor-id="reduce-go-redundancy">Reduce GO redundancy</h2>
 <p><code>simplifyGO()</code> groups terms separately within each Cluster and ontology. Choose the method that matches the annotation you have.</p>
+<p>See the <a href="./benchmarks.html#go-redundancy-reduction">GO reduction benchmark</a> for comparisons with GOSemSim, rrvgo and other selection strategies.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">

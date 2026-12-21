@@ -421,6 +421,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./benchmarks.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Genekitr benchmarks</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container">
   <a href="./reference.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Function reference</span></a>
   </div>
@@ -542,6 +548,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="from-a-single-cell-de-table-to-pathway-evidence" class="level2">
 <h2 class="anchored" data-anchor-id="from-a-single-cell-de-table-to-pathway-evidence">From a single-cell DE table to pathway evidence</h2>
 <p>Pass the complete output of <code>cellDE()</code> directly to <code>cellEnrich(de, gs)</code> for ORA, or use <code>cellEnrich(de, gs, method = "GSEA")</code> for ranked enrichment. The retained coverage counts are checked against the number of rows in each group. <code>prepareGSEA(de)</code> uses the standard signed <code>stat</code> column.</p>
+<p>The <a href="./benchmarks.html#single-cell-pseudobulk">pseudobulk benchmark</a> describes how the edgeR, limma-voom and DESeq2 outputs were checked.</p>
 <p>Supply a complete DE table with one row per tested gene and one group label per cell type and contrast. Each group gets its own eligible population. For an imported table, set <code>scope = "all_tested"</code> after verifying its coverage. For Seurat, keep the tested genes above and below the significance cutoff. For Scanpy, export all tested genes and keep the signed test statistic for GSEA. Record any upstream filters that restrict which genes were tested.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>ref <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">gene_id =</span> letters[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>], <span class="at">symbol =</span> LETTERS[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>],</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>                  <span class="at">alias =</span> <span class="fu">c</span>(<span class="st">"OLD_A"</span>, <span class="st">"SHARED"</span>, <span class="st">"SHARED"</span>, <span class="st">""</span>, <span class="st">""</span>))</span>

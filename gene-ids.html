@@ -421,6 +421,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./benchmarks.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Genekitr benchmarks</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container">
   <a href="./reference.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Function reference</span></a>
   </div>
@@ -466,6 +472,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <p><span id="geninfo"></span></p>
 <p>Use <code>transId()</code> to convert IDs, <code>genInfo()</code> to inspect a gene record, and <code>auditId()</code> to review mapping decisions against a fixed reference.</p>
+<p>See the <a href="./benchmarks.html#gene-identifier-conversion">identifier conversion benchmark</a> for the mixed ID challenge, the human and mouse 10x feature results, and lookup timing.</p>
 <section id="look-up-an-entrez-gene-id" class="level2">
 <h2 class="anchored" data-anchor-id="look-up-an-entrez-gene-id">Look up an Entrez Gene ID</h2>
 <p>For a quick lookup, give <code>transId()</code> a gene symbol. The first lookup may download and cache the shared annotation.</p>
