@@ -1,0 +1,70 @@
+---
+title: "查看变异与蛋白结构证据"
+---
+
+示例用公开数据库，观察结果已于 2026-12-15 核查，数据版本更新后可能变化。
+
+| 已有输入 | R 查询 | 解读前核对 |
+| --- | --- | --- |
+| 基因符号 | `genInfo("UAP1L1", fields = "all")` | 物种、UniProt 登录号与摘要出处 |
+| 蛋白登录号 | `genStructure("Q3KQV9")` | 所选模型与序列长度 |
+| 人类 rsID | `genVariant("rs1122444")` | GRCh38 等位基因、转录本与异构体 |
+| 队列表型问题 | `genVariant("rs429358", phewas = TRUE)` | 队列的组装版本、效应等位基因与报告覆盖 |
+
+## UAP1L1 有哪些注释与结构证据？ {#what-do-we-know-about-uap1l1}
+
+<!-- block: 1 -->
+
+人类记录对应 Q3KQV9。若无 RefSeq 摘要，人类或小鼠表格可能提供 NCBI Gene 分发的 Alliance 说明。引用时保留来源与「预测」字样。查看实测蛋白丰度用 `genProt()`。先选一个物种和基因，存在歧义时根据候选列表明确指定 UniProt 登录号。
+
+<!-- block: 2 -->
+
+![UAP1L1 的结构置信度与功能位点注释。](assets/UAP1L1.png)
+
+人类 Q3KQV9 的 PDB 8QH2 A 链覆盖 UniProt 残基 58–507，构建体其他区域映射到不同蛋白。解读具体残基前先检查实验坐标。InterPro 轨道列出家族和超家族，`x$features` 可查看各位点的证据代码。 [8QH2](https://www.rcsb.org/structure/8QH2)
+
+三维 Cα 轨迹来自序列匹配的 AlphaFold 预测。橙色至深蓝色表示局部置信度递增，分界是 50、70、90。图中均值来自坐标文件，模型列表来自 API。解释催化活性需额外证据。 [Q3KQV9 AlphaFold 模型](https://alphafold.ebi.ac.uk/entry/Q3KQV9)
+
+UniProt 和 EBI 接收蛋白登录号，完整查询会缓存到本地。用 `genStructure("Q3KQV9", refresh = TRUE)` 更新，用 `saveRDS(x, "UAP1L1.rds")` 保留当前注释。轨道缺失时查看各来源状态。
+
+## 变异标在何处？ {#where-are-the-reported-variants}
+
+<!-- block: 3 -->
+
+![人类 UAP1L1 序列上的 A319V 与 P373S。](assets/UAP1L1-variants.png)
+
+红色标记是成功映射到 UniProt 的天然替换。先看 `x$variants$status`。`reference_mismatch` 表示注释的参考氨基酸未通过序列检查，`not_in_uniprot` 仍保留原输入供复查。这两种状态不会画在变异标记中。
+
+同一 rsID 可有多个替代等位基因和转录本坐标。例如 rs7037849 在 Q3KQV9 为 A319V，其他转录本上该位点可编号 196。pLDDT 描述局部模型置信度，PDB 区间记录序列重叠。判断临床效应需另查证据。
+
+## ClinVar 记录对应的是同一个等位基因吗？ {#does-a-clinical-record-refer-to-the-same-allele}
+
+<!-- block: 4 -->
+
+rs1122444 在 ENST00000360271（Q3KQV9-2）为 P250S，在 ENST00000409858（Q3KQV9-1）为 P373S。图中的序列仅匹配 P373S。ClinVar 记录为单一提交者报告的临床意义未明，未指定状况。373 位点有较高 pLDDT，临床意义仍取决于现有变异证据。 [ClinVar VCV002225603.2](https://www.ncbi.nlm.nih.gov/clinvar/variation/2225603/)
+
+## 切换等位基因会改变什么？ {#what-changes-if-i-choose-another-allele}
+
+<!-- block: 5 -->
+
+从第一张表的正链 DNA 碱基中选择 `alt`。在 ENST00000409858 上，A、G、T 分别对应 A319D、A319G、A319V。此例只有 A319V 与 UniProt 的天然变异匹配。ClinVar 状态为 `no_links` 时缺少该链接，临床意义无法据此确定。出现 `incomplete` 时可检查来源链接并重试。
+
+## 队列表型结果有多少可用？ {#how-much-of-the-cohort-result-can-i-use}
+
+<!-- block: 6 -->
+
+七条相关 ClinVar 记录中六条为单倍型，一条匹配单独的替换。按来源标志筛选后，UK Biobank SAIGE 的 1,403 个表型中有 1,212 个可报告。FinnGen R13 的 2,754 个表型中有 559 个提供数值 P。缺少 P 值的记录不能用来判断无关联。筛选表型前检查来源标志和多重检验设置。
+
+匹配的单核苷酸替换才会附上 ClinVar 胚系分类，核对审核状态、日期和状况。PheWAS 表保留 rsID 的所有已返回等位基因及各来源的基因组组装版本。用 `alt = "T"` 缩小转录本和临床查询范围，PheWAS 独立保留。
+
+## 相关函数 {#related-functions}
+
+- <span id="gencoloc"></span> [`genColoc()`](reference.qmd#gencoloc)
+- <span id="gendis"></span> [`genDis()`](reference.qmd#gendis)
+- <span id="gendrug"></span> [`genDrug()`](reference.qmd#gendrug)
+- <span id="genphewas"></span> [`genPhewas()`](reference.qmd#genphewas)
+- <span id="gentrial"></span> [`genTrial()`](reference.qmd#gentrial)
+- <span id="plotcoloc"></span> [`plotColoc()`](reference.qmd#plotcoloc)
+- <span id="plotdis"></span> [`plotDis()`](reference.qmd#plotdis)
+- <span id="plotdrug"></span> [`plotDrug()`](reference.qmd#plotdrug)
+- <span id="plotphewas"></span> [`plotPhewas()`](reference.qmd#plotphewas)

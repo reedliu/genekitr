@@ -1,0 +1,74 @@
+---
+title: "从公开数据查找基因证据"
+---
+
+从基因出发，可查不同图谱中的表达，检查同一样本的多组学测量，或跨队列复核结果。`genContext()` 可以直接查询指定图谱，也可接收 `genMut()`、`genProt()`、`genLink()` 或 `cellEnrich()` 的结果。证据表记录基因、来源、范围和查询状态，明细表保留各测量的原始单位。
+
+<!-- block: 1 -->
+
+## 在同一图谱中比较表达 {#compare-expression-within-one-atlas}
+
+使用 GTEx 的 TPM 中位数在各类别间比较同一指标。本例查看最高的六个类别，其中包含培养细胞。
+
+<!-- block: 2 -->
+
+::: {.example-figure}
+![2026-12-21 查询的 GTEx v8 中 TP53 的六个最高表达中位数，单位为 TPM。EBV 转化淋巴细胞和成纤维细胞是培养细胞类别。](assets/guides/tp53-gtex.svg){fig-alt="TP53 在 GTEx v8 的六个最高表达中位数，最高是 EBV 转化淋巴细胞的 72.9 TPM。"}
+:::
+
+[PDF](assets/guides/tp53-gtex.pdf) · [绘图数据（CSV）](assets/guides/tp53-gtex.csv) · [GTEx Portal](https://gtexportal.org/home/gene/TP53)
+
+## 比较证据来源 {#compare-evidence-sources}
+
+| 来源 | 证据 | 范围 |
+| --- | --- | --- |
+| [GTEx Portal](https://gtexportal.org/home/) | 组织 TPM 中位数与组织本体 ID | GTEx v8、GENCODE v26 |
+| [cBioPortal](https://www.cbioportal.org/) | 样本和患者标识、批次标准化的 RNASeqV2 RSEM 值与队列中位数 | 指定的 TCGA PanCancer Atlas 研究和表达谱 |
+| [Human Protein Atlas](https://www.proteinatlas.org/humanproteome/immune+cell) | 血细胞特异性、检测分布、富集细胞类型的 nTPM | Human Blood Atlas |
+| [UCSC Xena](https://xenabrowser.net/) | 指定癌种的分组表达汇总 | TCGA Pan-Cancer Atlas 或 Toil |
+| [BrainSpan](https://www.brainspan.org/) | 脑区表达与发育年龄 | 人类发育期脑 |
+| [Allen Brain Atlas](https://developingmouse.brain-map.org/) | 各脑区原位杂交表达量（expression energy） | 小鼠发育期脑 |
+
+按各数据库提供的单位和样本定义解读。GTEx 的组织中位数描述组织类别，TCGA PanCancer Atlas 可返回样本级测量。Human Protein Atlas 可能有免疫分类，但没有可返回的细胞类型数值。比较肿瘤与非肿瘤时，核对表达预处理和研究内的配对关系。
+
+## 比较同一样本的 RNA 和蛋白 {#compare-rna-and-protein-in-the-same-samples}
+
+在 CPTAC 肺腺癌队列中选原发肿瘤，用 `genProt()` 返回同一样本的 CD274 RNA–蛋白测量，再计算两者的相关性。
+
+<!-- block: 3 -->
+
+::: {.example-figure}
+![每个点代表一个 RNA 与蛋白都有记录的原发肿瘤样本。2026-12-21 查询得到 110 个样本，96 对完整测量的 Spearman 相关系数约 0.79。](assets/guides/cptac-cd274.svg){fig-alt="CPTAC 肺腺癌中 96 个样本的 CD274 RNA 和蛋白散点图。"}
+:::
+
+[PDF](assets/guides/cptac-cd274.pdf) · [绘图数据（CSV）](assets/guides/cptac-cd274.csv) · [CPTAC LUAD](https://www.cbioportal.org/study/summary?id=luad_cptac_2020)
+
+通过 `genContext("CD274", protein = cd274)` 将 CPTAC 样本明细和测量来源纳入候选证据记录。切换队列前，用 `listStudies(source = "cptac")` 查看研究代码。
+
+## 核对每种组学的样本覆盖 {#check-cross-assay-coverage-for-a-gene}
+
+按 JAK1 变异比较黑色素瘤样本前，先看 CD274 在哪些样本有 RNA、DNA 甲基化和拷贝数。传入上一节的 `cd274`，可在证据记录中同时保留独立的 CPTAC 结果。
+
+<!-- block: 4 -->
+
+`n` 是一行所列各测量均可用的样本数，`total` 是该类输入样本总数。突变记录要求样本中有报告的变异，或研究提供过该样本参与检测的记录。CPTAC 和 TCGA 使用各自的队列。看到甲基化探针时先核对位点注释，再解读 beta 值。
+
+## 审查并导出候选列表 {#review-and-export-a-candidate-list}
+
+<!-- block: 5 -->
+
+Excel 包含映射决策、证据、明细和来源。单基因对象可直接访问明细，多基因从 `x$genes` 查看。存在歧义的 ID 及其候选列在映射表中。
+
+也可把自己的人类 `cellEnrich()` 结果作为 `fit` 传入，查询时沿用分析所用的 ID 类型。GTEx 和 Blood Atlas 可接受基因符号与 Ensembl ID。用 `listBiosamples("liver", id = "FADS1")` 查表达、eQTL 和蛋白目录，结果的 `call` 列给出调用示例。
+
+## 在发育脑中复核候选靶基因 {#review-a-candidate-target-in-the-developing-brain}
+
+<!-- block: 6 -->
+
+接触记录是胎儿 OPC 中的基因组坐标。RNA 记录是独立脑组织图谱中的表达。结合两类注释检查接触是否对应多个候选。共享接触表给出另一个基因及两个区间，模型表记录原标签与匹配规则。BrainSpan 枕叶新皮层在此包含两个年龄，每个年龄各一名供体，解读时参考该覆盖范围。
+
+## 补充基因相关文献 {#add-literature-to-a-gene-context}
+
+在 `genContext()` 设置 `literature` 前先加载可选的 `genekitrAgent`。检索词、筛选和导出见 [PubMed 指南](https://github.com/reedliu/genekitrAgent/blob/main/docs/pubmed.md)。
+
+<!-- block: 7 -->

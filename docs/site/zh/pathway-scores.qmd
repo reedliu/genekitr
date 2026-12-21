@@ -1,0 +1,68 @@
+---
+title: "逐样本计算通路评分"
+---
+
+`pathwayScore()` 将特征 × 样本矩阵转换为通路 × 样本矩阵。它适用于比较样本间的通路表达模式。要检验通路评分与处理或疾病相关，需再按实验设计分析这些分数。
+
+## 计算评分并核对覆盖度 {#score-pathways-and-check-coverage}
+
+整理使用同一方法标准化的表达量或丰度矩阵。行名是特征 ID，列名是样本 ID。基因集应来自对应物种，记录缺失值处理方式。对于标准化的 log-CPM 等连续数据，运行 GSVA 时可指定 `kcdf = "Gaussian"`。
+
+如果尚未安装 GSVA，先在 R 中运行：
+
+<!-- block: 1 -->
+
+### 运行离线例子 {#run-the-example}
+
+下面用五个供体的模拟数据。每个供体各有一个对照（`C`）和一个处理（`T`）样本，处理使前八个特征升高、后八个降低。
+
+<!-- block: 2 -->
+
+::: {.result-panel}
+
+**哪些通路进入了评分？**
+
+| 通路 | 实测成员 / 总成员 | 进入评分 |
+| --- | ---: | --- |
+| 免疫响应（Immune response） | 8 / 8 | 是 |
+| 脂质代谢（Lipid metabolism） | 8 / 8 | 是 |
+| 细胞周期（Cell cycle） | 6 / 8 | 是 |
+| 低覆盖示例（Low coverage） | 1 / 4 | 否 |
+
+:::
+
+低覆盖示例仅测得一个成员，达不到 `min_size = 4`，因此不出现在评分矩阵中。细胞周期通路以六个实测成员计算。
+
+### 绘制逐样本评分 {#plot-the-sample-scores}
+
+<!-- block: 3 -->
+
+::: {.example-figure}
+![每列一个样本，C 为对照，T 为处理。色块显示原始 GSVA 评分尺度，通路标签列出实测和总成员数。](assets/guides/sample-scores.svg){fig-alt="五个对照和五个处理样本的三条通路 GSVA 热图。处理后免疫响应升高，脂质代谢降低。"}
+:::
+
+[PDF](assets/guides/sample-scores.pdf) · [绘图数据（CSV）](assets/guides/sample-scores.csv)
+
+设置 `method = "ssgsea"` 可在各样本内对特征排序，再用 GSVA 包默认的 ssGSEA 标准化方法评分。比较时使用相同的算法、预处理和输入矩阵。
+
+## 查看配对差值 {#show-within-pair-differences}
+
+为每个配对提供一行，记录配对 ID、参照样本和比较样本。样本 ID 必须对应评分矩阵的列名。热图使用以零为中心的色标，显示每对样本「比较减参照」的分数差。
+
+<!-- block: 4 -->
+
+::: {.example-figure}
+![每列为同一供体的处理减对照。D1 的免疫响应差为 +1.47，脂质代谢差为 −1.78。细胞周期的变化方向因供体而异。](assets/guides/paired-scores.svg){fig-alt="五个供体的配对差值热图，免疫响应均升高，脂质代谢均降低，细胞周期方向不一。"}
+:::
+
+[PDF](assets/guides/paired-scores.pdf) · [绘图数据（CSV）](assets/guides/paired-scores.csv)
+
+用 `ggplot2::ggsave()` 保存图：
+
+<!-- block: 5 -->
+
+## 对蛋白丰度评分 {#score-protein-abundance}
+
+若输入为 UniProt 登录号，提供有 `uniprot` 和 `gene_id` 两列的 `id_reference`。目标 `gene_id` 应与基因集采用同一 ID 体系。在 `id_metadata` 中记录来源和版本，通过 `fit$mapping`、`fit$row_audit` 检查未解析 ID 与重复映射。若某基因有多个蛋白测量，先按记录在案的规则汇总。
+
+`fit$members` 列出实际用于各通路的成员。保留输入矩阵、基因集、映射参考和代码。输入校验值、评分设置与引擎版本见 `fit$metadata`。

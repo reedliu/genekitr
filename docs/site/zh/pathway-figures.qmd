@@ -1,0 +1,73 @@
+---
+title: "在基因和样本层面阅读通路图"
+---
+
+### 哪些基因驱动排序通路？ {#which-genes-drive-a-ranked-pathway}
+
+输入一个 `genGSEA()` 结果，以及行 ID 与排序一致的数值矩阵。每列可以是一个供体的配对差值。`labels` 可传入带名字的符号向量来改显示名，原 ID 继续用于匹配。数值色标以零为中心。
+
+<!-- block: 1 -->
+
+**紧凑版**。按方框中的排名区间回查矩阵，矩阵按输入列序每行对应一个供体。虚线标出运行分数峰值。
+
+<!-- block: 2 -->
+
+![紧凑 GSEA 联动图。](assets/panel-gsea.png)
+
+**默认版**
+
+![五位供体 B 细胞的干扰素响应富集与配对表达变化。](assets/linked-gsea.png)
+
+GSE306664 的每行是同一供体 21 小时 IFN-β 刺激减对照的差值。图上的干扰素 α 响应是基因集名称。81 个命中中有 66 个核心富集基因，绿色刻度标出它们，连线把前 24 个带入矩阵。图上 120 个差值均为正。原始 P 到达 fgsea 的 1e-10 计算下限，校正 P 应按近似值解读。负 NES 从排序底端选择，图中保留排名顺序。 [GSE306664](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE306664)
+
+### 哪些酶的转录本发生变化？ {#where-do-enzyme-transcripts-change}
+
+给 log2 倍数变化矩阵，行使用唯一基因符号，列为对比。校正 P 矩阵可选，按行列名称匹配。
+
+<!-- block: 3 -->
+
+**紧凑版**。内置图最多容纳六个短对比名，各反应采用同一列序。KO 为 Cpt2 敲除，DKO 为 Atf3/Cpt2 双敲。叉号表示校正 P 小于 0.05，短横线表示效应缺失。使用自定义反应步骤时用默认布局。
+
+<!-- block: 4 -->
+
+![紧凑版碳代谢图。](assets/panel-carbon.png)
+
+**默认版**
+
+![禁食小鼠肝脏中的糖酵解、丙酮酸反应与三羧酸循环。](assets/linked-carbon.png)
+
+GSE288486 比较禁食 24 小时后的 Cpt2 敲除、Atf3/Cpt2 双敲及野生型，每组四只雄鼠。圆点标记校正 P 小于 0.05，灰格为缺失效应，空心环为缺失校正 P。Aldoa 的来源行有歧义，因此没有可用效应。反应顺序帮助定位转录变化，代谢通量还需要相应的独立测量。 [GSE288486](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE288486)
+
+自定义通路时，每个基因与反应的组合占一行，同一反应的基因放在一起。
+
+<!-- block: 5 -->
+
+### 上调和下调基因各富集什么？ {#do-the-two-directions-point-to-different-pathways}
+
+输入单个对比，保留全部检验行及唯一 `gene`、`logFC` 和 `padj`。提供集合可运行共享背景的两组 `genORA()`，也可向 `enrich` 传入已有的分组 ORA，其中 `Cluster` 为 `up` 和 `down`。复用前核对背景和对比一致。
+
+<!-- block: 6 -->
+
+**紧凑版**。阴影列将两块 ORA 面板对齐到倍数变化阈值。红点达到两个阈值，蓝点仅达到 P 阈值，灰点未达到 P 阈值。视野设为 ±7 时，25,416 个基因中 13 个在图外，仍计入分析。可使用短条目名和少量标签。
+
+<!-- block: 7 -->
+
+![紧凑火山图与双方向富集。](assets/panel-volcano.png)
+
+**默认版**
+
+![小鼠肝脏的 GO 生物过程富集，分别对应火山图的上调和下调方向。](assets/linked-volcano.png)
+
+GSE288486 中，下调 1,317 个、上调 921 个基因满足校正 P < 0.05 且绝对 log2 倍数变化 > 1。其中 983 和 701 个在 16,261 个基因构成的背景中有注释。两组条形图共用校正 P 尺度。示例设置 `x_limit = 10`，图外两个基因仍计入总数。默认显示全范围，`top` 调整条目个数。 [研究论文](https://doi.org/10.1016/j.jbc.2025.108468)
+
+### 使用本地 KEGG 反应图 {#local-kegg-reaction-maps}
+
+可直接传差异表达表，基因列或行名使用相应物种的准确符号、Entrez 或 KEGG 基因 ID。支持 DESeq2、edgeR topTags 和 limma 常用列名。效应使用 log2，仅有原始 P 时不标记显著性。两个布局都需要 xml2 和 png。
+
+<!-- block: 8 -->
+
+多对比时添加 contrast、group 或 cluster 列，每个基因每个对比一行，按出现顺序至多显示六个对比。命名的 log2FC 向量和原矩阵调用也可用。
+
+小鼠丙氨酸、天冬氨酸和谷氨酸代谢可用 `mmu00250`，人脂肪酸降解可用 `hsa00071`。括号连接有相同基因成员的反应，宽集合可拆为两个同列头的相邻热图。用 `attr(p, "reaction_rows")` 与 `attr(p, "reaction_tiles")` 的 `group` 回查酶与反应。默认布局展开相连的基因和反应。原生布局在 KEGG 底图上显示效应，每个编号框按对比为行、基因为列排列。右侧展开表按基因为行、对比为列重复同一数值。通过 index、kegg 和 contrast 对照 `node_tiles` 和 `key_tiles`。灰色表示缺失。
+
+首次请求仅向 KEGG 发送通路 ID，输入矩阵保留本地。`offline = TRUE` 要求使用本地文件，可指定新的 `cache` 目录刷新。按 KEGG 使用条款使用 KGML、注释和图像。 [KEGG 使用条款](https://www.kegg.jp/kegg/legal.html)

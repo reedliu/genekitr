@@ -391,3 +391,5 @@ for (page in names(legacy)) {
 }
 
 cat(length(topics), "R help topics and", length(guides), "workflow guides prepared.\n")
+
+source("docs/site/localize.R", encoding = "UTF-8", local = TRUE)

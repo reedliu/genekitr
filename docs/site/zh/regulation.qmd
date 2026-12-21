@@ -1,0 +1,23 @@
+---
+title: "结合实验与调控证据"
+---
+
+查询候选基因前先确认物种，以及研究问题是附近的结合证据，还是扰动后的响应。
+
+## 查询结合实验 {#genbind}
+
+用 [`genBind()`](reference.qmd#genbind) 找到报告基因转录起始位点附近结合信号的实验。比较前核对生物样本、参考基因组版本、搜索窗口和原始实验。 [ChIP-Atlas 查询示例](https://github.com/reedliu/genekitr/blob/v2/docs/genbind.Rmd)
+
+<!-- block: 1 -->
+
+::: {.example-figure}
+![HCT 116 中 CDKN1A 转录起始位点附近的 TP53 结合峰，使用 hg38 和默认 1 kb 窗口。2026-12-21 查询在 48 个实验中检出 39 个、在 15 个 BioProject 中检出 14 个。同一项目可包含多个实验。](assets/guides/chip-atlas-tp53.svg){fig-alt="HCT 116 的 ChIP-Atlas 结合峰覆盖，48 个实验中 39 个有峰，15 个项目中 14 个有峰。"}
+:::
+
+[PDF](assets/guides/chip-atlas-tp53.pdf) · [绘图数据（CSV）](assets/guides/chip-atlas-tp53.csv)
+
+## 查询扰动响应 {#evidence}
+
+用 [`genReg()`](reference.qmd#genreg) 查看与上游调控因子或下游靶基因关联的响应。解读时查看细胞类型、显著实验数和各来源的方向是否一致。 [扰动查询示例](https://github.com/reedliu/genekitr/blob/v2/docs/genreg.Rmd)
+
+用 [`plotBind()`](reference.qmd#plotbind) 和 [`plotReg()`](reference.qmd#plotreg) 按来源或生物样本绘图。

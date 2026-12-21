@@ -11,7 +11,7 @@ Genekitr is an R package for following a molecular finding from the original inp
 
 This repository is the home of Genekitr 2.0. The R package name is `genekitr` and the release version is **2.0.0**. [What's new in 2.0.0](NEWS.md)
 
-[User guide](https://reedliu.github.io/genekitr/) · [Basic workflows](#basic-workflows) · [Pro workflows](#pro-workflows) · [Data sources](https://reedliu.github.io/genekitr/workflows.html#data-sources) · [Figure gallery](https://reedliu.github.io/genekitr/linked-figures.html) · [Benchmarks](https://reedliu.github.io/genekitr/benchmarks.html)
+[User guide](https://reedliu.github.io/genekitr/) · [中文指南](https://reedliu.github.io/genekitr/zh/) · [Basic workflows](#basic-workflows) · [Pro workflows](#pro-workflows) · [Data sources](https://reedliu.github.io/genekitr/workflows.html#data-sources) · [Figure gallery](https://reedliu.github.io/genekitr/linked-figures.html) · [Benchmarks](https://reedliu.github.io/genekitr/benchmarks.html)
 
 ## What you can do with Genekitr
 

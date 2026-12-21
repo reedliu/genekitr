@@ -1,0 +1,47 @@
+---
+title: "把分子证据放在同一张图里"
+---
+
+`plotPanel()` 根据输入选择排版。GSEA 对比图对齐富集曲线、排序命中和核心富集基因的测量。ORA 可以把条目、共享基因和实际分子测量联系起来。表达矩阵、生存结果和蛋白结构也有对应图形。 [反应图和方向性火山图](pathway-figures.qmd)
+
+`attr(p, "plot_data")` 可找回绘图数值和 ID。用 `ggplot2::ggsave("panel.pdf", p, width = 183, height = 115, units = "mm")` 保存可编辑的矢量 PDF，蛋白图可用 125 mm 的高度。 [复用已有富集结果的绘图评测](benchmarks.qmd#ora-gsea-and-plot-reuse)
+
+### 各组的富集方向一致吗？ {#is-enrichment-consistent-across-groups}
+
+使用 `compareGSEA()` 的结果和带名称的基因标签向量。IFN-β 处理后，Kang 与 HIRIS 的 B 细胞和 CD14 单核细胞均有正 NES。圆点是绝对运行分数最大的点。每组的曲线、命中刻度和核心基因使用同色。校正 P 来自已保存的结果。不同细胞类型的排序长度不同，曲线使用排序百分位。矩阵展示 70 个核心富集基因中的 16 个。70 个基因中，36 个见于四组核心富集结果。基因列顺序与排名轴不同。
+
+<!-- block: 1 -->
+
+![四组干扰素响应富集，曲线、排名命中和核心基因测量对齐。](assets/evidence-gsea.png)
+
+### 哪些基因同时贡献给多个条目？ {#which-genes-contribute-to-several-terms}
+
+输入一组 `genORA()` 结果和一个以原始 ID 匹配的数值矩阵。气泡面积表示命中数。沿线找到同一组条目共有的基因括号，热图与这些基因对齐。GSE288486 展示禁食小鼠肝脏的 log2 倍数变化。KO 为 Cpt2 敲除，DKO 为 Atf3/Cpt2 双敲。富集输入是 KO 相对野生型的上调基因，注释重叠可带来多个相似条目。
+
+<!-- block: 2 -->
+
+![ORA 条目、重叠基因以及相应的表达倍数变化。](assets/evidence-ora.png)
+
+### 样本会按处理条件分开吗？ {#do-the-samples-separate-by-condition}
+
+给完整的标准化表达矩阵及带样本名称的分组向量。HIRIS 示例含五个供体的对照（C）与 IFN-β（I）样本。对基因中心化的 PCA 和 Pearson 相关都用相同的 12,518 个基因。沿样本行读取 PC1 与 PC2 得分，处理差异和供体效应可以同时存在。
+
+<!-- block: 3 -->
+
+![对照与干扰素处理样本的 PCA 与相关矩阵。](assets/evidence-pca.png)
+
+### 表达与生存是否相关？ {#is-expression-associated-with-survival}
+
+TCGA LUAD 用批次标准化的 RSEM 表达值。高于中位数的样本进入高表达组，阴影为逐点置信区间，时间轴下为风险人数。501 名患者的连续 Cox 估计以一个标准差为单位。该分析未纳入分期等临床变量。
+
+<!-- block: 4 -->
+
+![TCGA LUAD 中的 MKI67 表达、生存曲线和风险人数。](assets/evidence-survival.png)
+
+### 替换位点落在哪里？ {#where-are-the-annotated-substitutions}
+
+Q3KQV9 的预测骨架与序列使用同一 pLDDT 色标。变异颜色连接投影位置和 InterPro 区间。A319V 与 P373S 都落在三个 InterPro 区间内，区间表示家族与超家族注释。致病性需要独立的变异证据。
+
+<!-- block: 5 -->
+
+![Q3KQV9 的替换位点、预测结构置信度和家族注释。](assets/evidence-protein.png)

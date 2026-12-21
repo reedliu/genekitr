@@ -1,0 +1,100 @@
+---
+title: "转换并核对基因标识符"
+---
+
+<span id="geninfo"></span>
+
+用 `transId()` 转换 ID，用 `genInfo()` 查看基因记录，用 `auditId()` 对照固定版本的本地参考检查每条映射。混合类型挑战、10x 表达矩阵和查询耗时见 [ID 转换评测](benchmarks.qmd#gene-identifier-conversion)。
+
+## 查询 Entrez Gene ID {#look-up-an-entrez-gene-id}
+
+把基因符号交给 `transId()` 即可查询。首次运行可能下载并缓存共享注释。
+
+<!-- block: 1 -->
+
+::: {.result-panel}
+
+| 输入基因符号 | Entrez Gene ID |
+| --- | --- |
+| `TP53` | `7157` |
+
+:::
+
+## 追踪已停用的 Gene ID {#trace-a-retired-gene-id}
+
+先转换旧 ID 或别名，然后用 `genInfo(history = TRUE)` 查看基因记录的变更历史。
+
+<!-- block: 2 -->
+
+::: {.result-panel}
+
+| 输入 | 返回符号 |
+| --- | --- |
+| `6248` | `DDI2` |
+| `RSC1A1` | `DDI2` |
+
+| 旧 Gene ID | 现 Gene ID | 最近变更日期 |
+| --- | --- | --- |
+| `6248` | `84301` | 2026-10-22 |
+
+:::
+
+::: {.example-figure}
+![两个输入都指向 DDI2。日期为旧 Gene ID 被替换的记录。](assets/ddi2-history.svg){fig-alt="旧 ID 6248 于 2026-10-22 被替换，与别名 RSC1A1 均映射到 DDI2（84301）。"}
+:::
+
+已用 2026-12-02 人类注释版本 `f43b8892cc3a-770abdff4ced` 核对。设置 `keepNA = TRUE` 可保留查询无结果的行。合并表格时，把原输入和转换后 ID 一起保存。 [NCBI Gene 记录](https://www.ncbi.nlm.nih.gov/gene/84301)
+
+## 对照本地参考审查映射 {#audit-against-a-local-reference}
+
+参考表的每行提供一个规范 `gene_id` 及对应的符号与别名。此处使用可离线运行的示例，明确记录参考的来源、版本和物种字段。
+
+<!-- block: 3 -->
+
+### 映射汇总 {#mapping-summary}
+
+::: {.result-counts}
+
+<div class="result-count result-matched"><strong>3</strong><span>已匹配</span></div>
+<div class="result-count result-ambiguous"><strong>1</strong><span>存在歧义</span></div>
+<div class="result-count result-unmatched"><strong>1</strong><span>无匹配</span></div>
+<div class="result-count result-missing_input"><strong>0</strong><span>缺失输入</span></div>
+
+:::
+
+计数以输入行为单位，重复输入的 `GENEA` 计两次。
+
+::: {.result-panel}
+
+| 行号 | 输入 | 映射 ID | 状态 |
+| --- | --- | --- | --- |
+| 1 | `GENEA` | `gene-A` | <span class="result-status result-matched">已匹配</span> |
+| 2 | `OLD_A` | `gene-A` | <span class="result-status result-matched">已匹配</span> |
+| 3 | `SHARED` | — | <span class="result-status result-ambiguous">存在歧义</span> |
+| 4 | `UNKNOWN` | — | <span class="result-status result-unmatched">无匹配</span> |
+| 5 | `GENEA` | `gene-A` | <span class="result-status result-matched">已匹配</span> |
+
+:::
+
+`GENEA` 使用完全匹配的符号，`OLD_A` 通过别名匹配。`SHARED` 同时指向两个基因，因此没有选定 ID。`UNKNOWN` 在参考表中没有候选。
+
+<details class="result-details">
+<summary>展开七条候选映射</summary>
+
+::: {.result-panel}
+
+| 输入行 | 候选基因 | 匹配依据 | 已选 |
+| --- | --- | --- | --- |
+| 1 · `GENEA` | `gene-A` | 符号完全匹配 | 是 |
+| 1 · `GENEA` | `gene-B` | 别名 | — |
+| 2 · `OLD_A` | `gene-A` | 别名 | 是 |
+| 3 · `SHARED` | `gene-A` | 别名 | — |
+| 3 · `SHARED` | `gene-B` | 别名 | — |
+| 5 · `GENEA` | `gene-A` | 符号完全匹配 | 是 |
+| 5 · `GENEA` | `gene-B` | 别名 | — |
+
+:::
+
+</details>
+
+输出表保留输入顺序。把实际分析使用的映射与候选表一起保存，便于复跑和排查。

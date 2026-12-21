@@ -1,0 +1,130 @@
+---
+title: "Genekitr 基准评测"
+---
+
+本页评测涵盖基因标识符转换、GO 去冗余、富集分析和单细胞分析。每项结果均注明所用输入、比较对象和测试版本。计时结果均来自文中注明的开发版构建，属于历史评测。下文另行标注已用 Genekitr 2.0.0 正式版复跑的 ID、GO 与 Reactome 示例。
+
+| 任务 | 评测衡量的内容 |
+| --- | --- |
+| [基因标识符转换](#gene-identifier-conversion) | 正确的唯一 Entrez 映射、不一致映射、未解析的输入以及查询耗时 |
+| [GO 去冗余](#go-redundancy-reduction) | Resnik 矩阵的一致性与计时、代表条目的选择，以及原始条目的找回 |
+| [ORA、GSEA 与绘图复用](#ora-gsea-and-plot-reuse) | 与参考计算结果的一致性，以及复用已有结果绘图所节省的时间 |
+| [单细胞伪批量（pseudobulk） 分析](#single-cell-pseudobulk) | 在“基因 × 细胞类型”层面与各方法自身参考结果的一致性 |
+
+## 基因标识符转换 {#gene-identifier-conversion}
+
+### 人与小鼠混合挑战集 {#a-mixed-human-and-mouse-challenge}
+
+每个物种各有 400 个输入，每个输入对应一个参考 Entrez ID。四类输入各 100 条：现行符号、曾用符号、唯一别名和 Ensembl 基因 ID。只有以唯一结果返回该参考 ID 才计为成功。未解析和查询失败的条目仍计入分母。
+
+::: {.example-figure}
+![每个物种各有 400 条输入，图中比较唯一正确的 Entrez 映射数。](assets/benchmarks/id-challenge.svg){fig-alt="Genekitr 人类 395 条、小鼠 398 条。OrgDb 加别名回退为 344 和 313 条。直接查询 OrgDb 为 180 和 178 条。"}
+:::
+
+[PDF](assets/benchmarks/id-challenge.pdf) · [绘图数据（CSV）](assets/benchmarks/id-challenge.csv)
+
+| 配置 | 人类，400 条中正确数 | 小鼠，400 条中正确数 |
+| --- | ---: | ---: |
+| Genekitr `transId()`，开发版 1.3.0.9071 | **395** | **398** |
+| AnnotationDbi / clusterProfiler `bitr()`，直接按键查询 | 180 | 178 |
+| 同一 OrgDb，先查官方符号、再以别名回退 | 344 | 313 |
+| NCBI Gene，本地冻结查询 | 343 | 313 |
+| MyGene.info，合并符号与别名候选 | 344 | 306 |
+| g:Convert，Entrez 查询 | 132 | 147 |
+| Ensembl BioMart，早期存档查询 | 230 | 297 |
+| DAVID，早期存档的首轮查询 | 181 | 187 |
+| bioDBnet，早期存档的首轮查询 | 331 | 287 |
+
+本地 OrgDb 配置使用 AnnotationDbi 1.74.0、clusterProfiler 4.20.0、org.Hs.eg.db 3.23.1 和 org.Mm.eg.db 3.23.0。Genekitr 共享注释快照的日期为 2026 年 12 月 2 日。HGNC 和 MGI 的信息同时用于上述参考和挑战集标签。这些计数反映的是在这个专门设计的混合测试集上的召回情况。各在线配置的查询日期和命名空间处理方式不同，且部分小鼠请求未能完整返回。 [公开 ID 来源与查询方法](#benchmark-sources)
+
+### 真实 10x 特征与映射决策 {#real-10x-features-and-mapping-decisions}
+
+在人 PBMC 1k v3 和小鼠 Neuron 1k v3 上，Genekitr 2.0.0 使用相同的冻结基因参考和 OrgDb 回退，复现了历史存档的 Genekitr 计数。参考目标由原始 Ensembl 特征经冻结的 Ensembl 116 交叉引用得到。表中 `bitr()` 各行是针对同一批特征的历史存档预测结果（历史评测）。
+
+| 提供给工具的输入 | 人 PBMC，正确 / 不一致 | 小鼠神经元，正确 / 不一致 |
+| --- | ---: | ---: |
+| 可评估特征数 | 13,417 | 14,353 |
+| `bitr()`，符号加别名回退 | 13,062 / 26 | 14,285 / 22 |
+| Genekitr 2.0.0，符号 | 13,097 / 28 | 14,291 / 17 |
+| Genekitr 2.0.0，符号加 `crosscheck` | 13,096 / 16 | 14,291 / 9 |
+| `bitr()`，原始 Ensembl ID | 13,389 / 0 | 14,331 / 0 |
+| Genekitr 2.0.0，提供原始 Ensembl ID | 13,389 / 0 | 14,336 / 0 |
+
+额外的 `crosscheck` 规则在两个矩阵中都减少了不一致的符号映射，但在人 PBMC 上少了一个正确结果。在以 Ensembl 为锚的参考下，保留原始 Ensembl 特征 ID 使两种工具在这两个矩阵上的不一致结果均为零。未解析计数见可下载的汇总文件。[10x 特征计数与正式版复跑（CSV）](assets/benchmarks/id-matrix-replay.csv)
+
+### 查询耗时取决于输入 {#lookup-time-depends-on-the-input}
+
+这是一项较早的开发版测试（历史评测），在一台 arm64 Mac 上使用 Genekitr 1.3.0.9017，参考数据已预先加载。耗时为后续批次的中位数，包含返回对齐结果的时间。Genekitr 的混合批次还包含其映射审计。100,000 行批次重复使用了两个源矩阵中的特征。
+
+| 输入 | Genekitr | clusterProfiler `bitr()` |
+| --- | ---: | ---: |
+| 人类，480 个混合 ID | 0.697 s | 1.440 s |
+| 小鼠，480 个混合 ID | 0.530 s | 1.097 s |
+| 人类，100,000 个符号 | 1.152 s | 0.726 s |
+| 小鼠，100,000 个 Ensembl ID | 0.615 s | 0.250 s |
+
+Genekitr 在一次调用中处理每个混合批次。`bitr()` 路线则按已知类型拆分输入。在新开的 R 会话中，Genekitr 混合批次的耗时为人 3.477 s、小鼠 3.281 s。在所示的两个单一类型示例上，`bitr()` 更快。[使用原始 ID 并检查映射决策](gene-ids.qmd)
+
+## GO 去冗余 {#go-redundancy-reduction}
+
+### Resnik 矩阵的速度与一致性 {#resnik-matrix-speed-and-agreement}
+
+受控评测使用 Genekitr 1.3.0.9081 和 GOSemSim 2.38.3（历史评测）。两个引擎均基于预构建的祖先列表和相同的信息量（IC）重新计算矩阵。在 arm64 macOS 上交替运行 7 轮、每轮 5 次调用，仅计量矩阵计算及保留三位小数的舍入。
+
+| GO 生物过程输入 | Genekitr | GOSemSim | 耗时比值 | 完全相同的矩阵单元 |
+| --- | ---: | ---: | ---: | ---: |
+| 人 PBMC3k，410 个条目 | 0.931 ms | 153.605 ms | 165.1× | 168,100 / 168,100 |
+| 小鼠肝脏 GSE288486，500 个条目 | 1.111 ms | 195.925 ms | 176.3× | 250,000 / 250,000 |
+
+在另一项与 GOSemSim + rrvgo 1.24.0 的流程对比中，各包使用各自的信息量时，默认代表条目分配在人的 410 个条目中 410 个一致，在小鼠的 500 个条目中 498 个一致。上表中的计时比值描述的是共享输入下的矩阵计算。Genekitr 2.0.0 使用 GO.db 3.23.1、org.Hs.eg.db 3.23.1 和 org.Mm.eg.db 3.23.0，复现了两个历史存档的 Genekitr 矩阵以及全部 910 个历史存档的 Genekitr 代表条目分配。[矩阵计时与一致性（CSV）](assets/benchmarks/go-resnik-matrix.csv) · [数据与比较工具参考](#benchmark-sources)
+
+在另一项针对小鼠 500 条目集合的首次使用对比中，从加载包到得到精简结果表的中位耗时，Genekitr 为 0.737 s，GOSemSim + rrvgo 为 22.737 s。每条路线各使用 3 个全新的 R 进程。这些流程耗时包含环境准备和聚类，且 rrvgo 路线还会计算条目大小和冗余度指标。重复运行的计时与一致性会因方法、本体和注释版本而异。在历史存档测试中，不同实现给出的 Wang 得分存在差异。
+
+### 十个条目中能保留哪些证据？ {#which-evidence-stays-visible-in-ten-terms}
+
+在另一项开发版评测（历史评测）中，来自 MSigDB 2026.1.Mm 的 34 个小鼠表达签名（signature）各自在 ORA 之前留出约 20% 的基因。结果指标为：所展示的十个条目的成员基因并集覆盖这些留出基因的平均百分比。每种策略接收相同的 ORA 结果表。设置包括：Genekitr 1.3.0.9085 Resnik（阈值 0.3）、simplifyEnrichment 2.5.1 binary cut、aPEAR 1.0.0 层次聚类、GOSemSim 2.38.3 配合 rrvgo 1.24.0 的选择规则，以及一个 WebGestaltR 加权集合覆盖实现。
+
+::: {.example-figure}
+![每种方法展示十个条目，比较 34 个小鼠表达签名中留出基因的平均召回率。](assets/benchmarks/go-display-budget.svg){fig-alt="加权集合覆盖为 34.73%，Genekitr 为 29.22%，仅按校正 P 值排序为 25.54%。"}
+:::
+
+[PDF](assets/benchmarks/go-display-budget.pdf)
+
+| 选择策略 | 留出基因召回率 | 条目并集平均基因数 |
+| --- | ---: | ---: |
+| Genekitr | **29.22%** | 1,510 |
+| Genekitr（保护模式） | 25.87% | 1,135 |
+| GOSemSim + rrvgo 规则 | 29.65% | 1,499 |
+| simplifyEnrichment binary cut | 27.49% | 1,463 |
+| aPEAR 层次聚类 | 28.01% | 1,465 |
+| WebGestaltR 加权集合覆盖 | 34.73% | 2,011 |
+| 仅按校正 P 值 | 25.54% | 1,144 |
+
+与仅按校正 P 值相比，Genekitr 多找回 3.68 个百分点的留出基因（配对 95% 区间 1.39–6.00）。加权集合覆盖找回的基因更多，覆盖的成员并集也最大。若通过事后计算将候选基因数量拉平，Genekitr 的期望召回率会低于仅按校正 P 值的策略。因此，这一覆盖优势仅适用于十个条目的展示预算。[召回率、条目成员计数与选择耗时（CSV）](assets/benchmarks/go-display-budget.csv) · [精简 GO 条目](enrichment.qmd#reduce-go-redundancy)
+
+### 精简后找回原始条目 {#recover-the-original-term-after-simplification}
+
+在 92 个包含预定义响应条目的小鼠免疫刺激表达签名 中，无论采用默认分组还是保护分组，`viewGO()` 都在 92 例中的 92 例找回了原始 ID、统计量和命中基因。另有 130 个非空输入中不存在该预定义标签，两种模式对这些标签均未返回匹配。在 91 个较长的表达签名 中，在补充代表条目之前，精确目标条目出现在前十个代表条目中的情况为：默认输出 9 例，保护输出 35 例。该比较针对已发表的 GSE202186 表达签名，考察的是已知条目查询与展示选择。[查找原始条目](enrichment.qmd#find-a-go-term-after-simplification) · [GSE202186](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE202186)
+
+## ORA、GSEA 与绘图复用 {#ora-gsea-and-plot-reuse}
+
+| 匹配输入下的测试 | 观察到的一致性 |
+| --- | --- |
+| `genORA()` 对比 clusterProfiler `enricher()`，开发版 1.3.0.9043 | 三个输入中共 569 个含命中基因的条目，在命中基因、原始 P 值、BH 校正 P 值和 q 值上均一致。 |
+| `genGSEA()` 对比直接调用 fgsea 1.38.0，multilevel 设置相同 | 三个输入中全部 1,544 个可估计的统计行和 766 个报告的 核心富集 基因集均一致。 |
+| `genGSEA()` 对比 clusterProfiler 4.20.0 GSEA | 在 1,543 个可比行中，NES 方向和 核心富集 成员全部一致。其中 1,522 行在 BH 0.05 显著性判定上一致。 |
+| Genekitr 2.0.0 正式版复跑，冻结 Reactome 输入 | 492 个 ORA 行与 `enricher()` 一致。全部 1,436 个 GSEA 统计行和 704 个报告的 核心富集 基因集与匹配的直接 fgsea 运行结果一致。 |
+
+三个输入分别为来自 GSE162170 的两个胎脑排序列表，以及一个冻结的人 Reactome 2026.2.Hs 示例（含 18,591 个已排序的 Entrez ID）。ORA 使用相同的背景和基因集、排序前 200 个 ID，基因集大小为 10–500。直接 fgsea 使用随机种子 1、单个 worker、1,000 次简单置换（用于 multilevel 估计）以及 epsilon 1e-10。clusterProfiler 的 GSEA 路线使用其自身的 multilevel 实现。[各数据集的开发版一致性结果（CSV）](assets/benchmarks/enrichment-agreement.csv) · [GSE162170](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162170)
+
+在 Reactome 示例中，将相同的三条通路绘制为 PDF：Genekitr 复用已保存的拟合结果时中位耗时为 **0.675 s**，而先重新运行 fgsea 拟合再绘图的路线为 **6.495 s**。富集拟合本身耗时相近：Genekitr 为 **5.738 s**，直接 fgsea 为 **5.858 s**。这些计时来自 arm64 macOS 上的开发版构建 1.3.0.9043（历史评测）。[富集分析流程](enrichment.qmd) · [复用分析结果的图形](linked-figures.qmd)
+
+## 单细胞伪批量（pseudobulk） 分析 {#single-cell-pseudobulk}
+
+`cellDE(compare = TRUE)` 开发版检查（1.3.0.9033，历史评测）在共享的供体设计和预过滤条件下，比较了 edgeR 4.10.7、limma-voom 3.68.5 和 DESeq2 1.52.0。各方法自身的参考检查覆盖了人 Kang PBMC 中的 10,261 个“基因 × 细胞类型”行，以及一个小鼠 Crowell 数据集中的 27,130 行。小鼠结果中有 17 个 DESeq2 P 值不可用。`cellDE()` 保留每种方法的效应量和校正 P 值，并按细胞类型记录拟合问题。[单细胞分析流程](input-diagnostics.qmd#from-a-single-cell-de-table-to-pathway-evidence) · [Kang PBMC 研究](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96583)
+
+## 评测数据来源 {#benchmark-sources}
+
+- 混合 ID 挑战集使用了 [HGNC](https://www.genenames.org/) 和 [Mouse Genome Informatics](https://www.informatics.jax.org/)（MGI）的标签。特征层面的检查使用了 [10x 人 PBMC 1k v3](https://cf.10xgenomics.com/samples/cell-exp/3.0.0/pbmc_1k_v3/pbmc_1k_v3_filtered_feature_bc_matrix.tar.gz)、[10x 小鼠 Neuron 1k v3](https://cf.10xgenomics.com/samples/cell-exp/3.0.0/neuron_1k_v3/neuron_1k_v3_filtered_feature_bc_matrix.tar.gz) 以及 Ensembl 116 交叉引用。本地工具文档见 [AnnotationDbi](https://bioconductor.org/packages/AnnotationDbi/) 和 [clusterProfiler](https://bioconductor.org/packages/clusterProfiler/)。
+- Resnik 输入条目来自 [10x PBMC3k](https://cf.10xgenomics.com/samples/cell-exp/1.1.0/pbmc3k/pbmc3k_filtered_gene_bc_matrices.tar.gz) 和 [GSE288486](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE288486)。方法参考见 [GOSemSim](https://bioconductor.org/packages/GOSemSim/) 和 [rrvgo](https://bioconductor.org/packages/rrvgo/)。十条目对比使用了 [MSigDB 小鼠表达签名](https://www.gsea-msigdb.org/gsea/msigdb/mouse/collections.jsp) 和 [GO.db](https://bioconductor.org/packages/GO.db/)。
+- 排序富集分析使用了 [fgsea](https://bioconductor.org/packages/fgsea/) 和冻结的 [Reactome](https://reactome.org/) 集合。上述参考资料说明的是底层数据和工具。本页中的数值比较均为 Genekitr 项目自行开展的评测。

@@ -1,0 +1,83 @@
+---
+title: "Genekitr 2.0 中文使用指南"
+---
+
+从基因列表、计数矩阵、变异位点或公开队列出发，在 R 中完成基因注释、批量和单细胞 RNA 分析、通路检验，并联查公开数据库。沿着结果回查基因、样本、测量类型和来源，再把图表带入报告。
+
+::: {.guide-actions}
+[安装并运行离线示例](quick-start.qmd){.btn .btn-primary} [浏览数据来源](workflows.qmd#data-sources){.btn .btn-outline-primary} [基准评测](benchmarks.qmd){.btn .btn-outline-primary}
+:::
+
+## 从手头的数据开始 {#start-with-your-data}
+
+:::: {.research-grid}
+::: {.research-route}
+### 基因列表或已排序的统计量 {#a-gene-list-or-a-ranked-statistic}
+
+统一基因符号、别名和已停用的 ID。用有机会被选中的基因作为背景做 ORA，或用排序统计量做 GSEA。比较多个对比组，把相近的 GO 条目归组，再回查各条目命中的基因。 [基因标识符](gene-ids.qmd) · [通路富集](enrichment.qmd)
+:::
+
+::: {.research-route}
+### 计数、差异表达表或样本矩阵 {#counts-a-de-table-or-a-sample-matrix}
+
+按生物样本与细胞类型汇总单细胞计数，做差异表达，再把通路命中映射回差异表达表。拿到标准化的 RNA 或蛋白丰度后，可逐样本计算通路评分并绘制配对差值。 [单细胞流程](input-diagnostics.qmd#from-a-single-cell-de-table-to-pathway-evidence) · [通路评分](pathway-scores.qmd)
+:::
+
+::: {.research-route}
+### 候选基因或公开队列 {#a-candidate-gene-or-public-cohort}
+
+查询 GTEx、BrainSpan 或 TCGA 的表达数据，在 CPTAC 同一样本中对照 RNA 与蛋白。结合 TCGA 的 RNA、甲基化、拷贝数和突变看多组学证据，再用 GEO 配对研究检查表达变化方向能否跨队列重现。 [同样本 RNA 与蛋白](gene-evidence.qmd#compare-rna-and-protein-in-the-same-samples) · [配对队列](candidate-priority.qmd)
+:::
+
+::: {.research-route}
+### 变异、位点或候选调控因子 {#a-variant-locus-or-candidate-regulator}
+
+从人类 rsID 查 Ensembl VEP 和 ClinVar，把氨基酸替换定位到 UniProt 序列和 AlphaFold 模型，或用 ChIP-Atlas 峰与扰动响应追查候选基因附近的调控证据。 [变异与蛋白结构](variants.qmd) · [调控证据](regulation.qmd)
+:::
+::::
+
+## 在一张图上读懂证据 {#read-the-evidence-in-a-figure}
+
+::: {.example-figure}
+![在干扰素刺激示例中，对齐各细胞类型的富集曲线、排序命中和核心基因表达。](assets/evidence-gsea.png){fig-alt="四组的干扰素响应富集曲线、核心基因命中与表达矩阵。"}
+:::
+
+用 `plotPanel()` 将富集结果与实际基因测量对齐，也可以把 PCA 和样本相关性并排，或对齐蛋白结构域与变异。图可在 R 中继续编辑。用 `plotPathway()` 把酶表达变化标到反应图，用 `plotVolcano()` 把上下调通路结果放在差异表达旁边。 [联动图与 R 代码](linked-figures.qmd) · [通路图与火山图](pathway-figures.qmd)
+
+## 基础与进阶示例 {#basic-and-pro-in-practice}
+
+:::: {.workflow-grid}
+::: {.workflow-card}
+### 基础 {#basic}
+
+用一组基因、一个排序统计量或一个公开数据集跑完分析。
+
+::: {.example-figure}
+![*Lingula anatina* 下调特征的 GO 富集。 [示例](enrichment.qmd#go-analysis-without-a-species-orgdb) · [数据](assets/home-basic.csv)](assets/home-basic.svg){fig-alt="五个 GO 条目的富集倍数与命中数，图中 DNA 复制与核小体组织的富集倍数最高。"}
+:::
+
+- [查询基因与转换 ID](gene-ids.qmd)
+- [运行 ORA 或 GSEA](enrichment.qmd)
+- [查询表达与蛋白数据](gene-evidence.qmd)
+- [运行离线 ORA 示例](quick-start.qmd#quick-start)
+:::
+
+::: {.workflow-card}
+### 进阶 {#pro}
+
+联合多个对比组、队列或数据来源检查结论。
+
+::: {.example-figure}
+![四个胃组织配对队列中的 UAP1L1 表达。 [示例](candidate-priority.qmd) · [数据](assets/home-pro.csv)](assets/home-pro.svg){fig-alt="UAP1L1 的 log2 表达差异及两侧各一个标准误，四个队列的估计均为正，每行标出配对样本数。"}
+:::
+
+- [比较分组并保存可复跑的分析](workflows.qmd#compare-two-groups-offline)
+- [检查输入与单细胞结果](input-diagnostics.qmd)
+- [逐样本计算通路评分](pathway-scores.qmd)
+- [查看变异和蛋白结构](variants.qmd)
+:::
+::::
+
+## 检查结果并分享 {#review-and-share-your-results}
+
+用 `listStudies()` 和 `listBiosamples()` 确认队列与组织标签。解读前，核对 ID 映射、通路覆盖度和每类测量的实际样本数。用 `exportXlsx()` 导出可复核的表格，或用 `exportEnrich()` 保存分组富集的输入、参数、结果和复跑脚本。 [可复现工作流](workflows.qmd#save-and-review-your-analysis) · [函数参考](reference.qmd)

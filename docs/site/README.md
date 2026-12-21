@@ -6,9 +6,8 @@ From the repository root, use R and Quarto to build the guide in a fresh directo
 
 ```sh
 stage=$(mktemp -d)
-Rscript docs/site/prepare.R "$stage"
-quarto render "$stage"
-quarto preview "$stage"
+sh docs/site/build.sh "$stage"
+python3 -m http.server --directory "$stage/_site" 8000
 ```
 
 The build reads the public guides in `docs/v2/`, the README installation example, and the package help in `man/`. Code examples are displayed as written. The site build does not run them or download annotation data.
@@ -23,4 +22,8 @@ The worked-guide figures use the checked-in outputs in `examples/guides/`. Regen
 
 Run `Rscript docs/site/benchmark-assets.R` to redraw the benchmark figures from the aggregate scores in `examples/benchmarks/`. The [benchmark page](../v2/BENCHMARKS.md) records the data sources, software versions and comparison settings.
 
-The rendered files from `$stage/_site/` are deployed from the root of the GitHub Pages branch `gh-pages`.
+The English guide is served at the site root. The Chinese guide lives at `/zh/`, with its own navigation and search index. The switch links to the same page and carries through the section fragment. Use `QUARTO_BIN` to select a Quarto executable when it is outside your PATH.
+
+Maintain Chinese headings, captions and prose in `docs/site/zh/`. Keep the English section IDs in the Chinese headings and use `<!-- block: N -->` for each shared R example or printed R result in page order. The Chinese function reference adds a Chinese index and includes the original R package help for all topics.
+
+Deploy the complete `$stage/_site/` directory from the root of the GitHub Pages branch `gh-pages`.

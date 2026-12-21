@@ -1,0 +1,71 @@
+---
+title: "富集输入诊断与单细胞分析"
+---
+
+`checkEnrich()` 是可离线运行的输入检查。它报告准备问题与覆盖度。排序、转换 ID 和运行检验由后续分析显式完成，原始输入行保存在审计结果中。
+
+## GSEA 输入 {#gsea}
+
+提供一个有基因 ID、按分数降序排列的数值向量，并注明是否包含全部参加检验的基因。向量长短无法判断上游筛选是否只保留了显著基因。
+
+<!-- block: 1 -->
+
+ID 缺失或重复、得分非有限、排序错误以及所有得分相等都会报错。并列得分、单方向得分或明确只输入显著基因会触发提醒。排序范围未知时，检查结果会标明尚无法判断。
+
+## ORA 输入 {#ora}
+
+把实验中全部有机会被选中的基因作为背景。
+
+<!-- block: 2 -->
+
+::: {.example-figure}
+![五个输入背景基因中有四个被基因集注释。T1 和 T2 各有两个成员进入有效背景，各有一个前景命中。](assets/guides/ora-coverage.svg){fig-alt="T1 与 T2 各有两个检验成员和一个输入命中。"}
+:::
+
+[PDF](assets/guides/ora-coverage.pdf) · [绘图数据（CSV）](assets/guides/ora-coverage.csv)
+
+前景包含背景以外的基因会报错。缺少实验背景会提示，若提供了基因集，则用其注释成员并集作为默认参考。重复 ID 会列出，覆盖度按唯一基因计数。
+
+## 看懂覆盖度与检查结果 {#coverage-and-interpretation}
+
+- 输入、背景和基因集应使用同一物种和 ID 体系。匹配区分大小写，先处理 ID 冲突。
+- 可使用 geneset 集合的 `$geneset`，或提供第一列为条目、第二列为基因的表。
+- 重复的「条目–基因」对只计一次。`tested_size` 是有效背景或可用排序 ID 中的成员数，`eligible_size` 应用了包含边界值的大小限制。
+- `input_overlap` 统计有效范围内的前景命中。缺少 ID 或存在非有限得分的行仍留在 `input_audit`，覆盖统计排除这些行。
+- 缺少基因集时，覆盖度和条目是否满足条件尚不可判断。`ready` 表示未发现错误级别的问题，实验设计、警告和引擎设置仍要检查。
+
+如果后续转换改变了 ID，可用已转换的 ID 再跑一次检查。诊断结果本身不会传给 `genORA()` 或 `genGSEA()`。
+
+## 跟踪混合 ID 如何进入 ORA {#trace-mixed-ids-through-ora}
+
+参考注释和集合支持时，`genORA()` 可以处理同物种的基因符号、Ensembl、UniProt 登录号及 Entrez ID。前景和背景转换到集合所用的 ID 体系。多条记录映射到同一基因时，每个组仅计一次。对已发布的 GO 集合，集合以外的符号会核对别名或当前符号。歧义和未解析输入会保留在审计表中，排除在检验之外。
+
+<!-- block: 3 -->
+
+`geneID` 是实际贡献的集合成员 ID，`geneID_input` 对应原输入标签。`id_mapping` 每个输入一行，记录歧义、可用性和是否属于输入集合。`in_gene_set` 判定的是属于至少一个输入条目。
+
+以下从保存的映射查回 UniProt 登录号的分析 ID，再与完整的命中 ID 匹配。分组 ORA 还要将审计表的 `group` 对到结果的 `Cluster`。
+
+<!-- block: 4 -->
+
+本例放宽报告阈值以便检查成员。用 `p.adjust` 解读通路富集，可用 `pathwayGenes(fit, fit[[1L]][1L])` 查某条通路的成员与贡献。保存完整对象 `saveRDS(fit, "ora.rds")`，或分别导出结果表与映射表。
+
+## 从单细胞差异表追到通路证据 {#from-a-single-cell-de-table-to-pathway-evidence}
+
+将 `cellDE()` 的完整结果传给 `cellEnrich(de, gs)` 运行 ORA，或指定 `method = "GSEA"`。流程会检查各组的覆盖计数与行数。`prepareGSEA(de)` 读取标准的带符号 `stat` 列。 [edgeR、limma-voom 和 DESeq2 评测](benchmarks.qmd#single-cell-pseudobulk)
+
+每个细胞类型和对比组提供所有参加检验的基因，每个基因一行。各组有独立的有效背景。导入的结果先确认检验范围，再设置 `scope = "all_tested"`。Seurat 表需保留显著阈值上下的基因，Scanpy 导出的 GSEA 输入应保留带方向的检验统计量。记下上游筛选。
+
+<!-- block: 5 -->
+
+NK 中两条输入映射到 `a`，都标为 `duplicate_gene`。同一基因在 T 组的输入符合条件。`SHARED` 有两个首选候选，因此不计入前景或背景。`signal` 两组均参加检验，但贡献基因不同。用 `genContext()` 检查单个基因的统计量、排除原因与候选证据。要判断通路是否具有细胞类型特异性，需要直接对比支持，仅比较两组各自的显著性不够。
+
+对于带方向的统计量，以 `score_col` 指定列。输入已为规范 ID 时，审计表保留按原 ID 使用的记录。 [用公开 GSE96583 的配对供体伪 bulk 跑 ORA 和 GSEA](https://github.com/reedliu/genekitr/blob/v2/docs/v2/cell-enrichment-pbmc.R)
+
+## 比较分组 GSEA 图 {#compare-gsea-plots-across-groups}
+
+将 `compareGSEA()` 的结果命名为 `fit`，可显示多个通路的 NES，或回查某个通路的核心富集基因。两种图都读取已保存的统计结果。灰格代表该检验无可用结果，NES 图中的圆点标记在记录的多重校正设置下显著的结果。
+
+<!-- block: 6 -->
+
+`p$data` 可以查看每格对应的 NES、校正 P 值和检验状态。需要跨组显示同一批基因时，用 `genes` 指定 ID。

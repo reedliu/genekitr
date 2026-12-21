@@ -1,0 +1,121 @@
+---
+title: "分析流程与数据来源"
+---
+
+根据手头的数据选入口。安装后可先运行离线例子。 [安装 Genekitr 2.0.0](quick-start.qmd#install) · [离线入门](quick-start.qmd#quick-start) · [基准评测](benchmarks.qmd)
+
+## 工作流入口 {#workflows}
+
+| 起点 | 可得到的结果 |
+| --- | --- |
+| 基因列表或完整排序统计量 | ID 与输入审计、ORA/GSEA、可回查原条目的 GO 分组，或多组的通路比较。 [通路富集](enrichment.qmd) |
+| 单细胞计数或完整差异表 | 按样本汇总的伪批量计数、细胞类型差异分析或直接从差异表做富集。 [单细胞证据](input-diagnostics.qmd#from-a-single-cell-de-table-to-pathway-evidence) |
+| 样本级的标准化 RNA 或蛋白 | 通路 × 样本评分矩阵、实测成员覆盖度和配对分数差值。 [GSVA 与 ssGSEA](pathway-scores.qmd) |
+| 基因、变异或调控区 | 来源明确的表达与组学测量、变异与蛋白结构注释、临近与接触连接的候选基因。 [基因证据](gene-evidence.qmd) · [变异与结构](variants.qmd) |
+| 公开研究或队列代码 | 共享样本 ID 的配对测量、分研究的效应及覆盖度。 [同样本测量](gene-evidence.qmd#check-cross-assay-coverage-for-a-gene) · [GEO 配对队列](candidate-priority.qmd) |
+
+### 基础工作流 {#basic-workflows}
+
+| 任务 | 核对项 |
+| --- | --- |
+| 用 `genInfo()`、`transId()` 查基因和转换 ID | 检查物种、ID 类型和未映射输入。 [示例](gene-ids.qmd) |
+| 用 `genExpr()`、`genProt()` 查询表达与丰度 | 核对组织、队列与单位。 [示例](gene-evidence.qmd) |
+| 用 `genORA()` 或 `genGSEA()` 做富集 | ORA 提供合适的背景，GSEA 提供有名字的排名。基因集与物种和 ID 应一致。 [示例](enrichment.qmd) |
+| 用 `plotEnrich()`、`plotGSEA()` 和 `exportXlsx()` 绘图与导出 | 图表放在一起检查，并保存结果表。 [离线示例](quick-start.qmd#quick-start) |
+
+### 进阶工作流 {#pro-workflows}
+
+| 研究问题 | 工作流 |
+| --- | --- |
+| 哪些映射值得保留？ | 用 `auditId()` 查冲突，用 `genInfo(history = TRUE)` 追踪停用 ID。 [ID 审计](gene-ids.qmd) |
+| 哪些通路、基因在多个对比中重复出现？ | 用 `checkEnrich()` 检查覆盖，`compareORA()` 或 `compareGSEA()` 比较并用 `exportEnrich()` 保存。 [输入诊断](input-diagnostics.qmd) |
+| 一个 GO 代表项收了哪些原条目？ | 用 `simplifyEnrich()` 分组，`viewGO()` 回查原词与额外命中。 [查看归组](enrichment.qmd#find-a-go-term-after-simplification) |
+| 某类细胞在样本间有什么变化？ | `cellBulk()` 汇总，`cellDE()` 检验，`cellEnrich()` 回查通路。 [细胞类型通路证据](input-diagnostics.qmd#from-a-single-cell-de-table-to-pathway-evidence) |
+| 哪些通路在样本间不同？ | `pathwayScore()` 做 GSVA 或 ssGSEA，`plotPathwayScore()` 看评分与差值。 [通路评分](pathway-scores.qmd) |
+| 哪些公开数据测了候选基因？ | `genContext()` 查来源与测量覆盖，`genCohort()`、`genPrioritize()` 检查配对队列和排除单项研究的影响。 [基因证据](gene-evidence.qmd) · [配对队列](candidate-priority.qmd) |
+| 变异在哪，附近有什么调控证据？ | 用 `genVariant()` 查记录、`genStructure()` 查结构，`genBind()` 查结合、`genReg()` 查扰动。 [变异与结构](variants.qmd) · [调控证据](regulation.qmd) |
+| 如何用同一幅图连起基因、通路和样本？ | 用 `plotPanel()` 排联动图，用 `plotPathway()` 定位反应和酶。 [联动图](linked-figures.qmd) · [通路图](pathway-figures.qmd) |
+
+## 离线比较两组富集 {#compare-two-groups-offline}
+
+示例使用小型基因集及两组共用的有效背景。
+
+<!-- block: 1 -->
+
+### 解读输出 {#read-the-result}
+
+| 组 | 通路 | 命中数 | 校正 P |
+| --- | --- | ---: | ---: |
+| group_a | T1 | 2 | 0.667 |
+| group_a | T2 | 0 | 1.000 |
+| group_b | T1 | 1 | 1.000 |
+| group_b | T2 | 1 | 1.000 |
+
+T1 在 A 组命中两个基因，在 B 组命中一个。示例中没有校正 P 小于 0.05 的条目。
+
+::: {.callout-note collapse="true"}
+## 复画条形图
+
+<!-- block: 2 -->
+:::
+
+::: {.example-figure}
+![柱高是各组的通路命中数。用 exportEnrich() 可以保存结果、输入和复跑脚本。](assets/pro-comparison.png){fig-alt="A 组和 B 组在 T1 分别命中 2 和 1，在 T2 分别命中 0 和 1。"}
+:::
+
+[下载矢量图（PDF）](assets/pro-comparison.pdf)
+
+`fit$results` 查看条目统计，`fit$comparison` 核对组间条目和贡献基因的变化。判断两组是否有差异需要直接检验。 [富集指南](enrichment.qmd)
+
+## 把结果追溯到来源 {#connect-a-result-to-its-evidence}
+
+### 从富集条目找到实测基因 {#from-an-enriched-term-to-the-measured-genes}
+
+保留分析的原始 ID。`pathwayGenes()` 返回条目成员与贡献。`viewGO()` 从代表项找回原词和额外命中。`cellEnrich()` 的驱动基因表和行级审计可追到细胞类型、对比组和原差异表行，然后补查表达、蛋白或调控证据。 [通路富集](enrichment.qmd) · [单细胞驱动基因](input-diagnostics.qmd#from-a-single-cell-de-table-to-pathway-evidence)
+
+### 在同一队列内对照多组学测量 {#compare-measurements-within-a-cohort}
+
+用于支持的 CPTAC 研究时，`genProt(rna = TRUE)` 返回同一样本的 RNA 和蛋白，`genCor()` 用可配对的记录计算相关。对 TCGA PanCancer Atlas，`genMut()` 可对齐有记录的突变、RNA、HM450 甲基化和 GISTIC 拷贝数。先查单位、样本类型和实测配对数。其他图谱各有队列范围与测量单位，可作为单独的证据对照。 [RNA–蛋白实算示例](gene-evidence.qmd#compare-rna-and-protein-in-the-same-samples) · [跨组学覆盖](gene-evidence.qmd#check-cross-assay-coverage-for-a-gene)
+
+### 复核不同研究是否得到同方向的结果 {#check-whether-a-finding-recurs-across-studies}
+
+内置 GEO 面板有六种组织的 18 项配对研究。`genCohort()` 查看肿瘤减非肿瘤的逐研究效应，`genPrioritize()` 查看覆盖度、方向与去掉一项研究的影响。胃组织中的 UAP1L1 在四个队列均为正值，两项研究组内的校正 P 小于 0.05。 [配对队列实算与图](candidate-priority.qmd)
+
+## 数据来源 {#data-sources}
+
+`listStudies()` 与 `listBiosamples()` 用来确认来源接受的队列、组织等标签。以下列出 CPTAC 研究代码和对应 cBioPortal ID。
+
+<!-- block: 3 -->
+
+- **基因 ID 和注释**。NCBI Gene 历史、Ensembl ID、UniProt 登录号与别名，并提供逐行映射决策。 [基因标识符](gene-ids.qmd)
+- **通路集合**。读取 geneset 或自带基因到条目的映射。物种没有 OrgDb 时可用 Wang 归组。 [自建 GO](enrichment.qmd#go-analysis-without-a-species-orgdb)
+- **组织与发育表达**。GTEx 组织中位数、BrainSpan 发育表达、Allen 小鼠脑数据和 Human Protein Atlas 的免疫表达。 [公开表达](gene-evidence.qmd#compare-evidence-sources)
+- **癌症多组学**。cBioPortal 与 UCSC Xena 提供 TCGA，CPTAC 用于 RNA–蛋白配对，HPA 提供蛋白图谱。TCGA 也可结合相同样本的突变、RNA、甲基化和拷贝数。 [跨组学覆盖](gene-evidence.qmd#check-cross-assay-coverage-for-a-gene)
+- **肿瘤与非肿瘤表达配对**。GEO 公开面板逐研究提供实测基因效应、配对数和覆盖。 [配对队列](candidate-priority.qmd)
+- **GWAS 与分子 QTL**。GWAS Catalog 的关联结果、人体 GTEx 与小鼠 GeneNetwork QTL、Open Targets 报告的共定位估计。可用 `genGwas()`、`genQtl()` 和 `genColoc()`。
+- **表型、药物与试验**。从 rsID 查 UK Biobank 与 FinnGen 表型，Open Targets 提供基因–疾病和靶点–药物记录，可按 NCT 号查登记的试验结果。 [表型与变异](variants.qmd#does-a-clinical-record-refer-to-the-same-allele)
+- **变异、蛋白与互作**。Ensembl VEP、ClinVar、UniProt、InterPro、AlphaFold、PDB，以及 IntAct 和 BioGRID 互作证据。 [变异与结构](variants.qmd) · `genPPI()`
+- **调控与基因组上下文**。ChIP-Atlas 结合证据、KnockTF 和 GPSAdb 扰动，以及注明参考基因组的候选关联区域。 [结合与调控](regulation.qmd#genbind) · `genReg()`、`genRegion()`、`genLink()`
+
+`genContext()` 记录图谱来源、查询状态、测量单位与检索信息。传入变异、蛋白、调控或单细胞结果时，也保留相应的明细表。队列内部按样本 ID 对照，跨研究先核对范围、覆盖与方向。
+
+## 画出可回查源数据的图 {#build-a-figure-that-shows-the-underlying-data}
+
+| 问题 | 查看示例 |
+| --- | --- |
+| 哪些基因驱动不同分组的干扰素富集？ | `plotPanel()` 对齐跨组曲线、排名命中和核心基因的值。 [联动 GSEA](linked-figures.qmd#is-enrichment-consistent-across-groups) |
+| 哪些基因贡献给多个 ORA 条目？ | `plotPanel()` 连接条目、重叠基因和输入矩阵值。 [联动 ORA](linked-figures.qmd#which-genes-contribute-to-several-terms) |
+| 酶的转录变化位于哪个反应？ | `plotPathway()` 对齐反应与 log2 倍数变化，`plotVolcano()` 可对照同一对比的上下调富集。 [反应图与火山图](pathway-figures.qmd) |
+| 样本能否分开，某基因与结局是否相关？ | `plotPanel()` 可同时画 PCA 与相关性，或结合风险人数查看生存曲线及 Cox 估计。 [PCA 与生存](linked-figures.qmd) |
+| 氨基酸替换位于蛋白的哪个区域？ | `plotStructure()` 或 `plotPanel()` 连接序列、置信度、位点与结构域。 [蛋白图](linked-figures.qmd#where-are-the-annotated-substitutions) |
+
+示例将 R 调用和图放在一起。支持时可从 `attr(p, "plot_data")` 回查源行、ID 与绘图中间值，ggplot 图可用 `ggplot2::ggsave()` 保存。
+
+## 保存与复核分析 {#save-and-review-your-analysis}
+
+- `auditId()` 查看歧义与保留行，`checkEnrich()` 查看有效覆盖，`pathwayScore()` 查看实测成员。
+- `exportXlsx()` 导出复核表。`genContext()` 的工作簿也含映射、证据、源信息及可用明细。
+- `exportEnrich()` 保存分组 ORA、GSEA 及 `cellEnrich()` 的表、输入、设置、环境清单和复跑脚本。
+- 通过 `genContext()` 的 `problems` 找到暂时不可用的来源，用 `retryContext()` 重试图谱或 PubMed 请求。
+
+注释和部分公开数据在首次使用时缓存。各示例注明可选的依赖。R 中用 `help("genekitr")` 看工作流索引，或用 `help(package = "genekitr")` 看已安装的参考帮助。 [2.0.0 升级说明](https://github.com/reedliu/genekitr/releases/tag/v2.0.0#upgrading-from-1x) · [genekitrAgent 自然语言与文献查询](https://github.com/reedliu/genekitrAgent)

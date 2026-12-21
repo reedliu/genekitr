@@ -1,0 +1,17 @@
+---
+title: "函数参考"
+toc: false
+---
+
+按分析目标选择函数，点击名称查看随 R 包发布的英文参数、返回值和示例。中文工作流提供从输入到图表的完整示例。
+
+| 任务 | 常用函数 | 中文教程 |
+| --- | --- | --- |
+| 查询基因与确认 ID 映射 | [`transId()`](#transid)、[`genInfo()`](#geninfo)、[`auditId()`](#auditid) | [基因标识符](gene-ids.qmd) |
+| 通路富集与 GO 去冗余 | [`genORA()`](#genora)、[`genGSEA()`](#gengsea)、[`simplifyGO()`](#simplifygo)、[`viewGO()`](#viewgo) | [通路富集](enrichment.qmd) |
+| 单细胞差异表达与样本评分 | [`cellDE()`](#cellde)、[`pathwayScore()`](#pathwayscore)、[`plotPathwayScore()`](#plotpathwayscore) | [输入检查与单细胞](input-diagnostics.qmd) · [通路评分](pathway-scores.qmd) |
+| 查询公开组学与配对队列 | [`genExpr()`](#genexpr)、[`genProt()`](#genprot)、[`genPrioritize()`](#genprioritize) | [基因证据](gene-evidence.qmd) · [配对队列](candidate-priority.qmd) |
+| 查变异、结构与调控证据 | [`genVariant()`](#genvariant)、[`genStructure()`](#genstructure)、[`genBind()`](#genbind) | [变异与蛋白结构](variants.qmd) · [调控证据](regulation.qmd) |
+| 联动绘图与复核结果 | [`plotPanel()`](#plotpanel)、[`plotPathway()`](#plotpathway)、[`exportEnrich()`](#exportenrich) | [联动图表](linked-figures.qmd) · [通路图表](pathway-figures.qmd) |
+
+## 按首字母查找

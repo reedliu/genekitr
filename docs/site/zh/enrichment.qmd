@@ -1,0 +1,170 @@
+---
+title: "运行、检查和导出通路富集"
+---
+
+[快速入门](quick-start.qmd#quick-start) 提供一个离线 ORA 示例。用自己的数据时，根据输入选择分析。与 clusterProfiler 和 fgsea 的一致性及绘图复用耗时见 [富集基准评测](benchmarks.qmd#ora-gsea-and-plot-reuse)。
+
+| 输入 | 分析 | 查看与导出 |
+| --- | --- | --- |
+| 选出的基因及所有有机会被选中的基因 | `genORA(hits, gs, universe = tested)` | `plotEnrich(ora, plot_type = "dot")`、`exportXlsx(ora)` |
+| 带基因 ID 的数值向量，每个基因一个统计量 | `genGSEA(ranks, gs)` | `fit$gsea_df`、`plotGSEA(fit)`、`exportXlsx(fit)` |
+| 多个分组或对比 | `compareORA()` 或 `compareGSEA()` | `exportEnrich()` 保存可复跑的分析 |
+
+核对物种与 ID 体系，并记录 [geneset](https://github.com/reedliu/geneset) 提供的注释版本。ORA 应传入所有参与检验的基因，从 `attr(ora, "enrichment_provenance")` 查看实际有注释的背景。GSEA 排序前检查重复与无法匹配的 ID。 [输入诊断与单细胞示例](input-diagnostics.qmd)
+
+## 精简 ORA 和 GSEA 结果 {#simplify-ora-and-gsea-results}
+
+把一套基因集的完整 ORA 或 GSEA 结果交给 `simplifyEnrich()`。
+
+| 想检查什么 | R 代码 |
+| --- | --- |
+| 每组有哪些代表条目 | `short <- simplifyEnrich(ora)` |
+| GSEA 每个方向保留了哪些代表通路 | `short_gsea <- simplifyEnrich(fit)`，查看 `short_gsea$gsea_df` |
+| 只读代表条目会漏掉哪些命中基因 | `attr(short, "enrich_map")$extra_hits` |
+| 能否保护具体的 GO 过程 | `safe <- simplifyEnrich(ora, protect = TRUE)` |
+| 某个 GO 条目被归到哪里 | `viewGO(short, "GO:0034341")` |
+
+代表条目保留自身的统计量，归组保留各条目的原始富集 P 值。不同 `Cluster` 分开处理，正、负和零 NES 分别归组。比较阈值时从原始结果重新开始。
+
+**GO** 在同一本体内用 Resnik 相似度（默认阈值 0.3），需要物种注释包提供注释计数。物种缺少对应包时，可使用下文的 [Wang 流程](#go-analysis-without-a-species-orgdb)。
+
+**KEGG、Reactome 与自定义集合**的完整成员及观测命中都要达到 Jaccard 阈值（默认 0.5），并至少有三个共同命中。结果表缺少完整成员时，用 `simplifyEnrich(tab, geneset = "original.gmt")` 提供相同版本、相同 ID 类型的基因集。
+
+## 去冗余后如何找回原 GO 条目 {#find-a-go-term-after-simplification}
+
+例子采用真实 GO ID，校正 P 值和基因标签用于演示。安装 [人类 GO 依赖](#reduce-go-redundancy) 后可离线运行。 [原条目回查评测](benchmarks.qmd#recover-the-original-term-after-simplification)
+
+### 查看相似度分组 {#see-the-similarity-group}
+
+<!-- block: 1 -->
+
+::: {.result-panel}
+
+| 组 | 代表条目 | 校正 P | 成员数 | `Separate` |
+| --- | --- | ---: | ---: | ---: |
+| 1 | I 型干扰素响应（`GO:0034340`） | 0.001 | 2 | 1 |
+
+:::
+
+两条 GO 记录归为一组，概览中的校正 P 对应代表条目。`Separate` 统计与代表项之间两个方向均不存在纯 `is-a` 路径的组内成员。两者仍可能存在其他 GO 关系。
+
+<details class="result-details">
+<summary>查看 R 原始输出</summary>
+
+<!-- block: 2 -->
+
+</details>
+
+### 按 GO ID 回查原条目 {#look-up-an-original-term-by-go-id}
+
+<!-- block: 3 -->
+
+::: {.result-panel}
+
+| 字段 | 查询结果 |
+| --- | --- |
+| 原条目 | II 型干扰素响应（`GO:0034341`） |
+| 组 | 1 |
+| 代表条目 | I 型干扰素响应（`GO:0034340`） |
+| 与代表条目的关系 | `no_is_a_path` |
+| 校正 P | 0.003 |
+| 命中 | A、B、D |
+| 代表条目以外的命中 | D |
+
+:::
+
+II 型条目可以按原 GO ID 查回，仍有自己的校正 P 值和命中列表。D 是 II 型条目的命中基因，代表条目并未命中 D。
+
+<details class="result-details">
+<summary>查看 R 原始输出</summary>
+
+<!-- block: 4 -->
+
+</details>
+
+### 按条目名称搜索 {#search-original-terms-by-name}
+
+<!-- block: 5 -->
+
+::: {.result-panel}
+
+| 原条目 | 与代表条目的关系 | 校正 P |
+| --- | --- | ---: |
+| I 型干扰素响应（`GO:0034340`） | `representative` | 0.001 |
+| II 型干扰素响应（`GO:0034341`） | `no_is_a_path` | 0.003 |
+
+:::
+
+<details class="result-details">
+<summary>查看 R 原始输出</summary>
+
+<!-- block: 6 -->
+
+</details>
+
+`as.data.frame(matches)` 可提取完整列及命中列表。用 `viewGO(v, 1)` 查询指定分组，或一次传入多个完整 GO ID。概览最多预览 10 组，单条预览最多显示 12 个不同的命中基因。
+
+::: {.example-figure}
+![两条原始 GO 记录各自的校正 P 值。实心点为默认代表。](assets/guides/go-grouping.svg){fig-alt="代表条目 I 型干扰素响应校正 P 0.001，II 型响应校正 P 0.003，额外命中 D。"}
+:::
+
+[PDF](assets/guides/go-grouping.pdf) · [绘图数据（CSV）](assets/guides/go-grouping.csv)
+
+### 对照保护模式 {#compare-with-protected-grouping}
+
+<!-- block: 7 -->
+
+::: {.result-panel}
+
+| 原 GO ID | 拟归入 | 最终代表 | 决策 |
+| --- | --- | --- | --- |
+| `GO:0034340` | `GO:0034340` | `GO:0034340` | `kept` |
+| `GO:0034341` | `GO:0034340` | `GO:0034341` | `keep_direction` |
+
+:::
+
+`keep_direction` 表示拟合并的方向不符合纯 `is-a` 要求，因此 II 型条目保留为独立代表。启用 `protect = TRUE` 后，GO 条目只允许合并到沿纯 `is-a` 路径可达的、更具体的后代。双方还须有完全相同且非空的 ORA 命中基因集或 GSEA 核心富集基因集。注释版本变化可能改变归组结果。
+
+完整的精简 ORA 与 GSEA 对象可分别传给 `plotEnrich(short, plot_type = "dot")` 和 `plotGSEA(short_gsea, plot_type = "bar")`。用 `saveRDS(short, "short.rds")` 保存对象及分组设置，或通过 `write.csv(attr(short, "enrich_map"), "terms.csv", row.names = FALSE)` 导出映射表。
+
+## GO 去冗余 {#reduce-go-redundancy}
+
+`simplifyGO()` 在每个 `Cluster` 与 GO 本体内分别归组。 [与 GOSemSim、rrvgo 等工具的评测](benchmarks.qmd#go-redundancy-reduction)
+
+| 可用注释 | 相似度方法 | R 调用 |
+| --- | --- | --- |
+| 有匹配的 Bioconductor 物种注释包 | Resnik 使用该物种的注释计数 | `simplifyGO(ego, org = "human")` |
+| 有 GO ID，物种没有对应注释包 | Wang 使用 GO 本体图 | `simplifyGO(ego, sim_method = "Wang")` |
+
+两种方法均需安装 `GO.db`、`DBI`、`RSQLite`。人类 Resnik 另需 `org.Hs.eg.db`，例如 `BiocManager::install(c("GO.db", "DBI", "RSQLite", "org.Hs.eg.db"))`。
+
+<!-- block: 8 -->
+
+如结果已记录物种，可直接用 `simplifyGO(ego)`。将最低相似度由 0.3 提高至 0.5，通常可保留更多细节。代表条目优先选择 q 值最小的记录，缺少 q 值时用校正 P。未知 ID 与没有可用计数的条目会保留并给出提示。跨注释版本比较前查看映射。富集 P 值沿用原始计算。
+
+当 Resnik 分组较大时，程序先按相似度阈值找共享祖先形成的连通分量，再在各分量中用完全连接聚类。一个分量可以包含多个最终分组，密集分组仍可能需要二次方级别的内存。查询索引可在同一进程复用，富集分析分批过滤基因集成员。
+
+## 物种没有 OrgDb 时做 GO 分析 {#go-analysis-without-a-species-orgdb}
+
+先使用物种的基因到 GO 注释做富集，再用 Wang 按 GO 本体图精简条目。 [geneset 自建 GO 注释与海豆芽示例](https://reedliu.github.io/geneset/enrichment.html#custom-go)
+
+### 已有 GO 富集表 {#if-you-already-have-enrichment-results}
+
+表中有有效的 GO ID 和校正 P 值时，可直接归组：
+
+<!-- block: 9 -->
+
+### 已有自建注释 {#if-you-have-your-own-annotations}
+
+准备有 `gene_id` 和 `go_id` 两列的 `gene-to-go.tsv`，也可以用 `buildGOSets()` 读取 eggNOG-mapper 或 InterProScan 注释。注释和差异表达表必须用同一套特征 ID。可以先选生物过程（BP）本体。
+
+<!-- block: 10 -->
+
+用海豆芽冻结基因集验证时，267 个下调特征和 2,486 个参与检验的特征得到 168 行 ORA。GO.db 3.23.1 下用默认 Wang 阈值 0.3 得到 26 个代表条目。映射表保留原条目的归组记录，代表项沿用自身的校正 P。
+
+若输入为 GSEA 结果，按 NES 方向分别把 `fit$gsea_df` 交给 Wang。2.0.0 的 `simplifyEnrich()` 对 GO 使用 Resnik，Wang 从 `simplifyGO(..., sim_method = "Wang")` 进入。
+
+## 相关函数 {#related-functions}
+
+- <span id="pathwaygenes"></span> [`pathwayGenes()`](reference.qmd#pathwaygenes)
+- <span id="pathwayreg"></span> [`pathwayReg()`](reference.qmd#pathwayreg)

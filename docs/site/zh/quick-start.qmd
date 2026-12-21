@@ -1,0 +1,60 @@
+---
+title: "安装与快速入门"
+---
+
+## 安装 {#install}
+
+从 GitHub 安装 Genekitr 2.0.0。若需复跑 1.x 分析，给两个版本使用独立的 R 项目库。
+
+<!-- block: 1 -->
+
+不同流程会注明额外依赖。首次查询可能下载并缓存公开注释。由 1.x 升级后，比较两版结果前先核对富集引擎、参数和注释版本。PubMed 查询见 `genekitrAgent::getPubmed()`。
+
+Linux 源码安装遇到依赖问题时，可查看发行说明中的安装小节。 [2.0.0 发行说明](https://github.com/reedliu/genekitr/releases/tag/v2.0.0#linux-source-installation)
+
+## 快速入门 {#quick-start}
+
+离线跑一次过度代表性分析（ORA），依次查看富集表、点图和导出的 Excel 文件。
+
+### 1. 准备输入 {#prepare-the-inputs}
+
+前景为选出的三个基因 a、b、c。背景为所有有机会被选中的十个基因 a 至 j。示例定义三个虚拟通路，便于手动核对命中。
+
+<!-- block: 2 -->
+
+### 2. 运行 ORA 并核对结果 {#run-ora-and-check-the-table}
+
+<!-- block: 3 -->
+
+| 通路 | 命中基因 | 命中数 | 富集倍数 | 校正 P |
+| --- | --- | ---: | ---: | ---: |
+| First pathway | a、b、c | 3 | 2.50 | 0.067 |
+| Second pathway | c | 1 | 0.83 | 0.833 |
+
+第三条通路没有命中。前两条的校正 P 值均大于 0.05。示例放宽阈值是为了观察这两行结果。
+
+### 3. 绘制富集点图 {#draw-the-dot-plot}
+
+<!-- block: 4 -->
+
+下面用同一个 ORA 结果绘制带自定义样式的图。
+
+::: {.callout-note collapse="true"}
+## 复画这张点图
+
+<!-- block: 5 -->
+:::
+
+::: {.example-figure}
+![每个点代表一条通路。位置表示富集倍数，点大小表示命中数，颜色表示校正 P 值。1 倍表示与背景期望重叠相同。](assets/basic-ora.png){fig-alt="第一条通路命中三个基因，富集倍数 2.5。第二条命中一个基因，富集倍数约 0.83。"}
+:::
+
+[下载矢量图（PDF）](assets/basic-ora.pdf)
+
+### 4. 导出 Excel {#export-the-result-to-excel}
+
+<!-- block: 6 -->
+
+打开 R 打印的文件路径。若要退出后保留文件，把 `output` 改为项目中的固定路径。
+
+应用到自己的基因列表时，选择物种与 ID 体系相符的基因集，并把全部有机会被选中的基因作为背景。 [运行 ORA 或 GSEA](enrichment.qmd)
