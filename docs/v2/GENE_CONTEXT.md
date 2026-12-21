@@ -22,6 +22,24 @@ melanoma <- genContext("CD274", atlas = "tcga", study = "SKCM")
 melanoma$atlas$tcga$data
 ```
 
+## Compare expression within one atlas
+
+Use the median TPM values in the GTEx result to compare the same expression
+summary across categories. This example shows the six highest reported medians,
+including cultured cell categories.
+
+```r
+library(genekitr)
+tp53 <- genContext("TP53", atlas = "gtex")
+tissues <- tp53$atlas$gtex$data
+top <- head(tissues[order(-tissues$median_tpm, tissues$tissue), ], 6)
+top[c("tissue", "median_tpm")]
+```
+
+<!-- gtex-figure -->
+
+## Compare evidence sources
+
 | Source | Evidence | Scope |
 |---|---|---|
 | [GTEx Portal](https://gtexportal.org/home/) | Tissue median TPM and tissue ontology ID | GTEx v8, GENCODE v26 |

@@ -20,6 +20,11 @@ example_files <- file.path(example_dir, c("home-basic.svg", "home-pro.svg",
                                           "pro-comparison.png", "pro-comparison.pdf", "ddi2-history.svg"))
 plots <- list.files("docs/v2", pattern = "\\.png$", full.names = TRUE)
 stopifnot(all(file.copy(c("docs/genekitr-hex.png", plots, example_files), assets)))
+guide_assets <- file.path(assets, "guides")
+dir.create(guide_assets)
+guide_files <- list.files(file.path(example_dir, "guides"),
+                          pattern = "\\.(svg|pdf|csv)$", full.names = TRUE)
+stopifnot(length(guide_files) > 0L, all(file.copy(guide_files, guide_assets)))
 
 example_text <- function(name) {
   readLines(file.path(example_dir, name), warn = FALSE, encoding = "UTF-8")
@@ -33,6 +38,12 @@ example_figure <- function(file, caption, alt) {
   c("::: {.example-figure}",
     sprintf('![%s](assets/%s){fig-alt="%s"}', caption, file, alt),
     ":::")
+}
+
+guide_figure <- function(stem, caption, alt) {
+  file <- paste0("guides/", stem)
+  c(example_figure(paste0(file, ".svg"), caption, alt),
+    "", sprintf("[PDF](assets/%s.pdf) · [Plot data (CSV)](assets/%s.csv)", file, file))
 }
 
 guides <- c(
@@ -82,6 +93,13 @@ insert_result <- function(lines, marker, result) {
   stopifnot(length(i) == 1L)
   append(lines[-i], result, after = i - 1L)
 }
+
+regulation <- file.path(stage, "regulation.qmd")
+writeLines(insert_result(readLines(regulation, encoding = "UTF-8"), "<!-- binding-figure -->",
+  guide_figure("tp53-binding",
+    "TP53 peaks near the CDKN1A transcription start site in HCT 116, using the default 1 kb window on hg38. ChIP-Atlas returned peaks in 39 of 48 experiments and 14 of 15 BioProjects on 21 December 2026. Several experiments can belong to the same project.",
+    "ChIP-Atlas peak coverage in HCT 116. Peaks were reported in 39 of 48 experiments and 14 of 15 BioProjects.")),
+  regulation, useBytes = TRUE)
 
 for (name in names(guides)) {
   source <- readLines(file.path("docs/v2", name), warn = FALSE)
@@ -150,7 +168,38 @@ for (name in names(guides)) {
     ))
   }
   if (name == "ENRICHMENT.md") {
+    body <- insert_result(body, "<!-- go-grouping-figure -->",
+      guide_figure("go-grouping",
+        "The two original adjusted P values stay the same. The Type I term represents the group, and the Type II term contributes gene D as an extra hit in this example.",
+        "Type I interferon response is the representative at adjusted P 0.001. The grouped Type II response has adjusted P 0.003 and extra hit D."))
     body <- c(body, related_functions(c("pathwayGenes", "pathwayReg")))
+  }
+  if (name == "INPUT_DIAGNOSTICS.md") {
+    body <- insert_result(body, "<!-- ora-coverage-figure -->",
+      guide_figure("ora-coverage",
+        "Four of the five supplied background genes have an annotation in this collection. Each displayed term has two members in that effective background and one selected hit.",
+        "The diagnostic counts two tested members and one input hit for T1 and for T2."))
+  }
+  if (name == "PATHWAY_SCORES.md") {
+    body <- insert_result(body, "<!-- score-coverage -->", c(
+      "::: {.result-panel}", "", "**Which pathways were scored?**", "",
+      example_text("guides/score-coverage.md"), "", ":::",
+      "", "Low coverage has one measured member and falls below `min_size = 4`. It is omitted from the score matrix. Cell cycle is scored with six measured members."
+    ))
+    body <- insert_result(body, "<!-- sample-scores -->",
+      guide_figure("sample-scores",
+        "One column per sample. C is control and T is treated. The cells show GSVA scores on their original scale. Each pathway label includes measured and total members.",
+        "GSVA score heatmap for three pathways across five controls and five treated samples. Immune response scores rise and lipid metabolism scores fall in treated samples."))
+    body <- insert_result(body, "<!-- paired-scores -->",
+      guide_figure("paired-scores",
+        "Each column shows treated minus control for one donor. D1 has differences of +1.47 for immune response and −1.78 for lipid metabolism. Cell cycle varies in direction across donors.",
+        "A signed difference heatmap for five matched donors. Immune response rises in all five, lipid metabolism falls in all five, and cell cycle varies."))
+  }
+  if (name == "GENE_CONTEXT.md") {
+    body <- insert_result(body, "<!-- gtex-figure -->",
+      guide_figure("tp53-gtex",
+        "Six highest medians for TP53 in GTEx v8 as retrieved on 21 December 2026. The unit is transcripts per million (TPM). EBV-transformed lymphocytes and cultured fibroblasts are cell culture categories. [GTEx Portal](https://gtexportal.org/home/gene/TP53)",
+        "Six highest reported GTEx v8 medians for TP53. The leading category is EBV-transformed lymphocytes at 72.9 TPM."))
   }
   if (name == "STRUCTURE.md") {
     body <- c(body, related_functions(c("genColoc", "genDis", "genDrug", "genPhewas",

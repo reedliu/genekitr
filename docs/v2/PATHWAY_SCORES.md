@@ -19,33 +19,50 @@ Install the optional scoring package once if your R library lacks GSVA.
 BiocManager::install("GSVA")
 ~~~
 
-The example uses a small synthetic matrix. Replace it and the pathways with
-your own matrix and a gene-set collection.
+### Run the example
+
+This offline example simulates normalized expression for five matched donors,
+each with one control (`C`) and one treated (`T`) sample. The simulated
+treatment increases the first eight features and decreases the next eight.
 
 ~~~r
 library(genekitr)
 
-expression <- matrix(
-  c(1, 4, 7, 9, 3, 8, 6, 4, 2, 5, 7, 2),
-  nrow = 4, dimnames = list(LETTERS[1:4], c("S1", "S2", "S3"))
+set.seed(11)
+controls <- paste0("C", 1:5)
+treated <- paste0("T", 1:5)
+expr <- matrix(
+  rnorm(30 * 10, mean = 5, sd = 0.4), nrow = 30,
+  dimnames = list(paste0("g", 1:30), c(controls, treated))
 )
-pathways <- list(Set1 = c("A", "B"), Set2 = c("C", "D"))
+expr[1:8, treated] <- expr[1:8, treated] + 1.3
+expr[9:16, treated] <- expr[9:16, treated] - 1.2
+pathways <- list(
+  "Immune response" = paste0("g", 1:8),
+  "Lipid metabolism" = paste0("g", 9:16),
+  "Cell cycle" = paste0("g", c(17:22, 31:32)),
+  "Low coverage" = paste0("g", c(23, 33:35))
+)
 
-fit <- pathwayScore(expression, pathways, kcdf = "Gaussian", min_size = 2)
-round(fit$scores, 2)
-fit$coverage
-fit$row_audit
+fit <- pathwayScore(expr, pathways, kcdf = "Gaussian", min_size = 4)
+fit$coverage[c("pathway", "matched", "members", "scored")]
+round(fit$scores[, c("C1", "T1")], 2)
 ~~~
 
-Set `method = "ssgsea"` to use ssGSEA. It ranks features within each sample,
-and the GSVA package applies its default ssGSEA score normalization. Compare
-scores from the same method, preprocessing and input matrix. A heatmap label
-such as `Set1 (2/2)` shows two measured members out of two in the supplied set.
+<!-- score-coverage -->
+
+### Plot the sample scores
 
 ~~~r
 p <- plotPathwayScore(fit)
-ggplot2::ggsave("pathway-scores.pdf", p, width = 6, height = 3)
+p
 ~~~
+
+<!-- sample-scores -->
+
+Set `method = "ssgsea"` in `pathwayScore()` to rank features within each
+sample and use the GSVA package's default ssGSEA normalization. Compare scores
+from the same method, preprocessing and input matrix.
 
 ## Show within-pair differences
 
@@ -55,9 +72,24 @@ columns. The heatmap centres the colour scale on zero and displays the
 comparison score minus the reference score for each pair.
 
 ~~~r
-pairs <- data.frame(pair = "Donor 1", reference = "S1", comparison = "S2")
-p <- plotPathwayScore(fit, pairs = pairs)
-ggplot2::ggsave("paired-pathway-scores.pdf", p, width = 180, height = 85, units = "mm")
+pairs <- data.frame(
+  pair = paste0("D", 1:5),
+  reference = controls,
+  comparison = treated
+)
+paired <- plotPathwayScore(fit, pairs = pairs)
+paired
+~~~
+
+<!-- paired-scores -->
+
+To save the plot, pass it to `ggplot2::ggsave()`.
+
+~~~r
+ggplot2::ggsave(
+  "paired-pathway-scores.pdf", paired,
+  width = 180, height = 85, units = "mm"
+)
 ~~~
 
 ## Score protein abundance

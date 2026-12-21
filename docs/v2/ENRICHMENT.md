@@ -48,7 +48,9 @@ m <- attr(safe, "enrich_map")
 m[, c("ID", "proposed_representative", "representative", "decision")]
 ```
 
-The type II interferon response has adjusted P = 0.003 and hits A, B and D. If the type I response represents both terms, the type II row in `attr(short, "enrich_map")` lists D in `extra_hits`. The two processes can share genes without being interchangeable. Grouping can change with annotation versions.
+<!-- go-grouping-figure -->
+
+Use the `extra_hits` column in `attr(short, "enrich_map")` to trace genes like D that contribute to a grouped term but do not appear among the hits for its representative. Grouping can change with annotation versions.
 
 `protect = TRUE` allows a GO term to merge only into a more specific descendant along pure is-a links with the same nonempty set of observed hits (ORA) or leading-edge genes (GSEA). This can keep nearly every row. Check the full result before limiting a figure to ten terms.
 

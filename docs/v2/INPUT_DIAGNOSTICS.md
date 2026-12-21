@@ -46,14 +46,12 @@ ora_qc$background_audit
 ora_qc$term_coverage
 ~~~
 
+<!-- ora-coverage-figure -->
+
 A foreground gene outside the supplied background is an error. A missing
 experimental background is a warning; with gene sets supplied, the diagnostic
 uses their annotated union as the default population. Repeated foreground or
 background IDs are disclosed, and coverage counts unique genes.
-
-For the example above, the supplied background has five unique genes, while the
-effective annotated background has four. An unannotated ID is not automatically
-an unmapped ID, nor evidence of an absent biological response.
 
 ## Coverage and interpretation
 

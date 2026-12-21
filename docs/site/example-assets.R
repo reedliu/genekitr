@@ -2,7 +2,7 @@
 stopifnot(as.character(utils::packageVersion("genekitr")) == "2.0.0")
 output <- "docs/site/examples"
 
-run_example <- function(path, heading) {
+run_example <- function(path, heading, data = new.env()) {
   lines <- readLines(path, encoding = "UTF-8")
   start <- match(heading, lines)
   stopifnot(!is.na(start))
@@ -12,8 +12,8 @@ run_example <- function(path, heading) {
   fence <- substr(lines[opening], 1L, 3L)
   closing <- which(seq_along(lines) > opening & lines == fence)[1L]
   stopifnot(!is.na(closing))
-  data <- new.env()
-  invisible(capture.output(eval(parse(text = lines[seq.int(opening + 1L, closing - 1L)]), data)))
+  code <- parse(text = lines[seq.int(opening + 1L, closing - 1L)])
+  invisible(capture.output(invisible(eval(code, data))))
   data
 }
 
@@ -103,3 +103,5 @@ tiles <- sprintf(
 )
 writeLines(c("::: {.result-counts}", "", tiles, "", ":::"),
            file.path(output, "id-summary.md"), useBytes = TRUE)
+
+source("docs/site/guide-assets.R", local = TRUE)
