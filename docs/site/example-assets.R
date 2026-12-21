@@ -56,8 +56,40 @@ write_table(data.frame(
 ), "pro-results.md")
 
 ids <- run_example("docs/v2/GENE_IDS.md", "## Audit against a local reference")
-map <- unique(ids$result$mapping[c("input_id", "gene_id", "status")])
-names(map) <- c("Input ID", "Returned gene ID", "Status")
-map[["Returned gene ID"]][is.na(map[["Returned gene ID"]])] <- "—"
-stopifnot(all(c("ambiguous", "unmatched") %in% map$Status))
-write_table(map, "id-results.md")
+map <- ids$result$mapping
+candidates <- ids$result$candidates
+summary <- ids$result$summary
+status_labels <- c(matched = "Matched", ambiguous = "Ambiguous",
+                   unmatched = "Unmatched", missing_input = "Missing input")
+stopifnot(identical(map$input_row_id, seq_len(5L)),
+          identical(summary$n_input, c(3L, 1L, 1L, 0L)),
+          nrow(candidates) == 7L)
+
+# Status text remains visible for readers who cannot distinguish the colours.
+status_badge <- function(status) {
+  sprintf('<span class="result-status result-%s">%s</span>',
+          status, status_labels[status])
+}
+map$gene_id[is.na(map$gene_id)] <- "—"
+write_table(data.frame(
+  "Row" = map$input_row_id,
+  "Input ID" = sprintf("`%s`", map$input_id),
+  "Returned gene ID" = ifelse(map$gene_id == "—", "—", sprintf("`%s`", map$gene_id)),
+  "Status" = status_badge(map$status),
+  check.names = FALSE
+), "id-results.md")
+
+write_table(data.frame(
+  "Input row" = sprintf("%d · `%s`", candidates$input_row_id, candidates$input_id),
+  "Candidate gene" = sprintf("`%s`", candidates$candidate_gene_id),
+  "Match" = ifelse(candidates$match_type == "exact_symbol", "Exact symbol", "Alias"),
+  "Selected" = ifelse(candidates$selected, "Yes", "—"),
+  check.names = FALSE
+), "id-candidates.md")
+
+tiles <- sprintf(
+  '<div class="result-count result-%s"><strong>%d</strong><span>%s</span></div>',
+  summary$status, summary$n_input, status_labels[summary$status]
+)
+writeLines(c("::: {.result-counts}", "", tiles, "", ":::"),
+           file.path(output, "id-summary.md"), useBytes = TRUE)

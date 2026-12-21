@@ -1,23 +1,39 @@
 # Convert and verify gene identifiers
 
-Use `transId()` for ID conversion, `genInfo()` for a gene record, and `auditId()` to review decisions against a fixed reference.
+Use `transId()` to convert IDs, `genInfo()` to inspect a gene record, and `auditId()` to review mapping decisions against a fixed reference.
 
-## Trace a retired Gene ID
+## Look up an Entrez Gene ID
 
-These examples use the shared annotation for supported organisms. The first lookup may download and cache the reference.
+For a quick lookup, give `transId()` a gene symbol. The first lookup may download and cache the shared annotation.
+
+<!-- lookup-result -->
 
 ```r
 library(genekitr)
-transId("TP53")                           # Entrez Gene ID 7157
-transId(c("6248", "RSC1A1"), to = "symbol")
+transId("TP53")
+```
+
+## Trace a retired Gene ID
+
+Use `transId()` to see where an old ID or alias maps. Then use `genInfo(history = TRUE)` to inspect the change in the gene record.
+
+<!-- history-result -->
+
+```r
+transId(c("6248", "RSC1A1"), to = "symbol", keepNA = TRUE)
 genInfo("DDI2", history = TRUE, unique = TRUE)$history
 ```
 
-The two inputs resolve to DDI2. Its NCBI Gene ID history shows `6248 -> 84301 (2026-10-22)`. The date is the last change in the chain. Use `keepNA = TRUE` in conversions to retain unresolved rows. See [Gene ID examples](https://reedliu.github.io/genekitr/gene-ids.html#geninfo) for mouse records, multiple old IDs and missing values.
+`keepNA = TRUE` keeps a row for any input that could not be resolved. Keep the original input IDs alongside converted IDs when joining tables.
 
 ## Audit against a local reference
 
-Supply an explicit reference with one canonical `gene_id` per row, gene symbols and aliases, and record the source, release and organism. This example works offline.
+Supply one canonical `gene_id` per reference row plus the relevant symbols and aliases. The example below uses a small synthetic reference and runs offline.
+
+<!-- audit-result -->
+
+<details>
+<summary>Run the offline example in R</summary>
 
 ~~~r
 library(genekitr)
@@ -38,4 +54,4 @@ result$candidates
 result$summary
 ~~~
 
-The default strict policy prioritizes an exact identifier over aliases. Inspect `result$candidates` for competing matches and `result$summary` for mapping counts.
+</details>

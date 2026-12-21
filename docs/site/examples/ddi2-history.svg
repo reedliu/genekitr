@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 270" width="640" height="270" role="img" aria-labelledby="t d" font-family="Helvetica, Arial, sans-serif">
+<title id="t">Retired ID and alias resolve to the same current gene DDI2</title>
+<desc id="d">Two inputs converge on one current gene. Path 1: retired NCBI Gene ID 6248, replaced on 2026-10-22, maps by a solid arrow to current NCBI Gene ID 84301. Path 2: input alias RSC1A1 maps by a dashed arrow to the same current symbol DDI2, with Gene ID 84301.</desc>
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" markerUnits="strokeWidth" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#17685d"/></marker>
+<marker id="b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" markerUnits="strokeWidth" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f3437"/></marker>
+</defs>
+<rect width="640" height="270" fill="#fafaf7"/>
+<rect x="20" y="18" width="240" height="110" rx="8" fill="#fff" stroke="#2f3437" stroke-width="2"/>
+<text x="140" y="46" font-size="20" text-anchor="middle" fill="#2f3437">Retired ID</text>
+<text x="140" y="80" font-size="26" font-weight="700" text-anchor="middle" fill="#2f3437">6248</text>
+<text x="140" y="112" font-size="20" text-anchor="middle" fill="#2f3437">Replaced 2026-10-22</text>
+<rect x="20" y="156" width="240" height="80" rx="8" fill="#fff" stroke="#2f3437" stroke-width="2"/>
+<text x="140" y="187" font-size="20" text-anchor="middle" fill="#2f3437">Input alias</text>
+<text x="140" y="221" font-size="26" font-weight="700" text-anchor="middle" fill="#2f3437">RSC1A1</text>
+<line x1="262" y1="73" x2="396" y2="104" stroke="#17685d" stroke-width="3.5" marker-end="url(#a)"/>
+<line x1="262" y1="196" x2="396" y2="166" stroke="#2f3437" stroke-width="3.5" stroke-dasharray="9 6" marker-end="url(#b)"/>
+<text x="326" y="64" font-size="20" text-anchor="middle" fill="#17685d">replaced</text>
+<text x="326" y="226" font-size="20" text-anchor="middle" fill="#2f3437">resolves</text>
+<rect x="400" y="70" width="222" height="130" rx="8" fill="#e6f1ef" stroke="#17685d" stroke-width="3"/>
+<text x="511" y="102" font-size="20" text-anchor="middle" fill="#2f3437">Current gene</text>
+<text x="511" y="137" font-size="28" font-weight="700" text-anchor="middle" fill="#17685d">DDI2</text>
+<text x="511" y="174" font-size="20" text-anchor="middle" fill="#2f3437">Gene ID 84301</text>
+</svg>

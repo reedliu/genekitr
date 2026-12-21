@@ -15,7 +15,7 @@ assets <- file.path(stage, "assets")
 dir.create(assets)
 example_dir <- "docs/site/examples"
 example_files <- file.path(example_dir, c("basic-ora.png", "basic-ora.pdf",
-                                          "pro-comparison.png", "pro-comparison.pdf"))
+                                          "pro-comparison.png", "pro-comparison.pdf", "ddi2-history.svg"))
 plots <- list.files("docs/v2", pattern = "\\.png$", full.names = TRUE)
 stopifnot(all(file.copy(c("docs/genekitr-hex.png", plots, example_files), assets)))
 
@@ -75,6 +75,12 @@ related_functions <- function(aliases) {
             tolower(aliases)))
 }
 
+insert_result <- function(lines, marker, result) {
+  i <- which(lines == marker)
+  stopifnot(length(i) == 1L)
+  append(lines[-i], result, after = i - 1L)
+}
+
 for (name in names(guides)) {
   source <- readLines(file.path("docs/v2", name), warn = FALSE)
   stopifnot(startsWith(source[1L], "# "))
@@ -101,10 +107,45 @@ for (name in names(guides)) {
     ), after = export + 1L)
   }
   if (name == "GENE_IDS.md") {
-    body <- c('<span id="geninfo"></span>', "", body, "",
-              "### Check the mapping table", "",
-              example_text("id-results.md"), "",
-              "GENEA and its alias OLD_A resolve to the same gene. Use the candidate table to review SHARED before choosing a mapping. UNKNOWN has no entry in this reference.")
+    body <- c('<span id="geninfo"></span>', "", body)
+    body <- insert_result(body, "<!-- lookup-result -->", c(
+      "::: {.result-panel}", "",
+      "**What you get**", "",
+      "| Input symbol | Entrez Gene ID |",
+      "| --- | --- |",
+      "| `TP53` | `7157` |", "",
+      ":::"
+    ))
+    body <- insert_result(body, "<!-- history-result -->", c(
+      example_figure(
+        "ddi2-history.svg",
+        "Both inputs resolve to DDI2. The date applies to the retired ID replacement.",
+        "Retired Gene ID 6248, replaced on 2026-10-22, and the alias RSC1A1 both resolve to DDI2 with current Gene ID 84301."
+      ),
+      "", "::: {.result-panel}", "", "**Lookup output**", "",
+      "| Input | Returned symbol |",
+      "| --- | --- |",
+      "| `6248` | `DDI2` |",
+      "| `RSC1A1` | `DDI2` |", "",
+      "**History record**", "",
+      "| Previous Gene ID | Current Gene ID | Last change |",
+      "| --- | --- | --- |",
+      "| `6248` | `84301` | 2026-10-22 |", "", ":::",
+      "", "Verified with the human annotation release dated 2026-12-02 (`f43b8892cc3a-770abdff4ced`). [NCBI Gene record](https://www.ncbi.nlm.nih.gov/gene/84301)"
+    ))
+    body <- insert_result(body, "<!-- audit-result -->", c(
+      "### Mapping summary", "",
+      example_text("id-summary.md"), "",
+      "Counts refer to input rows. The repeated `GENEA` input is included twice.", "",
+      "::: {.result-panel}", "", "**Returned IDs**", "",
+      example_text("id-results.md"), "", ":::", "",
+      "`GENEA` resolves by an exact symbol match and `OLD_A` resolves by an alias. `SHARED` matches both `gene-A` and `gene-B`, so it has no selected ID. `UNKNOWN` has no reference match.",
+      "",
+      '<details class="result-details">',
+      "<summary>See all seven candidate rows</summary>", "",
+      "::: {.result-panel}", "", example_text("id-candidates.md"), "", ":::",
+      "", "</details>"
+    ))
   }
   if (name == "ENRICHMENT.md") {
     body <- c(body, related_functions(c("pathwayGenes", "pathwayReg")))
