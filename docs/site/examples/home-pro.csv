@@ -1,0 +1,5 @@
+"study","pairs","logFC","se","padj","url"
+"GSE66229",98,0.230269524489796,0.0241305222372111,7.0994863483281e-15,"https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE66229"
+"GSE13911",31,0.395733438170818,0.129703365290732,0.0160883126067704,"https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE13911"
+"GSE19826",12,0.408159043569501,0.24650594015288,0.353754807397996,"https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE19826"
+"GSE79973",10,0.20436669,0.211240523509898,0.584827211137007,"https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE79973"

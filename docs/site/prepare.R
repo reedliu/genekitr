@@ -15,6 +15,7 @@ assets <- file.path(stage, "assets")
 dir.create(assets)
 example_dir <- "docs/site/examples"
 example_files <- file.path(example_dir, c("home-basic.svg", "home-pro.svg",
+                                          "home-basic.csv", "home-pro.csv",
                                           "basic-ora.png", "basic-ora.pdf",
                                           "pro-comparison.png", "pro-comparison.pdf", "ddi2-history.svg"))
 plots <- list.files("docs/v2", pattern = "\\.png$", full.names = TRUE)

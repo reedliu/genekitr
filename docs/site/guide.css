@@ -44,16 +44,14 @@ main.content {
 .workflow-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-  gap: 1.15rem;
+  gap: 1.75rem;
   margin-block: 1.6rem;
 }
 
 .workflow-card {
   min-width: 0;
-  border: 1px solid var(--guide-rule);
-  border-radius: 1rem;
-  padding: 1.15rem clamp(.9rem, 2vw, 1.25rem);
-  background: var(--guide-surface);
+  border-block-start: 1px solid var(--guide-rule);
+  padding-block-start: 1rem;
 }
 
 .workflow-card h2 {
@@ -124,14 +122,10 @@ main pre {
 }
 
 .workflow-card .example-figure img {
-  aspect-ratio: 42 / 25;
-  background: #0a1d20;
+  aspect-ratio: 44 / 30;
+  background: #fff;
   border: 0;
-  border-radius: .7rem;
-}
-
-.workflow-card .example-figure figcaption {
-  padding-inline: .1rem;
+  border-radius: 0;
 }
 
 

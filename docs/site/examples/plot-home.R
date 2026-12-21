@@ -1,156 +1,93 @@
-# Homepage charts share a 420 by 250 point canvas. Drawing coordinates
-# are measured from the top edge and converted to grid's upward y axis.
-
-home_style <- list(
-  W = 420, H = 250,
-  bg = "#0A1D20", panel = "#102A2D", guide = "#1D3D40", base = "#4A6A6D",
-  ref = "#C3CFCB", ink = "#F7F2E4", muted = "#93AAAC",
-  mint = "#5FE3C3", apricot = "#FFB27C",
-  px0 = 150, px1 = 376,
-  rowTop = 58, rowBot = 172, axisY = 176, tickY = 199, axTitleY = 225,
-  titleY = 32, padX = 20,
-  sTitle = 22, sMain = 19, sBody = 16
-)
-
-chart_unit <- function(v) grid::unit(v, "native")
-chart_y <- function(y) home_style$H - y
-
-draw_chart_text <- function(label, x, y, size, col, face = "plain", hjust = 0, mid = FALSE) {
-  if (mid) y <- y + 0.36 * size
-  grid::grid.text(label, x = chart_unit(x), y = chart_unit(chart_y(y)), hjust = hjust, vjust = 0,
-    gp = grid::gpar(fontsize = size, col = col, fontface = face, fontfamily = "sans"))
-}
-
-draw_chart_line <- function(x0, y0, x1, y1, col, lwd = 1, lty = "solid") {
-  grid::grid.segments(chart_unit(x0), chart_unit(chart_y(y0)), chart_unit(x1), chart_unit(chart_y(y1)),
-    gp = grid::gpar(col = col, lwd = lwd, lty = lty, lineend = "butt"))
-}
-
-draw_chart_panel <- function(x0, y0, x1, y1, fill, round = FALSE) {
-  args <- list(x = chart_unit(x0), y = chart_unit(chart_y(y0)),
-    width = chart_unit(x1 - x0), height = chart_unit(y1 - y0),
-    just = c("left", "top"), gp = grid::gpar(fill = fill, col = NA))
-  if (round) do.call(grid::grid.roundrect, c(args, list(r = grid::unit(8, "pt"))))
-  else do.call(grid::grid.rect, args)
-}
-
-draw_chart_point <- function(x, y, shape, r, col, open = FALSE) {
-  gp <- grid::gpar(fill = if (open) home_style$panel else col, col = col, lwd = if (open) 2.4 else 1)
-  if (shape == "diamond") {
-    d <- r * 1.3
-    grid::grid.polygon(x = chart_unit(c(x, x + d, x, x - d)),
-      y = chart_unit(chart_y(c(y - d, y, y + d, y))), gp = gp)
-  } else {
-    grid::grid.circle(x = chart_unit(x), y = chart_unit(chart_y(y)), r = chart_unit(r), gp = gp)
-  }
-}
-
-# Shared frame: canvas, title, raised panel, guides, axis, ticks, axis title.
-# Leaves the drawing viewport pushed; callers pop it with on.exit.
-draw_chart_frame <- function(title, xmax, tick_lab, axis_title, nband, ref = NULL) {
-  L <- home_style
-  grid::grid.newpage()
-  grid::grid.rect(gp = grid::gpar(fill = L$bg, col = NA))
-  grid::pushViewport(grid::viewport(xscale = c(0, L$W), yscale = c(0, L$H)))
-  xmap <- function(v) L$px0 + (L$px1 - L$px0) * v / xmax
-  h <- (L$rowBot - L$rowTop) / nband
-
-  draw_chart_text(title, L$padX, L$titleY, L$sTitle, L$ink, face = "bold")
-  draw_chart_panel(8, 46, L$W - 8, 238, L$panel, round = TRUE)
-
-  ticks <- 0:xmax
-  for (i in seq_along(ticks)) {
-    draw_chart_line(xmap(ticks[i]), L$rowTop - 4, xmap(ticks[i]), L$axisY,
-      if (ticks[i] == 0) L$base else L$guide, lwd = if (ticks[i] == 0) 1.6 else 1)
-  }
-  if (nband > 1) for (i in seq_len(nband - 1)) {
-    draw_chart_line(L$padX, L$rowTop + i * h, L$W - L$padX, L$rowTop + i * h, L$guide, lwd = 1)
-  }
-  if (!is.null(ref)) {
-    draw_chart_line(xmap(ref), L$rowTop - 4, xmap(ref), L$axisY, L$ref, lwd = 1.5, lty = "42")
-  }
-  draw_chart_line(L$px0, L$axisY, L$px1, L$axisY, L$base, lwd = 1.4)
-  for (i in seq_along(ticks)) {
-    is_ref <- !is.null(ref) && ticks[i] == ref
-    draw_chart_text(tick_lab[i], xmap(ticks[i]), L$tickY, L$sBody,
-      if (is_ref) L$ink else L$muted, face = if (is_ref) "bold" else "plain", hjust = 0.5)
-  }
-  draw_chart_text(axis_title, (L$px0 + L$px1) / 2, L$axTitleY, L$sBody, L$muted, hjust = 0.5)
-
-  list(xmap = xmap, h = h, cy = function(i) L$rowTop + (i - 0.5) * h)
-}
-
-group_label <- function(g) {
-  g <- gsub("_", " ", g, fixed = TRUE)
-  gsub("\\b([a-z])", "\\U\\1", g, perl = TRUE)
-}
-
+# Figure designs drafted by Claude. Each function draws to the active device.
 plot_home_basic <- function(ora) {
-  L <- home_style
-  d <- as.data.frame(ora, stringsAsFactors = FALSE)
-  fold <- as.numeric(d$FoldEnrich)
-  cnt <- as.numeric(d$Count)
+  library(ggplot2)
+  d <- data.frame(term = as.character(ora$term), fold = as.numeric(ora$fold),
+                  hits = as.integer(ora$hits), stringsAsFactors = FALSE)
   n <- nrow(d)
-  xmax <- max(3, ceiling(max(fold, na.rm = TRUE)))
-  fr <- draw_chart_frame("Pathway enrichment", xmax,
-    c("0", paste0(seq_len(xmax), "\u00d7")), "Fold enrichment (\u00d7)", n, ref = 1)
-  on.exit(grid::popViewport())
-
-  radius <- 13 * sqrt(cnt / max(cnt))
-  for (i in seq_len(n)) {
-    cy <- fr$cy(i)
-    draw_chart_text(as.character(d$Description[i]), L$padX, cy - 2, L$sBody, L$ink)
-    draw_chart_text(sprintf("%d hit%s", as.integer(cnt[i]), if (cnt[i] == 1) "" else "s"),
-      L$padX, cy + 17, L$sBody, L$muted)
-    draw_chart_line(fr$xmap(0), cy, fr$xmap(fold[i]), cy, L$mint, lwd = 2)
-  }
-  for (i in seq_len(n)) {
-    cy <- fr$cy(i)
-    lab <- sprintf("%.2f\u00d7", fold[i])
-    w <- nchar(lab) * L$sMain * 0.6 + 8
-    xc <- min(max(fr$xmap(fold[i]), L$px0 + w / 2), L$W - 16 - w / 2)
-    by <- cy - radius[i] - 5
-    draw_chart_panel(xc - w / 2, by - 15, xc + w / 2, by + 4, L$panel)
-    draw_chart_text(lab, xc, by, L$sMain, L$ink, face = "bold", hjust = 0.5)
-  }
-  for (i in seq_len(n)) {
-    draw_chart_point(fr$xmap(fold[i]), fr$cy(i), "circle", radius[i], L$mint)
-  }
-  invisible(NULL)
+  d$y <- rev(seq_len(n))  # Display the rows in adjusted P order.
+  ink <- "#1F2328"
+  accent <- "#2E6171"
+  xmax <- max(7, ceiling(max(d$fold)) + 1.2)
+  p <- ggplot(d) +
+    geom_segment(aes(x = 1, xend = 1, y = y - 0.17, yend = y + 0.17),
+                 colour = "grey65", linewidth = 0.4) +
+    geom_segment(aes(x = 1, xend = fold, y = y, yend = y),
+                 colour = accent, linewidth = 1.1, lineend = "round") +
+    geom_point(aes(x = fold, y = y), colour = accent, size = 3.2) +
+    geom_text(aes(x = fold + 0.18, y = y, label = paste(hits, "genes")),
+              hjust = 0, size = 14 / .pt, colour = "grey30") +
+    geom_text(aes(x = 0, y = y + 0.42, label = term),
+              hjust = 0, vjust = 0.5, size = 14 / .pt, colour = ink) +
+    scale_x_continuous(limits = c(0, xmax), breaks = 1:6,
+                       labels = function(b) paste0(b, "\u00d7"),
+                       expand = c(0, 0)) +
+    scale_y_continuous(limits = c(0.6, n + 0.75), expand = c(0, 0)) +
+    labs(title = "GO enrichment",
+         subtitle = expression(italic("Lingula anatina") ~ "biological processes"),
+         x = "Fold enrichment", y = NULL) +
+    theme_minimal(base_size = 14) +
+    theme(plot.background = element_rect(fill = "white", colour = NA),
+          plot.title = element_text(size = 17, face = "bold", colour = ink,
+                                    hjust = 0, margin = margin(b = 4)),
+          plot.title.position = "plot",
+          plot.subtitle = element_text(size = 14, colour = "grey35",
+                                       margin = margin(b = 7)),
+          axis.text.y = element_blank(),
+          axis.ticks.x = element_line(colour = "grey72"),
+          axis.text.x = element_text(size = 14, colour = "grey30"),
+          axis.title.x = element_text(size = 14, colour = ink,
+                                      margin = margin(t = 4)),
+          panel.grid.major.y = element_blank(),
+          panel.grid.minor = element_blank(),
+          panel.grid.major.x = element_blank(),
+          plot.margin = margin(8, 12, 6, 8))
+  print(p)
 }
 
-plot_home_pro <- function(results) {
-  L <- home_style
-  d <- as.data.frame(results, stringsAsFactors = FALSE)
-  terms <- unique(as.character(d$term_id))
-  groups <- unique(as.character(d$group))
-  ng <- length(groups)
-  xmax <- max(2, ceiling(max(as.numeric(d$overlap), na.rm = TRUE)))
-  fr <- draw_chart_frame("Pathway overlap", xmax, c("0", as.character(seq_len(xmax))),
-    "Overlapping genes", length(terms))
-  on.exit(grid::popViewport())
-
-  cols <- rep_len(c(L$mint, L$apricot), ng)
-  shapes <- rep_len(c("circle", "diamond"), ng)
-  gx <- L$padX + max(nchar(terms)) * L$sMain * 0.62 + 12
-  sp <- min(28, (fr$h - 8) / ng)
-
-  for (i in seq_along(terms)) {
-    cy <- fr$cy(i)
-    draw_chart_text(terms[i], L$padX, cy, L$sMain, L$ink, face = "bold", mid = TRUE)
-    for (j in seq_len(ng)) {
-      yy <- cy + (j - (ng + 1) / 2) * sp
-      v <- d$overlap[as.character(d$term_id) == terms[i] & as.character(d$group) == groups[j]]
-      if (length(v) == 0) next
-      v <- as.numeric(v[1])
-      x <- fr$xmap(v)
-      r <- 6.5
-      draw_chart_text(group_label(groups[j]), gx, yy, L$sBody, cols[j], mid = TRUE)
-      if (v > 0) draw_chart_line(fr$xmap(0), yy, x, yy, cols[j], lwd = 2.2)
-      draw_chart_point(x, yy, shapes[j], r, cols[j], open = (v == 0))
-      off <- if (shapes[j] == "diamond") r * 1.3 + 6 else r + 6
-      draw_chart_text(format(v), x + off, yy, L$sMain, L$ink, face = "bold", mid = TRUE)
-    }
-  }
-  invisible(NULL)
+plot_home_pro <- function(cohorts) {
+  library(ggplot2)
+  d <- cohorts
+  d$lo <- d$logFC - d$se
+  d$hi <- d$logFC + d$se
+  d$row <- factor(d$study, levels = rev(d$study))
+  d$est <- sprintf("  %.3f \u00b1 %.3f", d$logFC, d$se)
+  d$adjusted_p <- ifelse(d$padj < 0.001,
+                paste0("  Adj. P ", formatC(d$padj, format = "e", digits = 1)),
+                paste0("  Adj. P ", formatC(d$padj, format = "f", digits = 3)))
+  ylab <- function(x) paste0(x, "\n", d$pairs[match(x, d$study)], " pairs")
+  ink <- "#1F2328"
+  accent <- "#2E6171"
+  n <- nrow(d)
+  p <- ggplot(d, aes(logFC, row)) +
+    geom_vline(xintercept = 0, colour = "grey45", linewidth = 0.4) +
+    geom_segment(aes(x = lo, xend = hi, yend = row), colour = accent, linewidth = 0.7) +
+    geom_point(size = 2.6, colour = accent) +
+    geom_text(aes(x = Inf, label = est), hjust = 0, vjust = -0.15,
+              size = 14 / .pt, colour = ink, family = "sans") +
+    geom_text(aes(x = Inf, label = adjusted_p), hjust = 0, vjust = 1.15,
+              size = 14 / .pt, colour = "grey40") +
+    annotate("text", x = Inf, y = n + 0.62, label = "  Effect \u00b1 SE",
+             hjust = 0, size = 14 / .pt, fontface = "bold", colour = ink) +
+    scale_y_discrete(labels = ylab) +
+    scale_x_continuous(labels = function(x) sprintf("%.1f", x),
+                       expand = expansion(mult = c(0.06, 0.04))) +
+    coord_cartesian(clip = "off") +
+    labs(title = expression(bolditalic(UAP1L1) ~ bold("in stomach cohorts")),
+         subtitle = "Paired tumor and non-tumor tissue",
+         x = expression(log[2] ~ "difference (tumor \u2212 non-tumor)"), y = NULL) +
+    theme_minimal(base_size = 14) +
+    theme(text = element_text(colour = ink),
+          plot.title = element_text(size = 17, face = "bold"),
+          plot.subtitle = element_text(size = 14, colour = "grey35",
+                                       margin = margin(b = 14)),
+          plot.title.position = "plot",
+          axis.text = element_text(size = 14, colour = ink),
+          axis.text.y = element_text(hjust = 0, lineheight = 0.95),
+          axis.title.x = element_text(size = 14, margin = margin(t = 6)),
+          panel.grid.major.y = element_blank(),
+          panel.grid.minor = element_blank(),
+          panel.grid.major.x = element_line(colour = "grey90", linewidth = 0.3),
+          plot.background = element_rect(fill = "white", colour = NA),
+          plot.margin = margin(8, 118, 8, 8))
+  print(p)
 }

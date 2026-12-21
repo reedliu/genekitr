@@ -58,12 +58,12 @@ write_table(data.frame(
 source(file.path(output, "plot-home.R"), local = TRUE)
 save_home_figure <- function(draw, data, stem) {
   svglite::svglite(file.path(output, paste0(stem, ".svg")),
-                   width = 420 / 72, height = 250 / 72, bg = "transparent")
+                   width = 440 / 72, height = 300 / 72, bg = "white")
   on.exit(grDevices::dev.off())
   draw(data)
 }
-save_home_figure(plot_home_basic, basic$ora, "home-basic")
-save_home_figure(plot_home_pro, pro$fit$results, "home-pro")
+save_home_figure(plot_home_basic, read.csv(file.path(output, "home-basic.csv")), "home-basic")
+save_home_figure(plot_home_pro, read.csv(file.path(output, "home-pro.csv")), "home-pro")
 
 ids <- run_example("docs/v2/GENE_IDS.md", "## Audit against a local reference")
 map <- ids$result$mapping

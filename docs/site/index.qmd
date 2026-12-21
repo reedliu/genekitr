@@ -15,14 +15,14 @@ Genekitr is an R package for looking up gene information, interpreting pathways 
 Start with a gene list, a ranked statistic or a public dataset.
 
 ::: {.example-figure}
-![Three genes overlap the first pathway (2.50× enrichment, adjusted P = 0.067).](assets/home-basic.svg){fig-alt="Pathway enrichment. First pathway has 2.50-fold enrichment and three matching genes. Second pathway has 0.83-fold enrichment and one matching gene. The dashed line marks one-fold enrichment."}
+![GO enrichment of downregulated *Lingula anatina* features. [Example](enrichment.qmd#go-analysis-without-a-species-orgdb) · [Data](assets/home-basic.csv)](assets/home-basic.svg){fig-alt="Five Gene Ontology terms with fold enrichment and hit counts. DNA replication and nucleosome organization have the highest fold enrichment among the terms shown."}
 :::
 
 
 - [Look up genes and convert IDs](gene-ids.qmd)
 - [Run ORA or GSEA](enrichment.qmd)
 - [Look up expression and protein data](gene-evidence.qmd)
-- [Run this example and export to Excel](quick-start.qmd#quick-start)
+- [Run the offline ORA example](quick-start.qmd#quick-start)
 :::
 
 ::: {.workflow-card}
@@ -31,14 +31,13 @@ Start with a gene list, a ranked statistic or a public dataset.
 Work with several contrasts, cohorts or sources of evidence.
 
 ::: {.example-figure}
-![T1 overlaps both groups. For T2, only Group B has an overlap.](assets/home-pro.svg){fig-alt="Pathway overlap. Group A and Group B overlap T1 by two and one genes, respectively, and T2 by zero and one."}
+![UAP1L1 expression across four paired stomach cohorts. [Example](candidate-priority.qmd) · [Data](assets/home-pro.csv)](assets/home-pro.svg){fig-alt="Study estimates of the UAP1L1 log2 expression difference with one standard error on either side. All four stomach cohorts have positive estimates and each row reports the number of pairs."}
 :::
 
 
 - [Compare groups and save a rerunnable analysis](workflows.qmd#compare-two-groups-offline)
 - [Trace inputs and review single-cell results](input-diagnostics.qmd)
 - [Score pathways by sample](pathway-scores.qmd)
-- [Review candidate support across paired cohorts](candidate-priority.qmd)
 - [Inspect variants and protein structure](variants.qmd)
 :::
 ::::
