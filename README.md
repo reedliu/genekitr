@@ -2,6 +2,11 @@
 
 <img src="docs/genekitr-hex.png" width="120" align="right" alt="Genekitr hex logo" />
 
+[![CRAN version](https://www.r-pkg.org/badges/version/genekitr)](https://cran.r-project.org/package=genekitr)
+[![GitHub 2.x release](https://img.shields.io/github/v/release/reedliu/genekitr?filter=v2.*&label=GitHub%20release&color=brightgreen)](https://github.com/reedliu/genekitr/releases)
+[![CRAN downloads](https://cranlogs.r-pkg.org/badges/grand-total/genekitr?color=orange)](https://cran.r-project.org/package=genekitr)
+[![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-blue.svg)](https://lifecycle.r-lib.org/articles/stages.html)
+
 Genekitr is an R package for converting gene identifiers, analyzing pathways and following up candidate genes using public molecular evidence. Results retain the gene IDs, inputs and data sources needed to review a finding.
 
 This repository is the home of Genekitr 2.0. The R package name is `genekitr` and the release version is **2.0.0**. [What's new in 2.0.0](NEWS.md)
@@ -87,6 +92,14 @@ Use `help("genekitr")` for the R workflow index and `help(package = "genekitr")`
 
 Include a small example, `packageVersion("genekitr")` and `sessionInfo()` when reporting an issue. [Report an issue](https://github.com/reedliu/genekitr/issues) · [Release notes](NEWS.md) · [GPL-3 license](LICENSE.md)
 
+## Author
+
+[Yunze Liu](https://www.jieandze1314.com/)
+
+[![Follow on WeChat](https://img.shields.io/badge/follow%20me%20on-WeChat-orange.svg)](https://www.jieandze1314.com/#about) Search for **生信星球 (Bioinfoplanet)** on WeChat.
+
 ## Citation
+
+If you use Genekitr in your research, please cite the package paper.
 
 Liu, Y. & Li, G. Empowering biologists to decode omics data: the Genekitr R package and web server. *BMC Bioinformatics* **24**, 214 (2023). [DOI](https://doi.org/10.1186/s12859-023-05342-9)
