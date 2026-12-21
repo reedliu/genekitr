@@ -17,7 +17,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # BiocParallel 1.46 fails to build with the Ubuntu 26.04 runner toolchain.
+        os: [ubuntu-24.04, windows-latest, macos-latest]
     env:
       _R_CHECK_FORCE_SUGGESTS_: "false"
     steps:
