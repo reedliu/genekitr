@@ -530,16 +530,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="draw-the-dot-plot" class="level3">
 <h3 class="anchored" data-anchor-id="draw-the-dot-plot">3. Draw the dot plot</h3>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plotEnrich</span>(ora, <span class="at">plot_type =</span> <span class="st">"dot"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The styled figure below uses the same result table. Expand the plotting code to recreate its appearance.</p>
-<div class="example-figure">
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="assets/basic-ora.png" class="img-fluid figure-img" alt="First pathway has three hits and fold enrichment 2.5. Second pathway has one hit and fold enrichment about 0.83."></p>
-<figcaption>Each dot is a pathway. Position shows fold enrichment, size shows the number of hits, and colour shows the adjusted P value. A fold enrichment of 1 marks overlap equal to the background expectation.</figcaption>
-</figure>
-</div>
-</div>
-<p><a href="assets/basic-ora.pdf">Download the vector figure (PDF)</a></p>
+<p>The figure below uses the same ORA result with custom styling.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -594,6 +585,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </div>
+<div class="example-figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="assets/basic-ora.png" class="img-fluid figure-img" alt="First pathway has three hits and fold enrichment 2.5. Second pathway has one hit and fold enrichment about 0.83."></p>
+<figcaption>Each dot is a pathway. Position shows fold enrichment, size shows the number of hits, and colour shows the adjusted P value. A fold enrichment of 1 marks overlap equal to the background expectation.</figcaption>
+</figure>
+</div>
+</div>
+<p><a href="assets/basic-ora.pdf">Download the vector figure (PDF)</a></p>
 </section>
 <section id="export-the-result-to-excel" class="level3">
 <h3 class="anchored" data-anchor-id="export-the-result-to-excel">4. Export the result to Excel</h3>

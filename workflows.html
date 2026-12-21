@@ -558,16 +558,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">exportEnrich</span>(fit, <span class="at">dir =</span> <span class="fu">tempfile</span>(<span class="st">"ora-comparison-"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <section id="read-the-result" class="level3">
 <h3 class="anchored" data-anchor-id="read-the-result">Read the result</h3>
-<p>Both groups share the same background. T1 overlaps two genes in Group A and one in Group B. The example has no terms below an adjusted P of 0.05.</p>
-<div class="example-figure">
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="assets/pro-comparison.png" class="img-fluid figure-img" alt="Group A and B overlap T1 by two and one genes, and T2 by zero and one genes, respectively."></p>
-<figcaption>The bars show gene overlap for each group and pathway. The analysis saved by exportEnrich() contains the results, inputs and replay script.</figcaption>
-</figure>
-</div>
-</div>
-<p><a href="assets/pro-comparison.pdf">Download the vector figure (PDF)</a></p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -604,6 +594,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
+<p>Both groups share the same background. T1 overlaps two genes in Group A and one in Group B. The example has no terms below an adjusted P of 0.05.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -661,6 +652,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </div>
+<div class="example-figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="assets/pro-comparison.png" class="img-fluid figure-img" alt="Group A and B overlap T1 by two and one genes, and T2 by zero and one genes, respectively."></p>
+<figcaption>The bars show gene overlap for each group and pathway. The analysis saved by exportEnrich() contains the results, inputs and replay script.</figcaption>
+</figure>
+</div>
+</div>
+<p><a href="assets/pro-comparison.pdf">Download the vector figure (PDF)</a></p>
 <p>Use <code>fit$results</code> to review term-level statistics and <code>fit$comparison</code> to inspect changes in term calls and contributing genes. To test whether the groups differ, fit a direct group-level test. <a href="./enrichment.html">Enrichment guide</a></p>
 <p>For natural-language analysis and PubMed searches, use <a href="https://github.com/reedliu/genekitrAgent">genekitrAgent</a>.</p>
 

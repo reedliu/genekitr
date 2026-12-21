@@ -469,6 +469,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="look-up-an-entrez-gene-id" class="level2">
 <h2 class="anchored" data-anchor-id="look-up-an-entrez-gene-id">Look up an Entrez Gene ID</h2>
 <p>For a quick lookup, give <code>transId()</code> a gene symbol. The first lookup may download and cache the shared annotation.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(genekitr)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">transId</span>(<span class="st">"TP53"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="result-panel">
 <p><strong>What you get</strong></p>
 <table class="caption-top table">
@@ -486,20 +488,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tbody>
 </table>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(genekitr)</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">transId</span>(<span class="st">"TP53"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="trace-a-retired-gene-id" class="level2">
 <h2 class="anchored" data-anchor-id="trace-a-retired-gene-id">Trace a retired Gene ID</h2>
 <p>Use <code>transId()</code> to see where an old ID or alias maps. Then use <code>genInfo(history = TRUE)</code> to inspect the change in the gene record.</p>
-<div class="example-figure">
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="assets/ddi2-history.svg" class="img-fluid figure-img" alt="Retired Gene ID 6248, replaced on 2026-10-22, and the alias RSC1A1 both resolve to DDI2 with current Gene ID 84301."></p>
-<figcaption>Both inputs resolve to DDI2. The date applies to the retired ID replacement.</figcaption>
-</figure>
-</div>
-</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(genekitr)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">transId</span>(<span class="fu">c</span>(<span class="st">"6248"</span>, <span class="st">"RSC1A1"</span>), <span class="at">to =</span> <span class="st">"symbol"</span>, <span class="at">keepNA =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">genInfo</span>(<span class="st">"DDI2"</span>, <span class="at">history =</span> <span class="cn">TRUE</span>, <span class="at">unique =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>history</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="result-panel">
 <p><strong>Lookup output</strong></p>
 <table class="caption-top table">
@@ -538,14 +533,36 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tbody>
 </table>
 </div>
+<div class="example-figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="assets/ddi2-history.svg" class="img-fluid figure-img" alt="Retired Gene ID 6248, replaced on 2026-10-22, and the alias RSC1A1 both resolve to DDI2 with current Gene ID 84301."></p>
+<figcaption>Both inputs resolve to DDI2. The date applies to the retired ID replacement.</figcaption>
+</figure>
+</div>
+</div>
 <p>Verified with the human annotation release dated 2026-12-02 (<code>f43b8892cc3a-770abdff4ced</code>). <a href="https://www.ncbi.nlm.nih.gov/gene/84301">NCBI Gene record</a></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">transId</span>(<span class="fu">c</span>(<span class="st">"6248"</span>, <span class="st">"RSC1A1"</span>), <span class="at">to =</span> <span class="st">"symbol"</span>, <span class="at">keepNA =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">genInfo</span>(<span class="st">"DDI2"</span>, <span class="at">history =</span> <span class="cn">TRUE</span>, <span class="at">unique =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>history</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>keepNA = TRUE</code> keeps a row for any input that could not be resolved. Keep the original input IDs alongside converted IDs when joining tables.</p>
 </section>
 <section id="audit-against-a-local-reference" class="level2">
 <h2 class="anchored" data-anchor-id="audit-against-a-local-reference">Audit against a local reference</h2>
 <p>Supply one canonical <code>gene_id</code> per reference row plus the relevant symbols and aliases. The example below uses a small synthetic reference and runs offline.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(genekitr)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>reference <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">gene_id =</span> <span class="fu">c</span>(<span class="st">"gene-A"</span>, <span class="st">"gene-B"</span>),</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">symbol =</span> <span class="fu">c</span>(<span class="st">"GENEA"</span>, <span class="st">"GENEB"</span>),</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">alias =</span> <span class="fu">c</span>(<span class="st">"OLD_A; SHARED"</span>, <span class="st">"GENEA; SHARED"</span>)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">auditId</span>(</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="st">"GENEA"</span>, <span class="st">"OLD_A"</span>, <span class="st">"SHARED"</span>, <span class="st">"UNKNOWN"</span>, <span class="st">"GENEA"</span>),</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  reference,</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">source =</span> <span class="st">"synthetic example"</span>,</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">release =</span> <span class="st">"example-1"</span>,</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">organism =</span> <span class="st">"synthetic"</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>result<span class="sc">$</span>summary</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>result<span class="sc">$</span>mapping</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>result<span class="sc">$</span>candidates</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <section id="mapping-summary" class="level3">
 <h3 class="anchored" data-anchor-id="mapping-summary">Mapping summary</h3>
 <div class="result-counts">
@@ -675,27 +692,6 @@ See all seven candidate rows
 </tbody>
 </table>
 </div>
-</details>
-<details>
-<summary>
-Run the offline example in R
-</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(genekitr)</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>reference <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">gene_id =</span> <span class="fu">c</span>(<span class="st">"gene-A"</span>, <span class="st">"gene-B"</span>),</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">symbol =</span> <span class="fu">c</span>(<span class="st">"GENEA"</span>, <span class="st">"GENEB"</span>),</span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">alias =</span> <span class="fu">c</span>(<span class="st">"OLD_A; SHARED"</span>, <span class="st">"GENEA; SHARED"</span>)</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">auditId</span>(</span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="st">"GENEA"</span>, <span class="st">"OLD_A"</span>, <span class="st">"SHARED"</span>, <span class="st">"UNKNOWN"</span>, <span class="st">"GENEA"</span>),</span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  reference,</span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">source =</span> <span class="st">"synthetic example"</span>,</span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">release =</span> <span class="st">"example-1"</span>,</span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">organism =</span> <span class="st">"synthetic"</span></span>
-<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>result<span class="sc">$</span>mapping</span>
-<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>result<span class="sc">$</span>candidates</span>
-<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>result<span class="sc">$</span>summary</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 
 
