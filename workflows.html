@@ -556,10 +556,87 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>fit<span class="sc">$</span>results</span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>fit<span class="sc">$</span>comparison</span>
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">exportEnrich</span>(fit, <span class="at">dir =</span> <span class="fu">tempfile</span>(<span class="st">"ora-comparison-"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="read-the-result" class="level3">
+<h3 class="anchored" data-anchor-id="read-the-result">Read the result</h3>
+<p>Both groups share the same background. T1 overlaps two genes in Group A and one in Group B. The example has no terms below an adjusted P of 0.05.</p>
+<div class="example-figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="assets/pro-comparison.png" class="img-fluid figure-img" alt="Group A and B overlap T1 by two and one genes, and T2 by zero and one genes, respectively."></p>
+<figcaption>The bars show gene overlap for each group and pathway. The analysis saved by exportEnrich() contains the results, inputs and replay script.</figcaption>
+</figure>
+</div>
+</div>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Group</th>
+<th>Pathway</th>
+<th>Overlapping genes</th>
+<th>Adjusted P</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>group_a</td>
+<td>T1</td>
+<td>2</td>
+<td>0.667</td>
+</tr>
+<tr class="even">
+<td>group_a</td>
+<td>T2</td>
+<td>0</td>
+<td>1.000</td>
+</tr>
+<tr class="odd">
+<td>group_b</td>
+<td>T1</td>
+<td>1</td>
+<td>1.000</td>
+</tr>
+<tr class="even">
+<td>group_b</td>
+<td>T2</td>
+<td>1</td>
+<td>1.000</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Recreate the bar chart
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># fit is the compareORA() result from the worked example.</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>ggplot2<span class="sc">::</span><span class="fu">ggplot</span>(fit<span class="sc">$</span>results,</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>                ggplot2<span class="sc">::</span><span class="fu">aes</span>(term_id, overlap, <span class="at">fill =</span> group)) <span class="sc">+</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">geom_col</span>(<span class="at">position =</span> ggplot2<span class="sc">::</span><span class="fu">position_dodge</span>(<span class="at">width =</span> <span class="fl">0.72</span>),</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>                    <span class="at">width =</span> <span class="fl">0.62</span>) <span class="sc">+</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">geom_text</span>(ggplot2<span class="sc">::</span><span class="fu">aes</span>(<span class="at">label =</span> overlap),</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>                     <span class="at">position =</span> ggplot2<span class="sc">::</span><span class="fu">position_dodge</span>(<span class="at">width =</span> <span class="fl">0.72</span>),</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>                     <span class="at">vjust =</span> <span class="sc">-</span><span class="fl">0.45</span>, <span class="at">size =</span> <span class="dv">5</span>) <span class="sc">+</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">group_a =</span> <span class="st">"#197667"</span>, <span class="at">group_b =</span> <span class="st">"#805c9c"</span>),</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>                             <span class="at">labels =</span> <span class="fu">c</span>(<span class="at">group_a =</span> <span class="st">"Group A"</span>, <span class="at">group_b =</span> <span class="st">"Group B"</span>)) <span class="sc">+</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">scale_y_continuous</span>(<span class="at">breaks =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">2</span>, <span class="at">limits =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">2.35</span>)) <span class="sc">+</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Pathway"</span>, <span class="at">y =</span> <span class="st">"Overlapping genes"</span>, <span class="at">fill =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">15</span>) <span class="sc">+</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"top"</span>, <span class="at">panel.grid.major.x =</span> ggplot2<span class="sc">::</span><span class="fu">element_blank</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
 <p>Use <code>fit$results</code> to review term-level statistics and <code>fit$comparison</code> to inspect changes in term calls and contributing genes. To test whether the groups differ, fit a direct group-level test. <a href="./enrichment.html">Enrichment guide</a></p>
 <p>For natural-language analysis and PubMed searches, use <a href="https://github.com/reedliu/genekitrAgent">genekitrAgent</a>.</p>
 
 
+</section>
 </section>
 
 </main> <!-- /main -->

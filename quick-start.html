@@ -475,10 +475,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">packageVersion</span>(<span class="st">"genekitr"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Individual workflows list their optional dependencies. Gene annotation and other public data may be downloaded and cached on first use.</p>
 <p>When upgrading from 1.x, review the enrichment engines, settings and annotation versions before comparing results. The PubMed function is available as <code>genekitrAgent::getPubmed()</code>. <a href="https://github.com/reedliu/genekitr/releases/tag/v2.0.0#upgrading-from-1x">Upgrade notes</a></p>
+<p>For help with a Linux source build, see the <a href="https://github.com/reedliu/genekitr/releases/tag/v2.0.0#linux-source-installation">2.0.0 release notes</a>.</p>
 </section>
 <section id="quick-start" class="level2">
 <h2 class="anchored" data-anchor-id="quick-start">Quick start</h2>
-<p>Run over-representation analysis (ORA) with three example genes and small synthetic pathways. This example works offline after installation.</p>
+<p>Run a small over-representation analysis (ORA) offline. You will get a result table, a dot plot and an Excel file.</p>
+<section id="prepare-the-inputs" class="level3">
+<h3 class="anchored" data-anchor-id="prepare-the-inputs">1. Prepare the inputs</h3>
+<p>The foreground is three selected genes, a, b and c.&nbsp;The background is the ten genes a through j that were eligible for selection. The example defines three synthetic pathways so you can see which genes overlap.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(genekitr)</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>gs <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
@@ -492,17 +496,62 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  ),</span>
 <span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">organism =</span> <span class="st">"custom"</span>,</span>
 <span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">type =</span> <span class="st">"custom"</span></span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>ora <span class="ot">&lt;-</span> <span class="fu">genORA</span>(<span class="fu">c</span>(<span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span>), gs, <span class="at">universe =</span> letters[<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>],</span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>              <span class="at">min_gset_size =</span> <span class="dv">2</span>, <span class="at">p_cutoff =</span> <span class="dv">1</span>, <span class="at">q_cutoff =</span> <span class="dv">1</span>)</span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>ora[<span class="fu">c</span>(<span class="st">"Description"</span>, <span class="st">"Count"</span>, <span class="st">"p.adjust"</span>)]</span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="fu">plotEnrich</span>(ora, <span class="at">plot_type =</span> <span class="st">"dot"</span>)</span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="fu">exportXlsx</span>(ora, <span class="at">filename =</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">"ora.xlsx"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The two reported pathways contain three hits and one hit, respectively. The example uses permissive cutoffs so both rows are visible. For your own gene list, use the genes eligible for selection as the background and choose a gene-set collection that matches the organism and ID type. <a href="./enrichment.html">Enrichment guide</a></p>
-<p>For help with a Linux source build, see the <a href="https://github.com/reedliu/genekitr/releases/tag/v2.0.0#linux-source-installation">2.0.0 release notes</a>.</p>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="run-ora-and-check-the-table" class="level3">
+<h3 class="anchored" data-anchor-id="run-ora-and-check-the-table">2. Run ORA and check the table</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>ora <span class="ot">&lt;-</span> <span class="fu">genORA</span>(<span class="fu">c</span>(<span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span>), gs, <span class="at">universe =</span> letters[<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>],</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>              <span class="at">min_gset_size =</span> <span class="dv">2</span>, <span class="at">p_cutoff =</span> <span class="dv">1</span>, <span class="at">q_cutoff =</span> <span class="dv">1</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>ora[<span class="fu">c</span>(<span class="st">"Description"</span>, <span class="st">"Count"</span>, <span class="st">"p.adjust"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Expected result</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Pathway</th>
+<th>Hits</th>
+<th>Adjusted P</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>First pathway</td>
+<td>3</td>
+<td>0.067</td>
+</tr>
+<tr class="even">
+<td>Second pathway</td>
+<td>1</td>
+<td>0.833</td>
+</tr>
+</tbody>
+</table>
+<p>First pathway contains all three selected genes and Second pathway contains one. The third pathway has zero overlaps. Both displayed rows have adjusted P values above 0.05. The permissive cutoffs keep them visible for this tutorial.</p>
+</section>
+<section id="draw-the-dot-plot" class="level3">
+<h3 class="anchored" data-anchor-id="draw-the-dot-plot">3. Draw the dot plot</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plotEnrich</span>(ora, <span class="at">plot_type =</span> <span class="st">"dot"</span>, <span class="at">scale_ratio =</span> <span class="dv">6</span>,</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>           <span class="at">up_color =</span> <span class="st">"#176e62"</span>, <span class="at">down_color =</span> <span class="st">"#77718d"</span>) <span class="sc">+</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">labs</span>(<span class="at">y =</span> <span class="cn">NULL</span>, <span class="at">color =</span> <span class="st">"Adjusted P"</span>, <span class="at">size =</span> <span class="st">"Hits"</span>) <span class="sc">+</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">15</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="example-figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="assets/basic-ora.png" class="img-fluid figure-img" alt="First pathway has three hits and fold enrichment 2.5. Second pathway has one hit and fold enrichment about 0.83."></p>
+<figcaption>Each dot is a pathway. Position shows fold enrichment, size shows the number of hits, and colour shows the adjusted P value.</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section id="export-the-result-to-excel" class="level3">
+<h3 class="anchored" data-anchor-id="export-the-result-to-excel">4. Export the result to Excel</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>output <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">"genekitr-ora.xlsx"</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">exportXlsx</span>(ora, <span class="at">filename =</span> output)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>output</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Open the file at the printed path. Give output a project folder path when you want to keep the file after closing R.</p>
+<p>For your own gene list, choose a matching gene-set collection and use all genes eligible for selection as the background. <a href="./enrichment.html">Run ORA or GSEA</a></p>
 
 
+</section>
 </section>
 
 </main> <!-- /main -->

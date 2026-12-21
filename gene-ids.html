@@ -494,8 +494,43 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>result<span class="sc">$</span>candidates</span>
 <span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>result<span class="sc">$</span>summary</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The default strict policy prioritizes an exact identifier over aliases. Inspect <code>result$candidates</code> for competing matches and <code>result$summary</code> for mapping counts.</p>
+<section id="check-the-mapping-table" class="level3">
+<h3 class="anchored" data-anchor-id="check-the-mapping-table">Check the mapping table</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Input ID</th>
+<th>Returned gene ID</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GENEA</td>
+<td>gene-A</td>
+<td>matched</td>
+</tr>
+<tr class="even">
+<td>OLD_A</td>
+<td>gene-A</td>
+<td>matched</td>
+</tr>
+<tr class="odd">
+<td>SHARED</td>
+<td>—</td>
+<td>ambiguous</td>
+</tr>
+<tr class="even">
+<td>UNKNOWN</td>
+<td>—</td>
+<td>unmatched</td>
+</tr>
+</tbody>
+</table>
+<p>GENEA and its alias OLD_A resolve to the same gene. Use the candidate table to review SHARED before choosing a mapping. UNKNOWN has no entry in this reference.</p>
 
 
+</section>
 </section>
 
 </main> <!-- /main -->
