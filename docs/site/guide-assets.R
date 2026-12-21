@@ -61,6 +61,6 @@ write_guide_plot(plot_go_grouping(go_display), "go-grouping", 560, 220)
 
 # Use the checked-in results of the two public queries shown in the guides.
 gtex <- utils::read.csv(file.path(guide_output, "tp53-gtex.csv"))
-binding <- utils::read.csv(file.path(guide_output, "tp53-binding.csv"))
+binding <- utils::read.csv(file.path(guide_output, "chip-atlas-tp53.csv"))
 write_guide_plot(plot_tissue_expression(gtex), "tp53-gtex", 560, 325)
-write_guide_plot(plot_peak_coverage(binding), "tp53-binding", 540, 215)
+write_guide_plot(plot_peak_coverage(binding), "chip-atlas-tp53", 540, 215)

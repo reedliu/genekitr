@@ -96,7 +96,7 @@ insert_result <- function(lines, marker, result) {
 
 regulation <- file.path(stage, "regulation.qmd")
 writeLines(insert_result(readLines(regulation, encoding = "UTF-8"), "<!-- binding-figure -->",
-  guide_figure("tp53-binding",
+  guide_figure("chip-atlas-tp53",
     "TP53 peaks near the CDKN1A transcription start site in HCT 116, using the default 1 kb window on hg38. ChIP-Atlas returned peaks in 39 of 48 experiments and 14 of 15 BioProjects on 21 December 2026. Several experiments can belong to the same project.",
     "ChIP-Atlas peak coverage in HCT 116. Peaks were reported in 39 of 48 experiments and 14 of 15 BioProjects.")),
   regulation, useBytes = TRUE)
