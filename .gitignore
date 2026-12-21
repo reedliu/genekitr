@@ -4,6 +4,7 @@
 .Ruserdata
 /docs/*
 !/docs/v2/
+!/docs/site/
 /docs/v2/*
 !/docs/v2/*.md
 inst/doc

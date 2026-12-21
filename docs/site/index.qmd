@@ -1,0 +1,36 @@
+---
+title: "Genekitr 2.0 User Guide"
+---
+
+Genekitr is an R package for looking up gene information, interpreting pathways and reviewing evidence for candidate genes. Start with a lookup or a single analysis, then use the Pro workflows to review assumptions, compare groups or trace results back to their inputs.
+
+::: {.guide-actions}
+[Install and run an offline example](quick-start.qmd){.btn .btn-primary} [Find a function](reference.qmd){.btn .btn-outline-primary}
+:::
+
+:::: {.grid .workflow-grid}
+::: {.g-col-12 .g-col-md-6 .workflow-card}
+## Basic
+
+Start with a gene list, a ranked statistic or a public dataset.
+
+- [Look up genes and convert IDs](gene-ids.qmd)
+- [Run ORA or GSEA](enrichment.qmd)
+- [Look up expression and protein data](gene-evidence.qmd)
+- [Make a dot plot and export to Excel](quick-start.qmd#quick-start)
+:::
+
+::: {.g-col-12 .g-col-md-6 .workflow-card}
+## Pro
+
+Work with several contrasts, cohorts or sources of evidence.
+
+- [Compare groups and save a rerunnable analysis](workflows.qmd#compare-two-groups-offline)
+- [Trace inputs and review single-cell results](input-diagnostics.qmd)
+- [Score pathways by sample](pathway-scores.qmd)
+- [Review candidate support across paired cohorts](candidate-priority.qmd)
+- [Inspect variants and protein structure](variants.qmd)
+:::
+::::
+
+Basic and Pro are workflows in the same R package. The [workflow guide](workflows.qmd) gives the expected inputs, functions and results for each path. The [geneset guide](https://reedliu.github.io/geneset/) explains how to choose gene-set collections for enrichment.

@@ -50,5 +50,5 @@ includes an offline ORA, a dot plot and an Excel export. Run
 \code{help(package = "genekitr")} for the complete topic list and
 \code{news(package = "genekitr")} for the release notes.
 }
-\seealso{\href{https://github.com/reedliu/genekitr/tree/v2/docs/v2}{Genekitr 2.0 workflow guides}}
+\seealso{\href{https://reedliu.github.io/genekitr/}{Genekitr 2.0 workflow guides}}
 \keyword{package}

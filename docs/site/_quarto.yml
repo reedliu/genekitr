@@ -1,0 +1,79 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - "*.qmd"
+  resources:
+    - assets/
+    - "*.html"
+
+website:
+  title: "Genekitr User Guide"
+  description: "An R guide to gene annotation, pathway analysis and candidate evidence."
+  site-url: https://reedliu.github.io/genekitr/
+  repo-url: https://github.com/reedliu/genekitr
+  favicon: assets/genekitr-hex.png
+  search:
+    location: sidebar
+    type: textbox
+  sidebar:
+    style: floating
+    logo: assets/genekitr-hex.png
+    logo-alt: Genekitr hex logo
+    tools:
+      - icon: github
+        href: https://github.com/reedliu/genekitr
+      - icon: tag
+        href: https://github.com/reedliu/genekitr/releases/tag/v2.0.0
+        text: Release notes
+    contents:
+      - index.qmd
+      - section: Basic
+        contents:
+          - href: quick-start.qmd
+            text: Install and quick start
+          - href: gene-ids.qmd
+            text: Gene identifiers
+          - href: enrichment.qmd
+            text: Pathway enrichment
+      - section: Pro
+        contents:
+          - href: workflows.qmd
+            text: Workflow guide
+          - href: input-diagnostics.qmd
+            text: Input checks and single-cell
+          - href: pathway-scores.qmd
+            text: Pathway scores
+          - href: gene-evidence.qmd
+            text: Gene evidence
+          - href: candidate-priority.qmd
+            text: Paired cohorts
+          - href: variants.qmd
+            text: Variants and structure
+          - href: regulation.qmd
+            text: Regulatory evidence
+          - href: linked-figures.qmd
+            text: Linked figures
+          - href: pathway-figures.qmd
+            text: Pathway figures
+      - reference.qmd
+
+format:
+  html:
+    theme:
+      light: flatly
+      dark: darkly
+    css: guide.css
+    toc: true
+    toc-title: On this page
+    toc-depth: 2
+    code-copy: true
+    code-overflow: scroll
+    grid:
+      sidebar-width: 250px
+      body-width: 790px
+      margin-width: 220px
+      gutter-width: 1.5rem
+
+execute:
+  enabled: false

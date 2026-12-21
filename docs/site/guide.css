@@ -1,0 +1,97 @@
+:root {
+  --guide-accent: #17685d;
+  --guide-rule: #dbe6e3;
+  --guide-surface: #f3f8f7;
+}
+
+body.quarto-dark {
+  --guide-accent: #a3dcd1;
+  --guide-rule: #495f5b;
+  --guide-surface: #293d38;
+}
+
+#quarto-sidebar {
+  border-inline-end: 1px solid var(--guide-rule);
+}
+
+#quarto-sidebar .sidebar-logo {
+  width: 7rem;
+  margin-block: .4rem .8rem;
+}
+
+.sidebar-item .sidebar-link.active,
+#quarto-document-content a:not(.btn),
+#TOC a.nav-link.active {
+  color: var(--guide-accent);
+}
+
+main.content {
+  line-height: 1.62;
+  min-width: 0;
+}
+
+.quarto-title h1.title {
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  letter-spacing: -.035em;
+}
+
+.guide-actions p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .55rem;
+}
+
+.workflow-grid {
+  margin-block: 1.6rem;
+}
+
+.workflow-card {
+  border: 1px solid var(--guide-rule);
+  border-radius: .75rem;
+  padding: 1.15rem 1.3rem;
+  background: var(--guide-surface);
+}
+
+.workflow-card h2 {
+  margin-block: 0 .45rem;
+  padding: 0;
+  border: 0;
+  font-size: 1.35rem;
+}
+
+.workflow-card ul {
+  padding-inline-start: 1.2rem;
+  margin-block-end: 0;
+}
+
+.workflow-card li {
+  margin-block-end: .3rem;
+}
+
+main img {
+  max-width: 100%;
+  height: auto;
+}
+
+main table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+main pre {
+  overflow-x: auto;
+}
+
+.rd-topic table td {
+  padding: .3rem .6rem .3rem 0;
+  vertical-align: top;
+}
+
+.rd-topic h3 {
+  font-size: 1.12rem;
+}
+
+.rd-topic .rd-alias {
+  scroll-margin-top: 4rem;
+}

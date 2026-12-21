@@ -1,0 +1,15 @@
+---
+title: "Binding and regulatory evidence"
+---
+
+For a candidate gene, first check the organism and whether you want evidence of binding or a response following a perturbation.
+
+## Binding experiments {#genbind}
+
+Use [`genBind()`](reference.qmd#genbind) to look up experiments that report binding near the transcription start site of a gene. Inspect the biosample, genome assembly, window size and source experiment before comparing signals. [ChIP-Atlas query examples](https://github.com/reedliu/genekitr/blob/v2/docs/genbind.Rmd)
+
+## Perturbation responses {#evidence}
+
+Use [`genReg()`](reference.qmd#genreg) to review responses linked to an upstream regulator or downstream target. Check which cell types were measured, how many experiments were significant and whether the reported direction agrees across sources. [Perturbation query examples](https://github.com/reedliu/genekitr/blob/v2/docs/genreg.Rmd)
+
+Use [`plotBind()`](reference.qmd#plotbind) and [`plotReg()`](reference.qmd#plotreg) to display the evidence by source or biosample.

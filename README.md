@@ -6,7 +6,7 @@ Genekitr is an R package for converting gene identifiers, analyzing pathways and
 
 This repository is the home of Genekitr 2.0. The R package name is `genekitr` and the release version is **2.0.0**. [What's new in 2.0.0](NEWS.md)
 
-[Basic workflows](#basic-workflows) · [Pro workflows](#pro-workflows)
+[User guide](https://reedliu.github.io/genekitr/) · [Basic workflows](#basic-workflows) · [Pro workflows](#pro-workflows)
 
 ## Install
 
