@@ -1,0 +1,195 @@
+# Enrichment input diagnostics
+
+These examples use Genekitr 2.0.
+
+checkEnrich() is an opt-in diagnostic API. It does not run ORA/GSEA, perform
+ID conversion, sort ranks, discard input rows, or change the existing analysis
+functions. It runs offline.
+
+## GSEA
+
+Supply a named numeric vector sorted in decreasing order and explicitly describe
+whether it includes all eligible tested genes. List length cannot establish
+whether upstream significance filtering was applied.
+
+~~~r
+ranks <- c(A = 3, B = 1, C = -1, D = -2)
+gs <- data.frame(term = c("T1", "T1", "T2", "T2"),
+                 gene = c("A", "B", "C", "D"))
+qc <- checkEnrich(
+  ranks, method = "GSEA", geneset = gs,
+  ranked_scope = "all_tested", min_gset_size = 1
+)
+qc$ready
+qc$issues
+qc$input_audit
+qc$term_coverage
+~~~
+
+Missing identifiers, duplicate gene IDs, nonfinite scores, unsorted ranks and
+constant rankings are error-level findings. Tied scores, one-sided statistics
+and caller-declared significant-only ranks produce warnings. An unknown ranking
+scope remains unassessed rather than being inferred.
+
+## ORA
+
+Use the genes eligible for selection in the experiment as the background.
+
+~~~r
+ora_qc <- checkEnrich(
+  c("A", "C"), method = "ORA",
+  universe = c("A", "B", "C", "D", "UNANNOTATED"),
+  geneset = gs, min_gset_size = 1
+)
+ora_qc$summary
+ora_qc$background_audit
+ora_qc$term_coverage
+~~~
+
+A foreground gene outside the supplied background is an error. A missing
+experimental background is a warning; with gene sets supplied, the diagnostic
+uses their annotated union as the default population. Repeated foreground or
+background IDs are disclosed, and coverage counts unique genes.
+
+For the example above, the supplied background has five unique genes, while the
+effective annotated background has four. An unannotated ID is not automatically
+an unmapped ID, nor evidence of an absent biological response.
+
+## Coverage and interpretation
+
+- Use the same species and identifier namespace across input, universe and gene
+  sets. Matching is exact and case-sensitive. Map IDs and resolve collisions
+  explicitly before interpreting coverage.
+- A geneset package collection can be passed directly via its $geneset table.
+  For a data frame, the first column is the term and the second is the gene.
+- Repeated term/gene pairs do not inflate term sizes.
+- tested_size is the overlap with the effective background (ORA) or usable unique
+  ranking IDs (GSEA). eligible_size applies the inclusive size bounds.
+- input_overlap counts usable foreground IDs within that population.
+- Missing identifiers and nonfinite scores are excluded only from coverage
+  calculations; all original input rows remain in input_audit.
+- Without gene sets, annotation coverage and term eligibility are unknown, not
+  zero. Findings say that they were not checked.
+- ready means no detected error-level findings. Review warnings and experimental
+  design separately; it is not certification of validity or readiness of every
+  downstream engine configuration.
+
+There is no automatic hand-off to genORA()/genGSEA() yet. Diagnostics describe
+the supplied IDs; the legacy functions may perform additional conversion.
+Re-run diagnostics on the explicitly mapped IDs if conversion changes them.
+
+## Trace mixed IDs through ORA
+
+`genORA()` accepts a mix of symbols, Ensembl gene IDs, UniProt accessions and
+Entrez IDs from the same species when the selected collection and annotation
+support them. The foreground and any supplied background use the collection's
+member ID type. Several input rows that resolve to the same gene count once per
+group.
+
+For published GO collections, a symbol outside the collection is checked
+against the species reference for an alias or current name. The audit shows the
+conversion, and unresolved or ambiguous IDs stay out of the analysis.
+
+~~~r
+gs <- geneset::getKEGG("hsa")
+fit <- genORA(c("TP53", "P04637", "ENSG00000141510", "7157", "BRCA1"), gs,
+              p_cutoff = 1, q_cutoff = 1)
+fit[c("ID", "Description", "Count", "p.adjust", "geneID", "geneID_input")]
+audit <- attr(fit, "id_mapping")
+subset(audit, role == "foreground")
+~~~
+
+`geneID` contains the gene set member IDs that contributed to each reported
+term. `geneID_input` lists their original input labels. The mapping table gives
+one record per input row, including unmapped or ambiguous IDs and whether each
+row was eligible under the effective background. Its `in_gene_set` column
+indicates membership somewhere in the input collection.
+
+To find the reported terms to which the original UniProt accession contributed,
+look up its analysis ID in the saved mapping and match whole IDs in the hits.
+This example uses a single foreground list. For grouped ORA, also match the
+audit's `group` to the result's `Cluster`.
+
+~~~r
+mapped <- subset(audit, input_id == "P04637" & role == "foreground" & used)$gene_id
+hit <- vapply(strsplit(fit$geneID, "/", fixed = TRUE),
+              function(ids) any(ids %in% mapped), logical(1))
+fit[hit, c("ID", "Description", "p.adjust", "geneID_input")]
+~~~
+
+Use `p.adjust` to assess enrichment of each returned pathway. This example
+uses relaxed report cutoffs to display membership. Use
+`pathwayGenes(fit, fit[[1L]][1L])` to inspect membership and contribution within
+one returned pathway. Save the full object with `saveRDS(fit, "ora.rds")`, or
+export the result and the mapping table to separate CSV files for sharing.
+
+## From a single-cell DE table to pathway evidence
+
+Pass the complete output of `cellDE()` directly to `cellEnrich(de, gs)` for ORA,
+or use `cellEnrich(de, gs, method = "GSEA")` for ranked enrichment. The retained
+coverage counts are checked against the number of rows in each group.
+`prepareGSEA(de)` uses the standard signed `stat` column.
+
+Supply a complete DE table with one row per tested gene and one group label
+per cell type and contrast. Each group gets its own eligible population.
+For an imported table, set `scope = "all_tested"` after verifying its coverage.
+For Seurat, keep the tested genes above and below the significance cutoff.
+For Scanpy, export all tested genes and keep the signed test statistic for GSEA.
+Record any upstream filters that restrict which genes were tested.
+
+~~~r
+ref <- data.frame(gene_id = letters[1:5], symbol = LETTERS[1:5],
+                  alias = c("OLD_A", "SHARED", "SHARED", "", ""))
+de <- data.frame(
+  gene_id = c("A", "OLD_A", "B", "SHARED", "D", "OLD_A", "B", "D", "E"),
+  group = c(rep("NK", 5), rep("T", 4)),
+  log2fc = c(2, 1, 1, 3, 0, 1, 0, 0, 2),
+  p_adjust = c(.001, .03, .01, .001, .6, .03, .5, .6, .01)
+)
+gs <- data.frame(term = c("signal", "signal", "other", "other"),
+                 gene = c("a", "b", "d", "e"))
+x <- cellEnrich(de, gs, scope = "all_tested", id_reference = ref,
+                    id_metadata = list(release = "synthetic-1"),
+                    min_gset_size = 1, reference = "NK")
+x$row_audit
+x$background
+x$comparison
+subset(x$drivers, term_id == "signal")
+genContext(x, "a")
+exportEnrich(x, tempfile("cell-enrichment-"))
+~~~
+
+Both NK inputs for gene `a` are flagged as `duplicate_gene`. The T input
+for the same gene is eligible. `SHARED` has two preferred mapping candidates,
+so it contributes to neither the foreground nor the background. The
+`signal` term is tested in both groups, with different contributing genes.
+Use `genContext()` to inspect the observed DE statistics, row exclusions,
+and candidate evidence for one gene. A difference in pathway significance
+across groups needs a direct contrast to support a claim of cell-type specificity.
+
+For a DE table with a signed statistic, set `method = "GSEA"` and use
+`score_col` to name that column. Use IDs from the same species and namespace as
+the gene sets. Supply `id_reference` to audit alias conversion. With canonical
+input IDs, the audit records that the IDs were used as supplied.
+
+The [PBMC walkthrough](cell-enrichment-pbmc.R) uses paired donor pseudobulk
+profiles from the public GSE96583 dataset. It runs ORA and GSEA on the same
+DE tables and verifies that linked genes match the original rows. The
+packaged subset and GO terms make this a workflow example.
+
+## Compare GSEA plots across groups
+
+After saving a result from `compareGSEA()` as `fit`, display selected pathways or
+trace the leading edge for one pathway. Both plots use the stored test
+results. Grey cells indicate an unavailable test, and a dot in the NES view
+marks significance under the recorded adjustment settings.
+
+```r
+p <- plotGSEACompare(fit)
+term <- fit$leading_edge$term_id[1L]
+edge <- plotGSEACompare(fit, terms = term, type = "leading_edge")
+ggplot2::ggsave("gsea-comparison.pdf", p, width = 180, height = 90, units = "mm")
+```
+
+Use `p$data` to recover the NES, adjusted P value and test status for each
+cell. Choose gene IDs with `genes` to show the same set across comparisons.

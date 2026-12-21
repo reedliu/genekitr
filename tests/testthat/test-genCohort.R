@@ -1,0 +1,28 @@
+test_that("paired GEO replication keeps the reference separate and checks exclusions", {
+  m <- genCohort()
+  expect_equal(nrow(m),18L)
+  expect_equal(sum(m$pairs),696)
+  x <- genCohort(c("INHBA","3624","missing_gene"),discovery="GSE19826")
+  expect_equal(nrow(x),12L)
+  expect_equal(x$logFC[1],x$logFC[2])
+  expect_equal(x$logFC[1],4.14229223,tolerance=1e-6)
+  expect_equal(x$comparison[6],"unavailable")
+  expect_s3_class(plotCohort(x),"ggplot")
+  gsm <- attr(x,"samples")$GSE79973$gsm[1]
+  y <- genCohort("INHBA",discovery="GSE19826",exclude=gsm)
+  expect_identical(attr(y,"excluded"),"GSE79973")
+  expect_equal(nrow(y),3)
+  expect_error(genCohort("INHBA","liver","GSE19826"),"tissue")
+  expect_error(genCohort("INHBA",discovery="GSE19826",exclude="GSE19826"),"exclude")
+})
+test_that("pooling excludes discovery and prevents pooling mixed tissues", {
+ x <- genCohort("INHBA", discovery="GSE19826")
+ y <- metaCohort(x)
+ expect_equal(y$k,3)
+ expect_equal(y$pairs,139)
+ expect_identical(y$omitted,"GSE19826")
+ expect_error(metaCohort(x[1:2,]),"at least two")
+ expect_error(metaCohort(rbind(x,x)),"unique")
+ x$tissue[1] <- "lung"
+ expect_error(metaCohort(x),"one tissue")
+})

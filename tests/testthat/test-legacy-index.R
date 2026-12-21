@@ -1,0 +1,11 @@
+test_that("unavailable legacy lookup keeps distinct rows and handles gaps", {
+  a <- data.frame(uniprot=c("P00001; P00002; P00001", NA, "", "P00001"),entrezid=c("101",NA,"","104"))
+  local_mocked_bindings(getOrder=function(...) stop("missing index"))
+  x <- suppressMessages(legacyInputOrder("human","uniprot","v38",a))
+  expect_identical(x$uniprot,c("P00001","P00002","P00001"))
+  expect_identical(x$rnum,c(1L,1L,4L))
+  y <- suppressMessages(legacyInputOrder("human","entrezid","v38",a))
+  expect_identical(y$entrezid,c("101","104"))
+  expect_error(legacyInputOrder("human","symbol","v38",a),"missing index")
+  expect_error(legacyInputOrder("human","uniprot","v38",a[2:3,]),"missing index")
+})

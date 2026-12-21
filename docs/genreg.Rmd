@@ -1,0 +1,229 @@
+---
+title: "genReg() 基因调控查询"
+subtitle: "从手里的候选基因查到能用的实验依据"
+author: "Yunze"
+date: "`r format(Sys.Date(), '%Y-%m-%d')`"
+output:
+  html_document:
+    theme: null
+    highlight: tango
+    toc: true
+    toc_depth: 2
+    number_sections: true
+    mathjax: null
+    df_print: paged
+    fig_caption: true
+    self_contained: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  collapse = TRUE,
+  error = FALSE,
+  warning = FALSE,
+  message = FALSE,
+  fig.align = "center",
+  fig.width = 8,
+  fig.height = 5.5,
+  dpi = 300,
+  comment = "#>"
+)
+options(width = 80)
+```
+
+```{css, echo=FALSE}
+:root {
+  color-scheme: light;
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  color: #1e2936;
+  background: #fff;
+  line-height: 1.6;
+}
+
+body {
+  width: min(100% - 2.5rem, 50rem);
+  margin: 2.5rem auto 4rem;
+}
+
+h1, h2, h3 {
+  line-height: 1.24;
+}
+
+h1.title { font-size: clamp(2rem, 6vw, 2.8rem); }
+h2 { margin-top: 2.4rem; }
+h3 { margin-top: 1.6rem; }
+
+a { color: #135d83; text-underline-offset: 0.14em; }
+a:focus-visible { outline: 2px solid #135d83; outline-offset: 3px; }
+
+#TOC {
+  padding: 0.7rem 1rem;
+  background: #f3f7fa;
+  border-left: 3px solid #346682;
+}
+#TOC ul { padding-left: 1.35rem; }
+#TOC > ul { margin: 0.3rem 0; }
+
+code, pre { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+code { font-size: 0.88em; }
+
+pre, div.sourceCode {
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+pre {
+  padding: 0.9rem 1rem;
+  border: 1px solid #d8e0e5;
+  border-radius: 0.35rem;
+  background: #f6f8fa;
+  line-height: 1.5;
+}
+
+div.sourceCode pre { margin: 0; }
+
+table {
+  width: 100%;
+  margin: 1rem 0 1.5rem;
+  border: 1px solid #d8e0e5;
+  border-spacing: 0;
+  border-radius: 0.45rem;
+  overflow: hidden;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+th, td {
+  padding: 0.65em clamp(0.55rem, 2vw, 1rem);
+  text-align: start;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+thead th {
+  background: #edf4f8;
+  color: #1f4e78;
+  font-weight: 650;
+  border-bottom: 1px solid #d8e0e5;
+}
+
+tbody tr + tr td { border-top: 1px solid #e6edf2; }
+tbody tr:nth-child(even) { background: #f7f9fb; }
+
+th[align="right"], td[align="right"] {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+```
+
+# 手里有个候选基因，下一步查什么？ {#start}
+
+假设你做完差异分析，发现 `TP53` 变了。你想知道，动哪个因子会让 `TP53` 上调或下调？如果你已经准备做敲低实验，也可以先查别人扰动这个因子后，哪些基因的表达发生过变化。
+
+`genReg()` 把这两种查询放在同一个 R 接口里。人类结果可以把 GPSAdb 和 KnockTF 的实验记录放到一起，再拿 CollecTRI 的文献方向对照。小鼠可以查 KnockTF 实验，匹配到 TRRUST 时还能看引文和已核对的模型。找到想追的基因对以后，用 `regEvidence()` 打开原始实验和论文。[GPSAdb](https://gpsadb.gzdlab.com/) · [KnockTF](https://doi.org/10.1093/nar/gkad1016) · [CollecTRI](https://doi.org/10.1093/nar/gkad841) · [TRRUST](https://doi.org/10.1093/nar/gkx1013)
+
+```{r install, eval=FALSE}
+# 在 R 项目库中安装 Genekitr V2 内测版
+remotes::install_github("reedliu/genekitr", ref = "feat/gene-context-evidence",
+                        upgrade = "never")
+```
+
+```{r load}
+library(genekitr)
+```
+
+# 想改变 TP53 的表达，先看哪些上游因子？ {#summary}
+
+从 `TP53` 往上查。在 `up` 里，`gene` 是你关心的响应基因，`regulator` 是在实验中被扰动的因子。扩展版人类上游数据会同时返回 CollecTRI 收录的关系，以及扰动后显著改变 TP53 表达的其他候选。后者也可能通过间接途径影响 TP53。
+
+```{r human}
+up <- genReg("TP53", direction = "upstream")
+subset(up, regulator == "JUN")
+```
+
+以 `JUN` 为例，`5/16` 表示 16 个有校正 P 值的对比中，有 5 个达到默认阈值 `padj < 0.05`。在这 5 个对比里，TP53 表达有 3 次上升、2 次下降。`source` 显示这些显著响应来自 GPSAdb 和 KnockTF。
+
+CollecTRI 给 `JUN → TP53` 的文献方向标为抑制。按这个预期，削弱 JUN 后，TP53 应会上调。`direction_agreement`（早期内测版叫 `literature_fit`）按显著且可比较的扰动对比计数，这里是 3 个方向一致、2 个方向相反。要判断哪个对比适合做参照，可以接着按细胞和方法筛选。
+
+以 `EZH2 → TP53` 为例，`response` 的 `8 up / 12 down` 统计 TP53 在显著扰动对比中的上下调次数。CollecTRI 将这条关系标为抑制，因此削弱 EZH2 后，预期 TP53 上调。这里的 8 个上调和 12 个下调分别计入 `direction_agreement` 的 `8 agree / 12 disagree`。如果标注的是激活，削弱调控因子后预期靶基因下调。缺少可比较的对比时，`direction_agreement` 留空。
+
+## 打开原始实验，看看方向在哪里变了 {#evidence}
+
+```{r evidence}
+e <- regEvidence(up, gene = "TP53", regulator = "JUN")
+subset(e, evidence_type == "Perturbation",
+       select = c(source, accession, cell, method, log2fc, evidence))
+```
+
+在 GPSAdb 的 MCF7 对比中，shRNA 扰动 JUN 后，TP53 的 `log2fc` 约为 −1.46。在 KnockTF 的 CD4+ T 细胞对比中，siRNA 扰动 JUN 后，TP53 的 `log2fc` 约为 +1.00。读到这两个方向，可以先追与自己实验更接近的细胞和扰动方式，再看原始样本与对照组。[MCF7 对比 GSE128458](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE128458) · [CD4+ T 细胞对比 GSE46333](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE46333)
+
+```{r references}
+head(subset(e, source == "CollecTRI", select = c(pmid, original_url)), 3)
+```
+
+`regEvidence()` 的 `Perturbation` 行带有实验模型、方法和效应量，其中 `supporting` 和 `opposing` 对应简表中的 `agree` 和 `disagree`。`Literature` 行列出数据库为该关系关联的文献。点 `original_url` 可查原始数据或论文。GPSAdb 行还带有 `dataset_url`，可打开对应的对比页。
+
+## 多个 GEO 编号是否代表多项研究？ {#shared-study}
+
+上游结果包含 CollecTRI 未收录的 `RBMX` 候选。在 MDA-MB-231 细胞中，两个 GPSAdb 对比来自不同的 GEO 编号，效应量和校正 P 值相同。`same_study = TRUE` 提醒你回查两条记录。GEO 显示其中一个编号是另一个的总项目，两者引用同一篇论文。 [GEO 总项目](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE233498) · [原始研究](https://pubmed.ncbi.nlm.nih.gov/39356106/)
+
+```{r human-shared-study}
+rbmx <- regEvidence(up, gene = "TP53", regulator = "RBMX")
+subset(rbmx, cell == "MDA-MB-231", select = c(accession, pmid, log2fc, same_study))
+```
+
+# 准备扰动 SRSF7，哪些下游基因值得留意？ {#downstream}
+
+假设你的样本是 HepG2，想知道扰动 SRSF7 后，`APOC3` 的表达曾怎么变。用 `downstream` 向下查，输入基因对应结果中的 `regulator`。
+
+```{r downstream}
+down <- genReg("SRSF7", cell = "HepG2", direction = "downstream")
+subset(down, gene == "APOC3")
+```
+
+```{r overlap}
+apoc3 <- regEvidence(down, gene = "APOC3", regulator = "SRSF7")
+apoc3[c("source", "accession", "method", "log2fc", "overlap_candidate")]
+```
+
+简表里 `4/4` 计的是数据库中的对比记录。展开以后可以看到，这 4 条记录对应 2 个 ENCODE 实验编号，每个编号在 GPSAdb 和 KnockTF 各出现一次。`overlap_candidate = TRUE` 提醒你回查两库采用的处理组与对照组。这个例子里，两个库都看到 `ENCSR845MNM` 的 APOC3 上调、`ENCSR017PRS` 的 APOC3 下调。读完原始对照和扰动方式，再决定如何把这两组结果用作实验依据。[ENCODE ENCSR845MNM](https://www.encodeproject.org/experiments/ENCSR845MNM/) · [ENCODE ENCSR017PRS](https://www.encodeproject.org/experiments/ENCSR017PRS/)
+
+# 小鼠文献的细胞模型和我的样本一致吗？ {#mouse}
+
+假设你在骨骼肌里关注 `Id4` 和 `Tcf4`，想查 `Yy1` 扰动后这两个基因怎么变。用 `species = "mouse"` 并指定 `cell`，再从上游结果找 `Yy1`。
+
+```{r mouse}
+m <- genReg(c("Id4", "Tcf4"), species = "mouse",
+            cell = "Skeletal muscle", direction = "upstream")
+subset(m, regulator == "Yy1")
+```
+
+同一个骨骼肌敲除对比中，`Id4` 上调，`Tcf4` 下调。TRRUST 对两条关系都整理为抑制，因此 `Id4` 的响应符合文献预期，`Tcf4` 的响应方向相反。`literature_context` 显示两条引文都来自少突胶质细胞研究。这个差异给出了下一步该核对的条件，即组织和细胞谱系。[骨骼肌实验 GSE39009](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE39009) · [少突胶质细胞研究](https://pubmed.ncbi.nlm.nih.gov/17640524/)
+
+```{r mouse-evidence}
+em <- regEvidence(m, gene = "Id4", regulator = "Yy1")
+em[c("evidence_type", "source", "pmid", "log2fc", "context", "original_url")]
+```
+
+# 把同样的查法用到自己的基因 {#export}
+
+| 需求 | 写法 |
+| --- | --- |
+| 同时查多个基因的上下游 | `genReg(c("CDKN1A", "TP53"))` |
+| 查特定细胞或样本 | 例如 `cell = "HepG2"` |
+| 只看一个扰动数据库 | `source = "gpsadb"` 或 `"knocktf"` |
+| 每条显著实验对比一行 | `output = "full"` |
+| 调整校正 P 值阈值 | 例如 `padj = 0.01` |
+| 在脚本中隐藏进度 | `progress = FALSE` |
+
+```{r export, eval=FALSE}
+write.csv(up, "TP53-upstream.csv", row.names = FALSE)
+write.csv(e, "JUN-TP53-evidence.csv", row.names = FALSE)
+attr(up, "provenance")
+```
+
+延伸阅读可看 YGC 如何从 GPSAdb 的扰动数据追到原始样本和对照组。 [GPSAdb，进了 R](https://yulab-smu.top/ygc-blog/09_%E5%85%AC%E4%BC%97%E5%8F%B7%E6%96%87%E7%AB%A0/gpsadb_%E6%8A%8A%E6%89%B0%E5%8A%A8%E5%AE%9E%E9%AA%8C%E6%8E%A5%E8%BF%9BR)
+
+[返回 Genekitr 函数索引](https://reedliu.github.io/genekitr/reference.html#genreg) · [V2 快速入门](https://github.com/reedliu/genekitr/blob/master/docs/QUICK_START.md)

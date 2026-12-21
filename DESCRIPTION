@@ -1,0 +1,91 @@
+Package: genekitr
+Type: Package
+Title: Gene Analysis Toolkit
+Version: 2.0.0
+Authors@R:
+    c(person(given = "Yunze",
+             family = "Liu",
+             role = c("aut", "cre"),
+             email = "jieandze1314@gmail.com"))
+Maintainer: Yunze Liu <jieandze1314@gmail.com>
+URL: https://github.com/reedliu/genekitr
+BugReports: https://github.com/reedliu/genekitr/issues
+Description: Converts gene identifiers, analyzes pathway enrichment, and
+    summarizes gene-level evidence from public molecular datasets. Supports
+    over-representation analysis, ranked gene set enrichment, and comparison
+    across groups, with plots and tabular exports that retain source and
+    analysis information.
+License: GPL-3
+Encoding: UTF-8
+LazyData: true
+Depends:
+    R (>= 4.0.0)
+Imports:
+    BiocParallel,
+    curl,
+    digest,
+    dplyr (>= 1.1.0),
+    edgeR,
+    fastmatch,
+    fgsea,
+    fst,
+    geneset,
+    ggplot2 (>= 3.5.0),
+    ggraph,
+    ggvenn,
+    grid,
+    igraph,
+    jsonlite,
+    magrittr,
+    Matrix,
+    methods,
+    openxlsx,
+    parallel,
+    patchwork,
+    qvalue,
+    stringr,
+    stringi,
+    survival,
+    tidyr,
+    rlang
+Suggests:
+    testthat (>= 3.0.0),
+    AnnotationDbi,
+    DBI,
+    DESeq2,
+    duckdb,
+    cowplot,
+    ComplexUpset,
+    forcats,
+    GenomicRanges,
+    ggplotify,
+    ggsci,
+    ggrepel,
+    ggridges,
+    ggnewscale,
+    GOplot,
+    GO.db,
+    GSVA (>= 2.0.0),
+    IRanges,
+    labeling,
+    limma,
+    org.Hs.eg.db,
+    org.Mm.eg.db,
+    pheatmap,
+    png,
+    xml2,
+    plotly,
+    tm,
+    treemap,
+    RColorBrewer,
+    reshape2,
+    Rsamtools,
+    SeuratObject,
+    SummarizedExperiment,
+    SingleCellExperiment,
+    rio,
+    RSQLite,
+    withr,
+    wordcloud
+Config/roxygen2/version: 8.1.0
+Config/testthat/edition: 3

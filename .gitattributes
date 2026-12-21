@@ -1,0 +1,1 @@
+benchmarks/results/**/*.tsv -text whitespace=-blank-at-eol,cr-at-eol
