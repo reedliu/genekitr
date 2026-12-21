@@ -17,8 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # BiocParallel 1.46 fails to build with the Ubuntu 26.04 runner toolchain.
-        os: [ubuntu-24.04, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
     env:
       _R_CHECK_FORCE_SUGGESTS_: "false"
     steps:
@@ -40,7 +39,11 @@ jobs:
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           dependencies: '"hard"'
-          extra-packages: any::rcmdcheck, any::testthat, any::withr, any::fgsea, any::BiocParallel, any::edgeR, any::SeuratObject, any::SingleCellExperiment, any::limma, any::DESeq2, any::xml2, any::png
+          # BiocParallel 1.46 uses the Boost 1.87 interprocess API in Linux source builds.
+          extra-packages: >-
+            any::rcmdcheck, any::testthat, any::withr, any::fgsea, any::BiocParallel,
+            any::edgeR, any::SeuratObject, any::SingleCellExperiment, any::limma,
+            any::DESeq2, any::xml2, any::png${{ runner.os == 'Linux' && ', BH@1.87.0-1' || '' }}
           needs: check
       - uses: r-lib/actions/check-r-package@v2
         with:
