@@ -13,8 +13,24 @@ templates <- c("_quarto.yml", "index.qmd", "regulation.qmd", "guide.css")
 stopifnot(all(file.copy(file.path("docs/site", templates), stage)))
 assets <- file.path(stage, "assets")
 dir.create(assets)
+example_dir <- "docs/site/examples"
+example_files <- file.path(example_dir, c("basic-ora.png", "pro-comparison.png"))
 plots <- list.files("docs/v2", pattern = "\\.png$", full.names = TRUE)
-stopifnot(all(file.copy(c("docs/genekitr-hex.png", plots), assets)))
+stopifnot(all(file.copy(c("docs/genekitr-hex.png", plots, example_files), assets)))
+
+example_text <- function(name) {
+  readLines(file.path(example_dir, name), warn = FALSE, encoding = "UTF-8")
+}
+
+code_block <- function(lines) {
+  c("```r", lines, "```")
+}
+
+example_figure <- function(file, caption, alt) {
+  c("::: {.example-figure}",
+    sprintf('![%s](assets/%s){fig-alt="%s"}', caption, file, alt),
+    ":::")
+}
 
 guides <- c(
   "README.md" = "workflows.qmd",
@@ -65,9 +81,28 @@ for (name in names(guides)) {
   body <- rewrite_links(source[-1L])
   if (name == "README.md") {
     body[body == "### Compare two groups offline"] <- "## Compare two groups offline"
+    export <- grep("^exportEnrich\\(fit", body)
+    stopifnot(length(export) == 1L, body[export + 1L] == "```")
+    body <- append(body, c(
+      "", "### Read the result", "",
+      "Both groups share the same background. T1 overlaps two genes in Group A and one in Group B. The example has no terms below an adjusted P of 0.05.",
+      "",
+      example_figure(
+        "pro-comparison.png",
+        "The bars show gene overlap for each group and pathway. The analysis saved by exportEnrich() contains the results, inputs and replay script.",
+        "Group A and B overlap T1 by two and one genes, and T2 by zero and one genes, respectively."
+      ),
+      "", example_text("pro-results.md"), "",
+      '::: {.callout-note collapse="true"}',
+      "## Recreate the bar chart", "",
+      code_block(example_text("plot-comparison.R")), ":::", ""
+    ), after = export + 1L)
   }
   if (name == "GENE_IDS.md") {
-    body <- c('<span id="geninfo"></span>', "", body)
+    body <- c('<span id="geninfo"></span>', "", body, "",
+              "### Check the mapping table", "",
+              example_text("id-results.md"), "",
+              "GENEA and its alias OLD_A resolve to the same gene. Use the candidate table to review SHARED before choosing a mapping. UNKNOWN has no entry in this reference.")
   }
   if (name == "ENRICHMENT.md") {
     body <- c(body, related_functions(c("pathwayGenes", "pathwayReg")))
@@ -83,9 +118,39 @@ readme <- readLines("README.md", warn = FALSE)
 start <- match("## Install", readme)
 end <- match("## Find a workflow", readme)
 stopifnot(!anyNA(c(start, end)), start < end)
-quickstart <- c(rewrite_links(readme[seq.int(start, end - 1L)]),
-                "For help with a Linux source build, see the [2.0.0 release notes](https://github.com/reedliu/genekitr/releases/tag/v2.0.0#linux-source-installation).",
-                "")
+quick_heading <- match("## Quick start", readme)
+ora_start <- grep("^ora <- genORA", readme)
+plot_start <- grep("^plotEnrich\\(ora", readme)
+stopifnot(length(ora_start) == 1L, length(plot_start) == 1L,
+          start < quick_heading, quick_heading < ora_start, ora_start < plot_start)
+
+quickstart <- c(
+  rewrite_links(readme[seq.int(start, quick_heading - 1L)]),
+  "For help with a Linux source build, see the [2.0.0 release notes](https://github.com/reedliu/genekitr/releases/tag/v2.0.0#linux-source-installation).",
+  "", "## Quick start", "",
+  "Run a small over-representation analysis (ORA) offline. You will get a result table, a dot plot and an Excel file.",
+  "", "### 1. Prepare the inputs", "",
+  "The foreground is three selected genes, a, b and c. The background is the ten genes a through j that were eligible for selection. The example defines three synthetic pathways so you can see which genes overlap.",
+  "",
+  code_block(readme[seq.int(match("library(genekitr)", readme), ora_start - 2L)]),
+  "", "### 2. Run ORA and check the table", "",
+  code_block(readme[seq.int(ora_start, plot_start - 1L)]),
+  "", "Expected result", "", example_text("basic-results.md"), "",
+  "First pathway contains all three selected genes and Second pathway contains one. The third pathway has zero overlaps. Both displayed rows have adjusted P values above 0.05. The permissive cutoffs keep them visible for this tutorial.",
+  "", "### 3. Draw the dot plot", "",
+  code_block(example_text("plot-basic.R")), "",
+  example_figure(
+    "basic-ora.png",
+    "Each dot is a pathway. Position shows fold enrichment, size shows the number of hits, and colour shows the adjusted P value.",
+    "First pathway has three hits and fold enrichment 2.5. Second pathway has one hit and fold enrichment about 0.83."
+  ),
+  "", "### 4. Export the result to Excel", "",
+  code_block(c('output <- file.path(tempdir(), "genekitr-ora.xlsx")',
+               "exportXlsx(ora, filename = output)", "output")), "",
+  "Open the file at the printed path. Give output a project folder path when you want to keep the file after closing R.",
+  "", "For your own gene list, choose a matching gene-set collection and use all genes eligible for selection as the background. [Run ORA or GSEA](enrichment.qmd)",
+  ""
+)
 writeLines(c(metadata("Install and run Genekitr"), quickstart),
            file.path(stage, "quick-start.qmd"), useBytes = TRUE)
 

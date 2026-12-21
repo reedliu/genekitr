@@ -14,6 +14,11 @@ Genekitr is an R package for looking up gene information, interpreting pathways 
 
 Start with a gene list, a ranked statistic or a public dataset.
 
+::: {.example-figure}
+![A first enrichment plot. Each dot is a pathway, and its size shows the number of genes in your list that matched.](assets/basic-ora.png){fig-alt="ORA dot plot. Three genes match First pathway and one gene matches Second pathway."}
+:::
+
+
 - [Look up genes and convert IDs](gene-ids.qmd)
 - [Run ORA or GSEA](enrichment.qmd)
 - [Look up expression and protein data](gene-evidence.qmd)
@@ -24,6 +29,11 @@ Start with a gene list, a ranked statistic or a public dataset.
 ## Pro
 
 Work with several contrasts, cohorts or sources of evidence.
+
+::: {.example-figure}
+![The same pathway can have different contributing genes across groups. Here, two genes from Group A and one from Group B overlap T1.](assets/pro-comparison.png){fig-alt="Bar chart. Group A and B overlap T1 by two and one genes, and T2 by zero and one genes, respectively."}
+:::
+
 
 - [Compare groups and save a rerunnable analysis](workflows.qmd#compare-two-groups-offline)
 - [Trace inputs and review single-cell results](input-diagnostics.qmd)
