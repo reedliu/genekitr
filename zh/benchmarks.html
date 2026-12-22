@@ -81,6 +81,35 @@ ul.task-list li input[type="checkbox"] {
 <link rel="alternate" hreflang="en" href="https://reedliu.github.io/genekitr/benchmarks.html">
 <link rel="alternate" hreflang="zh" href="https://reedliu.github.io/genekitr/zh/benchmarks.html">
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="guide.css">
 </head>
@@ -411,6 +440,7 @@ ul.task-list li input[type="checkbox"] {
   <ul class="collapse">
   <li><a href="#gene-identifier-conversion" id="toc-gene-identifier-conversion" class="nav-link active" data-scroll-target="#gene-identifier-conversion">基因标识符转换</a></li>
   <li><a href="#go-redundancy-reduction" id="toc-go-redundancy-reduction" class="nav-link" data-scroll-target="#go-redundancy-reduction">GO 去冗余</a></li>
+  <li><a href="#compare-ora-and-gsea-tools" id="toc-compare-ora-and-gsea-tools" class="nav-link" data-scroll-target="#compare-ora-and-gsea-tools">ORA 与 GSEA 多工具比较</a></li>
   <li><a href="#ora-gsea-and-plot-reuse" id="toc-ora-gsea-and-plot-reuse" class="nav-link" data-scroll-target="#ora-gsea-and-plot-reuse">ORA、GSEA 与绘图复用</a></li>
   <li><a href="#single-cell-pseudobulk" id="toc-single-cell-pseudobulk" class="nav-link" data-scroll-target="#single-cell-pseudobulk">单细胞伪批量（pseudobulk） 分析</a></li>
   <li><a href="#benchmark-sources" id="toc-benchmark-sources" class="nav-link" data-scroll-target="#benchmark-sources">评测数据来源</a></li>
@@ -761,6 +791,419 @@ ul.task-list li input[type="checkbox"] {
 <p>在 92 个包含预定义响应条目的小鼠免疫刺激表达签名 中，无论采用默认分组还是保护分组，<code>viewGO()</code> 都在 92 例中的 92 例找回了原始 ID、统计量和命中基因。另有 130 个非空输入中不存在该预定义标签，两种模式对这些标签均未返回匹配。在 91 个较长的表达签名 中，在补充代表条目之前，精确目标条目出现在前十个代表条目中的情况为：默认输出 9 例，保护输出 35 例。该比较针对已发表的 GSE202186 表达签名，考察的是已知条目查询与展示选择。<a href="./enrichment.html#find-a-go-term-after-simplification">查找原始条目</a> · <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE202186">GSE202186</a></p>
 </section>
 </section>
+<section id="compare-ora-and-gsea-tools" class="level2">
+<h2 class="anchored" data-anchor-id="compare-ora-and-gsea-tools">ORA 与 GSEA 多工具比较</h2>
+<p><strong>Genekitr 2.0.0</strong> 与多款本地富集工具在同一批输入上实测。12 个 ORA 工作负载和 4 个 GSEA 排名来自公开研究与 Genekitr 示例，同一项研究可以提供多个工作负载。各工具在每个负载中使用相同的条目成员、基因 ID 和 10–500 个成员的范围。ORA 共用同一份已注释背景和前景。GSEA 使用完整排名，权重为 1。并列分数在交给各工具前统一处理。 <a href="assets/benchmarks/enrichment-multitool-workloads.csv">输入规模（CSV）</a> · <a href="#benchmark-sources">研究和软件来源</a></p>
+<section id="ora-p-values-and-overlap" class="level3">
+<h3 class="anchored" data-anchor-id="ora-p-values-and-overlap">ORA 的 P 值与命中基因</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>工具</th>
+<th>返回有命中条目</th>
+<th>命中成员一致</th>
+<th>原始 P 一致</th>
+<th>统一 BH 分歧</th>
+<th>原生校正分歧</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Genekitr 2.0.0</td>
+<td>3,177/3,177</td>
+<td>3,177/3,177</td>
+<td>3,177/3,177</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>clusterProfiler 4.22.1</td>
+<td>3,177/3,177</td>
+<td>3,177/3,177</td>
+<td>3,177/3,177</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>GSEApy 1.3.2</td>
+<td>3,177/3,177</td>
+<td>3,177/3,177</td>
+<td>3,177/3,177</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>hypeR 2.11.1</td>
+<td>3,177/3,177</td>
+<td>3,177/3,177</td>
+<td>3/3,177</td>
+<td>0</td>
+<td>17</td>
+</tr>
+<tr class="odd">
+<td>WebGestaltR 1.0.1</td>
+<td>3,177/3,177</td>
+<td>3,177/3,177</td>
+<td>3,177/3,177</td>
+<td>0</td>
+<td>17</td>
+</tr>
+</tbody>
+</table>
+<p>hypeR 输出两位有效数字。参考值作相同舍入后，3,177/3,177 条一致。WebGestaltR 使用本地 ORA 引擎，其完整入口会请求在线物种列表。</p>
+<p>统计参考直接按计数计算单侧超几何尾概率，并抽查 Fisher 精确检验。P 值绝对误差不超过 <span class="math inline">\(10^{-13}\)</span> 或相对误差不超过 <span class="math inline">\(10^{-9}\)</span> 记为一致。统一 BH 在每个负载返回的有命中条目上做校正。软件自带的校正可能也纳入了零命中条目，因此 BH ≤ 0.05 的判定可能不同。 <a href="assets/benchmarks/enrichment-multitool-ora-agreement.csv">逐负载的 P 值、命中与 BH 判定统计（CSV）</a></p>
+</section>
+<section id="gsea-scores-leading-edges-and-significance" class="level3">
+<h3 class="anchored" data-anchor-id="gsea-scores-leading-edges-and-significance">GSEA 的富集分数、核心基因与显著性</h3>
+<p>独立参考直接计算加权运行和。富集分数（ES）及核心富集基因（leading edge）由峰值或谷值确定。标准化富集分数（NES）和名义 P 值还取决于对零分布的估计。</p>
+<p>四条多层抽样路线采用样本量 101、初始置换 1,000 次和 P 值下限 <span class="math inline">\(10^{-10}\)</span>。固定置换路线各做 1,000 次。支持设定种子的工具使用相同整数，各实现仍会抽到不同随机样本。固定置换返回的零 P 值受抽样次数的分辨率限制。表里给出 ES 相对于浮点运行和参考的最大绝对误差，核心富集基因按集合核对。CSV 另列 ES 在 <span class="math inline">\(10^{-10}\)</span> 误差阈值下的计数，并复核 fgsea 使用的整数化权重。</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>工具</th>
+<th>抽样</th>
+<th>有效名义 P</th>
+<th>ES 最大绝对误差</th>
+<th>核心基因一致</th>
+<th>与直接 fgsea 的 BH 分歧</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Genekitr 2.0.0</td>
+<td>多层抽样</td>
+<td>11,832/11,832</td>
+<td>3.3e-06</td>
+<td>11,832/11,832</td>
+<td>0/11,832</td>
+</tr>
+<tr class="even">
+<td>clusterProfiler 4.22.1</td>
+<td>多层抽样</td>
+<td>11,832/11,832</td>
+<td>3.3e-06</td>
+<td>11,832/11,832</td>
+<td>113/11,832</td>
+</tr>
+<tr class="odd">
+<td>fgsea 1.40.0</td>
+<td>多层抽样</td>
+<td>11,832/11,832</td>
+<td>3.3e-06</td>
+<td>11,832/11,832</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>GSEApy 1.3.2</td>
+<td>多层抽样</td>
+<td>11,832/11,832</td>
+<td>8.9e-16</td>
+<td>11,832/11,832</td>
+<td>120/11,832</td>
+</tr>
+<tr class="odd">
+<td>fgsea 1.40.0</td>
+<td>固定置换</td>
+<td>11,832/11,832</td>
+<td>3.3e-06</td>
+<td>11,832/11,832</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>GSEApy 1.3.2</td>
+<td>固定置换</td>
+<td>11,832/11,832</td>
+<td>8.9e-16</td>
+<td>11,832/11,832</td>
+<td>355/11,832</td>
+</tr>
+</tbody>
+</table>
+<p>表中合计四个排名与四个种子。Genekitr 与直接 fgsea 多层抽样的名义 P 有 <strong>11,832/11,832</strong> 一致，NES 有 <strong>11,832/11,832</strong> 一致。 fgsea 会先把权重舍入为整数。用相同规则独立复算后，Genekitr 的 ES 有 11,832/11,832 条在 10⁻¹⁰ 内一致。</p>
+<p>与直接调用 fgsea 的一致性在相同方法内核对。Genekitr 和直接 fgsea 共用计算引擎。两两比较 BH 判定时，只在双方都返回有限名义 P 值的共同条目上统一校正。工具自带的 FDR 可能使用不同方法，例如基于置换的 FDR。 <a href="assets/benchmarks/enrichment-multitool-gsea-agreement.csv">逐排名、逐种子的一致性（CSV）</a> · <a href="assets/benchmarks/enrichment-multitool-gsea-seed-stability.csv">四种随机种子下的 BH 稳定性（CSV）</a></p>
+</section>
+<section id="recovery-of-known-signals" class="level3">
+<h3 class="anchored" data-anchor-id="recovery-of-known-signals">已知信号的检出</h3>
+<p>用 800 个模拟基因和 32 个互不重叠的集合构造了 10 对信号与纯空值排名。在信号排名中，两组分数上移 1.8，两组下移 1.8。ORA 取前 50 名，验证两个正向信号。GSEA 验证四个信号及其方向。32 个可检验集合统一做 BH 校正，零命中 ORA 集合的 P 值为 1。此处量化设定信号和噪声下的检出与误报，真实输入用于衡量统计结果的一致性。</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>分析</th>
+<th>工具与方法</th>
+<th>检出 / 设定信号</th>
+<th>有信号时误报</th>
+<th>纯空值有误报</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ORA</td>
+<td>Genekitr</td>
+<td>20/20</td>
+<td>0</td>
+<td>0/10</td>
+</tr>
+<tr class="even">
+<td>ORA</td>
+<td>clusterProfiler</td>
+<td>20/20</td>
+<td>0</td>
+<td>0/10</td>
+</tr>
+<tr class="odd">
+<td>ORA</td>
+<td>GSEApy</td>
+<td>20/20</td>
+<td>0</td>
+<td>0/10</td>
+</tr>
+<tr class="even">
+<td>ORA</td>
+<td>hypeR</td>
+<td>20/20</td>
+<td>0</td>
+<td>0/10</td>
+</tr>
+<tr class="odd">
+<td>ORA</td>
+<td>WebGestaltR</td>
+<td>20/20</td>
+<td>0</td>
+<td>0/10</td>
+</tr>
+<tr class="even">
+<td>GSEA</td>
+<td>Genekitr (多层抽样)</td>
+<td>40/40</td>
+<td>0</td>
+<td>0/10</td>
+</tr>
+<tr class="odd">
+<td>GSEA</td>
+<td>clusterProfiler (多层抽样)</td>
+<td>40/40</td>
+<td>0</td>
+<td>0/10</td>
+</tr>
+<tr class="even">
+<td>GSEA</td>
+<td>fgsea (多层抽样)</td>
+<td>40/40</td>
+<td>0</td>
+<td>0/10</td>
+</tr>
+<tr class="odd">
+<td>GSEA</td>
+<td>GSEApy (多层抽样)</td>
+<td>40/40</td>
+<td>0</td>
+<td>0/10</td>
+</tr>
+<tr class="even">
+<td>GSEA</td>
+<td>fgsea (固定置换)</td>
+<td>40/40</td>
+<td>1</td>
+<td>0/10</td>
+</tr>
+<tr class="odd">
+<td>GSEA</td>
+<td>GSEApy (固定置换)</td>
+<td>40/40</td>
+<td>0</td>
+<td>2/10</td>
+</tr>
+<tr class="even">
+<td>GSEA</td>
+<td>Broad GSEA (固定置换)</td>
+<td>40/40</td>
+<td>0</td>
+<td>1/10</td>
+</tr>
+</tbody>
+</table>
+<p><a href="assets/benchmarks/enrichment-multitool-planted-runs.csv">逐次模拟的检出与误报（CSV）</a></p>
+</section>
+<section id="time-to-a-result-and-peak-memory" class="level3">
+<h3 class="anchored" data-anchor-id="time-to-a-result-and-peak-memory">首次用时、暖机用时与峰值内存</h3>
+<p>暖机后每个工具与负载交错执行四轮。ORA 每轮八次调用，hypeR 因单次用时较长，每轮调用一次。GSEA 每轮一次。函数用时包含构建各自返回对象。首次用时以 Trevino OPC 示例为代表（54 个可检验集合），每条路线用三个独立的新进程。首次用时为加载包和第一次函数调用用时之和。解释器启动和准备输入的用时另计。峰值内存为进程的最大常驻内存，包含运行时、软件包和输入。环境为 Apple M5 Pro、macOS 27.0、R 4.6.2 或 Python 3.12.16，限制为单个计算线程。</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>工具</th>
+<th>暖机最快的负载</th>
+<th>OPC 暖机</th>
+<th>OPC 加载 + 首次</th>
+<th>OPC 峰值内存</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Genekitr</td>
+<td>0/12</td>
+<td>6.8 ms</td>
+<td>301.0 ms</td>
+<td>146 MiB</td>
+</tr>
+<tr class="even">
+<td>clusterProfiler</td>
+<td>2/12</td>
+<td>3.4 ms</td>
+<td>1,715.0 ms</td>
+<td>595 MiB</td>
+</tr>
+<tr class="odd">
+<td>GSEApy</td>
+<td>10/12</td>
+<td>1.3 ms</td>
+<td>601.3 ms</td>
+<td>158 MiB</td>
+</tr>
+<tr class="even">
+<td>hypeR</td>
+<td>0/12</td>
+<td>235.0 ms</td>
+<td>709.0 ms</td>
+<td>249 MiB</td>
+</tr>
+<tr class="odd">
+<td>WebGestaltR</td>
+<td>0/12</td>
+<td>6.1 ms</td>
+<td>477.0 ms</td>
+<td>271 MiB</td>
+</tr>
+</tbody>
+</table>
+<p>对 clusterProfiler 的 48 轮暖机单次配对中，Genekitr 有 0 轮更快。在 OPC 新会话中，从加载到得到第一张 ORA 表，clusterProfiler 用时是 Genekitr 的 <strong>5.70 倍</strong>。下表为 GSEA 各排名的暖机用时中位数。</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>GSEA 路线</th>
+<th>OPC</th>
+<th>HIRIS</th>
+<th>Crowell</th>
+<th>Reactome</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Genekitr (多层抽样)</td>
+<td>0.464 s</td>
+<td>1.161 s</td>
+<td>1.573 s</td>
+<td>5.955 s</td>
+</tr>
+<tr class="even">
+<td>clusterProfiler (多层抽样)</td>
+<td>0.728 s</td>
+<td>2.025 s</td>
+<td>2.965 s</td>
+<td>12.229 s</td>
+</tr>
+<tr class="odd">
+<td>fgsea (多层抽样)</td>
+<td>0.425 s</td>
+<td>1.101 s</td>
+<td>1.341 s</td>
+<td>5.369 s</td>
+</tr>
+<tr class="even">
+<td>GSEApy (多层抽样)</td>
+<td>0.449 s</td>
+<td>1.733 s</td>
+<td>1.717 s</td>
+<td>7.537 s</td>
+</tr>
+<tr class="odd">
+<td>fgsea (固定置换)</td>
+<td>0.095 s</td>
+<td>0.200 s</td>
+<td>0.222 s</td>
+<td>0.253 s</td>
+</tr>
+<tr class="even">
+<td>GSEApy (固定置换)</td>
+<td>1.548 s</td>
+<td>4.403 s</td>
+<td>15.010 s</td>
+<td>43.178 s</td>
+</tr>
+</tbody>
+</table>
+<p>按多层抽样的暖机中位数，Genekitr 在 4/4 个排名上比 clusterProfiler 快，在 3/4 个排名上比 GSEApy 快，在 0/4 个排名上比直接调用 fgsea 快。 代表性 OPC 负载上，Genekitr 与 clusterProfiler 的加载加首次 GSEA 结果用时分别为 1.083 和 2.479 秒，进程峰值内存分别为 350 和 562 MiB。</p>
+<div class="example-figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="assets/benchmarks/enrichment-multitool-figure.svg" class="img-fluid figure-img" alt="三张点图分别比较 ORA 暖机、加载加首次结果与 GSEA 暖机。数据见相邻表格。"></p>
+<figcaption>同一 Trevino OPC 输入。点为中位数，线段为四分位区间。暖机 4 轮，首次结果 3 轮。横轴为对数刻度的毫秒。</figcaption>
+</figure>
+</div>
+</div>
+<p><a href="assets/benchmarks/enrichment-multitool-figure.pdf">PDF</a> · <a href="assets/benchmarks/enrichment-multitool-figure.csv">图表数据（CSV）</a></p>
+<p>Broad GSEA 4.4.0 命令行用同一批输入执行了 1,000 次固定置换。用时包含启动 Java 和写出报告，四轮取中位数。ES 一致的阈值为绝对误差 5.1 × 10⁻⁷ 或相对误差 2 × 10⁻⁶。</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>排名</th>
+<th>命令行到报告</th>
+<th>峰值内存</th>
+<th>有效名义 P</th>
+<th>ES 一致</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Crowell</td>
+<td>14.120 s</td>
+<td>790 MiB</td>
+<td>3156</td>
+<td>3156</td>
+</tr>
+<tr class="even">
+<td>HIRIS CD14</td>
+<td>7.067 s</td>
+<td>505 MiB</td>
+<td>2716</td>
+<td>2716</td>
+</tr>
+<tr class="odd">
+<td>Reactome</td>
+<td>33.667 s</td>
+<td>4108 MiB</td>
+<td>5744</td>
+<td>5744</td>
+</tr>
+<tr class="even">
+<td>Trevino OPC</td>
+<td>2.955 s</td>
+<td>596 MiB</td>
+<td>216</td>
+<td>216</td>
+</tr>
+</tbody>
+</table>
+<p><a href="assets/benchmarks/enrichment-multitool-broad-runs.csv">Broad GSEA CSV</a></p>
+<p>WebGestaltR 本地 GSEA 入口在匹配输入的试跑中报错，已完成本地 ORA 的对照。</p>
+<p><a href="assets/benchmarks/enrichment-multitool-versions.csv">实测软件版本（CSV）</a> · <a href="assets/benchmarks/enrichment-multitool-timing-summary.csv">全负载中位数与四分位数（CSV）</a> · <a href="assets/benchmarks/enrichment-multitool-timing-runs.csv">逐轮用时与内存（CSV）</a> · <a href="assets/benchmarks/enrichment-multitool-timing-ratios.csv">配对用时比值（CSV）</a></p>
+</section>
+</section>
 <section id="ora-gsea-and-plot-reuse" class="level2">
 <h2 class="anchored" data-anchor-id="ora-gsea-and-plot-reuse">ORA、GSEA 与绘图复用</h2>
 <p>本轮使用 Genekitr 正式版 <strong>2.0.0</strong>，对照为 2026 年 12 月 22 日 Bioconductor 3.24 的稳定版 <a href="https://bioconductor.org/packages/release/bioc/html/clusterProfiler.html">clusterProfiler 4.22.1</a> 和 <a href="https://bioconductor.org/packages/release/bioc/html/fgsea.html">fgsea 1.40.0</a>。clusterProfiler 使用 <a href="https://stat.ethz.ch/CRAN/web/packages/enrichit/index.html">enrichit 0.2.8</a>。 <a href="assets/benchmarks/enrichment-versions.csv">实测软件与依赖版本（CSV）</a></p>
@@ -1087,6 +1530,7 @@ ul.task-list li input[type="checkbox"] {
 <li><a href="#enrichment-optimization-preview">富集提速候选评测</a> 复用 <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162170">GSE162170</a> 的 OPC、GluN2 和 Reactome 2026.2.Hs 冻结输入。沿用相同的 <a href="assets/benchmarks/enrichment-versions.csv">软件版本（CSV）</a>，进程数测试使用 BiocParallel 1.47.0。</li>
 <li><a href="#repeated-ora">重复 ORA 评测</a> 在每套输入上构造 12 份相互重叠的前景，比较两种工具预备输入后的分析用时，另列准备成本。</li>
 <li><a href="#single-call-ora-across-studies">单次 ORA 跨队列评测</a> 使用 <a href="https://doi.org/10.1016/j.cell.2021.07.039">Trevino</a>、<a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96583">Kang</a>、<a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE306664">HIRIS-Atlas</a> 和 <a href="https://doi.org/10.1038/s41467-020-19894-4">Crowell</a> 的 RNA 测序数据，另用 <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE27262">GSE27262</a> 与 <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE66272">GSE66272</a> 两份芯片数据。</li>
+<li><a href="#compare-ora-and-gsea-tools">多工具富集比较</a>复用上述研究的冻结输入。软件说明见 <a href="https://bioconductor.org/packages/release/bioc/html/clusterProfiler.html">clusterProfiler</a>、<a href="https://bioconductor.org/packages/release/bioc/html/fgsea.html">fgsea</a>、<a href="https://gseapy.readthedocs.io/en/latest/run.html">GSEApy</a>、<a href="https://bioconductor.org/packages/release/bioc/vignettes/hypeR/inst/doc/hypeR.html">hypeR</a>、<a href="https://cran.r-project.org/package=WebGestaltR">WebGestaltR</a>、<a href="https://docs.gsea-msigdb.org/GSEA/GSEA_User_Guide/">Broad GSEA</a>。</li>
 </ul>
 
 

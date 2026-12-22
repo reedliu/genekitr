@@ -1,0 +1,14 @@
+mode,tool,engine,signal_runs,null_runs,eligible_tests,finite_p_tests,correct_direction_tp,planted,false_discoveries_signal,mean_fdp_signal,null_runs_with_significant
+GSEA,clusterProfiler,multilevel,10,10,640,640,40,40,0,0.0,0
+GSEA,fgsea,multilevel,10,10,640,640,40,40,0,0.0,0
+GSEA,fgsea,permutation,10,10,640,640,40,40,1,0.02,0
+GSEA,genekitr,multilevel,10,10,640,640,40,40,0,0.0,0
+GSEA,gseapy,multilevel,10,10,640,640,40,40,0,0.0,0
+GSEA,gseapy,permutation,10,10,640,640,40,40,0,0.0,2
+ORA,WebGestaltR,hypergeometric,10,10,640,640,20,20,0,0.0,0
+ORA,baseR,hypergeometric,10,10,640,640,20,20,0,0.0,0
+ORA,clusterProfiler,hypergeometric,10,10,640,640,20,20,0,0.0,0
+ORA,genekitr,hypergeometric,10,10,640,640,20,20,0,0.0,0
+ORA,gseapy,hypergeometric,10,10,640,640,20,20,0,0.0,0
+ORA,hypeR,hypergeometric,10,10,640,640,20,20,0,0.0,0
+GSEA,Broad GSEA,permutation,10,10,640,640,40,40,0,0.0,1

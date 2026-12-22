@@ -1,0 +1,33 @@
+"case","study","kind","collection","terms","ranked","ora_background","ora_foreground","tied_ranks_adjusted"
+"legacy_reactome","Genekitr geneList","real","Hs Reactome 2026.2",1436,18591,10208,107,8
+"trevino_opc_mini","GSE162170","real","Hs Hallmark plus four GO terms",54,13171,3237,81,41
+"trevino_glun2_mini","GSE162170","real","Hs Hallmark plus four GO terms",54,0,3259,55,0
+"trevino_opc_reactome","GSE162170","real","Hs Reactome 2026.2 Ensembl",1209,0,6657,122,0
+"kang_hallmark","GSE96583","real","Hs Hallmark Ensembl",42,0,1242,114,0
+"kang_reactome","GSE96583","real","Hs Reactome 2026.2 Ensembl",679,0,2208,130,0
+"hiris_hallmark","GSE306664","real","Hs Hallmark Ensembl",42,0,1242,78,0
+"hiris_reactome","GSE306664","real","Hs Reactome 2026.2 Ensembl",679,3310,2208,123,0
+"crowell_neuron","EH3297","real","Mm M2 Reactome",789,10851,5278,90,0
+"crowell_astro","EH3297","real","Mm M2 Reactome",631,0,3363,107,0
+"geo27262_reactome","GSE27262","real","Hs Reactome 2026.2",1452,0,10072,129,0
+"geo66272_hallmark","GSE66272","real","Hs Hallmark",50,0,4293,100,0
+"null01","synthetic","null","32 disjoint mock sets",32,800,800,50,0
+"signal01","synthetic","signal","32 disjoint mock sets",32,800,800,50,0
+"null02","synthetic","null","32 disjoint mock sets",32,800,800,50,0
+"signal02","synthetic","signal","32 disjoint mock sets",32,800,800,50,0
+"null03","synthetic","null","32 disjoint mock sets",32,800,800,50,0
+"signal03","synthetic","signal","32 disjoint mock sets",32,800,800,50,0
+"null04","synthetic","null","32 disjoint mock sets",32,800,800,50,0
+"signal04","synthetic","signal","32 disjoint mock sets",32,800,800,50,0
+"null05","synthetic","null","32 disjoint mock sets",32,800,800,50,0
+"signal05","synthetic","signal","32 disjoint mock sets",32,800,800,50,0
+"null06","synthetic","null","32 disjoint mock sets",32,800,800,50,0
+"signal06","synthetic","signal","32 disjoint mock sets",32,800,800,50,0
+"null07","synthetic","null","32 disjoint mock sets",32,800,800,50,0
+"signal07","synthetic","signal","32 disjoint mock sets",32,800,800,50,0
+"null08","synthetic","null","32 disjoint mock sets",32,800,800,50,0
+"signal08","synthetic","signal","32 disjoint mock sets",32,800,800,50,0
+"null09","synthetic","null","32 disjoint mock sets",32,800,800,50,0
+"signal09","synthetic","signal","32 disjoint mock sets",32,800,800,50,0
+"null10","synthetic","null","32 disjoint mock sets",32,800,800,50,0
+"signal10","synthetic","signal","32 disjoint mock sets",32,800,800,50,0

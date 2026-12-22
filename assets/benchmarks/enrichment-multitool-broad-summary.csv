@@ -1,0 +1,5 @@
+workload,rounds,median_report_ms,median_peak_mib,finite_p,es_matches_at_report_precision
+crowell_neuron,4,14120.073312500608,789.8203125,3156,3156
+hiris_reactome,4,7067.068520496832,504.7109375,2716,2716
+legacy_reactome,4,33666.59081251419,4108.1796875,5744,5744
+trevino_opc_mini,4,2955.460541503271,595.5859375,216,216
