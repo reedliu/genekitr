@@ -1,0 +1,4 @@
+"dataset","ora_terms","gsea_terms","stats","whole_ora_equal","whole_gsea_serial_equal","whole_gsea_4worker_equal"
+"OPC",40,54,54,TRUE,TRUE,TRUE
+"GluN2",37,54,54,TRUE,TRUE,TRUE
+"Reactome",492,1436,1436,TRUE,TRUE,TRUE

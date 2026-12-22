@@ -1,0 +1,10 @@
+dataset,workers,rounds,median_seconds,identical_result_rounds,identical_rng_rounds
+OPC,1,4,0.4100,4,4
+OPC,2,4,0.3695,4,4
+OPC,4,4,0.3085,4,4
+GluN2,1,4,0.9110,4,4
+GluN2,2,4,0.6410,4,4
+GluN2,4,4,0.4885,4,4
+Reactome,1,4,5.1535,4,4
+Reactome,2,4,2.9405,4,4
+Reactome,4,4,2.0570,4,4

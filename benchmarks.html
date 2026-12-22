@@ -468,7 +468,7 @@ ul.task-list li input[type="checkbox"] {
   link.addEventListener('click', keepSection);
 })();
 </script>
-<p>These evaluations cover gene identifier conversion, GO redundancy reduction, enrichment and single-cell analysis. Each result names the input, the comparison and the version tested. ORA and GSEA compute and plot timings use Genekitr 2.0.0. Each historical ID and GO timing names the build tested.</p>
+<p>These evaluations cover gene identifier conversion, GO redundancy reduction, enrichment and single-cell analysis. Each result names the input, the comparison and the version tested. Genekitr 2.0.0 is the release baseline for ORA, GSEA and plot reuse. Each historical ID and GO timing names the build tested.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -487,7 +487,7 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="odd">
 <td><a href="#ora-gsea-and-plot-reuse">ORA, GSEA and plot reuse</a></td>
-<td><a href="#ora-compute-time">ORA speed</a> · <a href="#gsea-compute-time">GSEA speed</a> · <a href="#result-agreement">Agreement</a> · <a href="#plot-reuse-timing">Plot reuse</a></td>
+<td><a href="#ora-compute-time">ORA speed</a> · <a href="#gsea-compute-time">GSEA speed</a> · <a href="#result-agreement">Agreement</a> · <a href="#plot-reuse-timing">Plot reuse</a> · <a href="#enrichment-optimization-preview">Optimization preview</a></td>
 </tr>
 <tr class="even">
 <td><a href="#single-cell-pseudobulk">Single-cell pseudobulk</a></td>
@@ -846,6 +846,44 @@ ul.task-list li input[type="checkbox"] {
 <h3 class="anchored" data-anchor-id="plot-reuse-timing">Plot reuse timing</h3>
 <p>Drawing the same three Reactome pathways to PDF with <code>plotGSEA()</code> took a median <strong>0.587 s</strong> from the saved Genekitr result and <strong>6.610 s</strong> after recomputing it. Both routes used the same plotting call and the same open PDF device. <a href="./enrichment.html">Enrichment workflow</a> · <a href="./linked-figures.html">Figures that reuse analysis results</a></p>
 </section>
+<section id="enrichment-optimization-preview" class="level3">
+<h3 class="anchored" data-anchor-id="enrichment-optimization-preview">Enrichment optimization preview</h3>
+<p><strong>Development measurements.</strong> We re-ran Genekitr 2.0.0 beside an unreleased optimization candidate on the same frozen inputs and machine as above. The candidate reduces repeated ID processing and assembles ORA output after filtering. Both builds use the same statistical settings. The table reports Reactome medians from the new paired runs after warm-up. Single ORA used 12 rounds of 12 calls, grouped ORA used six rounds of two calls, and GSEA used six rounds of one call.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Workflow</th>
+<th style="text-align: right;">Genekitr 2.0.0</th>
+<th style="text-align: right;">Candidate</th>
+<th style="text-align: right;">cluster<wbr>Profiler</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Single ORA</td>
+<td style="text-align: right;">64.8 ms</td>
+<td style="text-align: right;">49.0 ms</td>
+<td style="text-align: right;">31.0 ms</td>
+</tr>
+<tr class="even">
+<td>ORA, 12 groups</td>
+<td style="text-align: right;">124.3 ms</td>
+<td style="text-align: right;">107.5 ms</td>
+<td style="text-align: right;">378.8 ms</td>
+</tr>
+<tr class="odd">
+<td>GSEA, serial</td>
+<td style="text-align: right;">5.929 s</td>
+<td style="text-align: right;">5.347 s</td>
+<td style="text-align: right;">—</td>
+</tr>
+</tbody>
+</table>
+<p>Single ORA took about 24% less time in the candidate. In this test, <code>enricher()</code> still had the shortest single-call time. For grouped ORA we ran <code>genORA()</code> with 12 overlapping foregrounds of 200 genes each on one shared Reactome collection and background. The 2.0.0 run was <strong>3.05× as fast</strong> as <code>compareCluster(fun = enricher)</code>, and the candidate was <strong>3.52× as fast</strong>, measured by the ratio of elapsed times. The groups were constructed to test throughput on a shared annotation.</p>
+<p>Profiling the serial Reactome run placed about 93% of GSEA samples inside fgsea. The <strong>four-process GSEA prototype</strong> used the fgsea engine through its BiocParallel interface. Reactome took <strong>2.273 s</strong>, giving a <strong>2.35× speedup</strong> over the serial candidate and <strong>2.61×</strong> over serial Genekitr 2.0.0. With the smaller OPC input, the candidate ran in 0.417 s on one process and 0.412 s on four. In a separate direct fgsea test, the Reactome medians for one, two and four processes were 5.154, 2.941 and 2.057 s. The prototype’s four-process setting was used inside the benchmark. <a href="https://bioconductor.org/packages/release/bioc/vignettes/fgsea/inst/doc/fgsea-tutorial.html">fgsea parallel execution</a></p>
+<p><strong>Result agreement.</strong> Across OPC, GluN2 and Reactome, the candidate matched the 2.0.0 return objects exactly for <strong>569 ORA terms</strong> and <strong>1,544 GSEA pathways</strong>, including statistical fields, leading-edge genes and available provenance. The four-process GSEA prototype also matched those return objects. All <strong>5,112</strong> group-by-pathway rows matched the 2.0.0 grouped result, and agreed with clusterProfiler on raw P values and hit membership. All 36 direct fgsea worker checks matched the serial results and preserved the caller’s random state. The candidate passed 182 existing targeted test assertions plus checks on 75 ORA edge cases and six ID-mapping scenarios. These checks measure preservation of the analysis results on the tested inputs.</p>
+<p><a href="assets/benchmarks/enrichment-optimization-summary.csv">Paired timing medians (CSV)</a> · <a href="assets/benchmarks/enrichment-optimization-workers.csv">Direct fgsea worker timings and checks (CSV)</a> · <a href="assets/benchmarks/enrichment-optimization-agreement.csv">Full-object agreement (CSV)</a></p>
+</section>
 </section>
 <section id="single-cell-pseudobulk" class="level2">
 <h2 class="anchored" data-anchor-id="single-cell-pseudobulk">Single-cell pseudobulk</h2>
@@ -857,6 +895,7 @@ ul.task-list li input[type="checkbox"] {
 <li>The mixed-ID challenge used <a href="https://www.genenames.org/">HGNC</a> and <a href="https://www.informatics.jax.org/">Mouse Genome Informatics</a> labels. The feature-level check used <a href="https://cf.10xgenomics.com/samples/cell-exp/3.0.0/pbmc_1k_v3/pbmc_1k_v3_filtered_feature_bc_matrix.tar.gz">10x human PBMC 1k v3</a>, <a href="https://cf.10xgenomics.com/samples/cell-exp/3.0.0/neuron_1k_v3/neuron_1k_v3_filtered_feature_bc_matrix.tar.gz">10x mouse Neuron 1k v3</a> and an Ensembl 116 cross-reference. Local tool documentation is available for <a href="https://bioconductor.org/packages/AnnotationDbi/">AnnotationDbi</a> and <a href="https://bioconductor.org/packages/clusterProfiler/">clusterProfiler</a>.</li>
 <li>Resnik input terms came from <a href="https://cf.10xgenomics.com/samples/cell-exp/1.1.0/pbmc3k/pbmc3k_filtered_gene_bc_matrices.tar.gz">10x PBMC3k</a> and <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE288486">GSE288486</a>. Read the method references for <a href="https://bioconductor.org/packages/GOSemSim/">GOSemSim</a> and <a href="https://bioconductor.org/packages/rrvgo/">rrvgo</a>. The ten-term comparison used <a href="https://www.gsea-msigdb.org/gsea/msigdb/mouse/collections.jsp">MSigDB mouse signatures</a> and <a href="https://bioconductor.org/packages/GO.db/">GO.db</a>.</li>
 <li>Ranked enrichment used <a href="https://bioconductor.org/packages/fgsea/">fgsea</a> and frozen <a href="https://reactome.org/">Reactome</a> collections. These references describe the underlying data and tools. The numerical comparisons on this page are Genekitr project evaluations.</li>
+<li>The <a href="#enrichment-optimization-preview">enrichment optimization preview</a> re-used the frozen OPC and GluN2 inputs from <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162170">GSE162170</a> and Reactome 2026.2.Hs. It used the same <a href="assets/benchmarks/enrichment-versions.csv">software versions (CSV)</a>, including BiocParallel 1.47.0 for the worker tests.</li>
 </ul>
 
 

@@ -468,7 +468,7 @@ ul.task-list li input[type="checkbox"] {
   link.addEventListener('click', keepSection);
 })();
 </script>
-<p>本页评测涵盖基因标识符转换、GO 去冗余、富集分析和单细胞分析。每项结果均注明所用输入、比较对象和测试版本。ORA、GSEA 与绘图计时使用 Genekitr 2.0.0 正式版。ID 转换与 GO 的历史计时保留各次评测所用版本。</p>
+<p>本页评测涵盖基因标识符转换、GO 去冗余、富集分析和单细胞分析。每项结果均注明所用输入、比较对象和测试版本。ORA、GSEA 与绘图计时以 Genekitr 2.0.0 正式版为基线。ID 转换与 GO 的历史计时保留各次评测所用版本。</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -487,7 +487,7 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="odd">
 <td><a href="#ora-gsea-and-plot-reuse">ORA、GSEA 与绘图复用</a></td>
-<td><a href="#ora-compute-time">ORA 速度</a> · <a href="#gsea-compute-time">GSEA 速度</a> · <a href="#result-agreement">结果一致性</a> · <a href="#plot-reuse-timing">绘图复用</a></td>
+<td><a href="#ora-compute-time">ORA 速度</a> · <a href="#gsea-compute-time">GSEA 速度</a> · <a href="#result-agreement">结果一致性</a> · <a href="#plot-reuse-timing">绘图复用</a> · <a href="#enrichment-optimization-preview">提速候选</a></td>
 </tr>
 <tr class="even">
 <td><a href="#single-cell-pseudobulk">单细胞伪批量（pseudobulk） 分析</a></td>
@@ -846,6 +846,44 @@ ul.task-list li input[type="checkbox"] {
 <h3 class="anchored" data-anchor-id="plot-reuse-timing">复用 GSEA 结果的绘图速度</h3>
 <p>用 <code>plotGSEA()</code> 将相同的三条 Reactome 通路绘制到 PDF。复用已保存的 Genekitr 结果时中位耗时为 <strong>0.587 秒</strong>，重新计算后再绘图为 <strong>6.610 秒</strong>。两种方式调用同一绘图函数，使用同一个预先打开的 PDF 设备。 <a href="./enrichment.html">富集指南</a> · <a href="./linked-figures.html">联动图表</a></p>
 </section>
+<section id="enrichment-optimization-preview" class="level3">
+<h3 class="anchored" data-anchor-id="enrichment-optimization-preview">富集提速候选</h3>
+<p><strong>开发验证。</strong> 这轮在与上文相同的机器和冻结输入上，将 Genekitr 2.0.0 正式版与尚未发布的提速候选配对重测。候选减少重复的 ID 处理，并在过滤后组装 ORA 输出。两者采用相同的统计设置。下表为 Reactome 在新一轮配对测试中预热后用时的中位数。单次 ORA 测 12 轮，每轮调用 12 次。分组 ORA 测 6 轮，每轮调用 2 次。GSEA 测 6 轮，每轮调用 1 次。</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>分析</th>
+<th style="text-align: right;">Genekitr 2.0.0</th>
+<th style="text-align: right;">候选</th>
+<th style="text-align: right;">cluster<wbr>Profiler</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>单次 ORA</td>
+<td style="text-align: right;">64.8 ms</td>
+<td style="text-align: right;">49.0 ms</td>
+<td style="text-align: right;">31.0 ms</td>
+</tr>
+<tr class="even">
+<td>12 组 ORA</td>
+<td style="text-align: right;">124.3 ms</td>
+<td style="text-align: right;">107.5 ms</td>
+<td style="text-align: right;">378.8 ms</td>
+</tr>
+<tr class="odd">
+<td>串行 GSEA</td>
+<td style="text-align: right;">5.929 s</td>
+<td style="text-align: right;">5.347 s</td>
+<td style="text-align: right;">—</td>
+</tr>
+</tbody>
+</table>
+<p>单次 ORA 的候选用时缩短约 24%，本次测试中 <code>enricher()</code> 单次用时最短。分组测试构造了 12 份相互重叠的前景，每份 200 个基因。用 <code>genORA()</code> 在同一 Reactome 集合和背景上分析这 12 组。按用时之比，相对 <code>compareCluster(fun = enricher)</code>，正式版速度为 <strong>3.05 倍</strong>，候选为 <strong>3.52 倍</strong>。构造分组用于衡量共享注释下的处理速度。</p>
+<p>串行 Reactome GSEA 的性能剖析中，约 93% 的采样落在 fgsea 内部。<strong>GSEA 四进程原型</strong>通过 BiocParallel 调用 fgsea。Reactome 用时降至 <strong>2.273 秒</strong>，相对候选串行为 <strong>2.35 倍</strong>，相对正式版串行为 <strong>2.61 倍</strong>。较小的 OPC 输入下，候选单进程和四进程分别为 0.417 秒和 0.412 秒。另行直接运行 fgsea 时，Reactome 在 1、2、4 个进程下的中位用时分别为 5.154、2.941 和 2.057 秒。原型的四进程设置用于本次评测。 <a href="https://bioconductor.org/packages/release/bioc/vignettes/fgsea/inst/doc/fgsea-tutorial.html">fgsea 并行运行文档</a></p>
+<p><strong>结果一致性。</strong> OPC、GluN2 与 Reactome 的 <strong>569 条 ORA 条目</strong>和 <strong>1,544 条 GSEA 通路</strong>，候选与正式版的完整返回对象逐一相同，包含统计字段、核心富集基因以及可用的来源记录。四进程 GSEA 原型的返回对象也完全相同。分组 ORA 的 <strong>5,112 条“组 × 通路”结果</strong>与正式版完全一致，且与 clusterProfiler 的原始 P 值和命中基因一致。直接运行 fgsea 的 36 次工作进程对照均复现串行结果，并保留调用者的随机数状态。候选还通过了 182 项现有测试断言，以及 75 组 ORA 边界和 6 组 ID 映射检查。这些结果表明，在本次测试输入上，提速保留了原有分析结果。</p>
+<p><a href="assets/benchmarks/enrichment-optimization-summary.csv">配对用时中位数（CSV）</a> · <a href="assets/benchmarks/enrichment-optimization-workers.csv">直接运行 fgsea 的进程测速与核对（CSV）</a> · <a href="assets/benchmarks/enrichment-optimization-agreement.csv">完整对象一致性（CSV）</a></p>
+</section>
 </section>
 <section id="single-cell-pseudobulk" class="level2">
 <h2 class="anchored" data-anchor-id="single-cell-pseudobulk">单细胞伪批量（pseudobulk） 分析</h2>
@@ -857,6 +895,7 @@ ul.task-list li input[type="checkbox"] {
 <li>混合 ID 挑战集使用了 <a href="https://www.genenames.org/">HGNC</a> 和 <a href="https://www.informatics.jax.org/">Mouse Genome Informatics</a>（MGI）的标签。特征层面的检查使用了 <a href="https://cf.10xgenomics.com/samples/cell-exp/3.0.0/pbmc_1k_v3/pbmc_1k_v3_filtered_feature_bc_matrix.tar.gz">10x 人 PBMC 1k v3</a>、<a href="https://cf.10xgenomics.com/samples/cell-exp/3.0.0/neuron_1k_v3/neuron_1k_v3_filtered_feature_bc_matrix.tar.gz">10x 小鼠 Neuron 1k v3</a> 以及 Ensembl 116 交叉引用。本地工具文档见 <a href="https://bioconductor.org/packages/AnnotationDbi/">AnnotationDbi</a> 和 <a href="https://bioconductor.org/packages/clusterProfiler/">clusterProfiler</a>。</li>
 <li>Resnik 输入条目来自 <a href="https://cf.10xgenomics.com/samples/cell-exp/1.1.0/pbmc3k/pbmc3k_filtered_gene_bc_matrices.tar.gz">10x PBMC3k</a> 和 <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE288486">GSE288486</a>。方法参考见 <a href="https://bioconductor.org/packages/GOSemSim/">GOSemSim</a> 和 <a href="https://bioconductor.org/packages/rrvgo/">rrvgo</a>。十条目对比使用了 <a href="https://www.gsea-msigdb.org/gsea/msigdb/mouse/collections.jsp">MSigDB 小鼠表达签名</a> 和 <a href="https://bioconductor.org/packages/GO.db/">GO.db</a>。</li>
 <li>排序富集分析使用了 <a href="https://bioconductor.org/packages/fgsea/">fgsea</a> 和冻结的 <a href="https://reactome.org/">Reactome</a> 集合。上述参考资料说明的是底层数据和工具。本页中的数值比较均为 Genekitr 项目自行开展的评测。</li>
+<li><a href="#enrichment-optimization-preview">富集提速候选评测</a> 复用 <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162170">GSE162170</a> 的 OPC、GluN2 和 Reactome 2026.2.Hs 冻结输入。沿用相同的 <a href="assets/benchmarks/enrichment-versions.csv">软件版本（CSV）</a>，进程数测试使用 BiocParallel 1.47.0。</li>
 </ul>
 
 
