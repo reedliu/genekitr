@@ -732,12 +732,12 @@ window.Quarto = {
 <div class="example-figure">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="assets/benchmarks/go-display-budget.svg" class="img-fluid figure-img" alt="Weighted set cover had the highest held-out recall at 34.73 percent, compared with 29.22 percent for Genekitr and 25.54 percent for adjusted P ranking."></p>
-<figcaption>Mean held-out gene recall across 34 mouse signatures with a ten-term display budget.</figcaption>
+<p><img src="assets/benchmarks/go-benchmark.svg" class="img-fluid figure-img" alt="Genekitr recovered 29.22% of held-out genes with 1,510 members on average. WebGestaltR weighted set cover recovered 34.73% with 2,011 members. Adjusted P ranking recovered 25.54% with 1,143 members."></p>
+<figcaption>Each method displays ten GO terms in 34 mouse signatures. The left panel shows held-out recall. The right panel shows the number of distinct annotated genes across the ten terms. Dots show means, intervals are 95% bootstrap intervals across signatures, and dashed lines mark the Genekitr default.</figcaption>
 </figure>
 </div>
 </div>
-<p><a href="assets/benchmarks/go-display-budget.pdf">Download the figure (PDF)</a></p>
+<p><a href="assets/benchmarks/go-benchmark.pdf">Figure PDF</a> · <a href="assets/benchmarks/go-benchmark.csv">Plot data (CSV)</a> · <a href="assets/benchmarks/go-benchmark-pairs.csv">Paired recall differences (CSV)</a></p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -780,11 +780,13 @@ window.Quarto = {
 <tr class="odd">
 <td>Adjusted P only</td>
 <td style="text-align: right;">25.54%</td>
-<td style="text-align: right;">1,144</td>
+<td style="text-align: right;">1,143</td>
 </tr>
 </tbody>
 </table>
-<p>Compared with adjusted P alone, Genekitr recovered 3.68 percentage points more held-out genes (paired 95% interval 1.39–6.00). Weighted set cover recovered more genes and covered the largest member union. When a post-hoc calculation equalized the number of candidate genes, expected recall for Genekitr fell below adjusted P alone. The coverage benefit therefore applies to the ten-term display budget. <a href="assets/benchmarks/go-display-budget.csv">Recall, term-member counts and selection times (CSV)</a> · <a href="./enrichment.html#reduce-go-redundancy">Simplify GO terms</a></p>
+<p>At ten displayed terms, Genekitr recovered <strong>3.68 percentage points</strong> more held-out genes than adjusted P ranking (paired 95% interval 1.38–6.04). WebGestaltR weighted set cover had the highest recall (34.73%) and selected terms with the largest union (2,011 distinct genes on average, compared with 1,510 for Genekitr). Weighted set cover rewards each term for adding training hits that the selected terms have yet to cover. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6602449/">WebGestalt method</a></p>
+<p>In a follow-up that also capped each list at the default Genekitr member count for that signature, the weighted-hit candidate and the evidence-density candidate reached 28.90% and 29.08% recall, respectively, compared with 29.22% for the default. The weighted-hit candidate uses local exchanges under the cap. On a separate evaluation panel of 94 human studies with five holdouts each, evidence-density selection reached 35.00% and the default reached 35.12% (paired difference −0.11 points, 95% interval −0.33 to +0.08). A post-hoc diagnostic that equalized candidate gene counts also found lower expected recall for Genekitr than for adjusted P ranking. <a href="assets/benchmarks/go-budget-followup.csv">Fixed-budget follow-up (CSV)</a></p>
+<p><a href="assets/benchmarks/go-display-budget.csv">Recall, term-member counts and selection times (CSV)</a> · <a href="./enrichment.html#reduce-go-redundancy">Simplify GO terms</a></p>
 </section>
 <section id="recover-the-original-term-after-simplification" class="level3">
 <h3 class="anchored" data-anchor-id="recover-the-original-term-after-simplification">Recover the original term after simplification</h3>

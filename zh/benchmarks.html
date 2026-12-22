@@ -732,12 +732,12 @@ window.Quarto = {
 <div class="example-figure">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="assets/benchmarks/go-display-budget.svg" class="img-fluid figure-img" alt="加权集合覆盖为 34.73%，Genekitr 为 29.22%，仅按校正 P 值排序为 25.54%。"></p>
-<figcaption>每种方法展示十个条目，比较 34 个小鼠表达签名中留出基因的平均召回率。</figcaption>
+<p><img src="assets/benchmarks/go-benchmark.svg" class="img-fluid figure-img" alt="Genekitr 召回 29.22%，平均并集为 1,510 个基因。WebGestaltR 加权集合覆盖召回 34.73%，并集为 2,011 个。仅按校正 P 值排序召回 25.54%，并集为 1,143 个。"></p>
+<figcaption>34 个小鼠表达签名中，各方法均展示十条。左图比较留出基因召回，右图比较十条的去重基因数。点为均值，横线为按签名重抽样的 95% bootstrap 区间，虚线标出 Genekitr 默认均值。</figcaption>
 </figure>
 </div>
 </div>
-<p><a href="assets/benchmarks/go-display-budget.pdf">PDF</a></p>
+<p><a href="assets/benchmarks/go-benchmark.pdf">图表 PDF</a> · <a href="assets/benchmarks/go-benchmark.csv">绘图数据（CSV）</a> · <a href="assets/benchmarks/go-benchmark-pairs.csv">配对召回差值（CSV）</a></p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -780,11 +780,13 @@ window.Quarto = {
 <tr class="odd">
 <td>仅按校正 P 值</td>
 <td style="text-align: right;">25.54%</td>
-<td style="text-align: right;">1,144</td>
+<td style="text-align: right;">1,143</td>
 </tr>
 </tbody>
 </table>
-<p>与仅按校正 P 值相比，Genekitr 多找回 3.68 个百分点的留出基因（配对 95% 区间 1.39–6.00）。加权集合覆盖找回的基因更多，覆盖的成员并集也最大。若通过事后计算将候选基因数量拉平，Genekitr 的期望召回率会低于仅按校正 P 值的策略。因此，这一覆盖优势仅适用于十个条目的展示预算。<a href="assets/benchmarks/go-display-budget.csv">召回率、条目成员计数与选择耗时（CSV）</a> · <a href="./enrichment.html#reduce-go-redundancy">精简 GO 条目</a></p>
+<p>同样展示十条时，Genekitr 比仅按校正 P 值排序多找回 <strong>3.68 个百分点</strong>的留出基因（配对 95% 区间 1.38–6.04）。WebGestaltR 加权集合覆盖的召回最高（34.73%），条目并集也最大，平均包含 2,011 个不同基因，Genekitr 为 1,510 个。加权集合覆盖优先选择能为当前列表补充更多训练命中基因的条目。 <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6602449/">WebGestalt 方法论文</a></p>
+<p>复测同时限定十条，并将每份结果的完整成员并集限制在该签名的 Genekitr 默认规模。加权命中候选和证据密度候选的留出召回分别为 28.90% 和 29.08%，默认是 29.22%。加权命中候选通过在上限内局部替换条目来选择。在另一组 94 篇人类研究各五次留出中，证据密度候选与默认的召回分别为 35.00% 和 35.12%（配对差 −0.11 个百分点，95% 区间 −0.33 至 +0.08）。另一个将候选基因数事后拉平的诊断里，Genekitr 的期望召回低于仅按校正 P 值排序。 <a href="assets/benchmarks/go-budget-followup.csv">固定预算复测（CSV）</a></p>
+<p><a href="assets/benchmarks/go-display-budget.csv">召回率、条目成员计数与选择耗时（CSV）</a> · <a href="./enrichment.html#reduce-go-redundancy">精简 GO 条目</a></p>
 </section>
 <section id="recover-the-original-term-after-simplification" class="level3">
 <h3 class="anchored" data-anchor-id="recover-the-original-term-after-simplification">精简后找回原始条目</h3>
