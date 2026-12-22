@@ -4,7 +4,7 @@ title: "把分子证据放在同一张图里"
 
 `plotPanel()` 根据输入选择排版。GSEA 对比图对齐富集曲线、排序命中和核心富集基因的测量。ORA 可以把条目、共享基因和实际分子测量联系起来。表达矩阵、生存结果和蛋白结构也有对应图形。 [反应图和方向性火山图](pathway-figures.qmd)
 
-`attr(p, "plot_data")` 可找回绘图数值和 ID。用 `ggplot2::ggsave("panel.pdf", p, width = 183, height = 115, units = "mm")` 保存可编辑的矢量 PDF，蛋白图可用 125 mm 的高度。 [复用已有富集结果的绘图评测](benchmarks.qmd#ora-gsea-and-plot-reuse)
+`attr(p, "plot_data")` 可找回绘图数值和 ID。用 `ggplot2::ggsave("panel.pdf", p, width = 183, height = 115, units = "mm")` 保存可编辑的矢量 PDF，蛋白图可用 125 mm 的高度。 [复用已有富集结果的绘图评测](benchmarks.qmd#plot-reuse-timing)
 
 ### 各组的富集方向一致吗？ {#is-enrichment-consistent-across-groups}
 

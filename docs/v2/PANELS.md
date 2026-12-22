@@ -4,7 +4,7 @@
 
 Inspect `attr(p, "plot_data")` to recover the plotted values and IDs. Save an editable vector PDF with `ggplot2::ggsave("panel.pdf", p, width = 183, height = 115, units = "mm")`. Use a height of 125 mm for protein figures.
 
-The [enrichment benchmark](BENCHMARKS.md#ora-gsea-and-plot-reuse) reports the time to draw GSEA plots from a saved fit and to redraw after refitting.
+The [plot reuse benchmark](BENCHMARKS.md#plot-reuse-timing) reports the time to draw GSEA plots from a saved fit and to redraw after refitting.
 
 ### Is enrichment consistent across groups?
 

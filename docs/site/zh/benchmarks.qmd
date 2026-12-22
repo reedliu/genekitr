@@ -2,13 +2,13 @@
 title: "Genekitr 基准评测"
 ---
 
-本页评测涵盖基因标识符转换、GO 去冗余、富集分析和单细胞分析。每项结果均注明所用输入、比较对象和测试版本。计时结果均来自文中注明的开发版构建，属于历史评测。下文另行标注已用 Genekitr 2.0.0 正式版复跑的 ID、GO 与 Reactome 示例。
+本页评测涵盖基因标识符转换、GO 去冗余、富集分析和单细胞分析。每项结果均注明所用输入、比较对象和测试版本。ORA、GSEA 与绘图计时使用 Genekitr 2.0.0 正式版。ID 转换与 GO 的历史计时保留各次评测所用版本。
 
 | 任务 | 评测衡量的内容 |
 | --- | --- |
 | [基因标识符转换](#gene-identifier-conversion) | 正确的唯一 Entrez 映射、不一致映射、未解析的输入以及查询耗时 |
 | [GO 去冗余](#go-redundancy-reduction) | Resnik 矩阵的一致性与计时、代表条目的选择，以及原始条目的找回 |
-| [ORA、GSEA 与绘图复用](#ora-gsea-and-plot-reuse) | 与参考计算结果的一致性，以及复用已有结果绘图所节省的时间 |
+| [ORA、GSEA 与绘图复用](#ora-gsea-and-plot-reuse) | [ORA 速度](#ora-compute-time) · [GSEA 速度](#gsea-compute-time) · [结果一致性](#result-agreement) · [绘图复用](#plot-reuse-timing) |
 | [单细胞伪批量（pseudobulk） 分析](#single-cell-pseudobulk) | 在“基因 × 细胞类型”层面与各方法自身参考结果的一致性 |
 
 ## 基因标识符转换 {#gene-identifier-conversion}
@@ -108,16 +108,40 @@ Genekitr 在一次调用中处理每个混合批次。`bitr()` 路线则按已�
 
 ## ORA、GSEA 与绘图复用 {#ora-gsea-and-plot-reuse}
 
-| 匹配输入下的测试 | 观察到的一致性 |
-| --- | --- |
-| `genORA()` 对比 clusterProfiler `enricher()`，开发版 1.3.0.9043 | 三个输入中共 569 个含命中基因的条目，在命中基因、原始 P 值、BH 校正 P 值和 q 值上均一致。 |
-| `genGSEA()` 对比直接调用 fgsea 1.38.0，multilevel 设置相同 | 三个输入中全部 1,544 个可估计的统计行和 766 个报告的 核心富集 基因集均一致。 |
-| `genGSEA()` 对比 clusterProfiler 4.20.0 GSEA | 在 1,543 个可比行中，NES 方向和 核心富集 成员全部一致。其中 1,522 行在 BH 0.05 显著性判定上一致。 |
-| Genekitr 2.0.0 正式版复跑，冻结 Reactome 输入 | 492 个 ORA 行与 `enricher()` 一致。全部 1,436 个 GSEA 统计行和 704 个报告的 核心富集 基因集与匹配的直接 fgsea 运行结果一致。 |
+本轮使用 Genekitr 正式版 **2.0.0**，对照为 2026 年 12 月 22 日 Bioconductor 3.24 的稳定版 [clusterProfiler 4.22.1](https://bioconductor.org/packages/release/bioc/html/clusterProfiler.html) 和 [fgsea 1.40.0](https://bioconductor.org/packages/release/bioc/html/fgsea.html)。clusterProfiler 使用 [enrichit 0.2.8](https://stat.ethz.ch/CRAN/web/packages/enrichit/index.html)。 [实测软件与依赖版本（CSV）](assets/benchmarks/enrichment-versions.csv)
 
-三个输入分别为来自 GSE162170 的两个胎脑排序列表，以及一个冻结的人 Reactome 2026.2.Hs 示例（含 18,591 个已排序的 Entrez ID）。ORA 使用相同的背景和基因集、排序前 200 个 ID，基因集大小为 10–500。直接 fgsea 使用随机种子 1、单个 worker、1,000 次简单置换（用于 multilevel 估计）以及 epsilon 1e-10。clusterProfiler 的 GSEA 路线使用其自身的 multilevel 实现。[各数据集的开发版一致性结果（CSV）](assets/benchmarks/enrichment-agreement.csv) · [GSE162170](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162170)
+输入包括 GSE162170 的 OPC 与 GluN2 两组排序（用了 Hallmark 与四个 GO 基因集），以及冻结的人类 Reactome 2026.2.Hs 集合。在 Apple M5 Pro Mac mini、macOS 27.0、R 4.6.2 上以单个 R 进程测预热后用时。输入已经读入内存，计时从调用分析函数开始，包含各函数构建返回结果的时间。计时不含包加载、数据下载或外部注释查询。 [GSE162170](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162170) · [中位用时和四分位区间（CSV）](assets/benchmarks/enrichment-speed.csv) · [逐轮用时（CSV）](assets/benchmarks/enrichment-speed-runs.csv)
 
-在 Reactome 示例中，将相同的三条通路绘制为 PDF：Genekitr 复用已保存的拟合结果时中位耗时为 **0.675 s**，而先重新运行 fgsea 拟合再绘图的路线为 **6.495 s**。富集拟合本身耗时相近：Genekitr 为 **5.738 s**，直接 fgsea 为 **5.858 s**。这些计时来自 arm64 macOS 上的开发版构建 1.3.0.9043（历史评测）。[富集分析流程](enrichment.qmd) · [复用分析结果的图形](linked-figures.qmd)
+### ORA 分析速度 {#ora-compute-time}
+
+Genekitr 调用 `genORA()`，clusterProfiler 调用 `enricher()`。两种方法使用相同的 200 个前景 ID，背景为参与排序的 ID，基因集大小限制均为 10–500。轮换运行八轮，每轮连续调用 16 次。表中为每次分析用时的中位数，单位是毫秒。两种方法均放宽报告阈值以保留含命中的条目。
+
+| 输入 | 背景 ID 数 | Genekitr | clusterProfiler |
+| --- | ---: | ---: | ---: |
+| OPC | 13,171 | 17.1 | 4.0 |
+| GluN2 | 14,569 | 18.5 | 4.1 |
+| Reactome | 18,591 | 65.3 | 30.4 |
+
+### GSEA 分析速度 {#gsea-compute-time}
+
+计时的调用是 `genGSEA()`、`fgseaMultilevel()` 和 clusterProfiler 的 `GSEA()`。各方法设置权重指数 1、基因集大小 10–500、随机种子 1、初始置换 1,000 次、多层次抽样大小 101、P 值下限 1e-10。Genekitr 和直接调用 fgsea 均使用串行工作进程。clusterProfiler 使用自身的多层次算法，关闭自适应置换。直接调用 fgsea 时，输入是预先整理的通路列表，返回引擎统计表。表中为轮换运行六轮的中位用时，单位是秒。
+
+| 输入 | Genekitr | fgsea | cluster<wbr>Profiler |
+| --- | ---: | ---: | ---: |
+| OPC | 0.476 | 0.390 | 0.680 |
+| GluN2 | 0.967 | 0.891 | 1.638 |
+| Reactome | 5.811 | 5.173 | 11.544 |
+
+### 结果一致性 {#result-agreement}
+
+- **ORA**。569 个共同条目的命中成员、命中数、原始 P 和 BH 校正 P 值均一致。569 条的 Storey q 值均有差异。Genekitr 先尝试 `qvalue()` 的默认估计，enrichit 0.2.8 使用固定的 `lambda = 0.05`。
+- **GSEA**。Genekitr 与直接调用 fgsea 的 1,544 条可估计统计记录及 1,544 组核心富集基因全部一致。与 clusterProfiler 可比较的 1,544 条结果中，1,544 条的 NES 方向一致，1,544 条的核心富集基因一致，1,537 条在 BH 0.05 的判定上一致。
+
+[按数据集下载一致性结果（CSV）](assets/benchmarks/enrichment-agreement.csv) · [ORA 分字段一致性（CSV）](assets/benchmarks/enrichment-ora-agreement.csv)
+
+### 复用 GSEA 结果的绘图速度 {#plot-reuse-timing}
+
+用 `plotGSEA()` 将相同的三条 Reactome 通路绘制到 PDF。复用已保存的 Genekitr 结果时中位耗时为 **0.587 秒**，重新计算后再绘图为 **6.610 秒**。两种方式调用同一绘图函数，使用同一个预先打开的 PDF 设备。 [富集指南](enrichment.qmd) · [联动图表](linked-figures.qmd)
 
 ## 单细胞伪批量（pseudobulk） 分析 {#single-cell-pseudobulk}
 

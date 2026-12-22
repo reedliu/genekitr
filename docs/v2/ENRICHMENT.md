@@ -2,7 +2,7 @@
 
 The [Quick start](../../README.md#quick-start) runs a small offline ORA. For your own data, choose the workflow that matches the input.
 
-See the [ORA and GSEA benchmark](BENCHMARKS.md#ora-gsea-and-plot-reuse) for agreement with clusterProfiler and direct fgsea and for the cost of redrawing a saved result.
+See the Genekitr 2.0.0 benchmarks for [ORA compute time](BENCHMARKS.md#ora-compute-time), [GSEA compute time](BENCHMARKS.md#gsea-compute-time), and [result agreement](BENCHMARKS.md#result-agreement) against clusterProfiler and direct fgsea.
 
 | Input | Analysis | Inspect and export |
 | --- | --- | --- |

@@ -2,7 +2,7 @@
 title: "运行、检查和导出通路富集"
 ---
 
-[快速入门](quick-start.qmd#quick-start) 提供一个离线 ORA 示例。用自己的数据时，根据输入选择分析。与 clusterProfiler 和 fgsea 的一致性及绘图复用耗时见 [富集基准评测](benchmarks.qmd#ora-gsea-and-plot-reuse)。
+[快速入门](quick-start.qmd#quick-start) 提供一个离线 ORA 示例。用自己的数据时，根据输入选择分析。Genekitr 2.0.0 与 clusterProfiler 和 fgsea 的对照包含 [ORA 速度](benchmarks.qmd#ora-compute-time)、[GSEA 速度](benchmarks.qmd#gsea-compute-time)及[结果一致性](benchmarks.qmd#result-agreement)。
 
 | 输入 | 分析 | 查看与导出 |
 | --- | --- | --- |
