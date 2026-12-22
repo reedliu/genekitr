@@ -51,6 +51,8 @@ transId("TP53")
 
 ## 找一个你现在想做的事 {#start-with-your-data}
 
+如果你刚开始，可以先从下面四个例子里挑一个。已经有具体问题的话，可以直接[按任务找功能](reference.qmd)。
+
 :::: {.research-grid}
 ::: {.research-route}
 ### 把基因名单整理好 {#a-gene-list-or-a-ranked-statistic}
@@ -76,6 +78,12 @@ transId("TP53")
 [把变异标到蛋白序列和结构上](variants.qmd)，或[看看候选基因附近有没有调控证据](regulation.qmd)。
 :::
 ::::
+
+除了富集和表达，还可以查 GWAS 与 QTL 的共定位结果，追踪基因与疾病或药物的公开证据，或者把 clusterProfiler、fgsea 等工具的结果带进来作图。
+
+::: {.guide-actions}
+[看 Genekitr 的功能地图](reference.qmd){.btn .btn-outline-primary}
+:::
 
 ## 一条富集通路里，命中了哪些基因？ {#read-the-evidence-in-a-figure}
 
