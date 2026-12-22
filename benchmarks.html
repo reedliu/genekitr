@@ -468,7 +468,7 @@ ul.task-list li input[type="checkbox"] {
   link.addEventListener('click', keepSection);
 })();
 </script>
-<p>These evaluations cover gene identifier conversion, GO redundancy reduction, enrichment and single-cell analysis. Each result names the input, the comparison and the version tested. Timing results come from the indicated development builds. The published Genekitr 2.0.0 release was rerun on the frozen ID, GO and Reactome examples identified below.</p>
+<p>These evaluations cover gene identifier conversion, GO redundancy reduction, enrichment and single-cell analysis. Each result names the input, the comparison and the version tested. ORA and GSEA compute and plot timings use Genekitr 2.0.0. Each historical ID and GO timing names the build tested.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -487,7 +487,7 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="odd">
 <td><a href="#ora-gsea-and-plot-reuse">ORA, GSEA and plot reuse</a></td>
-<td>Agreement with reference calculations and the time saved by reusing a result for plotting</td>
+<td><a href="#ora-compute-time">ORA speed</a> · <a href="#gsea-compute-time">GSEA speed</a> · <a href="#result-agreement">Agreement</a> · <a href="#plot-reuse-timing">Plot reuse</a></td>
 </tr>
 <tr class="even">
 <td><a href="#single-cell-pseudobulk">Single-cell pseudobulk</a></td>
@@ -764,38 +764,88 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="ora-gsea-and-plot-reuse" class="level2">
 <h2 class="anchored" data-anchor-id="ora-gsea-and-plot-reuse">ORA, GSEA and plot reuse</h2>
+<p>Genekitr <strong>2.0.0</strong> was timed against <a href="https://bioconductor.org/packages/release/bioc/html/clusterProfiler.html">clusterProfiler 4.22.1</a> and <a href="https://bioconductor.org/packages/release/bioc/html/fgsea.html">fgsea 1.40.0</a>, the stable releases in Bioconductor 3.24 on 22 December 2026. The clusterProfiler routes used <a href="https://stat.ethz.ch/CRAN/web/packages/enrichit/index.html">enrichit 0.2.8</a>. The full version list also includes the scoring and plotting dependencies used on that machine. <a href="assets/benchmarks/enrichment-versions.csv">Software versions (CSV)</a></p>
+<p>The tests used two rankings (OPC and GluN2) from GSE162170 with Hallmark and four GO sets, plus a frozen human Reactome 2026.2.Hs collection. The inputs and their gene IDs were prepared in memory before timing. Runs used one R process on an Apple M5 Pro Mac mini, macOS 27.0 and R 4.6.2. The tables report elapsed time after warm-up. Package loading, data retrieval and identifier conversion with an external annotation reference were outside the timing. The package calls include constructing their returned results. <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162170">GSE162170</a> · <a href="assets/benchmarks/enrichment-speed.csv">Median and interquartile range (CSV)</a> · <a href="assets/benchmarks/enrichment-speed-runs.csv">Per-round timings (CSV)</a></p>
+<section id="ora-compute-time" class="level3">
+<h3 class="anchored" data-anchor-id="ora-compute-time">ORA compute time</h3>
+<p>Genekitr used <code>genORA()</code> and clusterProfiler used <code>enricher()</code>. Each route used the same 200 foreground IDs, ranked IDs as the background, and gene-set size limits of 10–500. The table shows the median time per call in milliseconds across eight alternating batches of 16 calls. Both routes returned the hit-containing terms with permissive reporting cutoffs.</p>
 <table class="caption-top table">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
 <thead>
 <tr class="header">
-<th>Test with matched inputs</th>
-<th>Observed agreement</th>
+<th>Input</th>
+<th style="text-align: right;">Background IDs</th>
+<th style="text-align: right;">Genekitr</th>
+<th style="text-align: right;">clusterProfiler</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td><code>genORA()</code> vs clusterProfiler <code>enricher()</code>, development 1.3.0.9043</td>
-<td>569 hit-containing terms across three inputs agreed on hits, raw P, BH-adjusted P and q values.</td>
+<td>OPC</td>
+<td style="text-align: right;">13,171</td>
+<td style="text-align: right;">17.1</td>
+<td style="text-align: right;">4.0</td>
 </tr>
 <tr class="even">
-<td><code>genGSEA()</code> vs direct fgsea 1.38.0, same multilevel settings</td>
-<td>All 1,544 estimable statistical rows and 766 reported leading-edge sets agreed across the three inputs.</td>
+<td>GluN2</td>
+<td style="text-align: right;">14,569</td>
+<td style="text-align: right;">18.5</td>
+<td style="text-align: right;">4.1</td>
 </tr>
 <tr class="odd">
-<td><code>genGSEA()</code> vs clusterProfiler 4.20.0 GSEA</td>
-<td>Of 1,543 comparable rows, all agreed on NES direction and leading-edge membership, and 1,522 agreed on the BH 0.05 call.</td>
-</tr>
-<tr class="even">
-<td>Genekitr 2.0.0, frozen Reactome input</td>
-<td>492 ORA rows agreed with <code>enricher()</code>. All 1,436 GSEA statistical rows and 704 reported leading-edge sets agreed with the matched direct fgsea run.</td>
+<td>Reactome</td>
+<td style="text-align: right;">18,591</td>
+<td style="text-align: right;">65.3</td>
+<td style="text-align: right;">30.4</td>
 </tr>
 </tbody>
 </table>
-<p>The three inputs were two fetal brain rankings from GSE162170 and a frozen human Reactome 2026.2.Hs example with 18,591 ranked Entrez IDs. ORA used the same background and gene sets, the first 200 ranked IDs and gene-set size 10–500. Direct fgsea used seed 1, a single worker, 1,000 simple permutations for the multilevel estimate and an epsilon of 1e-10. The clusterProfiler GSEA route used its own multilevel implementation. <a href="assets/benchmarks/enrichment-agreement.csv">Per-dataset development agreement (CSV)</a> · <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162170">GSE162170</a></p>
-<p>On the Reactome example, drawing the same three pathways to PDF took a median <strong>0.675 s</strong> when Genekitr reused the saved fit, compared with <strong>6.495 s</strong> for a route that refit fgsea before drawing. The enrichment fit itself was similar in timing, <strong>5.738 s</strong> with Genekitr and <strong>5.858 s</strong> using direct fgsea. These timings are from development build 1.3.0.9043 on arm64 macOS. <a href="./enrichment.html">Enrichment workflow</a> · <a href="./linked-figures.html">Figures that reuse analysis results</a></p>
+</section>
+<section id="gsea-compute-time" class="level3">
+<h3 class="anchored" data-anchor-id="gsea-compute-time">GSEA compute time</h3>
+<p>The timed calls were <code>genGSEA()</code>, <code>fgseaMultilevel()</code> and clusterProfiler <code>GSEA()</code>. Each route used a weighting exponent of 1, gene-set size limits of 10–500, seed 1, 1,000 initial permutations, multilevel sample size 101 and a P-value floor of 1e-10. Genekitr and direct fgsea used a serial worker. The clusterProfiler route uses its own multilevel engine with adaptive mode off. Direct fgsea receives the input as a prepared pathway list and returns engine statistics. Medians are in seconds across six alternating runs.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Input</th>
+<th style="text-align: right;">Genekitr</th>
+<th style="text-align: right;">fgsea</th>
+<th style="text-align: right;">cluster<wbr>Profiler</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>OPC</td>
+<td style="text-align: right;">0.476</td>
+<td style="text-align: right;">0.390</td>
+<td style="text-align: right;">0.680</td>
+</tr>
+<tr class="even">
+<td>GluN2</td>
+<td style="text-align: right;">0.967</td>
+<td style="text-align: right;">0.891</td>
+<td style="text-align: right;">1.638</td>
+</tr>
+<tr class="odd">
+<td>Reactome</td>
+<td style="text-align: right;">5.811</td>
+<td style="text-align: right;">5.173</td>
+<td style="text-align: right;">11.544</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="result-agreement" class="level3">
+<h3 class="anchored" data-anchor-id="result-agreement">Result agreement</h3>
+<ul>
+<li><strong>ORA.</strong> All 569 matched terms agreed on hit membership, hit counts, raw P and BH-adjusted P values. Storey q values differed across all 569 rows. Genekitr tries the default <code>qvalue()</code> estimation first, while enrichit 0.2.8 uses <code>lambda = 0.05</code>.</li>
+<li><strong>GSEA.</strong> Genekitr matched direct fgsea on all 1,544 estimable statistical rows and their 1,544 leading-edge sets. Among 1,544 rows comparable with clusterProfiler, 1,544 agreed on NES direction, 1,544 on leading-edge membership, and 1,537 on the BH 0.05 call.</li>
+</ul>
+<p><a href="assets/benchmarks/enrichment-agreement.csv">Per-dataset agreement (CSV)</a> · <a href="assets/benchmarks/enrichment-ora-agreement.csv">ORA field-level agreement (CSV)</a></p>
+</section>
+<section id="plot-reuse-timing" class="level3">
+<h3 class="anchored" data-anchor-id="plot-reuse-timing">Plot reuse timing</h3>
+<p>Drawing the same three Reactome pathways to PDF with <code>plotGSEA()</code> took a median <strong>0.587 s</strong> from the saved Genekitr result and <strong>6.610 s</strong> after recomputing it. Both routes used the same plotting call and the same open PDF device. <a href="./enrichment.html">Enrichment workflow</a> · <a href="./linked-figures.html">Figures that reuse analysis results</a></p>
+</section>
 </section>
 <section id="single-cell-pseudobulk" class="level2">
 <h2 class="anchored" data-anchor-id="single-cell-pseudobulk">Single-cell pseudobulk</h2>

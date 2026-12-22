@@ -494,7 +494,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 })();
 </script>
 <p><code>plotPanel()</code> 根据输入选择排版。GSEA 对比图对齐富集曲线、排序命中和核心富集基因的测量。ORA 可以把条目、共享基因和实际分子测量联系起来。表达矩阵、生存结果和蛋白结构也有对应图形。 <a href="./pathway-figures.html">反应图和方向性火山图</a></p>
-<p><code>attr(p, "plot_data")</code> 可找回绘图数值和 ID。用 <code>ggplot2::ggsave("panel.pdf", p, width = 183, height = 115, units = "mm")</code> 保存可编辑的矢量 PDF，蛋白图可用 125 mm 的高度。 <a href="./benchmarks.html#ora-gsea-and-plot-reuse">复用已有富集结果的绘图评测</a></p>
+<p><code>attr(p, "plot_data")</code> 可找回绘图数值和 ID。用 <code>ggplot2::ggsave("panel.pdf", p, width = 183, height = 115, units = "mm")</code> 保存可编辑的矢量 PDF，蛋白图可用 125 mm 的高度。 <a href="./benchmarks.html#plot-reuse-timing">复用已有富集结果的绘图评测</a></p>
 <section id="is-enrichment-consistent-across-groups" class="level3">
 <h3 class="anchored" data-anchor-id="is-enrichment-consistent-across-groups">各组的富集方向一致吗？</h3>
 <p>使用 <code>compareGSEA()</code> 的结果和带名称的基因标签向量。IFN-β 处理后，Kang 与 HIRIS 的 B 细胞和 CD14 单核细胞均有正 NES。圆点是绝对运行分数最大的点。每组的曲线、命中刻度和核心基因使用同色。校正 P 来自已保存的结果。不同细胞类型的排序长度不同，曲线使用排序百分位。矩阵展示 70 个核心富集基因中的 16 个。70 个基因中，36 个见于四组核心富集结果。基因列顺序与排名轴不同。</p>

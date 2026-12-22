@@ -1,4 +1,4 @@
-dataset,genes,terms,tested,fgsea_identical,reported_cores_identical,cp_comparable,cp_es_equal,cp_nes_direction,cp_edge_equal,cp_bh_call_equal,ora_equal
-OPC,13171,54,54,54,21,54,54,54,54,53,40
-GluN2,14569,54,54,54,41,54,54,54,54,53,37
-Reactome,18591,1867,1436,1436,704,1435,1435,1435,1435,1416,492
+dataset,genes,terms,gsea_tested,fgsea_identical,fgsea_identical_cores,clusterProfiler_tested,cp_comparable,cp_nes_direction,cp_edge_equal,cp_bh_call_equal
+OPC,13171,54,54,54,54,54,54,54,54,54
+GluN2,14569,54,54,54,54,54,54,54,54,53
+Reactome,18591,1867,1436,1436,1436,1436,1436,1436,1436,1430

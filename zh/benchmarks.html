@@ -468,7 +468,7 @@ ul.task-list li input[type="checkbox"] {
   link.addEventListener('click', keepSection);
 })();
 </script>
-<p>本页评测涵盖基因标识符转换、GO 去冗余、富集分析和单细胞分析。每项结果均注明所用输入、比较对象和测试版本。计时结果均来自文中注明的开发版构建，属于历史评测。下文另行标注已用 Genekitr 2.0.0 正式版复跑的 ID、GO 与 Reactome 示例。</p>
+<p>本页评测涵盖基因标识符转换、GO 去冗余、富集分析和单细胞分析。每项结果均注明所用输入、比较对象和测试版本。ORA、GSEA 与绘图计时使用 Genekitr 2.0.0 正式版。ID 转换与 GO 的历史计时保留各次评测所用版本。</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -487,7 +487,7 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="odd">
 <td><a href="#ora-gsea-and-plot-reuse">ORA、GSEA 与绘图复用</a></td>
-<td>与参考计算结果的一致性，以及复用已有结果绘图所节省的时间</td>
+<td><a href="#ora-compute-time">ORA 速度</a> · <a href="#gsea-compute-time">GSEA 速度</a> · <a href="#result-agreement">结果一致性</a> · <a href="#plot-reuse-timing">绘图复用</a></td>
 </tr>
 <tr class="even">
 <td><a href="#single-cell-pseudobulk">单细胞伪批量（pseudobulk） 分析</a></td>
@@ -764,38 +764,88 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="ora-gsea-and-plot-reuse" class="level2">
 <h2 class="anchored" data-anchor-id="ora-gsea-and-plot-reuse">ORA、GSEA 与绘图复用</h2>
+<p>本轮使用 Genekitr 正式版 <strong>2.0.0</strong>，对照为 2026 年 12 月 22 日 Bioconductor 3.24 的稳定版 <a href="https://bioconductor.org/packages/release/bioc/html/clusterProfiler.html">clusterProfiler 4.22.1</a> 和 <a href="https://bioconductor.org/packages/release/bioc/html/fgsea.html">fgsea 1.40.0</a>。clusterProfiler 使用 <a href="https://stat.ethz.ch/CRAN/web/packages/enrichit/index.html">enrichit 0.2.8</a>。 <a href="assets/benchmarks/enrichment-versions.csv">实测软件与依赖版本（CSV）</a></p>
+<p>输入包括 GSE162170 的 OPC 与 GluN2 两组排序（用了 Hallmark 与四个 GO 基因集），以及冻结的人类 Reactome 2026.2.Hs 集合。在 Apple M5 Pro Mac mini、macOS 27.0、R 4.6.2 上以单个 R 进程测预热后用时。输入已经读入内存，计时从调用分析函数开始，包含各函数构建返回结果的时间。计时不含包加载、数据下载或外部注释查询。 <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162170">GSE162170</a> · <a href="assets/benchmarks/enrichment-speed.csv">中位用时和四分位区间（CSV）</a> · <a href="assets/benchmarks/enrichment-speed-runs.csv">逐轮用时（CSV）</a></p>
+<section id="ora-compute-time" class="level3">
+<h3 class="anchored" data-anchor-id="ora-compute-time">ORA 分析速度</h3>
+<p>Genekitr 调用 <code>genORA()</code>，clusterProfiler 调用 <code>enricher()</code>。两种方法使用相同的 200 个前景 ID，背景为参与排序的 ID，基因集大小限制均为 10–500。轮换运行八轮，每轮连续调用 16 次。表中为每次分析用时的中位数，单位是毫秒。两种方法均放宽报告阈值以保留含命中的条目。</p>
 <table class="caption-top table">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
 <thead>
 <tr class="header">
-<th>匹配输入下的测试</th>
-<th>观察到的一致性</th>
+<th>输入</th>
+<th style="text-align: right;">背景 ID 数</th>
+<th style="text-align: right;">Genekitr</th>
+<th style="text-align: right;">clusterProfiler</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td><code>genORA()</code> 对比 clusterProfiler <code>enricher()</code>，开发版 1.3.0.9043</td>
-<td>三个输入中共 569 个含命中基因的条目，在命中基因、原始 P 值、BH 校正 P 值和 q 值上均一致。</td>
+<td>OPC</td>
+<td style="text-align: right;">13,171</td>
+<td style="text-align: right;">17.1</td>
+<td style="text-align: right;">4.0</td>
 </tr>
 <tr class="even">
-<td><code>genGSEA()</code> 对比直接调用 fgsea 1.38.0，multilevel 设置相同</td>
-<td>三个输入中全部 1,544 个可估计的统计行和 766 个报告的 核心富集 基因集均一致。</td>
+<td>GluN2</td>
+<td style="text-align: right;">14,569</td>
+<td style="text-align: right;">18.5</td>
+<td style="text-align: right;">4.1</td>
 </tr>
 <tr class="odd">
-<td><code>genGSEA()</code> 对比 clusterProfiler 4.20.0 GSEA</td>
-<td>在 1,543 个可比行中，NES 方向和 核心富集 成员全部一致。其中 1,522 行在 BH 0.05 显著性判定上一致。</td>
-</tr>
-<tr class="even">
-<td>Genekitr 2.0.0 正式版复跑，冻结 Reactome 输入</td>
-<td>492 个 ORA 行与 <code>enricher()</code> 一致。全部 1,436 个 GSEA 统计行和 704 个报告的 核心富集 基因集与匹配的直接 fgsea 运行结果一致。</td>
+<td>Reactome</td>
+<td style="text-align: right;">18,591</td>
+<td style="text-align: right;">65.3</td>
+<td style="text-align: right;">30.4</td>
 </tr>
 </tbody>
 </table>
-<p>三个输入分别为来自 GSE162170 的两个胎脑排序列表，以及一个冻结的人 Reactome 2026.2.Hs 示例（含 18,591 个已排序的 Entrez ID）。ORA 使用相同的背景和基因集、排序前 200 个 ID，基因集大小为 10–500。直接 fgsea 使用随机种子 1、单个 worker、1,000 次简单置换（用于 multilevel 估计）以及 epsilon 1e-10。clusterProfiler 的 GSEA 路线使用其自身的 multilevel 实现。<a href="assets/benchmarks/enrichment-agreement.csv">各数据集的开发版一致性结果（CSV）</a> · <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162170">GSE162170</a></p>
-<p>在 Reactome 示例中，将相同的三条通路绘制为 PDF：Genekitr 复用已保存的拟合结果时中位耗时为 <strong>0.675 s</strong>，而先重新运行 fgsea 拟合再绘图的路线为 <strong>6.495 s</strong>。富集拟合本身耗时相近：Genekitr 为 <strong>5.738 s</strong>，直接 fgsea 为 <strong>5.858 s</strong>。这些计时来自 arm64 macOS 上的开发版构建 1.3.0.9043（历史评测）。<a href="./enrichment.html">富集分析流程</a> · <a href="./linked-figures.html">复用分析结果的图形</a></p>
+</section>
+<section id="gsea-compute-time" class="level3">
+<h3 class="anchored" data-anchor-id="gsea-compute-time">GSEA 分析速度</h3>
+<p>计时的调用是 <code>genGSEA()</code>、<code>fgseaMultilevel()</code> 和 clusterProfiler 的 <code>GSEA()</code>。各方法设置权重指数 1、基因集大小 10–500、随机种子 1、初始置换 1,000 次、多层次抽样大小 101、P 值下限 1e-10。Genekitr 和直接调用 fgsea 均使用串行工作进程。clusterProfiler 使用自身的多层次算法，关闭自适应置换。直接调用 fgsea 时，输入是预先整理的通路列表，返回引擎统计表。表中为轮换运行六轮的中位用时，单位是秒。</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>输入</th>
+<th style="text-align: right;">Genekitr</th>
+<th style="text-align: right;">fgsea</th>
+<th style="text-align: right;">cluster<wbr>Profiler</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>OPC</td>
+<td style="text-align: right;">0.476</td>
+<td style="text-align: right;">0.390</td>
+<td style="text-align: right;">0.680</td>
+</tr>
+<tr class="even">
+<td>GluN2</td>
+<td style="text-align: right;">0.967</td>
+<td style="text-align: right;">0.891</td>
+<td style="text-align: right;">1.638</td>
+</tr>
+<tr class="odd">
+<td>Reactome</td>
+<td style="text-align: right;">5.811</td>
+<td style="text-align: right;">5.173</td>
+<td style="text-align: right;">11.544</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="result-agreement" class="level3">
+<h3 class="anchored" data-anchor-id="result-agreement">结果一致性</h3>
+<ul>
+<li><strong>ORA</strong>。569 个共同条目的命中成员、命中数、原始 P 和 BH 校正 P 值均一致。569 条的 Storey q 值均有差异。Genekitr 先尝试 <code>qvalue()</code> 的默认估计，enrichit 0.2.8 使用固定的 <code>lambda = 0.05</code>。</li>
+<li><strong>GSEA</strong>。Genekitr 与直接调用 fgsea 的 1,544 条可估计统计记录及 1,544 组核心富集基因全部一致。与 clusterProfiler 可比较的 1,544 条结果中，1,544 条的 NES 方向一致，1,544 条的核心富集基因一致，1,537 条在 BH 0.05 的判定上一致。</li>
+</ul>
+<p><a href="assets/benchmarks/enrichment-agreement.csv">按数据集下载一致性结果（CSV）</a> · <a href="assets/benchmarks/enrichment-ora-agreement.csv">ORA 分字段一致性（CSV）</a></p>
+</section>
+<section id="plot-reuse-timing" class="level3">
+<h3 class="anchored" data-anchor-id="plot-reuse-timing">复用 GSEA 结果的绘图速度</h3>
+<p>用 <code>plotGSEA()</code> 将相同的三条 Reactome 通路绘制到 PDF。复用已保存的 Genekitr 结果时中位耗时为 <strong>0.587 秒</strong>，重新计算后再绘图为 <strong>6.610 秒</strong>。两种方式调用同一绘图函数，使用同一个预先打开的 PDF 设备。 <a href="./enrichment.html">富集指南</a> · <a href="./linked-figures.html">联动图表</a></p>
+</section>
 </section>
 <section id="single-cell-pseudobulk" class="level2">
 <h2 class="anchored" data-anchor-id="single-cell-pseudobulk">单细胞伪批量（pseudobulk） 分析</h2>
