@@ -339,3 +339,16 @@ html[lang^="zh"] .quarto-title h1.title {
     text-overflow: ellipsis;
   }
 }
+
+@media (max-width: 500px) {
+  :is(#ora-compute-time, #gsea-compute-time, #enrichment-optimization-preview) table {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+  }
+
+  :is(#ora-compute-time, #gsea-compute-time, #enrichment-optimization-preview) :is(th, td) {
+    padding-inline: .25rem;
+    overflow-wrap: anywhere;
+  }
+}

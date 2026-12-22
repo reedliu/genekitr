@@ -1,12 +1,12 @@
 # Genekitr benchmarks
 
-These evaluations cover gene identifier conversion, GO redundancy reduction, enrichment and single-cell analysis. Each result names the input, the comparison and the version tested. ORA and GSEA compute and plot timings use Genekitr 2.0.0. Each historical ID and GO timing names the build tested.
+These evaluations cover gene identifier conversion, GO redundancy reduction, enrichment and single-cell analysis. Each result names the input, the comparison and the version tested. Genekitr 2.0.0 is the release baseline for ORA, GSEA and plot reuse. Each historical ID and GO timing names the build tested.
 
 | Task | What the benchmark measures |
 | --- | --- |
 | [Gene identifier conversion](#gene-identifier-conversion) | Correct unique Entrez mappings, discordance, unresolved inputs and lookup time |
 | [GO redundancy reduction](#go-redundancy-reduction) | Resnik matrix agreement and timing, representative selection and recovery of original terms |
-| [ORA, GSEA and plot reuse](#ora-gsea-and-plot-reuse) | [ORA speed](#ora-compute-time) · [GSEA speed](#gsea-compute-time) · [Agreement](#result-agreement) · [Plot reuse](#plot-reuse-timing) |
+| [ORA, GSEA and plot reuse](#ora-gsea-and-plot-reuse) | [ORA speed](#ora-compute-time) · [GSEA speed](#gsea-compute-time) · [Agreement](#result-agreement) · [Plot reuse](#plot-reuse-timing) · [Optimization preview](#enrichment-optimization-preview) |
 | [Single-cell pseudobulk](#single-cell-pseudobulk) | Gene-by-cell-type agreement with method-specific reference results |
 
 ## Gene identifier conversion
@@ -133,6 +133,24 @@ The timed calls were `genGSEA()`, `fgseaMultilevel()` and clusterProfiler `GSEA(
 
 Drawing the same three Reactome pathways to PDF with `plotGSEA()` took a median **0.587 s** from the saved Genekitr result and **6.610 s** after recomputing it. Both routes used the same plotting call and the same open PDF device. [Enrichment workflow](ENRICHMENT.md) · [Figures that reuse analysis results](PANELS.md)
 
+### Enrichment optimization preview
+
+**Development measurements.** We re-ran Genekitr 2.0.0 beside an unreleased optimization candidate on the same frozen inputs and machine as above. The candidate reduces repeated ID processing and assembles ORA output after filtering. Both builds use the same statistical settings. The table reports Reactome medians from the new paired runs after warm-up. Single ORA used 12 rounds of 12 calls, grouped ORA used six rounds of two calls, and GSEA used six rounds of one call.
+
+| Workflow | Genekitr 2.0.0 | Candidate | cluster<wbr>Profiler |
+| --- | ---: | ---: | ---: |
+| Single ORA | 64.8 ms | 49.0 ms | 31.0 ms |
+| ORA, 12 groups | 124.3 ms | 107.5 ms | 378.8 ms |
+| GSEA, serial | 5.929 s | 5.347 s | — |
+
+Single ORA took about 24% less time in the candidate. In this test, `enricher()` still had the shortest single-call time. For grouped ORA we ran `genORA()` with 12 overlapping foregrounds of 200 genes each on one shared Reactome collection and background. The 2.0.0 run was **3.05× as fast** as `compareCluster(fun = enricher)`, and the candidate was **3.52× as fast**, measured by the ratio of elapsed times. The groups were constructed to test throughput on a shared annotation.
+
+Profiling the serial Reactome run placed about 93% of GSEA samples inside fgsea. The **four-process GSEA prototype** used the fgsea engine through its BiocParallel interface. Reactome took **2.273 s**, giving a **2.35× speedup** over the serial candidate and **2.61×** over serial Genekitr 2.0.0. With the smaller OPC input, the candidate ran in 0.417 s on one process and 0.412 s on four. In a separate direct fgsea test, the Reactome medians for one, two and four processes were 5.154, 2.941 and 2.057 s. The prototype's four-process setting was used inside the benchmark. [fgsea parallel execution](https://bioconductor.org/packages/release/bioc/vignettes/fgsea/inst/doc/fgsea-tutorial.html)
+
+**Result agreement.** Across OPC, GluN2 and Reactome, the candidate matched the 2.0.0 return objects exactly for **569 ORA terms** and **1,544 GSEA pathways**, including statistical fields, leading-edge genes and available provenance. The four-process GSEA prototype also matched those return objects. All **5,112** group-by-pathway rows matched the 2.0.0 grouped result, and agreed with clusterProfiler on raw P values and hit membership. All 36 direct fgsea worker checks matched the serial results and preserved the caller's random state. The candidate passed 182 existing targeted test assertions plus checks on 75 ORA edge cases and six ID-mapping scenarios. These checks measure preservation of the analysis results on the tested inputs.
+
+[Paired timing medians (CSV)](../site/examples/benchmarks/enrichment-optimization-summary.csv) · [Direct fgsea worker timings and checks (CSV)](../site/examples/benchmarks/enrichment-optimization-workers.csv) · [Full-object agreement (CSV)](../site/examples/benchmarks/enrichment-optimization-agreement.csv)
+
 ## Single-cell pseudobulk
 
 The `cellDE(compare = TRUE)` development check (1.3.0.9033) compared edgeR 4.10.7, limma-voom 3.68.5 and DESeq2 1.52.0 with a shared donor design and prefilter. The method-specific reference checks covered 10,261 gene-by-cell-type rows in human Kang PBMC and 27,130 in a mouse Crowell dataset. Seventeen DESeq2 P values were unavailable in the mouse results. `cellDE()` retains each method's effects and adjusted P values, and records fit issues by cell type. [Single-cell workflow](INPUT_DIAGNOSTICS.md#from-a-single-cell-de-table-to-pathway-evidence) · [Kang PBMC study](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96583)
@@ -142,3 +160,4 @@ The `cellDE(compare = TRUE)` development check (1.3.0.9033) compared edgeR 4.10.
 - The mixed-ID challenge used [HGNC](https://www.genenames.org/) and [Mouse Genome Informatics](https://www.informatics.jax.org/) labels. The feature-level check used [10x human PBMC 1k v3](https://cf.10xgenomics.com/samples/cell-exp/3.0.0/pbmc_1k_v3/pbmc_1k_v3_filtered_feature_bc_matrix.tar.gz), [10x mouse Neuron 1k v3](https://cf.10xgenomics.com/samples/cell-exp/3.0.0/neuron_1k_v3/neuron_1k_v3_filtered_feature_bc_matrix.tar.gz) and an Ensembl 116 cross-reference. Local tool documentation is available for [AnnotationDbi](https://bioconductor.org/packages/AnnotationDbi/) and [clusterProfiler](https://bioconductor.org/packages/clusterProfiler/).
 - Resnik input terms came from [10x PBMC3k](https://cf.10xgenomics.com/samples/cell-exp/1.1.0/pbmc3k/pbmc3k_filtered_gene_bc_matrices.tar.gz) and [GSE288486](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE288486). Read the method references for [GOSemSim](https://bioconductor.org/packages/GOSemSim/) and [rrvgo](https://bioconductor.org/packages/rrvgo/). The ten-term comparison used [MSigDB mouse signatures](https://www.gsea-msigdb.org/gsea/msigdb/mouse/collections.jsp) and [GO.db](https://bioconductor.org/packages/GO.db/).
 - Ranked enrichment used [fgsea](https://bioconductor.org/packages/fgsea/) and frozen [Reactome](https://reactome.org/) collections. These references describe the underlying data and tools. The numerical comparisons on this page are Genekitr project evaluations.
+- The [enrichment optimization preview](#enrichment-optimization-preview) re-used the frozen OPC and GluN2 inputs from [GSE162170](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162170) and Reactome 2026.2.Hs. It used the same [software versions (CSV)](../site/examples/benchmarks/enrichment-versions.csv), including BiocParallel 1.47.0 for the worker tests.

@@ -2,13 +2,13 @@
 title: "Genekitr 基准评测"
 ---
 
-本页评测涵盖基因标识符转换、GO 去冗余、富集分析和单细胞分析。每项结果均注明所用输入、比较对象和测试版本。ORA、GSEA 与绘图计时使用 Genekitr 2.0.0 正式版。ID 转换与 GO 的历史计时保留各次评测所用版本。
+本页评测涵盖基因标识符转换、GO 去冗余、富集分析和单细胞分析。每项结果均注明所用输入、比较对象和测试版本。ORA、GSEA 与绘图计时以 Genekitr 2.0.0 正式版为基线。ID 转换与 GO 的历史计时保留各次评测所用版本。
 
 | 任务 | 评测衡量的内容 |
 | --- | --- |
 | [基因标识符转换](#gene-identifier-conversion) | 正确的唯一 Entrez 映射、不一致映射、未解析的输入以及查询耗时 |
 | [GO 去冗余](#go-redundancy-reduction) | Resnik 矩阵的一致性与计时、代表条目的选择，以及原始条目的找回 |
-| [ORA、GSEA 与绘图复用](#ora-gsea-and-plot-reuse) | [ORA 速度](#ora-compute-time) · [GSEA 速度](#gsea-compute-time) · [结果一致性](#result-agreement) · [绘图复用](#plot-reuse-timing) |
+| [ORA、GSEA 与绘图复用](#ora-gsea-and-plot-reuse) | [ORA 速度](#ora-compute-time) · [GSEA 速度](#gsea-compute-time) · [结果一致性](#result-agreement) · [绘图复用](#plot-reuse-timing) · [提速候选](#enrichment-optimization-preview) |
 | [单细胞伪批量（pseudobulk） 分析](#single-cell-pseudobulk) | 在“基因 × 细胞类型”层面与各方法自身参考结果的一致性 |
 
 ## 基因标识符转换 {#gene-identifier-conversion}
@@ -143,6 +143,24 @@ Genekitr 调用 `genORA()`，clusterProfiler 调用 `enricher()`。两种方法�
 
 用 `plotGSEA()` 将相同的三条 Reactome 通路绘制到 PDF。复用已保存的 Genekitr 结果时中位耗时为 **0.587 秒**，重新计算后再绘图为 **6.610 秒**。两种方式调用同一绘图函数，使用同一个预先打开的 PDF 设备。 [富集指南](enrichment.qmd) · [联动图表](linked-figures.qmd)
 
+### 富集提速候选 {#enrichment-optimization-preview}
+
+**开发验证。** 这轮在与上文相同的机器和冻结输入上，将 Genekitr 2.0.0 正式版与尚未发布的提速候选配对重测。候选减少重复的 ID 处理，并在过滤后组装 ORA 输出。两者采用相同的统计设置。下表为 Reactome 在新一轮配对测试中预热后用时的中位数。单次 ORA 测 12 轮，每轮调用 12 次。分组 ORA 测 6 轮，每轮调用 2 次。GSEA 测 6 轮，每轮调用 1 次。
+
+| 分析 | Genekitr 2.0.0 | 候选 | cluster<wbr>Profiler |
+| --- | ---: | ---: | ---: |
+| 单次 ORA | 64.8 ms | 49.0 ms | 31.0 ms |
+| 12 组 ORA | 124.3 ms | 107.5 ms | 378.8 ms |
+| 串行 GSEA | 5.929 s | 5.347 s | — |
+
+单次 ORA 的候选用时缩短约 24%，本次测试中 `enricher()` 单次用时最短。分组测试构造了 12 份相互重叠的前景，每份 200 个基因。用 `genORA()` 在同一 Reactome 集合和背景上分析这 12 组。按用时之比，相对 `compareCluster(fun = enricher)`，正式版速度为 **3.05 倍**，候选为 **3.52 倍**。构造分组用于衡量共享注释下的处理速度。
+
+串行 Reactome GSEA 的性能剖析中，约 93% 的采样落在 fgsea 内部。**GSEA 四进程原型**通过 BiocParallel 调用 fgsea。Reactome 用时降至 **2.273 秒**，相对候选串行为 **2.35 倍**，相对正式版串行为 **2.61 倍**。较小的 OPC 输入下，候选单进程和四进程分别为 0.417 秒和 0.412 秒。另行直接运行 fgsea 时，Reactome 在 1、2、4 个进程下的中位用时分别为 5.154、2.941 和 2.057 秒。原型的四进程设置用于本次评测。 [fgsea 并行运行文档](https://bioconductor.org/packages/release/bioc/vignettes/fgsea/inst/doc/fgsea-tutorial.html)
+
+**结果一致性。** OPC、GluN2 与 Reactome 的 **569 条 ORA 条目**和 **1,544 条 GSEA 通路**，候选与正式版的完整返回对象逐一相同，包含统计字段、核心富集基因以及可用的来源记录。四进程 GSEA 原型的返回对象也完全相同。分组 ORA 的 **5,112 条“组 × 通路”结果**与正式版完全一致，且与 clusterProfiler 的原始 P 值和命中基因一致。直接运行 fgsea 的 36 次工作进程对照均复现串行结果，并保留调用者的随机数状态。候选还通过了 182 项现有测试断言，以及 75 组 ORA 边界和 6 组 ID 映射检查。这些结果表明，在本次测试输入上，提速保留了原有分析结果。
+
+[配对用时中位数（CSV）](assets/benchmarks/enrichment-optimization-summary.csv) · [直接运行 fgsea 的进程测速与核对（CSV）](assets/benchmarks/enrichment-optimization-workers.csv) · [完整对象一致性（CSV）](assets/benchmarks/enrichment-optimization-agreement.csv)
+
 ## 单细胞伪批量（pseudobulk） 分析 {#single-cell-pseudobulk}
 
 `cellDE(compare = TRUE)` 开发版检查（1.3.0.9033，历史评测）在共享的供体设计和预过滤条件下，比较了 edgeR 4.10.7、limma-voom 3.68.5 和 DESeq2 1.52.0。各方法自身的参考检查覆盖了人 Kang PBMC 中的 10,261 个“基因 × 细胞类型”行，以及一个小鼠 Crowell 数据集中的 27,130 行。小鼠结果中有 17 个 DESeq2 P 值不可用。`cellDE()` 保留每种方法的效应量和校正 P 值，并按细胞类型记录拟合问题。[单细胞分析流程](input-diagnostics.qmd#from-a-single-cell-de-table-to-pathway-evidence) · [Kang PBMC 研究](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96583)
@@ -152,3 +170,4 @@ Genekitr 调用 `genORA()`，clusterProfiler 调用 `enricher()`。两种方法�
 - 混合 ID 挑战集使用了 [HGNC](https://www.genenames.org/) 和 [Mouse Genome Informatics](https://www.informatics.jax.org/)（MGI）的标签。特征层面的检查使用了 [10x 人 PBMC 1k v3](https://cf.10xgenomics.com/samples/cell-exp/3.0.0/pbmc_1k_v3/pbmc_1k_v3_filtered_feature_bc_matrix.tar.gz)、[10x 小鼠 Neuron 1k v3](https://cf.10xgenomics.com/samples/cell-exp/3.0.0/neuron_1k_v3/neuron_1k_v3_filtered_feature_bc_matrix.tar.gz) 以及 Ensembl 116 交叉引用。本地工具文档见 [AnnotationDbi](https://bioconductor.org/packages/AnnotationDbi/) 和 [clusterProfiler](https://bioconductor.org/packages/clusterProfiler/)。
 - Resnik 输入条目来自 [10x PBMC3k](https://cf.10xgenomics.com/samples/cell-exp/1.1.0/pbmc3k/pbmc3k_filtered_gene_bc_matrices.tar.gz) 和 [GSE288486](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE288486)。方法参考见 [GOSemSim](https://bioconductor.org/packages/GOSemSim/) 和 [rrvgo](https://bioconductor.org/packages/rrvgo/)。十条目对比使用了 [MSigDB 小鼠表达签名](https://www.gsea-msigdb.org/gsea/msigdb/mouse/collections.jsp) 和 [GO.db](https://bioconductor.org/packages/GO.db/)。
 - 排序富集分析使用了 [fgsea](https://bioconductor.org/packages/fgsea/) 和冻结的 [Reactome](https://reactome.org/) 集合。上述参考资料说明的是底层数据和工具。本页中的数值比较均为 Genekitr 项目自行开展的评测。
+- [富集提速候选评测](#enrichment-optimization-preview) 复用 [GSE162170](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162170) 的 OPC、GluN2 和 Reactome 2026.2.Hs 冻结输入。沿用相同的 [软件版本（CSV）](assets/benchmarks/enrichment-versions.csv)，进程数测试使用 BiocParallel 1.47.0。
