@@ -106,7 +106,49 @@ Genekitr 一次调用处理每个混合批次。`bitr()` 按已知命名空间�
 
 ## ORA 与 GSEA 多工具比较 {#compare-ora-and-gsea-tools}
 
-**Genekitr 2.0.0** 与多款本地富集工具在同一批输入上实测。12 个 ORA 工作负载和 4 个 GSEA 排名来自公开研究与 Genekitr 示例，同一项研究可以提供多个工作负载。各工具在每个负载中使用相同的条目成员、基因 ID 和 10–500 个成员的范围。ORA 共用同一份已注释背景和前景。GSEA 使用完整排名，权重为 1。并列分数在交给各工具前统一处理。 [输入规模（CSV）](assets/benchmarks/enrichment-multitool-workloads.csv) · [研究和软件来源](#benchmark-sources)
+**Genekitr 2.0.0** 与多款本地富集工具在同一批输入上实测。12 个 ORA 工作负载和 4 个 GSEA 排名来自公开研究与 Genekitr 示例，同一项研究可以提供多个工作负载。各工具在每个负载中使用相同的条目成员、基因 ID 和 10–500 个成员的范围。ORA 共用同一份已注释背景和前景。GSEA 使用完整排名，权重为 1。并列分数在交给各工具前统一处理。 [输入规模（CSV）](assets/benchmarks/enrichment-multitool-workloads.csv) · [研究和软件来源](#benchmark-sources) · [最新候选版速度](#updated-enrichment-performance)
+
+### ORA 与 GSEA 提速复测 {#updated-enrichment-performance}
+
+**Genekitr 2.0.0 优化候选（`d09c3a1`）**沿用下方正式版评测的 12 个 ORA 负载和 4 份 GSEA 排名。对照版本为 clusterProfiler 4.22.1、GSEApy 1.3.2、fgsea 1.40.0、WebGestaltR 1.0.1 和 hypeR 2.11.1。表中报告同一台 Apple 芯片 Mac 上的耗时中位数，使用 R 4.6.2 或 Python 3.12.16。 [输入规模（CSV）](assets/benchmarks/enrichment-multitool-workloads.csv) · [评测数据来源](#benchmark-sources)
+
+::: {.example-figure}
+![包内 Reactome 工作负载。每个点表示对照工具的耗时中位数除以 Genekitr 的中位数。参考线表示用时相同。暖机各六轮，从加载到首次 ORA 结果各测三个独立会话。](assets/benchmarks/enrichment-candidate-reactome.svg){fig-alt="Reactome 暖机单次 ORA 中，GSEApy 与 Genekitr 用时接近。12 组 ORA、加载至首个 ORA 结果及多层 GSEA 中，Genekitr 快于 clusterProfiler 和 GSEApy。直接 fgsea 的 GSEA 用时最短。"}
+:::
+
+[图表 PDF](assets/benchmarks/enrichment-candidate-reactome.pdf) · [绘图数据（CSV）](assets/benchmarks/enrichment-candidate-reactome.csv)
+
+#### 候选版 ORA 速度 {#candidate-ora-timing}
+
+| 包内 Reactome 工作负载 | Genekitr | clusterProfiler | GSEApy |
+| --- | ---: | ---: | ---: |
+| 暖机单次 | 17.19 ms | 21.81 ms | **16.83 ms** |
+| 加载包至首个结果 | **325.0 ms** | 1,763.0 ms | 614.1 ms |
+| 12 个前景，含准备 | **62.7 ms** | 229.7 ms | 240.9 ms |
+
+暖机单次 ORA 中，Genekitr 的中位用时在 **8/12** 个负载快于 clusterProfiler，**4/12** 个快于 GSEApy，**12/12** 个快于 WebGestaltR 的本地引擎，也快于本轮复测的四个 hypeR 负载。Trevino OPC 和包内 Reactome 的冷会话中，三轮从加载包到首次 ORA 结果均快于 clusterProfiler 和 GSEApy。
+
+12 个前景的测试计入一次准备。Genekitr 预备参考后一次分组调用，clusterProfiler 复用 GSON 对象调用 12 次，GSEApy 复用通路字典调用 12 次。HIRIS 和 Crowell 用同样的 Genekitr 分组方式分别耗时 39.0 ms 和 39.7 ms。小型 Trevino OPC 上 GSEApy 用时 20.0 ms，Genekitr 最快的方式为复用参考后逐次调用，用时 21.9 ms。冷会话计时的起点为加载包，暖机采用六轮交错运行，hypeR 为四轮。 [所有耗时中位数（CSV）](assets/benchmarks/enrichment-candidate-timing-summary.csv) · [逐轮时间（CSV）](assets/benchmarks/enrichment-candidate-timings.csv) · [配对用时及区间（CSV）](assets/benchmarks/enrichment-candidate-timing-pairs.csv)
+
+#### 候选版多层 GSEA 速度 {#candidate-multilevel-gsea-timing}
+
+| 排名 | Genekitr 自动 | Genekitr 4 | clusterProfiler | GSEApy 4 | fgsea 4 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Trevino OPC | 0.45 s | 0.36 s | 0.71 s | 0.43 s | **0.30 s** |
+| HIRIS CD14 | 0.59 s | 0.60 s | 1.98 s | 1.72 s | **0.55 s** |
+| Crowell 兴奋性神经元 | 0.78 s | 0.96 s | 2.93 s | 1.71 s | **0.72 s** |
+| 包内 Reactome | 1.87 s | 1.84 s | 12.17 s | 7.62 s | **1.78 s** |
+
+Genekitr 自动模式在 **4/4** 个排名中位用时快于 clusterProfiler，逐轮配对为 **22/24**。两者均设四个工作单元时，Genekitr 在 **4/4** 个排名中位用时快于 GSEApy，逐轮配对为 **22/24**。直接 fgsea 在四进程组 **24/24** 轮快于 Genekitr。自动模式在 Trevino OPC 用一个进程，其余三个排名用四个进程。各自使用一个工作单元时，Genekitr 中位用时在 4/4 个排名快于 clusterProfiler，在 3/4 个排名快于 GSEApy。
+
+多层抽样统一使用 10–500 个成员的通路大小、权重 1、样本量 101、初始置换 1,000 次及 P 值下限 $10^{-10}$。四工作单元对应 R 的四个 fork 进程或 GSEApy 的四个线程。clusterProfiler 使用单工作单元的多层抽样入口。固定置换的计时在 CSV 中另列。 [耗时数据（CSV）](assets/benchmarks/enrichment-candidate-timing-summary.csv) · [配对用时及区间（CSV）](assets/benchmarks/enrichment-candidate-timing-pairs.csv)
+
+#### 候选版结果一致性 {#candidate-result-agreement}
+
+12 个 ORA 负载共 **3,177** 个有命中条目，命中基因和统一 BH 后的显著性判定均与独立计算一致。逐轮表也保留各工具的原生校正结果，以及 hypeR 原生返回的两位有效数字 P 值。
+
+四份 GSEA 排名各跑六轮。Genekitr 与直接多层 fgsea 对照，**17,748/17,748** 条通路结果的 ES、NES、名义 P 值、BH 校正和核心富集基因均一致。在共同条目上重新做 BH 校正后，clusterProfiler 和 GSEApy 与直接 fgsea 分别有 200 和 209 条显著性判定分歧。三组对照的核心基因集合在这 17,748 条结果中均一致。 [ORA 核对（CSV）](assets/benchmarks/enrichment-candidate-ora-accuracy.csv) · [GSEA 核对（CSV）](assets/benchmarks/enrichment-candidate-gsea-accuracy.csv)
+
 
 ### ORA 的 P 值与命中基因 {#ora-p-values-and-overlap}
 
@@ -354,4 +396,4 @@ Genekitr 2.0.0 与 `enricher()` 的 **3,177 条**原始 P 值、BH 校正 P 值�
 - [富集提速候选评测](#enrichment-optimization-preview) 复用 [GSE162170](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162170) 的 OPC、GluN2 和 Reactome 2026.2.Hs 冻结输入。沿用相同的 [软件版本（CSV）](assets/benchmarks/enrichment-versions.csv)，进程数测试使用 BiocParallel 1.47.0。
 - [重复 ORA 评测](#repeated-ora) 在每套输入上构造 12 份相互重叠的前景，比较两种工具预备输入后的分析用时，另列准备成本。
 - [单次 ORA 跨队列评测](#single-call-ora-across-studies) 使用 [Trevino](https://doi.org/10.1016/j.cell.2021.07.039)、[Kang](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96583)、[HIRIS-Atlas](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE306664) 和 [Crowell](https://doi.org/10.1038/s41467-020-19894-4) 的 RNA 测序数据，另用 [GSE27262](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE27262) 与 [GSE66272](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE66272) 两份芯片数据。
-- [多工具富集比较](#compare-ora-and-gsea-tools)复用上述研究的冻结输入。软件说明见 [clusterProfiler](https://bioconductor.org/packages/release/bioc/html/clusterProfiler.html)、[fgsea](https://bioconductor.org/packages/release/bioc/html/fgsea.html)、[GSEApy](https://gseapy.readthedocs.io/en/latest/run.html)、[hypeR](https://bioconductor.org/packages/release/bioc/vignettes/hypeR/inst/doc/hypeR.html)、[WebGestaltR](https://cran.r-project.org/package=WebGestaltR)、[Broad GSEA](https://docs.gsea-msigdb.org/GSEA/GSEA_User_Guide/)。
+- [多工具富集比较](#compare-ora-and-gsea-tools)和[候选版提速复测](#updated-enrichment-performance)使用上述研究的同一批冻结输入。软件说明见 [clusterProfiler](https://bioconductor.org/packages/release/bioc/html/clusterProfiler.html)、[fgsea](https://bioconductor.org/packages/release/bioc/html/fgsea.html)、[GSEApy](https://gseapy.readthedocs.io/en/latest/run.html)、[hypeR](https://bioconductor.org/packages/release/bioc/vignettes/hypeR/inst/doc/hypeR.html)、[WebGestaltR](https://cran.r-project.org/package=WebGestaltR)、[Broad GSEA](https://docs.gsea-msigdb.org/GSEA/GSEA_User_Guide/)。

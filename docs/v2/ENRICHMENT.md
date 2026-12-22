@@ -2,7 +2,7 @@
 
 The [Quick start](../../README.md#quick-start) runs a small offline ORA. For your own data, choose the workflow that matches the input.
 
-See [the ORA and GSEA tool comparison](BENCHMARKS.md#compare-ora-and-gsea-tools) for statistical agreement, signal recovery, elapsed time and peak memory.
+See [the ORA and GSEA tool comparison](BENCHMARKS.md#compare-ora-and-gsea-tools) for statistical agreement, signal recovery, elapsed time and peak memory. The [candidate follow-up](BENCHMARKS.md#updated-enrichment-performance) compares warm and first-result ORA, shared-reference batches and multilevel GSEA with matched worker counts.
 
 | Input | Analysis | Inspect and export |
 | --- | --- | --- |

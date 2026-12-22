@@ -2,7 +2,7 @@
 title: "运行、检查和导出通路富集"
 ---
 
-[快速入门](quick-start.qmd#quick-start) 提供一个离线 ORA 示例。用自己的数据时，根据输入选择分析。另见 [ORA 与 GSEA 多工具比较](benchmarks.qmd#compare-ora-and-gsea-tools)，包括统计一致性、已知信号检出、耗时和峰值内存。
+[快速入门](quick-start.qmd#quick-start) 提供一个离线 ORA 示例。用自己的数据时，根据输入选择分析。另见 [ORA 与 GSEA 多工具比较](benchmarks.qmd#compare-ora-and-gsea-tools)，包括统计一致性、已知信号检出、耗时和峰值内存。[优化候选复测](benchmarks.qmd#updated-enrichment-performance)还比较了暖机及冷会话 ORA、共用参考的批量 ORA、以及同工作单元数的多层 GSEA。
 
 | 输入 | 分析 | 查看与导出 |
 | --- | --- | --- |
