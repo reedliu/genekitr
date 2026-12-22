@@ -9,7 +9,6 @@
 
 - The source package includes the paired GEO cohort catalogue. The first gene-level query downloads the fixed reference for offline reuse. The human GPSAdb preview is available on demand with `options(genekitr.reg_reference = TRUE)`.
 - `edgeR`, `ggvenn` and `ggraph` are optional for pseudobulk differential expression, Venn diagrams and enrichment network or GO maps.
-- The first BXD mouse eQTL query uses a GeneNetwork access token supplied through `GENENETWORK_TOKEN`. Cached mouse queries work offline.
 
 ## Gene identifiers and candidate evidence
 

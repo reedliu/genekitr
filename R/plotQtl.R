@@ -1,10 +1,10 @@
-#' Plot genotype expression, tissue eQTL effects and mouse linkage peaks
+#' Plot genotype expression and tissue eQTL effects
 #'
 #' Draw a figure from a \code{genQtl()} result.
-#' @param x A data frame returned by \code{genQtl()} for one gene.
+#' @param x A \code{genQtl()} result for one gene or a previously saved mouse linkage table.
 #' @param type Use \code{"genotype"} for expression by genotype,
 #'   \code{"effect"} for tissue effects, \code{"locus"} for regional
-#'   associations, or \code{"peak"} for mouse linkage peaks. The default
+#'   associations, or \code{"peak"} for previously saved mouse linkage peaks. The default
 #'   follows the input table.
 #' @return A ggplot object that can be styled or saved with \code{ggsave()}.
 #' @details Effect plots show reported normalized effect sizes relative to the
@@ -15,7 +15,7 @@
 #'   For genotype plots, use \code{genQtl(..., output = "genotype")}.
 #'   Points show individual normalized GTEx expression observations. Boxes
 #'   show the median and middle 50\%, with 1.5 IQR whiskers. Group counts
-#'   are shown per tissue. Mouse plots show one reported peak per transcript.
+#'   are shown per tissue. Plots of saved linkage tables show one reported peak per transcript.
 #' @seealso \code{\link{genQtl}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#plotqtl}{Online function guide}
 #' @examples
@@ -23,7 +23,6 @@
 #' x <- genQtl("FADS1", c("Liver", "Whole Blood"), rsid = "rs174546",
 #'             output = "genotype")
 #' plotQtl(x)
-#' plotQtl(genQtl("Fads1", "Liver", org = "mouse"))
 #' }
 #' @export
 plotQtl <- function(x, type = NULL) {
@@ -41,7 +40,7 @@ plotQtl <- function(x, type = NULL) {
     p <- plotQtlGenotypes(x, title)
   } else if (type == "peak") {
     if (!all(c("transcript", "peak_marker", "lrs") %in% names(x))) {
-      stop("Supply a mouse genQtl() result.", call. = FALSE)
+      stop("Supply a saved mouse linkage table.", call. = FALSE)
     }
     locations <- c(same_chromosome = "Same chromosome",
                    different_chromosomes = "Different chromosome",

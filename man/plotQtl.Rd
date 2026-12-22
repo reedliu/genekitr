@@ -2,16 +2,16 @@
 % Please edit documentation in R/plotQtl.R
 \name{plotQtl}
 \alias{plotQtl}
-\title{Plot genotype expression, tissue eQTL effects and mouse linkage peaks}
+\title{Plot genotype expression and tissue eQTL effects}
 \usage{
 plotQtl(x, type = NULL)
 }
 \arguments{
-\item{x}{A data frame returned by \code{genQtl()} for one gene.}
+\item{x}{A \code{genQtl()} result for one gene or a previously saved mouse linkage table.}
 
 \item{type}{Use \code{"genotype"} for expression by genotype,
 \code{"effect"} for tissue effects, \code{"locus"} for regional
-associations, or \code{"peak"} for mouse linkage peaks. The default
+associations, or \code{"peak"} for previously saved mouse linkage peaks. The default
 follows the input table.}
 }
 \value{
@@ -29,14 +29,13 @@ Effect plots show reported normalized effect sizes relative to the
   For genotype plots, use \code{genQtl(..., output = "genotype")}.
   Points show individual normalized GTEx expression observations. Boxes
   show the median and middle 50\%, with 1.5 IQR whiskers. Group counts
-  are shown per tissue. Mouse plots show one reported peak per transcript.
+  are shown per tissue. Plots of saved linkage tables show one reported peak per transcript.
 }
 \examples{
 \dontrun{
 x <- genQtl("FADS1", c("Liver", "Whole Blood"), rsid = "rs174546",
             output = "genotype")
 plotQtl(x)
-plotQtl(genQtl("Fads1", "Liver", org = "mouse"))
 }
 }
 \seealso{
