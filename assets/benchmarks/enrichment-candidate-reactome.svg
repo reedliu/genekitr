@@ -1,0 +1,68 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='518.74pt' height='317.48pt' viewBox='0 0 518.74 317.48'>
+<g class='svglite'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: #FFFFFF;'/>
+<defs>
+  <clipPath id='cpMC4wMHw1MTguNzR8MC4wMHwzMTcuNDg='>
+    <rect x='0.00' y='0.00' width='518.74' height='317.48' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw1MTguNzR8MC4wMHwzMTcuNDg=)'>
+<rect x='0.000000000000064' y='0.00' width='518.74' height='317.48' style='stroke-width: 1.45; stroke: none; fill: #FFFFFF;' />
+<rect x='173.15' y='35.21' width='327.66' height='213.85' style='stroke-width: 1.45; stroke: none; fill: #FFFFFF;' />
+<polyline points='184.67,249.06 184.67,35.21 ' style='stroke-width: 0.75; stroke: #ECECEF; stroke-linecap: butt;' />
+<polyline points='260.49,249.06 260.49,35.21 ' style='stroke-width: 0.75; stroke: #ECECEF; stroke-linecap: butt;' />
+<polyline points='336.30,249.06 336.30,35.21 ' style='stroke-width: 0.75; stroke: #ECECEF; stroke-linecap: butt;' />
+<polyline points='412.11,249.06 412.11,35.21 ' style='stroke-width: 0.75; stroke: #ECECEF; stroke-linecap: butt;' />
+<polyline points='487.92,249.06 487.92,35.21 ' style='stroke-width: 0.75; stroke: #ECECEF; stroke-linecap: butt;' />
+<line x1='173.15' y1='195.60' x2='500.81' y2='195.60' style='stroke-width: 0.75; stroke: #E4E4E7; stroke-linecap: butt;' />
+<line x1='173.15' y1='142.14' x2='500.81' y2='142.14' style='stroke-width: 0.75; stroke: #E4E4E7; stroke-linecap: butt;' />
+<line x1='173.15' y1='88.67' x2='500.81' y2='88.67' style='stroke-width: 0.75; stroke: #E4E4E7; stroke-linecap: butt;' />
+<line x1='260.49' y1='249.06' x2='260.49' y2='35.21' style='stroke-width: 1.17; stroke: #71717A; stroke-linecap: butt;' />
+<circle cx='286.55' cy='54.46' r='4.66' style='stroke-width: 1.63; stroke: #174A7E; fill: #174A7E;' />
+<polygon points='258.15,62.19 264.43,73.05 251.88,73.05 ' style='stroke-width: 1.63; stroke: #B84A00; fill: #FFFFFF;' />
+<circle cx='402.50' cy='107.92' r='4.66' style='stroke-width: 1.63; stroke: #174A7E; fill: #174A7E;' />
+<polygon points='407.72,115.65 413.99,126.51 401.45,126.51 ' style='stroke-width: 1.63; stroke: #B84A00; fill: #FFFFFF;' />
+<circle cx='445.43' cy='161.38' r='4.66' style='stroke-width: 1.63; stroke: #174A7E; fill: #174A7E;' />
+<polygon points='330.09,169.11 336.36,179.97 323.82,179.97 ' style='stroke-width: 1.63; stroke: #B84A00; fill: #FFFFFF;' />
+<circle cx='465.36' cy='209.50' r='4.66' style='stroke-width: 1.63; stroke: #174A7E; fill: #174A7E;' />
+<polygon points='414.13,215.09 420.40,225.95 407.86,225.95 ' style='stroke-width: 1.63; stroke: #B84A00; fill: #FFFFFF;' />
+<rect x='250.96' y='231.03' width='8.25' height='8.25' style='stroke-width: 1.63; stroke: #3F3F46; fill: #A1A1AA;' />
+<text x='166.42' y='67.33' text-anchor='end' style='font-size: 15.00px;fill: #18181B; font-family: Helvetica, Arial, sans-serif;'>ORA · warm single</text>
+<text x='166.42' y='120.79' text-anchor='end' style='font-size: 15.00px;fill: #18181B; font-family: Helvetica, Arial, sans-serif;'>ORA · 12 foregrounds</text>
+<text x='166.42' y='174.25' text-anchor='end' style='font-size: 15.00px;fill: #18181B; font-family: Helvetica, Arial, sans-serif;'>ORA · load to first result</text>
+<text x='166.42' y='227.71' text-anchor='end' style='font-size: 15.00px;fill: #18181B; font-family: Helvetica, Arial, sans-serif;'>Multilevel GSEA</text>
+<text x='184.67' y='265.83' text-anchor='middle' style='font-size: 14.00px;fill: #27272A; font-family: Helvetica, Arial, sans-serif;'>0.5×</text>
+<text x='260.49' y='265.83' text-anchor='middle' style='font-size: 14.00px;fill: #27272A; font-family: Helvetica, Arial, sans-serif;'>1×</text>
+<text x='336.30' y='265.83' text-anchor='middle' style='font-size: 14.00px;fill: #27272A; font-family: Helvetica, Arial, sans-serif;'>2×</text>
+<text x='412.11' y='265.83' text-anchor='middle' style='font-size: 14.00px;fill: #27272A; font-family: Helvetica, Arial, sans-serif;'>4×</text>
+<text x='487.92' y='265.83' text-anchor='middle' style='font-size: 14.00px;fill: #27272A; font-family: Helvetica, Arial, sans-serif;'>8×</text>
+<text x='336.98' y='287.93' text-anchor='middle' style='font-size: 14.00px;fill: #3F3F46; font-family: Helvetica, Arial, sans-serif;'>Comparator ÷ Genekitr candidate</text>
+<text x='336.98' y='306.41' text-anchor='middle' style='font-size: 14.00px;fill: #3F3F46; font-family: Helvetica, Arial, sans-serif;'>median elapsed time (1× = equal time)</text>
+<circle cx='187.33' cy='18.60' r='4.66' style='stroke-width: 1.63; stroke: #174A7E; fill: #174A7E;' />
+<polygon points='309.59,11.36 315.86,22.22 303.32,22.22 ' style='stroke-width: 1.63; stroke: #B84A00; fill: #FFFFFF;' />
+<rect x='395.87' y='14.48' width='8.25' height='8.25' style='stroke-width: 1.63; stroke: #3F3F46; fill: #A1A1AA;' />
+<text x='197.96' y='23.62' style='font-size: 14.00px;fill: #18181B; font-family: Helvetica, Arial, sans-serif;'>clusterProfiler</text>
+<text x='320.22' y='23.62' style='font-size: 14.00px;fill: #18181B; font-family: Helvetica, Arial, sans-serif;'>GSEApy</text>
+<text x='410.63' y='23.62' style='font-size: 14.00px;fill: #18181B; font-family: Helvetica, Arial, sans-serif;'>Direct fgsea</text>
+</g>
+</g>
+</svg>
