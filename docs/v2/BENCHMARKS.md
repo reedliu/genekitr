@@ -86,9 +86,13 @@ In a ten-term display benchmark, each of 34 mouse expression signatures from MSi
 | simplifyEnrichment binary cut | 27.49% | 1,463 |
 | aPEAR hierarchical | 28.01% | 1,465 |
 | WebGestaltR weighted set cover | 34.73% | 2,011 |
-| Adjusted P only | 25.54% | 1,144 |
+| Adjusted P only | 25.54% | 1,143 |
 
-Compared with adjusted P alone, Genekitr recovered 3.68 percentage points more held-out genes (paired 95% interval 1.39–6.00). Weighted set cover recovered more genes and covered the largest member union. When a post-hoc calculation equalized the number of candidate genes, expected recall for Genekitr fell below adjusted P alone. The coverage benefit therefore applies to the ten-term display budget. [Recall, term-member counts and selection times (CSV)](../site/examples/benchmarks/go-display-budget.csv) · [Simplify GO terms](ENRICHMENT.md#reduce-go-redundancy)
+At ten displayed terms, Genekitr recovered **3.68 percentage points** more held-out genes than adjusted P ranking (paired 95% interval 1.38–6.04). WebGestaltR weighted set cover had the highest recall (34.73%) and selected terms with the largest union (2,011 distinct genes on average, compared with 1,510 for Genekitr). Weighted set cover rewards each term for adding training hits that the selected terms have yet to cover. [WebGestalt method](https://pmc.ncbi.nlm.nih.gov/articles/PMC6602449/)
+
+In a follow-up that also capped each list at the default Genekitr member count for that signature, the weighted-hit candidate and the evidence-density candidate reached 28.90% and 29.08% recall, respectively, compared with 29.22% for the default. The weighted-hit candidate uses local exchanges under the cap. On a separate evaluation panel of 94 human studies with five holdouts each, evidence-density selection reached 35.00% and the default reached 35.12% (paired difference −0.11 points, 95% interval −0.33 to +0.08). A post-hoc diagnostic that equalized candidate gene counts also found lower expected recall for Genekitr than for adjusted P ranking. [Fixed-budget follow-up (CSV)](../site/examples/benchmarks/go-budget-followup.csv)
+
+[Recall, term-member counts and selection times (CSV)](../site/examples/benchmarks/go-display-budget.csv) · [Simplify GO terms](ENRICHMENT.md#reduce-go-redundancy)
 
 ### Recover the original term after simplification
 

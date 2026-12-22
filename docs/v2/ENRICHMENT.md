@@ -99,7 +99,7 @@ For plotting, use `plotEnrich(short, plot_type = "dot")` with a complete ORA res
 
 `simplifyGO()` groups terms separately within each Cluster and ontology. Choose the method that matches the annotation you have.
 
-See the [GO reduction benchmark](BENCHMARKS.md#go-redundancy-reduction) for comparisons with GOSemSim, rrvgo and other selection strategies.
+See the [GO reduction benchmark](BENCHMARKS.md#go-redundancy-reduction) for comparisons with GOSemSim, rrvgo and other selection strategies. The [ten-term display benchmark](BENCHMARKS.md#which-evidence-stays-visible-in-ten-terms) compares held-out recall and how many distinct genes the displayed terms cover.
 
 | Available annotation | Similarity method | R call |
 | --- | --- | --- |

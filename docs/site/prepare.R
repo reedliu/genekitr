@@ -196,10 +196,10 @@ for (name in names(guides)) {
       "", "[Download the figure (PDF)](assets/benchmarks/id-challenge.pdf) · [Selected chart counts (CSV)](assets/benchmarks/id-challenge.csv)"
     ))
     body <- insert_result(body, "<!-- benchmark-go-display-budget -->", c(
-      example_figure("benchmarks/go-display-budget.svg",
-        "Mean held-out gene recall across 34 mouse signatures with a ten-term display budget.",
-        "Weighted set cover had the highest held-out recall at 34.73 percent, compared with 29.22 percent for Genekitr and 25.54 percent for adjusted P ranking."),
-      "", "[Download the figure (PDF)](assets/benchmarks/go-display-budget.pdf)"
+      example_figure("benchmarks/go-benchmark.svg",
+        "Each method displays ten GO terms in 34 mouse signatures. The left panel shows held-out recall. The right panel shows the number of distinct annotated genes across the ten terms. Dots show means, intervals are 95% bootstrap intervals across signatures, and dashed lines mark the Genekitr default.",
+        "Genekitr recovered 29.22% of held-out genes with 1,510 members on average. WebGestaltR weighted set cover recovered 34.73% with 2,011 members. Adjusted P ranking recovered 25.54% with 1,143 members."),
+      "", "[Figure PDF](assets/benchmarks/go-benchmark.pdf) · [Plot data (CSV)](assets/benchmarks/go-benchmark.csv) · [Paired recall differences (CSV)](assets/benchmarks/go-benchmark-pairs.csv)"
     ))
   }
   if (name == "ENRICHMENT.md") {

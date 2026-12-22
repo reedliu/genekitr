@@ -131,7 +131,7 @@ II 型条目可以按原 GO ID 查回，仍有自己的校正 P 值和命中列�
 
 ## GO 去冗余 {#reduce-go-redundancy}
 
-`simplifyGO()` 在每个 `Cluster` 与 GO 本体内分别归组。 [与 GOSemSim、rrvgo 等工具的评测](benchmarks.qmd#go-redundancy-reduction)
+`simplifyGO()` 在每个 `Cluster` 与 GO 本体内分别归组。 [与 GOSemSim、rrvgo 等工具的评测](benchmarks.qmd#go-redundancy-reduction) · [十条展示的召回和基因覆盖](benchmarks.qmd#which-evidence-stays-visible-in-ten-terms)
 
 | 可用注释 | 相似度方法 | R 调用 |
 | --- | --- | --- |
