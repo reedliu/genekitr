@@ -16,11 +16,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - os: windows-latest
+            r: '4.6.2'
+            bioc: ''
           - os: ubuntu-24.04
             r: '4.6.2'
+            bioc: '3.24'
+          - os: ubuntu-24.04
+            r: devel
+            bioc: '3.24'
     env:
       _R_CHECK_FORCE_SUGGESTS_: "false"
-      R_BIOC_VERSION: "3.24"
+      R_BIOC_VERSION: ${{ matrix.bioc }}
     steps:
       - uses: actions/checkout@v4
       - uses: r-lib/actions/setup-r@v2
@@ -40,7 +47,7 @@ jobs:
         shell: Rscript {0}
         run: |
           tarball <- ".github/cran-verify/genekitr_2.0.0.tar.gz"
-          expected <- "ed7a9423b3b25d8fe3e1531be8414d6a189a9e1bd94c5d360710ca5e6a926a43"
+          expected <- "3eee6611719bdd7549f67a0c3c4eb9ff6a647d662ca6b30815e8d5d91c839003"
           actual <- digest::digest(tarball, algo = "sha256", file = TRUE)
           stopifnot(identical(actual, expected))
           version <- "${{ matrix.r }}"
