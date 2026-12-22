@@ -607,6 +607,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p><a href="assets/guides/cptac-cd274.pdf">PDF</a> · <a href="assets/guides/cptac-cd274.csv">Plot data (CSV)</a></p>
+<blockquote class="blockquote">
+<p><strong>Spearman 0.79 is about who ranks where.</strong> Line up the same samples from low to high by RNA, then do it again by protein. Identical ranks would give +1. A value around 0.79 means samples near the top for RNA tend to rank high for protein too. The two measurements can use different units.</p>
+</blockquote>
 <p>With <code>genContext("CD274", protein = cd274)</code>, the CPTAC sample rows and assay provenance can travel with the candidate’s evidence record. Use <code>listStudies(source = "cptac")</code> to find the study codes before changing cohorts.</p>
 </section>
 <section id="check-cross-assay-coverage-for-a-gene" class="level2">

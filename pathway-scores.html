@@ -580,6 +580,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p><a href="assets/guides/sample-scores.pdf">PDF</a> · <a href="assets/guides/sample-scores.csv">Plot data (CSV)</a></p>
+<blockquote class="blockquote">
+<p><strong>A pathway score is a shorthand for a whole group of genes.</strong> Instead of trying to read eight measurements for every sample separately, start with one score that summarizes how the measured pathway genes are expressed in each sample. To test a treatment effect, compare those scores using your study design.</p>
+</blockquote>
 <p>Set <code>method = "ssgsea"</code> in <code>pathwayScore()</code> to rank features within each sample and use the GSVA package’s default ssGSEA normalization. Compare scores from the same method, preprocessing and input matrix.</p>
 </section>
 </section>
@@ -602,6 +605,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p><a href="assets/guides/paired-scores.pdf">PDF</a> · <a href="assets/guides/paired-scores.csv">Plot data (CSV)</a></p>
+<blockquote class="blockquote">
+<p><strong>Pairing is like taking each person’s temperature before and after a run.</strong> First measure how much each person changed, then see whether the changes point in the same direction. Here each tile is the treated score minus the control score for the same donor. A positive difference means the treated score was higher.</p>
+</blockquote>
 <p>To save the plot, pass it to <code>ggplot2::ggsave()</code>.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>ggplot2<span class="sc">::</span><span class="fu">ggsave</span>(</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">"paired-pathway-scores.pdf"</span>, paired,</span>
