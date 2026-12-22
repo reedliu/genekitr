@@ -1,0 +1,13 @@
+"workload","study","assay","contrast","collection","validation","foreground","background","terms","pairs"
+"legacy_reactome","Genekitr geneList","existing benchmark","geneList","Hs Reactome 2026.2","development",200,18591,1867,105477
+"trevino_opc_mini","GSE162170","scRNA-seq","OPC","Hs Hallmark plus four GO terms","development",200,13171,54,7711
+"trevino_glun2_mini","GSE162170","scRNA-seq","GluN2","Hs Hallmark plus four GO terms","development",200,14569,54,7711
+"trevino_opc_reactome","GSE162170","scRNA-seq","OPC","Hs Reactome 2026.2 Ensembl","development study",200,13171,1867,98476
+"kang_hallmark","GSE96583","scRNA-seq","CD14+ Monocytes","Hs Hallmark Ensembl","sequencing holdout",200,3310,50,6865
+"kang_reactome","GSE96583","scRNA-seq","CD14+ Monocytes","Hs Reactome 2026.2 Ensembl","sequencing holdout",200,3310,1867,98476
+"hiris_hallmark","GSE306664","scRNA-seq","CD14+ Monocytes","Hs Hallmark Ensembl","sequencing holdout",200,3310,50,6865
+"hiris_reactome","GSE306664","scRNA-seq","CD14+ Monocytes","Hs Reactome 2026.2 Ensembl","sequencing holdout",200,3310,1867,98476
+"crowell_neuron","EH3297","snRNA-seq","Excit. Neuron","Mm M2 Reactome","sequencing holdout",200,10851,1333,75097
+"crowell_astro","EH3297","snRNA-seq","Astrocytes","Mm M2 Reactome","sequencing holdout",200,6434,1333,75097
+"geo27262_reactome","GSE27262","microarray","tumor vs normal","Hs Reactome 2026.2","microarray holdout",200,20848,1867,105477
+"geo66272_hallmark","GSE66272","microarray","tumor vs normal","Hs Hallmark","microarray holdout",200,20848,50,7318

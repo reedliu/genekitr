@@ -1,0 +1,5 @@
+label,release_total_ms,enricher_total_ms,release_first_ms,enricher_first_ms
+Trevino,400.0,1821.0,143.5,35.0
+Kang PBMC,391.0,1802.0,132.0,23.0
+HIRIS-Atlas,397.0,1799.5,134.5,22.5
+Crowell,380.0,1778.5,120.0,23.0

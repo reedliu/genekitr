@@ -503,7 +503,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   link.addEventListener('click', keepSection);
 })();
 </script>
-<p><a href="./quick-start.html#quick-start">快速入门</a> 提供一个离线 ORA 示例。用自己的数据时，根据输入选择分析。Genekitr 2.0.0 与 clusterProfiler 和 fgsea 的对照包含 <a href="./benchmarks.html#ora-compute-time">ORA 速度</a>、<a href="./benchmarks.html#gsea-compute-time">GSEA 速度</a>及<a href="./benchmarks.html#result-agreement">结果一致性</a>。 <a href="./benchmarks.html#enrichment-optimization-preview">提速候选评测</a> 另有分组 ORA 和多进程 GSEA 的开发验证结果。</p>
+<p><a href="./quick-start.html#quick-start">快速入门</a> 提供一个离线 ORA 示例。用自己的数据时，根据输入选择分析。另见 <a href="./benchmarks.html#gsea-compute-time">GSEA 速度</a>与<a href="./benchmarks.html#result-agreement">结果一致性</a>评测。</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -535,6 +535,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
+<p>新开 R 会话做一次 ORA 时，四组 Reactome 输入上，Genekitr 2.0.0 从加载包到第一张结果表的速度是 clusterProfiler 的 4.6–4.7 倍。包已加载时，<code>enricher()</code> 的首次调用更快。另一次共享背景的测试中，Genekitr 2.0.0 完成 12 组用时 119.0 毫秒，<code>compareCluster()</code> 为 354.5 毫秒。两种工具在 3,177 条 ORA 上的原始 P 值、BH 校正 P 值和命中基因一致。 <a href="./benchmarks.html#single-call-ora-across-studies">跨队列用时与结果核对</a> · <a href="./benchmarks.html#repeated-ora">共享背景评测</a></p>
 <p>核对物种与 ID 体系，并记录 <a href="https://github.com/reedliu/geneset">geneset</a> 提供的注释版本。ORA 应传入所有参与检验的基因，从 <code>attr(ora, "enrichment_provenance")</code> 查看实际有注释的背景。GSEA 排序前检查重复与无法匹配的 ID。 <a href="./input-diagnostics.html">输入诊断与单细胞示例</a></p>
 <section id="simplify-ora-and-gsea-results" class="level2">
 <h2 class="anchored" data-anchor-id="simplify-ora-and-gsea-results">精简 ORA 和 GSEA 结果</h2>

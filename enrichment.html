@@ -504,7 +504,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 })();
 </script>
 <p>The <a href="./quick-start.html#quick-start">Quick start</a> runs a small offline ORA. For your own data, choose the workflow that matches the input.</p>
-<p>See the Genekitr 2.0.0 benchmarks for <a href="./benchmarks.html#ora-compute-time">ORA compute time</a>, <a href="./benchmarks.html#gsea-compute-time">GSEA compute time</a>, and <a href="./benchmarks.html#result-agreement">result agreement</a> against clusterProfiler and direct fgsea. See the <a href="./benchmarks.html#enrichment-optimization-preview">optimization preview</a> for grouped ORA and multiprocess GSEA development measurements.</p>
+<p>See the benchmarks for <a href="./benchmarks.html#gsea-compute-time">GSEA compute time</a> and <a href="./benchmarks.html#result-agreement">result agreement</a>.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -536,6 +536,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
+<p>For single ORA in a new R session, Genekitr 2.0.0 took about one fifth to one quarter of clusterProfiler’s time from package loading to the first result on four Reactome inputs. After package loading, <code>enricher()</code> had the shorter first call. In a separate shared-background test, Genekitr 2.0.0 processed 12 groups in 119.0 ms and <code>compareCluster()</code> took 354.5 ms. The ORA comparison matched raw P values, BH-adjusted P values and hit membership across 3,177 terms. <a href="./benchmarks.html#single-call-ora-across-studies">Cross-study timing and agreement</a> · <a href="./benchmarks.html#repeated-ora">Shared-background benchmark</a></p>
 <p>Use gene-set members from the same organism and the correct ID namespace. Record the annotation release supplied by the <a href="https://github.com/reedliu/geneset">geneset package</a>. For ORA, pass all tested genes and inspect the effective annotated background in <code>attr(ora, "enrichment_provenance")</code>. For GSEA, inspect duplicate and unmatched IDs before ranking. See <a href="./input-diagnostics.html">input diagnostics</a> for audited mappings, group comparisons and single-cell examples.</p>
 <section id="simplify-ora-and-gsea-results" class="level2">
 <h2 class="anchored" data-anchor-id="simplify-ora-and-gsea-results">Simplify ORA and GSEA results</h2>

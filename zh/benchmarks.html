@@ -468,7 +468,7 @@ ul.task-list li input[type="checkbox"] {
   link.addEventListener('click', keepSection);
 })();
 </script>
-<p>本页评测涵盖基因标识符转换、GO 去冗余、富集分析和单细胞分析。评测以 Genekitr 2.0.0 正式版为基线，注明各项输入、比较对象和指标。富集提速章节标注了开发验证结果。</p>
+<p>本页评测涵盖基因标识符转换、GO 去冗余、富集分析和单细胞分析。评测以 Genekitr 2.0.0 正式版为基线，注明各项输入、比较对象和指标。开发验证结果在各自的对照中标注。</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -487,7 +487,7 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="odd">
 <td><a href="#ora-gsea-and-plot-reuse">ORA、GSEA 与绘图复用</a></td>
-<td><a href="#ora-compute-time">ORA 速度</a> · <a href="#gsea-compute-time">GSEA 速度</a> · <a href="#result-agreement">结果一致性</a> · <a href="#plot-reuse-timing">绘图复用</a> · <a href="#enrichment-optimization-preview">提速候选</a></td>
+<td><a href="#ora-compute-time">ORA 速度</a> · <a href="#single-call-ora-across-studies">跨队列 ORA</a> · <a href="#gsea-compute-time">GSEA 速度</a> · <a href="#result-agreement">结果一致性</a> · <a href="#plot-reuse-timing">绘图复用</a> · <a href="#enrichment-optimization-preview">提速候选</a></td>
 </tr>
 <tr class="even">
 <td><a href="#single-cell-pseudobulk">单细胞伪批量（pseudobulk） 分析</a></td>
@@ -767,7 +767,7 @@ ul.task-list li input[type="checkbox"] {
 <p>输入包括 GSE162170 的 OPC 与 GluN2 两组排序（用了 Hallmark 与四个 GO 基因集），以及冻结的人类 Reactome 2026.2.Hs 集合。在 Apple M5 Pro Mac mini、macOS 27.0、R 4.6.2 上以单个 R 进程测预热后用时。输入已经读入内存，计时从调用分析函数开始，包含各函数构建返回结果的时间。计时不含包加载、数据下载或外部注释查询。 <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162170">GSE162170</a> · <a href="assets/benchmarks/enrichment-speed.csv">中位用时和四分位区间（CSV）</a> · <a href="assets/benchmarks/enrichment-speed-runs.csv">逐轮用时（CSV）</a></p>
 <section id="ora-compute-time" class="level3">
 <h3 class="anchored" data-anchor-id="ora-compute-time">ORA 分析速度</h3>
-<p>单份前景的用时见下表。多份前景共享背景时，在另一次 12 组 Reactome 测试中，Genekitr 2.0.0 的速度约为 <code>compareCluster()</code> 的 <strong>3.0 倍</strong>。<a href="#repeated-ora">重复 ORA 对照</a> 分别报告两种工具的准备与查询用时。</p>
+<p>下表是预热后单份前景的用时。包加载、首次分析及统计结果的完整核对见 <a href="#single-call-ora-across-studies">跨队列 ORA</a>。多份前景共享背景时，在另一次 12 组 Reactome 测试中，Genekitr 2.0.0 的速度约为 <code>compareCluster()</code> 的 <strong>3.0 倍</strong>。<a href="#repeated-ora">重复 ORA 对照</a> 分别报告两种工具的准备与查询用时。</p>
 <p>Genekitr 调用 <code>genORA()</code>，clusterProfiler 调用 <code>enricher()</code>。两种方法使用相同的 200 个前景 ID，背景为参与排序的 ID，基因集大小限制均为 10–500。轮换运行八轮，每轮连续调用 16 次。表中为每次分析用时的中位数，单位是毫秒。两种方法均放宽报告阈值以保留含命中的条目。</p>
 <table class="caption-top table">
 <thead>
@@ -799,6 +799,160 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </tbody>
 </table>
+</section>
+<section id="single-call-ora-across-studies" class="level3">
+<h3 class="anchored" data-anchor-id="single-call-ora-across-studies">单次 ORA 的跨队列评测</h3>
+<p>本轮覆盖 <strong>12 个工作负载</strong>，其中 9 个来自 4 项公开 RNA 测序研究，另有两个独立芯片队列和原有的 <code>geneList</code> 示例。Kang、HIRIS-Atlas 和 Crowell 是性能优化时未使用的留出研究。同一研究的多个细胞类型或通路集合按一项研究计数。两种工具使用相同的前 200 个基因、背景、通路成员关系和 10–500 个基因的大小限制。输入已读入内存，采用宽松报告阈值保留所有含命中的条目，计时包含构建返回表。环境为 Apple M5 Pro、macOS 27.0、R 4.6.2，对照版本为 clusterProfiler 4.22.1 和 enrichit 0.2.8。 <a href="assets/benchmarks/ora-cohorts-workloads.csv">逐组输入与集合大小（CSV）</a> · <a href="#benchmark-sources">研究来源</a></p>
+<section id="first-ora-result-in-a-new-r-session" class="level4">
+<h4 class="anchored" data-anchor-id="first-ora-result-in-a-new-r-session">新 R 会话中的首次 ORA 结果</h4>
+<p>从 <code>library()</code> 加载包到拿到第一张 ORA 表，下表四组 Reactome 分析中，<strong>Genekitr 2.0.0 正式版的速度是 clusterProfiler 的 4.6–4.7 倍</strong>，未发布候选为 <strong>5.0–5.4 倍</strong>。每个工作负载、每种工具分别在独立 R 进程中完成 6 轮配对。两个 Genekitr 版本均在 24/24 次配对中更早返回。包已经加载时，<code>enricher()</code> 的首次函数调用需要 22.5–35.0 毫秒，Genekitr 2.0.0 需要 120.0–143.5 毫秒。总用时的优势主要来自加载阶段。计时从已有 R 进程和已读入的分析输入开始。用时文件另收录原 <code>geneList</code> 示例的 6 轮补测。</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>研究</th>
+<th style="text-align: right;">Genekitr 2.0.0</th>
+<th style="text-align: right;">候选</th>
+<th style="text-align: right;">cluster<wbr>Profiler</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Trevino 皮层 OPC</td>
+<td style="text-align: right;">0.400 秒</td>
+<td style="text-align: right;">0.359 秒</td>
+<td style="text-align: right;">1.821 秒</td>
+</tr>
+<tr class="even">
+<td>Kang 人 PBMC</td>
+<td style="text-align: right;">0.391 秒</td>
+<td style="text-align: right;">0.350 秒</td>
+<td style="text-align: right;">1.802 秒</td>
+</tr>
+<tr class="odd">
+<td>HIRIS-Atlas</td>
+<td style="text-align: right;">0.397 秒</td>
+<td style="text-align: right;">0.350 秒</td>
+<td style="text-align: right;">1.800 秒</td>
+</tr>
+<tr class="even">
+<td>Crowell 小鼠脑</td>
+<td style="text-align: right;">0.380 秒</td>
+<td style="text-align: right;">0.331 秒</td>
+<td style="text-align: right;">1.779 秒</td>
+</tr>
+</tbody>
+</table>
+<div class="example-figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="assets/benchmarks/ora-startup.svg" class="img-fluid figure-img" alt="计入包加载时，Genekitr 在四项研究均更早返回 ORA 结果。加载完成后，clusterProfiler 的首次函数调用在四项研究均更快。"></p>
+<figcaption>上图计入包加载，下图从包加载完成后开始计时。两图均为 Genekitr 2.0.0 与 clusterProfiler 4.22.1 在四组 Reactome 输入上的中位用时。</figcaption>
+</figure>
+</div>
+</div>
+<p><a href="assets/benchmarks/ora-startup.pdf">下载图表（PDF）</a> · <a href="assets/benchmarks/ora-startup.csv">绘图数据（CSV）</a></p>
+<p><a href="assets/benchmarks/ora-cohorts-startup-runs.csv">逐进程包加载与首次调用（CSV）</a> · <a href="assets/benchmarks/ora-cohorts-summary.csv">中位数及配对用时区间（CSV）</a></p>
+</section>
+<section id="warm-single-calls-from-raw-gene-sets" class="level4">
+<h4 class="anchored" data-anchor-id="warm-single-calls-from-raw-gene-sets">预热后从原始基因集跑一次</h4>
+<p>每个工作负载采用 8 轮独立进程配对。各进程预热后记录 4 批，每批运行 3 次。每次从原始成员表开始并重新构建结果。在 12 个工作负载中，Genekitr 候选相对 2.0.0 正式版缩短 <strong>27%–55%</strong> 的用时。比较完整包入口时，<code>enricher()</code> 在每项的用时中位数最短。候选只为有前景命中的通路组装成员列表，仍保留报告条目的完整成员及来源记录。</p>
+<p>稳定领先的判定为配对用时比中位数至多 0.95、按配对轮次重抽样 10,000 次所得的 95% bootstrap 区间上限低于 1，且暖机至少 7/8 轮更快或首次使用至少 5/6 轮更快。OpenSSL 校验原型仅在 Crowell 兴奋性神经元中达到暖机门槛（16.6 对 18.7 毫秒），以实验结果列出。另一次共享背景的 Reactome 测试中，Genekitr 2.0.0 完成 12 组用时 <strong>119.0 毫秒</strong>，<code>compareCluster()</code> 为 <strong>354.5 毫秒</strong>。 <a href="#repeated-ora">共享背景的对照</a></p>
+<details class="result-details">
+<summary>
+查看全部 12 组暖机用时（毫秒）
+</summary>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>输入</th>
+<th style="text-align: right;">Genekitr 2.0.0</th>
+<th style="text-align: right;">候选</th>
+<th style="text-align: right;">cluster<wbr>Profiler</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>geneList · Reactome</td>
+<td style="text-align: right;">63.3</td>
+<td style="text-align: right;">39.3</td>
+<td style="text-align: right;">30.7</td>
+</tr>
+<tr class="even">
+<td>Trevino OPC · Hallmark + GO</td>
+<td style="text-align: right;">16.6</td>
+<td style="text-align: right;">10.4</td>
+<td style="text-align: right;">3.7</td>
+</tr>
+<tr class="odd">
+<td>Trevino GluN2 · Hallmark + GO</td>
+<td style="text-align: right;">17.6</td>
+<td style="text-align: right;">11.4</td>
+<td style="text-align: right;">3.8</td>
+</tr>
+<tr class="even">
+<td>Trevino OPC · Reactome</td>
+<td style="text-align: right;">60.4</td>
+<td style="text-align: right;">41.8</td>
+<td style="text-align: right;">26.5</td>
+</tr>
+<tr class="odd">
+<td>Kang · Hallmark</td>
+<td style="text-align: right;">8.8</td>
+<td style="text-align: right;">5.8</td>
+<td style="text-align: right;">3.0</td>
+</tr>
+<tr class="even">
+<td>Kang · Reactome</td>
+<td style="text-align: right;">52.1</td>
+<td style="text-align: right;">37.1</td>
+<td style="text-align: right;">18.8</td>
+</tr>
+<tr class="odd">
+<td>HIRIS · Hallmark</td>
+<td style="text-align: right;">8.8</td>
+<td style="text-align: right;">6.1</td>
+<td style="text-align: right;">3.0</td>
+</tr>
+<tr class="even">
+<td>HIRIS · Reactome</td>
+<td style="text-align: right;">52.7</td>
+<td style="text-align: right;">38.1</td>
+<td style="text-align: right;">18.7</td>
+</tr>
+<tr class="odd">
+<td>Crowell 兴奋性神经元 · Reactome</td>
+<td style="text-align: right;">35.8</td>
+<td style="text-align: right;">20.2</td>
+<td style="text-align: right;">18.7</td>
+</tr>
+<tr class="even">
+<td>Crowell 星形胶质细胞 · Reactome</td>
+<td style="text-align: right;">32.3</td>
+<td style="text-align: right;">20.0</td>
+<td style="text-align: right;">16.3</td>
+</tr>
+<tr class="odd">
+<td>GSE27262 · Reactome</td>
+<td style="text-align: right;">65.2</td>
+<td style="text-align: right;">40.4</td>
+<td style="text-align: right;">30.2</td>
+</tr>
+<tr class="even">
+<td>GSE66272 · Hallmark</td>
+<td style="text-align: right;">20.6</td>
+<td style="text-align: right;">9.1</td>
+<td style="text-align: right;">4.2</td>
+</tr>
+</tbody>
+</table>
+</details>
+<p><a href="assets/benchmarks/ora-cohorts-warm-runs.csv">暖机逐批用时（CSV）</a> · <a href="assets/benchmarks/ora-cohorts-summary.csv">中位数及配对用时区间（CSV）</a></p>
+</section>
+<section id="which-ora-results-agree" class="level4">
+<h4 class="anchored" data-anchor-id="which-ora-results-agree">哪些 ORA 结果一致？</h4>
+<p>Genekitr 2.0.0 与 <code>enricher()</code> 的 <strong>3,177 条</strong>原始 P 值、BH 校正 P 值、BH 0.05 判定、命中数和命中基因均一致。各条目均通过独立超几何复算，另用单侧 Fisher 精确检验核对了 192 个条目。候选包完整复现正式版的 R 返回对象，包括 ID 审计与来源记录。另测 72 个前景大小与阈值组合，包含 8 个未报告条目的情况，结果与正式版一致。</p>
+<p>两种 q 值估计在全部 3,177 条结果上给出了不同的数值。单独应用 q 值 0.15 阈值时，有 609 条的判定不同。跨工具比较用同一 BH 校正 P 值口径，解读按 q 值筛选的结果时应记录各自的估计规则。 <a href="assets/benchmarks/ora-cohorts-agreement.csv">逐工作负载及 q 值的核对（CSV）</a></p>
+</section>
 </section>
 <section id="gsea-compute-time" class="level3">
 <h3 class="anchored" data-anchor-id="gsea-compute-time">GSEA 分析速度</h3>
@@ -842,6 +996,7 @@ ul.task-list li input[type="checkbox"] {
 <li><strong>GSEA</strong>。Genekitr 与直接调用 fgsea 的 1,544 条可估计统计记录及 1,544 组核心富集基因全部一致。与 clusterProfiler 可比较的 1,544 条结果中，1,544 条的 NES 方向一致，1,544 条的核心富集基因一致，1,537 条在 BH 0.05 的判定上一致。</li>
 </ul>
 <p><a href="assets/benchmarks/enrichment-agreement.csv">按数据集下载一致性结果（CSV）</a> · <a href="assets/benchmarks/enrichment-ora-agreement.csv">ORA 分字段一致性（CSV）</a></p>
+<p><a href="#which-ora-results-agree">跨队列 ORA 一致性</a> 另覆盖 12 个工作负载。</p>
 </section>
 <section id="plot-reuse-timing" class="level3">
 <h3 class="anchored" data-anchor-id="plot-reuse-timing">复用 GSEA 结果的绘图速度</h3>
@@ -931,6 +1086,7 @@ ul.task-list li input[type="checkbox"] {
 <li>排序富集分析使用了 <a href="https://bioconductor.org/packages/fgsea/">fgsea</a> 和冻结的 <a href="https://reactome.org/">Reactome</a> 集合。上述参考资料说明的是底层数据和工具。本页中的数值比较均为 Genekitr 项目自行开展的评测。</li>
 <li><a href="#enrichment-optimization-preview">富集提速候选评测</a> 复用 <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162170">GSE162170</a> 的 OPC、GluN2 和 Reactome 2026.2.Hs 冻结输入。沿用相同的 <a href="assets/benchmarks/enrichment-versions.csv">软件版本（CSV）</a>，进程数测试使用 BiocParallel 1.47.0。</li>
 <li><a href="#repeated-ora">重复 ORA 评测</a> 在每套输入上构造 12 份相互重叠的前景，比较两种工具预备输入后的分析用时，另列准备成本。</li>
+<li><a href="#single-call-ora-across-studies">单次 ORA 跨队列评测</a> 使用 <a href="https://doi.org/10.1016/j.cell.2021.07.039">Trevino</a>、<a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96583">Kang</a>、<a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE306664">HIRIS-Atlas</a> 和 <a href="https://doi.org/10.1038/s41467-020-19894-4">Crowell</a> 的 RNA 测序数据，另用 <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE27262">GSE27262</a> 与 <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE66272">GSE66272</a> 两份芯片数据。</li>
 </ul>
 
 
