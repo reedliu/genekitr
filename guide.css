@@ -2,12 +2,14 @@
   --guide-accent: #17685d;
   --guide-rule: #dbe6e3;
   --guide-surface: #f3f8f7;
+  --guide-benchmark-best: #b42318;
 }
 
 body.quarto-dark {
   --guide-accent: #a3dcd1;
   --guide-rule: #495f5b;
   --guide-surface: #293d38;
+  --guide-benchmark-best: #ff8b81;
 }
 
 #quarto-sidebar {
@@ -100,6 +102,10 @@ main table {
   display: block;
   max-width: 100%;
   overflow-x: auto;
+}
+
+:is(#candidate-ora-timing, #candidate-multilevel-gsea-timing) td strong {
+  color: var(--guide-benchmark-best);
 }
 
 main pre {
