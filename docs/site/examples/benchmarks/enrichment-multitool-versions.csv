@@ -1,0 +1,13 @@
+mode,tool,engine,version,environment
+GSEA,clusterProfiler,multilevel,4.22.1,R 4.6.2
+GSEA,fgsea,multilevel,1.40.0,R 4.6.2
+GSEA,fgsea,permutation,1.40.0,R 4.6.2
+GSEA,genekitr,multilevel,2.0.0,R 4.6.2
+GSEA,gseapy,multilevel,1.3.2,Python 3.12.16
+GSEA,gseapy,permutation,1.3.2,Python 3.12.16
+ORA,WebGestaltR,hypergeometric,1.0.1,R 4.6.2
+ORA,clusterProfiler,hypergeometric,4.22.1,R 4.6.2
+ORA,genekitr,hypergeometric,2.0.0,R 4.6.2
+ORA,gseapy,hypergeometric,1.3.2,Python 3.12.16
+ORA,hypeR,hypergeometric,2.11.1,R 4.6.2
+GSEA,Broad GSEA,permutation,4.4.0,OpenJDK 23.0.1

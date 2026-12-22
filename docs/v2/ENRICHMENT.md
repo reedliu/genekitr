@@ -2,7 +2,7 @@
 
 The [Quick start](../../README.md#quick-start) runs a small offline ORA. For your own data, choose the workflow that matches the input.
 
-See the benchmarks for [GSEA compute time](BENCHMARKS.md#gsea-compute-time) and [result agreement](BENCHMARKS.md#result-agreement).
+See [the ORA and GSEA tool comparison](BENCHMARKS.md#compare-ora-and-gsea-tools) for statistical agreement, signal recovery, elapsed time and peak memory.
 
 | Input | Analysis | Inspect and export |
 | --- | --- | --- |

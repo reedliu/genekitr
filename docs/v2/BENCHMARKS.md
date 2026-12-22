@@ -94,6 +94,110 @@ Compared with adjusted P alone, Genekitr recovered 3.68 percentage points more h
 
 In 92 mouse immune-stimulation signatures containing a predefined response term, both default and protected grouping let `viewGO()` recover the original ID, statistics and hits in 92 of 92 cases. The predefined label was absent from 130 nonempty inputs, and neither mode returned a match for those labels. Among 91 longer signatures, the exact target was visible in the first ten representatives before any refill in 9 default outputs and 35 protected outputs. This compares known-term lookup and display choices for the published GSE202186 signatures. [Original term lookup](ENRICHMENT.md#find-a-go-term-after-simplification) · [GSE202186](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE202186)
 
+## Compare ORA and GSEA tools
+
+We ran **Genekitr 2.0.0** alongside other local enrichment tools on shared inputs. The comparison uses 12 ORA workloads and four GSEA rankings drawn from public studies and the Genekitr example. Some workloads share a study. Every route received the same term membership, gene identifiers and 10–500 gene-set size limits within each workload. ORA used the same annotated background and foreground. GSEA used the full ranked list with weight 1. Ties were resolved once before passing the ranks to any tool. [Input sizes (CSV)](../site/examples/benchmarks/enrichment-multitool-workloads.csv) · [Study and software sources](#benchmark-sources)
+
+### ORA P values and overlap
+
+| Tool | Hit terms returned | Matching genes | Matching raw P | Common BH differences | Native adjustment differences |
+| --- | --- | --- | --- | --- | --- |
+| Genekitr 2.0.0 | 3,177/3,177 | 3,177/3,177 | 3,177/3,177 | 0 | 0 |
+| clusterProfiler 4.22.1 | 3,177/3,177 | 3,177/3,177 | 3,177/3,177 | 0 | 0 |
+| GSEApy 1.3.2 | 3,177/3,177 | 3,177/3,177 | 3,177/3,177 | 0 | 0 |
+| hypeR 2.11.1 | 3,177/3,177 | 3,177/3,177 | 3/3,177 | 0 | 17 |
+| WebGestaltR 1.0.1 | 3,177/3,177 | 3,177/3,177 | 3,177/3,177 | 0 | 17 |
+
+hypeR reports two significant digits. After rounding the reference the same way, 3,177/3,177 values agreed. WebGestaltR used its local ORA engine. The full entry point requests an online organism list.
+
+The reference calculates the one-sided hypergeometric tail directly from the counts and cross-checks it with Fisher's exact test. P values agree when their absolute difference is at most $10^{-13}$ or their relative difference is at most $10^{-9}$. The common BH comparison adjusts the P values over each workload's returned hit terms. Native adjustments can include zero-hit terms and can therefore give different decisions at BH ≤ 0.05. [Per-workload P values, overlaps and BH decision counts (CSV)](../site/examples/benchmarks/enrichment-multitool-ora-agreement.csv)
+
+### GSEA scores, leading edges and significance
+
+The independent reference computes the weighted running sum directly. The enrichment score (ES) and leading edge come from its extremum. The leading edge is the set of genes contributing to that peak or trough. The normalized enrichment score (NES) and nominal P value also depend on the estimated null distribution.
+
+The four multilevel routes used sample size 101, 1,000 initial permutations and a P-value floor of $10^{-10}$. The fixed-permutation routes used 1,000 permutations. The same integer seeds were supplied where supported. Different implementations can draw different random samples. A zero reported by a fixed-permutation route reflects finite sampling resolution. The table gives the maximum absolute ES difference from the floating-point reference. Leading-edge members are compared as sets. The CSV records ES matches at $10^{-10}$ and includes a second calculation with the integer weights used by fgsea.
+
+| Tool | Sampling | Finite nominal P | Max ES difference | Leading-edge matches | BH differences vs fgsea |
+| --- | --- | --- | --- | --- | --- |
+| Genekitr 2.0.0 | Multilevel | 11,832/11,832 | 3.3e-06 | 11,832/11,832 | 0/11,832 |
+| clusterProfiler 4.22.1 | Multilevel | 11,832/11,832 | 3.3e-06 | 11,832/11,832 | 113/11,832 |
+| fgsea 1.40.0 | Multilevel | 11,832/11,832 | 3.3e-06 | 11,832/11,832 | — |
+| GSEApy 1.3.2 | Multilevel | 11,832/11,832 | 8.9e-16 | 11,832/11,832 | 120/11,832 |
+| fgsea 1.40.0 | Fixed permutations | 11,832/11,832 | 3.3e-06 | 11,832/11,832 | — |
+| GSEApy 1.3.2 | Fixed permutations | 11,832/11,832 | 8.9e-16 | 11,832/11,832 | 355/11,832 |
+
+The counts combine four rankings and four seeds. Genekitr matched direct multilevel fgsea on **11,832/11,832** common nominal P values and **11,832/11,832** common NES values. fgsea rounds the weights to integers. Repeating that rule in the independent calculation gave 11,832/11,832 Genekitr ES matches within 10⁻¹⁰.
+
+Agreement with direct fgsea is evaluated within each method family. Genekitr and direct fgsea share a computational engine. BH decisions use nominal P values on the intersection of pathways with finite P values for each pair. A tool's native FDR, such as permutation-based FDR, answers a different statistical question. [Per-ranking and per-seed agreement (CSV)](../site/examples/benchmarks/enrichment-multitool-gsea-agreement.csv) · [BH stability across four seeds (CSV)](../site/examples/benchmarks/enrichment-multitool-gsea-seed-stability.csv)
+
+### Recovery of known signals
+
+We generated ten paired null and signal rankings using 800 mock genes in 32 disjoint sets. Two sets were shifted up and two down by 1.8 on the score scale. ORA tested the top 50 ranks and was scored against the two upward signals. GSEA was scored against all four shifts, including their directions. We adjusted nominal P values with BH across the 32 eligible sets. A zero-hit ORA set has P = 1. These tests measure recovery and false calls for this constructed signal and noise. The real-input comparison measures statistical agreement.
+
+| Analysis | Tool and method | Detected / planted | False calls in signal runs | Null runs with a call |
+| --- | --- | --- | --- | --- |
+| ORA | Genekitr | 20/20 | 0 | 0/10 |
+| ORA | clusterProfiler | 20/20 | 0 | 0/10 |
+| ORA | GSEApy | 20/20 | 0 | 0/10 |
+| ORA | hypeR | 20/20 | 0 | 0/10 |
+| ORA | WebGestaltR | 20/20 | 0 | 0/10 |
+| GSEA | Genekitr (Multilevel) | 40/40 | 0 | 0/10 |
+| GSEA | clusterProfiler (Multilevel) | 40/40 | 0 | 0/10 |
+| GSEA | fgsea (Multilevel) | 40/40 | 0 | 0/10 |
+| GSEA | GSEApy (Multilevel) | 40/40 | 0 | 0/10 |
+| GSEA | fgsea (Fixed permutations) | 40/40 | 1 | 0/10 |
+| GSEA | GSEApy (Fixed permutations) | 40/40 | 0 | 2/10 |
+| GSEA | Broad GSEA (Fixed permutations) | 40/40 | 0 | 1/10 |
+
+[Per-seed recovery and false calls (CSV)](../site/examples/benchmarks/enrichment-multitool-planted-runs.csv)
+
+### Time to a result and peak memory
+
+Warm runs used four interleaved rounds per route and workload, after a warm-up call. ORA rounds used eight calls, with one call per round for hypeR because of its longer call time. GSEA used one call per round. Timings include constructing each route’s native returned object. For first-result timings we used three new processes per route on the Trevino OPC example (54 eligible sets). The measurement adds the time to import or load the package to the time of the first call. Interpreter startup and input preparation are outside that measurement. Peak memory is the process's maximum resident set size, including its runtime, package and input. The tests used an Apple M5 Pro and macOS 27.0, with R 4.6.2 or Python 3.12.16 and one worker.
+
+| Tool | Fastest warm workloads | OPC warm | OPC load + first | OPC peak RSS |
+| --- | --- | --- | --- | --- |
+| Genekitr | 0/12 | 6.8 ms | 301.0 ms | 146 MiB |
+| clusterProfiler | 2/12 | 3.4 ms | 1,715.0 ms | 595 MiB |
+| GSEApy | 10/12 | 1.3 ms | 601.3 ms | 158 MiB |
+| hypeR | 0/12 | 235.0 ms | 709.0 ms | 249 MiB |
+| WebGestaltR | 0/12 | 6.1 ms | 477.0 ms | 271 MiB |
+
+Genekitr was faster in 0 of 48 paired warm ORA rounds against clusterProfiler. On OPC, clusterProfiler took **5.70×** as long as Genekitr from package loading to the first ORA result. The next table gives GSEA warm medians for all four rankings.
+
+| GSEA route | OPC | HIRIS | Crowell | Reactome |
+| --- | --- | --- | --- | --- |
+| Genekitr (Multilevel) | 0.464 s | 1.161 s | 1.573 s | 5.955 s |
+| clusterProfiler (Multilevel) | 0.728 s | 2.025 s | 2.965 s | 12.229 s |
+| fgsea (Multilevel) | 0.425 s | 1.101 s | 1.341 s | 5.369 s |
+| GSEApy (Multilevel) | 0.449 s | 1.733 s | 1.717 s | 7.537 s |
+| fgsea (Fixed permutations) | 0.095 s | 0.200 s | 0.222 s | 0.253 s |
+| GSEApy (Fixed permutations) | 1.548 s | 4.403 s | 15.010 s | 43.178 s |
+
+For warm multilevel GSEA, Genekitr had a shorter median than clusterProfiler on 4/4 rankings, than GSEApy on 3/4 and than direct fgsea on 0/4. On OPC, median time from loading to the first GSEA result was 1.083 s for Genekitr and 2.479 s for clusterProfiler. Median peak RSS was 350 and 562 MiB, respectively.
+
+::: {.example-figure}
+![Trevino OPC timings on a common logarithmic axis. Dots show medians and line segments span the first to third quartiles. Four warm rounds and three first-result rounds.](../site/examples/benchmarks/enrichment-multitool-figure.svg){fig-alt="Three dot plots compare warm ORA, time from loading to the first ORA result, and warm GSEA. Values appear in the adjacent tables."}
+:::
+
+[PDF](../site/examples/benchmarks/enrichment-multitool-figure.pdf) · [Plot data (CSV)](../site/examples/benchmarks/enrichment-multitool-figure.csv)
+
+Broad GSEA 4.4.0 ran the same ranks and 1,000 fixed permutations. The four-round median includes launching Java and writing the report. ES matches use absolute tolerance 5.1 × 10⁻⁷ or relative tolerance 2 × 10⁻⁶.
+
+| Ranking | CLI to report | Peak RSS | Finite nominal P | ES matches |
+| --- | --- | --- | --- | --- |
+| Crowell | 14.120 s | 790 MiB | 3156 | 3156 |
+| HIRIS CD14 | 7.067 s | 505 MiB | 2716 | 2716 |
+| Reactome | 33.667 s | 4108 MiB | 5744 | 5744 |
+| Trevino OPC | 2.955 s | 596 MiB | 216 | 216 |
+
+[Broad GSEA CSV](../site/examples/benchmarks/enrichment-multitool-broad-runs.csv)
+
+The local WebGestaltR GSEA route failed on the matched input in preflight. Its local ORA route completed.
+
+[Software versions (CSV)](../site/examples/benchmarks/enrichment-multitool-versions.csv) · [All workloads, medians and quartiles (CSV)](../site/examples/benchmarks/enrichment-multitool-timing-summary.csv) · [Per-round timings and memory (CSV)](../site/examples/benchmarks/enrichment-multitool-timing-runs.csv) · [Paired timing ratios (CSV)](../site/examples/benchmarks/enrichment-multitool-timing-ratios.csv)
+
 ## ORA, GSEA and plot reuse
 
 Genekitr **2.0.0** was timed against [clusterProfiler 4.22.1](https://bioconductor.org/packages/release/bioc/html/clusterProfiler.html) and [fgsea 1.40.0](https://bioconductor.org/packages/release/bioc/html/fgsea.html), the stable releases in Bioconductor 3.24 on 22 December 2026. The clusterProfiler routes used [enrichit 0.2.8](https://stat.ethz.ch/CRAN/web/packages/enrichit/index.html). The full version list also includes the scoring and plotting dependencies used on that machine. [Software versions (CSV)](../site/examples/benchmarks/enrichment-versions.csv)
@@ -236,3 +340,4 @@ We ran Genekitr **2.0.0** with `cellDE(compare = TRUE)` on frozen human Kang PBM
 - The [enrichment optimization preview](#enrichment-optimization-preview) re-used the frozen OPC and GluN2 inputs from [GSE162170](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162170) and Reactome 2026.2.Hs. It used the same [software versions (CSV)](../site/examples/benchmarks/enrichment-versions.csv), including BiocParallel 1.47.0 for the worker tests.
 - The [repeated ORA comparison](#repeated-ora) used 12 overlapping, constructed foregrounds per dataset and compared both prebuilt Genekitr and clusterProfiler references. The timing summaries include setup costs and model-specific query times.
 - [Single-call ORA across studies](#single-call-ora-across-studies) used RNA sequencing from [Trevino](https://doi.org/10.1016/j.cell.2021.07.039), [Kang](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96583), [HIRIS-Atlas](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE306664) and [Crowell](https://doi.org/10.1038/s41467-020-19894-4). The two microarray inputs came from [GSE27262](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE27262) and [GSE66272](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE66272).
+- The [cross-tool comparison](#compare-ora-and-gsea-tools) reused frozen inputs from those studies. Comparator documentation includes [clusterProfiler](https://bioconductor.org/packages/release/bioc/html/clusterProfiler.html), [fgsea](https://bioconductor.org/packages/release/bioc/html/fgsea.html), [GSEApy](https://gseapy.readthedocs.io/en/latest/run.html), [hypeR](https://bioconductor.org/packages/release/bioc/vignettes/hypeR/inst/doc/hypeR.html), [WebGestaltR](https://cran.r-project.org/package=WebGestaltR), [Broad GSEA](https://docs.gsea-msigdb.org/GSEA/GSEA_User_Guide/).
