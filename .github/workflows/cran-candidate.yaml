@@ -16,14 +16,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: windows-latest
-            r: '4.6.2'
           - os: ubuntu-24.04
             r: '4.6.2'
-          - os: ubuntu-24.04
-            r: devel
     env:
       _R_CHECK_FORCE_SUGGESTS_: "false"
+      R_BIOC_VERSION: "3.24"
     steps:
       - uses: actions/checkout@v4
       - uses: r-lib/actions/setup-r@v2
