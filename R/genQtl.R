@@ -1,28 +1,24 @@
 #' Find tissue-specific expression associations for a gene
 #'
-#' Query human cis-eQTLs from GTEx v8 or mouse linkage peaks from BXD liver.
+#' Query human cis-eQTLs from GTEx v8.
 #'
-#' @param gene One gene symbol. Human queries also accept an Ensembl gene ID,
-#'   and mouse queries accept an Ensembl transcript ID.
+#' @param gene One human gene symbol or Ensembl gene ID.
 #' @param tissue One or more GTEx tissue names or IDs, such as \code{"Liver"}
 #'   or \code{"Whole_Blood"}. Omit to list the tissues. GTEx queries also
 #'   accept unique partial names and \code{"blood"} for Whole Blood.
-#'   Ambiguous names and close spellings give suggestions. For mouse use
-#'   \code{"Liver"}.
+#'   Ambiguous names and close spellings give suggestions.
 #' @param rsid Optional human dbSNP rsID to check in the selected tissues.
 #'   Required for \code{output = "genotype"}, which uses one variant.
 #' @param n Number of variants per tissue, ranked by nominal P value.
 #'   Use \code{Inf} for all records. With \code{rsid}, all matching alleles
 #'   are shown. For \code{output = "compare"}, this is the total number of
 #'   variants, ranked by tissue coverage and then smallest nominal P value.
-#'   Mouse rows are transcript traits ordered by reported LRS.
 #' @param output Use \code{"simple"} for the association table or
 #'   \code{"full"} for additional source identifiers and coordinates.
-#'   Human \code{"compare"} aligns the same GRCh38 variant and alleles
-#'   across all requested tissues. Human \code{"genotype"} retrieves
+#'   \code{"compare"} aligns the same GRCh38 variant and alleles
+#'   across all requested tissues. \code{"genotype"} retrieves
 #'   GTEx normalized expression values grouped by genotype for plotting.
-#' @param org Use \code{"human"} for GTEx v8 or \code{"mouse"} for GeneNetwork
-#'   BXD liver RNA-seq under chow diet.
+#' @param org Organism for the query. Use \code{"human"} for GTEx v8.
 #' @return A data frame. Without \code{tissue}, the table lists names and
 #'   IDs for the tissues with published eQTL results. In an association
 #'   table, \code{nes} is the normalized effect size for the
@@ -34,28 +30,15 @@
 #'   For \code{"genotype"}, each row is one published expression observation.
 #'   The \code{association} attribute contains the GTEx effect and nominal
 #'   P value for each tissue. Expression is on the GTEx normalized scale.
-#'   For mouse, the table reports the peak marker, its likelihood ratio
-#'   statistic (\code{lrs}), the source additive effect and the mean expression
-#'   in log2 RPKM. \code{peak_location} describes chromosome agreement and
-#'   \code{distance_mb} gives the absolute difference from the reported
-#'   gene position for same-chromosome peaks. The first mouse query downloads
-#'   and caches the required trait data. Set the environment variable
-#'   \env{GENENETWORK_TOKEN} to your access token issued by
-#'   \url{https://genenetwork.org/} before the first mouse query.
-#'   Cached mouse results and the human GTEx workflow do not require this token.
 #' @details A tissue with no matching significant record has missing effect
 #'   and P values. An API error stops the query. The reported tissue median
 #'   summarizes expression across genotypes. The effect estimates are fitted
 #'   separately for each tissue.
 #'   The GTEx association table covers significant cis-eQTLs. Genotype
 #'   queries use the dynamic GTEx endpoint for the requested variant.
-#'   Mouse labels describe the
-#'   location of reported peaks. Use a study-specific significance threshold
-#'   and distance rule to classify mouse eQTLs as cis or trans.
 #' @seealso \code{\link{listBiosamples}()}, \code{\link{plotQtl}()}, \code{\link{genExpr}()}, \code{\link{annotateSnp}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#genqtl}{Online function guide}
 #' @examples
-#' genQtl(org = "mouse")
 #' \dontrun{
 #' genQtl()
 #' genQtl("FADS1", c("liver", "blood"), rsid = "rs174546")
@@ -63,18 +46,13 @@
 #' genQtl("FADS1", c("Liver", "Whole Blood"), rsid = "rs174546")
 #' genQtl("FADS1", c("Liver", "Whole Blood"), output = "compare")
 #' genQtl("FADS1", "Liver", rsid = "rs174546", output = "genotype")
-#' genQtl("Fads1", "Liver", org = "mouse", output = "full")
 #' }
 #' @export
 genQtl <- function(gene, tissue = NULL, rsid = NULL, n = 10,
                    output = c("simple", "full", "compare", "genotype"),
-                   org = c("human", "mouse")) {
-  org <- match.arg(org)
+                   org = "human") {
+  match.arg(org)
   if (is.null(tissue)) {
-    if (org == "mouse") {
-      message("GeneNetwork BXD eQTL tissue. Use tissue = 'Liver'.")
-      return(data.frame(tissue = "Liver", tissue_id = "Liver"))
-    }
     tissues <- qtlGtexRows("dataset/tissueSiteDetail")
     if ("hasEGenes" %in% names(tissues)) tissues <- tissues[tissues$hasEGenes %in% TRUE, ]
     message("GTEx v8 tissues with published cis-eQTLs. Use a name or ID in 'tissue'.")
@@ -97,11 +75,6 @@ genQtl <- function(gene, tissue = NULL, rsid = NULL, n = 10,
     stop("'n' must be a positive whole number or Inf.", call. = FALSE)
   }
   output <- match.arg(output)
-  if (org == "mouse") {
-    if (!is.null(rsid)) stop("The 'rsid' filter is available for human GTEx queries.", call. = FALSE)
-    if (!output %in% c("simple", "full")) stop("Use 'simple' or 'full' for BXD liver queries.", call. = FALSE)
-    return(qtlBxd(trimws(gene), tissue, n, output))
-  }
   if (output == "genotype" && is.null(rsid)) {
     stop("Supply an rsID for genotype-level expression.", call. = FALSE)
   }

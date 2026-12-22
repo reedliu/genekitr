@@ -60,8 +60,9 @@ test_that("genQtl lists tissues and helps resolve partial or misspelled names", 
   expect_message(catalogue <- genQtl(), "GTEx v8 tissues")
   expect_named(catalogue, c("tissue", "tissue_id"))
   expect_identical(catalogue$tissue, head(tissues$tissueSiteDetail, 4L))
-  expect_message(mouse <- genQtl(org = "mouse"), "GeneNetwork BXD eQTL tissue")
-  expect_identical(mouse$tissue, "Liver")
+  expect_identical(suppressMessages(genQtl(org = "human")), catalogue)
+  expect_error(genQtl(org = "mouse"), "human")
+  expect_error(genQtl("Fads1", "Liver", org = "mouse"), "human")
   expect_message(hit <- qtlMatchTissues(c("hippocampus", "WHOLE-BLOOD"), tissues), "matched.*Brain - Hippocampus")
   expect_identical(hit$tissueSiteDetailId, c("Brain_Hippocampus", "Whole_Blood"))
   expect_error(qtlMatchTissues("brain", tissues), "  Brain - Cortex\n  Brain - Hippocampus", fixed = TRUE)
@@ -137,57 +138,9 @@ test_that("genotype expression preserves dosage pairing and allele order", {
                "unexpected genotype-expression records")
 })
 
-test_that("mouse genQtl preserves transcript-specific BXD linkage evidence", {
-  traits <- data.frame(
-    gene = c("Fads1", "Fads1", "Fads2"),
-    transcript = c("ENSMUST00000010807", "ENSMUST00000010808", "ENSMUST00000025567"),
-    peak_marker = c("rsm10000014140", NA_character_, "rsm10000003463"),
-    lrs = c(16.16, NA, 10.19), additive = c(0.184, NA, 0.197),
-    mean_log2_rpkm = c(7.24, 7.1, 7.56), gene_chr = "19",
-    gene_mb = c(10.18, 10.18, 10.06), marker_chr = c("19", NA, "6"),
-    marker_mb = c(32.43, NA, 111.14)
-  )
-  local_mocked_bindings(qtlBxdReference = function() {
-    list(traits = traits, provenance = list(dataset = "NIA-AgBXD-Liv_CD-rna-seq-0818"))
-  })
-  x <- genQtl("fads1", "Liver", org = "mouse", n = Inf, output = "full")
-  expect_identical(x$transcript, traits$transcript[1:2])
-  expect_identical(x$status, c("peak_reported", "no_peak_reported"))
-  expect_equal(x$marker_mb, c(32.43, NA))
-  expect_identical(x$peak_location, c("same_chromosome", "no_peak_reported"))
-  expect_equal(x$distance_mb, c(22.25, NA_real_))
-  different <- genQtl("Fads2", "Liver", org = "mouse")
-  expect_identical(different$peak_location, "different_chromosomes")
-  expect_true(is.na(different$distance_mb))
+test_that("plotQtl reads previously saved mouse linkage tables", {
+  x <- data.frame(gene = "Fads1", tissue = "Liver", transcript = c("T1", "T2"),
+                  peak_marker = c("marker1", NA_character_), lrs = c(16, NA),
+                  peak_location = c("same_chromosome", "no_peak_reported"))
   expect_no_warning(ggplot2::ggplot_build(plotQtl(x)))
-  expect_identical(attr(x, "provenance")$dataset, "NIA-AgBXD-Liv_CD-rna-seq-0818")
-  one <- genQtl("ENSMUST00000010807.1", "liver", org = "mouse")
-  expect_identical(one$peak_marker, "rsm10000014140")
-  expect_error(genQtl("Fads1", "Brain", org = "mouse"), "covers 'Liver'")
-  expect_error(genQtl("Fads1", "Liver", rsid = "rs174546", org = "mouse"), "human GTEx")
-})
-
-test_that("mouse BXD queries handle authentication and reuse downloaded traits", {
-  withr::local_envvar(R_USER_CACHE_DIR = withr::local_tempdir(), GENENETWORK_TOKEN = NA)
-  expect_error(qtlBxdReference(), "Set GENENETWORK_TOKEN")
-  withr::local_envvar(GENENETWORK_TOKEN = "synthetic-test-token")
-  status <- 401L
-  requests <- 0L
-  local_mocked_bindings(curl_fetch_disk = function(url, path, handle) {
-    requests <<- requests + 1L
-    expect_match(url, "^https://genenetwork[.]org/api/v_pre1/traits/")
-    if (status == 200L) {
-      jsonlite::write_json(data.frame(Symbol = "Example", Name = "ENSMUST00001",
-        Locus = "marker", LRS = 14, Additive = 0.2, Mean = 1.5, Chr = "1", Mb = 2,
-        `Peak Chr` = "1", `Peak Mb` = 2.5, check.names = FALSE), path)
-    }
-    list(status_code = status)
-  }, .package = "curl")
-  expect_error(suppressMessages(qtlBxdReference()), "denied access [(]HTTP 401[)]")
-  status <- 200L
-  value <- suppressMessages(qtlBxdReference())
-  expect_identical(value$traits$gene, "Example")
-  withr::local_envvar(GENENETWORK_TOKEN = NA)
-  expect_identical(qtlBxdReference(), value)
-  expect_equal(requests, 2L)
 })
