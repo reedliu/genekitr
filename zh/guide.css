@@ -77,6 +77,19 @@ main.content {
   padding-block-start: 1rem;
 }
 
+@supports (grid-template-rows: subgrid) {
+  .workflow-grid {
+    row-gap: 0;
+  }
+
+  .workflow-card {
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    padding-block-end: 1rem;
+  }
+}
+
 .workflow-card h3 {
   margin-block: 0 .45rem;
   padding: 0;
@@ -146,6 +159,10 @@ main pre {
 .workflow-card .example-figure figure {
   width: 100%;
   margin-block-end: 0;
+}
+
+.workflow-card .example-figure figcaption a {
+  white-space: nowrap;
 }
 
 .workflow-card .example-figure img {

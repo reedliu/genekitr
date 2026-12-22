@@ -26,58 +26,39 @@
   </clipPath>
 </defs>
 <g clip-path='url(#cpMC4wMHw0NDAuMDB8MC4wMHwzMDAuMDA=)'>
-<rect x='0.00' y='0.00' width='440.00' height='300.00' style='stroke-width: 1.36; stroke: none; fill: #FFFFFF;' />
-</g>
-<defs>
-  <clipPath id='cpNy45N3w0MjguMDR8NTAuNTl8MjU0LjM0'>
-    <rect x='7.97' y='50.59' width='420.07' height='203.74' />
-  </clipPath>
-</defs>
-<g clip-path='url(#cpNy45N3w0MjguMDR8NTAuNTl8MjU0LjM0)'>
-<line x1='66.31' y1='86.99' x2='66.31' y2='73.54' style='stroke-width: 0.85; stroke: #A6A6A6; stroke-linecap: butt;' />
-<line x1='66.31' y1='126.55' x2='66.31' y2='113.10' style='stroke-width: 0.85; stroke: #A6A6A6; stroke-linecap: butt;' />
-<line x1='66.31' y1='166.12' x2='66.31' y2='152.66' style='stroke-width: 0.85; stroke: #A6A6A6; stroke-linecap: butt;' />
-<line x1='66.31' y1='205.68' x2='66.31' y2='192.23' style='stroke-width: 0.85; stroke: #A6A6A6; stroke-linecap: butt;' />
-<line x1='66.31' y1='245.24' x2='66.31' y2='231.79' style='stroke-width: 0.85; stroke: #A6A6A6; stroke-linecap: butt;' />
-<line x1='66.31' y1='80.27' x2='186.28' y2='80.27' style='stroke-width: 2.35; stroke: #2E6171;' />
-<line x1='66.31' y1='119.83' x2='206.00' y2='119.83' style='stroke-width: 2.35; stroke: #2E6171;' />
-<line x1='66.31' y1='159.39' x2='202.26' y2='159.39' style='stroke-width: 2.35; stroke: #2E6171;' />
-<line x1='66.31' y1='198.95' x2='334.88' y2='198.95' style='stroke-width: 2.35; stroke: #2E6171;' />
-<line x1='66.31' y1='238.51' x2='349.09' y2='238.51' style='stroke-width: 2.35; stroke: #2E6171;' />
-<circle cx='186.28' cy='80.27' r='3.87' style='stroke-width: 0.90; stroke: #2E6171; fill: #2E6171;' />
-<circle cx='206.00' cy='119.83' r='3.87' style='stroke-width: 0.90; stroke: #2E6171; fill: #2E6171;' />
-<circle cx='202.26' cy='159.39' r='3.87' style='stroke-width: 0.90; stroke: #2E6171; fill: #2E6171;' />
-<circle cx='334.88' cy='198.95' r='3.87' style='stroke-width: 0.90; stroke: #2E6171; fill: #2E6171;' />
-<circle cx='349.09' cy='238.51' r='3.87' style='stroke-width: 0.90; stroke: #2E6171; fill: #2E6171;' />
-<text x='196.78' y='85.28' style='font-size: 14.00px;fill: #4D4D4D; font-family: "Arial";' textLength='57.58px' lengthAdjust='spacingAndGlyphs'>60 genes</text>
-<text x='216.50' y='124.84' style='font-size: 14.00px;fill: #4D4D4D; font-family: "Arial";' textLength='57.58px' lengthAdjust='spacingAndGlyphs'>42 genes</text>
-<text x='212.76' y='164.40' style='font-size: 14.00px;fill: #4D4D4D; font-family: "Arial";' textLength='57.58px' lengthAdjust='spacingAndGlyphs'>42 genes</text>
-<text x='345.38' y='203.96' style='font-size: 14.00px;fill: #4D4D4D; font-family: "Arial";' textLength='57.58px' lengthAdjust='spacingAndGlyphs'>20 genes</text>
-<text x='359.59' y='243.53' style='font-size: 14.00px;fill: #4D4D4D; font-family: "Arial";' textLength='57.58px' lengthAdjust='spacingAndGlyphs'>16 genes</text>
-<text x='7.97' y='68.66' style='font-size: 14.00px;fill: #1F2328; font-family: "Arial";' textLength='161.00px' lengthAdjust='spacingAndGlyphs'>chromosome organization</text>
-<text x='7.97' y='108.22' style='font-size: 14.00px;fill: #1F2328; font-family: "Arial";' textLength='145.47px' lengthAdjust='spacingAndGlyphs'>DNA metabolic process</text>
-<text x='7.97' y='147.79' style='font-size: 14.00px;fill: #1F2328; font-family: "Arial";' textLength='141.56px' lengthAdjust='spacingAndGlyphs'>chromatin organization</text>
-<text x='7.97' y='187.35' style='font-size: 14.00px;fill: #1F2328; font-family: "Arial";' textLength='96.47px' lengthAdjust='spacingAndGlyphs'>DNA replication</text>
-<text x='7.97' y='226.91' style='font-size: 14.00px;fill: #1F2328; font-family: "Arial";' textLength='155.58px' lengthAdjust='spacingAndGlyphs'>nucleosome organization</text>
-</g>
-<g clip-path='url(#cpMC4wMHw0NDAuMDB8MC4wMHwzMDAuMDA=)'>
-<polyline points='66.31,257.83 66.31,254.34 ' style='stroke-width: 1.36; stroke: #B8B8B8; stroke-linecap: butt;' />
-<polyline points='124.66,257.83 124.66,254.34 ' style='stroke-width: 1.36; stroke: #B8B8B8; stroke-linecap: butt;' />
-<polyline points='183.00,257.83 183.00,254.34 ' style='stroke-width: 1.36; stroke: #B8B8B8; stroke-linecap: butt;' />
-<polyline points='241.34,257.83 241.34,254.34 ' style='stroke-width: 1.36; stroke: #B8B8B8; stroke-linecap: butt;' />
-<polyline points='299.69,257.83 299.69,254.34 ' style='stroke-width: 1.36; stroke: #B8B8B8; stroke-linecap: butt;' />
-<polyline points='358.03,257.83 358.03,254.34 ' style='stroke-width: 1.36; stroke: #B8B8B8; stroke-linecap: butt;' />
-<text x='66.31' y='274.13' text-anchor='middle' style='font-size: 14.00px;fill: #4D4D4D; font-family: "Arial";' textLength='15.95px' lengthAdjust='spacingAndGlyphs'>1×</text>
-<text x='124.66' y='274.13' text-anchor='middle' style='font-size: 14.00px;fill: #4D4D4D; font-family: "Arial";' textLength='15.95px' lengthAdjust='spacingAndGlyphs'>2×</text>
-<text x='183.00' y='274.13' text-anchor='middle' style='font-size: 14.00px;fill: #4D4D4D; font-family: "Arial";' textLength='15.95px' lengthAdjust='spacingAndGlyphs'>3×</text>
-<text x='241.34' y='274.13' text-anchor='middle' style='font-size: 14.00px;fill: #4D4D4D; font-family: "Arial";' textLength='15.95px' lengthAdjust='spacingAndGlyphs'>4×</text>
-<text x='299.69' y='274.13' text-anchor='middle' style='font-size: 14.00px;fill: #4D4D4D; font-family: "Arial";' textLength='15.95px' lengthAdjust='spacingAndGlyphs'>5×</text>
-<text x='358.03' y='274.13' text-anchor='middle' style='font-size: 14.00px;fill: #4D4D4D; font-family: "Arial";' textLength='15.95px' lengthAdjust='spacingAndGlyphs'>6×</text>
-<text x='218.01' y='291.08' text-anchor='middle' style='font-size: 14.00px;fill: #1F2328; font-family: "Arial";' textLength='100.33px' lengthAdjust='spacingAndGlyphs'>Fold enrichment</text>
-<text x='7.97' y='37.73' style='font-size: 14.00px; font-style: italic;fill: #595959; font-family: "Arial";' textLength='94.92px' lengthAdjust='spacingAndGlyphs'>Lingula anatina</text>
-<text x='102.89' y='37.73' style='font-size: 14.00px;fill: #595959; font-family: "Symbol";' textLength='3.50px' lengthAdjust='spacingAndGlyphs'> </text>
-<text x='106.39' y='37.73' style='font-size: 14.00px;fill: #595959; font-family: "Arial";' textLength='126.02px' lengthAdjust='spacingAndGlyphs'>biological processes</text>
-<text x='7.97' y='20.15' style='font-size: 17.00px; font-weight: bold;fill: #1F2328; font-family: "Arial";' textLength='122.78px' lengthAdjust='spacingAndGlyphs'>GO enrichment</text>
+<rect x='0.00' y='0.00' width='440.00' height='300.00' style='stroke-width: 0.75; stroke: none; fill: #FFFFFF;' />
+<text x='14.00' y='25.00' style='font-size: 20.00px; font-weight: bold;fill: #202427; font-family: "Arial";' textLength='182.09px' lengthAdjust='spacingAndGlyphs'>Enriched GO terms</text>
+<text x='14.00' y='58.00' style='font-size: 16.00px;fill: #50585D; font-family: "Arial";' textLength='35.53px' lengthAdjust='spacingAndGlyphs'>Term</text>
+<text x='259.00' y='58.00' text-anchor='end' style='font-size: 16.00px;fill: #50585D; font-family: "Arial";' textLength='47.11px' lengthAdjust='spacingAndGlyphs'>Genes</text>
+<text x='274.00' y='58.00' style='font-size: 16.00px;fill: #50585D; font-family: "Arial";' textLength='114.61px' lengthAdjust='spacingAndGlyphs'>Fold enrichment</text>
+<line x1='14.00' y1='69.00' x2='426.00' y2='69.00' style='stroke-width: 0.75; stroke: #C5CACD; stroke-linecap: butt;' />
+<text x='14.00' y='96.00' style='font-size: 17.00px;fill: #202427; font-family: "Arial";' textLength='195.50px' lengthAdjust='spacingAndGlyphs'>chromosome organization</text>
+<text x='259.00' y='96.00' text-anchor='end' style='font-size: 17.00px;fill: #202427; font-family: "Arial";' textLength='18.91px' lengthAdjust='spacingAndGlyphs'>60</text>
+<rect x='274.00' y='80.50' width='60.86' height='19.00' style='stroke-width: 0.75; stroke: none; fill: #47666F;' />
+<text x='14.00' y='129.00' style='font-size: 17.00px;fill: #202427; font-family: "Arial";' textLength='176.58px' lengthAdjust='spacingAndGlyphs'>DNA metabolic process</text>
+<text x='259.00' y='129.00' text-anchor='end' style='font-size: 17.00px;fill: #202427; font-family: "Arial";' textLength='18.91px' lengthAdjust='spacingAndGlyphs'>42</text>
+<rect x='274.00' y='113.50' width='70.87' height='19.00' style='stroke-width: 0.75; stroke: none; fill: #47666F;' />
+<text x='14.00' y='162.00' style='font-size: 17.00px;fill: #202427; font-family: "Arial";' textLength='171.89px' lengthAdjust='spacingAndGlyphs'>chromatin organization</text>
+<text x='259.00' y='162.00' text-anchor='end' style='font-size: 17.00px;fill: #202427; font-family: "Arial";' textLength='18.91px' lengthAdjust='spacingAndGlyphs'>42</text>
+<rect x='274.00' y='146.50' width='68.97' height='19.00' style='stroke-width: 0.75; stroke: none; fill: #47666F;' />
+<text x='14.00' y='195.00' style='font-size: 17.00px; font-weight: bold;fill: #A5522A; font-family: "Arial";' textLength='126.80px' lengthAdjust='spacingAndGlyphs'>DNA replication</text>
+<text x='259.00' y='195.00' text-anchor='end' style='font-size: 17.00px; font-weight: bold;fill: #A5522A; font-family: "Arial";' textLength='18.91px' lengthAdjust='spacingAndGlyphs'>20</text>
+<rect x='274.00' y='179.50' width='136.25' height='19.00' style='stroke-width: 0.75; stroke: none; fill: #A5522A;' />
+<text x='405.25' y='194.80' text-anchor='end' style='font-size: 16.00px; font-weight: bold;fill: #FFFFFF; font-family: "Arial";' textLength='31.55px' lengthAdjust='spacingAndGlyphs'>5.6×</text>
+<text x='14.00' y='228.00' style='font-size: 17.00px;fill: #202427; font-family: "Arial";' textLength='188.92px' lengthAdjust='spacingAndGlyphs'>nucleosome organization</text>
+<text x='259.00' y='228.00' text-anchor='end' style='font-size: 17.00px;fill: #202427; font-family: "Arial";' textLength='18.91px' lengthAdjust='spacingAndGlyphs'>16</text>
+<rect x='274.00' y='212.50' width='143.46' height='19.00' style='stroke-width: 0.75; stroke: none; fill: #47666F;' />
+<line x1='274.00' y1='75.00' x2='274.00' y2='246.00' style='stroke-width: 0.97; stroke: #202427; stroke-linecap: butt;' />
+<line x1='274.00' y1='241.00' x2='422.00' y2='241.00' style='stroke-width: 0.75; stroke: #202427; stroke-linecap: butt;' />
+<line x1='274.00' y1='241.00' x2='274.00' y2='246.00' style='stroke-width: 0.75; stroke: #202427; stroke-linecap: butt;' />
+<text x='274.00' y='262.00' text-anchor='middle' style='font-size: 16.00px;fill: #50585D; font-family: "Arial";' textLength='18.22px' lengthAdjust='spacingAndGlyphs'>1×</text>
+<line x1='303.60' y1='241.00' x2='303.60' y2='246.00' style='stroke-width: 0.75; stroke: #202427; stroke-linecap: butt;' />
+<text x='303.60' y='262.00' text-anchor='middle' style='font-size: 16.00px;fill: #50585D; font-family: "Arial";' textLength='18.22px' lengthAdjust='spacingAndGlyphs'>2×</text>
+<line x1='362.80' y1='241.00' x2='362.80' y2='246.00' style='stroke-width: 0.75; stroke: #202427; stroke-linecap: butt;' />
+<text x='362.80' y='262.00' text-anchor='middle' style='font-size: 16.00px;fill: #50585D; font-family: "Arial";' textLength='18.22px' lengthAdjust='spacingAndGlyphs'>4×</text>
+<line x1='422.00' y1='241.00' x2='422.00' y2='246.00' style='stroke-width: 0.75; stroke: #202427; stroke-linecap: butt;' />
+<text x='422.00' y='262.00' text-anchor='middle' style='font-size: 16.00px;fill: #50585D; font-family: "Arial";' textLength='18.22px' lengthAdjust='spacingAndGlyphs'>6×</text>
+<text x='14.00' y='289.00' style='font-size: 16.00px;fill: #50585D; font-family: "Arial";' textLength='225.22px' lengthAdjust='spacingAndGlyphs'>Bars start at 1× (no enrichment)</text>
 </g>
 </g>
 </svg>

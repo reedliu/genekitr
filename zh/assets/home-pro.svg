@@ -26,56 +26,54 @@
   </clipPath>
 </defs>
 <g clip-path='url(#cpMC4wMHw0NDAuMDB8MC4wMHwzMDAuMDA=)'>
-<rect x='0.00' y='0.00' width='440.00' height='300.00' style='stroke-width: 1.36; stroke: none; fill: #FFFFFF;' />
-<polyline points='98.07,250.71 98.07,57.86 ' style='stroke-width: 0.64; stroke: #E5E5E5; stroke-linecap: butt;' />
-<polyline points='163.95,250.71 163.95,57.86 ' style='stroke-width: 0.64; stroke: #E5E5E5; stroke-linecap: butt;' />
-<polyline points='229.83,250.71 229.83,57.86 ' style='stroke-width: 0.64; stroke: #E5E5E5; stroke-linecap: butt;' />
-<polyline points='295.72,250.71 295.72,57.86 ' style='stroke-width: 0.64; stroke: #E5E5E5; stroke-linecap: butt;' />
-<line x1='98.07' y1='250.71' x2='98.07' y2='57.86' style='stroke-width: 0.85; stroke: #737373; stroke-linecap: butt;' />
-<line x1='165.97' y1='86.20' x2='181.87' y2='86.20' style='stroke-width: 1.49; stroke: #2E6171; stroke-linecap: butt;' />
-<line x1='185.70' y1='131.89' x2='271.15' y2='131.89' style='stroke-width: 1.49; stroke: #2E6171; stroke-linecap: butt;' />
-<line x1='151.32' y1='177.59' x2='313.72' y2='177.59' style='stroke-width: 1.49; stroke: #2E6171; stroke-linecap: butt;' />
-<line x1='95.81' y1='223.29' x2='234.98' y2='223.29' style='stroke-width: 1.49; stroke: #2E6171; stroke-linecap: butt;' />
-<circle cx='173.92' cy='86.20' r='3.23' style='stroke-width: 0.90; stroke: #2E6171; fill: #2E6171;' />
-<circle cx='228.43' cy='131.89' r='3.23' style='stroke-width: 0.90; stroke: #2E6171; fill: #2E6171;' />
-<circle cx='232.52' cy='177.59' r='3.23' style='stroke-width: 0.90; stroke: #2E6171; fill: #2E6171;' />
-<circle cx='165.39' cy='223.29' r='3.23' style='stroke-width: 0.90; stroke: #2E6171; fill: #2E6171;' />
-<text x='322.44' y='84.69' style='font-size: 14.00px;fill: #1F2328; font-family: "Arial";' textLength='93.28px' lengthAdjust='spacingAndGlyphs'>  0.230 ± 0.024</text>
-<text x='322.44' y='130.39' style='font-size: 14.00px;fill: #1F2328; font-family: "Arial";' textLength='93.28px' lengthAdjust='spacingAndGlyphs'>  0.396 ± 0.130</text>
-<text x='322.44' y='176.09' style='font-size: 14.00px;fill: #1F2328; font-family: "Arial";' textLength='93.28px' lengthAdjust='spacingAndGlyphs'>  0.408 ± 0.247</text>
-<text x='322.44' y='221.79' style='font-size: 14.00px;fill: #1F2328; font-family: "Arial";' textLength='92.25px' lengthAdjust='spacingAndGlyphs'>  0.204 ± 0.211</text>
-<text x='322.44' y='97.72' style='font-size: 14.00px;fill: #666666; font-family: "Arial";' textLength='95.47px' lengthAdjust='spacingAndGlyphs'>  Adj. P 7.1e-15</text>
-<text x='322.44' y='143.42' style='font-size: 14.00px;fill: #666666; font-family: "Arial";' textLength='83.03px' lengthAdjust='spacingAndGlyphs'>  Adj. P 0.016</text>
-<text x='322.44' y='189.12' style='font-size: 14.00px;fill: #666666; font-family: "Arial";' textLength='83.03px' lengthAdjust='spacingAndGlyphs'>  Adj. P 0.354</text>
-<text x='322.44' y='234.82' style='font-size: 14.00px;fill: #666666; font-family: "Arial";' textLength='83.03px' lengthAdjust='spacingAndGlyphs'>  Adj. P 0.585</text>
-<text x='322.44' y='62.88' style='font-size: 14.00px; font-weight: bold;fill: #1F2328; font-family: "Arial";' textLength='80.81px' lengthAdjust='spacingAndGlyphs'>  Effect ± SE</text>
-<text x='7.97' y='220.32' style='font-size: 14.00px;fill: #1F2328; font-family: "Arial";' textLength='68.48px' lengthAdjust='spacingAndGlyphs'>GSE79973</text>
-<text x='7.97' y='236.28' style='font-size: 14.00px;fill: #1F2328; font-family: "Arial";' textLength='49.78px' lengthAdjust='spacingAndGlyphs'>10 pairs</text>
-<text x='7.97' y='174.62' style='font-size: 14.00px;fill: #1F2328; font-family: "Arial";' textLength='68.48px' lengthAdjust='spacingAndGlyphs'>GSE19826</text>
-<text x='7.97' y='190.58' style='font-size: 14.00px;fill: #1F2328; font-family: "Arial";' textLength='49.78px' lengthAdjust='spacingAndGlyphs'>12 pairs</text>
-<text x='7.97' y='128.93' style='font-size: 14.00px;fill: #1F2328; font-family: "Arial";' textLength='67.45px' lengthAdjust='spacingAndGlyphs'>GSE13911</text>
-<text x='7.97' y='144.89' style='font-size: 14.00px;fill: #1F2328; font-family: "Arial";' textLength='49.78px' lengthAdjust='spacingAndGlyphs'>31 pairs</text>
-<text x='7.97' y='83.23' style='font-size: 14.00px;fill: #1F2328; font-family: "Arial";' textLength='68.48px' lengthAdjust='spacingAndGlyphs'>GSE66229</text>
-<text x='7.97' y='99.19' style='font-size: 14.00px;fill: #1F2328; font-family: "Arial";' textLength='49.78px' lengthAdjust='spacingAndGlyphs'>98 pairs</text>
-<text x='98.07' y='267.01' text-anchor='middle' style='font-size: 14.00px;fill: #1F2328; font-family: "Arial";' textLength='19.45px' lengthAdjust='spacingAndGlyphs'>0.0</text>
-<text x='163.95' y='267.01' text-anchor='middle' style='font-size: 14.00px;fill: #1F2328; font-family: "Arial";' textLength='19.45px' lengthAdjust='spacingAndGlyphs'>0.2</text>
-<text x='229.83' y='267.01' text-anchor='middle' style='font-size: 14.00px;fill: #1F2328; font-family: "Arial";' textLength='19.45px' lengthAdjust='spacingAndGlyphs'>0.4</text>
-<text x='295.72' y='267.01' text-anchor='middle' style='font-size: 14.00px;fill: #1F2328; font-family: "Arial";' textLength='19.45px' lengthAdjust='spacingAndGlyphs'>0.6</text>
-<text x='93.83' y='286.12' style='font-size: 14.00px;fill: #1F2328; font-family: "Arial";' textLength='3.11px' lengthAdjust='spacingAndGlyphs'>l</text>
-<text x='96.94' y='286.12' style='font-size: 14.00px;fill: #1F2328; font-family: "Arial";' textLength='7.78px' lengthAdjust='spacingAndGlyphs'>o</text>
-<text x='104.72' y='286.12' style='font-size: 14.00px;fill: #1F2328; font-family: "Arial";' textLength='7.78px' lengthAdjust='spacingAndGlyphs'>g</text>
-<text x='112.50' y='289.09' style='font-size: 9.80px;fill: #1F2328; font-family: "Arial";' textLength='5.45px' lengthAdjust='spacingAndGlyphs'>2</text>
-<text x='117.95' y='286.12' style='font-size: 14.00px;fill: #1F2328; font-family: "Symbol";' textLength='3.50px' lengthAdjust='spacingAndGlyphs'> </text>
-<text x='121.45' y='286.12' style='font-size: 14.00px;fill: #1F2328; font-family: "Arial";' textLength='189.89px' lengthAdjust='spacingAndGlyphs'>difference (tumor − non-tumor)</text>
-<text x='7.97' y='40.97' style='font-size: 14.00px;fill: #595959; font-family: "Arial";' textLength='215.45px' lengthAdjust='spacingAndGlyphs'>Paired tumor and non-tumor tissue</text>
-<text x='7.97' y='20.19' style='font-size: 17.00px; font-weight: bold; font-style: italic;fill: #1F2328; font-family: "Arial";' textLength='12.28px' lengthAdjust='spacingAndGlyphs'>U</text>
-<text x='22.07' y='20.19' style='font-size: 17.00px; font-weight: bold; font-style: italic;fill: #1F2328; font-family: "Arial";' textLength='12.28px' lengthAdjust='spacingAndGlyphs'>A</text>
-<text x='36.17' y='20.19' style='font-size: 17.00px; font-weight: bold; font-style: italic;fill: #1F2328; font-family: "Arial";' textLength='11.34px' lengthAdjust='spacingAndGlyphs'>P</text>
-<text x='49.34' y='20.19' style='font-size: 17.00px;fill: #1F2328; font-family: "Arial";' textLength='9.45px' lengthAdjust='spacingAndGlyphs'>1</text>
-<text x='58.79' y='20.19' style='font-size: 17.00px; font-weight: bold; font-style: italic;fill: #1F2328; font-family: "Arial";' textLength='10.39px' lengthAdjust='spacingAndGlyphs'>L</text>
-<text x='71.00' y='20.19' style='font-size: 17.00px;fill: #1F2328; font-family: "Arial";' textLength='9.45px' lengthAdjust='spacingAndGlyphs'>1</text>
-<text x='80.46' y='20.19' style='font-size: 17.00px;fill: #1F2328; font-family: "Symbol";' textLength='4.25px' lengthAdjust='spacingAndGlyphs'> </text>
-<text x='84.70' y='20.19' style='font-size: 17.00px; font-weight: bold;fill: #1F2328; font-family: "Arial";' textLength='156.80px' lengthAdjust='spacingAndGlyphs'>in stomach cohorts</text>
+<rect x='0.00' y='0.00' width='440.00' height='300.00' style='stroke-width: 0.75; stroke: none; fill: #FFFFFF;' />
+<text x='14.00' y='25.00' style='font-size: 20.00px; font-weight: bold; font-style: italic;fill: #202427; font-family: "Arial";' textLength='76.62px' lengthAdjust='spacingAndGlyphs'>UAP1L1</text>
+<text x='90.63' y='25.00' style='font-size: 20.00px; font-weight: bold;fill: #202427; font-family: "Arial";' textLength='236.48px' lengthAdjust='spacingAndGlyphs'> across stomach cohorts</text>
+<text x='14.00' y='58.00' style='font-size: 16.00px;fill: #50585D; font-family: "Arial";' textLength='47.98px' lengthAdjust='spacingAndGlyphs'>Cohort</text>
+<text x='153.00' y='58.00' text-anchor='end' style='font-size: 16.00px;fill: #50585D; font-family: "Arial";' textLength='36.42px' lengthAdjust='spacingAndGlyphs'>Pairs</text>
+<text x='376.69' y='58.00' style='font-size: 16.00px;fill: #50585D; font-family: "Arial";' textLength='21.33px' lengthAdjust='spacingAndGlyphs'>log</text>
+<text x='398.02' y='61.00' style='font-size: 12.00px;fill: #50585D; font-family: "Arial";' textLength='6.67px' lengthAdjust='spacingAndGlyphs'>2</text>
+<text x='404.69' y='58.00' style='font-size: 16.00px;fill: #50585D; font-family: "Arial";' textLength='21.31px' lengthAdjust='spacingAndGlyphs'>FC</text>
+<line x1='14.00' y1='69.00' x2='426.00' y2='69.00' style='stroke-width: 0.75; stroke: #C5CACD; stroke-linecap: butt;' />
+<line x1='185.69' y1='76.00' x2='185.69' y2='241.00' style='stroke-width: 0.82; stroke: #202427; stroke-dasharray: 4.40,4.40; stroke-linecap: butt;' />
+<text x='14.00' y='96.00' style='font-size: 17.00px;fill: #202427; font-family: "Arial";' textLength='83.14px' lengthAdjust='spacingAndGlyphs'>GSE66229</text>
+<text x='153.00' y='96.00' text-anchor='end' style='font-size: 17.00px;fill: #202427; font-family: "Arial";' textLength='18.91px' lengthAdjust='spacingAndGlyphs'>98</text>
+<line x1='237.44' y1='90.00' x2='249.55' y2='90.00' style='stroke-width: 1.65; stroke: #47666F; stroke-linecap: butt;' />
+<line x1='237.44' y1='83.50' x2='237.44' y2='96.50' style='stroke-width: 1.20; stroke: #47666F; stroke-linecap: butt;' />
+<line x1='249.55' y1='83.50' x2='249.55' y2='96.50' style='stroke-width: 1.20; stroke: #47666F; stroke-linecap: butt;' />
+<circle cx='243.50' cy='90.00' r='5.20' style='stroke-width: 0.37; stroke: #47666F; fill: #47666F;' />
+<text x='426.00' y='96.00' text-anchor='end' style='font-size: 17.00px;fill: #202427; font-family: "Arial";' textLength='43.00px' lengthAdjust='spacingAndGlyphs'>+0.23</text>
+<text x='14.00' y='136.00' style='font-size: 17.00px;fill: #202427; font-family: "Arial";' textLength='81.88px' lengthAdjust='spacingAndGlyphs'>GSE13911</text>
+<text x='153.00' y='136.00' text-anchor='end' style='font-size: 17.00px;fill: #202427; font-family: "Arial";' textLength='18.91px' lengthAdjust='spacingAndGlyphs'>31</text>
+<line x1='252.47' y1='130.00' x2='317.59' y2='130.00' style='stroke-width: 1.65; stroke: #47666F; stroke-linecap: butt;' />
+<line x1='252.47' y1='123.50' x2='252.47' y2='136.50' style='stroke-width: 1.20; stroke: #47666F; stroke-linecap: butt;' />
+<line x1='317.59' y1='123.50' x2='317.59' y2='136.50' style='stroke-width: 1.20; stroke: #47666F; stroke-linecap: butt;' />
+<circle cx='285.03' cy='130.00' r='5.20' style='stroke-width: 0.37; stroke: #47666F; fill: #47666F;' />
+<text x='426.00' y='136.00' text-anchor='end' style='font-size: 17.00px;fill: #202427; font-family: "Arial";' textLength='43.00px' lengthAdjust='spacingAndGlyphs'>+0.40</text>
+<text x='14.00' y='176.00' style='font-size: 17.00px;fill: #202427; font-family: "Arial";' textLength='83.14px' lengthAdjust='spacingAndGlyphs'>GSE19826</text>
+<text x='153.00' y='176.00' text-anchor='end' style='font-size: 17.00px;fill: #202427; font-family: "Arial";' textLength='18.91px' lengthAdjust='spacingAndGlyphs'>12</text>
+<line x1='226.27' y1='170.00' x2='350.04' y2='170.00' style='stroke-width: 1.65; stroke: #47666F; stroke-linecap: butt;' />
+<line x1='226.27' y1='163.50' x2='226.27' y2='176.50' style='stroke-width: 1.20; stroke: #47666F; stroke-linecap: butt;' />
+<line x1='350.04' y1='163.50' x2='350.04' y2='176.50' style='stroke-width: 1.20; stroke: #47666F; stroke-linecap: butt;' />
+<circle cx='288.15' cy='170.00' r='5.20' style='stroke-width: 0.37; stroke: #47666F; fill: #47666F;' />
+<text x='426.00' y='176.00' text-anchor='end' style='font-size: 17.00px;fill: #202427; font-family: "Arial";' textLength='43.00px' lengthAdjust='spacingAndGlyphs'>+0.41</text>
+<text x='14.00' y='216.00' style='font-size: 17.00px;fill: #202427; font-family: "Arial";' textLength='83.14px' lengthAdjust='spacingAndGlyphs'>GSE79973</text>
+<text x='153.00' y='216.00' text-anchor='end' style='font-size: 17.00px;fill: #202427; font-family: "Arial";' textLength='18.91px' lengthAdjust='spacingAndGlyphs'>10</text>
+<line x1='183.96' y1='210.00' x2='290.02' y2='210.00' style='stroke-width: 1.65; stroke: #47666F; stroke-linecap: butt;' />
+<line x1='183.96' y1='203.50' x2='183.96' y2='216.50' style='stroke-width: 1.20; stroke: #47666F; stroke-linecap: butt;' />
+<line x1='290.02' y1='203.50' x2='290.02' y2='216.50' style='stroke-width: 1.20; stroke: #47666F; stroke-linecap: butt;' />
+<circle cx='236.99' cy='210.00' r='5.20' style='stroke-width: 0.37; stroke: #47666F; fill: #47666F;' />
+<text x='426.00' y='216.00' text-anchor='end' style='font-size: 17.00px;fill: #202427; font-family: "Arial";' textLength='43.00px' lengthAdjust='spacingAndGlyphs'>+0.20</text>
+<line x1='174.00' y1='241.00' x2='360.00' y2='241.00' style='stroke-width: 0.75; stroke: #202427; stroke-linecap: butt;' />
+<line x1='185.69' y1='241.00' x2='185.69' y2='246.00' style='stroke-width: 0.75; stroke: #202427; stroke-linecap: butt;' />
+<text x='185.69' y='262.00' text-anchor='middle' style='font-size: 16.00px;fill: #50585D; font-family: "Arial";' textLength='8.89px' lengthAdjust='spacingAndGlyphs'>0</text>
+<line x1='235.90' y1='241.00' x2='235.90' y2='246.00' style='stroke-width: 0.75; stroke: #202427; stroke-linecap: butt;' />
+<text x='235.90' y='262.00' text-anchor='middle' style='font-size: 16.00px;fill: #50585D; font-family: "Arial";' textLength='31.55px' lengthAdjust='spacingAndGlyphs'>+0.2</text>
+<line x1='286.11' y1='241.00' x2='286.11' y2='246.00' style='stroke-width: 0.75; stroke: #202427; stroke-linecap: butt;' />
+<text x='286.11' y='262.00' text-anchor='middle' style='font-size: 16.00px;fill: #50585D; font-family: "Arial";' textLength='31.55px' lengthAdjust='spacingAndGlyphs'>+0.4</text>
+<line x1='336.31' y1='241.00' x2='336.31' y2='246.00' style='stroke-width: 0.75; stroke: #202427; stroke-linecap: butt;' />
+<text x='336.31' y='262.00' text-anchor='middle' style='font-size: 16.00px;fill: #50585D; font-family: "Arial";' textLength='31.55px' lengthAdjust='spacingAndGlyphs'>+0.6</text>
+<text x='14.00' y='289.00' style='font-size: 16.00px;fill: #50585D; font-family: "Arial";' textLength='297.34px' lengthAdjust='spacingAndGlyphs'>Tumor − non-tumor; whiskers show ±1 SE</text>
 </g>
 </g>
 </svg>
