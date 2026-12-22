@@ -515,6 +515,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <p>图使用 2026-12-12 版本。每格为原研究估计的差值，星号表示差值非零且研究内 BH 校正 P 小于 0.05。样本量按配对设计报告。每项研究对一条输入最多贡献一次，重复 ID 保留原输入行号。FAKEID 是故意设置的阴性对照。</p>
 <p>先读方向再读排名。INHBA 在三项研究中显著升高，GKN1 在三项研究中显著下降，两者并列第一。UAP1L1 在两项研究中显著升高，另两项均为正值但超出显著阈值。纳入排名要求至少两个同方向的显著结果，而且没有方向相反的显著结果。相同支持数并列。无排名时检查覆盖和方向。研究样本量影响统计功效，也需考虑不同研究可能包含相同患者。</p>
+<blockquote class="blockquote">
+<p><strong>方向、精度和显著性分开读。</strong> 想象四位同学各量一次桌子的宽度，都说比一米宽，但有人的尺子刻度更粗。<a href="./index.html#pro">首页的四队列图</a>里，点告诉你差值往哪走，横线画出点两侧各一个标准误。线越长，估计越不精确。本页图上的星号则看校正 P 值。</p>
+</blockquote>
 <section id="would-the-conclusion-change-without-one-study" class="level2">
 <h2 class="anchored" data-anchor-id="would-the-conclusion-change-without-one-study">去掉一项研究后结论会变吗？</h2>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">genPrioritize</span>(ids, <span class="st">"stomach"</span>, <span class="at">exclude =</span> <span class="st">"GSE66229"</span>)</span>

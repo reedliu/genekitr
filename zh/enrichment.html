@@ -535,6 +535,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
+<blockquote class="blockquote">
+<p><strong>该选 ORA 还是 GSEA？</strong> ORA 像拿着入选名单数同队的人，问某条通路的基因入选得多不多。GSEA 像看整张排行榜，问同一条通路的基因是否扎堆在榜首或榜尾。手头是一份筛选后的名单，先看 ORA；有全部基因的带方向排名，就可以试 GSEA。</p>
+</blockquote>
 <p>新开 R 会话做一次 ORA 时，四组 Reactome 输入上，Genekitr 2.0.0 从加载包到第一张结果表的速度是 clusterProfiler 的 4.6–4.7 倍。包已加载时，<code>enricher()</code> 的首次调用更快。另一次共享背景的测试中，Genekitr 2.0.0 完成 12 组用时 119.0 毫秒，<code>compareCluster()</code> 为 354.5 毫秒。两种工具在 3,177 条 ORA 上的原始 P 值、BH 校正 P 值和命中基因一致。 <a href="./benchmarks.html#single-call-ora-across-studies">跨队列用时与结果核对</a> · <a href="./benchmarks.html#repeated-ora">共享背景评测</a></p>
 <p>核对物种与 ID 体系，并记录 <a href="https://github.com/reedliu/geneset">geneset</a> 提供的注释版本。ORA 应传入所有参与检验的基因，从 <code>attr(ora, "enrichment_provenance")</code> 查看实际有注释的背景。GSEA 排序前检查重复与无法匹配的 ID。 <a href="./input-diagnostics.html">输入诊断与单细胞示例</a></p>
 <section id="simplify-ora-and-gsea-results" class="level2">
@@ -575,6 +578,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tbody>
 </table>
 <p>代表条目保留自身的统计量，归组保留各条目的原始富集 P 值。不同 <code>Cluster</code> 分开处理，正、负和零 NES 分别归组。比较阈值时从原始结果重新开始。</p>
+<blockquote class="blockquote">
+<p><strong>去冗余像整理书架。</strong> 把主题相近的书放在一格，挑一本写在标签上。想看某一本，还是可以取出来翻。这里的标签就是代表 GO 条目，用 <code>viewGO()</code> 可以查回成员原来的 P 值和命中基因。</p>
+</blockquote>
 <p><strong>GO</strong> 在同一本体内用 Resnik 相似度（默认阈值 0.3），需要物种注释包提供注释计数。物种缺少对应包时，可使用下文的 <a href="#go-analysis-without-a-species-orgdb">Wang 流程</a>。</p>
 <p><strong>KEGG、Reactome 与自定义集合</strong>的完整成员及观测命中都要达到 Jaccard 阈值（默认 0.5），并至少有三个共同命中。结果表缺少完整成员时，用 <code>simplifyEnrich(tab, geneset = "original.gmt")</code> 提供相同版本、相同 ID 类型的基因集。</p>
 </section>

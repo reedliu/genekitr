@@ -574,6 +574,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="from-a-single-cell-de-table-to-pathway-evidence" class="level2">
 <h2 class="anchored" data-anchor-id="from-a-single-cell-de-table-to-pathway-evidence">从单细胞差异表追到通路证据</h2>
 <p>将 <code>cellDE()</code> 的完整结果传给 <code>cellEnrich(de, gs)</code> 运行 ORA，或指定 <code>method = "GSEA"</code>。流程会检查各组的覆盖计数与行数。<code>prepareGSEA(de)</code> 读取标准的带符号 <code>stat</code> 列。 <a href="./benchmarks.html#single-cell-pseudobulk">edgeR、limma-voom 和 DESeq2 评测</a></p>
+<blockquote class="blockquote">
+<p><strong>为什么先做伪批量？</strong> 同一个人拍了一百张照片，研究里仍然只有一位供体。单细胞也是如此。先把同一样本中同一细胞类型的计数合起来，再按样本做比较。实验有配对时，也把配对关系留在分析里。</p>
+</blockquote>
 <p>每个细胞类型和对比组提供所有参加检验的基因，每个基因一行。各组有独立的有效背景。导入的结果先确认检验范围，再设置 <code>scope = "all_tested"</code>。Seurat 表需保留显著阈值上下的基因，Scanpy 导出的 GSEA 输入应保留带方向的检验统计量。记下上游筛选。</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>ref <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">gene_id =</span> letters[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>], <span class="at">symbol =</span> LETTERS[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>],</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>                  <span class="at">alias =</span> <span class="fu">c</span>(<span class="st">"OLD_A"</span>, <span class="st">"SHARED"</span>, <span class="st">"SHARED"</span>, <span class="st">""</span>, <span class="st">""</span>))</span>
@@ -600,6 +603,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="compare-gsea-plots-across-groups" class="level2">
 <h2 class="anchored" data-anchor-id="compare-gsea-plots-across-groups">比较分组 GSEA 图</h2>
 <p>将 <code>compareGSEA()</code> 的结果命名为 <code>fit</code>，可显示多个通路的 NES，或回查某个通路的核心富集基因。两种图都读取已保存的统计结果。灰格代表该检验无可用结果，NES 图中的圆点标记在记录的多重校正设置下显著的结果。</p>
+<blockquote class="blockquote">
+<p><strong>NES 的正负怎么读？</strong> 把基因排名想成一条从左到右的队伍。正值表示这条通路的成员更集中在队伍前面，负值表示更集中在后面。标准化后，在同一套设置下更容易比较富集信号的强弱；判断证据够不够，还要看校正 P 值。</p>
+</blockquote>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">plotGSEACompare</span>(fit)</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>term <span class="ot">&lt;-</span> fit<span class="sc">$</span>leading_edge<span class="sc">$</span>term_id[<span class="dv">1</span>L]</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>edge <span class="ot">&lt;-</span> <span class="fu">plotGSEACompare</span>(fit, <span class="at">terms =</span> term, <span class="at">type =</span> <span class="st">"leading_edge"</span>)</span>
