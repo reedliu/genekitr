@@ -97,3 +97,44 @@ plot_go_recall <- function(data) {
       plot.margin        = margin(10, 16, 8, 10)
     )
 }
+
+# Paired-dot design by Claude, drawn directly from release and comparator medians.
+plot_ora_startup <- function(data) {
+  tools <- c("Genekitr 2.0.0", "clusterProfiler 4.22.1")
+  panel <- function(release, enricher, title, unit) {
+    studies <- factor(data$label, levels = rev(data$label))
+    points <- data.frame(
+      study = rep(studies, 2L),
+      tool = factor(rep(tools, each = nrow(data)), levels = tools),
+      time = c(release, enricher)
+    )
+    breaks <- pretty(c(0, points$time), n = 4L)
+    ggplot(points, aes(x = time, y = study)) +
+      geom_segment(
+        data = data.frame(study = studies, release, enricher),
+        aes(x = release, xend = enricher, y = study, yend = study),
+        inherit.aes = FALSE, colour = "grey76", linewidth = 0.75
+      ) +
+      geom_point(aes(colour = tool, shape = tool), size = 3.8) +
+      scale_colour_manual(values = c("#1B5E66", "#B4553A"), name = NULL) +
+      scale_shape_manual(values = c(16, 15), name = NULL) +
+      scale_x_continuous(breaks = breaks, limits = c(0, max(breaks)),
+                         expand = expansion(mult = c(0, .04))) +
+      scale_y_discrete(expand = expansion(add = .55)) +
+      labs(title = title, x = unit, y = NULL) +
+      theme_minimal(base_size = 16) +
+      theme(panel.grid.major.y = element_blank(), panel.grid.minor = element_blank(),
+            panel.grid.major.x = element_line(colour = "grey89", linewidth = .35),
+            axis.line.y = element_line(colour = "grey35", linewidth = .4),
+            axis.text.y = element_text(colour = "grey15"),
+            plot.title = element_text(face = "bold", size = 17, margin = margin(b = 7)),
+            plot.title.position = "plot")
+  }
+  total <- panel(data$release_total_ms / 1000, data$enricher_total_ms / 1000,
+                 "From package loading to first ORA result", "Elapsed time (seconds)")
+  first <- panel(data$release_first_ms, data$enricher_first_ms,
+                 "First call after package loading", "Elapsed time (milliseconds)")
+  patchwork::wrap_plots(total, first, ncol = 1, guides = "collect") &
+    theme(legend.position = "top", legend.justification = "left",
+          legend.text = element_text(size = 15))
+}

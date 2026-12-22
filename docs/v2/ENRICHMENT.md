@@ -2,13 +2,15 @@
 
 The [Quick start](../../README.md#quick-start) runs a small offline ORA. For your own data, choose the workflow that matches the input.
 
-See the Genekitr 2.0.0 benchmarks for [ORA compute time](BENCHMARKS.md#ora-compute-time), [GSEA compute time](BENCHMARKS.md#gsea-compute-time), and [result agreement](BENCHMARKS.md#result-agreement) against clusterProfiler and direct fgsea. See the [optimization preview](BENCHMARKS.md#enrichment-optimization-preview) for grouped ORA and multiprocess GSEA development measurements.
+See the benchmarks for [GSEA compute time](BENCHMARKS.md#gsea-compute-time) and [result agreement](BENCHMARKS.md#result-agreement).
 
 | Input | Analysis | Inspect and export |
 | --- | --- | --- |
 | Selected genes and all genes eligible for selection | `genORA(hits, gs, universe = tested)` | `plotEnrich(ora, plot_type = "dot")`, `exportXlsx(ora)` |
 | A named numeric statistic with one value per gene | `genGSEA(ranks, gs)` | `fit$gsea_df`, `plotGSEA(fit)`, `exportXlsx(fit)` |
 | Several groups or contrasts | `compareORA()` or `compareGSEA()` | `exportEnrich()` for a replayable analysis bundle |
+
+For single ORA in a new R session, Genekitr 2.0.0 took about one fifth to one quarter of clusterProfiler's time from package loading to the first result on four Reactome inputs. After package loading, `enricher()` had the shorter first call. In a separate shared-background test, Genekitr 2.0.0 processed 12 groups in 119.0 ms and `compareCluster()` took 354.5 ms. The ORA comparison matched raw P values, BH-adjusted P values and hit membership across 3,177 terms. [Cross-study timing and agreement](BENCHMARKS.md#single-call-ora-across-studies) · [Shared-background benchmark](BENCHMARKS.md#repeated-ora)
 
 Use gene-set members from the same organism and the correct ID namespace. Record the annotation release supplied by the [geneset package](https://github.com/reedliu/geneset). For ORA, pass all tested genes and inspect the effective annotated background in `attr(ora, "enrichment_provenance")`. For GSEA, inspect duplicate and unmatched IDs before ranking. See [input diagnostics](INPUT_DIAGNOSTICS.md) for audited mappings, group comparisons and single-cell examples.
 

@@ -1,0 +1,106 @@
+phase,metric,workload,study,validation,method,paired_processes,median_ms,enricher_ms,ratio,lower95,upper95,faster_processes,stable_lead
+cold,first_ms,crowell_neuron,EH3297,sequencing holdout,candidate,6,71.5,23.0,3.1304,3.0435,3.1561,0,False
+cold,first_ms,crowell_neuron,EH3297,sequencing holdout,enricher,6,23.0,23.0,1.0,1.0,1.0,0,False
+cold,first_ms,crowell_neuron,EH3297,sequencing holdout,release,6,120.0,23.0,5.2609,5.1087,5.3547,0,False
+cold,first_ms,hiris_reactome,GSE306664,sequencing holdout,candidate,6,89.0,22.5,3.9545,3.8731,4.0009,0,False
+cold,first_ms,hiris_reactome,GSE306664,sequencing holdout,enricher,6,22.5,22.5,1.0,1.0,1.0,0,False
+cold,first_ms,hiris_reactome,GSE306664,sequencing holdout,release,6,134.5,22.5,5.9545,5.7292,6.0227,0,False
+cold,first_ms,kang_reactome,GSE96583,sequencing holdout,candidate,6,88.5,23.0,3.8696,3.8043,4.0227,0,False
+cold,first_ms,kang_reactome,GSE96583,sequencing holdout,enricher,6,23.0,23.0,1.0,1.0,1.0,0,False
+cold,first_ms,kang_reactome,GSE96583,sequencing holdout,release,6,132.0,23.0,5.8261,5.6957,5.9773,0,False
+cold,first_ms,legacy_reactome,Genekitr geneList,development,candidate,6,89.0,37.5,2.3649,2.3421,2.6112,0,False
+cold,first_ms,legacy_reactome,Genekitr geneList,development,enricher,6,37.5,37.5,1.0,1.0,1.0,0,False
+cold,first_ms,legacy_reactome,Genekitr geneList,development,release,6,143.5,37.5,3.8265,3.7607,4.017,0,False
+cold,first_ms,trevino_opc_reactome,GSE162170,development study,candidate,6,93.5,35.0,2.6857,2.4397,2.7611,0,False
+cold,first_ms,trevino_opc_reactome,GSE162170,development study,enricher,6,35.0,35.0,1.0,1.0,1.0,0,False
+cold,first_ms,trevino_opc_reactome,GSE162170,development study,release,6,143.5,35.0,4.0714,3.7788,4.254,0,False
+cold,load_ms,crowell_neuron,EH3297,sequencing holdout,candidate,6,259.5,1755.5,0.1473,0.145,0.1483,6,True
+cold,load_ms,crowell_neuron,EH3297,sequencing holdout,enricher,6,1755.5,1755.5,1.0,1.0,1.0,0,False
+cold,load_ms,crowell_neuron,EH3297,sequencing holdout,release,6,259.0,1755.5,0.1463,0.1451,0.15,6,True
+cold,load_ms,hiris_reactome,GSE306664,sequencing holdout,candidate,6,260.5,1776.5,0.1473,0.1452,0.1498,6,True
+cold,load_ms,hiris_reactome,GSE306664,sequencing holdout,enricher,6,1776.5,1776.5,1.0,1.0,1.0,0,False
+cold,load_ms,hiris_reactome,GSE306664,sequencing holdout,release,6,262.5,1776.5,0.1456,0.1447,0.1489,6,True
+cold,load_ms,kang_reactome,GSE96583,sequencing holdout,candidate,6,261.0,1779.5,0.1463,0.1431,0.1515,6,True
+cold,load_ms,kang_reactome,GSE96583,sequencing holdout,enricher,6,1779.5,1779.5,1.0,1.0,1.0,0,False
+cold,load_ms,kang_reactome,GSE96583,sequencing holdout,release,6,258.0,1779.5,0.1454,0.1447,0.1475,6,True
+cold,load_ms,legacy_reactome,Genekitr geneList,development,candidate,6,252.5,1758.5,0.1431,0.1413,0.1495,6,True
+cold,load_ms,legacy_reactome,Genekitr geneList,development,enricher,6,1758.5,1758.5,1.0,1.0,1.0,0,False
+cold,load_ms,legacy_reactome,Genekitr geneList,development,release,6,275.0,1758.5,0.1546,0.1443,0.1582,6,True
+cold,load_ms,trevino_opc_reactome,GSE162170,development study,candidate,6,266.0,1785.5,0.1502,0.145,0.1521,6,True
+cold,load_ms,trevino_opc_reactome,GSE162170,development study,enricher,6,1785.5,1785.5,1.0,1.0,1.0,0,False
+cold,load_ms,trevino_opc_reactome,GSE162170,development study,release,6,256.5,1785.5,0.1434,0.1423,0.1449,6,True
+cold,total_ms,crowell_neuron,EH3297,sequencing holdout,candidate,6,331.0,1778.5,0.1854,0.1823,0.1864,6,True
+cold,total_ms,crowell_neuron,EH3297,sequencing holdout,enricher,6,1778.5,1778.5,1.0,1.0,1.0,0,False
+cold,total_ms,crowell_neuron,EH3297,sequencing holdout,release,6,380.0,1778.5,0.2113,0.2091,0.2165,6,True
+cold,total_ms,hiris_reactome,GSE306664,sequencing holdout,candidate,6,349.5,1799.5,0.1952,0.1928,0.1986,6,True
+cold,total_ms,hiris_reactome,GSE306664,sequencing holdout,enricher,6,1799.5,1799.5,1.0,1.0,1.0,0,False
+cold,total_ms,hiris_reactome,GSE306664,sequencing holdout,release,6,397.0,1799.5,0.2183,0.217,0.2225,6,True
+cold,total_ms,kang_reactome,GSE96583,sequencing holdout,candidate,6,349.5,1802.0,0.194,0.19,0.2,6,True
+cold,total_ms,kang_reactome,GSE96583,sequencing holdout,enricher,6,1802.0,1802.0,1.0,1.0,1.0,0,False
+cold,total_ms,kang_reactome,GSE96583,sequencing holdout,release,6,391.0,1802.0,0.2182,0.2168,0.2195,6,True
+cold,total_ms,legacy_reactome,Genekitr geneList,development,candidate,6,342.5,1796.0,0.1889,0.1882,0.2005,6,True
+cold,total_ms,legacy_reactome,Genekitr geneList,development,enricher,6,1796.0,1796.0,1.0,1.0,1.0,0,False
+cold,total_ms,legacy_reactome,Genekitr geneList,development,release,6,422.5,1796.0,0.2323,0.2199,0.2375,6,True
+cold,total_ms,trevino_opc_reactome,GSE162170,development study,candidate,6,358.5,1821.0,0.1986,0.1931,0.2003,6,True
+cold,total_ms,trevino_opc_reactome,GSE162170,development study,enricher,6,1821.0,1821.0,1.0,1.0,1.0,0,False
+cold,total_ms,trevino_opc_reactome,GSE162170,development study,release,6,400.0,1821.0,0.2194,0.217,0.2213,6,True
+warm,ms,crowell_astro,EH3297,sequencing holdout,backend,8,16.0833,16.3333,1.0,0.94,1.0505,5,False
+warm,ms,crowell_astro,EH3297,sequencing holdout,candidate,8,20.0,16.3333,1.2236,1.1753,1.2604,0,False
+warm,ms,crowell_astro,EH3297,sequencing holdout,enricher,8,16.3333,16.3333,1.0,1.0,1.0,0,False
+warm,ms,crowell_astro,EH3297,sequencing holdout,previous,8,21.5833,16.3333,1.3329,1.25,1.38,0,False
+warm,ms,crowell_astro,EH3297,sequencing holdout,release,8,32.3333,16.3333,1.9742,1.91,2.0206,0,False
+warm,ms,crowell_neuron,EH3297,sequencing holdout,backend,8,16.5833,18.6667,0.8904,0.8684,0.9035,7,True
+warm,ms,crowell_neuron,EH3297,sequencing holdout,candidate,8,20.1667,18.6667,1.0917,1.0614,1.1204,0,False
+warm,ms,crowell_neuron,EH3297,sequencing holdout,enricher,8,18.6667,18.6667,1.0,1.0,1.0,0,False
+warm,ms,crowell_neuron,EH3297,sequencing holdout,previous,8,22.5833,18.6667,1.2263,1.1842,1.2544,0,False
+warm,ms,crowell_neuron,EH3297,sequencing holdout,release,8,35.75,18.6667,1.9135,1.8509,1.955,0,False
+warm,ms,geo27262_reactome,GSE27262,microarray holdout,backend,8,31.0833,30.1667,0.9609,0.9227,1.1809,5,False
+warm,ms,geo27262_reactome,GSE27262,microarray holdout,candidate,8,40.4167,30.1667,1.3189,1.2872,1.3631,0,False
+warm,ms,geo27262_reactome,GSE27262,microarray holdout,enricher,8,30.1667,30.1667,1.0,1.0,1.0,0,False
+warm,ms,geo27262_reactome,GSE27262,microarray holdout,previous,8,43.0833,30.1667,1.4022,1.3777,1.4372,0,False
+warm,ms,geo27262_reactome,GSE27262,microarray holdout,release,8,65.1667,30.1667,2.1079,2.0319,2.2793,0,False
+warm,ms,geo66272_hallmark,GSE66272,microarray holdout,backend,8,8.5,4.1667,2.02,1.9615,2.1025,0,False
+warm,ms,geo66272_hallmark,GSE66272,microarray holdout,candidate,8,9.0833,4.1667,2.16,2.0741,2.2917,0,False
+warm,ms,geo66272_hallmark,GSE66272,microarray holdout,enricher,8,4.1667,4.1667,1.0,1.0,1.0,0,False
+warm,ms,geo66272_hallmark,GSE66272,microarray holdout,previous,8,9.0,4.1667,2.14,2.0385,2.25,0,False
+warm,ms,geo66272_hallmark,GSE66272,microarray holdout,release,8,20.5833,4.1667,4.8189,4.76,4.96,0,False
+warm,ms,hiris_hallmark,GSE306664,sequencing holdout,backend,8,5.25,3.0,1.7032,1.55,1.7778,0,False
+warm,ms,hiris_hallmark,GSE306664,sequencing holdout,candidate,8,6.0833,3.0,1.9722,1.85,2.0556,0,False
+warm,ms,hiris_hallmark,GSE306664,sequencing holdout,enricher,8,3.0,3.0,1.0,1.0,1.0,0,False
+warm,ms,hiris_hallmark,GSE306664,sequencing holdout,previous,8,5.9167,3.0,1.9167,1.75,2.0556,0,False
+warm,ms,hiris_hallmark,GSE306664,sequencing holdout,release,8,8.8333,3.0,2.9444,2.5,3.1111,0,False
+warm,ms,hiris_reactome,GSE306664,sequencing holdout,backend,8,25.3333,18.6667,1.3551,1.2679,1.5636,0,False
+warm,ms,hiris_reactome,GSE306664,sequencing holdout,candidate,8,38.0833,18.6667,2.0364,1.9444,2.0941,0,False
+warm,ms,hiris_reactome,GSE306664,sequencing holdout,enricher,8,18.6667,18.6667,1.0,1.0,1.0,0,False
+warm,ms,hiris_reactome,GSE306664,sequencing holdout,previous,8,39.4167,18.6667,2.137,1.9098,2.1892,0,False
+warm,ms,hiris_reactome,GSE306664,sequencing holdout,release,8,52.6667,18.6667,2.773,2.6148,2.9541,0,False
+warm,ms,kang_hallmark,GSE96583,sequencing holdout,backend,8,5.0833,3.0,1.6944,1.6667,1.8235,0,False
+warm,ms,kang_hallmark,GSE96583,sequencing holdout,candidate,8,5.8333,3.0,1.9444,1.8889,2.1111,0,False
+warm,ms,kang_hallmark,GSE96583,sequencing holdout,enricher,8,3.0,3.0,1.0,1.0,1.0,0,False
+warm,ms,kang_hallmark,GSE96583,sequencing holdout,previous,8,5.75,3.0,1.9167,1.8333,2.0556,0,False
+warm,ms,kang_hallmark,GSE96583,sequencing holdout,release,8,8.75,3.0,2.9722,2.8889,3.0588,0,False
+warm,ms,kang_reactome,GSE96583,sequencing holdout,backend,8,23.75,18.75,1.2547,1.1826,1.3028,0,False
+warm,ms,kang_reactome,GSE96583,sequencing holdout,candidate,8,37.0833,18.75,2.0045,1.9138,2.0367,0,False
+warm,ms,kang_reactome,GSE96583,sequencing holdout,enricher,8,18.75,18.75,1.0,1.0,1.0,0,False
+warm,ms,kang_reactome,GSE96583,sequencing holdout,previous,8,40.0,18.75,2.1473,2.0948,2.1754,0,False
+warm,ms,kang_reactome,GSE96583,sequencing holdout,release,8,52.0833,18.75,2.8042,2.6957,2.8899,0,False
+warm,ms,legacy_reactome,Genekitr geneList,development,backend,8,30.75,30.6667,0.9461,0.8622,1.0164,6,False
+warm,ms,legacy_reactome,Genekitr geneList,development,candidate,8,39.3333,30.6667,1.2853,1.2116,1.2955,0,False
+warm,ms,legacy_reactome,Genekitr geneList,development,enricher,8,30.6667,30.6667,1.0,1.0,1.0,0,False
+warm,ms,legacy_reactome,Genekitr geneList,development,previous,8,41.5833,30.6667,1.3559,1.2804,1.4185,0,False
+warm,ms,legacy_reactome,Genekitr geneList,development,release,8,63.25,30.6667,2.0399,1.9841,2.1033,0,False
+warm,ms,trevino_glun2_mini,GSE162170,development,backend,8,10.3333,3.8333,2.6957,2.5417,2.8636,0,False
+warm,ms,trevino_glun2_mini,GSE162170,development,candidate,8,11.4167,3.8333,3.0652,2.7826,3.0909,0,False
+warm,ms,trevino_glun2_mini,GSE162170,development,enricher,8,3.8333,3.8333,1.0,1.0,1.0,0,False
+warm,ms,trevino_glun2_mini,GSE162170,development,previous,8,11.1667,3.8333,2.9555,2.7917,3.0,0,False
+warm,ms,trevino_glun2_mini,GSE162170,development,release,8,17.5833,3.8333,4.7045,4.3333,4.7826,0,False
+warm,ms,trevino_opc_mini,GSE162170,development,backend,8,9.8333,3.6667,2.7045,2.6364,2.7727,0,False
+warm,ms,trevino_opc_mini,GSE162170,development,candidate,8,10.4167,3.6667,2.8409,2.8182,2.9091,0,False
+warm,ms,trevino_opc_mini,GSE162170,development,enricher,8,3.6667,3.6667,1.0,1.0,1.0,0,False
+warm,ms,trevino_opc_mini,GSE162170,development,previous,8,10.5,3.6667,2.8636,2.8182,2.9091,0,False
+warm,ms,trevino_opc_mini,GSE162170,development,release,8,16.5833,3.6667,4.5455,4.4091,4.6818,0,False
+warm,ms,trevino_opc_reactome,GSE162170,development study,backend,8,27.0833,26.5,1.0424,0.9937,1.4395,2,False
+warm,ms,trevino_opc_reactome,GSE162170,development study,candidate,8,41.8333,26.5,1.5687,1.522,1.6316,0,False
+warm,ms,trevino_opc_reactome,GSE162170,development study,enricher,8,26.5,26.5,1.0,1.0,1.0,0,False
+warm,ms,trevino_opc_reactome,GSE162170,development study,previous,8,44.6667,26.5,1.7135,1.6625,1.7484,0,False
+warm,ms,trevino_opc_reactome,GSE162170,development study,release,8,60.4167,26.5,2.2934,2.2562,2.3182,0,False

@@ -1,0 +1,13 @@
+"workload","rows","p_exact","BH_exact","BH_005_exact","q_both_finite","q_exact","q_different","q_only_genekitr","q_only_clusterProfiler","q_neither","q_015_call_difference"
+"legacy_reactome",492,492,492,492,492,0,492,0,0,0,487
+"trevino_opc_mini",40,40,40,40,40,0,40,0,0,0,0
+"trevino_glun2_mini",37,37,37,37,37,0,37,0,0,0,0
+"trevino_opc_reactome",399,399,399,399,399,0,399,0,0,0,27
+"kang_hallmark",37,37,37,37,37,0,37,0,0,0,0
+"kang_reactome",451,451,451,451,451,0,451,0,0,0,1
+"hiris_hallmark",41,41,41,41,41,0,41,0,0,0,0
+"hiris_reactome",444,444,444,444,444,0,444,0,0,0,19
+"crowell_neuron",263,263,263,263,263,0,263,0,0,0,1
+"crowell_astro",295,295,295,295,295,0,295,0,0,0,0
+"geo27262_reactome",636,636,636,636,636,0,636,0,0,0,74
+"geo66272_hallmark",42,42,42,42,42,0,42,0,0,0,0

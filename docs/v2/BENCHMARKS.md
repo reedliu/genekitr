@@ -1,12 +1,12 @@
 # Genekitr benchmarks
 
-These evaluations cover gene identifier conversion, GO redundancy reduction, enrichment and single-cell analysis. Genekitr 2.0.0 is the release baseline. Tables name the inputs, comparator and metric. Development measurements are marked in the enrichment preview.
+These evaluations cover gene identifier conversion, GO redundancy reduction, enrichment and single-cell analysis. Genekitr 2.0.0 is the release baseline. Tables name the inputs, comparator and metric. Development measurements are marked at the point of comparison.
 
 | Task | What the benchmark measures |
 | --- | --- |
 | [Gene identifier conversion](#gene-identifier-conversion) | Correct unique Entrez mappings, discordance, unresolved inputs and lookup time |
 | [GO redundancy reduction](#go-redundancy-reduction) | Resnik matrix agreement and timing, representative selection and recovery of original terms |
-| [ORA, GSEA and plot reuse](#ora-gsea-and-plot-reuse) | [ORA speed](#ora-compute-time) · [GSEA speed](#gsea-compute-time) · [Agreement](#result-agreement) · [Plot reuse](#plot-reuse-timing) · [Optimization preview](#enrichment-optimization-preview) |
+| [ORA, GSEA and plot reuse](#ora-gsea-and-plot-reuse) | [ORA speed](#ora-compute-time) · [ORA across studies](#single-call-ora-across-studies) · [GSEA speed](#gsea-compute-time) · [Agreement](#result-agreement) · [Plot reuse](#plot-reuse-timing) · [Optimization preview](#enrichment-optimization-preview) |
 | [Single-cell pseudobulk](#single-cell-pseudobulk) | Gene-by-cell-type agreement with method-specific reference results |
 
 ## Gene identifier conversion
@@ -102,7 +102,7 @@ The tests used two rankings (OPC and GluN2) from GSE162170 with Hallmark and fou
 
 ### ORA compute time
 
-For one foreground, use the single-call times below. For many foregrounds against a shared background, Genekitr 2.0.0 ran about **3.0× as fast** as `compareCluster()` in a separate 12-group Reactome workload. The [repeated ORA comparison](#repeated-ora) breaks out preparation and query costs for both tools.
+The table below measures one foreground after warm-up. See [ORA across studies](#single-call-ora-across-studies) for package loading, first use and the complete agreement check. For many foregrounds against a shared background, Genekitr 2.0.0 ran about **3.0× as fast** as `compareCluster()` in a separate 12-group Reactome workload. The [repeated ORA comparison](#repeated-ora) breaks out preparation and query costs for both tools.
 
 Genekitr used `genORA()` and clusterProfiler used `enricher()`. Each route used the same 200 foreground IDs, ranked IDs as the background, and gene-set size limits of 10–500. The table shows the median time per call in milliseconds across eight alternating batches of 16 calls. Both routes returned the hit-containing terms with permissive reporting cutoffs.
 
@@ -111,6 +111,59 @@ Genekitr used `genORA()` and clusterProfiler used `enricher()`. Each route used 
 | OPC | 13,171 | 17.1 | 4.0 |
 | GluN2 | 14,569 | 18.5 | 4.1 |
 | Reactome | 18,591 | 65.3 | 30.4 |
+
+### Single-call ORA across studies
+
+The cross-study benchmark used **12 workloads**, including nine from four RNA sequencing studies and two from independent microarray cohorts. Kang, HIRIS-Atlas and Crowell were held out of performance development. Multiple contrasts or collections from the same study count as one study. The remaining workload is the original `geneList` example. Both tools received the same top 200 genes, background, term membership and 10–500 gene-set size limits. Inputs were already in memory and the reporting cutoffs retained every pathway with a hit. Calls included constructing the returned table. Runs used one Apple M5 Pro, macOS 27.0, R 4.6.2, clusterProfiler 4.22.1 and enrichit 0.2.8. [Workloads and collection sizes (CSV)](../site/examples/benchmarks/ora-cohorts-workloads.csv) · [Study sources](#benchmark-sources)
+
+#### First ORA result in a new R session
+
+Starting with `library()` and ending when the first ORA table was available, **Genekitr 2.0.0 was 4.6–4.7× as fast** as clusterProfiler in the four Reactome workloads below. The unreleased candidate was **5.0–5.4× as fast**. Each tool ran in a separate R process for each of six paired trials per workload. Both Genekitr builds finished sooner in all 24 pairs. Counted from the point when both packages were already loaded, the first `enricher()` call took 22.5–35.0 ms and the first Genekitr 2.0.0 call took 120.0–143.5 ms. The package-loading stage accounted for the difference in total time. R process launch and input preparation were outside the timer. The timing file also includes a six-round replay of the original `geneList` example.
+
+| Study | Genekitr 2.0.0 | Candidate | cluster<wbr>Profiler |
+| --- | ---: | ---: | ---: |
+| Trevino | 0.400 s | 0.359 s | 1.821 s |
+| Kang PBMC | 0.391 s | 0.350 s | 1.802 s |
+| HIRIS-Atlas | 0.397 s | 0.350 s | 1.800 s |
+| Crowell | 0.380 s | 0.331 s | 1.779 s |
+
+<!-- benchmark-ora-startup -->
+
+[Per-process loading and first-call timings (CSV)](../site/examples/benchmarks/ora-cohorts-startup-runs.csv) · [Medians and paired timing intervals (CSV)](../site/examples/benchmarks/ora-cohorts-summary.csv)
+
+#### Warm single calls from raw gene sets
+
+We used eight independent process pairs per workload. After a warm-up call in each process, four blocks of three calls were timed. Each call started from the original membership table and rebuilt its result. Across the 12 workloads, the Genekitr candidate took **27–55% less time** than Genekitr 2.0.0 and `enricher()` had the lowest median among the full package routes for every workload. The candidate assembles pathway membership only for terms with a foreground hit, while retaining the complete membership and provenance for reported terms.
+
+We counted a stable lead when the median paired elapsed-time ratio was at most 0.95, the upper bound of its 95% interval from 10,000 paired bootstrap resamples was below 1, and at least seven of eight warm pairs or five of six first-use pairs were faster. The OpenSSL checksum prototype passed that warm criterion on one workload, Crowell excitatory neurons (16.6 vs 18.7 ms), and is listed as an experiment. In a separate shared-background workload, Genekitr 2.0.0 processed 12 Reactome groups in **119.0 ms** and `compareCluster()` took **354.5 ms**. [Shared-background comparison](#repeated-ora)
+
+<details class="result-details">
+<summary>See all 12 warm timings in milliseconds</summary>
+
+| Input | Genekitr 2.0.0 | Candidate | cluster<wbr>Profiler |
+| --- | ---: | ---: | ---: |
+| geneList · Reactome | 63.3 | 39.3 | 30.7 |
+| Trevino OPC · Hallmark + GO | 16.6 | 10.4 | 3.7 |
+| Trevino GluN2 · Hallmark + GO | 17.6 | 11.4 | 3.8 |
+| Trevino OPC · Reactome | 60.4 | 41.8 | 26.5 |
+| Kang · Hallmark | 8.8 | 5.8 | 3.0 |
+| Kang · Reactome | 52.1 | 37.1 | 18.8 |
+| HIRIS · Hallmark | 8.8 | 6.1 | 3.0 |
+| HIRIS · Reactome | 52.7 | 38.1 | 18.7 |
+| Crowell excitatory neuron · Reactome | 35.8 | 20.2 | 18.7 |
+| Crowell astrocyte · Reactome | 32.3 | 20.0 | 16.3 |
+| GSE27262 · Reactome | 65.2 | 40.4 | 30.2 |
+| GSE66272 · Hallmark | 20.6 | 9.1 | 4.2 |
+
+</details>
+
+[Warm per-block timings (CSV)](../site/examples/benchmarks/ora-cohorts-warm-runs.csv) · [Medians and paired timing intervals (CSV)](../site/examples/benchmarks/ora-cohorts-summary.csv)
+
+#### Which ORA results agree?
+
+Genekitr 2.0.0 and `enricher()` agreed on all **3,177** raw P values, BH-adjusted P values, BH 0.05 calls, hit counts and hit membership. The independent checks recomputed every row with the hypergeometric test and verified 192 terms with a one-sided Fisher test. The candidate reproduced the full Genekitr 2.0.0 return objects byte for byte, including ID audits and provenance. Another 72 foreground-size and cutoff checks reproduced the release outputs, including eight inputs with zero reported terms.
+
+The two q-value estimators gave different values in all 3,177 rows. Applying a q-value threshold of 0.15 by itself would give different decisions on 609 of those rows. Compare BH-adjusted P values for the shared benchmark endpoint and record each tool's q-value rule when interpreting q-filtered output. [Per-workload agreement, including q values (CSV)](../site/examples/benchmarks/ora-cohorts-agreement.csv)
 
 ### GSEA compute time
 
@@ -130,6 +183,8 @@ The timed calls were `genGSEA()`, `fgseaMultilevel()` and clusterProfiler `GSEA(
 - **GSEA.** Genekitr matched direct fgsea on all 1,544 estimable statistical rows and their 1,544 leading-edge sets. Among 1,544 rows comparable with clusterProfiler, 1,544 agreed on NES direction, 1,544 on leading-edge membership, and 1,537 on the BH 0.05 call.
 
 [Per-dataset agreement (CSV)](../site/examples/benchmarks/enrichment-agreement.csv) · [ORA field-level agreement (CSV)](../site/examples/benchmarks/enrichment-ora-agreement.csv)
+
+[Cross-study ORA agreement](#which-ora-results-agree) checks the same fields on 12 additional workloads.
 
 ### Plot reuse timing
 
@@ -180,3 +235,4 @@ We ran Genekitr **2.0.0** with `cellDE(compare = TRUE)` on frozen human Kang PBM
 - Ranked enrichment used [fgsea](https://bioconductor.org/packages/fgsea/) and frozen [Reactome](https://reactome.org/) collections. These references describe the underlying data and tools. The numerical comparisons on this page are Genekitr project evaluations.
 - The [enrichment optimization preview](#enrichment-optimization-preview) re-used the frozen OPC and GluN2 inputs from [GSE162170](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162170) and Reactome 2026.2.Hs. It used the same [software versions (CSV)](../site/examples/benchmarks/enrichment-versions.csv), including BiocParallel 1.47.0 for the worker tests.
 - The [repeated ORA comparison](#repeated-ora) used 12 overlapping, constructed foregrounds per dataset and compared both prebuilt Genekitr and clusterProfiler references. The timing summaries include setup costs and model-specific query times.
+- [Single-call ORA across studies](#single-call-ora-across-studies) used RNA sequencing from [Trevino](https://doi.org/10.1016/j.cell.2021.07.039), [Kang](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96583), [HIRIS-Atlas](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE306664) and [Crowell](https://doi.org/10.1038/s41467-020-19894-4). The two microarray inputs came from [GSE27262](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE27262) and [GSE66272](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE66272).

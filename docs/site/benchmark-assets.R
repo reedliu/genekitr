@@ -13,3 +13,4 @@ save_benchmark_figure <- function(draw, stem, height) {
 
 save_benchmark_figure(plot_id_challenge, "id-challenge", 295)
 save_benchmark_figure(plot_go_recall, "go-display-budget", 325)
+save_benchmark_figure(plot_ora_startup, "ora-startup", 375)

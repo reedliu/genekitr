@@ -183,6 +183,12 @@ for (name in names(guides)) {
     ))
   }
   if (name == "BENCHMARKS.md") {
+    body <- insert_result(body, "<!-- benchmark-ora-startup -->", c(
+      example_figure("benchmarks/ora-startup.svg",
+        "The top panel includes package loading. The bottom panel starts after both packages have loaded. Both compare Genekitr 2.0.0 and clusterProfiler 4.22.1 on the same four Reactome workloads.",
+        "Genekitr reaches the first ORA result sooner across all four studies when package loading is included. After loading, clusterProfiler has the shortest first function call in all four."),
+      "", "[Download the figure (PDF)](assets/benchmarks/ora-startup.pdf) · [Plot data (CSV)](assets/benchmarks/ora-startup.csv)"
+    ))
     body <- insert_result(body, "<!-- benchmark-id-challenge -->", c(
       example_figure("benchmarks/id-challenge.svg",
         "Unique Entrez matches on the 400-record challenge for each species. The table below includes additional lookup configurations.",

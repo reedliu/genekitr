@@ -2,13 +2,15 @@
 title: "运行、检查和导出通路富集"
 ---
 
-[快速入门](quick-start.qmd#quick-start) 提供一个离线 ORA 示例。用自己的数据时，根据输入选择分析。Genekitr 2.0.0 与 clusterProfiler 和 fgsea 的对照包含 [ORA 速度](benchmarks.qmd#ora-compute-time)、[GSEA 速度](benchmarks.qmd#gsea-compute-time)及[结果一致性](benchmarks.qmd#result-agreement)。 [提速候选评测](benchmarks.qmd#enrichment-optimization-preview) 另有分组 ORA 和多进程 GSEA 的开发验证结果。
+[快速入门](quick-start.qmd#quick-start) 提供一个离线 ORA 示例。用自己的数据时，根据输入选择分析。另见 [GSEA 速度](benchmarks.qmd#gsea-compute-time)与[结果一致性](benchmarks.qmd#result-agreement)评测。
 
 | 输入 | 分析 | 查看与导出 |
 | --- | --- | --- |
 | 选出的基因及所有有机会被选中的基因 | `genORA(hits, gs, universe = tested)` | `plotEnrich(ora, plot_type = "dot")`、`exportXlsx(ora)` |
 | 带基因 ID 的数值向量，每个基因一个统计量 | `genGSEA(ranks, gs)` | `fit$gsea_df`、`plotGSEA(fit)`、`exportXlsx(fit)` |
 | 多个分组或对比 | `compareORA()` 或 `compareGSEA()` | `exportEnrich()` 保存可复跑的分析 |
+
+新开 R 会话做一次 ORA 时，四组 Reactome 输入上，Genekitr 2.0.0 从加载包到第一张结果表的速度是 clusterProfiler 的 4.6–4.7 倍。包已加载时，`enricher()` 的首次调用更快。另一次共享背景的测试中，Genekitr 2.0.0 完成 12 组用时 119.0 毫秒，`compareCluster()` 为 354.5 毫秒。两种工具在 3,177 条 ORA 上的原始 P 值、BH 校正 P 值和命中基因一致。 [跨队列用时与结果核对](benchmarks.qmd#single-call-ora-across-studies) · [共享背景评测](benchmarks.qmd#repeated-ora)
 
 核对物种与 ID 体系，并记录 [geneset](https://github.com/reedliu/geneset) 提供的注释版本。ORA 应传入所有参与检验的基因，从 `attr(ora, "enrichment_provenance")` 查看实际有注释的背景。GSEA 排序前检查重复与无法匹配的 ID。 [输入诊断与单细胞示例](input-diagnostics.qmd)
 
