@@ -7,7 +7,7 @@
 #' @seealso \code{\link{genBind}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#plotbind}{Online function guide}
 #' @examples
-#' \donttest{
+#' \dontrun{
 #' plotBind(genBind("Yy1", c("Tcf4", "Tcf7l2", "Id4"), cell = "C2C12", species = "mouse"))
 #' }
 #' @export

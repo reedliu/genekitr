@@ -40,7 +40,7 @@ Sends rsIDs to Ensembl VEP for annotation and uses the NCBI dbSNP
   for the current Ensembl release and reference assembly.
 }
 \examples{
-\donttest{
+\dontrun{
 annotateSnp("rs429358")
 }
 }

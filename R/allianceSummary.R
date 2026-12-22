@@ -3,7 +3,7 @@ allianceDescriptions <- local({
   index <- NULL
   function(org) {
     if (is.null(index)) {
-      path <- system.file("extdata", "alliance.tsv.gz", package = "genekitr", mustWork = TRUE)
+      path <- system.file("extdata", "alliance.tsv.xz", package = "genekitr", mustWork = TRUE)
       tab <- utils::read.delim(path, colClasses = "character", quote = "", fileEncoding = "UTF-8")
       index <<- split(stats::setNames(tab$summary, tab$entrezid), tab$taxid)
     }

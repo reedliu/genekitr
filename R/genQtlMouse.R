@@ -47,10 +47,17 @@ qtlBxdReference <- function() {
         identical(reference$provenance$dataset, dataset)) return(reference)
   }
 
+  token <- trimws(Sys.getenv("GENENETWORK_TOKEN"))
+  if (!nzchar(token) || grepl("[[:cntrl:][:space:]]", token)) {
+    stop("Set GENENETWORK_TOKEN to your GeneNetwork access token for the first mouse query.",
+         call. = FALSE)
+  }
   message("Downloading GeneNetwork BXD liver traits on the first mouse query.")
   file <- tempfile(fileext = ".json")
   on.exit(unlink(file))
-  handle <- curl::new_handle(connecttimeout = 10, timeout = 90, accept_encoding = "")
+  handle <- curl::new_handle(connecttimeout = 10L, timeout = 90L, accept_encoding = "",
+                            followlocation = FALSE,
+                            httpheader = c(Authorization = paste("Bearer", token)))
   for (attempt in seq_len(2L)) {
     response <- tryCatch(curl::curl_fetch_disk(url, file, handle), error = identity)
     if (!inherits(response, "error") && !response$status_code %in% c(408L, 429L, 500L, 502L, 503L, 504L)) break
@@ -58,6 +65,11 @@ qtlBxdReference <- function() {
   }
   if (inherits(response, "error")) {
     stop("Could not download BXD liver traits: ", conditionMessage(response), call. = FALSE)
+  }
+  if (response$status_code %in% c(401L, 403L)) {
+    stop("GeneNetwork denied access (HTTP ", response$status_code,
+         "). Check that GENENETWORK_TOKEN is current and has access to BXD liver traits.",
+         call. = FALSE)
   }
   if (response$status_code != 200L) {
     stop("GeneNetwork returned HTTP ", response$status_code, ".", call. = FALSE)

@@ -10,4 +10,8 @@ one). Study SE is the sample SD of paired differences divided by the square
 root of pair count. Heterogeneity estimates are uncertain with few studies.}
 \value{A summary with contributing and omitted studies, pooled effect,
 95 percent interval, Cochran Q, I squared in percent and tau squared.}
-\examples{metaCohort(genCohort("INHBA", discovery = "GSE19826"))}
+\examples{
+\dontrun{
+metaCohort(genCohort("INHBA", discovery = "GSE19826"))
+}
+}

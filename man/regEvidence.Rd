@@ -29,7 +29,7 @@ Retrieve the relevant perturbation contrasts and literature for one pair from
 \code{genReg()}. The query uses the same organisms, sources, cells and cutoff.
 }
 \examples{
-\donttest{
+\dontrun{
 x <- genReg("TP53", direction = "upstream")
 regEvidence(x, gene = "TP53", regulator = "JUN")
 }

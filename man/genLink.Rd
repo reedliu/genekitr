@@ -94,7 +94,7 @@ Human elements come from ENCODE4. When using a mouse forebrain
   across databases. Older region tables can be refreshed with \code{genRegion()}.
 }
 \examples{
-\donttest{
+\dontrun{
 locus <- genRegion("chr10:112945000-113031000", flank = 0, cell = "OPC")
 links <- genLink(locus)
 summary(links)

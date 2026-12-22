@@ -64,7 +64,7 @@
 #'   \href{https://github.com/reedliu/genekitr/blob/v2.0.0/docs/v2/GENE_CONTEXT.md}{V2 workflow guide}
 #' @export
 #' @examples
-#' \donttest{
+#' \dontrun{
 #' x <- genContext("TP53", atlas = "gtex")
 #' x
 #' head(x$atlas$gtex$data)

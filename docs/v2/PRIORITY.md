@@ -1,6 +1,6 @@
 # Which candidates have support across paired tumor studies?
 
-The offline GEO panel contains 18 paired tumor and non-tumor studies in six tissues. Pick one tissue per comparison. Supply human gene symbols or Entrez IDs. To see the available studies and pairing counts, run `genCohort()`.
+The GEO panel covers 18 paired tumor and non-tumor studies in six tissues. The first gene query downloads the fixed 7.8 MB reference and saves it for offline reuse. Pick one tissue per comparison. Supply human gene symbols or Entrez IDs. To see the available studies and pairing counts, run `genCohort()`.
 
 ```r
 library(genekitr)

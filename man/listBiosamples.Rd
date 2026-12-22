@@ -56,7 +56,7 @@ A data frame with the label (\code{name}), sample type and source.
 Find labels for expression, eQTL, binding, perturbation and region queries.
 }
 \examples{
-\donttest{
+\dontrun{
 listBiosamples("liver")
 listBiosamples("brain", source = "qtl")
 listBiosamples("T cell", source = "immune")

@@ -38,7 +38,7 @@ With \code{protein}, inspect \code{protein$transcript_matches} before
 plotting. With \code{phewas = TRUE}, inspect \code{attr(x$phewas, "queries")}.
 }
 \examples{
-\donttest{
+\dontrun{
 x <- genVariant("rs1122444", protein="Q3KQV9")
 x$alleles
 x$protein$transcript_matches

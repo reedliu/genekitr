@@ -21,7 +21,7 @@
 #' @seealso \href{https://reedliu.github.io/genekitr/reference.html#annotatesnp}{Online function guide}
 #' @export
 #' @examples
-#' \donttest{
+#' \dontrun{
 #' annotateSnp("rs429358")
 #' }
 annotateSnp <- function(rsid, cache_dir = file.path(tools::R_user_dir("genekitr", "cache"), "vep"),

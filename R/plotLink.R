@@ -13,7 +13,7 @@
 #' @seealso \code{\link{genLink}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#plotlink}{Online function guide}
 #' @examples
-#' \donttest{
+#' \dontrun{
 #' x <- genLink("chr10:113028181-113028687", cell = "OPC")
 #' plotLink(x)
 #' }

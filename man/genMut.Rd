@@ -70,7 +70,7 @@ Use TCGA PanCancer Atlas whole-exome profiles. The denominator is
   its location and coverage, then pass it to \code{meth} in a sample query.
 }
 \examples{
-\donttest{
+\dontrun{
 genMut(c("JAK1", "JAK2", "B2M"))
 genMut("JAK1", expr = "CD274")
 genMut("JAK1", expr = "CD274", meth = "cg02823866")

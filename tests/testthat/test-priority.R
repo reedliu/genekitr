@@ -1,4 +1,5 @@
 test_that("priority separates coverage, conflicts, and unsupported genes", {
+  local_mocked_bindings(releaseReference = function(resource) test_path("fixtures", "paired-geo-test.rds"))
   a <- genPrioritize(c("INHBA","GKN1","UAP1L1","INHBA","FAKEID"),"stomach")
   z <- a$summary[order(a$summary$input_row),]
   expect_equal(z$rank,c(1,1,2,1,NA))

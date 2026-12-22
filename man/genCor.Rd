@@ -65,7 +65,7 @@ TCGA measurements are paired by exact sample ID. Patients with
   groups and must contribute at most once within each group.
 }
 \examples{
-\donttest{
+\dontrun{
 c <- genCor(c("CD274", "STAT1"), study = "LUAD")
 plotCor(c)
 x <- genProt("CD274", study = "LUAD")

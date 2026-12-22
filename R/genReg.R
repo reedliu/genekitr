@@ -54,7 +54,9 @@
 #'   Response counts describe database contrasts. Candidate overlaps are kept
 #'   for comparison because the original sample groups may differ.
 #'   Set the R option \code{genekitr.reg_reference} to a local reference file for offline
-#'   queries, or \code{genekitr.reg_endpoint} to use a different query service.
+#'   queries. Set it to \code{TRUE} to download and cache the fixed human
+#'   GPSAdb preview (1.7 MB, five modeled experiments). Set
+#'   \code{genekitr.reg_endpoint} to use a different online query service.
 #'   Online queries retry temporary download failures. Run the same query
 #'   again in the current R session to reuse downloaded data after an interruption.
 #'   If one database is unavailable, successful results carry a
@@ -84,7 +86,7 @@
 #'   \href{https://reedliu.github.io/genekitr/genreg.html}{Online function guide}
 #' @export
 #' @examples
-#' \donttest{
+#' \dontrun{
 #' x <- genReg(c("CDKN1A", "TP53"))
 #' head(subset(x, gene == "TP53" & direction == "upstream"))
 #' regEvidence(x, gene = "TP53", regulator = "JUN")
@@ -564,8 +566,8 @@ regReference <- local({
   loaded <- NULL
 
   function() {
-    path <- getOption("genekitr.reg_reference",
-                      system.file("extdata", "regulation", "reference.rds", package = "genekitr"))
+    path <- getOption("genekitr.reg_reference")
+    if (isTRUE(path)) path <- releaseReference("regulation-preview.rds")
     if (!is.character(path) || length(path) != 1L || is.na(path) || !file.exists(path)) {
       stop("Set 'genekitr.reg_reference' to the path of a Genekitr regulation reference.",
            call. = FALSE)

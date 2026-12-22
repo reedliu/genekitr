@@ -65,7 +65,7 @@ Uses a one-sided hypergeometric test. The adjustment includes
   pathways within the size limits that contain at least one selected gene.
 }
 \examples{
-\donttest{
+\dontrun{
 data("geneList", package = "genekitr")
 gs <- geneset::getKEGG("hsa")
 hits <- names(geneList)[abs(geneList) > 1.5]

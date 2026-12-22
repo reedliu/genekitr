@@ -42,7 +42,7 @@ Toil uses \code{log2(TPM + 0.001)}. Pan-Cancer Atlas uses
   Cancers that use the same GTEx tissue share the reference distribution.
 }
 \examples{
-\donttest{
+\dontrun{
 p <- plotExpr("TFAP2A", study = c("LUAD", "LUSC"))
 head(p$data)
 }

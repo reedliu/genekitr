@@ -83,7 +83,7 @@ RefSeq genes and transcript TSSs are obtained from UCSC. Promoters
   request, and distinct requests run with bounded concurrency.
 }
 \examples{
-\donttest{
+\dontrun{
 genRegion("TCF7L2", cell = "OPC")
 genRegion("chr10:112945000-113031000", flank = 0, cell = "OPC")
 genRegion("Tcf7l2", org = "mouse", region = "forebrain")

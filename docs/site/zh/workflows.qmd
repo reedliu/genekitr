@@ -79,7 +79,7 @@ T1 在 A 组命中两个基因，在 B 组命中一个。示例中没有校正 P
 
 ### 复核不同研究是否得到同方向的结果 {#check-whether-a-finding-recurs-across-studies}
 
-内置 GEO 面板有六种组织的 18 项配对研究。`genCohort()` 查看肿瘤减非肿瘤的逐研究效应，`genPrioritize()` 查看覆盖度、方向与去掉一项研究的影响。胃组织中的 UAP1L1 在四个队列均为正值，两项研究组内的校正 P 小于 0.05。 [配对队列实算与图](candidate-priority.qmd)
+GEO 面板有六种组织的 18 项配对研究。研究目录可离线查看，第一次查具体基因时会下载并缓存参考数据。`genCohort()` 查看肿瘤减非肿瘤的逐研究效应，`genPrioritize()` 查看覆盖度、方向与去掉一项研究的影响。胃组织中的 UAP1L1 在四个队列均为正值，两项研究组内的校正 P 小于 0.05。 [配对队列实算与图](candidate-priority.qmd)
 
 ## 数据来源 {#data-sources}
 
@@ -92,7 +92,7 @@ T1 在 A 组命中两个基因，在 B 组命中一个。示例中没有校正 P
 - **组织与发育表达**。GTEx 组织中位数、BrainSpan 发育表达、Allen 小鼠脑数据和 Human Protein Atlas 的免疫表达。 [公开表达](gene-evidence.qmd#compare-evidence-sources)
 - **癌症多组学**。cBioPortal 与 UCSC Xena 提供 TCGA，CPTAC 用于 RNA–蛋白配对，HPA 提供蛋白图谱。TCGA 也可结合相同样本的突变、RNA、甲基化和拷贝数。 [跨组学覆盖](gene-evidence.qmd#check-cross-assay-coverage-for-a-gene)
 - **肿瘤与非肿瘤表达配对**。GEO 公开面板逐研究提供实测基因效应、配对数和覆盖。 [配对队列](candidate-priority.qmd)
-- **GWAS 与分子 QTL**。GWAS Catalog 的关联结果、人体 GTEx 与小鼠 GeneNetwork QTL、Open Targets 报告的共定位估计。可用 `genGwas()`、`genQtl()` 和 `genColoc()`。
+- **GWAS 与分子 QTL**。GWAS Catalog 的关联结果、人体 GTEx 与小鼠 GeneNetwork QTL、Open Targets 报告的共定位估计。可用 `genGwas()`、`genQtl()` 和 `genColoc()`。第一次查询小鼠 BXD 数据前，将 GeneNetwork 访问令牌设置为环境变量 `GENENETWORK_TOKEN`。
 - **表型、药物与试验**。从 rsID 查 UK Biobank 与 FinnGen 表型，Open Targets 提供基因–疾病和靶点–药物记录，可按 NCT 号查登记的试验结果。 [表型与变异](variants.qmd#does-a-clinical-record-refer-to-the-same-allele)
 - **变异、蛋白与互作**。Ensembl VEP、ClinVar、UniProt、InterPro、AlphaFold、PDB，以及 IntAct 和 BioGRID 互作证据。 [变异与结构](variants.qmd) · `genPPI()`
 - **调控与基因组上下文**。ChIP-Atlas 结合证据、KnockTF 和 GPSAdb 扰动，以及注明参考基因组的候选关联区域。 [结合与调控](regulation.qmd#genbind) · `genReg()`、`genRegion()`、`genLink()`

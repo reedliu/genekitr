@@ -34,7 +34,8 @@ A plot object showing counts of shared and unique genes. In the UpSet view,
 Use a Venn diagram or UpSet plot to see which gene lists share members.
 }
 \examples{
-plotVenn(list(Tumor = c("TP53", "EGFR"), Normal = c("TP53", "BRCA1")),
+if (requireNamespace("ggvenn", quietly = TRUE))
+  plotVenn(list(Tumor = c("TP53", "EGFR"), Normal = c("TP53", "BRCA1")),
          color = c("#B2182B", "#2166AC"))
 }
 \seealso{

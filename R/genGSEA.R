@@ -46,7 +46,7 @@
 #' @export
 #'
 #' @examples
-#' \donttest{
+#' \dontrun{
 #' data("geneList", package = "genekitr")
 #' gs <- geneset::getKEGG("hsa")
 #' fit <- genGSEA(sort(geneList, decreasing = TRUE), gs, set_seed = TRUE)

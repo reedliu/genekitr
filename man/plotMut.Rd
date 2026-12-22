@@ -27,7 +27,7 @@ Summary plots show the fraction of profiled samples with a reported
   For `genMutEffect()` results, points are patients within each sample type.
 }
 \examples{
-\donttest{
+\dontrun{
 plotMut(genMut(c("JAK1", "JAK2", "B2M")))
 plotMut(genMut("JAK1", expr = "CD274"))
 }

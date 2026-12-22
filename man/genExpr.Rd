@@ -132,7 +132,7 @@ Large batches and failed index queries use the original ZIP archive.
   matched GTEx tissue. Counts below ten indicate sparse groups.
 }
 \examples{
-\donttest{
+\dontrun{
 # Human and mouse immune populations
 head(genExpr("FOXP3", atlas = "immune"))
 genExpr("IL2RA", atlas = "dice", output = "activation")

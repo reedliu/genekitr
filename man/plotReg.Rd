@@ -21,7 +21,7 @@ A ggplot object. Bar segments show the shares of tested contrasts
 Plot response directions across perturbation contrasts
 }
 \examples{
-\donttest{
+\dontrun{
 plotReg(genReg("TP53", direction = "upstream"), n = 8)
 }
 }

@@ -15,7 +15,8 @@
 #' @seealso \href{https://reedliu.github.io/genekitr/reference.html#plotvenn}{Online function guide}
 #' @export
 #' @examples
-#' plotVenn(list(Tumor = c("TP53", "EGFR"), Normal = c("TP53", "BRCA1")),
+#' if (requireNamespace("ggvenn", quietly = TRUE))
+#'   plotVenn(list(Tumor = c("TP53", "EGFR"), Normal = c("TP53", "BRCA1")),
 #'          color = c("#B2182B", "#2166AC"))
 plotVenn <- function(venn_list,
                      use_venn = TRUE,
@@ -30,6 +31,9 @@ plotVenn <- function(venn_list,
   #--- codes ---#
   ## Venn Diagram
   if (use_venn) {
+    if (!requireNamespace("ggvenn", quietly = TRUE)) {
+      stop("Install ggvenn to draw Venn diagrams.", call. = FALSE)
+    }
     # if (!"label_text_size" %in% names(lst)) lst$label_text_size <- 6
     if (!"main_text_size" %in% names(lst)) lst$main_text_size <- 3
     if (!"border_thick" %in% names(lst)) lst$border_thick <- 1

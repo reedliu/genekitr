@@ -24,7 +24,7 @@ A ggplot object with genes, promoters and available regulatory
 Plot genomic coordinates and regulatory evidence
 }
 \examples{
-\donttest{
+\dontrun{
 x <- genRegion("chr10:112945000-113031000", flank = 0, cell = "OPC")
 plotRegion(x)
 }

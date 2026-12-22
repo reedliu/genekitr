@@ -67,7 +67,7 @@ Calculates weighted, preranked GSEA with \code{fgseaMultilevel()}.
   q values use all pathways with an estimated P value before report filtering.
 }
 \examples{
-\donttest{
+\dontrun{
 data("geneList", package = "genekitr")
 gs <- geneset::getKEGG("hsa")
 fit <- genGSEA(sort(geneList, decreasing = TRUE), gs, set_seed = TRUE)

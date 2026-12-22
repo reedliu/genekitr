@@ -88,7 +88,7 @@ in the audit. This setting does not collapse a whole annotation table
 requested with \code{id = NULL}.
 }
 \examples{
-\donttest{
+\dontrun{
 x <- genInfo("DDI2", history = TRUE, unique = TRUE)
 x[c("symbol", "entrezid", "history")]
 attr(x, "history_source")

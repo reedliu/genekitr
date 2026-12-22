@@ -32,7 +32,7 @@ Effect plots show reported normalized effect sizes relative to the
   are shown per tissue. Mouse plots show one reported peak per transcript.
 }
 \examples{
-\donttest{
+\dontrun{
 x <- genQtl("FADS1", c("Liver", "Whole Blood"), rsid = "rs174546",
             output = "genotype")
 plotQtl(x)

@@ -20,4 +20,6 @@ binding[c("experiments", "with_peak", "projects", "projects_with_peak")]
 
 Use [`genReg()`](reference.qmd#genreg) to review responses linked to an upstream regulator or downstream target. Check which cell types were measured, how many experiments were significant and whether the reported direction agrees across sources. [Perturbation query examples](https://github.com/reedliu/genekitr/blob/v2/docs/genreg.Rmd)
 
+To try the fixed human GPSAdb preview, set `options(genekitr.reg_reference = TRUE)` before running a query. The first request downloads 1.7 MB and caches five modeled experiments for offline reuse. Set the option to `NULL` to return to the full online service.
+
 Use [`plotBind()`](reference.qmd#plotbind) and [`plotReg()`](reference.qmd#plotreg) to display the evidence by source or biosample.

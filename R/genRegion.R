@@ -50,7 +50,7 @@
 #' @seealso \code{\link{plotRegion}()}, \code{\link{genBind}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#genregion}{Online function guide}
 #' @examples
-#' \donttest{
+#' \dontrun{
 #' genRegion("TCF7L2", cell = "OPC")
 #' genRegion("chr10:112945000-113031000", flank = 0, cell = "OPC")
 #' genRegion("Tcf7l2", org = "mouse", region = "forebrain")

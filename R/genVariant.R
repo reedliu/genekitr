@@ -22,7 +22,7 @@
 #' @seealso \code{\link{genStructure}()}, \code{\link{plotStructure}()},
 #'   \code{\link{genPhewas}()}, \code{\link{genInfo}()}
 #' @examples
-#' \donttest{
+#' \dontrun{
 #' x <- genVariant("rs1122444", protein="Q3KQV9")
 #' x$alleles
 #' x$protein$transcript_matches

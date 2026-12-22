@@ -110,7 +110,7 @@ Coverage distinguishes observed rows, unresolved mapping candidates
   no matching record, unavailable data, or zero complete assay pairs.
 }
 \examples{
-\donttest{
+\dontrun{
 x <- genContext("TP53", atlas = "gtex")
 x
 head(x$atlas$gtex$data)

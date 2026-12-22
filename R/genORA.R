@@ -42,7 +42,7 @@
 #' @export
 #'
 #' @examples
-#' \donttest{
+#' \dontrun{
 #' data("geneList", package = "genekitr")
 #' gs <- geneset::getKEGG("hsa")
 #' hits <- names(geneList)[abs(geneList) > 1.5]

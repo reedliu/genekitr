@@ -26,7 +26,7 @@ An editable ggplot object. Each row represents a candidate gene.
 Plot candidate target genes and distance to their TSS
 }
 \examples{
-\donttest{
+\dontrun{
 x <- genLink("chr10:113028181-113028687", cell = "OPC")
 plotLink(x)
 }

@@ -22,7 +22,7 @@ P values are read in scientific notation on the log scale to
   retain values below R's numeric range.
 }
 \examples{
-\donttest{
+\dontrun{
 plotGwas(genGwas("rs174546", n = 8))
 }
 }

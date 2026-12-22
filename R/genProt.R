@@ -36,7 +36,7 @@
 #'   \href{https://reedliu.github.io/genekitr/reference.html#genprot}{Online function guide}
 #' @examples
 #' listStudies(source = "cptac")
-#' \donttest{
+#' \dontrun{
 #' x <- genProt(c("CD274", "B2M", "EGFR"), study = "LUAD")
 #' plotProt(x)
 #' genProt("MBP", study = "normal", tissue = "cerebral cortex")

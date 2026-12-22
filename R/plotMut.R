@@ -13,7 +13,7 @@
 #' @seealso \code{\link{genMut}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#plotmut}{Online function guide}
 #' @examples
-#' \donttest{
+#' \dontrun{
 #' plotMut(genMut(c("JAK1", "JAK2", "B2M")))
 #' plotMut(genMut("JAK1", expr = "CD274"))
 #' }

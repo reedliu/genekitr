@@ -20,7 +20,7 @@
 #' @seealso \href{https://reedliu.github.io/genekitr/reference.html#transprobe}{Online function guide}
 #' @export
 #' @examples
-#' \donttest{
+#' \dontrun{
 #' transProbe(org = "human")
 #' transProbe(c("202763_at", "201746_at"), "symbol", org = "human")
 #' }

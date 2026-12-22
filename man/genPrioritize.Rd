@@ -23,7 +23,7 @@ study-level statistics and decision flags), samples, excluded and alpha.
 Prioritize genes by recurring paired tumor expression
 }
 \details{
-Uses the offline genCohort panel. Rank requires at least two
+Uses the cached genCohort panel. The first gene query requires internet access. Rank requires at least two
 significant contrasts in one direction and none in the other. More
 supporting studies rank first. Equal counts share a rank. Other inputs have
 missing ranks and explicit review categories. Coverage counts finite
@@ -32,9 +32,11 @@ absent from the panel. Different studies can share patients. This descriptive
 ordering cannot establish causality or independent replication.
 }
 \examples{
+\dontrun{
 x <- genPrioritize(c("INHBA", "UAP1L1", "GKN1", "CD274"), "stomach")
 x$summary
 plotPriority(x)
+}
 }
 \seealso{
 \code{\link{genCohort}()}, \code{\link{metaCohort}()}, \code{\link{plotPriority}()}

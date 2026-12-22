@@ -12,12 +12,17 @@
 #'   was fitted with a patient effect and limma eBayes. BH adjustment covers
 #'   all tested genes per study. Same-direction support requires both adjusted
 #'   P values below 0.05. Different accessions cannot prove patient independence.
+#'   Listing cohorts works offline. The first gene query downloads and verifies
+#'   a fixed 7.8 MB reference, then saves it in the Genekitr cache for offline reuse.
 #' @examples
+#' genCohort(tissue = "stomach")
+#' \dontrun{
 #' x <- genCohort("INHBA", discovery = "GSE19826")
 #' plotCohort(x)
+#' }
 #' @export
 genCohort <- function(gene = NULL, tissue = NULL, discovery = NULL, exclude = NULL) {
-  db <- readRDS(system.file("extdata","paired-geo.rds",package="genekitr"))
+  db <- readRDS(system.file("extdata", "paired-geo-catalog.rds", package = "genekitr"))
   m <- db$meta
   m$url <- paste0("https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=",m$study)
   m$release <- "2026-12-12"
@@ -54,6 +59,7 @@ genCohort <- function(gene = NULL, tissue = NULL, discovery = NULL, exclude = NU
   result <- m[use,,drop=FALSE]
   if (!is.null(gene)) {
     if (!length(gene) || anyNA(gene) || any(!nzchar(trimws(gene)))) stop("Supply nonempty gene IDs.")
+    db$stats <- readRDS(releaseReference("paired-geo.rds"))$stats
     key <- toupper(trimws(as.character(gene)))
     # Resolve a symbol once across all selected platforms before looking up rows.
     lookup <- unique(do.call(rbind,lapply(db$stats[use],function(a) {
@@ -118,7 +124,9 @@ plotCohort <- function(x) {
 #' @return A summary with contributing and omitted studies, pooled effect,
 #'   95 percent interval, Cochran Q, I squared in percent and tau squared.
 #' @examples
+#' \dontrun{
 #' metaCohort(genCohort("INHBA", discovery = "GSE19826"))
+#' }
 #' @export
 metaCohort <- function(x) {
   if (!is.data.frame(x) || !all(c("input_id","input_row","tissue","study","entrez",

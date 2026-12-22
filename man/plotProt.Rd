@@ -25,7 +25,7 @@ Each point is one sample with both measurements. Panels show one
   Disease contrasts show published effects centered at zero.
 }
 \examples{
-\donttest{
+\dontrun{
 plotProt(genProt("CD274"))
 }
 }

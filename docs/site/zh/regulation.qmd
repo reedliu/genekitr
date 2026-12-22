@@ -20,4 +20,6 @@ title: "结合实验与调控证据"
 
 用 [`genReg()`](reference.qmd#genreg) 查看与上游调控因子或下游靶基因关联的响应。解读时查看细胞类型、显著实验数和各来源的方向是否一致。 [扰动查询示例](https://github.com/reedliu/genekitr/blob/v2/docs/genreg.Rmd)
 
+想先试一下人类 GPSAdb 预览，可以在查询前运行 `options(genekitr.reg_reference = TRUE)`。首次下载 1.7 MB，包含五项已建模的实验，之后可离线使用。把这个选项设为 `NULL` 即可切回完整的在线查询。
+
 用 [`plotBind()`](reference.qmd#plotbind) 和 [`plotReg()`](reference.qmd#plotreg) 按来源或生物样本绘图。

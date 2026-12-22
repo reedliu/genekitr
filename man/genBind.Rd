@@ -74,7 +74,7 @@ For each experiment, ChIP-Atlas reports the highest MACS2 peak
   check how expression responds after perturbation.
 }
 \examples{
-\donttest{
+\dontrun{
 genBind("TP53", "CDKN1A", cell = "HCT 116")
 genBind("Yy1", c("Id4", "Tcf4"), cell = c("C2C12", "Skeletal muscle"),
         species = "mouse")

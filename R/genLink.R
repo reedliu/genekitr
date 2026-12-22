@@ -63,7 +63,7 @@
 #' @seealso \code{\link{genRegion}()}, \code{\link{plotLink}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#genlink}{Online function guide}
 #' @examples
-#' \donttest{
+#' \dontrun{
 #' locus <- genRegion("chr10:112945000-113031000", flank = 0, cell = "OPC")
 #' links <- genLink(locus)
 #' summary(links)

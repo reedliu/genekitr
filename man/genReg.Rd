@@ -83,7 +83,9 @@ Human queries combine GPSAdb differential expression recalculated
   Response counts describe database contrasts. Candidate overlaps are kept
   for comparison because the original sample groups may differ.
   Set the R option \code{genekitr.reg_reference} to a local reference file for offline
-  queries, or \code{genekitr.reg_endpoint} to use a different query service.
+  queries. Set it to \code{TRUE} to download and cache the fixed human
+GPSAdb preview (1.7 MB, five modeled experiments). Set
+\code{genekitr.reg_endpoint} to use a different online query service.
   Online queries retry temporary download failures. Run the same query
   again in the current R session to reuse downloaded data after an interruption.
   If one database is unavailable, successful results carry a
@@ -110,7 +112,7 @@ Human queries combine GPSAdb differential expression recalculated
   Downstream queries require a release built with transcriptome-wide results.
 }
 \examples{
-\donttest{
+\dontrun{
 x <- genReg(c("CDKN1A", "TP53"))
 head(subset(x, gene == "TP53" & direction == "upstream"))
 regEvidence(x, gene = "TP53", regulator = "JUN")

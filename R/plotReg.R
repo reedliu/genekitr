@@ -9,7 +9,7 @@
 #' @seealso \code{\link{genReg}()}, \code{\link{regEvidence}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#plotreg}{Online function guide}
 #' @examples
-#' \donttest{
+#' \dontrun{
 #' plotReg(genReg("TP53", direction = "upstream"), n = 8)
 #' }
 #' @export

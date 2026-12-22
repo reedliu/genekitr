@@ -95,7 +95,7 @@
 #'   \href{https://reedliu.github.io/genekitr/reference.html#genexpr}{Online function guide}
 #' @export
 #' @examples
-#' \donttest{
+#' \dontrun{
 #' # Human and mouse immune populations
 #' head(genExpr("FOXP3", atlas = "immune"))
 #' genExpr("IL2RA", atlas = "dice", output = "activation")

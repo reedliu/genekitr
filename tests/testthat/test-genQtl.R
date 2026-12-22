@@ -166,3 +166,28 @@ test_that("mouse genQtl preserves transcript-specific BXD linkage evidence", {
   expect_error(genQtl("Fads1", "Brain", org = "mouse"), "covers 'Liver'")
   expect_error(genQtl("Fads1", "Liver", rsid = "rs174546", org = "mouse"), "human GTEx")
 })
+
+test_that("mouse BXD queries handle authentication and reuse downloaded traits", {
+  withr::local_envvar(R_USER_CACHE_DIR = withr::local_tempdir(), GENENETWORK_TOKEN = NA)
+  expect_error(qtlBxdReference(), "Set GENENETWORK_TOKEN")
+  withr::local_envvar(GENENETWORK_TOKEN = "synthetic-test-token")
+  status <- 401L
+  requests <- 0L
+  local_mocked_bindings(curl_fetch_disk = function(url, path, handle) {
+    requests <<- requests + 1L
+    expect_match(url, "^https://genenetwork[.]org/api/v_pre1/traits/")
+    if (status == 200L) {
+      jsonlite::write_json(data.frame(Symbol = "Example", Name = "ENSMUST00001",
+        Locus = "marker", LRS = 14, Additive = 0.2, Mean = 1.5, Chr = "1", Mb = 2,
+        `Peak Chr` = "1", `Peak Mb` = 2.5, check.names = FALSE), path)
+    }
+    list(status_code = status)
+  }, .package = "curl")
+  expect_error(suppressMessages(qtlBxdReference()), "denied access [(]HTTP 401[)]")
+  status <- 200L
+  value <- suppressMessages(qtlBxdReference())
+  expect_identical(value$traits$gene, "Example")
+  withr::local_envvar(GENENETWORK_TOKEN = NA)
+  expect_identical(qtlBxdReference(), value)
+  expect_equal(requests, 2L)
+})

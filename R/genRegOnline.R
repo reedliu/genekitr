@@ -164,12 +164,8 @@ regOnlineReference <- local({
       }
 
       blocks <- c(upstream, regulators)
-      template <- regReference()
-      if (mouse) {
-        template$effects$gene_symbol <- rep(NA_character_, nrow(template$effects))
-        template$experiments$regulator_symbol <- rep(NA_character_, nrow(template$experiments))
-      }
-      bind <- function(parts, field) dplyr::bind_rows(c(list(template[[field]][FALSE, ]),
+      template <- regShardSchema(mouse)
+      bind <- function(parts, field) dplyr::bind_rows(c(list(template[[field]]),
                                                       lapply(parts, "[[", field)))
       downstream_studies <- bind(regulators, "experiments")
       selected <- downstream_studies$regulator %in% genes
@@ -198,11 +194,30 @@ regOnlineReference <- local({
                   edges = unique(bind(blocks, "edges")),
                   experiments = unique(bind(blocks, "experiments")),
                   trrust = unique(dplyr::bind_rows(lapply(blocks, "[[", "trrust"))),
-                  downstream = dplyr::bind_rows(c(list(template$effects[FALSE, ]), responses))))
+                  downstream = dplyr::bind_rows(c(list(template$effects), responses))))
     }
     stop("The online regulation release changed during the query. Try again.", call. = FALSE)
   }
 })
+
+# Keep empty query results typed even when the service returns no shards.
+regShardSchema <- function(mouse) {
+  schema <- list(
+    edges = data.frame(gene = character(), regulator = character(), collectri = character()),
+    effects = data.frame(gene = character(), dataset = character(),
+                         log2fc = double(), padj = double()),
+    experiments = data.frame(dataset = character(), regulator = character(),
+      regulator_ensembl = character(), cell = character(), tissue = character(),
+      method = character(), perturbation = character(), n_samples = integer(),
+      accession = character(), accession_url = character(), source = character(),
+      n_control = integer(), n_treated = integer(), status = character())
+  )
+  if (mouse) {
+    schema$effects$gene_symbol <- character()
+    schema$experiments$regulator_symbol <- character()
+  }
+  schema
+}
 
 regBiosamples <- function(id, org) {
   if (!is.character(id) || !length(id) || anyNA(id) ||

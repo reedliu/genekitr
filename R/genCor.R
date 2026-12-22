@@ -36,7 +36,7 @@
 #' @seealso \code{\link{plotCor}()}, \code{\link{genProt}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#gencor}{Online function guide}
 #' @examples
-#' \donttest{
+#' \dontrun{
 #' c <- genCor(c("CD274", "STAT1"), study = "LUAD")
 #' plotCor(c)
 #' x <- genProt("CD274", study = "LUAD")

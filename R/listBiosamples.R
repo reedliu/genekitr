@@ -33,7 +33,7 @@
 #'   \code{\link{genBind}()}, \code{\link{genReg}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#listbiosamples}{Online function guide}
 #' @examples
-#' \donttest{
+#' \dontrun{
 #' listBiosamples("liver")
 #' listBiosamples("brain", source = "qtl")
 #' listBiosamples("T cell", source = "immune")

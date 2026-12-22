@@ -1,4 +1,5 @@
 test_that("paired GEO replication keeps the reference separate and checks exclusions", {
+  local_mocked_bindings(releaseReference = function(resource) test_path("fixtures", "paired-geo-test.rds"))
   m <- genCohort()
   expect_equal(nrow(m),18L)
   expect_equal(sum(m$pairs),696)
@@ -16,6 +17,7 @@ test_that("paired GEO replication keeps the reference separate and checks exclus
   expect_error(genCohort("INHBA",discovery="GSE19826",exclude="GSE19826"),"exclude")
 })
 test_that("pooling excludes discovery and prevents pooling mixed tissues", {
+  local_mocked_bindings(releaseReference = function(resource) test_path("fixtures", "paired-geo-test.rds"))
  x <- genCohort("INHBA", discovery="GSE19826")
  y <- metaCohort(x)
  expect_equal(y$k,3)

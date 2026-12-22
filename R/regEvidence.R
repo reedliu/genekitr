@@ -20,7 +20,7 @@
 #'   \href{https://reedliu.github.io/genekitr/genreg.html#evidence}{Online function guide}
 #' @export
 #' @examples
-#' \donttest{
+#' \dontrun{
 #' x <- genReg("TP53", direction = "upstream")
 #' regEvidence(x, gene = "TP53", regulator = "JUN")
 #' }

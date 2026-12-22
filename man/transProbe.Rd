@@ -28,7 +28,7 @@ A data frame with the probe ID and requested gene identifier columns. Use the
 Convert probe identifiers before joining expression data to gene annotations.
 }
 \examples{
-\donttest{
+\dontrun{
 transProbe(org = "human")
 transProbe(c("202763_at", "201746_at"), "symbol", org = "human")
 }

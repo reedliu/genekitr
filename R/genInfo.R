@@ -66,7 +66,7 @@
 #' @export
 #'
 #' @examples
-#' \donttest{
+#' \dontrun{
 #' x <- genInfo("DDI2", history = TRUE, unique = TRUE)
 #' x[c("symbol", "entrezid", "history")]
 #' attr(x, "history_source")

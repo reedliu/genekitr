@@ -108,7 +108,7 @@
 #' @export
 #'
 #' @examples
-#' \donttest{
+#' \dontrun{
 #' transId("TP53")
 #' transId(c("6248", "RSC1A1"), to = "symbol", keepNA = TRUE)
 #' transId(c("DDI2", "6248"), "ensembl", unique = TRUE, keepNA = TRUE)

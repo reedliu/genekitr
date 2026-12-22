@@ -12,7 +12,7 @@
 #' do not predict the structure of a mutant protein.
 #' @seealso \code{\link{genStructure}()}, \code{\link{genVariant}()}
 #' @examples
-#' \donttest{
+#' \dontrun{
 #' x <- genStructure("Q3KQV9", variants = c("rs7037849", "P373S"))
 #' p <- plotStructure(x)
 #' ggplot2::ggsave(tempfile(fileext = ".pdf"), p, width = 9, height = 6)

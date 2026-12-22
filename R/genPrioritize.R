@@ -6,7 +6,7 @@
 #' @param alpha Within-study BH threshold. The comparison is strictly below alpha.
 #' @return A list with summary (one row per input), evidence (original
 #' study-level statistics and decision flags), samples, excluded and alpha.
-#' @details Uses the offline genCohort panel. Rank requires at least two
+#' @details Uses the cached genCohort panel. The first gene query requires internet access. Rank requires at least two
 #' significant contrasts in one direction and none in the other. More
 #' supporting studies rank first. Equal counts share a rank. Other inputs have
 #' missing ranks and explicit review categories. Coverage counts finite
@@ -15,9 +15,11 @@
 #' ordering cannot establish causality or independent replication.
 #' @seealso \code{\link{genCohort}()}, \code{\link{metaCohort}()}, \code{\link{plotPriority}()}
 #' @examples
+#' \dontrun{
 #' x <- genPrioritize(c("INHBA", "UAP1L1", "GKN1", "CD274"), "stomach")
 #' x$summary
 #' plotPriority(x)
+#' }
 #' @export
 genPrioritize <- function(gene, tissue, exclude = NULL, alpha = 0.05) {
   if (missing(tissue) || !is.character(tissue) || length(tissue)!=1L || is.na(tissue))

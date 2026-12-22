@@ -22,7 +22,7 @@
 #' @seealso \code{\link{plotSurv}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#gensurv}{Online function guide}
 #' @examples
-#' \donttest{
+#' \dontrun{
 #' s <- genSurv("MKI67", study = "LUAD")
 #' s$cox
 #' plotSurv(s)

@@ -24,7 +24,7 @@
 #'   \href{https://reedliu.github.io/genekitr/reference.html#plotexpr}{Online function guide}
 #' @export
 #' @examples
-#' \donttest{
+#' \dontrun{
 #' p <- plotExpr("TFAP2A", study = c("LUAD", "LUSC"))
 #' head(p$data)
 #' }

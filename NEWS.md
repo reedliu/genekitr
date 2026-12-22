@@ -5,6 +5,12 @@
 - `genORA()` uses a hypergeometric test with an explicit eligible background. `genGSEA()` uses the fgsea engine. Recheck the annotation release, gene IDs, background or ranking, and analysis settings when comparing with results produced by older engines.
 - PubMed search moves to the companion package genekitrAgent. Replace `genekitr::getPubmed()` with `genekitrAgent::getPubmed()`. Natural-language analysis is available through `genekitrAgent::genAsk()`.
 
+## Installation and on-demand data
+
+- The source package includes the paired GEO cohort catalogue. The first gene-level query downloads the fixed reference for offline reuse. The human GPSAdb preview is available on demand with `options(genekitr.reg_reference = TRUE)`.
+- `edgeR`, `ggvenn` and `ggraph` are optional for pseudobulk differential expression, Venn diagrams and enrichment network or GO maps.
+- The first BXD mouse eQTL query uses a GeneNetwork access token supplied through `GENENETWORK_TOKEN`. Cached mouse queries work offline.
+
 ## Gene identifiers and candidate evidence
 
 - Audit ID mappings with `auditId()`, inspect original and resolved IDs, and trace retired NCBI Gene IDs using `genInfo(history = TRUE)`.

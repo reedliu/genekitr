@@ -39,7 +39,10 @@
 #'   in log2 RPKM. \code{peak_location} describes chromosome agreement and
 #'   \code{distance_mb} gives the absolute difference from the reported
 #'   gene position for same-chromosome peaks. The first mouse query downloads
-#'   and caches the required trait data.
+#'   and caches the required trait data. Set the environment variable
+#'   \env{GENENETWORK_TOKEN} to your access token issued by
+#'   \url{https://genenetwork.org/} before the first mouse query.
+#'   Cached mouse results and the human GTEx workflow do not require this token.
 #' @details A tissue with no matching significant record has missing effect
 #'   and P values. An API error stops the query. The reported tissue median
 #'   summarizes expression across genotypes. The effect estimates are fitted
@@ -52,7 +55,8 @@
 #' @seealso \code{\link{listBiosamples}()}, \code{\link{plotQtl}()}, \code{\link{genExpr}()}, \code{\link{annotateSnp}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#genqtl}{Online function guide}
 #' @examples
-#' \donttest{
+#' genQtl(org = "mouse")
+#' \dontrun{
 #' genQtl()
 #' genQtl("FADS1", c("liver", "blood"), rsid = "rs174546")
 #' genQtl("FADS1", c("Liver", "Whole Blood"), n = 3)

@@ -39,7 +39,7 @@ Expression uses log2(batch-normalized RSEM + 1). Comparisons
   original reference. Results describe cohort associations.
 }
 \examples{
-\donttest{
+\dontrun{
 x <- genMut("JAK1", expr = "CD274", classify = TRUE)
 d <- genMutEffect(x)
 d

@@ -21,7 +21,7 @@
 #' @seealso \code{\link{genVariant}()}, \code{\link{plotStructure}()},
 #'   \code{\link{genProt}()}
 #' @examples
-#' \donttest{
+#' \dontrun{
 #' x <- genStructure("UAP1L1")
 #' x$structure
 #' plotStructure(x)

@@ -62,7 +62,7 @@ Pairing uses exact sample and patient identifiers. Compare
 }
 \examples{
 listStudies(source = "cptac")
-\donttest{
+\dontrun{
 x <- genProt(c("CD274", "B2M", "EGFR"), study = "LUAD")
 plotProt(x)
 genProt("MBP", study = "normal", tissue = "cerebral cortex")

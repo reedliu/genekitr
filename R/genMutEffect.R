@@ -23,7 +23,7 @@
 #' @seealso `plotMut()`, `genMut()`\cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#genmuteffect}{Online function guide}
 #' @examples
-#' \donttest{
+#' \dontrun{
 #' x <- genMut("JAK1", expr = "CD274", classify = TRUE)
 #' d <- genMutEffect(x)
 #' d

@@ -45,7 +45,7 @@
 #' @seealso \code{\link{plotBind}()}, \code{\link{genReg}()}, \code{\link{listBiosamples}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/genbind.html}{Online function guide}
 #' @examples
-#' \donttest{
+#' \dontrun{
 #' genBind("TP53", "CDKN1A", cell = "HCT 116")
 #' genBind("Yy1", c("Id4", "Tcf4"), cell = c("C2C12", "Skeletal muscle"),
 #'         species = "mouse")

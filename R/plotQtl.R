@@ -19,7 +19,7 @@
 #' @seealso \code{\link{genQtl}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#plotqtl}{Online function guide}
 #' @examples
-#' \donttest{
+#' \dontrun{
 #' x <- genQtl("FADS1", c("Liver", "Whole Blood"), rsid = "rs174546",
 #'             output = "genotype")
 #' plotQtl(x)

@@ -9,7 +9,7 @@
 #' @seealso \code{\link{genGwas}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#plotgwas}{Online function guide}
 #' @examples
-#' \donttest{
+#' \dontrun{
 #' plotGwas(genGwas("rs174546", n = 8))
 #' }
 #' @export

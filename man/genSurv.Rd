@@ -49,7 +49,7 @@ The TCGA workflow matches unique profiled primary tumors to
   information to compare the groups.
 }
 \examples{
-\donttest{
+\dontrun{
 s <- genSurv("MKI67", study = "LUAD")
 s$cox
 plotSurv(s)

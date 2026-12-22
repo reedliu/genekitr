@@ -18,7 +18,7 @@ A ggplot object showing the fraction of selected experiments with
 Plot binding evidence by target gene and biosample
 }
 \examples{
-\donttest{
+\dontrun{
 plotBind(genBind("Yy1", c("Tcf4", "Tcf7l2", "Id4"), cell = "C2C12", species = "mouse"))
 }
 }

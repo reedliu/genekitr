@@ -32,7 +32,7 @@ Studies can report multiple traits or analyses for one variant.
   a shared genetic signal with regional summary statistics and LD.
 }
 \examples{
-\donttest{
+\dontrun{
 genGwas("rs174546", n = 5)
 }
 }

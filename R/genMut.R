@@ -44,7 +44,7 @@
 #' @seealso \code{\link{genMutEffect}()}, \code{\link{plotMut}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#genmut}{Online function guide}
 #' @examples
-#' \donttest{
+#' \dontrun{
 #' genMut(c("JAK1", "JAK2", "B2M"))
 #' genMut("JAK1", expr = "CD274")
 #' genMut("JAK1", expr = "CD274", meth = "cg02823866")

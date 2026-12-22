@@ -12,7 +12,7 @@
 #' @seealso \code{\link{genRegion}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#plotregion}{Online function guide}
 #' @examples
-#' \donttest{
+#' \dontrun{
 #' x <- genRegion("chr10:112945000-113031000", flank = 0, cell = "OPC")
 #' plotRegion(x)
 #' }

@@ -37,7 +37,7 @@ Inspect \code{variants$status} for substitutions excluded from plots.
 confidence in the prediction. Neither measures variant pathogenicity.
 }
 \examples{
-\donttest{
+\dontrun{
 x <- genStructure("UAP1L1")
 x$structure
 plotStructure(x)

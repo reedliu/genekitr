@@ -505,13 +505,10 @@ plotEnrich <- function(enrich_df,
   ## mutually overlapping gene sets are tend to cluster together
   if (plot_type == "network") {
     if (missing(scale_ratio)) scale_ratio <- 1
-    # pkgs <- c("ggnewscale", "ggraph", "igraph")
-    # invisible(sapply(pkgs, function(x) {
-    #   if (!requireNamespace(x, quietly = TRUE)) {
-    #     utils::install.packages(x)
-    #   }
-    # }))
-
+    if (!requireNamespace("ggraph", quietly = TRUE) ||
+        !requireNamespace("ggnewscale", quietly = TRUE)) {
+      stop("Install ggraph and ggnewscale to draw enrichment networks.", call. = FALSE)
+    }
 
     id <- if ("ID" %in% names(enrich_df)) enrich_df[["ID"]] else enrich_df[[1L]]
     enrichGenes <- strsplit(enrich_df$geneID, "\\/") %>% setNames(id)
@@ -666,15 +663,9 @@ plotEnrich <- function(enrich_df,
   ## show enriched terms structure (its parents and children terms)
   if (plot_type == "gomap") {
     if (missing(scale_ratio)) scale_ratio <- 1
-    # if (!requireNamespace("ggraph", quietly = TRUE)) {
-    #   utils::install.packages("ggraph")
-    # }
-    # if (!requireNamespace("igraph", quietly = TRUE)) {
-    #   utils::install.packages("igraph")
-    # }
-
-    requireNamespace("ggraph", quietly = T)
-    requireNamespace("igraph", quietly = T)
+    if (!requireNamespace("ggraph", quietly = TRUE)) {
+      stop("Install ggraph to draw GO term maps.", call. = FALSE)
+    }
 
     id <- if ("ID" %in% names(enrich_df)) enrich_df[["ID"]] else enrich_df[[1L]]
     enrichGenes <- strsplit(enrich_df$geneID, "\\/") %>% setNames(id)

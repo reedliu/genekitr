@@ -12,7 +12,7 @@
 #' @seealso \code{\link{genProt}()}\cr
 #'   \href{https://reedliu.github.io/genekitr/reference.html#plotprot}{Online function guide}
 #' @examples
-#' \donttest{
+#' \dontrun{
 #' plotProt(genProt("CD274"))
 #' }
 #' @export

@@ -58,8 +58,8 @@ test_that("regulation biosample discovery reads the selected regulator's index",
   expect_identical(listBiosamples("muscle", "reg", org = "mouse", id = "Yy1")$name, "Skeletal muscle")
 })
 
-test_that("the bundled Genekitr preview resolves D26005 offline", {
-  path <- system.file("extdata", "regulation", "reference.rds", package = "genekitr")
+test_that("the Genekitr preview resolves D26005 offline", {
+  path <- test_path("fixtures", "regulation-preview-test.rds")
   withr::local_options(genekitr.reg_reference = path)
   expect_message(x <- genReg("CDKN1A", cell = "iPSCs", direction = "upstream", output = "full"),
                  "5 modeled GPSAdb datasets")
@@ -75,7 +75,7 @@ test_that("the bundled Genekitr preview resolves D26005 offline", {
 })
 
 test_that("genReg finds downstream responses without curated edges", {
-  path <- system.file("extdata", "regulation", "reference.rds", package = "genekitr")
+  path <- test_path("fixtures", "regulation-preview-test.rds")
   withr::local_options(genekitr.reg_reference = path)
   down <- suppressMessages(genReg("CDKN1A", direction = "downstream", output = "full"))
   expect_setequal(down$dataset, c("D22430", "D25875"))
@@ -179,7 +179,7 @@ test_that("genReg online requests resume from validated shards in the same sessi
   }, character(1L)))
   seen <- character()
   interrupted <- FALSE
-  template <- regReference()
+  template <- readRDS(test_path("fixtures", "regulation-preview-test.rds"))
   shard <- lapply(template[c("edges", "effects", "experiments")], function(table) table[FALSE, ])
   local_mocked_bindings(
     regReadShard = function(value) shard,
