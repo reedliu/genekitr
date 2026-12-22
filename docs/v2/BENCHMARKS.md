@@ -78,6 +78,10 @@ In a ten-term display benchmark, each of 34 mouse expression signatures from MSi
 
 <!-- benchmark-go-display-budget -->
 
+> **Held-out recall is like hiding a few answer cards.** The analysis uses the genes you leave in view. If you hide 20 and the ten displayed pathways recover 10 of them, recall is 50%. The second panel counts all the genes those ten pathways cover, counting any shared gene just once.
+>
+> **Where do the bootstrap lines come from?** Write each expression signature on a card. Draw a card, put it back, and keep drawing until you have as many cards as you started with. Recalculate the mean each time you do this. The line shows the middle 95% of those recalculated means. To compare two methods, draw the same cards for both and recalculate their difference.
+
 | Selection strategy | Held-out recall | Mean genes in term union |
 | --- | ---: | ---: |
 | Genekitr | **29.22%** | 1,510 |
@@ -101,6 +105,8 @@ In 92 mouse immune-stimulation signatures containing a predefined response term,
 ## Compare ORA and GSEA tools
 
 We ran **Genekitr 2.0.0** alongside other local enrichment tools on shared inputs. The comparison uses 12 ORA workloads and four GSEA rankings drawn from public studies and the Genekitr example. Some workloads share a study. Every route received the same term membership, gene identifiers and 10–500 gene-set size limits within each workload. ORA used the same annotated background and foreground. GSEA used the full ranked list with weight 1. Ties were resolved once before passing the ranks to any tool. [Input sizes (CSV)](../site/examples/benchmarks/enrichment-multitool-workloads.csv) · [Study and software sources](#benchmark-sources) · [Latest candidate timing](#updated-enrichment-performance)
+
+> **The median is the run in the middle.** Suppose five runs take 10, 11, 12, 13 and 60 milliseconds. The median is 12 milliseconds. Even if a background task stalls one run, the median gives you a feel for what a typical run was like in this test.
 
 ### Updated enrichment performance
 
@@ -328,6 +334,8 @@ The timed calls were `genGSEA()`, `fgseaMultilevel()` and clusterProfiler `GSEA(
 | Reactome | 5.811 | 5.173 | 11.544 |
 
 ### Result agreement
+
+> **How can the same P values lead to different q values?** BH adjustment uses how many tests you ran and how their P values rank. Storey q values also estimate how many tests are likely to have no real signal, and the settings for that step can differ. For a fair comparison, line up the same statistical quantity from both tools.
 
 - **ORA.** All 569 matched terms agreed on hit membership, hit counts, raw P and BH-adjusted P values. Storey q values differed across all 569 rows. Genekitr tries the default `qvalue()` estimation first, while enrichit 0.2.8 uses `lambda = 0.05`.
 - **GSEA.** Genekitr matched direct fgsea on all 1,544 estimable statistical rows and their 1,544 leading-edge sets. Among 1,544 rows comparable with clusterProfiler, 1,544 agreed on NES direction, 1,544 on leading-edge membership, and 1,537 on the BH 0.05 call.

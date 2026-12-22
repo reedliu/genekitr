@@ -283,6 +283,7 @@ quickstart <- c(
   "", "### 2. Run ORA and check the table", "",
   code_block(readme[seq.int(ora_start, plot_start - 1L)]),
   "", "Expected result", "", example_text("basic-results.md"), "",
+  example_text("basic-stats.md"), "",
   "First pathway contains all three selected genes and Second pathway contains one. The third pathway has zero overlaps. Both displayed rows have adjusted P values above 0.05. The permissive cutoffs keep them visible for this tutorial.",
   "", "### 3. Draw the dot plot", "",
   code_block('plotEnrich(ora, plot_type = "dot")'), "",

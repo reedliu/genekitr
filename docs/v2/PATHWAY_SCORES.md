@@ -60,6 +60,8 @@ p
 
 <!-- sample-scores -->
 
+> **A pathway score is a shorthand for a whole group of genes.** Instead of trying to read eight measurements for every sample separately, start with one score that summarizes how the measured pathway genes are expressed in each sample. To test a treatment effect, compare those scores using your study design.
+
 Set `method = "ssgsea"` in `pathwayScore()` to rank features within each
 sample and use the GSVA package's default ssGSEA normalization. Compare scores
 from the same method, preprocessing and input matrix.
@@ -82,6 +84,8 @@ paired
 ~~~
 
 <!-- paired-scores -->
+
+> **Pairing is like taking each person's temperature before and after a run.** First measure how much each person changed, then see whether the changes point in the same direction. Here each tile is the treated score minus the control score for the same donor. A positive difference means the treated score was higher.
 
 To save the plot, pass it to `ggplot2::ggsave()`.
 

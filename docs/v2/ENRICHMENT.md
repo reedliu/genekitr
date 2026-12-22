@@ -10,6 +10,8 @@ See [the ORA and GSEA tool comparison](BENCHMARKS.md#compare-ora-and-gsea-tools)
 | A named numeric statistic with one value per gene | `genGSEA(ranks, gs)` | `fit$gsea_df`, `plotGSEA(fit)`, `exportXlsx(fit)` |
 | Several groups or contrasts | `compareORA()` or `compareGSEA()` | `exportEnrich()` for a replayable analysis bundle |
 
+> **When should I use ORA or GSEA?** ORA starts with a shortlist and asks which teams have more people on it than you would expect. GSEA looks at the whole leaderboard and asks which teams cluster near the top or bottom. In your analysis, the teams are pathways. Use ORA with a selected gene list and GSEA with a complete, signed gene ranking.
+
 For single ORA in a new R session, Genekitr 2.0.0 took about one fifth to one quarter of clusterProfiler's time from package loading to the first result on four Reactome inputs. After package loading, `enricher()` had the shorter first call. In a separate shared-background test, Genekitr 2.0.0 processed 12 groups in 119.0 ms and `compareCluster()` took 354.5 ms. The ORA comparison matched raw P values, BH-adjusted P values and hit membership across 3,177 terms. [Cross-study timing and agreement](BENCHMARKS.md#single-call-ora-across-studies) · [Shared-background benchmark](BENCHMARKS.md#repeated-ora)
 
 Use gene-set members from the same organism and the correct ID namespace. Record the annotation release supplied by the [geneset package](https://github.com/reedliu/geneset). For ORA, pass all tested genes and inspect the effective annotated background in `attr(ora, "enrichment_provenance")`. For GSEA, inspect duplicate and unmatched IDs before ranking. See [input diagnostics](INPUT_DIAGNOSTICS.md) for audited mappings, group comparisons and single-cell examples.
@@ -27,6 +29,8 @@ Pass one complete result from `genORA()` or `genGSEA()` to `simplifyEnrich()`. U
 | Where did a GO term go? | `viewGO(short, "GO:0034341")` |
 
 Each representative keeps its own statistics. Grouping leaves enrichment P values unchanged. Separate clusters and positive, negative and zero NES stay apart. To compare thresholds, start again from the original result.
+
+> **Grouping GO terms is like sorting a bookshelf.** Put books on similar topics together and use one title to label the shelf. You can still pull out any book. In Genekitr, `viewGO()` lets you pull out an original term and see its own P value and gene hits.
 
 **GO** uses Resnik similarity within each ontology (default 0.3). Resnik uses annotation counts from the matching Bioconductor organism database. For a species without that database, group GO terms with [the Wang workflow](#go-analysis-without-a-species-orgdb).
 

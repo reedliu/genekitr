@@ -81,6 +81,8 @@ plotCor(association)
 
 <!-- cptac-pairs-figure -->
 
+> **Spearman 0.79 is about who ranks where.** Line up the same samples from low to high by RNA, then do it again by protein. Identical ranks would give +1. A value around 0.79 means samples near the top for RNA tend to rank high for protein too. The two measurements can use different units.
+
 With `genContext("CD274", protein = cd274)`, the CPTAC sample rows and assay
 provenance can travel with the candidate's evidence record. Use
 `listStudies(source = "cptac")` to find the study codes before changing cohorts.

@@ -17,6 +17,8 @@ The figure uses the 2026-12-12 panel. Each cell gives the original study contras
 
 Read the direction before the rank. INHBA increased and GKN1 decreased significantly in three studies each. They share first rank. UAP1L1 increased significantly in two studies. Its other two estimates were positive with adjusted P above the threshold. Ranking requires two or more significant results in the same direction and no significant opposite result. Equal support counts share the same rank. A missing rank calls for a review of coverage and direction. A larger study has more power, and separate studies can share patients.
 
+> **Read the direction, precision and stars separately.** Imagine four people measuring a table. All say it is wider than a metre, though some give a rougher measurement. In the [four-cohort plot](https://reedliu.github.io/genekitr/#pro), the dot shows the estimated difference and the line extends one standard error on either side. A longer line means a less precise estimate. The stars on this page are based on adjusted P values.
+
 ## Would the conclusion change without one study?
 
 ```r

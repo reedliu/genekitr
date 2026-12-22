@@ -131,6 +131,8 @@ coverage counts are checked against the number of rows in each group.
 The [pseudobulk benchmark](BENCHMARKS.md#single-cell-pseudobulk) describes how
 the edgeR, limma-voom and DESeq2 outputs were checked.
 
+> **Why combine cells first?** A hundred photos of one person still give you one person. Pseudobulk adds up counts across cells of the same type within each sample, then compares the samples. If the experiment pairs samples from the same donor, keep that pairing in the analysis.
+
 Supply a complete DE table with one row per tested gene and one group label
 per cell type and contrast. Each group gets its own eligible population.
 For an imported table, set `scope = "all_tested"` after verifying its coverage.
@@ -184,6 +186,8 @@ After saving a result from `compareGSEA()` as `fit`, display selected pathways o
 trace the leading edge for one pathway. Both plots use the stored test
 results. Grey cells indicate an unavailable test, and a dot in the NES view
 marks significance under the recorded adjustment settings.
+
+> **How do I read the sign of NES?** Picture all the genes in one long line. A positive score means a pathway's genes tend to bunch up near the front. A negative score puts them near the back. The normalized score helps you compare the strength of that pattern under the same settings. For statistical evidence, read the adjusted P value too.
 
 ```r
 p <- plotGSEACompare(fit)
