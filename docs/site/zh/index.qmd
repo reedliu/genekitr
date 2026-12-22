@@ -1,83 +1,90 @@
 ---
-title: "Genekitr 2.0 中文使用指南"
+title: "一串基因名，能看出什么？"
 ---
 
-从基因列表、计数矩阵、变异位点或公开队列出发，在 R 中完成基因注释、批量和单细胞 RNA 分析、通路检验，并联查公开数据库。沿着结果回查基因、样本、测量类型和来源，再把图表带入报告。
+差异分析做完，手里多了一列基因。它们分别是谁？有没有几个在做同一件事？用 R 包 Genekitr，从查一个基因开始。
+
+**先查查 TP53。** 已经装好 Genekitr 的话，把这两行贴到 R 控制台。
+
+```r
+library(genekitr)
+transId("TP53")
+```
+
+::: {.result-panel}
+
+**查到了 `7157`。** 这是人类基因 `TP53` 的 Entrez Gene ID。知道这个编号，就能把写基因名和写编号的两张表接起来。
+
+:::
 
 ::: {.guide-actions}
-[安装并运行离线示例](quick-start.qmd){.btn .btn-primary} [浏览数据来源](workflows.qmd#data-sources){.btn .btn-outline-primary} [基准评测](benchmarks.qmd){.btn .btn-outline-primary}
+[安装跟着做](quick-start.qmd#install){.btn .btn-primary} [先看一个例子](#basic-and-pro-in-practice){.btn .btn-outline-primary}
 :::
 
-## 从手头的数据开始 {#start-with-your-data}
-
-:::: {.research-grid}
-::: {.research-route}
-### 基因列表或已排序的统计量 {#a-gene-list-or-a-ranked-statistic}
-
-统一基因符号、别名和已停用的 ID。用有机会被选中的基因作为背景做 ORA，或用排序统计量做 GSEA。比较多个对比组，把相近的 GO 条目归组，再回查各条目命中的基因。 [基因标识符](gene-ids.qmd) · [通路富集](enrichment.qmd)
-:::
-
-::: {.research-route}
-### 计数、差异表达表或样本矩阵 {#counts-a-de-table-or-a-sample-matrix}
-
-按生物样本与细胞类型汇总单细胞计数，做差异表达，再把通路命中映射回差异表达表。拿到标准化的 RNA 或蛋白丰度后，可逐样本计算通路评分并绘制配对差值。 [单细胞流程](input-diagnostics.qmd#from-a-single-cell-de-table-to-pathway-evidence) · [通路评分](pathway-scores.qmd)
-:::
-
-::: {.research-route}
-### 候选基因或公开队列 {#a-candidate-gene-or-public-cohort}
-
-查询 GTEx、BrainSpan 或 TCGA 的表达数据，在 CPTAC 同一样本中对照 RNA 与蛋白。结合 TCGA 的 RNA、甲基化、拷贝数和突变看多组学证据，再用 GEO 配对研究检查表达变化方向能否跨队列重现。 [同样本 RNA 与蛋白](gene-evidence.qmd#compare-rna-and-protein-in-the-same-samples) · [配对队列](candidate-priority.qmd)
-:::
-
-::: {.research-route}
-### 变异、位点或候选调控因子 {#a-variant-locus-or-candidate-regulator}
-
-从人类 rsID 查 Ensembl VEP 和 ClinVar，把氨基酸替换定位到 UniProt 序列和 AlphaFold 模型，或用 ChIP-Atlas 峰与扰动响应追查候选基因附近的调控证据。 [变异与蛋白结构](variants.qmd) · [调控证据](regulation.qmd)
-:::
-::::
-
-## 在一张图上读懂证据 {#read-the-evidence-in-a-figure}
-
-::: {.example-figure}
-![在干扰素刺激示例中，对齐各细胞类型的富集曲线、排序命中和核心基因表达。](assets/evidence-gsea.png){fig-alt="四组的干扰素响应富集曲线、核心基因命中与表达矩阵。"}
-:::
-
-用 `plotPanel()` 将富集结果与实际基因测量对齐，也可以把 PCA 和样本相关性并排，或对齐蛋白结构域与变异。图可在 R 中继续编辑。用 `plotPathway()` 把酶表达变化标到反应图，用 `plotVolcano()` 把上下调通路结果放在差异表达旁边。 [联动图与 R 代码](linked-figures.qmd) · [通路图与火山图](pathway-figures.qmd)
-
-## 基础与进阶示例 {#basic-and-pro-in-practice}
+## 从一个基因到一组基因 {#basic-and-pro-in-practice}
 
 :::: {.workflow-grid}
 ::: {.workflow-card}
-### 基础 {#basic}
+### 基础 · 这组基因有什么共同点？ {#basic}
 
-用一组基因、一个排序统计量或一个公开数据集跑完分析。
+拿一份基因名单，看看哪些生物过程在名单里出现得比背景预期更多。这就是富集分析要回答的一个问题。
 
 ::: {.example-figure}
-![*Lingula anatina* 下调特征的 GO 富集。 [示例](enrichment.qmd#go-analysis-without-a-species-orgdb) · [数据](assets/home-basic.csv)](assets/home-basic.svg){fig-alt="五个 GO 条目的富集倍数与命中数，图中 DNA 复制与核小体组织的富集倍数最高。"}
+![这份海豆芽的基因名单里，有 20 个基因落在 DNA 复制这一项。富集约为 5.6 倍。 [数据](assets/home-basic.csv)](assets/home-basic.svg){fig-alt="海豆芽 GO 富集图。DNA 复制命中 20 个基因，富集约 5.6 倍。"}
 :::
 
-- [查询基因与转换 ID](gene-ids.qmd)
-- [运行 ORA 或 GSEA](enrichment.qmd)
-- [查询表达与蛋白数据](gene-evidence.qmd)
-- [运行离线 ORA 示例](quick-start.qmd#quick-start)
+[用三个人工基因练一遍](quick-start.qmd#quick-start) · [看海豆芽的真实例子](enrichment.qmd#go-analysis-without-a-species-orgdb)
 :::
 
 ::: {.workflow-card}
-### 进阶 {#pro}
+### 进阶 · 换一批样本，还看得到吗？ {#pro}
 
-联合多个对比组、队列或数据来源检查结论。
+把每位患者的胃肿瘤样本和非肿瘤组织配对，看看同一个基因的表达差值在不同研究里是不是同一个方向。
 
 ::: {.example-figure}
-![四个胃组织配对队列中的 UAP1L1 表达。 [示例](candidate-priority.qmd) · [数据](assets/home-pro.csv)](assets/home-pro.svg){fig-alt="UAP1L1 的 log2 表达差异及两侧各一个标准误，四个队列的估计均为正，每行标出配对样本数。"}
+![四个队列里的 UAP1L1 表达差值方向相同，估计的精度各不相同。横线表示正负一个标准误。 [数据](assets/home-pro.csv)](assets/home-pro.svg){fig-alt="四个胃组织配对队列的 UAP1L1 表达差值。四个估计值均为正，后两个队列的误差线较长。"}
 :::
 
-- [比较分组并保存可复跑的分析](workflows.qmd#compare-two-groups-offline)
-- [检查输入与单细胞结果](input-diagnostics.qmd)
-- [逐样本计算通路评分](pathway-scores.qmd)
-- [查看变异和蛋白结构](variants.qmd)
+[看四个队列是怎么比较的](candidate-priority.qmd) · [看看同一样本里的 RNA 和蛋白](gene-evidence.qmd#compare-rna-and-protein-in-the-same-samples)
 :::
 ::::
 
-## 检查结果并分享 {#review-and-share-your-results}
+## 找一个你现在想做的事 {#start-with-your-data}
 
-用 `listStudies()` 和 `listBiosamples()` 确认队列与组织标签。解读前，核对 ID 映射、通路覆盖度和每类测量的实际样本数。用 `exportXlsx()` 导出可复核的表格，或用 `exportEnrich()` 保存分组富集的输入、参数、结果和复跑脚本。 [可复现工作流](workflows.qmd#save-and-review-your-analysis) · [函数参考](reference.qmd)
+:::: {.research-grid}
+::: {.research-route}
+### 把基因名单整理好 {#a-gene-list-or-a-ranked-statistic}
+
+[统一基因名、别名和旧编号](gene-ids.qmd)，再[看哪些通路富集](enrichment.qmd)。结果条目太多时，也可以把相近的 GO 条目分组，随时查回具体基因。
+:::
+
+::: {.research-route}
+### 看哪些细胞或样本更活跃 {#counts-a-de-table-or-a-sample-matrix}
+
+[从单细胞差异结果找到通路](input-diagnostics.qmd#from-a-single-cell-de-table-to-pathway-evidence)，或[给每个样本的通路打分](pathway-scores.qmd)，看看哪些样本高、哪些低。
+:::
+
+::: {.research-route}
+### 多了解一个候选基因 {#a-candidate-gene-or-public-cohort}
+
+它在哪些组织表达？RNA 和蛋白是不是一起变化？可以[从公开数据查起](gene-evidence.qmd)，再[对照不同研究](candidate-priority.qmd)。
+:::
+
+::: {.research-route}
+### 看一个变异可能影响哪里 {#a-variant-locus-or-candidate-regulator}
+
+[把变异标到蛋白序列和结构上](variants.qmd)，或[看看候选基因附近有没有调控证据](regulation.qmd)。
+:::
+::::
+
+## 一条富集通路里，命中了哪些基因？ {#read-the-evidence-in-a-figure}
+
+::: {.example-figure}
+![同一张图里，可以沿着富集曲线找命中的基因，再看它们在各组细胞里的表达。](assets/evidence-gsea.png){fig-alt="干扰素刺激示例。富集曲线、排序命中的基因和各组细胞的表达矩阵对齐展示。"}
+:::
+
+[看这张图的读法和 R 代码](linked-figures.qmd) · [看通路图和火山图示例](pathway-figures.qmd)
+
+## 想把结果带到自己的项目里 {#review-and-share-your-results}
+
+[保存 Excel、输入数据和复跑脚本](workflows.qmd#save-and-review-your-analysis)。需要核对细节时，可以查[数据来源](workflows.qmd#data-sources)、[方法评测](benchmarks.qmd)和[函数参考](reference.qmd)。

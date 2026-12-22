@@ -7,14 +7,14 @@ stopifnot(all(file.copy(c(assets, file.path(stage, "guide.css")), zh_stage, recu
 navigation <- c(
   "Genekitr User Guide" = "Genekitr 中文使用指南",
   "An R guide to gene annotation, pathway analysis and candidate evidence." =
-    "在 R 中查询基因注释、分析通路并追踪候选基因证据。",
+    "从一个基因名、一列基因或一张图开始，跟着例子做。",
   "https://reedliu.github.io/genekitr/" = "https://reedliu.github.io/genekitr/zh/",
   "Genekitr hex logo" = "Genekitr 标志",
   "Release notes" = "发行说明",
   "section: Basic" = "section: 基础",
   "section: Pro" = "section: 进阶",
-  "Install and quick start" = "安装与快速入门",
-  "Gene identifiers" = "基因标识符",
+  "Install and quick start" = "安装与第一个例子",
+  "Gene identifiers" = "查基因与转换 ID",
   "Pathway enrichment" = "通路富集",
   "Workflows & sources" = "分析流程与数据来源",
   "Input checks and single-cell" = "输入检查与单细胞",
@@ -31,6 +31,9 @@ config <- readLines(file.path(stage, "_quarto.yml"), encoding = "UTF-8")
 for (label in names(navigation)) {
   config <- gsub(label, navigation[[label]], config, fixed = TRUE)
 }
+home <- which(config == "      - index.qmd")
+stopifnot(length(home) == 1L)
+config <- append(config[-home], c("      - href: index.qmd", "        text: 首页"), after = home - 1L)
 writeLines(c("lang: zh", "language:", '  search-text-placeholder: "搜索指南"', "", config),
            file.path(zh_stage, "_quarto.yml"), useBytes = TRUE)
 

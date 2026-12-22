@@ -1,28 +1,32 @@
 ---
-title: "安装与快速入门"
+title: "安装与第一个例子"
 ---
 
-## 安装 {#install}
+## 安装 Genekitr {#install}
 
-从 GitHub 安装 Genekitr 2.0.0。若需复跑 1.x 分析，给两个版本使用独立的 R 项目库。
+打开 R 或 RStudio，把下面的代码贴到控制台。装过 Genekitr 2.0.0 的话，可以直接跳到[第一个例子](#quick-start)。
 
 <!-- block: 1 -->
 
-不同流程会注明额外依赖。首次查询可能下载并缓存公开注释。由 1.x 升级后，比较两版结果前先核对富集引擎、参数和注释版本。PubMed 查询见 `genekitrAgent::getPubmed()`。
+第一次查真实基因时，R 可能需要下载公开注释。下面的练习自带一份小数据，装好包就能离线做。
 
-Linux 源码安装遇到依赖问题时，可查看发行说明中的安装小节。 [2.0.0 发行说明](https://github.com/reedliu/genekitr/releases/tag/v2.0.0#linux-source-installation)
+::: {.callout-note collapse="true"}
+### 从旧版升级，或安装遇到问题？
 
-## 快速入门 {#quick-start}
+如果还要复跑 1.x 项目，可以给两版各用一个 R 项目库。比较两版结果前，核对富集引擎、参数和注释版本。Linux 源码安装的依赖见[发行说明](https://github.com/reedliu/genekitr/releases/tag/v2.0.0#linux-source-installation)。额外依赖会在相应教程里标出。PubMed 文献查询使用 `genekitrAgent::getPubmed()`。
+:::
 
-离线跑一次过度代表性分析（ORA），依次查看富集表、点图和导出的 Excel 文件。
+## 用三个基因跑一次富集 {#quick-start}
 
-### 1. 准备输入 {#prepare-the-inputs}
+如果你只想试试看，先到画图这一步就够了。我们用三个字母当基因名，看看它们有没有特别集中在某一条通路里。这种分析叫 ORA。
 
-前景为选出的三个基因 a、b、c。背景为所有有机会被选中的十个基因 a 至 j。示例定义三个虚拟通路，便于手动核对命中。
+### 1. 放进你的基因名单 {#prepare-the-inputs}
+
+假设你从十个基因里选出了 a、b、c。选出来的三个是**前景**，原来的十个是**背景**。代码里还准备了三条虚拟通路，可以自己数一数哪些基因重合。
 
 <!-- block: 2 -->
 
-### 2. 运行 ORA 并核对结果 {#run-ora-and-check-the-table}
+### 2. 看看它们落在哪些通路里 {#run-ora-and-check-the-table}
 
 <!-- block: 3 -->
 
@@ -31,13 +35,13 @@ Linux 源码安装遇到依赖问题时，可查看发行说明中的安装小�
 | First pathway | a、b、c | 3 | 2.50 | 0.067 |
 | Second pathway | c | 1 | 0.83 | 0.833 |
 
-第三条通路没有命中。前两条的校正 P 值均大于 0.05。示例放宽阈值是为了观察这两行结果。
+第一条通路命中了 a、b、c 三个基因，重叠数是背景预期的 2.5 倍。为什么还要看最后一列？因为这个例子很小，两条通路的校正 P 值都大于 0.05。代码临时放宽阈值，是为了让你能同时看到两行。
 
-### 3. 绘制富集点图 {#draw-the-dot-plot}
+### 3. 把结果画出来 {#draw-the-dot-plot}
 
 <!-- block: 4 -->
 
-下面用同一个 ORA 结果绘制带自定义样式的图。
+图上的每个点就是表里的一条通路。先找第一条通路的大点，再看看它在横轴的什么位置。
 
 ::: {.callout-note collapse="true"}
 ## 复画这张点图
@@ -51,10 +55,10 @@ Linux 源码安装遇到依赖问题时，可查看发行说明中的安装小�
 
 [下载矢量图（PDF）](assets/basic-ora.pdf)
 
-### 4. 导出 Excel {#export-the-result-to-excel}
+### 4. 想留一份表？导出到 Excel {#export-the-result-to-excel}
 
 <!-- block: 6 -->
 
 打开 R 打印的文件路径。若要退出后保留文件，把 `output` 改为项目中的固定路径。
 
-应用到自己的基因列表时，选择物种与 ID 体系相符的基因集，并把全部有机会被选中的基因作为背景。 [运行 ORA 或 GSEA](enrichment.qmd)
+等你换成自己的基因名单，先核对两件事。通路库要和你的物种、基因编号类型对得上，背景要包含这次实验中所有有机会进入名单的基因。 [用自己的数据继续](enrichment.qmd)
