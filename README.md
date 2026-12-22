@@ -22,17 +22,23 @@ This repository is the home of Genekitr 2.0. The R package name is `genekitr` an
 
 ## Install
 
-Install the tagged 2.0.0 release. To rerun an analysis made with 1.x, keep the two versions in separate R project libraries and run the original analysis in its 1.x library.
+Open a fresh R session and run the block below. It installs the GitHub release used in this guide and prints its version. `install.packages("genekitr")` installs the version currently on CRAN.
 
 ```r
-if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager")
-BiocManager::install(c("BiocParallel", "edgeR", "fgsea", "qvalue"),
-                     ask = FALSE, update = FALSE)
-if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
-remotes::install_github("reedliu/genekitr", ref = "v2.0.0",
-                        dependencies = NA, upgrade = "never")
+local({
+  previous <- options(repos = c(CRAN = "https://cloud.r-project.org"))
+  on.exit(options(previous))
+  if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager")
+  BiocManager::install(c("BiocParallel", "edgeR", "fgsea", "qvalue"),
+                       ask = FALSE, update = FALSE)
+  if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
+  remotes::install_github("reedliu/genekitr", ref = "v2.0.0",
+                          dependencies = NA, upgrade = "never")
+})
 packageVersion("genekitr")
 ```
+
+When the last line prints `2.0.0`, continue to the [offline example](#quick-start). To rerun an analysis made with 1.x, keep a separate R project library for that version. If a dependency download is interrupted, rerun the installation block. It reuses packages that are already installed.
 
 Individual workflows list their optional dependencies. Gene annotation and other public data may be downloaded and cached on first use.
 
