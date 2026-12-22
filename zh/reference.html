@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>函数参考 – Genekitr 中文使用指南</title>
+<title>功能地图与函数参考 – Genekitr 中文使用指南</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -256,7 +256,7 @@ ul.task-list li input[type="checkbox"] {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="展开或折叠侧边栏导航" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./reference.html">函数参考</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./reference.html">功能地图与函数参考</a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="展开或折叠侧边栏导航" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="搜索" onclick="window.quartoOpenSearch();">
@@ -396,7 +396,7 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item">
   <div class="sidebar-item-container">
   <a href="./reference.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">函数参考</span></a>
+ <span class="menu-text">功能地图与函数参考</span></a>
   </div>
 </li>
     </ul>
@@ -411,7 +411,7 @@ ul.task-list li input[type="checkbox"] {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">函数参考</h1>
+<h1 class="title">功能地图与函数参考</h1>
 </div>
 
 
@@ -456,48 +456,72 @@ ul.task-list li input[type="checkbox"] {
   link.addEventListener('click', keepSection);
 })();
 </script>
-<p>按分析目标选择函数，点击名称查看随 R 包发布的英文参数、返回值和示例。中文工作流提供从输入到图表的完整示例。</p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>任务</th>
-<th>常用函数</th>
-<th>中文教程</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>查询基因与确认 ID 映射</td>
-<td><a href="#transid"><code>transId()</code></a>、<a href="#geninfo"><code>genInfo()</code></a>、<a href="#auditid"><code>auditId()</code></a></td>
-<td><a href="./gene-ids.html">基因标识符</a></td>
-</tr>
-<tr class="even">
-<td>通路富集与 GO 去冗余</td>
-<td><a href="#genora"><code>genORA()</code></a>、<a href="#gengsea"><code>genGSEA()</code></a>、<a href="#simplifygo"><code>simplifyGO()</code></a>、<a href="#viewgo"><code>viewGO()</code></a></td>
-<td><a href="./enrichment.html">通路富集</a></td>
-</tr>
-<tr class="odd">
-<td>单细胞差异表达与样本评分</td>
-<td><a href="#cellde"><code>cellDE()</code></a>、<a href="#pathwayscore"><code>pathwayScore()</code></a>、<a href="#plotpathwayscore"><code>plotPathwayScore()</code></a></td>
-<td><a href="./input-diagnostics.html">输入检查与单细胞</a> · <a href="./pathway-scores.html">通路评分</a></td>
-</tr>
-<tr class="even">
-<td>查询公开组学与配对队列</td>
-<td><a href="#genexpr"><code>genExpr()</code></a>、<a href="#genprot"><code>genProt()</code></a>、<a href="#genprioritize"><code>genPrioritize()</code></a></td>
-<td><a href="./gene-evidence.html">基因证据</a> · <a href="./candidate-priority.html">配对队列</a></td>
-</tr>
-<tr class="odd">
-<td>查变异、结构与调控证据</td>
-<td><a href="#genvariant"><code>genVariant()</code></a>、<a href="#genstructure"><code>genStructure()</code></a>、<a href="#genbind"><code>genBind()</code></a></td>
-<td><a href="./variants.html">变异与蛋白结构</a> · <a href="./regulation.html">调控证据</a></td>
-</tr>
-<tr class="even">
-<td>联动绘图与复核结果</td>
-<td><a href="#plotpanel"><code>plotPanel()</code></a>、<a href="#plotpathway"><code>plotPathway()</code></a>、<a href="#exportenrich"><code>exportEnrich()</code></a></td>
-<td><a href="./linked-figures.html">联动图表</a> · <a href="./pathway-figures.html">通路图表</a></td>
-</tr>
-</tbody>
-</table>
+<p>想用 Genekitr 做一件事，可以先在下面按任务找入口。函数链接带你查看 2.0.0 的英文参数、返回值和示例。已经知道函数名，可以直接<a href="#按首字母查找">按首字母查找</a>。</p>
+<section id="capabilities" class="level2">
+<h2 class="anchored" data-anchor-id="capabilities">我想做什么</h2>
+<div class="research-grid">
+<section id="ids-and-annotation" class="level3 research-route">
+<h3 class="anchored" data-anchor-id="ids-and-annotation">把基因名和编号对上</h3>
+<p>转换基因符号、别名和旧 ID，查基因记录，也能识别芯片探针、转换疾病编号。要合并两张表时，可以先把多对一和未匹配的行找出来。</p>
+<p><a href="#transid"><code>transId()</code></a> · <a href="#geninfo"><code>genInfo()</code></a> · <a href="#auditid"><code>auditId()</code></a> · <a href="#transprobe"><code>transProbe()</code></a> · <a href="#transdiseaseid"><code>transDiseaseId()</code></a> · <a href="./gene-ids.html">查找和核对示例</a></p>
+</section>
+<section id="enrichment-and-go" class="level3 research-route">
+<h3 class="anchored" data-anchor-id="enrichment-and-go">找通路，并查回命中的基因</h3>
+<p>有一份基因名单可以做 ORA，有排序结果可以做 GSEA。可以比较多个分组，合并相似的 GO 条目，仍能按原条目查回命中。自己的物种注释也可以带进来。</p>
+<p><a href="#genora"><code>genORA()</code></a> · <a href="#gengsea"><code>genGSEA()</code></a> · <a href="#compareora"><code>compareORA()</code></a> · <a href="#comparegsea"><code>compareGSEA()</code></a> · <a href="#simplifygo"><code>simplifyGO()</code></a> · <a href="#viewgo"><code>viewGO()</code></a> · <a href="./enrichment.html">富集教程</a></p>
+</section>
+<section id="single-cell-workflow" class="level3 research-route">
+<h3 class="anchored" data-anchor-id="single-cell-workflow">从单细胞计数看到细胞类型差异</h3>
+<p>按生物样本和细胞类型汇总计数，做伪批量差异表达，再看哪些通路在各细胞类型中富集。可以从图和富集表查回实际差异基因。</p>
+<p><a href="#cellbulk"><code>cellBulk()</code></a> · <a href="#cellde"><code>cellDE()</code></a> · <a href="#cellenrich"><code>cellEnrich()</code></a> · <a href="./input-diagnostics.html#from-a-single-cell-de-table-to-pathway-evidence">单细胞实算</a></p>
+</section>
+<section id="sample-level-pathway-scoring" class="level3 research-route">
+<h3 class="anchored" data-anchor-id="sample-level-pathway-scoring">看每个样本的通路活性</h3>
+<p>用标准化的表达或蛋白丰度给每个样本打分，找出某条通路在哪些样本里较高，以及分组或配对前后怎样变化。</p>
+<p><a href="#pathwayscore"><code>pathwayScore()</code></a> · <a href="#plotpathwayscore"><code>plotPathwayScore()</code></a> · <a href="./pathway-scores.html">通路评分和配对图</a></p>
+</section>
+<section id="expression-and-multiomics" class="level3 research-route">
+<h3 class="anchored" data-anchor-id="expression-and-multiomics">看一个基因在不同组织里的表现</h3>
+<p>用 GTEx 查组织表达，用 BrainSpan 查发育期脑表达。在 CPTAC 对照同一样本的 RNA 和蛋白，在 TCGA 查看可配对的突变、表达、甲基化与拷贝数。</p>
+<p><a href="#liststudies"><code>listStudies()</code></a> · <a href="#listbiosamples"><code>listBiosamples()</code></a> · <a href="#genexpr"><code>genExpr()</code></a> · <a href="#genprot"><code>genProt()</code></a> · <a href="#genmut"><code>genMut()</code></a> · <a href="#gencor"><code>genCor()</code></a> · <a href="./gene-evidence.html">多组学例子</a></p>
+</section>
+<section id="cohorts-and-candidates" class="level3 research-route">
+<h3 class="anchored" data-anchor-id="cohorts-and-candidates">用不同研究复核结果</h3>
+<p>在配对 GEO 研究里比较同一个基因的表达差值，查看方向、可用样本和各项研究的支持。把来源和证据放进同一份候选基因记录，方便逐条核对。</p>
+<p><a href="#gencohort"><code>genCohort()</code></a> · <a href="#metacohort"><code>metaCohort()</code></a> · <a href="#genprioritize"><code>genPrioritize()</code></a> · <a href="#gencontext"><code>genContext()</code></a> · <a href="./candidate-priority.html">配对研究教程</a></p>
+</section>
+<section id="gwas-qtl-colocalization" class="level3 research-route">
+<h3 class="anchored" data-anchor-id="gwas-qtl-colocalization">追踪遗传关联和分子 QTL</h3>
+<p>查某个区域的 GWAS 和分子 QTL 结果、一个变异在不同表型中的关联，或查看已报告的共定位结果和可用组织。</p>
+<p><a href="#gengwas"><code>genGwas()</code></a> · <a href="#genqtl"><code>genQtl()</code></a> · <a href="#genphewas"><code>genPhewas()</code></a> · <a href="#gencoloc"><code>genColoc()</code></a> · <a href="#plotcoloc"><code>plotColoc()</code></a> · <a href="./workflows.html#data-sources">数据来源</a></p>
+</section>
+<section id="variants-structure-and-interactions" class="level3 research-route">
+<h3 class="anchored" data-anchor-id="variants-structure-and-interactions">看变异落在哪里、蛋白和谁互作</h3>
+<p>查变异的等位基因和功能注释，把氨基酸变异标到蛋白序列、结构域或 AlphaFold 模型上。还可查 IntAct、BioGRID 的蛋白互作证据。</p>
+<p><a href="#annotatesnp"><code>annotateSnp()</code></a> · <a href="#genvariant"><code>genVariant()</code></a> · <a href="#genstructure"><code>genStructure()</code></a> · <a href="#plotstructure"><code>plotStructure()</code></a> · <a href="#genppi"><code>genPPI()</code></a> · <a href="./variants.html">变异与结构教程</a></p>
+</section>
+<section id="regulatory-evidence" class="level3 research-route">
+<h3 class="anchored" data-anchor-id="regulatory-evidence">查一个基因可能受谁调控</h3>
+<p>把转录因子结合峰、基因扰动结果和附近的基因放在一起看，也可以从通路反查可能相关的调控证据。</p>
+<p><a href="#genbind"><code>genBind()</code></a> · <a href="#genreg"><code>genReg()</code></a> · <a href="#genregion"><code>genRegion()</code></a> · <a href="#genlink"><code>genLink()</code></a> · <a href="#pathwayreg"><code>pathwayReg()</code></a> · <a href="./regulation.html">调控证据教程</a></p>
+</section>
+<section id="disease-drug-and-survival-evidence" class="level3 research-route">
+<h3 class="anchored" data-anchor-id="disease-drug-and-survival-evidence">查疾病、药物和临床研究记录</h3>
+<p>查已报告的基因与疾病关联、靶点相关药物或登记试验结果，也可以在指定数据中按基因表达分组做总生存分析。</p>
+<p><a href="#gendis"><code>genDis()</code></a> · <a href="#gendrug"><code>genDrug()</code></a> · <a href="#gentrial"><code>genTrial()</code></a> · <a href="#gensurv"><code>genSurv()</code></a> · <a href="#plotsurv"><code>plotSurv()</code></a></p>
+</section>
+<section id="import-enrichment-results" class="level3 research-route">
+<h3 class="anchored" data-anchor-id="import-enrichment-results">用已经跑好的富集结果接着画图</h3>
+<p>可以读入 clusterProfiler、fgsea、g:Profiler、ShinyGO 或 PANTHER 的富集结果，在 Genekitr 里继续查看和绘图。</p>
+<p><a href="#importcp"><code>importCP()</code></a> · <a href="#importfgsea"><code>importFGSEA()</code></a> · <a href="#importgprofiler"><code>importGProfiler()</code></a> · <a href="#importshinygo"><code>importShinyGO()</code></a> · <a href="#importpanther"><code>importPanther()</code></a> · <a href="#plotenrich"><code>plotEnrich()</code></a></p>
+</section>
+<section id="visualize-and-export" class="level3 research-route">
+<h3 class="anchored" data-anchor-id="visualize-and-export">把证据画在一起，并保存分析</h3>
+<p>可以把富集曲线、核心基因和表达图排在一起，也能在 KEGG 反应图上标出变化，画富集火山图，并把结果表和复跑需要的文件交给同事。</p>
+<p><a href="#plotpanel"><code>plotPanel()</code></a> · <a href="#plotpathway"><code>plotPathway()</code></a> · <a href="#plotvolcano"><code>plotVolcano()</code></a> · <a href="#exportxlsx"><code>exportXlsx()</code></a> · <a href="#exportenrich"><code>exportEnrich()</code></a> · <a href="./linked-figures.html">看图和 R 代码</a></p>
+</section>
+</div>
+</section>
 <section id="按首字母查找" class="level2">
 <h2 class="anchored" data-anchor-id="按首字母查找">按首字母查找</h2>
 <p><a href="#functions-a">A</a> · <a href="#functions-c">C</a> · <a href="#functions-d">D</a> · <a href="#functions-e">E</a> · <a href="#functions-g">G</a> · <a href="#functions-i">I</a> · <a href="#functions-l">L</a> · <a href="#functions-m">M</a> · <a href="#functions-p">P</a> · <a href="#functions-r">R</a> · <a href="#functions-s">S</a> · <a href="#functions-t">T</a> · <a href="#functions-v">V</a></p>
