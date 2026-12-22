@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Genekitr 2.0 中文使用指南 – Genekitr 中文使用指南</title>
+<title>一串基因名，能看出什么？ – Genekitr 中文使用指南</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -25,6 +25,41 @@ ul.task-list li input[type="checkbox"] {
   width: 0.8em;
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */
   vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
 </style>
 
@@ -256,7 +291,7 @@ ul.task-list li input[type="checkbox"] {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="展开或折叠侧边栏导航" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./index.html">Genekitr 2.0 中文使用指南</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./index.html">首页</a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="展开或折叠侧边栏导航" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="搜索" onclick="window.quartoOpenSearch();">
@@ -290,7 +325,7 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item">
   <div class="sidebar-item-container">
   <a href="./index.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">Genekitr 2.0 中文使用指南</span></a>
+ <span class="menu-text">首页</span></a>
   </div>
 </li>
         <li class="sidebar-item sidebar-item-section">
@@ -305,13 +340,13 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container">
   <a href="./quick-start.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">安装与快速入门</span></a>
+ <span class="menu-text">安装与第一个例子</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container">
   <a href="./gene-ids.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">基因标识符</span></a>
+ <span class="menu-text">查基因与转换 ID</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -409,10 +444,10 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">本页目录</h2>
 
   <ul class="collapse">
-  <li><a href="#start-with-your-data" id="toc-start-with-your-data" class="nav-link active" data-scroll-target="#start-with-your-data">从手头的数据开始</a></li>
-  <li><a href="#read-the-evidence-in-a-figure" id="toc-read-the-evidence-in-a-figure" class="nav-link" data-scroll-target="#read-the-evidence-in-a-figure">在一张图上读懂证据</a></li>
-  <li><a href="#basic-and-pro-in-practice" id="toc-basic-and-pro-in-practice" class="nav-link" data-scroll-target="#basic-and-pro-in-practice">基础与进阶示例</a></li>
-  <li><a href="#review-and-share-your-results" id="toc-review-and-share-your-results" class="nav-link" data-scroll-target="#review-and-share-your-results">检查结果并分享</a></li>
+  <li><a href="#basic-and-pro-in-practice" id="toc-basic-and-pro-in-practice" class="nav-link active" data-scroll-target="#basic-and-pro-in-practice">从一个基因到一组基因</a></li>
+  <li><a href="#start-with-your-data" id="toc-start-with-your-data" class="nav-link" data-scroll-target="#start-with-your-data">找一个你现在想做的事</a></li>
+  <li><a href="#read-the-evidence-in-a-figure" id="toc-read-the-evidence-in-a-figure" class="nav-link" data-scroll-target="#read-the-evidence-in-a-figure">一条富集通路里，命中了哪些基因？</a></li>
+  <li><a href="#review-and-share-your-results" id="toc-review-and-share-your-results" class="nav-link" data-scroll-target="#review-and-share-your-results">想把结果带到自己的项目里</a></li>
   </ul>
 </nav>
     </div>
@@ -422,7 +457,7 @@ ul.task-list li input[type="checkbox"] {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Genekitr 2.0 中文使用指南</h1>
+<h1 class="title">一串基因名，能看出什么？</h1>
 </div>
 
 
@@ -467,87 +502,83 @@ ul.task-list li input[type="checkbox"] {
   link.addEventListener('click', keepSection);
 })();
 </script>
-<p>从基因列表、计数矩阵、变异位点或公开队列出发，在 R 中完成基因注释、批量和单细胞 RNA 分析、通路检验，并联查公开数据库。沿着结果回查基因、样本、测量类型和来源，再把图表带入报告。</p>
-<div class="guide-actions">
-<p><a href="./quick-start.html" class="btn btn-primary">安装并运行离线示例</a> <a href="./workflows.html#data-sources" class="btn btn-outline-primary">浏览数据来源</a> <a href="./benchmarks.html" class="btn btn-outline-primary">基准评测</a></p>
+<p>差异分析做完，手里多了一列基因。它们分别是谁？有没有几个在做同一件事？用 R 包 Genekitr，从查一个基因开始。</p>
+<p><strong>先查查 TP53。</strong> 已经装好 Genekitr 的话，把这两行贴到 R 控制台。</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(genekitr)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">transId</span>(<span class="st">"TP53"</span>)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="result-panel">
+<p><strong>查到了 <code>7157</code>。</strong> 这是人类基因 <code>TP53</code> 的 Entrez Gene ID。知道这个编号，就能把写基因名和写编号的两张表接起来。</p>
 </div>
+<div class="guide-actions">
+<p><a href="./quick-start.html#install" class="btn btn-primary">安装跟着做</a> <a href="#basic-and-pro-in-practice" class="btn btn-outline-primary">先看一个例子</a></p>
+</div>
+<section id="basic-and-pro-in-practice" class="level2">
+<h2 class="anchored" data-anchor-id="basic-and-pro-in-practice">从一个基因到一组基因</h2>
+<div class="workflow-grid">
+<section id="basic" class="level3 workflow-card">
+<h3 class="anchored" data-anchor-id="basic">基础 · 这组基因有什么共同点？</h3>
+<p>拿一份基因名单，看看哪些生物过程在名单里出现得比背景预期更多。这就是富集分析要回答的一个问题。</p>
+<div class="example-figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="assets/home-basic.svg" class="img-fluid figure-img" alt="海豆芽 GO 富集图。DNA 复制命中 20 个基因，富集约 5.6 倍。"></p>
+<figcaption>这份海豆芽的基因名单里，有 20 个基因落在 DNA 复制这一项。富集约为 5.6 倍。 <a href="assets/home-basic.csv">数据</a></figcaption>
+</figure>
+</div>
+</div>
+<p><a href="./quick-start.html#quick-start">用三个人工基因练一遍</a> · <a href="./enrichment.html#go-analysis-without-a-species-orgdb">看海豆芽的真实例子</a></p>
+</section>
+<section id="pro" class="level3 workflow-card">
+<h3 class="anchored" data-anchor-id="pro">进阶 · 换一批样本，还看得到吗？</h3>
+<p>把每位患者的胃肿瘤样本和非肿瘤组织配对，看看同一个基因的表达差值在不同研究里是不是同一个方向。</p>
+<div class="example-figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="assets/home-pro.svg" class="img-fluid figure-img" alt="四个胃组织配对队列的 UAP1L1 表达差值。四个估计值均为正，后两个队列的误差线较长。"></p>
+<figcaption>四个队列里的 UAP1L1 表达差值方向相同，估计的精度各不相同。横线表示正负一个标准误。 <a href="assets/home-pro.csv">数据</a></figcaption>
+</figure>
+</div>
+</div>
+<p><a href="./candidate-priority.html">看四个队列是怎么比较的</a> · <a href="./gene-evidence.html#compare-rna-and-protein-in-the-same-samples">看看同一样本里的 RNA 和蛋白</a></p>
+</section>
+</div>
+</section>
 <section id="start-with-your-data" class="level2">
-<h2 class="anchored" data-anchor-id="start-with-your-data">从手头的数据开始</h2>
+<h2 class="anchored" data-anchor-id="start-with-your-data">找一个你现在想做的事</h2>
 <div class="research-grid">
 <section id="a-gene-list-or-a-ranked-statistic" class="level3 research-route">
-<h3 class="anchored" data-anchor-id="a-gene-list-or-a-ranked-statistic">基因列表或已排序的统计量</h3>
-<p>统一基因符号、别名和已停用的 ID。用有机会被选中的基因作为背景做 ORA，或用排序统计量做 GSEA。比较多个对比组，把相近的 GO 条目归组，再回查各条目命中的基因。 <a href="./gene-ids.html">基因标识符</a> · <a href="./enrichment.html">通路富集</a></p>
+<h3 class="anchored" data-anchor-id="a-gene-list-or-a-ranked-statistic">把基因名单整理好</h3>
+<p><a href="./gene-ids.html">统一基因名、别名和旧编号</a>，再<a href="./enrichment.html">看哪些通路富集</a>。结果条目太多时，也可以把相近的 GO 条目分组，随时查回具体基因。</p>
 </section>
 <section id="counts-a-de-table-or-a-sample-matrix" class="level3 research-route">
-<h3 class="anchored" data-anchor-id="counts-a-de-table-or-a-sample-matrix">计数、差异表达表或样本矩阵</h3>
-<p>按生物样本与细胞类型汇总单细胞计数，做差异表达，再把通路命中映射回差异表达表。拿到标准化的 RNA 或蛋白丰度后，可逐样本计算通路评分并绘制配对差值。 <a href="./input-diagnostics.html#from-a-single-cell-de-table-to-pathway-evidence">单细胞流程</a> · <a href="./pathway-scores.html">通路评分</a></p>
+<h3 class="anchored" data-anchor-id="counts-a-de-table-or-a-sample-matrix">看哪些细胞或样本更活跃</h3>
+<p><a href="./input-diagnostics.html#from-a-single-cell-de-table-to-pathway-evidence">从单细胞差异结果找到通路</a>，或<a href="./pathway-scores.html">给每个样本的通路打分</a>，看看哪些样本高、哪些低。</p>
 </section>
 <section id="a-candidate-gene-or-public-cohort" class="level3 research-route">
-<h3 class="anchored" data-anchor-id="a-candidate-gene-or-public-cohort">候选基因或公开队列</h3>
-<p>查询 GTEx、BrainSpan 或 TCGA 的表达数据，在 CPTAC 同一样本中对照 RNA 与蛋白。结合 TCGA 的 RNA、甲基化、拷贝数和突变看多组学证据，再用 GEO 配对研究检查表达变化方向能否跨队列重现。 <a href="./gene-evidence.html#compare-rna-and-protein-in-the-same-samples">同样本 RNA 与蛋白</a> · <a href="./candidate-priority.html">配对队列</a></p>
+<h3 class="anchored" data-anchor-id="a-candidate-gene-or-public-cohort">多了解一个候选基因</h3>
+<p>它在哪些组织表达？RNA 和蛋白是不是一起变化？可以<a href="./gene-evidence.html">从公开数据查起</a>，再<a href="./candidate-priority.html">对照不同研究</a>。</p>
 </section>
 <section id="a-variant-locus-or-candidate-regulator" class="level3 research-route">
-<h3 class="anchored" data-anchor-id="a-variant-locus-or-candidate-regulator">变异、位点或候选调控因子</h3>
-<p>从人类 rsID 查 Ensembl VEP 和 ClinVar，把氨基酸替换定位到 UniProt 序列和 AlphaFold 模型，或用 ChIP-Atlas 峰与扰动响应追查候选基因附近的调控证据。 <a href="./variants.html">变异与蛋白结构</a> · <a href="./regulation.html">调控证据</a></p>
+<h3 class="anchored" data-anchor-id="a-variant-locus-or-candidate-regulator">看一个变异可能影响哪里</h3>
+<p><a href="./variants.html">把变异标到蛋白序列和结构上</a>，或<a href="./regulation.html">看看候选基因附近有没有调控证据</a>。</p>
 </section>
 </div>
 </section>
 <section id="read-the-evidence-in-a-figure" class="level2">
-<h2 class="anchored" data-anchor-id="read-the-evidence-in-a-figure">在一张图上读懂证据</h2>
+<h2 class="anchored" data-anchor-id="read-the-evidence-in-a-figure">一条富集通路里，命中了哪些基因？</h2>
 <div class="example-figure">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="assets/evidence-gsea.png" class="img-fluid figure-img" alt="四组的干扰素响应富集曲线、核心基因命中与表达矩阵。"></p>
-<figcaption>在干扰素刺激示例中，对齐各细胞类型的富集曲线、排序命中和核心基因表达。</figcaption>
+<p><img src="assets/evidence-gsea.png" class="img-fluid figure-img" alt="干扰素刺激示例。富集曲线、排序命中的基因和各组细胞的表达矩阵对齐展示。"></p>
+<figcaption>同一张图里，可以沿着富集曲线找命中的基因，再看它们在各组细胞里的表达。</figcaption>
 </figure>
 </div>
 </div>
-<p>用 <code>plotPanel()</code> 将富集结果与实际基因测量对齐，也可以把 PCA 和样本相关性并排，或对齐蛋白结构域与变异。图可在 R 中继续编辑。用 <code>plotPathway()</code> 把酶表达变化标到反应图，用 <code>plotVolcano()</code> 把上下调通路结果放在差异表达旁边。 <a href="./linked-figures.html">联动图与 R 代码</a> · <a href="./pathway-figures.html">通路图与火山图</a></p>
-</section>
-<section id="basic-and-pro-in-practice" class="level2">
-<h2 class="anchored" data-anchor-id="basic-and-pro-in-practice">基础与进阶示例</h2>
-<div class="workflow-grid">
-<section id="basic" class="level3 workflow-card">
-<h3 class="anchored" data-anchor-id="basic">基础</h3>
-<p>用一组基因、一个排序统计量或一个公开数据集跑完分析。</p>
-<div class="example-figure">
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="assets/home-basic.svg" class="img-fluid figure-img" alt="五个 GO 条目的富集倍数与命中数，图中 DNA 复制与核小体组织的富集倍数最高。"></p>
-<figcaption><em>Lingula anatina</em> 下调特征的 GO 富集。 <a href="./enrichment.html#go-analysis-without-a-species-orgdb">示例</a> · <a href="assets/home-basic.csv">数据</a></figcaption>
-</figure>
-</div>
-</div>
-<ul>
-<li><a href="./gene-ids.html">查询基因与转换 ID</a></li>
-<li><a href="./enrichment.html">运行 ORA 或 GSEA</a></li>
-<li><a href="./gene-evidence.html">查询表达与蛋白数据</a></li>
-<li><a href="./quick-start.html#quick-start">运行离线 ORA 示例</a></li>
-</ul>
-</section>
-<section id="pro" class="level3 workflow-card">
-<h3 class="anchored" data-anchor-id="pro">进阶</h3>
-<p>联合多个对比组、队列或数据来源检查结论。</p>
-<div class="example-figure">
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="assets/home-pro.svg" class="img-fluid figure-img" alt="UAP1L1 的 log2 表达差异及两侧各一个标准误，四个队列的估计均为正，每行标出配对样本数。"></p>
-<figcaption>四个胃组织配对队列中的 UAP1L1 表达。 <a href="./candidate-priority.html">示例</a> · <a href="assets/home-pro.csv">数据</a></figcaption>
-</figure>
-</div>
-</div>
-<ul>
-<li><a href="./workflows.html#compare-two-groups-offline">比较分组并保存可复跑的分析</a></li>
-<li><a href="./input-diagnostics.html">检查输入与单细胞结果</a></li>
-<li><a href="./pathway-scores.html">逐样本计算通路评分</a></li>
-<li><a href="./variants.html">查看变异和蛋白结构</a></li>
-</ul>
-</section>
-</div>
+<p><a href="./linked-figures.html">看这张图的读法和 R 代码</a> · <a href="./pathway-figures.html">看通路图和火山图示例</a></p>
 </section>
 <section id="review-and-share-your-results" class="level2">
-<h2 class="anchored" data-anchor-id="review-and-share-your-results">检查结果并分享</h2>
-<p>用 <code>listStudies()</code> 和 <code>listBiosamples()</code> 确认队列与组织标签。解读前，核对 ID 映射、通路覆盖度和每类测量的实际样本数。用 <code>exportXlsx()</code> 导出可复核的表格，或用 <code>exportEnrich()</code> 保存分组富集的输入、参数、结果和复跑脚本。 <a href="./workflows.html#save-and-review-your-analysis">可复现工作流</a> · <a href="./reference.html">函数参考</a></p>
+<h2 class="anchored" data-anchor-id="review-and-share-your-results">想把结果带到自己的项目里</h2>
+<p><a href="./workflows.html#save-and-review-your-analysis">保存 Excel、输入数据和复跑脚本</a>。需要核对细节时，可以查<a href="./workflows.html#data-sources">数据来源</a>、<a href="./benchmarks.html">方法评测</a>和<a href="./reference.html">函数参考</a>。</p>
 
 
 </section>

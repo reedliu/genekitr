@@ -112,34 +112,34 @@
   {
     "objectID": "quick-start.html",
     "href": "quick-start.html",
-    "title": "安装与快速入门",
+    "title": "安装与第一个例子",
     "section": "",
     "text": "简体中文\nEnglish",
     "crumbs": [
       "基础",
-      "安装与快速入门"
+      "安装与第一个例子"
     ]
   },
   {
     "objectID": "quick-start.html#install",
     "href": "quick-start.html#install",
-    "title": "安装与快速入门",
-    "section": "安装",
-    "text": "安装\n从 GitHub 安装 Genekitr 2.0.0。若需复跑 1.x 分析，给两个版本使用独立的 R 项目库。\nif (!requireNamespace(\"BiocManager\", quietly = TRUE)) install.packages(\"BiocManager\")\nBiocManager::install(c(\"BiocParallel\", \"edgeR\", \"fgsea\", \"qvalue\"),\n                     ask = FALSE, update = FALSE)\nif (!requireNamespace(\"remotes\", quietly = TRUE)) install.packages(\"remotes\")\nremotes::install_github(\"reedliu/genekitr\", ref = \"v2.0.0\",\n                        dependencies = NA, upgrade = \"never\")\npackageVersion(\"genekitr\")\n不同流程会注明额外依赖。首次查询可能下载并缓存公开注释。由 1.x 升级后，比较两版结果前先核对富集引擎、参数和注释版本。PubMed 查询见 genekitrAgent::getPubmed()。\nLinux 源码安装遇到依赖问题时，可查看发行说明中的安装小节。 2.0.0 发行说明",
+    "title": "安装与第一个例子",
+    "section": "安装 Genekitr",
+    "text": "安装 Genekitr\n打开 R 或 RStudio，把下面的代码贴到控制台。装过 Genekitr 2.0.0 的话，可以直接跳到第一个例子。\nif (!requireNamespace(\"BiocManager\", quietly = TRUE)) install.packages(\"BiocManager\")\nBiocManager::install(c(\"BiocParallel\", \"edgeR\", \"fgsea\", \"qvalue\"),\n                     ask = FALSE, update = FALSE)\nif (!requireNamespace(\"remotes\", quietly = TRUE)) install.packages(\"remotes\")\nremotes::install_github(\"reedliu/genekitr\", ref = \"v2.0.0\",\n                        dependencies = NA, upgrade = \"never\")\npackageVersion(\"genekitr\")\n第一次查真实基因时，R 可能需要下载公开注释。下面的练习自带一份小数据，装好包就能离线做。\n\n\n\n\n\n\n注记从旧版升级，或安装遇到问题？\n\n\n\n\n\n如果还要复跑 1.x 项目，可以给两版各用一个 R 项目库。比较两版结果前，核对富集引擎、参数和注释版本。Linux 源码安装的依赖见发行说明。额外依赖会在相应教程里标出。PubMed 文献查询使用 genekitrAgent::getPubmed()。",
     "crumbs": [
       "基础",
-      "安装与快速入门"
+      "安装与第一个例子"
     ]
   },
   {
     "objectID": "quick-start.html#quick-start",
     "href": "quick-start.html#quick-start",
-    "title": "安装与快速入门",
-    "section": "快速入门",
-    "text": "快速入门\n离线跑一次过度代表性分析（ORA），依次查看富集表、点图和导出的 Excel 文件。\n\n1. 准备输入\n前景为选出的三个基因 a、b、c。背景为所有有机会被选中的十个基因 a 至 j。示例定义三个虚拟通路，便于手动核对命中。\nlibrary(genekitr)\n\ngs &lt;- list(\n  geneset = data.frame(\n    term = rep(c(\"Top\", \"Also\", \"Zero\"), each = 4),\n    gene = letters[c(1:4, 3:6, 7:10)]\n  ),\n  geneset_name = data.frame(\n    term = c(\"Top\", \"Also\", \"Zero\"),\n    name = c(\"First pathway\", \"Second pathway\", \"Third pathway\")\n  ),\n  organism = \"custom\",\n  type = \"custom\"\n)\n\n\n2. 运行 ORA 并核对结果\nora &lt;- genORA(c(\"a\", \"b\", \"c\"), gs, universe = letters[1:10],\n              min_gset_size = 2, p_cutoff = 1, q_cutoff = 1)\nora[c(\"Description\", \"Count\", \"p.adjust\")]\n\n\n\n通路\n命中基因\n命中数\n富集倍数\n校正 P\n\n\n\n\nFirst pathway\na、b、c\n3\n2.50\n0.067\n\n\nSecond pathway\nc\n1\n0.83\n0.833\n\n\n\n第三条通路没有命中。前两条的校正 P 值均大于 0.05。示例放宽阈值是为了观察这两行结果。\n\n\n3. 绘制富集点图\nplotEnrich(ora, plot_type = \"dot\")\n下面用同一个 ORA 结果绘制带自定义样式的图。\n\n\n\n\n\n\n注记复画这张点图\n\n\n\n\n\nlibrary(ggplot2)\n\nplot_df &lt;- ora\nplot_df$Description &lt;- factor(plot_df$Description, levels = rev(unique(ora$Description)))\n\ncount_breaks &lt;- sort(unique(plot_df$Count))\np_breaks &lt;- c(0.2, 0.4, 0.6, 0.8)\n\np &lt;- ggplot(plot_df, aes(x = FoldEnrich, y = Description)) +\n  geom_vline(xintercept = 1, colour = \"grey55\", linewidth = 0.3, linetype = \"dashed\") +\n  geom_point(aes(size = Count, fill = p.adjust), shape = 21, colour = \"#0d3f38\", stroke = 0.8) +\n  scale_x_continuous(limits = c(0, 3), breaks = 0:3, expand = expansion(mult = c(0.02, 0.04))) +\n  scale_y_discrete(expand = expansion(add = 0.7)) +\n  scale_size_continuous(range = c(6, 12), breaks = count_breaks,\n                        labels = function(x) format(x, scientific = FALSE, trim = TRUE),\n                        name = \"Overlapping genes\") +\n  scale_fill_gradient(low = \"#176e62\", high = \"#d4ebe6\",\n                      limits = range(plot_df$p.adjust),\n                      breaks = p_breaks,\n                      labels = function(x) format(x, scientific = FALSE, trim = TRUE, nsmall = 1),\n                      name = \"Adjusted P\") +\n  guides(size = guide_legend(order = 1, override.aes = list(fill = \"grey80\", colour = \"#0d3f38\")),\n         fill = guide_colourbar(order = 2, barheight = grid::unit(28, \"mm\"), barwidth = grid::unit(4, \"mm\"),\n                                ticks.colour = \"white\", display = \"rectangles\")) +\n  labs(x = \"Fold enrichment\", y = NULL) +\n  theme_minimal(base_size = 14, base_family = \"sans\") +\n  theme(\n    plot.background = element_rect(fill = \"white\", colour = NA),\n    panel.background = element_rect(fill = \"white\", colour = NA),\n    panel.grid.minor = element_blank(),\n    panel.grid.major = element_line(colour = \"grey90\", linewidth = 0.3),\n    axis.text = element_text(colour = \"black\", size = 13),\n    axis.title.x = element_text(size = 14, margin = margin(t = 8)),\n    legend.title = element_text(size = 13),\n    legend.text = element_text(size = 12),\n    plot.margin = margin(10, 12, 10, 10)\n  )\n\np\n\n\n\n\n\n\n\n每个点代表一条通路。位置表示富集倍数，点大小表示命中数，颜色表示校正 P 值。1 倍表示与背景期望重叠相同。\n\n\n\n下载矢量图（PDF）\n\n\n4. 导出 Excel\noutput &lt;- file.path(tempdir(), \"genekitr-ora.xlsx\")\nexportXlsx(ora, filename = output)\noutput\n打开 R 打印的文件路径。若要退出后保留文件，把 output 改为项目中的固定路径。\n应用到自己的基因列表时，选择物种与 ID 体系相符的基因集，并把全部有机会被选中的基因作为背景。 运行 ORA 或 GSEA",
+    "title": "安装与第一个例子",
+    "section": "用三个基因跑一次富集",
+    "text": "用三个基因跑一次富集\n如果你只想试试看，先到画图这一步就够了。我们用三个字母当基因名，看看它们有没有特别集中在某一条通路里。这种分析叫 ORA。\n\n1. 放进你的基因名单\n假设你从十个基因里选出了 a、b、c。选出来的三个是前景，原来的十个是背景。代码里还准备了三条虚拟通路，可以自己数一数哪些基因重合。\nlibrary(genekitr)\n\ngs &lt;- list(\n  geneset = data.frame(\n    term = rep(c(\"Top\", \"Also\", \"Zero\"), each = 4),\n    gene = letters[c(1:4, 3:6, 7:10)]\n  ),\n  geneset_name = data.frame(\n    term = c(\"Top\", \"Also\", \"Zero\"),\n    name = c(\"First pathway\", \"Second pathway\", \"Third pathway\")\n  ),\n  organism = \"custom\",\n  type = \"custom\"\n)\n\n\n2. 看看它们落在哪些通路里\nora &lt;- genORA(c(\"a\", \"b\", \"c\"), gs, universe = letters[1:10],\n              min_gset_size = 2, p_cutoff = 1, q_cutoff = 1)\nora[c(\"Description\", \"Count\", \"p.adjust\")]\n\n\n\n通路\n命中基因\n命中数\n富集倍数\n校正 P\n\n\n\n\nFirst pathway\na、b、c\n3\n2.50\n0.067\n\n\nSecond pathway\nc\n1\n0.83\n0.833\n\n\n\n第一条通路命中了 a、b、c 三个基因，重叠数是背景预期的 2.5 倍。为什么还要看最后一列？因为这个例子很小，两条通路的校正 P 值都大于 0.05。代码临时放宽阈值，是为了让你能同时看到两行。\n\n\n3. 把结果画出来\nplotEnrich(ora, plot_type = \"dot\")\n图上的每个点就是表里的一条通路。先找第一条通路的大点，再看看它在横轴的什么位置。\n\n\n\n\n\n\n注记复画这张点图\n\n\n\n\n\nlibrary(ggplot2)\n\nplot_df &lt;- ora\nplot_df$Description &lt;- factor(plot_df$Description, levels = rev(unique(ora$Description)))\n\ncount_breaks &lt;- sort(unique(plot_df$Count))\np_breaks &lt;- c(0.2, 0.4, 0.6, 0.8)\n\np &lt;- ggplot(plot_df, aes(x = FoldEnrich, y = Description)) +\n  geom_vline(xintercept = 1, colour = \"grey55\", linewidth = 0.3, linetype = \"dashed\") +\n  geom_point(aes(size = Count, fill = p.adjust), shape = 21, colour = \"#0d3f38\", stroke = 0.8) +\n  scale_x_continuous(limits = c(0, 3), breaks = 0:3, expand = expansion(mult = c(0.02, 0.04))) +\n  scale_y_discrete(expand = expansion(add = 0.7)) +\n  scale_size_continuous(range = c(6, 12), breaks = count_breaks,\n                        labels = function(x) format(x, scientific = FALSE, trim = TRUE),\n                        name = \"Overlapping genes\") +\n  scale_fill_gradient(low = \"#176e62\", high = \"#d4ebe6\",\n                      limits = range(plot_df$p.adjust),\n                      breaks = p_breaks,\n                      labels = function(x) format(x, scientific = FALSE, trim = TRUE, nsmall = 1),\n                      name = \"Adjusted P\") +\n  guides(size = guide_legend(order = 1, override.aes = list(fill = \"grey80\", colour = \"#0d3f38\")),\n         fill = guide_colourbar(order = 2, barheight = grid::unit(28, \"mm\"), barwidth = grid::unit(4, \"mm\"),\n                                ticks.colour = \"white\", display = \"rectangles\")) +\n  labs(x = \"Fold enrichment\", y = NULL) +\n  theme_minimal(base_size = 14, base_family = \"sans\") +\n  theme(\n    plot.background = element_rect(fill = \"white\", colour = NA),\n    panel.background = element_rect(fill = \"white\", colour = NA),\n    panel.grid.minor = element_blank(),\n    panel.grid.major = element_line(colour = \"grey90\", linewidth = 0.3),\n    axis.text = element_text(colour = \"black\", size = 13),\n    axis.title.x = element_text(size = 14, margin = margin(t = 8)),\n    legend.title = element_text(size = 13),\n    legend.text = element_text(size = 12),\n    plot.margin = margin(10, 12, 10, 10)\n  )\n\np\n\n\n\n\n\n\n\n每个点代表一条通路。位置表示富集倍数，点大小表示命中数，颜色表示校正 P 值。1 倍表示与背景期望重叠相同。\n\n\n\n下载矢量图（PDF）\n\n\n4. 想留一份表？导出到 Excel\noutput &lt;- file.path(tempdir(), \"genekitr-ora.xlsx\")\nexportXlsx(ora, filename = output)\noutput\n打开 R 打印的文件路径。若要退出后保留文件，把 output 改为项目中的固定路径。\n等你换成自己的基因名单，先核对两件事。通路库要和你的物种、基因编号类型对得上，背景要包含这次实验中所有有机会进入名单的基因。 用自己的数据继续",
     "crumbs": [
       "基础",
-      "安装与快速入门"
+      "安装与第一个例子"
     ]
   },
   {
@@ -238,7 +238,7 @@
     "text": "简体中文\nEnglish\n用 transId() 转换 ID，用 genInfo() 查看基因记录，用 auditId() 对照固定版本的本地参考检查每条映射。混合类型挑战、10x 表达矩阵和查询耗时见 ID 转换评测。",
     "crumbs": [
       "基础",
-      "基因标识符"
+      "查基因与转换 ID"
     ]
   },
   {
@@ -249,7 +249,7 @@
     "text": "查询 Entrez Gene ID\n把基因符号交给 transId() 即可查询。首次运行可能下载并缓存共享注释。\nlibrary(genekitr)\ntransId(\"TP53\")\n\n\n\n\n输入基因符号\nEntrez Gene ID\n\n\n\n\nTP53\n7157",
     "crumbs": [
       "基础",
-      "基因标识符"
+      "查基因与转换 ID"
     ]
   },
   {
@@ -260,7 +260,7 @@
     "text": "追踪已停用的 Gene ID\n先转换旧 ID 或别名，然后用 genInfo(history = TRUE) 查看基因记录的变更历史。\nlibrary(genekitr)\ntransId(c(\"6248\", \"RSC1A1\"), to = \"symbol\", keepNA = TRUE)\ngenInfo(\"DDI2\", history = TRUE, unique = TRUE)$history\n\n\n\n\n输入\n返回符号\n\n\n\n\n6248\nDDI2\n\n\nRSC1A1\nDDI2\n\n\n\n\n\n\n旧 Gene ID\n现 Gene ID\n最近变更日期\n\n\n\n\n6248\n84301\n2026-10-22\n\n\n\n\n\n\n\n\n两个输入都指向 DDI2。日期为旧 Gene ID 被替换的记录。\n\n\n\n已用 2026-12-02 人类注释版本 f43b8892cc3a-770abdff4ced 核对。设置 keepNA = TRUE 可保留查询无结果的行。合并表格时，把原输入和转换后 ID 一起保存。 NCBI Gene 记录",
     "crumbs": [
       "基础",
-      "基因标识符"
+      "查基因与转换 ID"
     ]
   },
   {
@@ -271,7 +271,7 @@
     "text": "对照本地参考审查映射\n参考表的每行提供一个规范 gene_id 及对应的符号与别名。此处使用可离线运行的示例，明确记录参考的来源、版本和物种字段。\nlibrary(genekitr)\nreference &lt;- data.frame(\n  gene_id = c(\"gene-A\", \"gene-B\"),\n  symbol = c(\"GENEA\", \"GENEB\"),\n  alias = c(\"OLD_A; SHARED\", \"GENEA; SHARED\")\n)\nresult &lt;- auditId(\n  c(\"GENEA\", \"OLD_A\", \"SHARED\", \"UNKNOWN\", \"GENEA\"),\n  reference,\n  source = \"synthetic example\",\n  release = \"example-1\",\n  organism = \"synthetic\"\n)\nresult$summary\nresult$mapping\nresult$candidates\n\n映射汇总\n\n\n3已匹配\n\n\n1存在歧义\n\n\n1无匹配\n\n\n0缺失输入\n\n\n计数以输入行为单位，重复输入的 GENEA 计两次。\n\n\n\n\n\n\n\n\n\n\n行号\n输入\n映射 ID\n状态\n\n\n\n\n1\nGENEA\ngene-A\n已匹配\n\n\n2\nOLD_A\ngene-A\n已匹配\n\n\n3\nSHARED\n—\n存在歧义\n\n\n4\nUNKNOWN\n—\n无匹配\n\n\n5\nGENEA\ngene-A\n已匹配\n\n\n\n\nGENEA 使用完全匹配的符号，OLD_A 通过别名匹配。SHARED 同时指向两个基因，因此没有选定 ID。UNKNOWN 在参考表中没有候选。\n\n\n展开七条候选映射\n\n\n\n\n\n输入行\n候选基因\n匹配依据\n已选\n\n\n\n\n1 · GENEA\ngene-A\n符号完全匹配\n是\n\n\n1 · GENEA\ngene-B\n别名\n—\n\n\n2 · OLD_A\ngene-A\n别名\n是\n\n\n3 · SHARED\ngene-A\n别名\n—\n\n\n3 · SHARED\ngene-B\n别名\n—\n\n\n5 · GENEA\ngene-A\n符号完全匹配\n是\n\n\n5 · GENEA\ngene-B\n别名\n—\n\n\n\n\n\n输出表保留输入顺序。把实际分析使用的映射与候选表一起保存，便于复跑和排查。",
     "crumbs": [
       "基础",
-      "基因标识符"
+      "查基因与转换 ID"
     ]
   },
   {
@@ -534,51 +534,51 @@
   {
     "objectID": "index.html",
     "href": "index.html",
-    "title": "Genekitr 2.0 中文使用指南",
+    "title": "一串基因名，能看出什么？",
     "section": "",
-    "text": "简体中文\nEnglish\n从基因列表、计数矩阵、变异位点或公开队列出发，在 R 中完成基因注释、批量和单细胞 RNA 分析、通路检验，并联查公开数据库。沿着结果回查基因、样本、测量类型和来源，再把图表带入报告。",
+    "text": "简体中文\nEnglish\n差异分析做完，手里多了一列基因。它们分别是谁？有没有几个在做同一件事？用 R 包 Genekitr，从查一个基因开始。\n先查查 TP53。 已经装好 Genekitr 的话，把这两行贴到 R 控制台。",
     "crumbs": [
-      "Genekitr 2.0 中文使用指南"
-    ]
-  },
-  {
-    "objectID": "index.html#start-with-your-data",
-    "href": "index.html#start-with-your-data",
-    "title": "Genekitr 2.0 中文使用指南",
-    "section": "从手头的数据开始",
-    "text": "从手头的数据开始\n\n\n基因列表或已排序的统计量\n统一基因符号、别名和已停用的 ID。用有机会被选中的基因作为背景做 ORA，或用排序统计量做 GSEA。比较多个对比组，把相近的 GO 条目归组，再回查各条目命中的基因。 基因标识符 · 通路富集\n\n\n计数、差异表达表或样本矩阵\n按生物样本与细胞类型汇总单细胞计数，做差异表达，再把通路命中映射回差异表达表。拿到标准化的 RNA 或蛋白丰度后，可逐样本计算通路评分并绘制配对差值。 单细胞流程 · 通路评分\n\n\n候选基因或公开队列\n查询 GTEx、BrainSpan 或 TCGA 的表达数据，在 CPTAC 同一样本中对照 RNA 与蛋白。结合 TCGA 的 RNA、甲基化、拷贝数和突变看多组学证据，再用 GEO 配对研究检查表达变化方向能否跨队列重现。 同样本 RNA 与蛋白 · 配对队列\n\n\n变异、位点或候选调控因子\n从人类 rsID 查 Ensembl VEP 和 ClinVar，把氨基酸替换定位到 UniProt 序列和 AlphaFold 模型，或用 ChIP-Atlas 峰与扰动响应追查候选基因附近的调控证据。 变异与蛋白结构 · 调控证据",
-    "crumbs": [
-      "Genekitr 2.0 中文使用指南"
-    ]
-  },
-  {
-    "objectID": "index.html#read-the-evidence-in-a-figure",
-    "href": "index.html#read-the-evidence-in-a-figure",
-    "title": "Genekitr 2.0 中文使用指南",
-    "section": "在一张图上读懂证据",
-    "text": "在一张图上读懂证据\n\n\n\n\n在干扰素刺激示例中，对齐各细胞类型的富集曲线、排序命中和核心基因表达。\n\n\n\n用 plotPanel() 将富集结果与实际基因测量对齐，也可以把 PCA 和样本相关性并排，或对齐蛋白结构域与变异。图可在 R 中继续编辑。用 plotPathway() 把酶表达变化标到反应图，用 plotVolcano() 把上下调通路结果放在差异表达旁边。 联动图与 R 代码 · 通路图与火山图",
-    "crumbs": [
-      "Genekitr 2.0 中文使用指南"
+      "首页"
     ]
   },
   {
     "objectID": "index.html#basic-and-pro-in-practice",
     "href": "index.html#basic-and-pro-in-practice",
-    "title": "Genekitr 2.0 中文使用指南",
-    "section": "基础与进阶示例",
-    "text": "基础与进阶示例\n\n\n基础\n用一组基因、一个排序统计量或一个公开数据集跑完分析。\n\n\n\n\nLingula anatina 下调特征的 GO 富集。 示例 · 数据\n\n\n\n\n查询基因与转换 ID\n运行 ORA 或 GSEA\n查询表达与蛋白数据\n运行离线 ORA 示例\n\n\n\n进阶\n联合多个对比组、队列或数据来源检查结论。\n\n\n\n\n四个胃组织配对队列中的 UAP1L1 表达。 示例 · 数据\n\n\n\n\n比较分组并保存可复跑的分析\n检查输入与单细胞结果\n逐样本计算通路评分\n查看变异和蛋白结构",
+    "title": "一串基因名，能看出什么？",
+    "section": "从一个基因到一组基因",
+    "text": "从一个基因到一组基因\n\n\n基础 · 这组基因有什么共同点？\n拿一份基因名单，看看哪些生物过程在名单里出现得比背景预期更多。这就是富集分析要回答的一个问题。\n\n\n\n\n这份海豆芽的基因名单里，有 20 个基因落在 DNA 复制这一项。富集约为 5.6 倍。 数据\n\n\n\n用三个人工基因练一遍 · 看海豆芽的真实例子\n\n\n进阶 · 换一批样本，还看得到吗？\n把每位患者的胃肿瘤样本和非肿瘤组织配对，看看同一个基因的表达差值在不同研究里是不是同一个方向。\n\n\n\n\n四个队列里的 UAP1L1 表达差值方向相同，估计的精度各不相同。横线表示正负一个标准误。 数据\n\n\n\n看四个队列是怎么比较的 · 看看同一样本里的 RNA 和蛋白",
     "crumbs": [
-      "Genekitr 2.0 中文使用指南"
+      "首页"
+    ]
+  },
+  {
+    "objectID": "index.html#start-with-your-data",
+    "href": "index.html#start-with-your-data",
+    "title": "一串基因名，能看出什么？",
+    "section": "找一个你现在想做的事",
+    "text": "找一个你现在想做的事\n\n\n把基因名单整理好\n统一基因名、别名和旧编号，再看哪些通路富集。结果条目太多时，也可以把相近的 GO 条目分组，随时查回具体基因。\n\n\n看哪些细胞或样本更活跃\n从单细胞差异结果找到通路，或给每个样本的通路打分，看看哪些样本高、哪些低。\n\n\n多了解一个候选基因\n它在哪些组织表达？RNA 和蛋白是不是一起变化？可以从公开数据查起，再对照不同研究。\n\n\n看一个变异可能影响哪里\n把变异标到蛋白序列和结构上，或看看候选基因附近有没有调控证据。",
+    "crumbs": [
+      "首页"
+    ]
+  },
+  {
+    "objectID": "index.html#read-the-evidence-in-a-figure",
+    "href": "index.html#read-the-evidence-in-a-figure",
+    "title": "一串基因名，能看出什么？",
+    "section": "一条富集通路里，命中了哪些基因？",
+    "text": "一条富集通路里，命中了哪些基因？\n\n\n\n\n同一张图里，可以沿着富集曲线找命中的基因，再看它们在各组细胞里的表达。\n\n\n\n看这张图的读法和 R 代码 · 看通路图和火山图示例",
+    "crumbs": [
+      "首页"
     ]
   },
   {
     "objectID": "index.html#review-and-share-your-results",
     "href": "index.html#review-and-share-your-results",
-    "title": "Genekitr 2.0 中文使用指南",
-    "section": "检查结果并分享",
-    "text": "检查结果并分享\n用 listStudies() 和 listBiosamples() 确认队列与组织标签。解读前，核对 ID 映射、通路覆盖度和每类测量的实际样本数。用 exportXlsx() 导出可复核的表格，或用 exportEnrich() 保存分组富集的输入、参数、结果和复跑脚本。 可复现工作流 · 函数参考",
+    "title": "一串基因名，能看出什么？",
+    "section": "想把结果带到自己的项目里",
+    "text": "想把结果带到自己的项目里\n保存 Excel、输入数据和复跑脚本。需要核对细节时，可以查数据来源、方法评测和函数参考。",
     "crumbs": [
-      "Genekitr 2.0 中文使用指南"
+      "首页"
     ]
   },
   {

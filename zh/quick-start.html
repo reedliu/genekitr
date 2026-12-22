@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>安装与快速入门 – Genekitr 中文使用指南</title>
+<title>安装与第一个例子 – Genekitr 中文使用指南</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -291,7 +291,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="展开或折叠侧边栏导航" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./quick-start.html">基础</a></li><li class="breadcrumb-item"><a href="./quick-start.html">安装与快速入门</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./quick-start.html">基础</a></li><li class="breadcrumb-item"><a href="./quick-start.html">安装与第一个例子</a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="展开或折叠侧边栏导航" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="搜索" onclick="window.quartoOpenSearch();">
@@ -325,7 +325,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         <li class="sidebar-item">
   <div class="sidebar-item-container">
   <a href="./index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Genekitr 2.0 中文使用指南</span></a>
+ <span class="menu-text">首页</span></a>
   </div>
 </li>
         <li class="sidebar-item sidebar-item-section">
@@ -340,13 +340,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container">
   <a href="./quick-start.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">安装与快速入门</span></a>
+ <span class="menu-text">安装与第一个例子</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container">
   <a href="./gene-ids.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">基因标识符</span></a>
+ <span class="menu-text">查基因与转换 ID</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -444,8 +444,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">本页目录</h2>
 
   <ul class="collapse">
-  <li><a href="#install" id="toc-install" class="nav-link active" data-scroll-target="#install">安装</a></li>
-  <li><a href="#quick-start" id="toc-quick-start" class="nav-link" data-scroll-target="#quick-start">快速入门</a></li>
+  <li><a href="#install" id="toc-install" class="nav-link active" data-scroll-target="#install">安装 Genekitr</a></li>
+  <li><a href="#quick-start" id="toc-quick-start" class="nav-link" data-scroll-target="#quick-start">用三个基因跑一次富集</a></li>
   </ul>
 </nav>
     </div>
@@ -453,9 +453,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <main class="content" id="quarto-document-content">
 
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./quick-start.html">基础</a></li><li class="breadcrumb-item"><a href="./quick-start.html">安装与快速入门</a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./quick-start.html">基础</a></li><li class="breadcrumb-item"><a href="./quick-start.html">安装与第一个例子</a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title">安装与快速入门</h1>
+<h1 class="title">安装与第一个例子</h1>
 </div>
 
 
@@ -501,8 +501,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 })();
 </script>
 <section id="install" class="level2">
-<h2 class="anchored" data-anchor-id="install">安装</h2>
-<p>从 GitHub 安装 Genekitr 2.0.0。若需复跑 1.x 分析，给两个版本使用独立的 R 项目库。</p>
+<h2 class="anchored" data-anchor-id="install">安装 Genekitr</h2>
+<p>打开 R 或 RStudio，把下面的代码贴到控制台。装过 Genekitr 2.0.0 的话，可以直接跳到<a href="#quick-start">第一个例子</a>。</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">requireNamespace</span>(<span class="st">"BiocManager"</span>, <span class="at">quietly =</span> <span class="cn">TRUE</span>)) <span class="fu">install.packages</span>(<span class="st">"BiocManager"</span>)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>BiocManager<span class="sc">::</span><span class="fu">install</span>(<span class="fu">c</span>(<span class="st">"BiocParallel"</span>, <span class="st">"edgeR"</span>, <span class="st">"fgsea"</span>, <span class="st">"qvalue"</span>),</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>                     <span class="at">ask =</span> <span class="cn">FALSE</span>, <span class="at">update =</span> <span class="cn">FALSE</span>)</span>
@@ -510,15 +510,30 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>remotes<span class="sc">::</span><span class="fu">install_github</span>(<span class="st">"reedliu/genekitr"</span>, <span class="at">ref =</span> <span class="st">"v2.0.0"</span>,</span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>                        <span class="at">dependencies =</span> <span class="cn">NA</span>, <span class="at">upgrade =</span> <span class="st">"never"</span>)</span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">packageVersion</span>(<span class="st">"genekitr"</span>)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
-<p>不同流程会注明额外依赖。首次查询可能下载并缓存公开注释。由 1.x 升级后，比较两版结果前先核对富集引擎、参数和注释版本。PubMed 查询见 <code>genekitrAgent::getPubmed()</code>。</p>
-<p>Linux 源码安装遇到依赖问题时，可查看发行说明中的安装小节。 <a href="https://github.com/reedliu/genekitr/releases/tag/v2.0.0#linux-source-installation">2.0.0 发行说明</a></p>
+<p>第一次查真实基因时，R 可能需要下载公开注释。下面的练习自带一份小数据，装好包就能离线做。</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">注记</span>从旧版升级，或安装遇到问题？
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>如果还要复跑 1.x 项目，可以给两版各用一个 R 项目库。比较两版结果前，核对富集引擎、参数和注释版本。Linux 源码安装的依赖见<a href="https://github.com/reedliu/genekitr/releases/tag/v2.0.0#linux-source-installation">发行说明</a>。额外依赖会在相应教程里标出。PubMed 文献查询使用 <code>genekitrAgent::getPubmed()</code>。</p>
+</div>
+</div>
+</div>
 </section>
 <section id="quick-start" class="level2">
-<h2 class="anchored" data-anchor-id="quick-start">快速入门</h2>
-<p>离线跑一次过度代表性分析（ORA），依次查看富集表、点图和导出的 Excel 文件。</p>
+<h2 class="anchored" data-anchor-id="quick-start">用三个基因跑一次富集</h2>
+<p>如果你只想试试看，先到画图这一步就够了。我们用三个字母当基因名，看看它们有没有特别集中在某一条通路里。这种分析叫 ORA。</p>
 <section id="prepare-the-inputs" class="level3">
-<h3 class="anchored" data-anchor-id="prepare-the-inputs">1. 准备输入</h3>
-<p>前景为选出的三个基因 a、b、c。背景为所有有机会被选中的十个基因 a 至 j。示例定义三个虚拟通路，便于手动核对命中。</p>
+<h3 class="anchored" data-anchor-id="prepare-the-inputs">1. 放进你的基因名单</h3>
+<p>假设你从十个基因里选出了 a、b、c。选出来的三个是<strong>前景</strong>，原来的十个是<strong>背景</strong>。代码里还准备了三条虚拟通路，可以自己数一数哪些基因重合。</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(genekitr)</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>gs <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
@@ -535,7 +550,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="run-ora-and-check-the-table" class="level3">
-<h3 class="anchored" data-anchor-id="run-ora-and-check-the-table">2. 运行 ORA 并核对结果</h3>
+<h3 class="anchored" data-anchor-id="run-ora-and-check-the-table">2. 看看它们落在哪些通路里</h3>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>ora <span class="ot">&lt;-</span> <span class="fu">genORA</span>(<span class="fu">c</span>(<span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span>), gs, <span class="at">universe =</span> letters[<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>],</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>              <span class="at">min_gset_size =</span> <span class="dv">2</span>, <span class="at">p_cutoff =</span> <span class="dv">1</span>, <span class="at">q_cutoff =</span> <span class="dv">1</span>)</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>ora[<span class="fu">c</span>(<span class="st">"Description"</span>, <span class="st">"Count"</span>, <span class="st">"p.adjust"</span>)]</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
@@ -566,14 +581,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
-<p>第三条通路没有命中。前两条的校正 P 值均大于 0.05。示例放宽阈值是为了观察这两行结果。</p>
+<p>第一条通路命中了 a、b、c 三个基因，重叠数是背景预期的 2.5 倍。为什么还要看最后一列？因为这个例子很小，两条通路的校正 P 值都大于 0.05。代码临时放宽阈值，是为了让你能同时看到两行。</p>
 </section>
 <section id="draw-the-dot-plot" class="level3">
-<h3 class="anchored" data-anchor-id="draw-the-dot-plot">3. 绘制富集点图</h3>
+<h3 class="anchored" data-anchor-id="draw-the-dot-plot">3. 把结果画出来</h3>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plotEnrich</span>(ora, <span class="at">plot_type =</span> <span class="st">"dot"</span>)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
-<p>下面用同一个 ORA 结果绘制带自定义样式的图。</p>
+<p>图上的每个点就是表里的一条通路。先找第一条通路的大点，再看看它在横轴的什么位置。</p>
 <div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -582,7 +597,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -637,12 +652,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><a href="assets/basic-ora.pdf">下载矢量图（PDF）</a></p>
 </section>
 <section id="export-the-result-to-excel" class="level3">
-<h3 class="anchored" data-anchor-id="export-the-result-to-excel">4. 导出 Excel</h3>
+<h3 class="anchored" data-anchor-id="export-the-result-to-excel">4. 想留一份表？导出到 Excel</h3>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>output <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">"genekitr-ora.xlsx"</span>)</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">exportXlsx</span>(ora, <span class="at">filename =</span> output)</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>output</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
 <p>打开 R 打印的文件路径。若要退出后保留文件，把 <code>output</code> 改为项目中的固定路径。</p>
-<p>应用到自己的基因列表时，选择物种与 ID 体系相符的基因集，并把全部有机会被选中的基因作为背景。 <a href="./enrichment.html">运行 ORA 或 GSEA</a></p>
+<p>等你换成自己的基因名单，先核对两件事。通路库要和你的物种、基因编号类型对得上，背景要包含这次实验中所有有机会进入名单的基因。 <a href="./enrichment.html">用自己的数据继续</a></p>
 
 
 </section>
