@@ -468,7 +468,7 @@ ul.task-list li input[type="checkbox"] {
   link.addEventListener('click', keepSection);
 })();
 </script>
-<p>本页评测涵盖基因标识符转换、GO 去冗余、富集分析和单细胞分析。每项结果均注明所用输入、比较对象和测试版本。ORA、GSEA 与绘图计时以 Genekitr 2.0.0 正式版为基线。ID 转换与 GO 的历史计时保留各次评测所用版本。</p>
+<p>本页评测涵盖基因标识符转换、GO 去冗余、富集分析和单细胞分析。评测以 Genekitr 2.0.0 正式版为基线，注明各项输入、比较对象和指标。富集提速章节标注了开发验证结果。</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -519,7 +519,7 @@ ul.task-list li input[type="checkbox"] {
 </thead>
 <tbody>
 <tr class="odd">
-<td>Genekitr <code>transId()</code>，开发版 1.3.0.9071</td>
+<td>Genekitr 2.0.0 <code>transId()</code></td>
 <td style="text-align: right;"><strong>395</strong></td>
 <td style="text-align: right;"><strong>398</strong></td>
 </tr>
@@ -620,7 +620,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="lookup-time-depends-on-the-input" class="level3">
 <h3 class="anchored" data-anchor-id="lookup-time-depends-on-the-input">查询耗时取决于输入</h3>
-<p>这是一项较早的开发版测试（历史评测），在一台 arm64 Mac 上使用 Genekitr 1.3.0.9017，参考数据已预先加载。耗时为后续批次的中位数，包含返回对齐结果的时间。Genekitr 的混合批次还包含其映射审计。100,000 行批次重复使用了两个源矩阵中的特征。</p>
+<p>在 arm64 Mac 上使用 Genekitr <strong>2.0.0</strong> 与 clusterProfiler 4.22.1 的 <code>bitr()</code> 比较查询耗时。两者预先载入本地参考，交替测试 6 轮，表中为包含返回对齐结果在内的用时中位数。100,000 行批次重复使用两个来源矩阵的特征。Genekitr 的混合批次包含映射审计。</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -632,34 +632,34 @@ ul.task-list li input[type="checkbox"] {
 <tbody>
 <tr class="odd">
 <td>人类，480 个混合 ID</td>
-<td style="text-align: right;">0.697 s</td>
-<td style="text-align: right;">1.440 s</td>
+<td style="text-align: right;">0.601 s</td>
+<td style="text-align: right;">0.515 s</td>
 </tr>
 <tr class="even">
 <td>小鼠，480 个混合 ID</td>
-<td style="text-align: right;">0.530 s</td>
-<td style="text-align: right;">1.097 s</td>
+<td style="text-align: right;">0.405 s</td>
+<td style="text-align: right;">0.347 s</td>
 </tr>
 <tr class="odd">
 <td>人类，100,000 个符号</td>
-<td style="text-align: right;">1.152 s</td>
-<td style="text-align: right;">0.726 s</td>
+<td style="text-align: right;">1.026 s</td>
+<td style="text-align: right;">0.528 s</td>
 </tr>
 <tr class="even">
 <td>小鼠，100,000 个 Ensembl ID</td>
-<td style="text-align: right;">0.615 s</td>
-<td style="text-align: right;">0.250 s</td>
+<td style="text-align: right;">0.520 s</td>
+<td style="text-align: right;">0.115 s</td>
 </tr>
 </tbody>
 </table>
-<p>Genekitr 在一次调用中处理每个混合批次。<code>bitr()</code> 路线则按已知类型拆分输入。在新开的 R 会话中，Genekitr 混合批次的耗时为人 3.477 s、小鼠 3.281 s。在所示的两个单一类型示例上，<code>bitr()</code> 更快。<a href="./gene-ids.html">使用原始 ID 并检查映射决策</a></p>
+<p>Genekitr 一次调用处理每个混合批次。<code>bitr()</code> 按已知命名空间拆分输入，并将结果对齐到原顺序。人类 100,000 个符号的比较允许 OrgDb 别名回退。 <a href="assets/benchmarks/id-lookup-timing.csv">查询用时（CSV）</a> · <a href="./gene-ids.html">使用原始 ID 并检查映射决策</a></p>
 </section>
 </section>
 <section id="go-redundancy-reduction" class="level2">
 <h2 class="anchored" data-anchor-id="go-redundancy-reduction">GO 去冗余</h2>
 <section id="resnik-matrix-speed-and-agreement" class="level3">
 <h3 class="anchored" data-anchor-id="resnik-matrix-speed-and-agreement">Resnik 矩阵的速度与一致性</h3>
-<p>受控评测使用 Genekitr 1.3.0.9081 和 GOSemSim 2.38.3（历史评测）。两个引擎均基于预构建的祖先列表和相同的信息量（IC）重新计算矩阵。在 arm64 macOS 上交替运行 7 轮、每轮 5 次调用，仅计量矩阵计算及保留三位小数的舍入。</p>
+<p>使用 Genekitr <strong>2.0.0</strong> 与 GOSemSim 2.38.3，在相同的本体祖先列表和信息量（IC）下计算矩阵。arm64 macOS 上交替测 9 轮，每轮调用 10 次，计入矩阵计算和保留三位小数。</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 15%">
@@ -680,26 +680,25 @@ ul.task-list li input[type="checkbox"] {
 <tbody>
 <tr class="odd">
 <td>人 PBMC3k，410 个条目</td>
-<td style="text-align: right;">0.931 ms</td>
-<td style="text-align: right;">153.605 ms</td>
-<td style="text-align: right;">165.1×</td>
+<td style="text-align: right;">0.7 ms</td>
+<td style="text-align: right;">109.8 ms</td>
+<td style="text-align: right;">156.9×</td>
 <td style="text-align: right;">168,100 / 168,100</td>
 </tr>
 <tr class="even">
 <td>小鼠肝脏 GSE288486，500 个条目</td>
-<td style="text-align: right;">1.111 ms</td>
-<td style="text-align: right;">195.925 ms</td>
-<td style="text-align: right;">176.3×</td>
+<td style="text-align: right;">0.8 ms</td>
+<td style="text-align: right;">140.4 ms</td>
+<td style="text-align: right;">175.5×</td>
 <td style="text-align: right;">250,000 / 250,000</td>
 </tr>
 </tbody>
 </table>
 <p>在另一项与 GOSemSim + rrvgo 1.24.0 的流程对比中，各包使用各自的信息量时，默认代表条目分配在人的 410 个条目中 410 个一致，在小鼠的 500 个条目中 498 个一致。上表中的计时比值描述的是共享输入下的矩阵计算。Genekitr 2.0.0 使用 GO.db 3.23.1、org.Hs.eg.db 3.23.1 和 org.Mm.eg.db 3.23.0，复现了两个历史存档的 Genekitr 矩阵以及全部 910 个历史存档的 Genekitr 代表条目分配。<a href="assets/benchmarks/go-resnik-matrix.csv">矩阵计时与一致性（CSV）</a> · <a href="#benchmark-sources">数据与比较工具参考</a></p>
-<p>在另一项针对小鼠 500 条目集合的首次使用对比中，从加载包到得到精简结果表的中位耗时，Genekitr 为 0.737 s，GOSemSim + rrvgo 为 22.737 s。每条路线各使用 3 个全新的 R 进程。这些流程耗时包含环境准备和聚类，且 rrvgo 路线还会计算条目大小和冗余度指标。重复运行的计时与一致性会因方法、本体和注释版本而异。在历史存档测试中，不同实现给出的 Wang 得分存在差异。</p>
 </section>
 <section id="which-evidence-stays-visible-in-ten-terms" class="level3">
 <h3 class="anchored" data-anchor-id="which-evidence-stays-visible-in-ten-terms">十个条目中能保留哪些证据？</h3>
-<p>在另一项开发版评测（历史评测）中，来自 MSigDB 2026.1.Mm 的 34 个小鼠表达签名（signature）各自在 ORA 之前留出约 20% 的基因。结果指标为：所展示的十个条目的成员基因并集覆盖这些留出基因的平均百分比。每种策略接收相同的 ORA 结果表。设置包括：Genekitr 1.3.0.9085 Resnik（阈值 0.3）、simplifyEnrichment 2.5.1 binary cut、aPEAR 1.0.0 层次聚类、GOSemSim 2.38.3 配合 rrvgo 1.24.0 的选择规则，以及一个 WebGestaltR 加权集合覆盖实现。</p>
+<p>在十条目展示评测中，来自 MSigDB 2026.1.Mm 的 34 个小鼠表达签名（signature）各自在 ORA 之前留出约 20% 的基因。结果指标为：所展示的十个条目的成员基因并集覆盖这些留出基因的平均百分比。每种策略接收相同的 ORA 结果表。Genekitr 2.0.0 在 Resnik 阈值 0.3 下复现了 34 份默认列表和 34 份保护模式列表。对照方法包括 simplifyEnrichment 2.5.1 binary cut、aPEAR 1.0.0 层次聚类、GOSemSim 2.38.3 配合 rrvgo 1.24.0 的选择规则，以及一个 WebGestaltR 加权集合覆盖实现。</p>
 <div class="example-figure">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -768,6 +767,7 @@ ul.task-list li input[type="checkbox"] {
 <p>输入包括 GSE162170 的 OPC 与 GluN2 两组排序（用了 Hallmark 与四个 GO 基因集），以及冻结的人类 Reactome 2026.2.Hs 集合。在 Apple M5 Pro Mac mini、macOS 27.0、R 4.6.2 上以单个 R 进程测预热后用时。输入已经读入内存，计时从调用分析函数开始，包含各函数构建返回结果的时间。计时不含包加载、数据下载或外部注释查询。 <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162170">GSE162170</a> · <a href="assets/benchmarks/enrichment-speed.csv">中位用时和四分位区间（CSV）</a> · <a href="assets/benchmarks/enrichment-speed-runs.csv">逐轮用时（CSV）</a></p>
 <section id="ora-compute-time" class="level3">
 <h3 class="anchored" data-anchor-id="ora-compute-time">ORA 分析速度</h3>
+<p>单份前景的用时见下表。多份前景共享背景时，在另一次 12 组 Reactome 测试中，Genekitr 2.0.0 的速度约为 <code>compareCluster()</code> 的 <strong>3.0 倍</strong>。<a href="#repeated-ora">重复 ORA 对照</a> 分别报告两种工具的准备与查询用时。</p>
 <p>Genekitr 调用 <code>genORA()</code>，clusterProfiler 调用 <code>enricher()</code>。两种方法使用相同的 200 个前景 ID，背景为参与排序的 ID，基因集大小限制均为 10–500。轮换运行八轮，每轮连续调用 16 次。表中为每次分析用时的中位数，单位是毫秒。两种方法均放宽报告阈值以保留含命中的条目。</p>
 <table class="caption-top table">
 <thead>
@@ -802,6 +802,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="gsea-compute-time" class="level3">
 <h3 class="anchored" data-anchor-id="gsea-compute-time">GSEA 分析速度</h3>
+<p>在 Reactome 上，Genekitr 2.0.0 的用时约为 clusterProfiler GSEA 的一半，直接调用 fgsea 的用时最短。</p>
 <p>计时的调用是 <code>genGSEA()</code>、<code>fgseaMultilevel()</code> 和 clusterProfiler 的 <code>GSEA()</code>。各方法设置权重指数 1、基因集大小 10–500、随机种子 1、初始置换 1,000 次、多层次抽样大小 101、P 值下限 1e-10。Genekitr 和直接调用 fgsea 均使用串行工作进程。clusterProfiler 使用自身的多层次算法，关闭自适应置换。直接调用 fgsea 时，输入是预先整理的通路列表，返回引擎统计表。表中为轮换运行六轮的中位用时，单位是秒。</p>
 <table class="caption-top table">
 <thead>
@@ -883,11 +884,44 @@ ul.task-list li input[type="checkbox"] {
 <p>串行 Reactome GSEA 的性能剖析中，约 93% 的采样落在 fgsea 内部。<strong>GSEA 四进程原型</strong>通过 BiocParallel 调用 fgsea。Reactome 用时降至 <strong>2.273 秒</strong>，相对候选串行为 <strong>2.35 倍</strong>，相对正式版串行为 <strong>2.61 倍</strong>。较小的 OPC 输入下，候选单进程和四进程分别为 0.417 秒和 0.412 秒。另行直接运行 fgsea 时，Reactome 在 1、2、4 个进程下的中位用时分别为 5.154、2.941 和 2.057 秒。原型的四进程设置用于本次评测。 <a href="https://bioconductor.org/packages/release/bioc/vignettes/fgsea/inst/doc/fgsea-tutorial.html">fgsea 并行运行文档</a></p>
 <p><strong>结果一致性。</strong> OPC、GluN2 与 Reactome 的 <strong>569 条 ORA 条目</strong>和 <strong>1,544 条 GSEA 通路</strong>，候选与正式版的完整返回对象逐一相同，包含统计字段、核心富集基因以及可用的来源记录。四进程 GSEA 原型的返回对象也完全相同。分组 ORA 的 <strong>5,112 条“组 × 通路”结果</strong>与正式版完全一致，且与 clusterProfiler 的原始 P 值和命中基因一致。直接运行 fgsea 的 36 次工作进程对照均复现串行结果，并保留调用者的随机数状态。候选还通过了 182 项现有测试断言，以及 75 组 ORA 边界和 6 组 ID 映射检查。这些结果表明，在本次测试输入上，提速保留了原有分析结果。</p>
 <p><a href="assets/benchmarks/enrichment-optimization-summary.csv">配对用时中位数（CSV）</a> · <a href="assets/benchmarks/enrichment-optimization-workers.csv">直接运行 fgsea 的进程测速与核对（CSV）</a> · <a href="assets/benchmarks/enrichment-optimization-agreement.csv">完整对象一致性（CSV）</a></p>
+<section id="repeated-ora" class="level4">
+<h4 class="anchored" data-anchor-id="repeated-ora">共享背景的重复 ORA</h4>
+<p>多份前景使用相同的基因集和背景时，尚未发布的 Genekitr 候选复用符合条件的通路及原始集合校验值。每次仍返回 ID 审计、统计字段和来源记录。对照也预先为 clusterProfiler 建立了 GSON 对象，使用 gson 0.2.0。只准备一次，各次查询都用一个 R 进程，背景、每份前景的 200 个基因和基因集大小限制保持一致。单份前景按 24 轮交替用时取中位数，每轮 6 次调用。12 组测试为 16 轮，每轮 2 次。</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Reactome</th>
+<th style="text-align: right;">Genekitr<br>候选</th>
+<th style="text-align: right;">cluster<wbr>Profiler</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>准备一次</td>
+<td style="text-align: right;">52.8 ms</td>
+<td style="text-align: right;">0.3 ms</td>
+</tr>
+<tr class="even">
+<td>单份查询</td>
+<td style="text-align: right;">8.8 ms</td>
+<td style="text-align: right;">27.5 ms</td>
+</tr>
+<tr class="odd">
+<td>12 组查询</td>
+<td style="text-align: right;">65.0 ms</td>
+<td style="text-align: right;">338.2 ms</td>
+</tr>
+</tbody>
+</table>
+<p>准备完成后，Genekitr 单份 Reactome 查询的速度为对照的 <strong>3.15 倍</strong>，配对 bootstrap 95% 区间为 3.09–3.17 倍。准备后一次分析 12 组，Genekitr 速度为对照的 <strong>5.16 倍</strong>。按用时中位数估算，约从第 3 份前景开始弥补额外准备时间。从原始集合直接做一次 ORA 时，正式版、候选及 <code>enricher()</code> 分别用时 61.6、45.8、29.3 毫秒。12 组分析计入各自准备时，正式版、候选及 <code>compareCluster()</code> 分别用时 119.0、101.0、354.5 毫秒。样本较小的 OPC 和 GluN2 中，两者都准备好输入后，clusterProfiler 仍更快。</p>
+<p>在 OPC、GluN2、Reactome 上分别轮换 12 份构造前景。36 份输入的 6,049 条 ORA 结果及完整序列化对象均与 Genekitr 2.0.0 一致，5,112 条「组 × 通路」结果也一致。与 clusterProfiler 核对的条目在原始 P 值、BH 校正 P 值、命中数及命中基因上均一致。Genekitr 沿用正式版的 q 值计算。</p>
+<p><a href="assets/benchmarks/ora-reference-timings.csv">用时中位数与四分位区间（CSV）</a> · <a href="assets/benchmarks/ora-reference-ratios.csv">配对用时比（CSV）</a></p>
+</section>
 </section>
 </section>
 <section id="single-cell-pseudobulk" class="level2">
 <h2 class="anchored" data-anchor-id="single-cell-pseudobulk">单细胞伪批量（pseudobulk） 分析</h2>
-<p><code>cellDE(compare = TRUE)</code> 开发版检查（1.3.0.9033，历史评测）在共享的供体设计和预过滤条件下，比较了 edgeR 4.10.7、limma-voom 3.68.5 和 DESeq2 1.52.0。各方法自身的参考检查覆盖了人 Kang PBMC 中的 10,261 个“基因 × 细胞类型”行，以及一个小鼠 Crowell 数据集中的 27,130 行。小鼠结果中有 17 个 DESeq2 P 值不可用。<code>cellDE()</code> 保留每种方法的效应量和校正 P 值，并按细胞类型记录拟合问题。<a href="./input-diagnostics.html#from-a-single-cell-de-table-to-pathway-evidence">单细胞分析流程</a> · <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96583">Kang PBMC 研究</a></p>
+<p>使用 Genekitr <strong>2.0.0</strong> 的 <code>cellDE(compare = TRUE)</code>，在冻结的 Kang 人类 PBMC 与 Crowell 小鼠伪批量计数上复跑。每个细胞类型的三种方法采用相同的供体设计与预过滤。人类 10,261 条、小鼠 27,130 条「基因 × 细胞类型」记录的效应量和 P 值与各方法的独立参考拟合一致，最大绝对差小于 5 × 10⁻¹⁴。小鼠的 17 个 DESeq2 P 值在两次分析里均不可用。开启比较后，edgeR 统计量和样本覆盖也保持一致。测试使用 edgeR 4.10.7、limma 3.68.5 和 DESeq2 1.52.0。 <a href="./input-diagnostics.html#from-a-single-cell-de-table-to-pathway-evidence">单细胞分析流程</a> · <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96583">Kang PBMC</a> · <a href="https://doi.org/10.6084/m9.figshare.8976473.v1">Crowell 数据</a></p>
 </section>
 <section id="benchmark-sources" class="level2">
 <h2 class="anchored" data-anchor-id="benchmark-sources">评测数据来源</h2>
@@ -896,6 +930,7 @@ ul.task-list li input[type="checkbox"] {
 <li>Resnik 输入条目来自 <a href="https://cf.10xgenomics.com/samples/cell-exp/1.1.0/pbmc3k/pbmc3k_filtered_gene_bc_matrices.tar.gz">10x PBMC3k</a> 和 <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE288486">GSE288486</a>。方法参考见 <a href="https://bioconductor.org/packages/GOSemSim/">GOSemSim</a> 和 <a href="https://bioconductor.org/packages/rrvgo/">rrvgo</a>。十条目对比使用了 <a href="https://www.gsea-msigdb.org/gsea/msigdb/mouse/collections.jsp">MSigDB 小鼠表达签名</a> 和 <a href="https://bioconductor.org/packages/GO.db/">GO.db</a>。</li>
 <li>排序富集分析使用了 <a href="https://bioconductor.org/packages/fgsea/">fgsea</a> 和冻结的 <a href="https://reactome.org/">Reactome</a> 集合。上述参考资料说明的是底层数据和工具。本页中的数值比较均为 Genekitr 项目自行开展的评测。</li>
 <li><a href="#enrichment-optimization-preview">富集提速候选评测</a> 复用 <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162170">GSE162170</a> 的 OPC、GluN2 和 Reactome 2026.2.Hs 冻结输入。沿用相同的 <a href="assets/benchmarks/enrichment-versions.csv">软件版本（CSV）</a>，进程数测试使用 BiocParallel 1.47.0。</li>
+<li><a href="#repeated-ora">重复 ORA 评测</a> 在每套输入上构造 12 份相互重叠的前景，比较两种工具预备输入后的分析用时，另列准备成本。</li>
 </ul>
 
 

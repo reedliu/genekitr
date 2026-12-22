@@ -1,0 +1,9 @@
+species,input_batch,method,rounds,median_seconds
+hsapiens,100000_symbol,clusterProfiler,6,0.528000
+hsapiens,100000_symbol,genekitr,6,1.025500
+hsapiens,480_mixed,clusterProfiler,6,0.515000
+hsapiens,480_mixed,genekitr,6,0.601500
+mmusculus,100000_ensembl,clusterProfiler,6,0.114500
+mmusculus,100000_ensembl,genekitr,6,0.520000
+mmusculus,480_mixed,clusterProfiler,6,0.346500
+mmusculus,480_mixed,genekitr,6,0.405500
