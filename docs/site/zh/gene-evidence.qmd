@@ -43,6 +43,8 @@ title: "从公开数据查找基因证据"
 
 [PDF](assets/guides/cptac-cd274.pdf) · [绘图数据（CSV）](assets/guides/cptac-cd274.csv) · [CPTAC LUAD](https://www.cbioportal.org/study/summary?id=luad_cptac_2020)
 
+> **Spearman 0.79 像看两份名单的名次。** 给同一批样本按 RNA 从低到高排一次，再按蛋白排一次。两份名次完全同向时是 +1；这里约 0.79，说明 RNA 排得靠前的样本，蛋白通常也靠前。这里比较的是顺序，两种测量可以用不同单位。
+
 通过 `genContext("CD274", protein = cd274)` 将 CPTAC 样本明细和测量来源纳入候选证据记录。切换队列前，用 `listStudies(source = "cptac")` 查看研究代码。
 
 ## 核对每种组学的样本覆盖 {#check-cross-assay-coverage-for-a-gene}

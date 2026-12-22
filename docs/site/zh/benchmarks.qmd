@@ -88,6 +88,10 @@ Genekitr 一次调用处理每个混合批次。`bitr()` 按已知命名空间�
 
 [图表 PDF](assets/benchmarks/go-benchmark.pdf) · [绘图数据（CSV）](assets/benchmarks/go-benchmark.csv) · [配对召回差值（CSV）](assets/benchmarks/go-benchmark-pairs.csv)
 
+> **留出召回像先藏起几张答案卡。** 分析只用留下来的基因。假如藏了 20 个，展示的十条通路一共找回 10 个，召回率就是 50%。右图再数一数十条通路一共覆盖了多少基因，同一个基因只数一次。
+>
+> **Bootstrap 横线怎么看？** 把每份表达签名当一张卡，抽一张、放回，再抽，凑够原来的张数后重算均值。反复做这件事，中间 95% 的结果就画成横线。比较两种方法时，用同一批抽到的卡来算差，能直接看差值估计有多稳。
+
 | 选择策略 | 留出基因召回率 | 条目并集平均基因数 |
 | --- | ---: | ---: |
 | Genekitr | **29.22%** | 1,510 |
@@ -111,6 +115,8 @@ Genekitr 一次调用处理每个混合批次。`bitr()` 按已知命名空间�
 ## ORA 与 GSEA 多工具比较 {#compare-ora-and-gsea-tools}
 
 **Genekitr 2.0.0** 与多款本地富集工具在同一批输入上实测。12 个 ORA 工作负载和 4 个 GSEA 排名来自公开研究与 Genekitr 示例，同一项研究可以提供多个工作负载。各工具在每个负载中使用相同的条目成员、基因 ID 和 10–500 个成员的范围。ORA 共用同一份已注释背景和前景。GSEA 使用完整排名，权重为 1。并列分数在交给各工具前统一处理。 [输入规模（CSV）](assets/benchmarks/enrichment-multitool-workloads.csv) · [研究和软件来源](#benchmark-sources) · [最新候选版速度](#updated-enrichment-performance)
+
+> **计时中位数是排在中间的用时。** 假如五次计时是 10、11、12、13、60 毫秒，中位数就是 12 毫秒。偶尔一轮被系统任务拖慢时，中位数更接近这批计时里平常的表现。
 
 ### ORA 与 GSEA 提速复测 {#updated-enrichment-performance}
 
@@ -342,6 +348,8 @@ Genekitr 2.0.0 与 `enricher()` 的 **3,177 条**原始 P 值、BH 校正 P 值�
 | Reactome | 5.811 | 5.173 | 11.544 |
 
 ### 结果一致性 {#result-agreement}
+
+> **同样的原始 P 值，为什么 q 值会不同？** BH 校正会用到这批检验的数量和 P 值排序。Storey q 值还要估算有多少检验可能只有随机波动，这一步的设置可以不同。比较两个工具时，先把同一种统计量放在一起核对。
 
 - **ORA**。569 个共同条目的命中成员、命中数、原始 P 和 BH 校正 P 值均一致。569 条的 Storey q 值均有差异。Genekitr 先尝试 `qvalue()` 的默认估计，enrichit 0.2.8 使用固定的 `lambda = 0.05`。
 - **GSEA**。Genekitr 与直接调用 fgsea 的 1,544 条可估计统计记录及 1,544 组核心富集基因全部一致。与 clusterProfiler 可比较的 1,544 条结果中，1,544 条的 NES 方向一致，1,544 条的核心富集基因一致，1,537 条在 BH 0.05 的判定上一致。

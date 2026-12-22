@@ -43,6 +43,8 @@ title: "逐样本计算通路评分"
 
 [PDF](assets/guides/sample-scores.pdf) · [绘图数据（CSV）](assets/guides/sample-scores.csv)
 
+> **通路评分像给一组基因做摘要。** 一条免疫通路里有好几个基因，每个样本都测了一遍。GSVA 把这些测量合成每个样本的一个分数，方便比较这条通路在不同样本里的表达模式。要判断处理是否有关，下一步再按实验设计比较分数。
+
 设置 `method = "ssgsea"` 可在各样本内对特征排序，再用 GSVA 包默认的 ssGSEA 标准化方法评分。比较时使用相同的算法、预处理和输入矩阵。
 
 ## 查看配对差值 {#show-within-pair-differences}
@@ -56,6 +58,8 @@ title: "逐样本计算通路评分"
 :::
 
 [PDF](assets/guides/paired-scores.pdf) · [绘图数据（CSV）](assets/guides/paired-scores.csv)
+
+> **配对就像比较同一个人出发前后的体温。** 先让每个人和自己比，再看大家的变化方向是否一致。这里每个色块是同一供体的「处理减对照」，正值表示处理后的评分更高。
 
 用 `ggplot2::ggsave()` 保存图：
 

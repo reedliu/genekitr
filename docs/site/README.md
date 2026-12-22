@@ -14,6 +14,8 @@ The build reads the public guides in `docs/v2/`, the README installation example
 
 In worked examples, show the copyable R code first, then its result table or figure.
 
+Use a Markdown blockquote (`>`) when a reader first needs a statistical idea. A short worked example can show how the number was obtained, how to read it, and what it supports. Keep methods, denominators, and settings in the main text. Link back to an existing explanation when the same term reappears.
+
 The offline examples are displayed with checked-in plots and small result tables. Each plot has a high-resolution PNG and a downloadable vector PDF. If the example commands change, use an R library containing Genekitr 2.0.0 and run `Rscript docs/site/example-assets.R` before preparing the site. The figure script runs the user-facing examples with synthetic inputs.
 
 The home page figures use two frozen output tables. `home-basic.csv` contains five selected terms from the [Lingula GO example](https://reedliu.github.io/genekitr/enrichment.html#go-analysis-without-a-species-orgdb) using bundle `2026-12-07-12772f9af2c5`. `home-pro.csv` contains the UAP1L1 results from the [paired GEO example](https://reedliu.github.io/genekitr/candidate-priority.html) using the 2026-12-12 panel in Genekitr 2.0.0. The horizontal intervals show one standard error on each side. `examples/plot-home.R` reads the plot data passed by the regeneration script. Asset regeneration also requires `svglite`.

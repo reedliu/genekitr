@@ -10,6 +10,8 @@ title: "运行、检查和导出通路富集"
 | 带基因 ID 的数值向量，每个基因一个统计量 | `genGSEA(ranks, gs)` | `fit$gsea_df`、`plotGSEA(fit)`、`exportXlsx(fit)` |
 | 多个分组或对比 | `compareORA()` 或 `compareGSEA()` | `exportEnrich()` 保存可复跑的分析 |
 
+> **该选 ORA 还是 GSEA？** ORA 像拿着入选名单数同队的人，问某条通路的基因入选得多不多。GSEA 像看整张排行榜，问同一条通路的基因是否扎堆在榜首或榜尾。手头是一份筛选后的名单，先看 ORA；有全部基因的带方向排名，就可以试 GSEA。
+
 新开 R 会话做一次 ORA 时，四组 Reactome 输入上，Genekitr 2.0.0 从加载包到第一张结果表的速度是 clusterProfiler 的 4.6–4.7 倍。包已加载时，`enricher()` 的首次调用更快。另一次共享背景的测试中，Genekitr 2.0.0 完成 12 组用时 119.0 毫秒，`compareCluster()` 为 354.5 毫秒。两种工具在 3,177 条 ORA 上的原始 P 值、BH 校正 P 值和命中基因一致。 [跨队列用时与结果核对](benchmarks.qmd#single-call-ora-across-studies) · [共享背景评测](benchmarks.qmd#repeated-ora)
 
 核对物种与 ID 体系，并记录 [geneset](https://github.com/reedliu/geneset) 提供的注释版本。ORA 应传入所有参与检验的基因，从 `attr(ora, "enrichment_provenance")` 查看实际有注释的背景。GSEA 排序前检查重复与无法匹配的 ID。 [输入诊断与单细胞示例](input-diagnostics.qmd)
@@ -27,6 +29,8 @@ title: "运行、检查和导出通路富集"
 | 某个 GO 条目被归到哪里 | `viewGO(short, "GO:0034341")` |
 
 代表条目保留自身的统计量，归组保留各条目的原始富集 P 值。不同 `Cluster` 分开处理，正、负和零 NES 分别归组。比较阈值时从原始结果重新开始。
+
+> **去冗余像整理书架。** 把主题相近的书放在一格，挑一本写在标签上。想看某一本，还是可以取出来翻。这里的标签就是代表 GO 条目，用 `viewGO()` 可以查回成员原来的 P 值和命中基因。
 
 **GO** 在同一本体内用 Resnik 相似度（默认阈值 0.3），需要物种注释包提供注释计数。物种缺少对应包时，可使用下文的 [Wang 流程](#go-analysis-without-a-species-orgdb)。
 
