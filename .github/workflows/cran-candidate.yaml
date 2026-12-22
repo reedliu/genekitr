@@ -1,0 +1,66 @@
+name: Genekitr 2.0.0 CRAN candidate
+
+on:
+  push:
+    branches: [cran/verify-2.0.0]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: ${{ matrix.os }} / R ${{ matrix.r }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            r: '4.6.2'
+          - os: ubuntu-24.04
+            r: '4.6.2'
+          - os: ubuntu-24.04
+            r: devel
+    env:
+      _R_CHECK_FORCE_SUGGESTS_: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: ${{ matrix.r }}
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-pandoc@v2
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          dependencies: '"hard"'
+          extra-packages: >-
+            any::rcmdcheck, any::testthat, any::withr, any::edgeR,
+            any::SeuratObject, any::SingleCellExperiment, any::limma,
+            any::DESeq2, any::xml2, any::png
+            ${{ runner.os == 'Linux' && ', BH=url::https://cran.r-project.org/src/contrib/Archive/BH/BH_1.87.0-1.tar.gz' || '' }}
+          needs: check
+      - name: Verify and check the archived CRAN tarball
+        shell: Rscript {0}
+        run: |
+          tarball <- ".github/cran-verify/genekitr_2.0.0.tar.gz"
+          expected <- "ed7a9423b3b25d8fe3e1531be8414d6a189a9e1bd94c5d360710ca5e6a926a43"
+          actual <- digest::digest(tarball, algo = "sha256", file = TRUE)
+          stopifnot(identical(actual, expected))
+          version <- "${{ matrix.r }}"
+          if (version == "devel") {
+            stopifnot(grepl("Under development|Unstable", R.version$status))
+          } else {
+            stopifnot(identical(as.character(getRversion()), version))
+          }
+          cat(R.version.string, "\nSHA-256:", actual, "\n")
+          rcmdcheck::rcmdcheck(tarball, args = c("--as-cran", "--no-manual"),
+            check_dir = "cran-check", error_on = "warning")
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cran-check-${{ matrix.os }}-${{ matrix.r }}
+          path: |
+            cran-check/**/*.log
+            cran-check/**/testthat.Rout*
+          if-no-files-found: ignore
