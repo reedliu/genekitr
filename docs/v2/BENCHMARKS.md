@@ -1,6 +1,6 @@
 # Genekitr benchmarks
 
-These evaluations cover gene identifier conversion, GO redundancy reduction, enrichment and single-cell analysis. Each result names the input, the comparison and the version tested. Genekitr 2.0.0 is the release baseline for ORA, GSEA and plot reuse. Each historical ID and GO timing names the build tested.
+These evaluations cover gene identifier conversion, GO redundancy reduction, enrichment and single-cell analysis. Genekitr 2.0.0 is the release baseline. Tables name the inputs, comparator and metric. Development measurements are marked in the enrichment preview.
 
 | Task | What the benchmark measures |
 | --- | --- |
@@ -19,7 +19,7 @@ Each species had 400 inputs with one reference Entrez ID. The four input classes
 
 | Configuration | Human, correct of 400 | Mouse, correct of 400 |
 | --- | ---: | ---: |
-| Genekitr `transId()`, development 1.3.0.9071 | **395** | **398** |
+| Genekitr 2.0.0 `transId()` | **395** | **398** |
 | AnnotationDbi / clusterProfiler `bitr()`, direct keys | 180 | 178 |
 | Same OrgDb, official symbol first with alias fallback | 344 | 313 |
 | NCBI Gene, local frozen lookup | 343 | 313 |
@@ -29,7 +29,7 @@ Each species had 400 inputs with one reference Entrez ID. The four input classes
 | DAVID, earlier archived first pass | 181 | 187 |
 | bioDBnet, earlier archived first pass | 331 | 287 |
 
-Local OrgDb configurations used AnnotationDbi 1.74.0, clusterProfiler 4.20.0, org.Hs.eg.db 3.23.1 and org.Mm.eg.db 3.23.0. The Genekitr shared annotation snapshot was dated 2 December 2026. HGNC and MGI informed both that reference and the challenge labels. These counts measure recovery on this deliberately mixed panel. The online configurations used different query dates and namespace handling, and some mouse requests were incomplete. [Public ID sources and lookup methods](#benchmark-sources)
+Local OrgDb configurations used AnnotationDbi 1.74.0, clusterProfiler 4.20.0, org.Hs.eg.db 3.23.1 and org.Mm.eg.db 3.23.0. Genekitr 2.0.0 reproduced the scores on the 2 December 2026 annotation snapshot. HGNC and MGI informed both that reference and the challenge labels. These counts measure recovery on this deliberately mixed panel. The online configurations used different query dates and namespace handling, and some mouse requests were incomplete. [Public ID sources and lookup methods](#benchmark-sources)
 
 ### Real 10x features and mapping decisions
 
@@ -48,35 +48,33 @@ The extra `crosscheck` rule reduced discordant symbol mappings in both matrices 
 
 ### Lookup time depends on the input
 
-This older development test used Genekitr 1.3.0.9017 on one arm64 Mac with the reference already loaded. Times are medians for subsequent batches and include returning aligned results. The Genekitr mixed batches also include its mapping audit. The 100,000-row batches repeat features from the two source matrices.
+We timed Genekitr **2.0.0** and clusterProfiler 4.22.1 `bitr()` on an arm64 Mac with local references loaded. Medians are from six alternating rounds and include returning aligned results. The 100,000-row batches repeat features from the two source matrices. The mixed batches include Genekitr's mapping audit.
 
 | Input | Genekitr | clusterProfiler `bitr()` |
 | --- | ---: | ---: |
-| Human, 480 mixed IDs | 0.697 s | 1.440 s |
-| Mouse, 480 mixed IDs | 0.530 s | 1.097 s |
-| Human, 100,000 symbols | 1.152 s | 0.726 s |
-| Mouse, 100,000 Ensembl IDs | 0.615 s | 0.250 s |
+| Human, 480 mixed IDs | 0.601 s | 0.515 s |
+| Mouse, 480 mixed IDs | 0.405 s | 0.347 s |
+| Human, 100,000 symbols | 1.026 s | 0.528 s |
+| Mouse, 100,000 Ensembl IDs | 0.520 s | 0.115 s |
 
-Genekitr processed each mixed batch in one call. The `bitr()` route split the inputs by known type. In new R sessions the Genekitr mixed batches took 3.477 s for human and 3.281 s for mouse. `bitr()` was faster on the two single-type examples shown. [Use original IDs and inspect mapping decisions](GENE_IDS.md)
+Genekitr processed each mixed batch in one call. The `bitr()` route split the inputs by known namespace and returned aligned rows. The human 100,000-symbol comparison allowed an OrgDb alias fallback. [Lookup timing (CSV)](../site/examples/benchmarks/id-lookup-timing.csv) · [Use original IDs and inspect mapping decisions](GENE_IDS.md)
 
 ## GO redundancy reduction
 
 ### Resnik matrix speed and agreement
 
-The controlled benchmark used Genekitr 1.3.0.9081 and GOSemSim 2.38.3. Both engines computed a fresh matrix from prebuilt ancestor lists and the same information content. Seven alternating rounds with five calls per round on arm64 macOS measured only matrix calculation and three-decimal rounding.
+We timed Genekitr **2.0.0** and GOSemSim 2.38.3 on the same ontology ancestor lists and information content. Nine alternating rounds of ten calls on arm64 macOS measured fresh matrix computation and rounding to three decimal places.
 
 | GO biological process input | Genekitr | GOSemSim | Ratio of elapsed times | Identical matrix cells |
 | --- | ---: | ---: | ---: | ---: |
-| Human PBMC3k, 410 terms | 0.931 ms | 153.605 ms | 165.1× | 168,100 / 168,100 |
-| Mouse liver GSE288486, 500 terms | 1.111 ms | 195.925 ms | 176.3× | 250,000 / 250,000 |
+| Human PBMC3k, 410 terms | 0.7 ms | 109.8 ms | 156.9× | 168,100 / 168,100 |
+| Mouse liver GSE288486, 500 terms | 0.8 ms | 140.4 ms | 175.5× | 250,000 / 250,000 |
 
 With each package's own information content, default representative assignments agreed on 410 of 410 human terms and 498 of 500 mouse terms in a separate pipeline comparison against GOSemSim plus rrvgo 1.24.0. The timed matrix ratios above describe the shared-input calculation. Genekitr 2.0.0 reproduced both archived Genekitr matrices and all 910 archived Genekitr assignments using GO.db 3.23.1, org.Hs.eg.db 3.23.1 and org.Mm.eg.db 3.23.0. [Matrix timing and agreement (CSV)](../site/examples/benchmarks/go-resnik-matrix.csv) · [Data and comparator references](#benchmark-sources)
 
-In a separate first-use comparison on the mouse 500-term set, the median from package loading to a reduced table was 0.737 s for Genekitr and 22.737 s for GOSemSim plus rrvgo. Each route used three fresh R processes. These pipeline times include setup and clustering, and the rrvgo route also computes term sizes and redundancy metrics. Repeated timings and agreement depend on the method, ontology and annotation version. Wang scores differed between implementations in the archived tests.
-
 ### Which evidence stays visible in ten terms?
 
-In a separate development benchmark, each of 34 mouse expression signatures from MSigDB 2026.1.Mm withheld approximately 20% of its genes before ORA. The outcome is the mean percentage of those held-out genes covered by the combined members of the ten displayed terms. Each strategy received the same ORA table. Settings included Genekitr 1.3.0.9085 Resnik at 0.3, simplifyEnrichment 2.5.1 binary cut, aPEAR 1.0.0 hierarchical clustering, GOSemSim 2.38.3 with rrvgo 1.24.0 selection rules, and a WebGestaltR weighted set-cover implementation.
+In a ten-term display benchmark, each of 34 mouse expression signatures from MSigDB 2026.1.Mm withheld approximately 20% of its genes before ORA. The outcome is the mean percentage of those held-out genes covered by the combined members of the ten displayed terms. Each strategy received the same ORA table. Genekitr 2.0.0 reproduced the 34 default and 34 protected term lists with a Resnik threshold of 0.3. The comparison used simplifyEnrichment 2.5.1 binary cut, aPEAR 1.0.0 hierarchical clustering, GOSemSim 2.38.3 with rrvgo 1.24.0 selection rules, and a WebGestaltR weighted set-cover implementation.
 
 <!-- benchmark-go-display-budget -->
 
@@ -104,6 +102,8 @@ The tests used two rankings (OPC and GluN2) from GSE162170 with Hallmark and fou
 
 ### ORA compute time
 
+For one foreground, use the single-call times below. For many foregrounds against a shared background, Genekitr 2.0.0 ran about **3.0× as fast** as `compareCluster()` in a separate 12-group Reactome workload. The [repeated ORA comparison](#repeated-ora) breaks out preparation and query costs for both tools.
+
 Genekitr used `genORA()` and clusterProfiler used `enricher()`. Each route used the same 200 foreground IDs, ranked IDs as the background, and gene-set size limits of 10–500. The table shows the median time per call in milliseconds across eight alternating batches of 16 calls. Both routes returned the hit-containing terms with permissive reporting cutoffs.
 
 | Input | Background IDs | Genekitr | clusterProfiler |
@@ -113,6 +113,8 @@ Genekitr used `genORA()` and clusterProfiler used `enricher()`. Each route used 
 | Reactome | 18,591 | 65.3 | 30.4 |
 
 ### GSEA compute time
+
+On Reactome, Genekitr 2.0.0 took about half the time of clusterProfiler GSEA. The direct fgsea call had the shortest elapsed time.
 
 The timed calls were `genGSEA()`, `fgseaMultilevel()` and clusterProfiler `GSEA()`. Each route used a weighting exponent of 1, gene-set size limits of 10–500, seed 1, 1,000 initial permutations, multilevel sample size 101 and a P-value floor of 1e-10. Genekitr and direct fgsea used a serial worker. The clusterProfiler route uses its own multilevel engine with adaptive mode off. Direct fgsea receives the input as a prepared pathway list and returns engine statistics. Medians are in seconds across six alternating runs.
 
@@ -151,9 +153,25 @@ Profiling the serial Reactome run placed about 93% of GSEA samples inside fgsea.
 
 [Paired timing medians (CSV)](../site/examples/benchmarks/enrichment-optimization-summary.csv) · [Direct fgsea worker timings and checks (CSV)](../site/examples/benchmarks/enrichment-optimization-workers.csv) · [Full-object agreement (CSV)](../site/examples/benchmarks/enrichment-optimization-agreement.csv)
 
+#### Repeated ORA
+
+When several foregrounds share a collection and background, an unreleased Genekitr candidate reuses the eligible pathways and the original collection checksum. Each query still returns the ID audit, statistical fields and provenance. The comparison also prebuilt a GSON object for clusterProfiler, using gson 0.2.0. Preparation runs once. Calls use one R process and hold the background, 200-gene foreground size and gene-set size limits fixed. Single-query medians use 24 interleaved rounds of six calls. The 12-group check uses 16 rounds of two calls.
+
+| Reactome | Genekitr<br>candidate | cluster<wbr>Profiler |
+| --- | ---: | ---: |
+| Prepare once | 52.8 ms | 0.3 ms |
+| One foreground | 8.8 ms | 27.5 ms |
+| 12 groups | 65.0 ms | 338.2 ms |
+
+A Reactome query after preparation was **3.15× as fast** in Genekitr (paired bootstrap 95% interval 3.09–3.17×). For 12 prepared groups Genekitr was **5.16× as fast**. With these medians, the one-time setup pays off after about 3 foregrounds. For a single call with no reusable preparation, Genekitr 2.0.0, the candidate and `enricher()` took 61.6, 45.8 and 29.3 ms. For 12 groups including tool setup, the corresponding times were 119.0, 101.0 and 354.5 ms, using `compareCluster()` for the comparator. On the smaller OPC and GluN2 inputs, clusterProfiler was faster even after both tools prepared their inputs.
+
+We rotated 12 constructed foregrounds on each of OPC, GluN2 and Reactome. Across 36 inputs, all 6,049 reported ORA rows and their full serialized objects matched Genekitr 2.0.0. The 5,112 group-by-pathway results also matched. For the same rows, clusterProfiler agreed on raw and BH-adjusted P values, hit counts and hit membership. The default and candidate Genekitr settings retained their q-value calculation.
+
+[Median timings and interquartile ranges (CSV)](../site/examples/benchmarks/ora-reference-timings.csv) · [Paired timing ratios (CSV)](../site/examples/benchmarks/ora-reference-ratios.csv)
+
 ## Single-cell pseudobulk
 
-The `cellDE(compare = TRUE)` development check (1.3.0.9033) compared edgeR 4.10.7, limma-voom 3.68.5 and DESeq2 1.52.0 with a shared donor design and prefilter. The method-specific reference checks covered 10,261 gene-by-cell-type rows in human Kang PBMC and 27,130 in a mouse Crowell dataset. Seventeen DESeq2 P values were unavailable in the mouse results. `cellDE()` retains each method's effects and adjusted P values, and records fit issues by cell type. [Single-cell workflow](INPUT_DIAGNOSTICS.md#from-a-single-cell-de-table-to-pathway-evidence) · [Kang PBMC study](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96583)
+We ran Genekitr **2.0.0** with `cellDE(compare = TRUE)` on frozen human Kang PBMC and mouse Crowell pseudobulk counts. For each cell type, the three methods shared the donor design and prefilter. On 10,261 human and 27,130 mouse gene-by-cell-type rows, the effects and P values matched the method-specific reference fits to within 5 × 10⁻¹⁴. The 17 unavailable mouse DESeq2 P values were reproduced. Turning on comparison preserved the edgeR statistics and sample coverage. The method versions were edgeR 4.10.7, limma 3.68.5 and DESeq2 1.52.0. [Single-cell workflow](INPUT_DIAGNOSTICS.md#from-a-single-cell-de-table-to-pathway-evidence) · [Kang PBMC](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96583) · [Crowell dataset](https://doi.org/10.6084/m9.figshare.8976473.v1)
 
 ## Benchmark sources
 
@@ -161,3 +179,4 @@ The `cellDE(compare = TRUE)` development check (1.3.0.9033) compared edgeR 4.10.
 - Resnik input terms came from [10x PBMC3k](https://cf.10xgenomics.com/samples/cell-exp/1.1.0/pbmc3k/pbmc3k_filtered_gene_bc_matrices.tar.gz) and [GSE288486](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE288486). Read the method references for [GOSemSim](https://bioconductor.org/packages/GOSemSim/) and [rrvgo](https://bioconductor.org/packages/rrvgo/). The ten-term comparison used [MSigDB mouse signatures](https://www.gsea-msigdb.org/gsea/msigdb/mouse/collections.jsp) and [GO.db](https://bioconductor.org/packages/GO.db/).
 - Ranked enrichment used [fgsea](https://bioconductor.org/packages/fgsea/) and frozen [Reactome](https://reactome.org/) collections. These references describe the underlying data and tools. The numerical comparisons on this page are Genekitr project evaluations.
 - The [enrichment optimization preview](#enrichment-optimization-preview) re-used the frozen OPC and GluN2 inputs from [GSE162170](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162170) and Reactome 2026.2.Hs. It used the same [software versions (CSV)](../site/examples/benchmarks/enrichment-versions.csv), including BiocParallel 1.47.0 for the worker tests.
+- The [repeated ORA comparison](#repeated-ora) used 12 overlapping, constructed foregrounds per dataset and compared both prebuilt Genekitr and clusterProfiler references. The timing summaries include setup costs and model-specific query times.
