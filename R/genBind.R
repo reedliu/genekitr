@@ -228,15 +228,21 @@ bindMirrorManifest <- local({
     now <- Sys.time()
     if (!is.null(retry_at) && now < retry_at) return(NULL)
     retry_at <<- now + 30
-    response <- curl::curl_fetch_memory(paste0(base, "/latest.json"),
-                                       curl::new_handle(connecttimeout = 3, timeout = 6))
-    if (response$status_code != 200L) return(NULL)
-    candidate <- jsonlite::fromJSON(rawToChar(response$content), simplifyVector = FALSE)
-    if (!identical(candidate$schema, 1L) || !identical(candidate$tss_kb, 1L) ||
-        !identical(candidate$source, "ChIP-Atlas") || !is.list(candidate$entries) ||
-        !isTRUE(grepl("^[a-f0-9]{12}$", candidate$version))) return(NULL)
-    manifest <<- candidate
-    manifest
+    for (url in projectOssRoutes(paste0(base, "/latest.json"))) {
+      candidate <- tryCatch({
+        response <- curl::curl_fetch_memory(url, curl::new_handle(connecttimeout = 3, timeout = 5))
+        if (response$status_code == 200L) {
+          jsonlite::fromJSON(rawToChar(response$content), simplifyVector = FALSE)
+        }
+      }, error = function(e) NULL)
+      if (identical(candidate$schema, 1L) && identical(candidate$tss_kb, 1L) &&
+          identical(candidate$source, "ChIP-Atlas") && is.list(candidate$entries) &&
+          isTRUE(grepl("^[a-f0-9]{12}$", candidate$version))) {
+        manifest <<- candidate
+        return(manifest)
+      }
+    }
+    NULL
   }
 })
 
@@ -249,9 +255,11 @@ bindMirror <- function(assembly, regulator, source_url) {
   url <- paste0(base, "/data/", assembly, "/", regulator, "/", entry$sha256, ".tsv.gz")
   file <- tempfile(fileext = ".tsv.gz")
   on.exit(unlink(file))
-  response <- curl::curl_fetch_disk(url, file, curl::new_handle(connecttimeout = 4, timeout = 25))
-  if (response$status_code != 200L || !identical(file.size(file), as.numeric(entry$bytes)) ||
-      !identical(digest::digest(file, algo = "sha256", file = TRUE), entry$sha256)) return(NULL)
+  valid <- function(path) {
+    identical(file.size(path), as.numeric(entry$bytes)) &&
+      identical(digest::digest(file, algo = "sha256", file = TRUE), entry$sha256)
+  }
+  if (!verifiedReferenceDownload(projectOssRoutes(url), file, valid, timeout = 25L)) return(NULL)
   lines <- readLines(file, warn = FALSE, encoding = "UTF-8")
   if (length(lines) < 2L || !startsWith(lines[[1L]], paste0("Target_genes\t", regulator, "|Average\t"))) {
     return(NULL)

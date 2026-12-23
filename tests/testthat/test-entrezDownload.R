@@ -81,6 +81,51 @@ test_that("shared annotations verify, reuse and repair the complete bundle", {
   test_published_cache(TRUE)
 })
 
+test_that("mapping-only downloads are completed on demand without replacing the map", {
+  root <- withr::local_tempdir()
+  withr::local_envvar(R_USER_CACHE_DIR = file.path(root, "cache"))
+  ref <- file.path(root, "entrez-reference.tsv.gz")
+  details <- file.path(root, "gene-info.tsv.gz")
+  writeLines("mapping bytes", ref)
+  writeLines("detail bytes", details)
+  sha <- digest::digest(file = ref, algo = "sha256")
+  date <- "2026-01-03"
+  version <- substr(sha, 1L, 12L)
+  jsonlite::write_json(list(date = date, version = version, sha256 = sha,
+                          gene_info_sha256 = digest::digest(file = details, algo = "sha256")),
+                       file.path(root, "latest.json"), auto_unbox = TRUE)
+  writeLines(c("date\tversion\tmd5", paste(date, version, tools::md5sum(ref), sep = "\t")),
+             paste0(ref, ".version.tsv"))
+  calls <- character()
+  damaged <- TRUE
+  local_mocked_bindings(downloadEntrezFile = function(url, path) {
+    name <- basename(url)
+    calls <<- c(calls, name)
+    if (damaged && name == "gene-info.tsv.gz") {
+      writeLines("invalid detail bytes", path)
+    } else {
+      stopifnot(file.copy(file.path(root, name), path))
+    }
+  })
+  url <- "https://genekitr-test.invalid/mapping-only/latest.json"
+  mapping <- suppressMessages(sharedAnnotation(url, require_info = FALSE))
+  expect_identical(calls, c("latest.json", "entrez-reference.tsv.gz",
+                            "entrez-reference.tsv.gz.version.tsv"))
+  detail_path <- file.path(dirname(mapping$path), "gene-info.tsv.gz")
+  expect_false(file.exists(detail_path))
+  expect_error(suppressMessages(sharedAnnotation(url)), "checksum failed")
+  expect_false(file.exists(detail_path))
+  expect_identical(sharedAnnotation(url, require_info = FALSE), mapping)
+  damaged <- FALSE
+  calls <- character()
+  complete <- suppressMessages(sharedAnnotation(url))
+  expect_identical(complete, mapping)
+  expect_identical(calls, c("latest.json", "gene-info.tsv.gz"))
+  expect_identical(readLines(detail_path), "detail bytes")
+  expect_identical(sharedAnnotation(url), complete)
+  expect_length(calls, 2L)
+})
+
 test_that("temporary Entrez download errors retry and permanent errors stop", {
   path <- tempfile()
   on.exit(unlink(path))

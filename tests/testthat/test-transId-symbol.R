@@ -45,7 +45,7 @@ test_that("shared gene annotation preserves input rows and binds coordinates by 
                "drerio\t30590\t\tfixture\t\t\t\t\t\t\t\t\t"), info)
   version <- list(date = "2026-12-01", version = "fixture", gene_info_sha256 = "fixture")
   testthat::local_mocked_bindings(
-    sharedAnnotation = function(url) {
+    sharedAnnotation = function(url, require_info = TRUE) {
       expect_match(url, "/genes/latest.json", fixed = TRUE)
       list(path = ref, release = version)
     },

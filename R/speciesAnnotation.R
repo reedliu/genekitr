@@ -12,8 +12,10 @@ speciesAnnotationCatalog <- local({
       catalog
     }
     catalog <- tryCatch({
-      downloadEntrezFile(url, pending)
-      catalog <- readCatalog(pending)
+      catalog <- tryProjectOssRoutes(url, function(route) {
+        downloadEntrezFile(route, pending)
+        readCatalog(pending)
+      })
       suppressWarnings(file.rename(pending, saved))
       catalog
     }, error = function(e) {
@@ -65,8 +67,11 @@ speciesAnnotation <- local({
         dir.create(directory, recursive = TRUE, showWarnings = FALSE)
         temp <- tempfile("annotation-", tmpdir = directory)
         on.exit(unlink(temp), add = TRUE)
-        downloadEntrezFile(paste0(prefix, "releases/", org, "/", release, "/annotation.fst"), temp)
-        if (!verify(temp)) stop("Published species annotation checksum failed.", call. = FALSE)
+        asset <- paste0(prefix, "releases/", org, "/", release, "/annotation.fst")
+        tryProjectOssRoutes(asset, function(route) {
+          downloadEntrezFile(route, temp)
+          if (!verify(temp)) stop("Published species annotation checksum failed.", call. = FALSE)
+        })
         if (!suppressWarnings(file.rename(temp, path)) && !verify(path)) {
           stop("Could not save the species annotation to the cache.", call. = FALSE)
         }

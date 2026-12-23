@@ -10,9 +10,12 @@ sharedAnnotationURL <- function(org, hgVersion) {
   }
 }
 
-sharedAnnotation <- function(url) {
-  path <- publishedEntrezReference(url, require_info = TRUE)
+sharedAnnotation <- function(url, require_info = TRUE) {
+  path <- publishedEntrezReference(url, require_info = require_info)
   index <- readPublishedEntrez(file.path(dirname(path), "latest.json"))
+  if (is.null(index$gene_info_sha256)) {
+    stop("The published reference lacks gene information.", call. = FALSE)
+  }
   release <- list(date = index$date,
                   version = paste(index$version, substr(index$gene_info_sha256, 1L, 12L), sep = "-"),
                   mapping_sha256 = index$sha256, gene_info_sha256 = index$gene_info_sha256)
@@ -113,7 +116,7 @@ collapseGeneRecords <- function(genes, coords) {
 sharedTransId <- function(id, targets, org, unique_only, keep_na, url, use_orgdb,
                           ensembl_id, symbol_conflicts, alias_policy,
                           addinfo = FALSE, legacy_summaries = NULL) {
-  bundle <- sharedAnnotation(url)
+  bundle <- sharedAnnotation(url, require_info = addinfo)
   result <- evidenceEntrez(id, bundle$path, org, unique_only, keep_na, use_orgdb,
                            ensembl_id, symbol_conflicts, alias_policy, release = bundle$release)
   if (addinfo) {

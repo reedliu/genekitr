@@ -27,18 +27,12 @@ releaseReference <- function(resource) {
   on.exit(unlink(staging))
   urls <- c(
     paste0("https://raw.githubusercontent.com/reedliu/genekitr/", commit, "/", asset),
-    paste0("https://api.github.com/repos/reedliu/genekitr/contents/", asset, "?ref=", commit)
+    paste0("https://api.github.com/repos/reedliu/genekitr/contents/", asset, "?ref=", commit),
+    paste0("https://cdn.jsdelivr.net/gh/reedliu/genekitr@", commit, "/", asset)
   )
-  handle <- curl::new_handle(connecttimeout = 10L, timeout = 60L,
-    httpheader = c(Accept = "application/vnd.github.raw+json"))
-  for (url in urls) {
-    status <- tryCatch(curl::curl_fetch_disk(url, staging, handle)$status_code,
-                       error = function(e) NA_integer_)
-    if (isTRUE(status == 200L) && valid(staging)) {
-      if (valid(path) || file.rename(staging, path) || valid(path)) return(path)
-      stop("Cannot save the Genekitr reference in ", directory, ".", call. = FALSE)
-    }
-    unlink(staging)
+  if (verifiedReferenceDownload(urls, staging, valid, timeout = 60L)) {
+    if (valid(path) || file.rename(staging, path) || valid(path)) return(path)
+    stop("Cannot save the Genekitr reference in ", directory, ".", call. = FALSE)
   }
   stop("Could not download and verify ", resource,
        ". Check your internet connection and retry the query.", call. = FALSE)

@@ -70,6 +70,10 @@ brainSpanIndexCache <- function(url) {
 }
 
 brainSpanFetch <- function(url, root, names, checksums) {
+  tryProjectOssRoutes(url, function(route) brainSpanFetchFrom(route, root, names, checksums))
+}
+
+brainSpanFetchFrom <- function(url, root, names, checksums) {
   targets <- file.path(root, names)
   pending <- which(!mapply(brainSpanIndexVerified, targets, checksums, USE.NAMES = FALSE))
   if (!length(pending)) return(invisible(NULL))

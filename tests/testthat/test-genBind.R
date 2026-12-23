@@ -92,13 +92,14 @@ test_that("genBind verifies mirror downloads and uses the source for damaged tab
   fallback <- genBind("DAMAGEDTF", "TESTGENE", output = "full")
   expect_identical(fallback$score, 5)
   expect_null(attr(fallback, "provenance")$snapshot_version)
-  expect_length(urls, 3L)
-  expect_match(urls[3L], "chip-atlas.dbcls.jp", fixed = TRUE)
+  expect_length(urls, 4L)
+  expect_match(urls[3L], "oss-cn-shenzhen.aliyuncs.com", fixed = TRUE)
+  expect_match(urls[4L], "chip-atlas.dbcls.jp", fixed = TRUE)
   live <- genBind("MIRRORTF", "TESTGENE", output = "full", snapshot = FALSE)
   expect_identical(live$score, 5)
   expect_null(attr(live, "provenance")$snapshot_version)
   expect_identical(genBind("MIRRORTF", "TESTGENE", output = "full"), mirrored)
-  expect_length(urls, 4L)
+  expect_length(urls, 5L)
 })
 
 test_that("project evidence deduplicates experiments and retains missing mappings", {

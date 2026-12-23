@@ -50,6 +50,8 @@ Start with the required packages for the release you install. Optional packages 
 
 The offline quick start can run as soon as the package installation finishes. Gene annotation and other public data may be downloaded and cached on first use.
 
+For published Genekitr annotation and BrainSpan index files, downloads can switch between the OSS acceleration address and the Shenzhen endpoint. ID conversion downloads the mapping first. Genekitr fetches the detailed gene records when you request them, and verifies each file before reusing its local copy. Versioned GEO and regulatory example files also have a CDN route. Live queries such as GTEx still depend on the original service when a fresh response is needed.
+
 When upgrading from 1.x, review the enrichment engines, settings and annotation versions before comparing results. The PubMed function is available as `genekitrAgent::getPubmed()`. [Upgrade notes](NEWS.md#upgrading-from-1x)
 
 ## Quick start
