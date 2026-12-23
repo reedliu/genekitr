@@ -1,5 +1,7 @@
 # Gene context in public datasets
 
+A gene name is enough to get started. Look up TP53 in one atlas to see where it is expressed, or choose a study that measured both RNA and protein to see whether the two vary together. An atlas is a collection of measurements. Atlases may use different samples and units.
+
 Start with a gene and decide whether to compare expression across atlases,
 measure several assays on the same samples, or check a result across cohorts.
 With `genContext()`, query the atlases you select or supply results from
@@ -118,6 +120,8 @@ plotCor(association)
 <!-- cptac-pairs-figure -->
 
 > **Spearman 0.79 is about who ranks where.** Line up the same samples from low to high by RNA, then do it again by protein. Identical ranks would give +1. A value around 0.79 means samples near the top for RNA tend to rank high for protein too. The two measurements can use different units.
+
+Pick one point in the scatterplot. Its two coordinates are two measurements from the same tumor sample. Both were available for 96 of the 110 samples, and those 96 are the ones drawn. Keep the tumor type and both counts when deciding if this evidence applies to your question.
 
 With `genContext("CD274", protein = cd274)`, the CPTAC sample rows and assay
 provenance can travel with the candidate's evidence record. Use

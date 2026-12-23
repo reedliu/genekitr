@@ -1,5 +1,7 @@
 # Read a pathway across genes and samples
 
+A pathway list tells you where a signal appeared. These figures help you trace it. Follow a GSEA curve to individual genes, use a reaction map to find changes in enzymes, or compare enrichment for genes that go up and down. Start by following one mark or one color in an example.
+
 ### Which genes drive a ranked pathway?
 
 Start with one result from `genGSEA()` and a numeric matrix with the same gene IDs as the ranking. Each column can represent a paired difference for one donor. Supply a named vector of symbols with `labels` to change the printed names while preserving the IDs. The colours use the supplied values, centred on zero.
@@ -91,6 +93,8 @@ ggplot2::ggsave("volcano-panel.pdf", p, width = 105, height = 143, units = "mm")
 **Default layout**
 
 ![Up and down GO biological processes alongside a volcano plot for mouse liver](linked-volcano.png)
+
+> **Read a volcano plot from left to right, then from bottom to top.** Left and right typically show decreases and increases in expression. Higher points mean smaller P values on the plotted scale. Check the axis label for which P value was used. Separate enrichment runs show the pathways that get more hits in each list.
 
 For [GSE288486](https://doi.org/10.1016/j.jbc.2025.108468), 1,317 downregulated and 921 upregulated genes passed adjusted P < 0.05 and absolute log2 fold change > 1. Of these, 983 and 701 had annotations in the 16,261-gene background. Both bar panels use the same adjusted P scale. The example uses `x_limit = 10` to zoom in. Two genes beyond the view still count in the totals. The default shows the full range. Adjust `top` to show more terms and increase figure height for long labels.
 

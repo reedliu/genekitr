@@ -2,6 +2,8 @@
 title: "Binding and regulatory evidence"
 ---
 
+If you think a factor might regulate a gene, look for two kinds of records. One asks whether an experiment detected the factor binding near the gene. The other asks whether the gene changed after the factor was altered.
+
 For a candidate gene, first check the organism and whether you want evidence of binding or a response following a perturbation.
 
 ## Binding experiments {#genbind}
@@ -15,6 +17,8 @@ binding[c("experiments", "with_peak", "projects", "projects_with_peak")]
 ```
 
 <!-- binding-figure -->
+
+Read 39/48 as a count of experiments and 14/15 as a count of projects. A project can contain several experiments, so the two denominators answer different questions. Open a source experiment to check the cell type, protein measured and search window.
 
 ## Perturbation responses {#evidence}
 

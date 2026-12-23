@@ -1,5 +1,7 @@
 # Where does a protein have structural evidence?
 
+Read `A319V` as a change from A to V at position 319 of a protein. The letters are amino acid codes. This page shows how to identify the protein, locate the change on a model, and trace the record back to its database.
+
 The examples query public databases. The observations below were checked on 15 December 2026 and can change with new releases.
 
 | Starting point | First step | Check before interpreting |
@@ -36,6 +38,8 @@ if (requireNamespace("plotly", quietly = TRUE)) plotStructure(x, "3D")
 ```
 
 ![UAP1L1 confidence and annotations](UAP1L1.png)
+
+> **Read model confidence and clinical evidence separately.** Confidence describes how sure a structure model is about that part of the protein. Evidence about a variant comes from other records. Match the protein and position first, then read the database record for that variant.
 
 For human Q3KQV9, the [8QH2](https://www.rcsb.org/structure/8QH2) chain A mapping covers UniProt residues 58 through 507. Other parts of the construct map to a different protein. Check experimental coordinates before interpreting a specific residue. The InterPro tracks include family and superfamily annotations. For evidence codes on individual sites inspect x$features.
 

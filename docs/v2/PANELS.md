@@ -1,5 +1,7 @@
 # Linked figures for molecular evidence
 
+To get from a result to the genes or samples behind it, read along one linked figure. Pick the question, then follow the curve, small hit marks and heatmap to the corresponding measurements. Each example shows the finished figure and the R call that builds it.
+
 `plotPanel()` selects a layout from the result you supply. A GSEA comparison aligns the enrichment curves, ranked hits, and leading-edge measurements. An ORA result can link terms to the genes they share and the molecular values you measured. Expression matrices, survival results, and protein structures each have a layout that keeps related readouts aligned. For pathway reactions and directional volcano panels, see [pathway figures](COMPOSITE.md).
 
 Inspect `attr(p, "plot_data")` to recover the plotted values and IDs. Save an editable vector PDF with `ggplot2::ggsave("panel.pdf", p, width = 183, height = 115, units = "mm")`. Use a height of 125 mm for protein figures.
@@ -36,6 +38,8 @@ p <- plotPanel(log_cpm, group = condition)
 
 ![Do the samples separate by condition?](evidence-pca.png)
 
+> **What is one point in the PCA plot?** One point is one sample. PCA summarizes thousands of measurements on two axes so samples with similar overall patterns can appear close together. The correlation view compares samples a different way. Use the two views to spot samples worth checking.
+
 ### Is expression associated with survival?
 
 For TCGA LUAD, expression is batch-normalized RSEM. Expression above the median defines the high group. Shading gives pointwise confidence intervals. Follow the time axis down to the risk counts. The single continuous Cox estimate is per standard deviation in 501 patients. The analysis has no adjustment for stage or other clinical factors.
@@ -45,6 +49,8 @@ p <- plotPanel(genSurv("MKI67", study = "LUAD"))
 ```
 
 ![Is expression associated with survival?](evidence-survival.png)
+
+> **How do you read the steps in a survival curve?** Pick a follow-up time and read the two estimates at that point. Then look below at how many people in each group were still being followed and had not had the event. Near the right edge, there may be very few people left, and changes can be harder to interpret. The plot describes an association in these groups.
 
 ### Where are the annotated substitutions?
 

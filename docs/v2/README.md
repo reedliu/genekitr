@@ -1,5 +1,7 @@
 # Genekitr 2.0 guides
 
+Use this page to pick an example based on what you want to take away: gene IDs you can join to another table, a list of pathways, a sample heatmap, or evidence about a gene. The two-group example uses a small input so you can compare the outputs by eye.
+
 Choose a route based on the data you have. Start with the [offline quick start](../../README.md#quick-start) or [install Genekitr 2.0.0](../../README.md#install). See the [benchmark results](BENCHMARKS.md) for comparisons and release checks.
 
 ## Workflows
@@ -55,6 +57,8 @@ exportEnrich(fit, dir = tempfile("ora-comparison-"))
 ```
 
 Use `fit$results` to review term-level statistics and `fit$comparison` to inspect changes in term calls and contributing genes. To test whether the groups differ, fit a direct group-level test. [Enrichment guide](ENRICHMENT.md)
+
+Start with T1 in the bar chart. Group A has two hits and Group B has one. The table of hit IDs tells you whether the two groups hit the same member. With real data, check that the groups used comparable backgrounds and cutoffs before interpreting the counts.
 
 ## Connect a result to its evidence
 

@@ -1,5 +1,7 @@
 # Enrichment input diagnostics
 
+An empty table or a shorter gene list than expected is a reason to check the input. Count how many genes you handed over, how many matched the pathway collection, and how many pathways still have enough measured members to test.
+
 These examples use Genekitr 2.0.
 
 checkEnrich() is an opt-in diagnostic API. It does not run ORA/GSEA, perform
@@ -7,6 +9,8 @@ ID conversion, sort ranks, discard input rows, or change the existing analysis
 functions. It runs offline.
 
 ## GSEA
+
+If you have an expression results table, find the gene ID column and a score with a meaningful sign. In the R ranking, the names are the IDs and the numbers are the scores. R calls this a named vector.
 
 Supply a named numeric vector sorted in decreasing order and explicitly describe
 whether it includes all eligible tested genes. List length cannot establish

@@ -4,6 +4,8 @@ title: "安装与第一个例子"
 
 ## 安装 Genekitr {#install}
 
+第一次用 RStudio，可以在 **Console／控制台** 找到 `>` 提示符。把灰底代码整段复制过去，按回车，等提示符再出现后继续下一段。看到红字时先读最后几行，通常会点出缺少哪个包或哪一步下载中断。
+
 打开一个新的 R 会话，把下面的代码贴到控制台。这份指南使用 GitHub 上的 Genekitr 2.0.0。用 `install.packages("genekitr")` 会安装 CRAN 当时提供的版本。
 
 <!-- block: 1 -->

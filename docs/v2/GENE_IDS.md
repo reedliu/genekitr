@@ -1,5 +1,7 @@
 # Convert and verify gene identifiers
 
+One gene can appear as a name, a short symbol or a database number. For example, `TP53` is the symbol and `7157` identifies its human NCBI Gene record. To join an expression table with a pathway table, use the same identifier system and species in both.
+
 Use `transId()` to convert IDs, `genInfo()` to inspect a gene record, and `auditId()` to review mapping decisions against a fixed reference.
 
 See the [identifier conversion benchmark](BENCHMARKS.md#gene-identifier-conversion) for the mixed ID challenge, the human and mouse 10x feature results, and lookup timing.
@@ -30,6 +32,8 @@ genInfo("DDI2", history = TRUE, unique = TRUE)$history
 `keepNA = TRUE` keeps a row for any input that could not be resolved. Keep the original input IDs alongside converted IDs when joining tables.
 
 ## Audit against a local reference
+
+Start by checking which inputs have a unique answer. If an alias points to two genes, keep both candidates and use the species, source or original ID to resolve it before joining tables. Keep the unresolved rows as a record of what could not be linked.
 
 Supply one canonical `gene_id` per reference row plus the relevant symbols and aliases. The example below uses a small synthetic reference and runs offline.
 

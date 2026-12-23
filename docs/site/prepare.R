@@ -82,8 +82,7 @@ replacements <- c(
   "../genbind.Rmd" = "regulation.qmd#genbind",
   "../genreg.Rmd" = "regulation.qmd#evidence",
   "../site/examples/benchmarks/" = "assets/benchmarks/",
-  "../site/examples/guides/pathway-context-example.rds" = "assets/guides/pathway-context-example.rds",
-  "../site/examples/guides/enrichment-sensitivity.R" = "assets/guides/enrichment-sensitivity.R",
+  "../site/examples/guides/" = "assets/guides/",
   "cell-enrichment-pbmc.R" = paste0(github, "/blob/v2/docs/v2/cell-enrichment-pbmc.R"),
   "docs/v2/ENRICHMENT.md" = "enrichment.qmd",
   guides,
@@ -277,6 +276,8 @@ stopifnot(length(ora_start) == 1L, length(plot_start) == 1L,
 
 quickstart <- c(
   rewrite_links(readme[seq.int(start, quick_heading - 1L)]),
+  "In RStudio, open the **Console** tab and look for the `>` prompt. Paste a code block, press Enter and wait for the prompt to return before trying the next block. If installation stops, read the last few lines for the package or download that failed.",
+  "",
   "For help with a Linux source build, see the [2.0.0 release notes](https://github.com/reedliu/genekitr/releases/tag/v2.0.0#linux-source-installation).",
   "", "## Quick start", "",
   "Run a small over-representation analysis (ORA) offline. You will get a result table, a dot plot and an Excel file.",
@@ -339,7 +340,7 @@ fragment <- tempfile(fileext = ".html")
 used_anchors <- topic_ids
 reference_meta <- c("---", 'title: "Function reference"', "toc: false", "---", "")
 reference <- c(reference_meta, "",
-               "Find an R function by its name, or search for a task in the sidebar. Each entry includes the usage, arguments and examples shipped with the package.", "")
+               "Find an R function by its name, or search for a task in the sidebar. In each entry, read **Usage** for the call, **Arguments** for what to supply, **Value** for what comes back, and **Examples** for a starting point. To open the same help inside R, try `?genekitr::genORA`.", "")
 letters <- unique(toupper(substr(sort(topic_ids), 1L, 1L)))
 reference <- c(reference, paste(sprintf("[%s](#functions-%s)", letters, tolower(letters)), collapse = " · "), "")
 letter <- ""

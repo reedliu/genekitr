@@ -1,11 +1,15 @@
 # Score pathways in individual samples
 
+Suppose you have ten samples and want to see where immune-related genes tend to be more active. Turn the measurements of the genes in each pathway into one score per sample, then line up those scores in a heatmap. The scores help you compare samples within the same study.
+
 Use `pathwayScore()` to compare pathway-level expression patterns across
 samples. It takes a feature-by-sample matrix and returns a pathway-by-sample
 matrix. Use the study design to test treatment or disease associations with
 the resulting scores.
 
 ## Score pathways and check coverage
+
+Start by reading one row and one column of your input. A row should be a gene or protein, and a column should be one sample. If a pathway is missing from the scores, open the coverage table and compare its total members with the number actually measured.
 
 Prepare a consistently normalized expression or abundance matrix with feature
 IDs as row names and sample IDs as column names. Use gene sets for the same

@@ -2,6 +2,10 @@
 title: "运行、检查和导出通路富集"
 ---
 
+测了几千个基因，最后拿到一份名单。下一步，你可能想问「和免疫有关的基因是不是特别多？」或者「这些基因是不是大多排在我的榜单前面？」这一页用两个小实验带你分别回答。
+
+**通路或基因集**可以先理解为一张成员名单，比如「参与 DNA 复制的基因」。富集分析会把这张名单和你实验中的基因对照。图和表告诉你哪里值得细看，接下来可以点回原来的基因。
+
 本页示例使用 GitHub 上的 `v2` 分支。按[快速入门](quick-start.qmd#quick-start)装好依赖后，在新的 R 会话中运行 `remotes::install_github("reedliu/genekitr", ref = "v2", upgrade = "never")`。
 
 [快速入门](quick-start.qmd#quick-start) 提供一个离线 ORA 示例。用自己的数据时，根据输入选择分析。另见 [ORA 与 GSEA 多工具比较](benchmarks.qmd#compare-ora-and-gsea-tools)，包括统计一致性、已知信号检出、耗时和峰值内存。[优化候选复测](benchmarks.qmd#updated-enrichment-performance)还比较了暖机及冷会话 ORA、共用参考的批量 ORA、以及同工作单元数的多层 GSEA。
@@ -13,8 +17,6 @@ title: "运行、检查和导出通路富集"
 | 多个分组或对比 | `compareORA()` 或 `compareGSEA()` | `exportEnrich()` 保存可复跑的分析 |
 
 > **该选 ORA 还是 GSEA？** ORA 像拿着入选名单数同队的人，问某条通路的基因入选得多不多。GSEA 像看整张排行榜，问同一条通路的基因是否扎堆在榜首或榜尾。手头是一份筛选后的名单，先看 ORA；有全部基因的带方向排名，就可以试 GSEA。
-
-新开 R 会话做一次 ORA 时，四组 Reactome 输入上，Genekitr 2.0.0 从加载包到第一张结果表的速度是 clusterProfiler 的 4.6–4.7 倍。包已加载时，`enricher()` 的首次调用更快。另一次共享背景的测试中，Genekitr 2.0.0 完成 12 组用时 119.0 毫秒，`compareCluster()` 为 354.5 毫秒。两种工具在 3,177 条 ORA 上的原始 P 值、BH 校正 P 值和命中基因一致。 [跨队列用时与结果核对](benchmarks.qmd#single-call-ora-across-studies) · [共享背景评测](benchmarks.qmd#repeated-ora)
 
 核对物种与 ID 体系，并记录 [geneset](https://github.com/reedliu/geneset) 提供的注释版本。ORA 应传入所有参与检验的基因，从 `attr(ora, "enrichment_provenance")` 查看实际有注释的背景。GSEA 排序前检查重复与无法匹配的 ID。 [输入诊断与单细胞示例](input-diagnostics.qmd)
 
@@ -29,6 +31,8 @@ title: "运行、检查和导出通路富集"
 | `compareORA()` 和 `compareGSEA()` | `fdr_cutoff = 0.05` | 用 BH 校正 P 填写 `significant`，结果表保留所有通路及检验状态。 |
 
 > **出现在表里和达到阈值是两回事。** 先看 `status` 确认通路是否接受了检验，再把校正 P 值和自己选的阈值比较。
+>
+> **为什么需要校正？** 一次检验一条通路时，原始 P 值描述在该检验的零假设下，看到这么极端结果的概率。同时看很多条通路时，更容易碰巧看到小 P 值。BH 校正把这一批检验考虑进去。Storey q 值是另一种估计方法，会先估计其中有多少项可能符合零假设。初学时可以从「校正 P 这一列用的是什么方法」读起。
 
 检查输入时把方法写出来。例如用 `checkEnrich(hits, method = "ORA", geneset = gs, universe = tested)` 核对 ORA 的名单和背景。
 
@@ -56,24 +60,44 @@ Rscript --vanilla ora-run/replay.R
 
 ## 换个设置，通路结果还站得住吗？ {#check-sensitivity-to-analysis-settings}
 
-先下载[配套数据](assets/guides/pathway-context-example.rds)和[完整 R 脚本](assets/guides/enrichment-sensitivity.R)。示例用人类皮层 mGPC/OPC 对放射状胶质细胞的差异结果，分析四条预先选定的 GO 通路。差异表和基因集使用同一套 Ensembl ID。 [GSE162170](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162170) · [从通路查基因证据](gene-evidence.qmd#from-a-pathway-to-gene-evidence)
+假设你找到一条很感兴趣的通路。换一个合理的比较条件，结果会不会变？下面只动一个设置，就像做实验时每次只换一个条件。先看数据怎么变，再决定怎样报告。
+
+1. 把[配套数据](assets/guides/pathway-context-example.rds)和[完整 R 脚本](assets/guides/enrichment-sensitivity.R)下载到同一个文件夹。
+2. 在 RStudio 中打开这个文件夹作为项目，或把 R 的工作目录切换到这里。输入 `file.exists("pathway-context-example.rds")`，看到 `TRUE` 就可以继续。
+3. 先跑 ORA，再跑 GSEA。两段代码共用第一次读进来的 `example` 和细胞比较数据。
+
+这里用人类皮层的两类细胞比较基因表达，并查看四条预先选定的 GO 通路。先跟着其中一条「少突胶质细胞分化」（GO:0048709）看结果。基因集和差异表达表里的基因都用 Ensembl 编号。 [GSE162170](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162170) · [从通路查基因证据](gene-evidence.qmd#from-a-pathway-to-gene-evidence)
 
 ### 用两种实验背景跑 ORA {#ora-with-two-experimental-backgrounds}
 
-从同一份入选名单和同一套基因集开始。第一遍把有注释的实测基因当背景，第二遍把所有有机会被选中的实测基因当背景。
+把**背景**想成一次抽签的箱子，**前景**是你手上的入选名单。这个例子把表达升高、基因校正 P 值不大于 0.05 的基因放进名单。第一遍只把这四条通路有记录的实测基因放进箱子，第二遍用所有有机会入选的实测基因。两遍都从同一份原始名单开始；第一遍会在计算前丢掉箱子里没有的前景基因。
 
 <!-- block: 3 -->
+
+复制并运行上面的代码后，先找这一行。两遍测试的这条通路都含有 **58 个**在实验里测到的成员。
 
 | GO:0048709 的背景设置 | 背景基因数 | 实际前景基因数 | 命中 | 富集倍数 | BH 校正 P |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 有注释的实测基因 | 464 | 117 | 19 | 1.30 | 0.142 |
 | 全部合格实测基因 | 13,171 | 1,545 | 19 | 2.79 | 0.0000192 |
 
-> **同样命中 19 个基因，为何结果不同？** 换了背景，随机选中这条通路成员的预期次数也会变。判断结果对背景有多敏感时，把实际前景数、背景数和命中数一起看。
+> **同样命中 19 个基因，为何结果不同？** 从 464 个基因里随机取 117 个，平均会命中 `117 × 58 ÷ 464 = 14.6` 个。从 13,171 个基因里取 1,545 个，平均会命中约 6.8 个。实测的 19 个命中在第二次比随机预期高得多，富集倍数也就更大。
+
+::: {.example-figure}
+![上面一行只看有通路注释的背景，下面一行使用全部合格的实测背景。蓝色实心点是两次都命中的 19 个基因。橙色空心点是随机抽取时的平均命中数，分别为 14.6 和 6.8。](assets/guides/ora-background-zh.svg){fig-alt="两种背景的 ORA 实际命中均为 19，预期命中分别是 14.6 和 6.8。"}
+:::
+
+[图的 PDF](assets/guides/ora-background-zh.pdf) · [图用数据（CSV）](assets/guides/ora-background.csv)
+
+按例子使用的 0.05 阈值，这条通路只在第二种背景下通过。写报告时可以同时给出两种结果。选哪种背景作为主分析，要看哪些基因在你的实验里有机会入选，以及注释覆盖是否和研究问题有关。
 
 ### 同一批基因，用两种方式排名 {#gsea-with-two-ways-to-rank-the-same-genes}
 
-只用两种分数都有效的基因。单一对比也给一列分组名，再用 `score_col` 指定按哪一列排。这里的 `ranked_scope` 记录输入范围。分数并列时沿用事先排好的基因 ID 顺序，每次只在这一组内校正 P 值。
+这次把基因排成一条长队。同样一批基因，先按差异分析给出的有方向的模型统计量排，再按表达变化的幅度 `log2FC` 排。两种分数都有效的基因才进队，保证两遍比较的是同一批基因。
+
+> **为什么两个榜单会不一样？** 表达升到原来的两倍时，`log2FC = 1`。它直接描述变化幅度。这里的模型统计量还会考虑估计的不确定性，因此变化幅度接近的基因也可能一前一后。
+
+用 `score_col` 告诉 R 用哪一列排，`group` 给这次细胞比较起个名字。分数并列时按同样的基因编号顺序输入；两个结果各在这一组内校正 P 值。
 
 <!-- block: 4 -->
 
@@ -84,9 +108,21 @@ Rscript --vanilla ora-run/replay.R
 | GO:0042552 | 1.66 | 1.87 | 0.00225 | 0.00000410 |
 | GO:0048709 | 1.44 | 1.68 | 0.0379 | 0.00297 |
 
-> **同一批基因，两份排行榜。** 一条通路在两份榜单上都可能集中在前排，推动分数的基因名单也可能变短。GO:0048709 的 leading edge 从 19 个变成 15 个，其中 15 个共有。
+> **NES 的正负怎么看？** 把排名前端想成更偏向这次对比中升高的一端。正 NES 表示这条通路的成员偏前，负 NES 表示偏后。NES 是按基因集大小等因素标准化后的富集分数；是否通过你设定的证据阈值，还要看同一行的校正 P。
 
-运行完整脚本会保存 Excel、全通路和基因变化的 TSV 表，以及四份可复跑归档。基因表里的贡献状态留空时，表示该设置下对应通路的检验结果不可用。
+GO:0048709 在两种排序下 NES 都是正数，校正 P 都小于 0.05。GO:0007409 也是两个正数，但用 log2FC 排时校正 P 为 0.136。可以在结果里分别记录「方向一致」和「过阈值是否一致」。
+
+> **哪几个基因把分数推上去？** GSEA 沿着排名读，每遇到通路成员就累加一份分数。在这个正向例子里，抵达富集峰值之前遇到的通路基因就是核心富集基因（leading edge）。GO:0048709 的两份名单共有 15 个基因，按模型统计量排时额外有 4 个。
+
+::: {.example-figure}
+![两条横条各是一份核心富集基因名单。深蓝色是两份榜单都找出的 15 个基因，浅色虚线框是按模型统计量排序时多出的 4 个。](assets/guides/gsea-core-zh.svg){fig-alt="模型统计量排序共有 19 个核心基因，log2FC 排序有 15 个，重合 15 个。"}
+:::
+
+[图的 PDF](assets/guides/gsea-core-zh.pdf) · [图用数据（CSV）](assets/guides/gsea-core.csv)
+
+如果想把两种结果放在一起看，在 RStudio 的 **Terminal／终端** 标签里运行第一行。两份下载放在当前文件夹，`sensitivity-output` 用一个尚不存在的文件夹名。第二行会重新运行其中一次 GSEA，核对结果和核心基因。
+
+打开新文件夹里的 `enrichment-sensitivity.xlsx`。在 `ora_terms` 看背景和命中，在 `gsea_terms` 对照两份排名结果，想找具体的基因就打开 `ora_hits` 或 `gsea_edges`。基因表的贡献状态留空表示这次没有可用的通路检验；`FALSE` 表示该通路做过检验，但此基因不在贡献名单中。还有同名的 TSV 文本表和四个复跑文件夹。
 
 ```sh
 Rscript --vanilla enrichment-sensitivity.R pathway-context-example.rds sensitivity-output
@@ -228,6 +264,8 @@ II 型条目可以按原 GO ID 查回，仍有自己的校正 P 值和命中列�
 当 Resnik 分组较大时，程序先按相似度阈值找共享祖先形成的连通分量，再在各分量中用完全连接聚类。一个分量可以包含多个最终分组，密集分组仍可能需要二次方级别的内存。查询索引可在同一进程复用，富集分析分批过滤基因集成员。
 
 ## 物种没有 OrgDb 时做 GO 分析 {#go-analysis-without-a-species-orgdb}
+
+OrgDb 是把某个物种的基因和功能注释连起来的 R 包。研究的物种没有现成 OrgDb 时，也可以先用已有的「基因编号 → GO 条目」对应表。只要这张表和表达表用同一套编号，就有机会继续做富集，再用 GO 条目之间已有的关系来整理结果。
 
 先使用物种的基因到 GO 注释做富集，再用 Wang 按 GO 本体图精简条目。 [geneset 自建 GO 注释与海豆芽示例](https://reedliu.github.io/geneset/enrichment.html#custom-go)
 

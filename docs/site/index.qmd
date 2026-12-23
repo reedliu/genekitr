@@ -2,7 +2,22 @@
 title: "Genekitr 2.0 User Guide"
 ---
 
+New to pathway analysis? [Try it with three pretend genes](quick-start.qmd#quick-start). You will make a table and a dot plot and read one row of your own output. If you already have data, [choose a guide that starts where you are](#start-with-your-data).
+
 Start with a gene list, a count matrix, a variant, or a public study. Genekitr connects gene annotation, bulk and single-cell RNA analysis, pathway testing, and public molecular evidence in R. Follow a result back to its genes, samples, assays, and sources, then carry the figures and tables into your report.
+
+**Look up TP53.** If Genekitr is installed, paste these two lines into the R console.
+
+```r
+library(genekitr)
+transId("TP53")
+```
+
+::: {.result-panel}
+
+**R returns `7157`.** This is the Entrez Gene ID for human `TP53`. You can use it to connect a table that uses gene names with one that uses NCBI Gene numbers.
+
+:::
 
 ::: {.guide-actions}
 [Install and run an offline example](quick-start.qmd){.btn .btn-primary} [Browse data sources](workflows.qmd#data-sources){.btn .btn-outline-primary} [Benchmarks](benchmarks.qmd){.btn .btn-outline-primary}

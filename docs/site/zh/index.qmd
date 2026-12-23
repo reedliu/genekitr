@@ -2,14 +2,13 @@
 title: "一串基因名，能看出什么？"
 ---
 
+第一次来？先[用三个字母当基因跑一遍](quick-start.qmd#quick-start)。你会得到一张表和一张点图，先学会读自己的第一行结果。手头已经有数据的读者，可以[按手里有什么选教程](#start-with-your-data)。
+
 差异分析做完，手里多了一列基因。它们分别是谁？有没有几个在做同一件事？用 R 包 Genekitr，从查一个基因开始。
 
 **先查查 TP53。** 已经装好 Genekitr 的话，把这两行贴到 R 控制台。
 
-```r
-library(genekitr)
-transId("TP53")
-```
+<!-- block: 1 -->
 
 ::: {.result-panel}
 

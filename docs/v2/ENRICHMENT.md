@@ -1,5 +1,9 @@
 # Run, review and export pathway enrichment
 
+You have measured thousands of genes and want to know which biological processes to look at first. This page shows how to ask two different questions of the same experiment. Are lots of genes from a pathway on your shortlist? Do its members tend to rank near the top or bottom of all the genes you tested?
+
+Think of a **pathway or gene set** as a membership list, such as the genes involved in copying DNA. Enrichment compares that list with the genes in your experiment. You can then look up the individual genes that account for the result.
+
 The [Quick start](../../README.md#quick-start) runs a small offline ORA. For your own data, choose the workflow that matches the input.
 
 The examples on this page use the current GitHub `v2` branch. After installing the dependencies in Quick start, run `remotes::install_github("reedliu/genekitr", ref = "v2", upgrade = "never")` in a fresh R session.
@@ -14,8 +18,6 @@ See [the ORA and GSEA tool comparison](BENCHMARKS.md#compare-ora-and-gsea-tools)
 
 > **When should I use ORA or GSEA?** ORA starts with a shortlist and asks which teams have more people on it than you would expect. GSEA looks at the whole leaderboard and asks which teams cluster near the top or bottom. In your analysis, the teams are pathways. Use ORA with a selected gene list and GSEA with a complete, signed gene ranking.
 
-For single ORA in a new R session, Genekitr 2.0.0 took about one fifth to one quarter of clusterProfiler's time from package loading to the first result on four Reactome inputs. After package loading, `enricher()` had the shorter first call. In a separate shared-background test, Genekitr 2.0.0 processed 12 groups in 119.0 ms and `compareCluster()` took 354.5 ms. The ORA comparison matched raw P values, BH-adjusted P values and hit membership across 3,177 terms. [Cross-study timing and agreement](BENCHMARKS.md#single-call-ora-across-studies) · [Shared-background benchmark](BENCHMARKS.md#repeated-ora)
-
 Use gene-set members from the same organism and the correct ID namespace. Record the annotation release supplied by the [geneset package](https://github.com/reedliu/geneset). For ORA, pass all tested genes and inspect the effective annotated background in `attr(ora, "enrichment_provenance")`. For GSEA, inspect duplicate and unmatched IDs before ranking. See [input diagnostics](INPUT_DIAGNOSTICS.md) for audited mappings, group comparisons and single-cell examples.
 
 Once you have a pathway of interest, [trace it to hit genes and independent expression evidence](GENE_CONTEXT.md#from-a-pathway-to-gene-evidence).
@@ -29,6 +31,8 @@ Once you have a pathway of interest, [trace it to hit genes and independent expr
 | `compareORA()` and `compareGSEA()` | `fdr_cutoff = 0.05` | Fills `significant` from the BH-adjusted P values. The table retains all pathways and their test status. |
 
 > **A row in the table and a significance flag answer different questions.** Start with `status` to see if the pathway was tested. Then read its adjusted P value and compare it with the threshold you chose.
+>
+> **Why adjust P values?** A raw P value describes how often the pathway's null model would give a result at least as extreme as the one you observed. Check many pathways and some may get a small P value by chance. The BH adjustment takes the whole set of tests into account. Storey's q value additionally estimates how many tests may follow the null model. Start by checking which method produced the column you are reading.
 
 When checking inputs, put the method in the call, for example `checkEnrich(hits, method = "ORA", geneset = gs, universe = tested)`.
 
@@ -61,33 +65,58 @@ Rscript --vanilla ora-run/replay.R
 
 ## Check sensitivity to analysis settings
 
-Download the [prepared data](../site/examples/guides/pathway-context-example.rds) and the [complete R script](../site/examples/guides/enrichment-sensitivity.R). The example compares mGPC/OPC with radial glia using four predefined GO terms from the human cortical workflow. The data file contains the differential expression statistics and gene-set membership in the same Ensembl ID namespace. [GSE162170](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162170) · [Gene evidence walkthrough](GENE_CONTEXT.md#from-a-pathway-to-gene-evidence)
+Suppose you find a pathway worth following up. Would it still stand out if you made a different reasonable choice about the background or ranking? Change one setting at a time and see what moves.
+
+1. Save the [prepared data](../site/examples/guides/pathway-context-example.rds) and the [complete R script](../site/examples/guides/enrichment-sensitivity.R) in the same folder.
+2. Open that folder as a project in RStudio or set it as your R working directory. Run `file.exists("pathway-context-example.rds")` and check that R returns `TRUE`.
+3. Run ORA first, then GSEA. Both steps use the same `example` and cell comparison.
+
+The human cortex data compares mGPC/OPC cells with radial glia. The example follows four predefined GO terms. Start with one of them, oligodendrocyte differentiation (GO:0048709). The membership lists and expression results both use Ensembl gene IDs. [GSE162170](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162170) · [Gene evidence walkthrough](GENE_CONTEXT.md#from-a-pathway-to-gene-evidence)
 
 ### ORA with two experimental backgrounds
 
-Use one foreground and the same collection twice. The settings compare the tested genes represented in the annotation with the full set of genes eligible for selection.
+Think of the **background** as a box of names you could have drawn from and the **foreground** as the shortlist you actually drew. The shortlist here contains genes whose expression went up and whose gene-level adjusted P value is at most 0.05. The first run uses tested genes covered by the four pathway annotations. The second uses all eligible tested genes. Both start with the same shortlist, but the analysis only counts shortlisted genes present in its background.
 
 ```r
 library(genekitr)
 example <- readRDS("pathway-context-example.rds")
 de <- subset(example$de, group == "mGPC/OPC")
 hits <- de$gene_id[which(de$log2fc > 0 & de$p_adjust <= 0.05)]
-ora <- lapply(c("annotated", "supplied"), function(background) {
+backgrounds <- c(annotated = "annotated", supplied = "supplied")
+ora_runs <- lapply(backgrounds, function(background) {
   compareORA(gene_lists = list(OPC = hits), universe = de$gene_id,
              geneset = example$geneset, ora_background = background)
 })
+lapply(ora_runs, function(run) {
+  subset(run$results, term_id == "GO:0048709",
+         select = c(background_size, foreground_size, overlap, p_adjust))
+})
 ```
+
+Read the row for GO:0048709 after running the code. In both settings, 58 measured genes belong to this pathway.
 
 | Background for GO:0048709 | Background genes | Foreground genes used | Hits | Fold enrichment | BH-adjusted P |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Tested genes with an annotation | 464 | 117 | 19 | 1.30 | 0.142 |
 | All eligible tested genes | 13,171 | 1,545 | 19 | 2.79 | 0.0000192 |
 
-> **The same 19 hits can tell different stories.** Each background gives a different expected hit count. Look at the actual foreground, background and overlap before deciding how much your ORA result depends on background choice.
+> **Why do the same 19 hits give different results?** A random draw of 117 from 464 genes would give about `117 × 58 ÷ 464 = 14.6` hits on average. Drawing 1,545 from 13,171 gives about 6.8. The observed 19 is farther above the second expectation, so the fold enrichment is larger.
+
+::: {.example-figure}
+![The first row uses genes covered by the annotations. The second uses all eligible tested genes. Filled circles are the 19 hits observed in both. Open diamonds show the expected counts in a random draw, 14.6 and 6.8.](../site/examples/guides/ora-background.svg){fig-alt="Both backgrounds have 19 observed hits. The expectations are 14.6 and 6.8."}
+:::
+
+[Figure PDF](../site/examples/guides/ora-background.pdf) · [Plot data (CSV)](../site/examples/guides/ora-background.csv)
+
+At the 0.05 cutoff used here, the pathway passes only with the second background. Report both if background choice changes the conclusion. Choose your primary background based on which genes could have been selected in your experiment and how annotation coverage relates to your question.
 
 ### GSEA with two ways to rank the same genes
 
-Use the same genes with finite scores in both columns. Give a single contrast a group label, then prepare either ranking with `score_col`. Here `ranked_scope` describes the eligible tested genes supplied to both runs. Ties preserve the gene ID order used for the input. Each run adjusts P values within the contrast.
+Put the same genes in two queues. First order them by the signed model statistic from the differential expression analysis. Then order them by the size and direction of the expression change, `log2FC`. Include only genes with a usable score in both columns.
+
+> **Why might a gene move up or down?** Doubling expression gives a `log2FC` of 1. That number describes the size of the change. The model statistic here also accounts for uncertainty, so genes with similar changes can end up in a different order.
+
+Use `score_col` to pick the score and `group` to label the comparison. Input ties follow the same gene ID order, and each run adjusts P values within the comparison.
 
 ```r
 de$eligible <- is.finite(de$stat) & is.finite(de$log2fc)
@@ -97,7 +126,13 @@ gsea <- lapply(c(stat = "stat", log2fc = "log2fc"), function(score) {
                        ranked_scope = "all_tested")
   compareGSEA(ranks, geneset = example$geneset, adjust_scope = "per_group", seed = 1L)
 })
-pathwayGenes(gsea$stat, term_id = "GO:0048709")
+lapply(gsea, function(run) run$results[c("term_id", "NES", "p_adjust")])
+core <- lapply(gsea, function(run) {
+  genes <- pathwayGenes(run, term_id = "GO:0048709")
+  genes$gene_id[genes$contributes %in% TRUE]
+})
+lengths(core)
+length(intersect(core$stat, core$log2fc))
 ```
 
 | GO term | NES by model statistic | NES by log2FC | BH-adjusted P by model statistic | BH-adjusted P by log2FC |
@@ -107,9 +142,21 @@ pathwayGenes(gsea$stat, term_id = "GO:0048709")
 | GO:0042552 | 1.66 | 1.87 | 0.00225 | 0.00000410 |
 | GO:0048709 | 1.44 | 1.68 | 0.0379 | 0.00297 |
 
-> **Same genes, two leaderboards.** A pathway can stay near the top in both rankings while the gene set driving the score gets shorter. For GO:0048709, the leading edge goes from 19 to 15 genes, with 15 shared.
+> **What does the sign of NES tell you?** A positive normalized enrichment score (NES) means the pathway's members tend to gather near the top of this ranking. A negative score puts them near the bottom. Read the adjusted P value on the same line when deciding if the evidence clears your chosen threshold.
 
-Run the full script to get an Excel workbook, all terms and gene-level changes in TSV files, and four replay bundles. In the gene sheets, a blank contribution means that the corresponding pathway was unavailable for that setting.
+GO:0048709 has a positive NES and an adjusted P value below 0.05 with both rankings. GO:0007409 also has two positive scores, but its adjusted P value is 0.136 when ranked by log2FC. Report the direction and the threshold decision separately.
+
+> **Which genes drive the score?** GSEA walks down the ranking and adds to a running score each time it meets a pathway member. In this positive example, the leading edge is the set of pathway genes encountered by the time the score reaches its peak. GO:0048709 shares 15 such genes across the two rankings, with 4 extra in the model-statistic list.
+
+::: {.example-figure}
+![Each bar counts the leading-edge genes in one run. Both rankings found the same 15 genes in blue. The dashed section shows 4 extra genes from ranking by the model statistic.](../site/examples/guides/gsea-core.svg){fig-alt="Model-statistic and log2FC rankings return 19 and 15 leading-edge genes, with 15 shared."}
+:::
+
+[Figure PDF](../site/examples/guides/gsea-core.pdf) · [Plot data (CSV)](../site/examples/guides/gsea-core.csv)
+
+Run the first line in RStudio's **Terminal** tab with both downloads in the current folder. Pick an output folder name that does not already exist. The second line reruns one GSEA analysis and verifies its statistics and leading-edge genes.
+
+Open `enrichment-sensitivity.xlsx` in the new folder. Compare backgrounds and hits in `ora_terms`, compare rankings in `gsea_terms`, and find individual genes in `ora_hits` and `gsea_edges`. A blank contribution means no test result was available. `FALSE` means the pathway was tested and the gene did not contribute. The same tables are available as TSV files, alongside four replay folders.
 
 ```sh
 Rscript --vanilla enrichment-sensitivity.R pathway-context-example.rds sensitivity-output
@@ -224,6 +271,8 @@ For large Resnik groups the engine finds sets of terms connected by shared ances
 
 
 ## GO analysis without a species OrgDb
+
+An OrgDb package connects an organism's gene IDs with functional annotations. If your species lacks a ready-made package, work from an existing table connecting gene IDs to GO terms. Use the same IDs in your expression data and annotation table, then use the relationships between GO terms to organize the enrichment results.
 
 Use a gene-to-GO annotation file for your species to run enrichment. Then choose Wang to simplify the resulting GO terms using the ontology graph. The [geneset custom GO guide](https://reedliu.github.io/geneset/enrichment.html#custom-go) includes a worked example for *Lingula anatina* and links to the frozen inputs.
 

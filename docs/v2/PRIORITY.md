@@ -1,5 +1,7 @@
 # Which candidates have support across paired tumor studies?
 
+A gene looks more highly expressed in tumors in one study. Would it look higher in another group of people? Start with tumor and non-tumor samples paired within each patient, then check the direction of the difference and the number of pairs study by study.
+
 The GEO panel covers 18 paired tumor and non-tumor studies in six tissues. The first gene query downloads the fixed 7.8 MB reference and saves it for offline reuse. Pick one tissue per comparison. Supply human gene symbols or Entrez IDs. To see the available studies and pairing counts, run `genCohort()`.
 
 ```r
@@ -20,6 +22,8 @@ Read the direction before the rank. INHBA increased and GKN1 decreased significa
 > **Read the direction, precision and stars separately.** Imagine four people measuring a table. All say it is wider than a metre, though some give a rougher measurement. In the [four-cohort plot](https://reedliu.github.io/genekitr/#pro), the dot shows the estimated difference and the line extends one standard error on either side. A longer line means a less precise estimate. The stars on this page are based on adjusted P values.
 
 ## Would the conclusion change without one study?
+
+> **What happens if you remove a study?** Leave out one study and build the shortlist again with the same rules. If one omission changes the result, note which study it was and compare its samples and measurements with the others.
 
 ```r
 y <- genPrioritize(ids, "stomach", exclude = "GSE66229")
