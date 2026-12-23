@@ -1,18 +1,38 @@
 # Genekitr 2.0 guides
 
-Start with what you have. A pathway can lead back to its contributing genes, a variant to its affected transcripts or protein sites, and a gene to measurements from several assays. Keep the gene ID, study, sample type, units, and available measurements with each result.
-
-Choose a route based on the data you have. Start with the [offline quick start](../../README.md#quick-start) or [install Genekitr 2.0.0](../../README.md#install). See the [benchmark results](BENCHMARKS.md) for comparisons and release checks.
+A pathway can lead back to its contributing genes and a variant to affected transcripts or protein sites. Follow one gene through an example, then choose the workflow that fits your data.
 
 ## Follow CD274 across datasets
 
 Say `CD274` comes up in your analysis. A useful follow-up is to see which assays have measured it and which comparisons those samples can support.
 
-1. **Check which gene record to follow.** Human `CD274` has NCBI Gene ID `29126`. Use `transId()` when a table uses a different supported identifier system. [Gene identifiers](GENE_IDS.md) · [NCBI Gene](https://www.ncbi.nlm.nih.gov/gene/29126/)
-2. **Compare two measurements in the same samples.** In the CPTAC lung adenocarcinoma example, `genProt(rna = TRUE)` retrieves CD274 RNA and protein. The two measurements can be compared in the 96 tumor samples with complete pairs. [Code, scatterplot and sample counts](GENE_CONTEXT.md#compare-rna-and-protein-in-the-same-samples)
-3. **Keep a second study with the same gene record.** In TCGA melanoma, use `genMut()` to check CD274 RNA, a DNA methylation probe and copy-number coverage in samples grouped by recorded JAK1 variants. Pass both study results to `genContext()` and save the evidence and source tables with `exportXlsx()`. [Build the workbook](GENE_CONTEXT.md#check-cross-assay-coverage-for-a-gene)
+1. **Identify the gene.** The NCBI Gene ID for human CD274 is `29126`. Use it to find the corresponding row in a table that lists gene numbers.
+2. **Pair measurements from the same sample.** In 96 of 110 CPTAC lung adenocarcinoma tumors, both CD274 RNA and protein were measured. Each pair gives two readings from one sample.
+3. **Save evidence from a second study.** The TCGA melanoma example groups samples by reported JAK1 variants and checks how many have CD274 RNA, DNA methylation and copy-number measurements. Save both studies in one workbook and keep their sample counts, units and sources with them.
 
-> **What joins the records?** The gene ID lets you put studies about CD274 side by side. The sample ID pairs assays measured on the same specimen. In this walkthrough, the CPTAC lung tumors and the TCGA melanomas retain their own sample counts and units.
+::: {.example-figure}
+![Each dot is one lung tumor sample. Read its CD274 RNA on the horizontal axis and its protein abundance on the vertical axis.](../site/examples/guides/cptac-cd274.svg){fig-alt="Paired CD274 RNA and protein in 96 CPTAC lung tumor samples."}
+:::
+
+> **What joins the records?** The gene ID lets you put studies about CD274 side by side. The sample ID pairs measurements from the same specimen.
+
+<details class="result-details">
+<summary>Code, downloads and sources</summary>
+
+Download [the plotted measurements](../site/examples/guides/cptac-cd274.csv) to your R working directory to reproduce the result from all 96 pairs and draw the scatterplot.
+
+```r
+pairs <- read.csv("cptac-cd274.csv")
+paired <- genekitr::genCor(data = pairs, x = "rna", y = "protein", method = "spearman")
+paired$summary
+genekitr::plotCor(paired)
+```
+
+- [Gene identifiers](GENE_IDS.md) · [NCBI Gene record for CD274](https://www.ncbi.nlm.nih.gov/gene/29126/)
+- [CPTAC lung adenocarcinoma study](https://www.cbioportal.org/study/summary?id=luad_cptac_2020) · [Live query and coverage checks](GENE_CONTEXT.md#compare-rna-and-protein-in-the-same-samples) · [Export both studies to Excel](GENE_CONTEXT.md#check-cross-assay-coverage-for-a-gene)
+- Use the GitHub `v2` branch for this page. [Choose an installation](https://reedliu.github.io/genekitr/quick-start.html#choose-a-build) · [Offline quick start](../../README.md#quick-start) · [Benchmarks](BENCHMARKS.md)
+
+</details>
 
 ## Workflows
 

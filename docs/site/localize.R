@@ -100,7 +100,7 @@ switcher <- function(page, chinese) {
 }
 
 build_note <- function(page, chinese) {
-  if (page %in% c("index.qmd", "quick-start.qmd", "benchmarks.qmd")) return(character())
+  if (page %in% c("index.qmd", "quick-start.qmd", "benchmarks.qmd", "workflows.qmd")) return(character())
   if (page == "reference.qmd") {
     note <- if (chinese) "此页函数签名对应 GitHub 上的 `v2` 分支。" else
       "These function signatures describe the GitHub `v2` branch."

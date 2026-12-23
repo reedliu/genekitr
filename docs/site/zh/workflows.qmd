@@ -2,19 +2,34 @@
 title: "分析流程与数据来源"
 ---
 
-先从你手上的线索出发。富集通路可以追到支撑结果的基因，变异可以找到相关的转录本或蛋白位置，一个基因也可以查到多种检测的结果。整理时把基因编号、研究来源、样本类型、单位和测量覆盖一并保留。
-
-根据手头的数据选入口。安装后可先运行离线例子。 [安装 Genekitr 2.0.0](quick-start.qmd#install) · [离线入门](quick-start.qmd#quick-start) · [基准评测](benchmarks.qmd)
+一条通路可以追到支撑结果的基因，一个变异可以追到受影响的转录本或蛋白位置。先用一个基因看完整过程，再选适合自己数据的工作流。
 
 ## 跟着 CD274 串起几种证据 {#follow-cd274-across-datasets}
 
 假设你的结果里出现了 `CD274`。下一步可以先看看，哪些实验测过它，各自的样本能帮你回答什么问题。
 
-1. **把名字和编号对上。** 人类 `CD274` 对应 NCBI Gene 的 `29126`。手头的表用了其他受支持的编号时，可以先用 `transId()` 对齐。 [基因 ID 教程](gene-ids.qmd) · [NCBI Gene](https://www.ncbi.nlm.nih.gov/gene/29126/)
-2. **在同一批样本里对照两种测量。** 用 `genProt(rna = TRUE)` 查 CPTAC 肺腺癌的 CD274。96 份肿瘤样本同时有 RNA 和蛋白测量，可以逐份配对比较。 [代码、散点图和样本数](gene-evidence.qmd#compare-rna-and-protein-in-the-same-samples)
-3. **把另一项研究也留在这个基因的记录里。** 在 TCGA 黑色素瘤中，用 `genMut()` 按已有的 JAK1 变异记录分组，看看哪些样本有 CD274 的 RNA、DNA 甲基化探针读数和拷贝数。将两项研究的结果交给 `genContext()`，再用 `exportXlsx()` 把测量明细和各自的来源保存下来。 [生成证据工作簿](gene-evidence.qmd#check-cross-assay-coverage-for-a-gene)
+1. **认准基因。** 人类 CD274 的 NCBI Gene 编号是 `29126`。遇到用编号记基因的表，可以据此找到对应的行。
+2. **把同一份样本里的两项测量对上。** CPTAC 肺腺癌的 110 份肿瘤样本里，有 96 份同时测到了 CD274 的 RNA 和蛋白，可以逐份配对。
+3. **把另一项研究的证据也存下来。** TCGA 黑色素瘤的例子按 JAK1 变异记录分组，查看 CD274 的 RNA、DNA 甲基化和拷贝数覆盖。两项研究可以写进同一份 Excel，并各自保留样本数、单位和来源。
 
-> **基因编号和样本编号各管什么？** 基因编号让我们把关于 CD274 的研究摆在一起。样本编号让我们核对两种测量是不是来自同一份样本。这里的 CPTAC 肺肿瘤和 TCGA 黑色素瘤，各自保留自己的样本数和单位。
+::: {.example-figure}
+![每个点是一份肺肿瘤样本。先读横轴的 CD274 RNA，再读同一个点在纵轴上的蛋白丰度。](assets/guides/cptac-cd274.svg){fig-alt="96 份 CPTAC 肺肿瘤样本的 CD274 RNA 和蛋白配对散点图。"}
+:::
+
+> **基因编号和样本编号各管什么？** 基因编号让我们把关于 CD274 的不同研究摆在一起。样本编号让我们核对两种测量是不是来自同一份样本。
+
+<details class="result-details">
+<summary>代码、下载与来源</summary>
+
+把[绘图数据 CSV](assets/guides/cptac-cd274.csv)下载到 R 工作目录，就可以复算图上的 96 对测量。下面的代码读取已有数据，再画出散点图。
+
+<!-- block: 1 -->
+
+- [基因编号核对](gene-ids.qmd) · [NCBI Gene 的 CD274](https://www.ncbi.nlm.nih.gov/gene/29126/)
+- [CPTAC 肺腺癌研究](https://www.cbioportal.org/study/summary?id=luad_cptac_2020) · [在线查询与覆盖检查](gene-evidence.qmd#compare-rna-and-protein-in-the-same-samples) · [生成包含两项研究的工作簿](gene-evidence.qmd#check-cross-assay-coverage-for-a-gene)
+- 本页示例使用 GitHub 的 `v2` 分支。 [选择安装版本](quick-start.qmd#choose-a-build) · [离线入门](quick-start.qmd#quick-start) · [基准评测](benchmarks.qmd)
+
+</details>
 
 ## 工作流入口 {#workflows}
 
@@ -52,7 +67,7 @@ title: "分析流程与数据来源"
 
 示例使用小型基因集及两组共用的有效背景。
 
-<!-- block: 1 -->
+<!-- block: 2 -->
 
 ### 解读输出 {#read-the-result}
 
@@ -68,7 +83,7 @@ T1 在 A 组命中两个基因，在 B 组命中一个。示例中没有校正 P
 ::: {.callout-note collapse="true"}
 ## 复画条形图
 
-<!-- block: 2 -->
+<!-- block: 3 -->
 :::
 
 ::: {.example-figure}
@@ -99,7 +114,7 @@ GEO 面板有六种组织的 18 项配对研究。研究目录可离线查看，
 
 `listStudies()` 与 `listBiosamples()` 用来确认来源接受的队列、组织等标签。以下列出 CPTAC 研究代码和对应 cBioPortal ID。
 
-<!-- block: 3 -->
+<!-- block: 4 -->
 
 - **基因 ID 和注释**。NCBI Gene 历史、Ensembl ID、UniProt 登录号与别名，并提供逐行映射决策。 [基因标识符](gene-ids.qmd)
 - **通路集合**。读取 geneset 或自带基因到条目的映射。物种没有 OrgDb 时可用 Wang 归组。 [自建 GO](enrichment.qmd#go-analysis-without-a-species-orgdb)
