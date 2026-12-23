@@ -506,10 +506,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   link.addEventListener('click', keepSection);
 })();
 </script>
+<p>Use the GitHub <code>v2</code> branch for this page unless a section specifies another build. <a href="./quick-start.html#choose-a-build">Choose an installation</a></p>
 <p>You have measured thousands of genes and want to know which biological processes to look at first. This page shows how to ask two different questions of the same experiment. Are lots of genes from a pathway on your shortlist? Do its members tend to rank near the top or bottom of all the genes you tested?</p>
 <p>Think of a <strong>pathway or gene set</strong> as a membership list, such as the genes involved in copying DNA. Enrichment compares that list with the genes in your experiment. You can then look up the individual genes that account for the result.</p>
 <p>The <a href="./quick-start.html#quick-start">Quick start</a> runs a small offline ORA. For your own data, choose the workflow that matches the input.</p>
-<p>The examples on this page use the current GitHub <code>v2</code> branch. After installing the dependencies in Quick start, run <code>remotes::install_github("reedliu/genekitr", ref = "v2", upgrade = "never")</code> in a fresh R session.</p>
+<p>Already have DESeq2 or limma results? <a href="./input-diagnostics.html#from-a-deseq2-or-limma-csv-to-a-pathway-plot">Make your first pathway plot from a differential expression CSV</a>.</p>
 <p>See <a href="./benchmarks.html#compare-ora-and-gsea-tools">the ORA and GSEA tool comparison</a> for statistical agreement, signal recovery, elapsed time and peak memory. The <a href="./benchmarks.html#updated-enrichment-performance">candidate follow-up</a> compares warm and first-result ORA, shared-reference batches and multilevel GSEA with matched worker counts.</p>
 <table class="caption-top table">
 <colgroup>

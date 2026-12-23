@@ -506,6 +506,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   link.addEventListener('click', keepSection);
 })();
 </script>
+<p>Use the GitHub <code>v2</code> branch for this page unless a section specifies another build. <a href="./quick-start.html#choose-a-build">Choose an installation</a></p>
 <p>A gene name is enough to get started. Look up TP53 in one atlas to see where it is expressed, or choose a study that measured both RNA and protein to see whether the two vary together. An atlas is a collection of measurements. Atlases may use different samples and units.</p>
 <p>Start with a gene and decide whether to compare expression across atlases, measure several assays on the same samples, or check a result across cohorts. With <code>genContext()</code>, query the atlases you select or supply results from <code>genMut()</code>, <code>genProt()</code>, <code>genLink()</code> or <code>cellEnrich()</code>. The evidence table records the gene, source, scope and lookup status, and the detail tables keep the measured units.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(genekitr)</span>

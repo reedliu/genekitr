@@ -493,6 +493,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   link.addEventListener('click', keepSection);
 })();
 </script>
+<p>本页示例默认使用 GitHub 的 <code>v2</code> 分支。各小节会注明其他适用版本。 <a href="./quick-start.html#choose-a-build">查看安装方式</a></p>
 <p>想从结果图里找回基因或样本，可以顺着同一张图从上往下读。先看你要回答的问题，再沿着富集曲线、短线和热图找到相同的那一组数据。每个例子给一张成图和生成它的 R 调用。</p>
 <p><code>plotPanel()</code> 根据输入选择排版。GSEA 对比图对齐富集曲线、排序命中和核心富集基因的测量。ORA 可以把条目、共享基因和实际分子测量联系起来。表达矩阵、生存结果和蛋白结构也有对应图形。 <a href="./pathway-figures.html">反应图和方向性火山图</a></p>
 <p><code>attr(p, "plot_data")</code> 可找回绘图数值和 ID。用 <code>ggplot2::ggsave("panel.pdf", p, width = 183, height = 115, units = "mm")</code> 保存可编辑的矢量 PDF，蛋白图可用 125 mm 的高度。 <a href="./benchmarks.html#plot-reuse-timing">复用已有富集结果的绘图评测</a></p>

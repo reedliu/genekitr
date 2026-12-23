@@ -4,7 +4,7 @@
     "href": "workflows.html",
     "title": "分析流程与数据来源",
     "section": "",
-    "text": "简体中文\nEnglish\n这页可以当目录用。先想想你想带走什么：一张能合并的 ID 表、一份通路名单、一张样本热图，还是一个基因的证据表？从对应的例子开始。下面的两组练习用小数据演示换组之后如何对照结果。\n根据手头的数据选入口。安装后可先运行离线例子。 安装 Genekitr 2.0.0 · 离线入门 · 基准评测",
+    "text": "简体中文\nEnglish\n本页示例默认使用 GitHub 的 v2 分支。各小节会注明其他适用版本。 查看安装方式\n这页可以当目录用。先想想你想带走什么：一张能合并的 ID 表、一份通路名单、一张样本热图，还是一个基因的证据表？从对应的例子开始。下面的两组练习用小数据演示换组之后如何对照结果。\n根据手头的数据选入口。安装后可先运行离线例子。 安装 Genekitr 2.0.0 · 离线入门 · 基准评测",
     "crumbs": [
       "进阶",
       "分析流程与数据来源"
@@ -81,7 +81,7 @@
     "href": "regulation.html",
     "title": "结合实验与调控证据",
     "section": "",
-    "text": "简体中文\nEnglish\n如果你怀疑一个基因受某个调控因子影响，可以找两类记录。第一类问「实验有没有在基因附近检测到这个因子的结合？」第二类问「改变这个因子之后，基因表达有没有跟着变？」\n查询候选基因前先确认物种，以及研究问题是附近的结合证据，还是扰动后的响应。",
+    "text": "简体中文\nEnglish\n本页示例默认使用 GitHub 的 v2 分支。各小节会注明其他适用版本。 查看安装方式\n如果你怀疑一个基因受某个调控因子影响，可以找两类记录。第一类问「实验有没有在基因附近检测到这个因子的结合？」第二类问「改变这个因子之后，基因表达有没有跟着变？」\n查询候选基因前先确认物种，以及研究问题是附近的结合证据，还是扰动后的响应。",
     "crumbs": [
       "进阶",
       "调控证据"
@@ -132,6 +132,17 @@
     ]
   },
   {
+    "objectID": "quick-start.html#choose-a-build",
+    "href": "quick-start.html#choose-a-build",
+    "title": "安装与第一个例子",
+    "section": "选哪个版本？",
+    "text": "选哪个版本？\n\n\n\n想做什么\n安装来源\n\n\n\n\n跑第一个离线例子，或从 DESeq2／limma 的 CSV 开始\n上面安装的 GitHub 正式标签 v2.0.0\n\n\n使用 genORA(on_empty = \"return\")、genContext(term_id = ...) 等后续更新\nGitHub 的 v2 分支\n\n\n\n需要使用分支时，先按上面的步骤装好依赖，再开一个新的 R 会话运行下面这段。\nremotes::install_github(\"reedliu/genekitr\", ref = \"v2\", upgrade = \"never\")\npackageDescription(\"genekitr\")[c(\"Version\", \"RemoteRef\", \"RemoteSha\")]\n\"on_empty\" %in% names(formals(genekitr::genORA))\n两种安装都可能显示 2.0.0。最后一行如果返回 TRUE，说明目前安装的包支持保留空结果。GitHub 安装如记录了 RemoteRef 和 RemoteSha，还能用它们确认分支或提交。",
+    "crumbs": [
+      "基础",
+      "安装与第一个例子"
+    ]
+  },
+  {
     "objectID": "quick-start.html#quick-start",
     "href": "quick-start.html#quick-start",
     "title": "安装与第一个例子",
@@ -147,7 +158,7 @@
     "href": "pathway-figures.html",
     "title": "在基因和样本层面阅读通路图",
     "section": "",
-    "text": "简体中文\nEnglish\n\n\n通路名单告诉你哪里有信号，这页的图帮你追到信号来自哪里。可以沿着 GSEA 曲线找基因，跟着反应图看变化的酶，或把上调和下调基因的富集结果摆在一起。先从一个例子选一条线或一个颜色读起。\n\n哪些基因驱动排序通路？\n输入一个 genGSEA() 结果，以及行 ID 与排序一致的数值矩阵。每列可以是一个供体的配对差值。labels 可传入带名字的符号向量来改显示名，原 ID 继续用于匹配。数值色标以零为中心。\nterm &lt;- fit$gsea_df$ID[1]\np &lt;- plotGSEA(fit, show_pathway = term, heatmap = paired, top = 24,\n              legend = \"Paired log2 CPM difference\")\nattr(p, \"plot_data\")$displayed\nggplot2::ggsave(\"leading-edge.pdf\", p, width = 183, height = 121, units = \"mm\")\n紧凑版。按方框中的排名区间回查矩阵，矩阵按输入列序每行对应一个供体。虚线标出运行分数峰值。\np &lt;- plotGSEA(fit, heatmap = paired, show_pathway = term, labels = symbols,\n              title = \"Interferon-alpha response\", layout = \"panel\")\nggplot2::ggsave(\"gsea-panel.pdf\", p, width = 105, height = 96, units = \"mm\")\n\n\n\n紧凑 GSEA 联动图。\n\n\n默认版\n\n\n\n五位供体 B 细胞的干扰素响应富集与配对表达变化。\n\n\nGSE306664 的每行是同一供体 21 小时 IFN-β 刺激减对照的差值。图上的干扰素 α 响应是基因集名称。81 个命中中有 66 个核心富集基因，绿色刻度标出它们，连线把前 24 个带入矩阵。图上 120 个差值均为正。原始 P 到达 fgsea 的 1e-10 计算下限，校正 P 应按近似值解读。负 NES 从排序底端选择，图中保留排名顺序。 GSE306664\n\n\n哪些酶的转录本发生变化？\n给 log2 倍数变化矩阵，行使用唯一基因符号，列为对比。校正 P 矩阵可选，按行列名称匹配。\np &lt;- plotPathway(log2fc, padj)\nsubset(attr(p, \"plot_data\"), significant)\nggplot2::ggsave(\"enzymes.pdf\", p, width = 183, height = 235, units = \"mm\")\n紧凑版。内置图最多容纳六个短对比名，各反应采用同一列序。KO 为 Cpt2 敲除，DKO 为 Atf3/Cpt2 双敲。叉号表示校正 P 小于 0.05，短横线表示效应缺失。使用自定义反应步骤时用默认布局。\np &lt;- plotPathway(log2fc, padj, layout = \"panel\")\nggplot2::ggsave(\"carbon-panel.pdf\", p, width = 105, height = 202, units = \"mm\")\n\n\n\n紧凑版碳代谢图。\n\n\n默认版\n\n\n\n禁食小鼠肝脏中的糖酵解、丙酮酸反应与三羧酸循环。\n\n\nGSE288486 比较禁食 24 小时后的 Cpt2 敲除、Atf3/Cpt2 双敲及野生型，每组四只雄鼠。圆点标记校正 P 小于 0.05，灰格为缺失效应，空心环为缺失校正 P。Aldoa 的来源行有歧义，因此没有可用效应。反应顺序帮助定位转录变化，代谢通量还需要相应的独立测量。 GSE288486\n自定义通路时，每个基因与反应的组合占一行，同一反应的基因放在一起。\nx &lt;- matrix(c(-1, .2, 1, .6), 2,\n            dimnames = list(c(\"HK2\", \"GPI\"), c(\"A\",\"B\")))\nsteps &lt;- data.frame(gene = rownames(x), pathway = \"Glycolysis\",\n                    from = c(\"Glucose\",\"G6P\"), to = c(\"G6P\",\"F6P\"))\nplotPathway(x, steps = steps)\n\n\n上调和下调基因各富集什么？\n输入单个对比，保留全部检验行及唯一 gene、logFC 和 padj。提供集合可运行共享背景的两组 genORA()，也可向 enrich 传入已有的分组 ORA，其中 Cluster 为 up 和 down。复用前核对背景和对比一致。\np &lt;- plotVolcano(de, enrich = pathways, show_gene = c(\"Pdk4\", \"Uap1l1\"))\nattr(p, \"plot_data\")$up\nggplot2::ggsave(\"direction.pdf\", p, width = 183, height = 167, units = \"mm\")\n紧凑版。阴影列将两块 ORA 面板对齐到倍数变化阈值。红点达到两个阈值，蓝点仅达到 P 阈值，灰点未达到 P 阈值。视野设为 ±7 时，25,416 个基因中 13 个在图外，仍计入分析。可使用短条目名和少量标签。\np &lt;- plotVolcano(de, enrich = pathways, x_limit = 7, layout = \"panel\")\nggplot2::ggsave(\"volcano-panel.pdf\", p, width = 105, height = 143, units = \"mm\")\n\n\n\n紧凑火山图与双方向富集。\n\n\n默认版\n\n\n\n小鼠肝脏的 GO 生物过程富集，分别对应火山图的上调和下调方向。\n\n\n\n火山图先读左右，再读高低。 左右通常表示表达降低或升高。越高表示图上所用的 P 值越小，具体用的是原始还是校正 P 要看轴标签。左右分别做富集，能帮你查出哪些通路在各自的名单里命中较多。\n\nGSE288486 中，下调 1,317 个、上调 921 个基因满足校正 P &lt; 0.05 且绝对 log2 倍数变化 &gt; 1。其中 983 和 701 个在 16,261 个基因构成的背景中有注释。两组条形图共用校正 P 尺度。示例设置 x_limit = 10，图外两个基因仍计入总数。默认显示全范围，top 调整条目个数。 研究论文\n\n\n使用本地 KEGG 反应图\n可直接传差异表达表，基因列或行名使用相应物种的准确符号、Entrez 或 KEGG 基因 ID。支持 DESeq2、edgeR topTags 和 limma 常用列名。效应使用 log2，仅有原始 P 时不标记显著性。两个布局都需要 xml2 和 png。\n# Example table with illustrative values\ndeg &lt;- data.frame(gene = c(\"Cpt2\", \"Ehhadh\"), log2FC = c(-1, 2), padj = c(.01, .03))\np &lt;- plotPathway(deg, \"mmu00071\")\noverview &lt;- plotPathway(deg, \"mmu00071\", layout = \"native\")\nsize &lt;- attr(p, \"size_mm\")\nggplot2::ggsave(\"reactions.pdf\", p, width = size[1], height = size[2], units = \"mm\")\nattr(p, \"pathway\")$rx\nattr(p, \"plot_data\")\n多对比时添加 contrast、group 或 cluster 列，每个基因每个对比一行，按出现顺序至多显示六个对比。命名的 log2FC 向量和原矩阵调用也可用。\n小鼠丙氨酸、天冬氨酸和谷氨酸代谢可用 mmu00250，人脂肪酸降解可用 hsa00071。括号连接有相同基因成员的反应，宽集合可拆为两个同列头的相邻热图。用 attr(p, \"reaction_rows\") 与 attr(p, \"reaction_tiles\") 的 group 回查酶与反应。默认布局展开相连的基因和反应。原生布局在 KEGG 底图上显示效应，每个编号框按对比为行、基因为列排列。右侧展开表按基因为行、对比为列重复同一数值。通过 index、kegg 和 contrast 对照 node_tiles 和 key_tiles。灰色表示缺失。\n首次请求仅向 KEGG 发送通路 ID，输入矩阵保留本地。offline = TRUE 要求使用本地文件，可指定新的 cache 目录刷新。按 KEGG 使用条款使用 KGML、注释和图像。 KEGG 使用条款",
+    "text": "简体中文\nEnglish\n\n\n本页示例默认使用 GitHub 的 v2 分支。各小节会注明其他适用版本。 查看安装方式\n通路名单告诉你哪里有信号，这页的图帮你追到信号来自哪里。可以沿着 GSEA 曲线找基因，跟着反应图看变化的酶，或把上调和下调基因的富集结果摆在一起。先从一个例子选一条线或一个颜色读起。\n\n哪些基因驱动排序通路？\n输入一个 genGSEA() 结果，以及行 ID 与排序一致的数值矩阵。每列可以是一个供体的配对差值。labels 可传入带名字的符号向量来改显示名，原 ID 继续用于匹配。数值色标以零为中心。\nterm &lt;- fit$gsea_df$ID[1]\np &lt;- plotGSEA(fit, show_pathway = term, heatmap = paired, top = 24,\n              legend = \"Paired log2 CPM difference\")\nattr(p, \"plot_data\")$displayed\nggplot2::ggsave(\"leading-edge.pdf\", p, width = 183, height = 121, units = \"mm\")\n紧凑版。按方框中的排名区间回查矩阵，矩阵按输入列序每行对应一个供体。虚线标出运行分数峰值。\np &lt;- plotGSEA(fit, heatmap = paired, show_pathway = term, labels = symbols,\n              title = \"Interferon-alpha response\", layout = \"panel\")\nggplot2::ggsave(\"gsea-panel.pdf\", p, width = 105, height = 96, units = \"mm\")\n\n\n\n紧凑 GSEA 联动图。\n\n\n默认版\n\n\n\n五位供体 B 细胞的干扰素响应富集与配对表达变化。\n\n\nGSE306664 的每行是同一供体 21 小时 IFN-β 刺激减对照的差值。图上的干扰素 α 响应是基因集名称。81 个命中中有 66 个核心富集基因，绿色刻度标出它们，连线把前 24 个带入矩阵。图上 120 个差值均为正。原始 P 到达 fgsea 的 1e-10 计算下限，校正 P 应按近似值解读。负 NES 从排序底端选择，图中保留排名顺序。 GSE306664\n\n\n哪些酶的转录本发生变化？\n给 log2 倍数变化矩阵，行使用唯一基因符号，列为对比。校正 P 矩阵可选，按行列名称匹配。\np &lt;- plotPathway(log2fc, padj)\nsubset(attr(p, \"plot_data\"), significant)\nggplot2::ggsave(\"enzymes.pdf\", p, width = 183, height = 235, units = \"mm\")\n紧凑版。内置图最多容纳六个短对比名，各反应采用同一列序。KO 为 Cpt2 敲除，DKO 为 Atf3/Cpt2 双敲。叉号表示校正 P 小于 0.05，短横线表示效应缺失。使用自定义反应步骤时用默认布局。\np &lt;- plotPathway(log2fc, padj, layout = \"panel\")\nggplot2::ggsave(\"carbon-panel.pdf\", p, width = 105, height = 202, units = \"mm\")\n\n\n\n紧凑版碳代谢图。\n\n\n默认版\n\n\n\n禁食小鼠肝脏中的糖酵解、丙酮酸反应与三羧酸循环。\n\n\nGSE288486 比较禁食 24 小时后的 Cpt2 敲除、Atf3/Cpt2 双敲及野生型，每组四只雄鼠。圆点标记校正 P 小于 0.05，灰格为缺失效应，空心环为缺失校正 P。Aldoa 的来源行有歧义，因此没有可用效应。反应顺序帮助定位转录变化，代谢通量还需要相应的独立测量。 GSE288486\n自定义通路时，每个基因与反应的组合占一行，同一反应的基因放在一起。\nx &lt;- matrix(c(-1, .2, 1, .6), 2,\n            dimnames = list(c(\"HK2\", \"GPI\"), c(\"A\",\"B\")))\nsteps &lt;- data.frame(gene = rownames(x), pathway = \"Glycolysis\",\n                    from = c(\"Glucose\",\"G6P\"), to = c(\"G6P\",\"F6P\"))\nplotPathway(x, steps = steps)\n\n\n上调和下调基因各富集什么？\n输入单个对比，保留全部检验行及唯一 gene、logFC 和 padj。提供集合可运行共享背景的两组 genORA()，也可向 enrich 传入已有的分组 ORA，其中 Cluster 为 up 和 down。复用前核对背景和对比一致。\np &lt;- plotVolcano(de, enrich = pathways, show_gene = c(\"Pdk4\", \"Uap1l1\"))\nattr(p, \"plot_data\")$up\nggplot2::ggsave(\"direction.pdf\", p, width = 183, height = 167, units = \"mm\")\n紧凑版。阴影列将两块 ORA 面板对齐到倍数变化阈值。红点达到两个阈值，蓝点仅达到 P 阈值，灰点未达到 P 阈值。视野设为 ±7 时，25,416 个基因中 13 个在图外，仍计入分析。可使用短条目名和少量标签。\np &lt;- plotVolcano(de, enrich = pathways, x_limit = 7, layout = \"panel\")\nggplot2::ggsave(\"volcano-panel.pdf\", p, width = 105, height = 143, units = \"mm\")\n\n\n\n紧凑火山图与双方向富集。\n\n\n默认版\n\n\n\n小鼠肝脏的 GO 生物过程富集，分别对应火山图的上调和下调方向。\n\n\n\n火山图先读左右，再读高低。 左右通常表示表达降低或升高。越高表示图上所用的 P 值越小，具体用的是原始还是校正 P 要看轴标签。左右分别做富集，能帮你查出哪些通路在各自的名单里命中较多。\n\nGSE288486 中，下调 1,317 个、上调 921 个基因满足校正 P &lt; 0.05 且绝对 log2 倍数变化 &gt; 1。其中 983 和 701 个在 16,261 个基因构成的背景中有注释。两组条形图共用校正 P 尺度。示例设置 x_limit = 10，图外两个基因仍计入总数。默认显示全范围，top 调整条目个数。 研究论文\n\n\n使用本地 KEGG 反应图\n可直接传差异表达表，基因列或行名使用相应物种的准确符号、Entrez 或 KEGG 基因 ID。支持 DESeq2、edgeR topTags 和 limma 常用列名。效应使用 log2，仅有原始 P 时不标记显著性。两个布局都需要 xml2 和 png。\n# Example table with illustrative values\ndeg &lt;- data.frame(gene = c(\"Cpt2\", \"Ehhadh\"), log2FC = c(-1, 2), padj = c(.01, .03))\np &lt;- plotPathway(deg, \"mmu00071\")\noverview &lt;- plotPathway(deg, \"mmu00071\", layout = \"native\")\nsize &lt;- attr(p, \"size_mm\")\nggplot2::ggsave(\"reactions.pdf\", p, width = size[1], height = size[2], units = \"mm\")\nattr(p, \"pathway\")$rx\nattr(p, \"plot_data\")\n多对比时添加 contrast、group 或 cluster 列，每个基因每个对比一行，按出现顺序至多显示六个对比。命名的 log2FC 向量和原矩阵调用也可用。\n小鼠丙氨酸、天冬氨酸和谷氨酸代谢可用 mmu00250，人脂肪酸降解可用 hsa00071。括号连接有相同基因成员的反应，宽集合可拆为两个同列头的相邻热图。用 attr(p, \"reaction_rows\") 与 attr(p, \"reaction_tiles\") 的 group 回查酶与反应。默认布局展开相连的基因和反应。原生布局在 KEGG 底图上显示效应，每个编号框按对比为行、基因为列排列。右侧展开表按基因为行、对比为列重复同一数值。通过 index、kegg 和 contrast 对照 node_tiles 和 key_tiles。灰色表示缺失。\n首次请求仅向 KEGG 发送通路 ID，输入矩阵保留本地。offline = TRUE 要求使用本地文件，可指定新的 cache 目录刷新。按 KEGG 使用条款使用 KGML、注释和图像。 KEGG 使用条款",
     "crumbs": [
       "进阶",
       "通路图表"
@@ -158,7 +169,7 @@
     "href": "input-diagnostics.html",
     "title": "富集输入诊断与单细胞分析",
     "section": "",
-    "text": "简体中文\nEnglish\n结果空空的，或者基因名单比想象中短？先跑这一页的输入检查。把它当成出发前数人数：你交给函数多少个基因，多少个能对上通路库，最后有几条通路还够大、能接受检验。\ncheckEnrich() 是可离线运行的输入检查。它报告准备问题与覆盖度。排序、转换 ID 和运行检验由后续分析显式完成，原始输入行保存在审计结果中。",
+    "text": "简体中文\nEnglish\n本页示例默认使用 GitHub 的 v2 分支。各小节会注明其他适用版本。 查看安装方式\n结果空空的，或者基因名单比想象中短？先跑这一页的输入检查。把它当成出发前数人数：你交给函数多少个基因，多少个能对上通路库，最后有几条通路还够大、能接受检验。\ncheckEnrich() 是可离线运行的输入检查。它报告准备问题与覆盖度。排序、转换 ID 和运行检验由后续分析显式完成，原始输入行保存在审计结果中。\n已经有差异表达 CSV？可以从 DESeq2 或 limma 的表直接做到通路图。",
     "crumbs": [
       "进阶",
       "输入检查与单细胞"
@@ -231,11 +242,22 @@
     ]
   },
   {
+    "objectID": "input-diagnostics.html#from-a-deseq2-or-limma-csv-to-a-pathway-plot",
+    "href": "input-diagnostics.html#from-a-deseq2-or-limma-csv-to-a-pathway-plot",
+    "title": "富集输入诊断与单细胞分析",
+    "section": "从 DESeq2 或 limma 的 CSV 画出第一张通路图",
+    "text": "从 DESeq2 或 limma 的 CSV 画出第一张通路图\n准备一次比较的完整差异表达表，保留没达到显著阈值的基因。我们会用到基因编号、表达变化、校正 P 值和一列带正负方向的排序分数。下面的例子在 GitHub 的 v2.0.0 标签和 v2 分支上都可以离线运行。\n\n下载所需文件\n把 R 模板、示例基因集 和 DESeq2 格式 CSV 或 limma 格式 CSV 下载到同一个文件夹。两份 CSV 用同一组模拟数字，只换了列名。先在 R 控制台输入 file.exists(\"de-table-enrichment.R\")，返回 TRUE 就能找到脚本。\n\n\n\n\n\n\n\n\n\n\n表来自哪里\n基因编号\n表达变化\n基因校正 P 值\n排序分数\n\n\n\n\nDESeq2\n第一列，可能是保存 R 行名时写出的空表头\nlog2FoldChange\npadj\n带方向的 Wald stat\n\n\nlimma\n第一列或你指定的基因列\nlogFC\nadj.P.Val\n单次对比的 moderated t\n\n\n\n\n\n按表的格式运行\n先运行 source() 那一行，再按表格格式选一段运行。示例把通路的最小成员数设为 5，让小基因集也可以进来比较。\nsource(\"de-table-enrichment.R\")\n\n# DESeq2 CSV with gene IDs in the first column\nrun_de_enrichment(\"deseq2-example.csv\", \"de-example-sets.tsv\", \"deseq2-run\",\n                  format = \"deseq2\", scope = \"all_tested\", id_col = 1L,\n                  contrast = \"treated_vs_control\", organism = \"synthetic\",\n                  id_type = \"example labels\", min_size = 5L)\n\n# limma CSV with a gene_id column\nrun_de_enrichment(\"limma-example.csv\", \"de-example-sets.tsv\", \"limma-run\",\n                  format = \"limma\", scope = \"all_tested\", id_col = \"gene_id\",\n                  contrast = \"treated_vs_control\", organism = \"synthetic\",\n                  id_type = \"example labels\", min_size = 5L)\n\n\n看表、看图并保存\n\n\n\n输入行数\nORA 背景基因\n入选基因\nGSEA 排名基因\n每次检验的通路\n\n\n\n\n40\n38\n8\n39\n3\n\n\n\n\n怎么 ORA 留了 38 个基因，GSEA 留了 39 个？ 可以想成两张报名表。ORA 需要表达变化和校正 P 值，才能判断这位基因原本有没有机会入选。GSEA 需要的是带方向的分数。示例里有一个基因没有校正 P 值，但有分数，所以它能排进榜单。想查具体是哪一行，可以在工作簿查看排除理由。\n\n打开新文件夹里的 enrichment.xlsx，先看 inputs，再用 ora_selection 和 gsea_ranking 回查单个基因。在 ora_terms 中，Response A 命中全部 8 个入选基因。打开 ora.pdf，可以比较它与其他有命中通路的富集倍数。再看 gsea.pdf，Response A 的 NES 为正，Response B 为负。想知道具体是哪些基因，就打开 ora_hits 或 gsea_leading_edge。图会展示选出的已检验条目，显著性标记和校正 P 值以表中记录为准。\nora/ 和 gsea/ 文件夹分别保存各自实际使用的输入、统计表和复跑脚本。要复跑 limma 的 GSEA 示例，可以在 RStudio 的 Terminal／终端里执行下面这行。\nRscript --vanilla limma-run/gsea/replay.R\n\n\n换成自己的差异表达表\n\n导出一次对比的完整结果，把 id_col 改成基因列。保留基因编号的文本形式，有重复或歧义时先核对 ID。\n将 TSV 换成你用的基因集，列名为 term_id 和 gene_id。先核对基因编号的类型和物种是否相同。用 organism、id_type 和 annotation 记下这次用的来源。每次运行用一个新文件夹名，并按基因集调整大小范围。\nORA 默认选表达升高且基因校正 P ≤ 0.05 的基因。需要下调或两种方向时，设置 direction = \"down\" 或 \"both\"。GSEA 的分数要能区分上调和下调，用这次对比的 limma t 或 DESeq2 Wald stat。F 和似然比统计量只表示强弱。\n看控制台打印的背景人数和排名人数。如果手上只有显著基因，或说不清这张表经过哪些筛选，先回到原分析重新导出。如果没有生成图，去条目表看 status，再打开归档里的覆盖和输入明细。\n\n\n\n怎样从上游导出完整表？\n下面用的是已经拟合好的对象。dds 是用 Wald 检验拟合的 DESeq2 数据，fit 是已运行 eBayes() 的 limma 模型。把处理和对照名替换成你自己的比较。limma 的 number = Inf 保留所有行，不会只给你排在前面的十个基因。 DESeq2 指南 · limma 参考手册\n# DESeq2, using fitted dds\nde &lt;- as.data.frame(DESeq2::results(dds, contrast = c(\"condition\", \"treated\", \"control\")))\nwrite.csv(de, \"deseq2-results.csv\")\n\n# limma, using fitted fit\nde &lt;- limma::topTable(fit, coef = \"treated_vs_control\", number = Inf,\n                      sort.by = \"none\", p.value = 1, lfc = 0)\nwrite.csv(de, \"limma-results.csv\")",
+    "crumbs": [
+      "进阶",
+      "输入检查与单细胞"
+    ]
+  },
+  {
     "objectID": "gene-ids.html",
     "href": "gene-ids.html",
     "title": "转换并核对基因标识符",
     "section": "",
-    "text": "简体中文\nEnglish\n同一个基因在不同表里可能写成名字、缩写或数据库编号。比如 TP53 是基因符号，7157 是 NCBI Gene 里这一条人类记录的编号。要连接表达表和通路表，先把两张表的基因列转到同一套编号，并核对是不是同一个物种。\n用 transId() 转换 ID，用 genInfo() 查看基因记录，用 auditId() 对照固定版本的本地参考检查每条映射。混合类型挑战、10x 表达矩阵和查询耗时见 ID 转换评测。",
+    "text": "简体中文\nEnglish\n本页示例默认使用 GitHub 的 v2 分支。各小节会注明其他适用版本。 查看安装方式\n同一个基因在不同表里可能写成名字、缩写或数据库编号。比如 TP53 是基因符号，7157 是 NCBI Gene 里这一条人类记录的编号。要连接表达表和通路表，先把两张表的基因列转到同一套编号，并核对是不是同一个物种。\n用 transId() 转换 ID，用 genInfo() 查看基因记录，用 auditId() 对照固定版本的本地参考检查每条映射。混合类型挑战、10x 表达矩阵和查询耗时见 ID 转换评测。",
     "crumbs": [
       "基础",
       "查基因与转换 ID"
@@ -279,7 +301,7 @@
     "href": "enrichment.html",
     "title": "运行、检查和导出通路富集",
     "section": "",
-    "text": "简体中文\nEnglish\n测了几千个基因，最后拿到一份名单。下一步，你可能想问「和免疫有关的基因是不是特别多？」或者「这些基因是不是大多排在我的榜单前面？」这一页用两个小实验带你分别回答。\n通路或基因集可以先理解为一张成员名单，比如「参与 DNA 复制的基因」。富集分析会把这张名单和你实验中的基因对照。图和表告诉你哪里值得细看，接下来可以点回原来的基因。\n本页示例使用 GitHub 上的 v2 分支。按快速入门装好依赖后，在新的 R 会话中运行 remotes::install_github(\"reedliu/genekitr\", ref = \"v2\", upgrade = \"never\")。\n快速入门 提供一个离线 ORA 示例。用自己的数据时，根据输入选择分析。另见 ORA 与 GSEA 多工具比较，包括统计一致性、已知信号检出、耗时和峰值内存。优化候选复测还比较了暖机及冷会话 ORA、共用参考的批量 ORA、以及同工作单元数的多层 GSEA。\n核对物种与 ID 体系，并记录 geneset 提供的注释版本。ORA 应传入所有参与检验的基因，从 attr(ora, \"enrichment_provenance\") 查看实际有注释的背景。GSEA 排序前检查重复与无法匹配的 ID。 输入诊断与单细胞示例\n挑到一条想细看的通路后，可以查看哪些基因推动了结果，再查独立图谱中的表达证据。",
+    "text": "简体中文\nEnglish\n本页示例默认使用 GitHub 的 v2 分支。各小节会注明其他适用版本。 查看安装方式\n测了几千个基因，最后拿到一份名单。下一步，你可能想问「和免疫有关的基因是不是特别多？」或者「这些基因是不是大多排在我的榜单前面？」这一页用两个小实验带你分别回答。\n通路或基因集可以先理解为一张成员名单，比如「参与 DNA 复制的基因」。富集分析会把这张名单和你实验中的基因对照。图和表告诉你哪里值得细看，接下来可以点回原来的基因。\n已经拿到了 DESeq2 或 limma 的结果？用自己的差异表达 CSV 跑出第一张通路图。\n快速入门 提供一个离线 ORA 示例。用自己的数据时，根据输入选择分析。另见 ORA 与 GSEA 多工具比较，包括统计一致性、已知信号检出、耗时和峰值内存。优化候选复测还比较了暖机及冷会话 ORA、共用参考的批量 ORA、以及同工作单元数的多层 GSEA。\n核对物种与 ID 体系，并记录 geneset 提供的注释版本。ORA 应传入所有参与检验的基因，从 attr(ora, \"enrichment_provenance\") 查看实际有注释的背景。GSEA 排序前检查重复与无法匹配的 ID。 输入诊断与单细胞示例\n挑到一条想细看的通路后，可以查看哪些基因推动了结果，再查独立图谱中的表达证据。",
     "crumbs": [
       "基础",
       "通路富集"
@@ -448,7 +470,7 @@
     "href": "candidate-priority.html",
     "title": "在多个配对肿瘤队列中复核候选基因",
     "section": "",
-    "text": "简体中文\nEnglish\n一项研究里某个基因在肿瘤中升高，换一批人还会升高吗？先把每位患者的肿瘤和非肿瘤组织两两配对，再看不同研究中，差值的方向和能支持它的样本数。\nGEO 面板收录六种组织的 18 项肿瘤与非肿瘤配对研究。第一次查具体基因时，R 会下载并缓存 7.8 MB 的固定版本数据，之后可离线复查。每次选择一种组织，输入人类基因符号或 Entrez ID。可先用 genCohort() 查看可用的研究及配对数量。\n图使用 2026-12-12 版本。每格为原研究估计的差值，星号表示差值非零且研究内 BH 校正 P 小于 0.05。样本量按配对设计报告。每项研究对一条输入最多贡献一次，重复 ID 保留原输入行号。FAKEID 是故意设置的阴性对照。\n先读方向再读排名。INHBA 在三项研究中显著升高，GKN1 在三项研究中显著下降，两者并列第一。UAP1L1 在两项研究中显著升高，另两项均为正值但超出显著阈值。纳入排名要求至少两个同方向的显著结果，而且没有方向相反的显著结果。相同支持数并列。无排名时检查覆盖和方向。研究样本量影响统计功效，也需考虑不同研究可能包含相同患者。",
+    "text": "简体中文\nEnglish\n本页示例默认使用 GitHub 的 v2 分支。各小节会注明其他适用版本。 查看安装方式\n一项研究里某个基因在肿瘤中升高，换一批人还会升高吗？先把每位患者的肿瘤和非肿瘤组织两两配对，再看不同研究中，差值的方向和能支持它的样本数。\nGEO 面板收录六种组织的 18 项肿瘤与非肿瘤配对研究。第一次查具体基因时，R 会下载并缓存 7.8 MB 的固定版本数据，之后可离线复查。每次选择一种组织，输入人类基因符号或 Entrez ID。可先用 genCohort() 查看可用的研究及配对数量。\n图使用 2026-12-12 版本。每格为原研究估计的差值，星号表示差值非零且研究内 BH 校正 P 小于 0.05。样本量按配对设计报告。每项研究对一条输入最多贡献一次，重复 ID 保留原输入行号。FAKEID 是故意设置的阴性对照。\n先读方向再读排名。INHBA 在三项研究中显著升高，GKN1 在三项研究中显著下降，两者并列第一。UAP1L1 在两项研究中显著升高，另两项均为正值但超出显著阈值。纳入排名要求至少两个同方向的显著结果，而且没有方向相反的显著结果。相同支持数并列。无排名时检查覆盖和方向。研究样本量影响统计功效，也需考虑不同研究可能包含相同患者。",
     "crumbs": [
       "进阶",
       "配对队列"
@@ -481,7 +503,7 @@
     "href": "gene-evidence.html",
     "title": "从公开数据查找基因证据",
     "section": "",
-    "text": "简体中文\nEnglish\n手上只有一个基因名也可以开始。比如想知道 TP53 在哪些组织里有表达，可以先看一个图谱；想知道 RNA 多的时候蛋白是不是也多，就找一项同时测了两者的研究。一个图谱是整理好的一批样本测量，图谱之间的样本和单位可能不同。\n从基因出发，可查不同图谱中的表达，检查同一样本的多组学测量，或跨队列复核结果。genContext() 可以直接查询指定图谱，也可接收 genMut()、genProt()、genLink() 或 cellEnrich() 的结果。证据表记录基因、来源、范围和查询状态，明细表保留各测量的原始单位。",
+    "text": "简体中文\nEnglish\n本页示例默认使用 GitHub 的 v2 分支。各小节会注明其他适用版本。 查看安装方式\n手上只有一个基因名也可以开始。比如想知道 TP53 在哪些组织里有表达，可以先看一个图谱；想知道 RNA 多的时候蛋白是不是也多，就找一项同时测了两者的研究。一个图谱是整理好的一批样本测量，图谱之间的样本和单位可能不同。\n从基因出发，可查不同图谱中的表达，检查同一样本的多组学测量，或跨队列复核结果。genContext() 可以直接查询指定图谱，也可接收 genMut()、genProt()、genLink() 或 cellEnrich() 的结果。证据表记录基因、来源、范围和查询状态，明细表保留各测量的原始单位。",
     "crumbs": [
       "进阶",
       "基因证据"
@@ -630,7 +652,7 @@
     "href": "linked-figures.html",
     "title": "把分子证据放在同一张图里",
     "section": "",
-    "text": "简体中文\nEnglish\n\n\n想从结果图里找回基因或样本，可以顺着同一张图从上往下读。先看你要回答的问题，再沿着富集曲线、短线和热图找到相同的那一组数据。每个例子给一张成图和生成它的 R 调用。\nplotPanel() 根据输入选择排版。GSEA 对比图对齐富集曲线、排序命中和核心富集基因的测量。ORA 可以把条目、共享基因和实际分子测量联系起来。表达矩阵、生存结果和蛋白结构也有对应图形。 反应图和方向性火山图\nattr(p, \"plot_data\") 可找回绘图数值和 ID。用 ggplot2::ggsave(\"panel.pdf\", p, width = 183, height = 115, units = \"mm\") 保存可编辑的矢量 PDF，蛋白图可用 125 mm 的高度。 复用已有富集结果的绘图评测\n\n各组的富集方向一致吗？\n使用 compareGSEA() 的结果和带名称的基因标签向量。IFN-β 处理后，Kang 与 HIRIS 的 B 细胞和 CD14 单核细胞均有正 NES。圆点是绝对运行分数最大的点。每组的曲线、命中刻度和核心基因使用同色。校正 P 来自已保存的结果。不同细胞类型的排序长度不同，曲线使用排序百分位。矩阵展示 70 个核心富集基因中的 16 个。70 个基因中，36 个见于四组核心富集结果。基因列顺序与排名轴不同。\np &lt;- plotPanel(fit, term = \"HALLMARK_INTERFERON_ALPHA_RESPONSE\", labels = symbols)\n\n\n\n四组干扰素响应富集，曲线、排名命中和核心基因测量对齐。\n\n\n\n\n哪些基因同时贡献给多个条目？\n输入一组 genORA() 结果和一个以原始 ID 匹配的数值矩阵。气泡面积表示命中数。沿线找到同一组条目共有的基因括号，热图与这些基因对齐。GSE288486 展示禁食小鼠肝脏的 log2 倍数变化。KO 为 Cpt2 敲除，DKO 为 Atf3/Cpt2 双敲。富集输入是 KO 相对野生型的上调基因，注释重叠可带来多个相似条目。\np &lt;- plotPanel(ora, values = log2fc, unit = \"log2 FC\")\n\n\n\nORA 条目、重叠基因以及相应的表达倍数变化。\n\n\n\n\n样本会按处理条件分开吗？\n给完整的标准化表达矩阵及带样本名称的分组向量。HIRIS 示例含五个供体的对照（C）与 IFN-β（I）样本。对基因中心化的 PCA 和 Pearson 相关都用相同的 12,518 个基因。沿样本行读取 PC1 与 PC2 得分，处理差异和供体效应可以同时存在。\np &lt;- plotPanel(log_cpm, group = condition)\n\n\n\n对照与干扰素处理样本的 PCA 与相关矩阵。\n\n\n\nPCA 图上的点是谁？ 每个点是一份样本。算法把成千上万列测量压成两条坐标轴，好让相似的整体表达模式靠得近。右侧的相关图用另一种方式比较样本。两幅图都可以帮你挑出值得回查的样本。\n\n\n\n表达与生存是否相关？\nTCGA LUAD 用批次标准化的 RSEM 表达值。高于中位数的样本进入高表达组，阴影为逐点置信区间，时间轴下为风险人数。501 名患者的连续 Cox 估计以一个标准差为单位。该分析未纳入分期等临床变量。\np &lt;- plotPanel(genSurv(\"MKI67\", study = \"LUAD\"))\n\n\n\nTCGA LUAD 中的 MKI67 表达、生存曲线和风险人数。\n\n\n\n怎么读生存曲线的台阶？ 从横轴选一个随访时间，看两组曲线到那一刻的估计值。再看最下面两组还有多少人处于随访且尚未发生事件。读到右端时人数可能很少，曲线的变化也更难判断。图展示的是这批人的分组关联。\n\n\n\n替换位点落在哪里？\nQ3KQV9 的预测骨架与序列使用同一 pLDDT 色标。变异颜色连接投影位置和 InterPro 区间。A319V 与 P373S 都落在三个 InterPro 区间内，区间表示家族与超家族注释。致病性需要独立的变异证据。\np &lt;- plotPanel(genStructure(\"UAP1L1\"))\n\n\n\nQ3KQV9 的替换位点、预测结构置信度和家族注释。",
+    "text": "简体中文\nEnglish\n\n\n本页示例默认使用 GitHub 的 v2 分支。各小节会注明其他适用版本。 查看安装方式\n想从结果图里找回基因或样本，可以顺着同一张图从上往下读。先看你要回答的问题，再沿着富集曲线、短线和热图找到相同的那一组数据。每个例子给一张成图和生成它的 R 调用。\nplotPanel() 根据输入选择排版。GSEA 对比图对齐富集曲线、排序命中和核心富集基因的测量。ORA 可以把条目、共享基因和实际分子测量联系起来。表达矩阵、生存结果和蛋白结构也有对应图形。 反应图和方向性火山图\nattr(p, \"plot_data\") 可找回绘图数值和 ID。用 ggplot2::ggsave(\"panel.pdf\", p, width = 183, height = 115, units = \"mm\") 保存可编辑的矢量 PDF，蛋白图可用 125 mm 的高度。 复用已有富集结果的绘图评测\n\n各组的富集方向一致吗？\n使用 compareGSEA() 的结果和带名称的基因标签向量。IFN-β 处理后，Kang 与 HIRIS 的 B 细胞和 CD14 单核细胞均有正 NES。圆点是绝对运行分数最大的点。每组的曲线、命中刻度和核心基因使用同色。校正 P 来自已保存的结果。不同细胞类型的排序长度不同，曲线使用排序百分位。矩阵展示 70 个核心富集基因中的 16 个。70 个基因中，36 个见于四组核心富集结果。基因列顺序与排名轴不同。\np &lt;- plotPanel(fit, term = \"HALLMARK_INTERFERON_ALPHA_RESPONSE\", labels = symbols)\n\n\n\n四组干扰素响应富集，曲线、排名命中和核心基因测量对齐。\n\n\n\n\n哪些基因同时贡献给多个条目？\n输入一组 genORA() 结果和一个以原始 ID 匹配的数值矩阵。气泡面积表示命中数。沿线找到同一组条目共有的基因括号，热图与这些基因对齐。GSE288486 展示禁食小鼠肝脏的 log2 倍数变化。KO 为 Cpt2 敲除，DKO 为 Atf3/Cpt2 双敲。富集输入是 KO 相对野生型的上调基因，注释重叠可带来多个相似条目。\np &lt;- plotPanel(ora, values = log2fc, unit = \"log2 FC\")\n\n\n\nORA 条目、重叠基因以及相应的表达倍数变化。\n\n\n\n\n样本会按处理条件分开吗？\n给完整的标准化表达矩阵及带样本名称的分组向量。HIRIS 示例含五个供体的对照（C）与 IFN-β（I）样本。对基因中心化的 PCA 和 Pearson 相关都用相同的 12,518 个基因。沿样本行读取 PC1 与 PC2 得分，处理差异和供体效应可以同时存在。\np &lt;- plotPanel(log_cpm, group = condition)\n\n\n\n对照与干扰素处理样本的 PCA 与相关矩阵。\n\n\n\nPCA 图上的点是谁？ 每个点是一份样本。算法把成千上万列测量压成两条坐标轴，好让相似的整体表达模式靠得近。右侧的相关图用另一种方式比较样本。两幅图都可以帮你挑出值得回查的样本。\n\n\n\n表达与生存是否相关？\nTCGA LUAD 用批次标准化的 RSEM 表达值。高于中位数的样本进入高表达组，阴影为逐点置信区间，时间轴下为风险人数。501 名患者的连续 Cox 估计以一个标准差为单位。该分析未纳入分期等临床变量。\np &lt;- plotPanel(genSurv(\"MKI67\", study = \"LUAD\"))\n\n\n\nTCGA LUAD 中的 MKI67 表达、生存曲线和风险人数。\n\n\n\n怎么读生存曲线的台阶？ 从横轴选一个随访时间，看两组曲线到那一刻的估计值。再看最下面两组还有多少人处于随访且尚未发生事件。读到右端时人数可能很少，曲线的变化也更难判断。图展示的是这批人的分组关联。\n\n\n\n替换位点落在哪里？\nQ3KQV9 的预测骨架与序列使用同一 pLDDT 色标。变异颜色连接投影位置和 InterPro 区间。A319V 与 P373S 都落在三个 InterPro 区间内，区间表示家族与超家族注释。致病性需要独立的变异证据。\np &lt;- plotPanel(genStructure(\"UAP1L1\"))\n\n\n\nQ3KQV9 的替换位点、预测结构置信度和家族注释。",
     "crumbs": [
       "进阶",
       "联动图表"
@@ -641,7 +663,7 @@
     "href": "pathway-scores.html",
     "title": "逐样本计算通路评分",
     "section": "",
-    "text": "简体中文\nEnglish\n假设有十管样本，你想知道哪几管的免疫相关基因整体更活跃。把每条通路的多个基因合成每管一个分数，就可以画成一张热图。这里的结果是「每个样本一个数」，适合做同一研究里的样本对照。\npathwayScore() 将特征 × 样本矩阵转换为通路 × 样本矩阵。它适用于比较样本间的通路表达模式。要检验通路评分与处理或疾病相关，需再按实验设计分析这些分数。",
+    "text": "简体中文\nEnglish\n本页示例默认使用 GitHub 的 v2 分支。各小节会注明其他适用版本。 查看安装方式\n假设有十管样本，你想知道哪几管的免疫相关基因整体更活跃。把每条通路的多个基因合成每管一个分数，就可以画成一张热图。这里的结果是「每个样本一个数」，适合做同一研究里的样本对照。\npathwayScore() 将特征 × 样本矩阵转换为通路 × 样本矩阵。它适用于比较样本间的通路表达模式。要检验通路评分与处理或疾病相关，需再按实验设计分析这些分数。",
     "crumbs": [
       "进阶",
       "通路评分"
@@ -685,7 +707,7 @@
     "href": "reference.html",
     "title": "功能地图与函数参考",
     "section": "",
-    "text": "简体中文\nEnglish\n第一次查 R 帮助时，先看函数名下面的用法，找自己手头能提供的输入。再看 Arguments（每个参数填什么）、Value（会返回什么）和 Examples（可试的调用）。在 R 控制台输入 ?genekitr::genORA 也能打开相应帮助。\n想用 Genekitr 做一件事，可以先在下面按任务找入口。函数链接带你查看 2.0.0 的英文参数、返回值和示例。已经知道函数名，可以直接按首字母查找。",
+    "text": "简体中文\nEnglish\n此页函数签名对应 GitHub 上的 v2 分支。 查看安装方式\n第一次查 R 帮助时，先看函数名下面的用法，找自己手头能提供的输入。再看 Arguments（每个参数填什么）、Value（会返回什么）和 Examples（可试的调用）。在 R 控制台输入 ?genekitr::genORA 也能打开相应帮助。\n想用 Genekitr 做一件事，可以先在下面按任务找入口。函数链接带你查看 2.0.0 的英文参数、返回值和示例。已经知道函数名，可以直接按首字母查找。",
     "crumbs": [
       "功能地图与函数参考"
     ]
@@ -1665,7 +1687,7 @@
     "href": "variants.html",
     "title": "查看变异与蛋白结构证据",
     "section": "",
-    "text": "简体中文\nEnglish\n看到 A319V 这样的写法，可以先读成第 319 位从 A 变为 V。数字是蛋白序列的位置，A 和 V 是两种氨基酸的缩写。这页带你先找对蛋白，再看看变异在模型上的位置，并追到提供这条记录的数据库。\n示例用公开数据库，观察结果已于 2026-12-15 核查，数据版本更新后可能变化。",
+    "text": "简体中文\nEnglish\n本页示例默认使用 GitHub 的 v2 分支。各小节会注明其他适用版本。 查看安装方式\n看到 A319V 这样的写法，可以先读成第 319 位从 A 变为 V。数字是蛋白序列的位置，A 和 V 是两种氨基酸的缩写。这页带你先找对蛋白，再看看变异在模型上的位置，并追到提供这条记录的数据库。\n示例用公开数据库，观察结果已于 2026-12-15 核查，数据版本更新后可能变化。",
     "crumbs": [
       "进阶",
       "变异与蛋白结构"

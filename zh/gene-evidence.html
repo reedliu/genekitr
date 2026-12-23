@@ -506,6 +506,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   link.addEventListener('click', keepSection);
 })();
 </script>
+<p>本页示例默认使用 GitHub 的 <code>v2</code> 分支。各小节会注明其他适用版本。 <a href="./quick-start.html#choose-a-build">查看安装方式</a></p>
 <p>手上只有一个基因名也可以开始。比如想知道 TP53 在哪些组织里有表达，可以先看一个图谱；想知道 RNA 多的时候蛋白是不是也多，就找一项同时测了两者的研究。一个图谱是整理好的一批样本测量，图谱之间的样本和单位可能不同。</p>
 <p>从基因出发，可查不同图谱中的表达，检查同一样本的多组学测量，或跨队列复核结果。<code>genContext()</code> 可以直接查询指定图谱，也可接收 <code>genMut()</code>、<code>genProt()</code>、<code>genLink()</code> 或 <code>cellEnrich()</code> 的结果。证据表记录基因、来源、范围和查询状态，明细表保留各测量的原始单位。</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(genekitr)</span>

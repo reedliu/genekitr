@@ -506,9 +506,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   link.addEventListener('click', keepSection);
 })();
 </script>
+<p>本页示例默认使用 GitHub 的 <code>v2</code> 分支。各小节会注明其他适用版本。 <a href="./quick-start.html#choose-a-build">查看安装方式</a></p>
 <p>测了几千个基因，最后拿到一份名单。下一步，你可能想问「和免疫有关的基因是不是特别多？」或者「这些基因是不是大多排在我的榜单前面？」这一页用两个小实验带你分别回答。</p>
 <p><strong>通路或基因集</strong>可以先理解为一张成员名单，比如「参与 DNA 复制的基因」。富集分析会把这张名单和你实验中的基因对照。图和表告诉你哪里值得细看，接下来可以点回原来的基因。</p>
-<p>本页示例使用 GitHub 上的 <code>v2</code> 分支。按<a href="./quick-start.html#quick-start">快速入门</a>装好依赖后，在新的 R 会话中运行 <code>remotes::install_github("reedliu/genekitr", ref = "v2", upgrade = "never")</code>。</p>
+<p>已经拿到了 DESeq2 或 limma 的结果？<a href="./input-diagnostics.html#from-a-deseq2-or-limma-csv-to-a-pathway-plot">用自己的差异表达 CSV 跑出第一张通路图</a>。</p>
 <p><a href="./quick-start.html#quick-start">快速入门</a> 提供一个离线 ORA 示例。用自己的数据时，根据输入选择分析。另见 <a href="./benchmarks.html#compare-ora-and-gsea-tools">ORA 与 GSEA 多工具比较</a>，包括统计一致性、已知信号检出、耗时和峰值内存。<a href="./benchmarks.html#updated-enrichment-performance">优化候选复测</a>还比较了暖机及冷会话 ORA、共用参考的批量 ORA、以及同工作单元数的多层 GSEA。</p>
 <table class="caption-top table">
 <colgroup>

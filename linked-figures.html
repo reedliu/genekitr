@@ -493,6 +493,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   link.addEventListener('click', keepSection);
 })();
 </script>
+<p>Use the GitHub <code>v2</code> branch for this page unless a section specifies another build. <a href="./quick-start.html#choose-a-build">Choose an installation</a></p>
 <p>To get from a result to the genes or samples behind it, read along one linked figure. Pick the question, then follow the curve, small hit marks and heatmap to the corresponding measurements. Each example shows the finished figure and the R call that builds it.</p>
 <p><code>plotPanel()</code> selects a layout from the result you supply. A GSEA comparison aligns the enrichment curves, ranked hits, and leading-edge measurements. An ORA result can link terms to the genes they share and the molecular values you measured. Expression matrices, survival results, and protein structures each have a layout that keeps related readouts aligned. For pathway reactions and directional volcano panels, see <a href="./pathway-figures.html">pathway figures</a>.</p>
 <p>Inspect <code>attr(p, "plot_data")</code> to recover the plotted values and IDs. Save an editable vector PDF with <code>ggplot2::ggsave("panel.pdf", p, width = 183, height = 115, units = "mm")</code>. Use a height of 125 mm for protein figures.</p>

@@ -450,6 +450,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#trace-mixed-ids-through-ora" id="toc-trace-mixed-ids-through-ora" class="nav-link" data-scroll-target="#trace-mixed-ids-through-ora">Trace mixed IDs through ORA</a></li>
   <li><a href="#from-a-single-cell-de-table-to-pathway-evidence" id="toc-from-a-single-cell-de-table-to-pathway-evidence" class="nav-link" data-scroll-target="#from-a-single-cell-de-table-to-pathway-evidence">From a single-cell DE table to pathway evidence</a></li>
   <li><a href="#compare-gsea-plots-across-groups" id="toc-compare-gsea-plots-across-groups" class="nav-link" data-scroll-target="#compare-gsea-plots-across-groups">Compare GSEA plots across groups</a></li>
+  <li><a href="#from-a-deseq2-or-limma-csv-to-a-pathway-plot" id="toc-from-a-deseq2-or-limma-csv-to-a-pathway-plot" class="nav-link" data-scroll-target="#from-a-deseq2-or-limma-csv-to-a-pathway-plot">From a DESeq2 or limma CSV to a pathway plot</a></li>
   </ul>
 </nav>
     </div>
@@ -504,8 +505,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   link.addEventListener('click', keepSection);
 })();
 </script>
+<p>Use the GitHub <code>v2</code> branch for this page unless a section specifies another build. <a href="./quick-start.html#choose-a-build">Choose an installation</a></p>
 <p>An empty table or a shorter gene list than expected is a reason to check the input. Count how many genes you handed over, how many matched the pathway collection, and how many pathways still have enough measured members to test.</p>
-<p>These examples use Genekitr 2.0.</p>
+<p>Have a CSV from differential expression? <a href="#from-a-deseq2-or-limma-csv-to-a-pathway-plot">Run ORA and GSEA on one DESeq2 or limma comparison</a>.</p>
 <p>checkEnrich() is an opt-in diagnostic API. It does not run ORA/GSEA, perform ID conversion, sort ranks, discard input rows, or change the existing analysis functions. It runs offline.</p>
 <section id="gsea" class="level2">
 <h2 class="anchored" data-anchor-id="gsea">GSEA</h2>
@@ -620,8 +622,124 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>edge <span class="ot">&lt;-</span> <span class="fu">plotGSEACompare</span>(fit, <span class="at">terms =</span> term, <span class="at">type =</span> <span class="st">"leading_edge"</span>)</span>
 <span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>ggplot2<span class="sc">::</span><span class="fu">ggsave</span>(<span class="st">"gsea-comparison.pdf"</span>, p, <span class="at">width =</span> <span class="dv">180</span>, <span class="at">height =</span> <span class="dv">90</span>, <span class="at">units =</span> <span class="st">"mm"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Use <code>p$data</code> to recover the NES, adjusted P value and test status for each cell. Choose gene IDs with <code>genes</code> to show the same set across comparisons.</p>
+</section>
+<section id="from-a-deseq2-or-limma-csv-to-a-pathway-plot" class="level2">
+<h2 class="anchored" data-anchor-id="from-a-deseq2-or-limma-csv-to-a-pathway-plot">From a DESeq2 or limma CSV to a pathway plot</h2>
+<p>Start with the complete result for <strong>one comparison</strong>, including genes that did not pass your reporting cutoff. You need a gene ID column, a measure of how much expression changed, an adjusted P value, and a signed ranking statistic. The example works offline on the GitHub <code>v2.0.0</code> tag and the <code>v2</code> branch.</p>
+<section id="download-the-files" class="level3">
+<h3 class="anchored" data-anchor-id="download-the-files">Download the files</h3>
+<p>Save the <a href="assets/guides/de-table-enrichment.R">R template</a>, the <a href="assets/guides/de-example-sets.tsv">demo gene sets</a>, and either the <a href="assets/guides/deseq2-example.csv">DESeq2-style CSV</a> or the <a href="assets/guides/limma-example.csv">limma-style CSV</a> in the same folder. The files contain synthetic data with the same values under two layouts. In the R console, check that <code>file.exists("de-table-enrichment.R")</code> returns <code>TRUE</code>.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Export</th>
+<th>Gene IDs</th>
+<th>Expression change</th>
+<th>Gene adjusted P</th>
+<th>Ranking score</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>DESeq2</td>
+<td>First column, often an unnamed column saved from row names</td>
+<td><code>log2FoldChange</code></td>
+<td><code>padj</code></td>
+<td><code>stat</code> from the signed Wald test</td>
+</tr>
+<tr class="even">
+<td>limma</td>
+<td>First column, or a named gene ID column</td>
+<td><code>logFC</code></td>
+<td><code>adj.P.Val</code></td>
+<td>Moderated <code>t</code> from one comparison</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="run-your-format" class="level3">
+<h3 class="anchored" data-anchor-id="run-your-format">Run your format</h3>
+<p>Pick one of the two calls below. Run the <code>source()</code> line first. The last two settings describe this teaching input and let the small pathway sets enter testing.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"de-table-enrichment.R"</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co"># DESeq2 CSV with gene IDs in the first column</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="fu">run_de_enrichment</span>(<span class="st">"deseq2-example.csv"</span>, <span class="st">"de-example-sets.tsv"</span>, <span class="st">"deseq2-run"</span>,</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>                  <span class="at">format =</span> <span class="st">"deseq2"</span>, <span class="at">scope =</span> <span class="st">"all_tested"</span>, <span class="at">id_col =</span> <span class="dv">1</span>L,</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>                  <span class="at">contrast =</span> <span class="st">"treated_vs_control"</span>, <span class="at">organism =</span> <span class="st">"synthetic"</span>,</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>                  <span class="at">id_type =</span> <span class="st">"example labels"</span>, <span class="at">min_size =</span> <span class="dv">5</span>L)</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="co"># limma CSV with a gene_id column</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="fu">run_de_enrichment</span>(<span class="st">"limma-example.csv"</span>, <span class="st">"de-example-sets.tsv"</span>, <span class="st">"limma-run"</span>,</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>                  <span class="at">format =</span> <span class="st">"limma"</span>, <span class="at">scope =</span> <span class="st">"all_tested"</span>, <span class="at">id_col =</span> <span class="st">"gene_id"</span>,</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>                  <span class="at">contrast =</span> <span class="st">"treated_vs_control"</span>, <span class="at">organism =</span> <span class="st">"synthetic"</span>,</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>                  <span class="at">id_type =</span> <span class="st">"example labels"</span>, <span class="at">min_size =</span> <span class="dv">5</span>L)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="read-the-results-and-save-your-work" class="level3">
+<h3 class="anchored" data-anchor-id="read-the-results-and-save-your-work">Read the results and save your work</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Input rows</th>
+<th style="text-align: right;">ORA background</th>
+<th style="text-align: right;">Selected genes</th>
+<th style="text-align: right;">GSEA ranking</th>
+<th style="text-align: right;">Tested pathways in each run</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">38</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">39</td>
+<td style="text-align: right;">3</td>
+</tr>
+</tbody>
+</table>
+<blockquote class="blockquote">
+<p><strong>Why did ORA keep 38 genes and GSEA keep 39?</strong> Imagine two forms with different required fields. ORA uses the adjusted P value and the expression change to decide whether a gene could join the shortlist. GSEA needs a signed score. One gene in the example has a score but no adjusted P value, so it can take a place in the ranking. The workbook records which rows were kept and why.</p>
+</blockquote>
+<p>Open <code>enrichment.xlsx</code> in the new folder. Start with <code>inputs</code>, then use <code>ora_selection</code> and <code>gsea_ranking</code> to trace individual genes. In <code>ora_terms</code>, <strong>Response A</strong> has all eight hits. Open <code>ora.pdf</code> to compare its fold enrichment with other hit pathways. In <code>gsea.pdf</code>, Response A has positive NES and <strong>Response B</strong> has negative NES. To identify the genes that contributed, open <code>ora_hits</code> or <code>gsea_leading_edge</code>. Both plots show tested results without applying a significance filter to the displayed rows. Use the result tables to read adjusted P values and significance flags.</p>
+<p>The <code>ora/</code> and <code>gsea/</code> folders contain the input used by each test, result tables and a replay script. To verify the limma GSEA example, run this command in the Terminal tab.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode sh code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">--vanilla</span> limma-run/gsea/replay.R</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="replace-the-example-with-your-own-table" class="level3">
+<h3 class="anchored" data-anchor-id="replace-the-example-with-your-own-table">Replace the example with your own table</h3>
+<ol type="1">
+<li>Use the complete export from one contrast and set <code>id_col</code> to the gene column. Keep gene IDs as text. Learn how to <a href="./gene-ids.html#audit-against-a-local-reference">resolve duplicate or ambiguous IDs</a> before testing.</li>
+<li>Replace the TSV with two columns, <code>term_id</code> and <code>gene_id</code>, of matching species and ID type. Set <code>organism</code>, <code>id_type</code> and <code>annotation</code> to describe those inputs. Rename the output folder and use a pathway size range appropriate for your collection.</li>
+<li>The example selects upregulated genes with gene adjusted P ≤ 0.05 for ORA. Change <code>direction</code> to <code>"down"</code> or <code>"both"</code> if appropriate. GSEA ranks the eligible genes with a signed score from one contrast. For limma, use that contrast’s <code>t</code> column. For DESeq2, use the signed Wald <code>stat</code>. An F or likelihood-ratio statistic alone gives strength without direction.</li>
+<li>Compare the printed input counts with what you expected. If you exported only significant rows or cannot confirm the table’s scope, go back to the original results. If a plot is absent, check <code>status</code> in the terms sheet and the coverage and input files in the replay folder.</li>
+</ol>
+</section>
+<section id="export-the-complete-table" class="level3">
+<h3 class="anchored" data-anchor-id="export-the-complete-table">Export the complete table</h3>
+<p>These examples start with fitted models. Here <code>dds</code> was fitted with DESeq2’s Wald test, and <code>fit</code> is a limma model processed by <code>eBayes()</code>. Replace the example contrast names with yours. In limma, <code>number = Inf</code> requests all rows instead of the default top ten. <a href="https://bioconductor.org/packages/release/bioc/vignettes/DESeq2/inst/doc/DESeq2.html">DESeq2 guide</a> · <a href="https://bioconductor.org/packages/release/bioc/manuals/limma/man/limma.pdf">limma manual</a></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># DESeq2, using fitted dds</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>de <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(DESeq2<span class="sc">::</span><span class="fu">results</span>(dds, <span class="at">contrast =</span> <span class="fu">c</span>(<span class="st">"condition"</span>, <span class="st">"treated"</span>, <span class="st">"control"</span>)))</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">write.csv</span>(de, <span class="st">"deseq2-results.csv"</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="co"># limma, using fitted fit</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>de <span class="ot">&lt;-</span> limma<span class="sc">::</span><span class="fu">topTable</span>(fit, <span class="at">coef =</span> <span class="st">"treated_vs_control"</span>, <span class="at">number =</span> <span class="cn">Inf</span>,</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>                      <span class="at">sort.by =</span> <span class="st">"none"</span>, <span class="at">p.value =</span> <span class="dv">1</span>, <span class="at">lfc =</span> <span class="dv">0</span>)</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="fu">write.csv</span>(de, <span class="st">"limma-results.csv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 
 
+</section>
 </section>
 
 </main> <!-- /main -->

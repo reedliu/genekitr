@@ -501,6 +501,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   link.addEventListener('click', keepSection);
 })();
 </script>
+<p>本页示例默认使用 GitHub 的 <code>v2</code> 分支。各小节会注明其他适用版本。 <a href="./quick-start.html#choose-a-build">查看安装方式</a></p>
 <p>假设有十管样本，你想知道哪几管的免疫相关基因整体更活跃。把每条通路的多个基因合成每管一个分数，就可以画成一张热图。这里的结果是「每个样本一个数」，适合做同一研究里的样本对照。</p>
 <p><code>pathwayScore()</code> 将特征 × 样本矩阵转换为通路 × 样本矩阵。它适用于比较样本间的通路表达模式。要检验通路评分与处理或疾病相关，需再按实验设计分析这些分数。</p>
 <section id="score-pathways-and-check-coverage" class="level2">

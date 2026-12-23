@@ -450,6 +450,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#trace-mixed-ids-through-ora" id="toc-trace-mixed-ids-through-ora" class="nav-link" data-scroll-target="#trace-mixed-ids-through-ora">跟踪混合 ID 如何进入 ORA</a></li>
   <li><a href="#from-a-single-cell-de-table-to-pathway-evidence" id="toc-from-a-single-cell-de-table-to-pathway-evidence" class="nav-link" data-scroll-target="#from-a-single-cell-de-table-to-pathway-evidence">从单细胞差异表追到通路证据</a></li>
   <li><a href="#compare-gsea-plots-across-groups" id="toc-compare-gsea-plots-across-groups" class="nav-link" data-scroll-target="#compare-gsea-plots-across-groups">比较分组 GSEA 图</a></li>
+  <li><a href="#from-a-deseq2-or-limma-csv-to-a-pathway-plot" id="toc-from-a-deseq2-or-limma-csv-to-a-pathway-plot" class="nav-link" data-scroll-target="#from-a-deseq2-or-limma-csv-to-a-pathway-plot">从 DESeq2 或 limma 的 CSV 画出第一张通路图</a></li>
   </ul>
 </nav>
     </div>
@@ -504,8 +505,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   link.addEventListener('click', keepSection);
 })();
 </script>
+<p>本页示例默认使用 GitHub 的 <code>v2</code> 分支。各小节会注明其他适用版本。 <a href="./quick-start.html#choose-a-build">查看安装方式</a></p>
 <p>结果空空的，或者基因名单比想象中短？先跑这一页的输入检查。把它当成出发前数人数：你交给函数多少个基因，多少个能对上通路库，最后有几条通路还够大、能接受检验。</p>
 <p><code>checkEnrich()</code> 是可离线运行的输入检查。它报告准备问题与覆盖度。排序、转换 ID 和运行检验由后续分析显式完成，原始输入行保存在审计结果中。</p>
+<p>已经有差异表达 CSV？可以<a href="#from-a-deseq2-or-limma-csv-to-a-pathway-plot">从 DESeq2 或 limma 的表直接做到通路图</a>。</p>
 <section id="gsea" class="level2">
 <h2 class="anchored" data-anchor-id="gsea">GSEA 输入</h2>
 <p>如果你拿到的是一张差异表达表，先找基因 ID 和一列有正有负的分数。排序结果的名字要是基因 ID，数值才是分数。这样的对象在 R 里叫做「有名字的向量」。</p>
@@ -613,8 +616,117 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>edge <span class="ot">&lt;-</span> <span class="fu">plotGSEACompare</span>(fit, <span class="at">terms =</span> term, <span class="at">type =</span> <span class="st">"leading_edge"</span>)</span>
 <span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>ggplot2<span class="sc">::</span><span class="fu">ggsave</span>(<span class="st">"gsea-comparison.pdf"</span>, p, <span class="at">width =</span> <span class="dv">180</span>, <span class="at">height =</span> <span class="dv">90</span>, <span class="at">units =</span> <span class="st">"mm"</span>)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>p$data</code> 可以查看每格对应的 NES、校正 P 值和检验状态。需要跨组显示同一批基因时，用 <code>genes</code> 指定 ID。</p>
+</section>
+<section id="from-a-deseq2-or-limma-csv-to-a-pathway-plot" class="level2">
+<h2 class="anchored" data-anchor-id="from-a-deseq2-or-limma-csv-to-a-pathway-plot">从 DESeq2 或 limma 的 CSV 画出第一张通路图</h2>
+<p>准备<strong>一次比较</strong>的完整差异表达表，保留没达到显著阈值的基因。我们会用到基因编号、表达变化、校正 P 值和一列带正负方向的排序分数。下面的例子在 GitHub 的 <code>v2.0.0</code> 标签和 <code>v2</code> 分支上都可以离线运行。</p>
+<section id="download-the-files" class="level3">
+<h3 class="anchored" data-anchor-id="download-the-files">下载所需文件</h3>
+<p>把 <a href="assets/guides/de-table-enrichment.R">R 模板</a>、<a href="assets/guides/de-example-sets.tsv">示例基因集</a> 和 <a href="assets/guides/deseq2-example.csv">DESeq2 格式 CSV</a> 或 <a href="assets/guides/limma-example.csv">limma 格式 CSV</a> 下载到同一个文件夹。两份 CSV 用同一组模拟数字，只换了列名。先在 R 控制台输入 <code>file.exists("de-table-enrichment.R")</code>，返回 <code>TRUE</code> 就能找到脚本。</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>表来自哪里</th>
+<th>基因编号</th>
+<th>表达变化</th>
+<th>基因校正 P 值</th>
+<th>排序分数</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>DESeq2</td>
+<td>第一列，可能是保存 R 行名时写出的空表头</td>
+<td><code>log2FoldChange</code></td>
+<td><code>padj</code></td>
+<td>带方向的 Wald <code>stat</code></td>
+</tr>
+<tr class="even">
+<td>limma</td>
+<td>第一列或你指定的基因列</td>
+<td><code>logFC</code></td>
+<td><code>adj.P.Val</code></td>
+<td>单次对比的 moderated <code>t</code></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="run-your-format" class="level3">
+<h3 class="anchored" data-anchor-id="run-your-format">按表的格式运行</h3>
+<p>先运行 <code>source()</code> 那一行，再按表格格式选一段运行。示例把通路的最小成员数设为 5，让小基因集也可以进来比较。</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"de-table-enrichment.R"</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co"># DESeq2 CSV with gene IDs in the first column</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="fu">run_de_enrichment</span>(<span class="st">"deseq2-example.csv"</span>, <span class="st">"de-example-sets.tsv"</span>, <span class="st">"deseq2-run"</span>,</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>                  <span class="at">format =</span> <span class="st">"deseq2"</span>, <span class="at">scope =</span> <span class="st">"all_tested"</span>, <span class="at">id_col =</span> <span class="dv">1</span>L,</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>                  <span class="at">contrast =</span> <span class="st">"treated_vs_control"</span>, <span class="at">organism =</span> <span class="st">"synthetic"</span>,</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>                  <span class="at">id_type =</span> <span class="st">"example labels"</span>, <span class="at">min_size =</span> <span class="dv">5</span>L)</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="co"># limma CSV with a gene_id column</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="fu">run_de_enrichment</span>(<span class="st">"limma-example.csv"</span>, <span class="st">"de-example-sets.tsv"</span>, <span class="st">"limma-run"</span>,</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>                  <span class="at">format =</span> <span class="st">"limma"</span>, <span class="at">scope =</span> <span class="st">"all_tested"</span>, <span class="at">id_col =</span> <span class="st">"gene_id"</span>,</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>                  <span class="at">contrast =</span> <span class="st">"treated_vs_control"</span>, <span class="at">organism =</span> <span class="st">"synthetic"</span>,</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>                  <span class="at">id_type =</span> <span class="st">"example labels"</span>, <span class="at">min_size =</span> <span class="dv">5</span>L)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="read-the-results-and-save-your-work" class="level3">
+<h3 class="anchored" data-anchor-id="read-the-results-and-save-your-work">看表、看图并保存</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: right;">输入行数</th>
+<th style="text-align: right;">ORA 背景基因</th>
+<th style="text-align: right;">入选基因</th>
+<th style="text-align: right;">GSEA 排名基因</th>
+<th style="text-align: right;">每次检验的通路</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">38</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">39</td>
+<td style="text-align: right;">3</td>
+</tr>
+</tbody>
+</table>
+<blockquote class="blockquote">
+<p><strong>怎么 ORA 留了 38 个基因，GSEA 留了 39 个？</strong> 可以想成两张报名表。ORA 需要表达变化和校正 P 值，才能判断这位基因原本有没有机会入选。GSEA 需要的是带方向的分数。示例里有一个基因没有校正 P 值，但有分数，所以它能排进榜单。想查具体是哪一行，可以在工作簿查看排除理由。</p>
+</blockquote>
+<p>打开新文件夹里的 <code>enrichment.xlsx</code>，先看 <code>inputs</code>，再用 <code>ora_selection</code> 和 <code>gsea_ranking</code> 回查单个基因。在 <code>ora_terms</code> 中，<strong>Response A</strong> 命中全部 8 个入选基因。打开 <code>ora.pdf</code>，可以比较它与其他有命中通路的富集倍数。再看 <code>gsea.pdf</code>，Response A 的 NES 为正，<strong>Response B</strong> 为负。想知道具体是哪些基因，就打开 <code>ora_hits</code> 或 <code>gsea_leading_edge</code>。图会展示选出的已检验条目，显著性标记和校正 P 值以表中记录为准。</p>
+<p><code>ora/</code> 和 <code>gsea/</code> 文件夹分别保存各自实际使用的输入、统计表和复跑脚本。要复跑 limma 的 GSEA 示例，可以在 RStudio 的 Terminal／终端里执行下面这行。</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode sh code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">--vanilla</span> limma-run/gsea/replay.R</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="replace-the-example-with-your-own-table" class="level3">
+<h3 class="anchored" data-anchor-id="replace-the-example-with-your-own-table">换成自己的差异表达表</h3>
+<ol type="1">
+<li>导出一次对比的完整结果，把 <code>id_col</code> 改成基因列。保留基因编号的文本形式，有重复或歧义时先<a href="./gene-ids.html#audit-against-a-local-reference">核对 ID</a>。</li>
+<li>将 TSV 换成你用的基因集，列名为 <code>term_id</code> 和 <code>gene_id</code>。先核对基因编号的类型和物种是否相同。用 <code>organism</code>、<code>id_type</code> 和 <code>annotation</code> 记下这次用的来源。每次运行用一个新文件夹名，并按基因集调整大小范围。</li>
+<li>ORA 默认选表达升高且基因校正 P ≤ 0.05 的基因。需要下调或两种方向时，设置 <code>direction = "down"</code> 或 <code>"both"</code>。GSEA 的分数要能区分上调和下调，用这次对比的 limma <code>t</code> 或 DESeq2 Wald <code>stat</code>。F 和似然比统计量只表示强弱。</li>
+<li>看控制台打印的背景人数和排名人数。如果手上只有显著基因，或说不清这张表经过哪些筛选，先回到原分析重新导出。如果没有生成图，去条目表看 <code>status</code>，再打开归档里的覆盖和输入明细。</li>
+</ol>
+</section>
+<section id="export-the-complete-table" class="level3">
+<h3 class="anchored" data-anchor-id="export-the-complete-table">怎样从上游导出完整表？</h3>
+<p>下面用的是已经拟合好的对象。<code>dds</code> 是用 Wald 检验拟合的 DESeq2 数据，<code>fit</code> 是已运行 <code>eBayes()</code> 的 limma 模型。把处理和对照名替换成你自己的比较。limma 的 <code>number = Inf</code> 保留所有行，不会只给你排在前面的十个基因。 <a href="https://bioconductor.org/packages/release/bioc/vignettes/DESeq2/inst/doc/DESeq2.html">DESeq2 指南</a> · <a href="https://bioconductor.org/packages/release/bioc/manuals/limma/man/limma.pdf">limma 参考手册</a></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># DESeq2, using fitted dds</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>de <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(DESeq2<span class="sc">::</span><span class="fu">results</span>(dds, <span class="at">contrast =</span> <span class="fu">c</span>(<span class="st">"condition"</span>, <span class="st">"treated"</span>, <span class="st">"control"</span>)))</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">write.csv</span>(de, <span class="st">"deseq2-results.csv"</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="co"># limma, using fitted fit</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>de <span class="ot">&lt;-</span> limma<span class="sc">::</span><span class="fu">topTable</span>(fit, <span class="at">coef =</span> <span class="st">"treated_vs_control"</span>, <span class="at">number =</span> <span class="cn">Inf</span>,</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>                      <span class="at">sort.by =</span> <span class="st">"none"</span>, <span class="at">p.value =</span> <span class="dv">1</span>, <span class="at">lfc =</span> <span class="dv">0</span>)</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="fu">write.csv</span>(de, <span class="st">"limma-results.csv"</span>)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
 
 
+</section>
 </section>
 
 </main> <!-- /main -->
