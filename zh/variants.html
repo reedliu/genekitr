@@ -504,6 +504,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   link.addEventListener('click', keepSection);
 })();
 </script>
+<p>看到 <code>A319V</code> 这样的写法，可以先读成第 319 位从 A 变为 V。数字是蛋白序列的位置，A 和 V 是两种氨基酸的缩写。这页带你先找对蛋白，再看看变异在模型上的位置，并追到提供这条记录的数据库。</p>
 <p>示例用公开数据库，观察结果已于 2026-12-15 核查，数据版本更新后可能变化。</p>
 <table class="caption-top table">
 <colgroup>
@@ -564,6 +565,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <figcaption>UAP1L1 的结构置信度与功能位点注释。</figcaption>
 </figure>
 </div>
+<blockquote class="blockquote">
+<p><strong>模型上的深浅和临床证据要分别读。</strong> 结构置信度说的是模型对某个位置的预测把握。变异相关的研究证据来自另一类记录。先对齐蛋白和变异位置，再回到数据库看这条记录具体说了什么。</p>
+</blockquote>
 <p>人类 Q3KQV9 的 PDB 8QH2 A 链覆盖 UniProt 残基 58–507，构建体其他区域映射到不同蛋白。解读具体残基前先检查实验坐标。InterPro 轨道列出家族和超家族，<code>x$features</code> 可查看各位点的证据代码。 <a href="https://www.rcsb.org/structure/8QH2">8QH2</a></p>
 <p>三维 Cα 轨迹来自序列匹配的 AlphaFold 预测。橙色至深蓝色表示局部置信度递增，分界是 50、70、90。图中均值来自坐标文件，模型列表来自 API。解释催化活性需额外证据。 <a href="https://alphafold.ebi.ac.uk/entry/Q3KQV9">Q3KQV9 AlphaFold 模型</a></p>
 <p>UniProt 和 EBI 接收蛋白登录号，完整查询会缓存到本地。用 <code>genStructure("Q3KQV9", refresh = TRUE)</code> 更新，用 <code>saveRDS(x, "UAP1L1.rds")</code> 保留当前注释。轨道缺失时查看各来源状态。</p>

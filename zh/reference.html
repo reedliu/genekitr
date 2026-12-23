@@ -456,6 +456,7 @@ ul.task-list li input[type="checkbox"] {
   link.addEventListener('click', keepSection);
 })();
 </script>
+<p>第一次查 R 帮助时，先看函数名下面的用法，找自己手头能提供的输入。再看 <strong>Arguments</strong>（每个参数填什么）、<strong>Value</strong>（会返回什么）和 <strong>Examples</strong>（可试的调用）。在 R 控制台输入 <code>?genekitr::genORA</code> 也能打开相应帮助。</p>
 <p>想用 Genekitr 做一件事，可以先在下面按任务找入口。函数链接带你查看 2.0.0 的英文参数、返回值和示例。已经知道函数名，可以直接<a href="#按首字母查找">按首字母查找</a>。</p>
 <section id="capabilities" class="level2">
 <h2 class="anchored" data-anchor-id="capabilities">我想做什么</h2>
@@ -602,9 +603,10 @@ can affect more than one transcript.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">
+<pre><code class="language-R">## Not run:
 annotateSnp("rs429358")
 
+## End(Not run)
 </code></pre>
 
 </div>
@@ -658,7 +660,7 @@ converted to numeric values.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">## Not run: 
+<pre><code class="language-R">## Not run:
 plotEnrich(asEnrich(enrichment_table), plot_type = "dot")
 
 ## End(Not run)
@@ -1467,7 +1469,7 @@ identifies shared, added and lost genes.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">## Not run: 
+<pre><code class="language-R">## Not run:
 rankings &lt;- list(NK = c(A = 4, B = 3, C = 1, D = -1, E = -3, F = -4),
                  T = c(A = -4, B = -3, C = -1, D = 1, E = 3, F = 4))
 gs &lt;- data.frame(term = rep(c("T1", "T2"), each = 2), gene = c("A", "B", "E", "F"))
@@ -1573,7 +1575,7 @@ give the confidence interval when at least two clusters are available.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">## Not run: 
+<pre><code class="language-R">## Not run:
 # benchmark is returned by scoreId() with results for both tools.
 compareId(benchmark, "genekitr", "bitr")
 
@@ -1740,7 +1742,7 @@ hsapiens_probe_platform contains human probe platforms
 
 <h4 class="anchored">Description</h4>
 
-<p>Save results, inputs and settings together for review or to rerun a grouped analysis.
+<p>Save results, inputs and settings together for review or to rerun an analysis.
 </p>
 
 
@@ -1759,7 +1761,7 @@ exportEnrichment(fit, dir, provenance = NULL, mapping = NULL)
 <tbody>
 <tr class="odd">
 <td><code id="exportEnrich_+3A_fit">fit</code></td>
-<td><p>Result from <code>compareORA()</code>, <code>compareGSEA()</code>, or <code>cellEnrich()</code>.</p></td>
+<td><p>Result from <code>genORA()</code>, <code>genGSEA()</code>, <code>compareORA()</code>, <code>compareGSEA()</code>, or <code>cellEnrich()</code>. Pass the original single-run result with its replay data.</p></td>
 </tr>
 <tr class="even">
 <td><code id="exportEnrich_+3A_dir">dir</code></td>
@@ -1784,6 +1786,11 @@ exportEnrichment(fit, dir, provenance = NULL, mapping = NULL)
 R object with analysis arguments and annotation, a software manifest,
 file checksums and a replay script. The script verifies the archived
 files and reruns inference with the installed Genekitr package.
+Single-run exports include the effective background or ranking, pathway
+membership, ID audit and coverage diagnostics. Replay uses the archived
+analysis IDs and GSEA random state, so it does not need to look up IDs or
+download gene sets. Use the software versions listed in the manifest
+for an exact comparison.
 </p>
 
 
@@ -1803,8 +1810,8 @@ to review pathway statistics.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">## Not run: 
-# fit is returned by compareORA(), compareGSEA() or cellEnrich().
+<pre><code class="language-R">## Not run:
+# fit is returned by genORA(), genGSEA(), compareORA(), compareGSEA() or cellEnrich().
 exportEnrich(fit, tempfile("enrichment-"))
 
 ## End(Not run)
@@ -2019,13 +2026,14 @@ Full output adds a BioProject identifier per experiment.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">
+<pre><code class="language-R">## Not run:
 genBind("TP53", "CDKN1A", cell = "HCT 116")
 genBind("Yy1", c("Id4", "Tcf4"), cell = c("C2C12", "Skeletal muscle"),
         species = "mouse")
 genBind("Yy1", c("Tcf4", "Tcf7l2"), cell = "C2C12",
         species = "mouse", output = "full", window = 5)
 
+## End(Not run)
 </code></pre>
 
 </div>
@@ -2079,7 +2087,7 @@ plotCohort(x)
 
 <h4 class="anchored">Details</h4>
 
-<p>The highest mean probe per Entrez ID was fitted with a patient effect and limma eBayes. BH adjustment covers all tested genes per study. Concordance requires the same sign with both adjusted P values below 0.05. Different accessions cannot establish patient independence. Check histology and sample preparation before interpreting results.</p>
+<p>The highest mean probe per Entrez ID was fitted with a patient effect and limma eBayes. BH adjustment covers all tested genes per study. Concordance requires the same sign with both adjusted P values below 0.05. Different accessions cannot establish patient independence. Check histology and sample preparation before interpreting results. Listing cohorts works offline. The first gene query downloads and verifies a fixed 7.8 MB reference, then saves it in the Genekitr cache for offline reuse.</p>
 
 
 <h4 class="anchored">Value</h4>
@@ -2089,8 +2097,12 @@ plotCohort(x)
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">x &lt;- genCohort("INHBA", discovery = "GSE19826")
+<pre><code class="language-R">genCohort(tissue = "stomach")
+## Not run:
+x &lt;- genCohort("INHBA", discovery = "GSE19826")
 plotCohort(x)
+
+## End(Not run)
 </code></pre>
 
 </div>
@@ -2182,7 +2194,7 @@ attribute records the Open Targets release.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">## Not run: 
+<pre><code class="language-R">## Not run:
 genColoc("rs174546", study = "GCST90301960", output = "choices")
 x &lt;- genColoc("rs174546", study = "GCST90301960", tissue = "liver",
               qtl = "eqtl", output = "full")
@@ -2200,8 +2212,7 @@ attr(x, "queries")
 
 <h4 class="anchored">Description</h4>
 
-<p>Trace a gene through a <code>cellEnrich()</code> result and look up expression in
-public atlases.
+<p>Trace genes from an enrichment result and look up expression in public atlases.
 </p>
 
 
@@ -2218,7 +2229,9 @@ public atlases.
   cell = NULL,
   links = NULL,
   variants = NULL,
-  protein = NULL
+  protein = NULL,
+  term_id = NULL,
+  group = NULL
 )
 
 geneContext(
@@ -2232,7 +2245,9 @@ geneContext(
   cell = NULL,
   links = NULL,
   variants = NULL,
-  protein = NULL
+  protein = NULL,
+  term_id = NULL,
+  group = NULL
 )
 </code></pre>
 
@@ -2244,11 +2259,11 @@ geneContext(
 <tbody>
 <tr class="odd">
 <td><code id="genContext_+3A_fit">fit</code></td>
-<td><p>Optional result from <code>cellEnrich()</code>, or a gene ID for a public-source query.</p></td>
+<td><p>Optional enrichment result supported by <code>pathwayGenes()</code>. Use <code>term_id</code> to select a pathway. For <code>cellEnrich()</code>, a gene can also be traced across pathways. A gene ID can be supplied in place of <code>fit</code> for a public-source query.</p></td>
 </tr>
 <tr class="even">
 <td><code id="genContext_+3A_gene_id">gene_id</code></td>
-<td><p>One or more gene symbols, aliases, Entrez IDs, Ensembl gene IDs or UniProt accessions. With <code>fit</code>, use its canonical gene IDs.</p></td>
+<td><p>One or more gene symbols, aliases, Entrez IDs, Ensembl gene IDs or UniProt accessions. With <code>fit</code>, use its canonical gene IDs. With <code>term_id</code>, omitting this argument selects the ORA hits or GSEA leading-edge genes from the selected groups.</p></td>
 </tr>
 <tr class="odd">
 <td><code id="genContext_+3A_atlas">atlas</code></td>
@@ -2268,7 +2283,7 @@ geneContext(
 </tr>
 <tr class="odd">
 <td><code id="genContext_+3A_org">org</code></td>
-<td><p>Species, <code>"human"</code> or <code>"mouse"</code>.</p></td>
+<td><p>Species for public queries, <code>"human"</code> or <code>"mouse"</code>. A recorded human or mouse annotation in the pathway fit supplies the default when available.</p></td>
 </tr>
 <tr class="even">
 <td><code id="genContext_+3A_cell">cell</code></td>
@@ -2286,6 +2301,14 @@ geneContext(
 <td><code id="genContext_+3A_protein">protein</code></td>
 <td><p>Optional sample table from <code>genProt()</code> for a CPTAC study.</p></td>
 </tr>
+<tr class="even">
+<td><code id="genContext_+3A_term_id">term_id</code></td>
+<td><p>Optional exact pathway ID from the enrichment result.</p></td>
+</tr>
+<tr class="odd">
+<td><code id="genContext_+3A_group">group</code></td>
+<td><p>Optional group names for pathway tracing. By default, include all groups for the selected pathway.</p></td>
+</tr>
 </tbody>
 </table>
 
@@ -2300,6 +2323,9 @@ duplicate exclusions and effective background membership. An absent row
 gives no information about whether the gene is expressed in that group.
 Public sources describe different specimens and measurement scales. The
 Unfiltered human GTEx and immune calls retain their original tables.
+Successful unfiltered GTEx v8 results are reused from the local cache for
+up to 24 hours. The result retains the original retrieval time.
+Set <code>options(genekitr.gtex_cache = FALSE)</code> to query GTEx directly.
 For the Blood Atlas, those include specificity and reported enriched cells.
 With <code>atlas = "tcga"</code> and omitted <code>study</code>, the legacy default
 is the cBioPortal BRCA profile unless Toil is also requested. Set
@@ -2330,12 +2356,17 @@ the individual results keyed by resolved gene. When a source fails,
 <code>problems</code> lists the affected inputs, source, message and next step.
 Run <code>retryContext(x)</code> to retry unavailable atlases and PubMed queries
 and update the original result.
+For a selected term, <code>pathway_genes</code> records contribution, membership
+and ranking where available. <code>pathway_results</code> reports the pathway
+statistics and effective background or ranking size by group. <code>analysis_ids</code>
+records the original inputs when the fit preserves that audit. Use
+<code>exportXlsx()</code> to share these tables with the source evidence.
 </p>
 
 
 <h4 class="anchored">See Also</h4>
 
-<p><code>genExpr()</code>, <code>cellEnrich()</code>
+<p><code>genExpr()</code>, <code>pathwayGenes()</code>, <code>cellEnrich()</code>
 <br>
 <a href="https://github.com/reedliu/genekitr/blob/v2.0.0/docs/v2/GENE_CONTEXT.md">V2 workflow guide</a>
 </p>
@@ -2343,7 +2374,7 @@ and update the original result.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">
+<pre><code class="language-R">## Not run:
 x &lt;- genContext("TP53", atlas = "gtex")
 x
 head(x$atlas$gtex$data)
@@ -2353,6 +2384,7 @@ x &lt;- genMut("JAK1", expr = "CD274", meth = "cg02823866", cna = "CD274")
 genContext("CD274", variants = x)$evidence
 genContext(c("cd274", "672"), atlas = "gtex", tissue = "Liver")$evidence
 
+## End(Not run)
 </code></pre>
 
 </div>
@@ -2462,12 +2494,13 @@ counts of included and excluded rows for each group. When adjusting,
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">
+<pre><code class="language-R">## Not run:
 c &lt;- genCor(c("CD274", "STAT1"), study = "LUAD")
 plotCor(c)
 x &lt;- genProt("CD274", study = "LUAD")
 genCor(data = x, x = "rna", y = "protein")
 
+## End(Not run)
 </code></pre>
 
 </div>
@@ -2569,7 +2602,7 @@ Without a gene, returns the catalog of reported disease and phenotype IDs.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">## Not run: 
+<pre><code class="language-R">## Not run:
 genDis("GIGYF1", output = "choices")
 x &lt;- genDis("GIGYF1", disease = "MONDO_0005148", output = "full")
 attr(x, "queries")[c("gene", "source", "status")]
@@ -2653,7 +2686,7 @@ stages, trial status, stop reasons and publication identifiers.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">## Not run: 
+<pre><code class="language-R">## Not run:
 genDrug("TNFSF15", output = "choices")
 x &lt;- genDrug("TNFSF15", disease = "MONDO_0005101")
 subset(attr(x, "clinical_reports"), drug_id == "CHEMBL5095370")
@@ -2916,7 +2949,7 @@ expression tables include <code>atlas</code>. The console reports the units.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">
+<pre><code class="language-R">## Not run:
 # Human and mouse immune populations
 head(genExpr("FOXP3", atlas = "immune"))
 genExpr("IL2RA", atlas = "dice", output = "activation")
@@ -2933,6 +2966,7 @@ genExpr("SPP1", atlas = "fetal", tissue = "Cerebrum", output = "top")
 head(genExpr("TFAP2A", atlas = "gtex"))
 genExpr("TFAP2A", study = "LUAD", output = "full")
 
+## End(Not run)
 </code></pre>
 
 </div>
@@ -2958,7 +2992,8 @@ end.
   q_cutoff = 0.05,
   min_gset_size = 10,
   max_gset_size = 500,
-  set_seed = FALSE
+  set_seed = FALSE,
+  on_empty = c("error", "return")
 )
 </code></pre>
 
@@ -3000,6 +3035,10 @@ end.
 <td><code id="genGSEA_+3A_set_seed">set_seed</code></td>
 <td><p>Use a fixed seed of 1 without changing the caller's random-number state. With <code>FALSE</code>, use the current random-number state.</p></td>
 </tr>
+<tr class="odd">
+<td><code id="genGSEA_+3A_on_empty">on_empty</code></td>
+<td><p>Use <code>"error"</code> (the default) to stop when no results are reported, or <code>"return"</code> to get an empty result with diagnostics and export data. The error has class <code>genekitr_empty_enrichment</code> and a <code>diagnostics</code> field.</p></td>
+</tr>
 </tbody>
 </table>
 
@@ -3023,6 +3062,8 @@ bottom. <code>p.adjust</code> accounts for multiple testing and
 <code>id_mapping</code> records the original input ID, score, mapped gene ID
 and final rank for each input row. <code>core_enriched_input_id</code> in the
 pathway table gives the original IDs for the retained leading-edge rows.
+The <code>enrichment_diagnostics</code> attribute explains coverage and filtering.
+Use <code>exportEnrich()</code> to save and replay the analysis.
 </p>
 
 
@@ -3036,12 +3077,13 @@ pathway table gives the original IDs for the retained leading-edge rows.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">
+<pre><code class="language-R">## Not run:
 data("geneList", package = "genekitr")
 gs &lt;- geneset::getKEGG("hsa")
 fit &lt;- genGSEA(sort(geneList, decreasing = TRUE), gs, set_seed = TRUE)
 head(fit$gsea_df[c("Description", "NES", "p.adjust")])
 
+## End(Not run)
 </code></pre>
 
 </div>
@@ -3112,9 +3154,10 @@ records the source API and retrieval date.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">
+<pre><code class="language-R">## Not run:
 genGwas("rs174546", n = 5)
 
+## End(Not run)
 </code></pre>
 
 </div>
@@ -3240,7 +3283,7 @@ information.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">
+<pre><code class="language-R">## Not run:
 x &lt;- genInfo("DDI2", history = TRUE, unique = TRUE)
 x[c("symbol", "entrezid", "history")]
 attr(x, "history_source")
@@ -3250,6 +3293,7 @@ genInfo(c("TP53", "ENSG00000012048", "1956"))
 genInfo("Uap1l1", org = "mm", fields = "all")$summary
 genInfo("rs429358")
 
+## End(Not run)
 </code></pre>
 
 </div>
@@ -3383,12 +3427,13 @@ outcome or identifies candidates missing from that table.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">
+<pre><code class="language-R">## Not run:
 locus &lt;- genRegion("chr10:112945000-113031000", flank = 0, cell = "OPC")
 links &lt;- genLink(locus)
 summary(links)
 subset(links, element == "EH38E2925636")
 
+## End(Not run)
 </code></pre>
 
 </div>
@@ -3498,13 +3543,14 @@ counts samples with both that probe and the queried gene's RNA.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">
+<pre><code class="language-R">## Not run:
 genMut(c("JAK1", "JAK2", "B2M"))
 genMut("JAK1", expr = "CD274")
 genMut("JAK1", expr = "CD274", meth = "cg02823866")
 genMut("JAK1", expr = "CD274", meth = "cg02823866", cna = "CD274")
 genMut("CD274", study = "SKCM", output = "probes")
 
+## End(Not run)
 </code></pre>
 
 </div>
@@ -3583,12 +3629,13 @@ attribute contains the analyzed observations.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">
+<pre><code class="language-R">## Not run:
 x &lt;- genMut("JAK1", expr = "CD274", classify = TRUE)
 d &lt;- genMutEffect(x)
 d
 plotMut(d)
 
+## End(Not run)
 </code></pre>
 
 </div>
@@ -3614,7 +3661,8 @@ plotMut(d)
   q_cutoff = 0.15,
   min_gset_size = 10,
   max_gset_size = 500,
-  universe = NULL
+  universe = NULL,
+  on_empty = c("error", "return")
 )
 </code></pre>
 
@@ -3660,6 +3708,10 @@ plotMut(d)
 <td><code id="genORA_+3A_universe">universe</code></td>
 <td><p>Vector of background gene IDs. With <code>NULL</code>, all genes in the gene sets will be used. A supplied universe is restricted to annotated genes. Background IDs are mapped using the same rules as the selected IDs.</p></td>
 </tr>
+<tr class="even">
+<td><code id="genORA_+3A_on_empty">on_empty</code></td>
+<td><p>Use <code>"error"</code> (the default) to stop when no results are reported, or <code>"return"</code> to get an empty table with its diagnostics and export data. The error has class <code>genekitr_empty_enrichment</code> and a <code>diagnostics</code> field.</p></td>
+</tr>
 </tbody>
 </table>
 
@@ -3679,8 +3731,10 @@ selected pathway members, <code>geneID</code> names them and <code>p.adjust</cod
 multiple testing. <code>geneID_input</code> lists their original input IDs.
 The <code>id_mapping</code> attribute records each selected and background input row.
 The background and analysis settings are stored in the
-<code>enrichment_provenance</code> attribute. Use <code>plotEnrich()</code> to display selected
-rows.
+<code>enrichment_provenance</code> attribute. The <code>enrichment_diagnostics</code>
+attribute explains coverage and filtering for each group. Use
+<code>exportEnrich()</code> to save and replay the analysis, or <code>plotEnrich()</code>
+to display selected rows.
 </p>
 
 
@@ -3694,13 +3748,14 @@ rows.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">
+<pre><code class="language-R">## Not run:
 data("geneList", package = "genekitr")
 gs &lt;- geneset::getKEGG("hsa")
 hits &lt;- names(geneList)[abs(geneList) &gt; 1.5]
 ora &lt;- genORA(hits, gs, universe = names(geneList))
 head(ora[c("Description", "Count", "p.adjust")])
 
+## End(Not run)
 </code></pre>
 
 </div>
@@ -3779,7 +3834,7 @@ placements and retrieval date.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">## Not run: 
+<pre><code class="language-R">## Not run:
 x &lt;- genPhewas("rs174546", output = "full")
 subset(x, grepl("cholelithiasis", trait, ignore.case = TRUE))
 attr(x, "queries")
@@ -3878,7 +3933,7 @@ record mapping, search status and data sources.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">## Not run: 
+<pre><code class="language-R">## Not run:
 genPPI("CD274", partner = "PDCD1")
 genPPI("Cd274", partner = "Pdcd1", org = "mouse", output = "full")
 
@@ -3931,7 +3986,7 @@ genPPI("Cd274", partner = "Pdcd1", org = "mouse", output = "full")
 
 <h4 class="anchored">Details</h4>
 
-<p>Uses the offline genCohort panel. Rank requires at least two
+<p>Uses the cached genCohort panel. The first gene query requires internet access. Rank requires at least two
 significant contrasts in one direction and none in the other. More
 supporting studies rank first. Equal counts share a rank. Other inputs have
 missing ranks and explicit review categories. Coverage counts finite
@@ -3956,9 +4011,12 @@ study-level statistics and decision flags), samples, excluded and alpha.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">x &lt;- genPrioritize(c("INHBA", "UAP1L1", "GKN1", "CD274"), "stomach")
+<pre><code class="language-R">## Not run:
+x &lt;- genPrioritize(c("INHBA", "UAP1L1", "GKN1", "CD274"), "stomach")
 x$summary
 plotPriority(x)
+
+## End(Not run)
 </code></pre>
 
 </div>
@@ -4058,12 +4116,13 @@ Contrast tables give the source effect and adjusted P value.
 <h4 class="anchored">Examples</h4>
 
 <pre><code class="language-R">listStudies(source = "cptac")
-
+## Not run:
 x &lt;- genProt(c("CD274", "B2M", "EGFR"), study = "LUAD")
 plotProt(x)
 genProt("MBP", study = "normal", tissue = "cerebral cortex")
 genProt("Mbp", org = "mouse", tissue = c("cerebellum", "hippocampus"))
 
+## End(Not run)
 </code></pre>
 
 </div>
@@ -4074,7 +4133,7 @@ genProt("Mbp", org = "mouse", tissue = c("cerebellum", "hippocampus"))
 
 <h4 class="anchored">Description</h4>
 
-<p>Query human cis-eQTLs from GTEx v8 or mouse linkage peaks from BXD liver.
+<p>Query human cis-eQTLs from GTEx v8.
 </p>
 
 
@@ -4086,7 +4145,7 @@ genProt("Mbp", org = "mouse", tissue = c("cerebellum", "hippocampus"))
   rsid = NULL,
   n = 10,
   output = c("simple", "full", "compare", "genotype"),
-  org = c("human", "mouse")
+  org = "human"
 )
 </code></pre>
 
@@ -4098,11 +4157,11 @@ genProt("Mbp", org = "mouse", tissue = c("cerebellum", "hippocampus"))
 <tbody>
 <tr class="odd">
 <td><code id="genQtl_+3A_gene">gene</code></td>
-<td><p>One gene symbol. Human queries also accept an Ensembl gene ID, and mouse queries accept an Ensembl transcript ID.</p></td>
+<td><p>One human gene symbol or Ensembl gene ID.</p></td>
 </tr>
 <tr class="even">
 <td><code id="genQtl_+3A_tissue">tissue</code></td>
-<td><p>One or more GTEx tissue names or IDs, such as <code>"Liver"</code> or <code>"Whole_Blood"</code>. Omit to list the tissues. GTEx queries also accept unique partial names and <code>"blood"</code> for Whole Blood. Ambiguous names and close spellings give suggestions. For mouse use <code>"Liver"</code>.</p></td>
+<td><p>One or more GTEx tissue names or IDs, such as <code>"Liver"</code> or <code>"Whole_Blood"</code>. Omit to list the tissues. GTEx queries also accept unique partial names and <code>"blood"</code> for Whole Blood. Ambiguous names and close spellings give suggestions.</p></td>
 </tr>
 <tr class="odd">
 <td><code id="genQtl_+3A_rsid">rsid</code></td>
@@ -4110,15 +4169,15 @@ genProt("Mbp", org = "mouse", tissue = c("cerebellum", "hippocampus"))
 </tr>
 <tr class="even">
 <td><code id="genQtl_+3A_n">n</code></td>
-<td><p>Number of variants per tissue, ranked by nominal P value. Use <code>Inf</code> for all records. With <code>rsid</code>, all matching alleles are shown. For <code>output = "compare"</code>, this is the total number of variants, ranked by tissue coverage and then smallest nominal P value. Mouse rows are transcript traits ordered by reported LRS.</p></td>
+<td><p>Number of variants per tissue, ranked by nominal P value. Use <code>Inf</code> for all records. With <code>rsid</code>, all matching alleles are shown. For <code>output = "compare"</code>, this is the total number of variants, ranked by tissue coverage and then smallest nominal P value.</p></td>
 </tr>
 <tr class="odd">
 <td><code id="genQtl_+3A_output">output</code></td>
-<td><p>Use <code>"simple"</code> for the association table or <code>"full"</code> for additional source identifiers and coordinates. Human <code>"compare"</code> aligns the same GRCh38 variant and alleles across all requested tissues. Human <code>"genotype"</code> retrieves GTEx normalized expression values grouped by genotype for plotting.</p></td>
+<td><p>Use <code>"simple"</code> for the association table or <code>"full"</code> for additional source identifiers and coordinates. <code>"compare"</code> aligns the same GRCh38 variant and alleles across all requested tissues. <code>"genotype"</code> retrieves GTEx normalized expression values grouped by genotype for plotting.</p></td>
 </tr>
 <tr class="even">
 <td><code id="genQtl_+3A_org">org</code></td>
-<td><p>Use <code>"human"</code> for GTEx v8 or <code>"mouse"</code> for GeneNetwork BXD liver RNA-seq under chow diet.</p></td>
+<td><p>Organism for the query. Use <code>"human"</code> for GTEx v8.</p></td>
 </tr>
 </tbody>
 </table>
@@ -4133,9 +4192,6 @@ summarizes expression across genotypes. The effect estimates are fitted
 separately for each tissue.
 The GTEx association table covers significant cis-eQTLs. Genotype
 queries use the dynamic GTEx endpoint for the requested variant.
-Mouse labels describe the
-location of reported peaks. Use a study-specific significance threshold
-and distance rule to classify mouse eQTLs as cis or trans.
 </p>
 
 
@@ -4152,12 +4208,6 @@ records the dataset, assembly and source endpoints.
 For <code>"genotype"</code>, each row is one published expression observation.
 The <code>association</code> attribute contains the GTEx effect and nominal
 P value for each tissue. Expression is on the GTEx normalized scale.
-For mouse, the table reports the peak marker, its likelihood ratio
-statistic (<code>lrs</code>), the source additive effect and the mean expression
-in log2 RPKM. <code>peak_location</code> describes chromosome agreement and
-<code>distance_mb</code> gives the absolute difference from the reported
-gene position for same-chromosome peaks. The first mouse query downloads
-and caches the required trait data.
 </p>
 
 
@@ -4170,15 +4220,15 @@ and caches the required trait data.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">
+<pre><code class="language-R">## Not run:
 genQtl()
 genQtl("FADS1", c("liver", "blood"), rsid = "rs174546")
 genQtl("FADS1", c("Liver", "Whole Blood"), n = 3)
 genQtl("FADS1", c("Liver", "Whole Blood"), rsid = "rs174546")
 genQtl("FADS1", c("Liver", "Whole Blood"), output = "compare")
 genQtl("FADS1", "Liver", rsid = "rs174546", output = "genotype")
-genQtl("Fads1", "Liver", org = "mouse", output = "full")
 
+## End(Not run)
 </code></pre>
 
 </div>
@@ -4267,7 +4317,9 @@ pair has no CollecTRI annotation in this release.
 Response counts describe database contrasts. Candidate overlaps are kept
 for comparison because the original sample groups may differ.
 Set the R option <code>genekitr.reg_reference</code> to a local reference file for offline
-queries, or <code>genekitr.reg_endpoint</code> to use a different query service.
+queries. Set it to <code>TRUE</code> to download and cache the fixed human
+GPSAdb preview (1.7 MB, five modeled experiments). Set
+<code>genekitr.reg_endpoint</code> to use a different online query service.
 Online queries retry temporary download failures. Run the same query
 again in the current R session to reuse downloaded data after an interruption.
 If one database is unavailable, successful results carry a
@@ -4334,7 +4386,7 @@ query, the input symbol is in <code>gene</code> for upstream and
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">
+<pre><code class="language-R">## Not run:
 x &lt;- genReg(c("CDKN1A", "TP53"))
 head(subset(x, gene == "TP53" &amp; direction == "upstream"))
 regEvidence(x, gene = "TP53", regulator = "JUN")
@@ -4346,6 +4398,7 @@ x &lt;- genReg("Yy1", species = "mouse", cell = "Skeletal muscle",
             direction = "downstream")
 head(subset(x, !is.na(literature_pmid)))
 
+## End(Not run)
 </code></pre>
 
 </div>
@@ -4471,12 +4524,13 @@ queries add methylation fractions (0 to 1) and read coverage.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">
+<pre><code class="language-R">## Not run:
 genRegion("TCF7L2", cell = "OPC")
 genRegion("chr10:112945000-113031000", flank = 0, cell = "OPC")
 genRegion("Tcf7l2", org = "mouse", region = "forebrain")
 genRegion("Tcf7l2", org = "mouse", stage = c("E11.5", "E16.5", "P0"))
 
+## End(Not run)
 </code></pre>
 
 </div>
@@ -4553,11 +4607,12 @@ distinguishes retrieval failures from empty annotations.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">
+<pre><code class="language-R">## Not run:
 x &lt;- genStructure("UAP1L1")
 x$structure
 plotStructure(x)
 
+## End(Not run)
 </code></pre>
 
 </div>
@@ -4649,11 +4704,12 @@ analyzed data and provenance.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">
+<pre><code class="language-R">## Not run:
 s &lt;- genSurv("MKI67", study = "LUAD")
 s$cox
 plotSurv(s)
 
+## End(Not run)
 </code></pre>
 
 </div>
@@ -4726,7 +4782,7 @@ estimates, confidence intervals and P values.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">## Not run: 
+<pre><code class="language-R">## Not run:
 genTrial("NCT04996797", output = "choices")
 genTrial("NCT04996797", endpoint = "remission", output = "choices")
 # In the example registry revision, outcome 1 is clinical remission in cohort 1.
@@ -4815,7 +4871,7 @@ for matching single variants. Inspect status for unmatched records.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">
+<pre><code class="language-R">## Not run:
 x &lt;- genVariant("rs1122444", protein="Q3KQV9")
 x$alleles
 x$protein$transcript_matches
@@ -4823,6 +4879,7 @@ x$clinvar
 x$transcripts
 plotStructure(x$protein)
 
+## End(Not run)
 </code></pre>
 
 </div>
@@ -4887,7 +4944,7 @@ and <code>edge_comparison</code> describe overlap with that group. When
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">## Not run: 
+<pre><code class="language-R">## Not run:
 # fit is returned by compareGSEA().
 gseaPathway(fit, "T1")$leading_edge
 
@@ -4946,7 +5003,7 @@ with the <code>gsea_df</code> pathway table, ranking and gene sets for <code>plo
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">## Not run: 
+<pre><code class="language-R">## Not run:
 # ego is a clusterProfiler enrichGO() result.
 plotEnrich(importCP(ego, type = "go"), plot_type = "dot")
 
@@ -5118,7 +5175,7 @@ member count, <code>FoldEnrich</code> is enrichment relative to the reference an
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">## Not run: 
+<pre><code class="language-R">## Not run:
 x &lt;- importPanther("panther_results.txt")
 plotEnrich(x, plot_type = "dot", stats_metric = "qvalue")
 
@@ -5175,7 +5232,7 @@ reported FDR. Pass the table to <code>plotEnrich()</code>.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">## Not run: 
+<pre><code class="language-R">## Not run:
 x &lt;- importShinyGO("shinygo_results.csv")
 plotEnrich(x, plot_type = "dot", stats_metric = "qvalue")
 
@@ -5272,11 +5329,12 @@ to supply the label as <code>region</code> or <code>cell</code>.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">
+<pre><code class="language-R">## Not run:
 listBiosamples("liver")
 listBiosamples("brain", source = "qtl")
 listBiosamples("T cell", source = "immune")
 
+## End(Not run)
 </code></pre>
 
 </div>
@@ -5344,7 +5402,7 @@ and caches that atlas on first use.
 
 <pre><code class="language-R">listStudies("lung")
 listStudies(source = "cptac")
-## Not run: 
+## Not run:
 listStudies(source = "mouse_tumor")
 
 ## End(Not run)
@@ -5393,7 +5451,11 @@ root of pair count. Heterogeneity estimates are uncertain with few studies.</p>
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">metaCohort(genCohort("INHBA", discovery = "GSE19826"))</code></pre>
+<pre><code class="language-R">## Not run:
+metaCohort(genCohort("INHBA", discovery = "GSE19826"))
+
+## End(Not run)
+</code></pre>
 
 </div>
 <p><span id="functions-p"></span></p>
@@ -5577,7 +5639,7 @@ effect and direction), <code>binding</code> (ChIP-Atlas experiments), and
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">## Not run: 
+<pre><code class="language-R">## Not run:
 data("geneList", package = "genekitr")
 x &lt;- genGSEA(sort(geneList, decreasing = TRUE), geneset::getKEGG("hsa"), set_seed = TRUE)
 ids &lt;- pathwayGenes(x, "hsa04110")$gene_id
@@ -5797,9 +5859,10 @@ measurements are labelled separately from observed zeros.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">
+<pre><code class="language-R">## Not run:
 plotBind(genBind("Yy1", c("Tcf4", "Tcf7l2", "Id4"), cell = "C2C12", species = "mouse"))
 
+## End(Not run)
 </code></pre>
 
 </div>
@@ -6049,7 +6112,7 @@ used for plotting. Export at the intended dimensions with
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">## Not run: 
+<pre><code class="language-R">## Not run:
 x &lt;- genDis("GIGYF1", source = "opentargets", output = "full")
 plotDis(x, n = Inf)
 plotDis(x, type = "forest", disease = "MONDO_0005148")
@@ -6248,7 +6311,7 @@ measure.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">## Not run: 
+<pre><code class="language-R">## Not run:
 # ora is an ORA table from genORA() or importCP().
 plotEnrich(head(ora, 10), plot_type = "dot")
 
@@ -6335,10 +6398,11 @@ plot is assigned to <code>p</code>.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">
+<pre><code class="language-R">## Not run:
 p &lt;- plotExpr("TFAP2A", study = c("LUAD", "LUSC"))
 head(p$data)
 
+## End(Not run)
 </code></pre>
 
 </div>
@@ -6465,7 +6529,7 @@ In the default layout green ticks mark leading-edge genes. Grey tiles are missin
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">## Not run: 
+<pre><code class="language-R">## Not run:
 # fit is returned by genGSEA().
 plotGSEA(fit, plot_type = "bar", show_pathway = 5, label_by = "description")
 
@@ -6605,9 +6669,10 @@ give the number of records in <code>x</code> for that trait.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">
+<pre><code class="language-R">## Not run:
 plotGwas(genGwas("rs174546", n = 8))
 
+## End(Not run)
 </code></pre>
 
 </div>
@@ -6670,10 +6735,11 @@ Supplied experimental outcomes appear beside the gene labels.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">
+<pre><code class="language-R">## Not run:
 x &lt;- genLink("chr10:113028181-113028687", cell = "OPC")
 plotLink(x)
 
+## End(Not run)
 </code></pre>
 
 </div>
@@ -6738,10 +6804,11 @@ For 'genMutEffect()' results, points are patients within each sample type.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">
+<pre><code class="language-R">## Not run:
 plotMut(genMut(c("JAK1", "JAK2", "B2M")))
 plotMut(genMut("JAK1", expr = "CD274"))
 
+## End(Not run)
 </code></pre>
 
 </div>
@@ -7150,7 +7217,7 @@ cohort by its source P value. Cohorts share the horizontal scale.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">## Not run: 
+<pre><code class="language-R">## Not run:
 plotPhewas(genPhewas("rs174546"), n = 8)
 
 ## End(Not run)
@@ -7210,7 +7277,7 @@ record counts. Separate panels display multiple query genes.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">## Not run: 
+<pre><code class="language-R">## Not run:
 plotPPI(genPPI("CD274"), n = 10)
 
 ## End(Not run)
@@ -7323,9 +7390,10 @@ Disease contrasts show published effects centered at zero.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">
+<pre><code class="language-R">## Not run:
 plotProt(genProt("CD274"))
 
+## End(Not run)
 </code></pre>
 
 </div>
@@ -7353,11 +7421,11 @@ plotProt(genProt("CD274"))
 <tbody>
 <tr class="odd">
 <td><code id="plotQtl_+3A_x">x</code></td>
-<td><p>A data frame returned by <code>genQtl()</code> for one gene.</p></td>
+<td><p>A <code>genQtl()</code> result for one gene or a previously saved mouse linkage table.</p></td>
 </tr>
 <tr class="even">
 <td><code id="plotQtl_+3A_type">type</code></td>
-<td><p>Use <code>"genotype"</code> for expression by genotype, <code>"effect"</code> for tissue effects, <code>"locus"</code> for regional associations, or <code>"peak"</code> for mouse linkage peaks. The default follows the input table.</p></td>
+<td><p>Use <code>"genotype"</code> for expression by genotype, <code>"effect"</code> for tissue effects, <code>"locus"</code> for regional associations, or <code>"peak"</code> for previously saved mouse linkage peaks. The default follows the input table.</p></td>
 </tr>
 </tbody>
 </table>
@@ -7374,7 +7442,7 @@ display the significant associations returned by the query. Use
 For genotype plots, use <code>genQtl(..., output = "genotype")</code>.
 Points show individual normalized GTEx expression observations. Boxes
 show the median and middle 50%, with 1.5 IQR whiskers. Group counts
-are shown per tissue. Mouse plots show one reported peak per transcript.
+are shown per tissue. Plots of saved linkage tables show one reported peak per transcript.
 </p>
 
 
@@ -7393,12 +7461,12 @@ are shown per tissue. Mouse plots show one reported peak per transcript.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">
+<pre><code class="language-R">## Not run:
 x &lt;- genQtl("FADS1", c("Liver", "Whole Blood"), rsid = "rs174546",
             output = "genotype")
 plotQtl(x)
-plotQtl(genQtl("Fads1", "Liver", org = "mouse"))
 
+## End(Not run)
 </code></pre>
 
 </div>
@@ -7454,9 +7522,10 @@ pair give significant and tested contrasts. Untested pairs carry a label.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">
+<pre><code class="language-R">## Not run:
 plotReg(genReg("TP53", direction = "upstream"), n = 8)
 
+## End(Not run)
 </code></pre>
 
 </div>
@@ -7516,10 +7585,11 @@ A track marked (0) has no returned features in the selected window.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">
+<pre><code class="language-R">## Not run:
 x &lt;- genRegion("chr10:112945000-113031000", flank = 0, cell = "OPC")
 plotRegion(x)
 
+## End(Not run)
 </code></pre>
 
 </div>
@@ -7594,11 +7664,12 @@ one-based UniProt coordinates. Missing coordinate data are never interpolated.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">
+<pre><code class="language-R">## Not run:
 x &lt;- genStructure("Q3KQV9", variants = c("rs7037849", "P373S"))
 p &lt;- plotStructure(x)
 ggplot2::ggsave(tempfile(fileext = ".pdf"), p, width = 9, height = 6)
 
+## End(Not run)
 </code></pre>
 
 </div>
@@ -7867,7 +7938,7 @@ Use <code>plot_type</code> to show the two lists together or in separate panels.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">## Not run: 
+<pre><code class="language-R">## Not run:
 # up and down are ORA tables from separate gene lists.
 plotUpDown(head(up, 10), head(down, 10), color = c("#B2182B", "#2166AC"))
 
@@ -7948,7 +8019,8 @@ the connected dots identify the sets in each intersection.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">plotVenn(list(Tumor = c("TP53", "EGFR"), Normal = c("TP53", "BRCA1")),
+<pre><code class="language-R">if (requireNamespace("ggvenn", quietly = TRUE))
+  plotVenn(list(Tumor = c("TP53", "EGFR"), Normal = c("TP53", "BRCA1")),
          color = c("#B2182B", "#2166AC"))
 </code></pre>
 
@@ -8084,7 +8156,7 @@ double value before taking the negative log.
 
 <pre><code class="language-R">data("deg", package = "genekitr")
 plotVolcano(deg, stat_metric = "p.adjust")
-## Not run: 
+## Not run:
 p &lt;- plotVolcano(de, enrich = pathways, show_gene = "Pdk4")
 plotVolcano(de, enrich = pathways, layout = "panel")
 ggplot2::ggsave("direction.pdf", p, width = 183, height = 167, units = "mm")
@@ -8340,10 +8412,11 @@ linked by accession, PMID or a cross-database match.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">
+<pre><code class="language-R">## Not run:
 x &lt;- genReg("TP53", direction = "upstream")
 regEvidence(x, gene = "TP53", regulator = "JUN")
 
+## End(Not run)
 </code></pre>
 
 </div>
@@ -8710,7 +8783,7 @@ and settings are in <code>attr(x, "go_settings")</code>.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">## Not run: 
+<pre><code class="language-R">## Not run:
 short &lt;- simplifyGO(ego, org = "human")
 attr(short, "go_map")
 plotEnrich(short, plot_type = "bar")
@@ -8934,13 +9007,14 @@ return the original member ID (<code>gene_id</code>) and <code>term_name</code>.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">
+<pre><code class="language-R">## Not run:
 transId("TP53")
 transId(c("6248", "RSC1A1"), to = "symbol", keepNA = TRUE)
 transId(c("DDI2", "6248"), "ensembl", unique = TRUE, keepNA = TRUE)
 transId(c("TP53", "672", "ENSG00000146648"), c("symbol", "entrez"), keepNA = TRUE)
 transId("hsa04110", "symbol")
 
+## End(Not run)
 </code></pre>
 
 </div>
@@ -9005,10 +9079,11 @@ an available species probe reference.
 
 <h4 class="anchored">Examples</h4>
 
-<pre><code class="language-R">
+<pre><code class="language-R">## Not run:
 transProbe(org = "human")
 transProbe(c("202763_at", "201746_at"), "symbol", org = "human")
 
+## End(Not run)
 </code></pre>
 
 </div>

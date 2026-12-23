@@ -493,6 +493,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   link.addEventListener('click', keepSection);
 })();
 </script>
+<p>通路名单告诉你哪里有信号，这页的图帮你追到信号来自哪里。可以沿着 GSEA 曲线找基因，跟着反应图看变化的酶，或把上调和下调基因的富集结果摆在一起。先从一个例子选一条线或一个颜色读起。</p>
 <section id="which-genes-drive-a-ranked-pathway" class="level3">
 <h3 class="anchored" data-anchor-id="which-genes-drive-a-ranked-pathway">哪些基因驱动排序通路？</h3>
 <p>输入一个 <code>genGSEA()</code> 结果，以及行 ID 与排序一致的数值矩阵。每列可以是一个供体的配对差值。<code>labels</code> 可传入带名字的符号向量来改显示名，原 ID 继续用于匹配。数值色标以零为中心。</p>
@@ -572,6 +573,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <figcaption>小鼠肝脏的 GO 生物过程富集，分别对应火山图的上调和下调方向。</figcaption>
 </figure>
 </div>
+<blockquote class="blockquote">
+<p><strong>火山图先读左右，再读高低。</strong> 左右通常表示表达降低或升高。越高表示图上所用的 P 值越小，具体用的是原始还是校正 P 要看轴标签。左右分别做富集，能帮你查出哪些通路在各自的名单里命中较多。</p>
+</blockquote>
 <p>GSE288486 中，下调 1,317 个、上调 921 个基因满足校正 P &lt; 0.05 且绝对 log2 倍数变化 &gt; 1。其中 983 和 701 个在 16,261 个基因构成的背景中有注释。两组条形图共用校正 P 尺度。示例设置 <code>x_limit = 10</code>，图外两个基因仍计入总数。默认显示全范围，<code>top</code> 调整条目个数。 <a href="https://doi.org/10.1016/j.jbc.2025.108468">研究论文</a></p>
 </section>
 <section id="local-kegg-reaction-maps" class="level3">

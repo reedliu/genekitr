@@ -364,6 +364,11 @@ html[lang^="zh"] .quarto-title h1.title {
 }
 
 @media (max-width: 500px) {
+  main :is(p, li, th, td) > code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
   :is(#ora-compute-time, #single-call-ora-across-studies, #gsea-compute-time, #enrichment-optimization-preview, #compare-ora-and-gsea-tools) table {
     display: table;
     width: 100%;

@@ -504,6 +504,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   link.addEventListener('click', keepSection);
 })();
 </script>
+<p>这页可以当目录用。先想想你想带走什么：一张能合并的 ID 表、一份通路名单、一张样本热图，还是一个基因的证据表？从对应的例子开始。下面的两组练习用小数据演示换组之后如何对照结果。</p>
 <p>根据手头的数据选入口。安装后可先运行离线例子。 <a href="./quick-start.html#install">安装 Genekitr 2.0.0</a> · <a href="./quick-start.html#quick-start">离线入门</a> · <a href="./benchmarks.html">基准评测</a></p>
 <section id="workflows" class="level2">
 <h2 class="anchored" data-anchor-id="workflows">工作流入口</h2>
@@ -731,6 +732,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p><a href="assets/pro-comparison.pdf">下载矢量图（PDF）</a></p>
+<p>先在条形图上选 T1。A 组柱高为 2，B 组为 1。回到结果表看命中的基因名，才能知道两组是否命中了同一个成员。比较真实组别时，还要核对它们用的背景和阈值。柱子的高低只数命中数。</p>
 <p><code>fit$results</code> 查看条目统计，<code>fit$comparison</code> 核对组间条目和贡献基因的变化。判断两组是否有差异需要直接检验。 <a href="./enrichment.html">富集指南</a></p>
 </section>
 </section>
@@ -746,7 +748,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="check-whether-a-finding-recurs-across-studies" class="level3">
 <h3 class="anchored" data-anchor-id="check-whether-a-finding-recurs-across-studies">复核不同研究是否得到同方向的结果</h3>
-<p>内置 GEO 面板有六种组织的 18 项配对研究。<code>genCohort()</code> 查看肿瘤减非肿瘤的逐研究效应，<code>genPrioritize()</code> 查看覆盖度、方向与去掉一项研究的影响。胃组织中的 UAP1L1 在四个队列均为正值，两项研究组内的校正 P 小于 0.05。 <a href="./candidate-priority.html">配对队列实算与图</a></p>
+<p>GEO 面板有六种组织的 18 项配对研究。研究目录可离线查看，第一次查具体基因时会下载并缓存参考数据。<code>genCohort()</code> 查看肿瘤减非肿瘤的逐研究效应，<code>genPrioritize()</code> 查看覆盖度、方向与去掉一项研究的影响。胃组织中的 UAP1L1 在四个队列均为正值，两项研究组内的校正 P 小于 0.05。 <a href="./candidate-priority.html">配对队列实算与图</a></p>
 </section>
 </section>
 <section id="data-sources" class="level2">
@@ -760,7 +762,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><strong>组织与发育表达</strong>。GTEx 组织中位数、BrainSpan 发育表达、Allen 小鼠脑数据和 Human Protein Atlas 的免疫表达。 <a href="./gene-evidence.html#compare-evidence-sources">公开表达</a></li>
 <li><strong>癌症多组学</strong>。cBioPortal 与 UCSC Xena 提供 TCGA，CPTAC 用于 RNA–蛋白配对，HPA 提供蛋白图谱。TCGA 也可结合相同样本的突变、RNA、甲基化和拷贝数。 <a href="./gene-evidence.html#check-cross-assay-coverage-for-a-gene">跨组学覆盖</a></li>
 <li><strong>肿瘤与非肿瘤表达配对</strong>。GEO 公开面板逐研究提供实测基因效应、配对数和覆盖。 <a href="./candidate-priority.html">配对队列</a></li>
-<li><strong>GWAS 与分子 QTL</strong>。GWAS Catalog 的关联结果、人体 GTEx 与小鼠 GeneNetwork QTL、Open Targets 报告的共定位估计。可用 <code>genGwas()</code>、<code>genQtl()</code> 和 <code>genColoc()</code>。</li>
+<li><strong>GWAS 与分子 QTL</strong>。GWAS Catalog 的关联结果、人类 GTEx 表达数量性状位点（eQTL）、Open Targets 报告的共定位估计。可用 <code>genGwas()</code>、<code>genQtl()</code> 和 <code>genColoc()</code>。</li>
 <li><strong>表型、药物与试验</strong>。从 rsID 查 UK Biobank 与 FinnGen 表型，Open Targets 提供基因–疾病和靶点–药物记录，可按 NCT 号查登记的试验结果。 <a href="./variants.html#does-a-clinical-record-refer-to-the-same-allele">表型与变异</a></li>
 <li><strong>变异、蛋白与互作</strong>。Ensembl VEP、ClinVar、UniProt、InterPro、AlphaFold、PDB，以及 IntAct 和 BioGRID 互作证据。 <a href="./variants.html">变异与结构</a> · <code>genPPI()</code></li>
 <li><strong>调控与基因组上下文</strong>。ChIP-Atlas 结合证据、KnockTF 和 GPSAdb 扰动，以及注明参考基因组的候选关联区域。 <a href="./regulation.html#genbind">结合与调控</a> · <code>genReg()</code>、<code>genRegion()</code>、<code>genLink()</code></li>

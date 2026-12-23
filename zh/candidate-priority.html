@@ -500,7 +500,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   link.addEventListener('click', keepSection);
 })();
 </script>
-<p>离线 GEO 面板收录六种组织的 18 项肿瘤与非肿瘤配对研究。每次选择一种组织，输入人类基因符号或 Entrez ID。可先用 <code>genCohort()</code> 查看可用的研究及配对数量。</p>
+<p>一项研究里某个基因在肿瘤中升高，换一批人还会升高吗？先把每位患者的肿瘤和非肿瘤组织两两配对，再看不同研究中，差值的方向和能支持它的样本数。</p>
+<p>GEO 面板收录六种组织的 18 项肿瘤与非肿瘤配对研究。第一次查具体基因时，R 会下载并缓存 7.8 MB 的固定版本数据，之后可离线复查。每次选择一种组织，输入人类基因符号或 Entrez ID。可先用 <code>genCohort()</code> 查看可用的研究及配对数量。</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(genekitr)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>ids <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"INHBA"</span>,<span class="st">"GKN1"</span>,<span class="st">"UAP1L1"</span>,<span class="st">"MKI67"</span>,<span class="st">"CD274"</span>,<span class="st">"ERBB2"</span>,<span class="st">"ESR1"</span>,<span class="st">"GAST"</span>,<span class="st">"FAKEID"</span>)</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">genPrioritize</span>(ids, <span class="st">"stomach"</span>)</span>
@@ -520,6 +521,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </blockquote>
 <section id="would-the-conclusion-change-without-one-study" class="level2">
 <h2 class="anchored" data-anchor-id="would-the-conclusion-change-without-one-study">去掉一项研究后结论会变吗？</h2>
+<blockquote class="blockquote">
+<p><strong>少了一个队列，还剩下什么？</strong> 每次拿掉一项研究，再按原来的规则排一次名单。如果拿掉某一项就失去支持，把这项研究记下来，便于核对样本或测量条件。</p>
+</blockquote>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">genPrioritize</span>(ids, <span class="st">"stomach"</span>, <span class="at">exclude =</span> <span class="st">"GSE66229"</span>)</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">subset</span>(y<span class="sc">$</span>summary, input_id <span class="sc">==</span> <span class="st">"UAP1L1"</span>)</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>y<span class="sc">$</span>excluded</span>

@@ -506,6 +506,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   link.addEventListener('click', keepSection);
 })();
 </script>
+<p>You have measured thousands of genes and want to know which biological processes to look at first. This page shows how to ask two different questions of the same experiment. Are lots of genes from a pathway on your shortlist? Do its members tend to rank near the top or bottom of all the genes you tested?</p>
+<p>Think of a <strong>pathway or gene set</strong> as a membership list, such as the genes involved in copying DNA. Enrichment compares that list with the genes in your experiment. You can then look up the individual genes that account for the result.</p>
 <p>The <a href="./quick-start.html#quick-start">Quick start</a> runs a small offline ORA. For your own data, choose the workflow that matches the input.</p>
 <p>The examples on this page use the current GitHub <code>v2</code> branch. After installing the dependencies in Quick start, run <code>remotes::install_github("reedliu/genekitr", ref = "v2", upgrade = "never")</code> in a fresh R session.</p>
 <p>See <a href="./benchmarks.html#compare-ora-and-gsea-tools">the ORA and GSEA tool comparison</a> for statistical agreement, signal recovery, elapsed time and peak memory. The <a href="./benchmarks.html#updated-enrichment-performance">candidate follow-up</a> compares warm and first-result ORA, shared-reference batches and multilevel GSEA with matched worker counts.</p>
@@ -543,7 +545,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <blockquote class="blockquote">
 <p><strong>When should I use ORA or GSEA?</strong> ORA starts with a shortlist and asks which teams have more people on it than you would expect. GSEA looks at the whole leaderboard and asks which teams cluster near the top or bottom. In your analysis, the teams are pathways. Use ORA with a selected gene list and GSEA with a complete, signed gene ranking.</p>
 </blockquote>
-<p>For single ORA in a new R session, Genekitr 2.0.0 took about one fifth to one quarter of clusterProfiler’s time from package loading to the first result on four Reactome inputs. After package loading, <code>enricher()</code> had the shorter first call. In a separate shared-background test, Genekitr 2.0.0 processed 12 groups in 119.0 ms and <code>compareCluster()</code> took 354.5 ms. The ORA comparison matched raw P values, BH-adjusted P values and hit membership across 3,177 terms. <a href="./benchmarks.html#single-call-ora-across-studies">Cross-study timing and agreement</a> · <a href="./benchmarks.html#repeated-ora">Shared-background benchmark</a></p>
 <p>Use gene-set members from the same organism and the correct ID namespace. Record the annotation release supplied by the <a href="https://github.com/reedliu/geneset">geneset package</a>. For ORA, pass all tested genes and inspect the effective annotated background in <code>attr(ora, "enrichment_provenance")</code>. For GSEA, inspect duplicate and unmatched IDs before ranking. See <a href="./input-diagnostics.html">input diagnostics</a> for audited mappings, group comparisons and single-cell examples.</p>
 <p>Once you have a pathway of interest, <a href="./gene-evidence.html#from-a-pathway-to-gene-evidence">trace it to hit genes and independent expression evidence</a>.</p>
 <section id="what-do-the-reporting-cutoffs-do" class="level2">
@@ -581,6 +582,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 <blockquote class="blockquote">
 <p><strong>A row in the table and a significance flag answer different questions.</strong> Start with <code>status</code> to see if the pathway was tested. Then read its adjusted P value and compare it with the threshold you chose.</p>
+<p><strong>Why adjust P values?</strong> A raw P value describes how often the pathway’s null model would give a result at least as extreme as the one you observed. Check many pathways and some may get a small P value by chance. The BH adjustment takes the whole set of tests into account. Storey’s q value additionally estimates how many tests may follow the null model. Start by checking which method produced the column you are reading.</p>
 </blockquote>
 <p>When checking inputs, put the method in the call, for example <code>checkEnrich(hits, method = "ORA", geneset = gs, universe = tested)</code>.</p>
 </section>
@@ -624,18 +626,30 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="check-sensitivity-to-analysis-settings" class="level2">
 <h2 class="anchored" data-anchor-id="check-sensitivity-to-analysis-settings">Check sensitivity to analysis settings</h2>
-<p>Download the <a href="assets/guides/pathway-context-example.rds">prepared data</a> and the <a href="assets/guides/enrichment-sensitivity.R">complete R script</a>. The example compares mGPC/OPC with radial glia using four predefined GO terms from the human cortical workflow. The data file contains the differential expression statistics and gene-set membership in the same Ensembl ID namespace. <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162170">GSE162170</a> · <a href="./gene-evidence.html#from-a-pathway-to-gene-evidence">Gene evidence walkthrough</a></p>
+<p>Suppose you find a pathway worth following up. Would it still stand out if you made a different reasonable choice about the background or ranking? Change one setting at a time and see what moves.</p>
+<ol type="1">
+<li>Save the <a href="assets/guides/pathway-context-example.rds">prepared data</a> and the <a href="assets/guides/enrichment-sensitivity.R">complete R script</a> in the same folder.</li>
+<li>Open that folder as a project in RStudio or set it as your R working directory. Run <code>file.exists("pathway-context-example.rds")</code> and check that R returns <code>TRUE</code>.</li>
+<li>Run ORA first, then GSEA. Both steps use the same <code>example</code> and cell comparison.</li>
+</ol>
+<p>The human cortex data compares mGPC/OPC cells with radial glia. The example follows four predefined GO terms. Start with one of them, oligodendrocyte differentiation (GO:0048709). The membership lists and expression results both use Ensembl gene IDs. <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162170">GSE162170</a> · <a href="./gene-evidence.html#from-a-pathway-to-gene-evidence">Gene evidence walkthrough</a></p>
 <section id="ora-with-two-experimental-backgrounds" class="level3">
 <h3 class="anchored" data-anchor-id="ora-with-two-experimental-backgrounds">ORA with two experimental backgrounds</h3>
-<p>Use one foreground and the same collection twice. The settings compare the tested genes represented in the annotation with the full set of genes eligible for selection.</p>
+<p>Think of the <strong>background</strong> as a box of names you could have drawn from and the <strong>foreground</strong> as the shortlist you actually drew. The shortlist here contains genes whose expression went up and whose gene-level adjusted P value is at most 0.05. The first run uses tested genes covered by the four pathway annotations. The second uses all eligible tested genes. Both start with the same shortlist, but the analysis only counts shortlisted genes present in its background.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(genekitr)</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>example <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"pathway-context-example.rds"</span>)</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>de <span class="ot">&lt;-</span> <span class="fu">subset</span>(example<span class="sc">$</span>de, group <span class="sc">==</span> <span class="st">"mGPC/OPC"</span>)</span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>hits <span class="ot">&lt;-</span> de<span class="sc">$</span>gene_id[<span class="fu">which</span>(de<span class="sc">$</span>log2fc <span class="sc">&gt;</span> <span class="dv">0</span> <span class="sc">&amp;</span> de<span class="sc">$</span>p_adjust <span class="sc">&lt;=</span> <span class="fl">0.05</span>)]</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>ora <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="fu">c</span>(<span class="st">"annotated"</span>, <span class="st">"supplied"</span>), <span class="cf">function</span>(background) {</span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">compareORA</span>(<span class="at">gene_lists =</span> <span class="fu">list</span>(<span class="at">OPC =</span> hits), <span class="at">universe =</span> de<span class="sc">$</span>gene_id,</span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>             <span class="at">geneset =</span> example<span class="sc">$</span>geneset, <span class="at">ora_background =</span> background)</span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>backgrounds <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">annotated =</span> <span class="st">"annotated"</span>, <span class="at">supplied =</span> <span class="st">"supplied"</span>)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>ora_runs <span class="ot">&lt;-</span> <span class="fu">lapply</span>(backgrounds, <span class="cf">function</span>(background) {</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">compareORA</span>(<span class="at">gene_lists =</span> <span class="fu">list</span>(<span class="at">OPC =</span> hits), <span class="at">universe =</span> de<span class="sc">$</span>gene_id,</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>             <span class="at">geneset =</span> example<span class="sc">$</span>geneset, <span class="at">ora_background =</span> background)</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="fu">lapply</span>(ora_runs, <span class="cf">function</span>(run) {</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">subset</span>(run<span class="sc">$</span>results, term_id <span class="sc">==</span> <span class="st">"GO:0048709"</span>,</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>         <span class="at">select =</span> <span class="fu">c</span>(background_size, foreground_size, overlap, p_adjust))</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Read the row for GO:0048709 after running the code. In both settings, 58 measured genes belong to this pathway.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 13%">
@@ -675,12 +689,26 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tbody>
 </table>
 <blockquote class="blockquote">
-<p><strong>The same 19 hits can tell different stories.</strong> Each background gives a different expected hit count. Look at the actual foreground, background and overlap before deciding how much your ORA result depends on background choice.</p>
+<p><strong>Why do the same 19 hits give different results?</strong> A random draw of 117 from 464 genes would give about <code>117 × 58 ÷ 464 = 14.6</code> hits on average. Drawing 1,545 from 13,171 gives about 6.8. The observed 19 is farther above the second expectation, so the fold enrichment is larger.</p>
 </blockquote>
+<div class="example-figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="assets/guides/ora-background.svg" class="img-fluid figure-img" alt="Both backgrounds have 19 observed hits. The expectations are 14.6 and 6.8."></p>
+<figcaption>The first row uses genes covered by the annotations. The second uses all eligible tested genes. Filled circles are the 19 hits observed in both. Open diamonds show the expected counts in a random draw, 14.6 and 6.8.</figcaption>
+</figure>
+</div>
+</div>
+<p><a href="assets/guides/ora-background.pdf">Figure PDF</a> · <a href="assets/guides/ora-background.csv">Plot data (CSV)</a></p>
+<p>At the 0.05 cutoff used here, the pathway passes only with the second background. Report both if background choice changes the conclusion. Choose your primary background based on which genes could have been selected in your experiment and how annotation coverage relates to your question.</p>
 </section>
 <section id="gsea-with-two-ways-to-rank-the-same-genes" class="level3">
 <h3 class="anchored" data-anchor-id="gsea-with-two-ways-to-rank-the-same-genes">GSEA with two ways to rank the same genes</h3>
-<p>Use the same genes with finite scores in both columns. Give a single contrast a group label, then prepare either ranking with <code>score_col</code>. Here <code>ranked_scope</code> describes the eligible tested genes supplied to both runs. Ties preserve the gene ID order used for the input. Each run adjusts P values within the contrast.</p>
+<p>Put the same genes in two queues. First order them by the signed model statistic from the differential expression analysis. Then order them by the size and direction of the expression change, <code>log2FC</code>. Include only genes with a usable score in both columns.</p>
+<blockquote class="blockquote">
+<p><strong>Why might a gene move up or down?</strong> Doubling expression gives a <code>log2FC</code> of 1. That number describes the size of the change. The model statistic here also accounts for uncertainty, so genes with similar changes can end up in a different order.</p>
+</blockquote>
+<p>Use <code>score_col</code> to pick the score and <code>group</code> to label the comparison. Input ties follow the same gene ID order, and each run adjusts P values within the comparison.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>de<span class="sc">$</span>eligible <span class="ot">&lt;-</span> <span class="fu">is.finite</span>(de<span class="sc">$</span>stat) <span class="sc">&amp;</span> <span class="fu">is.finite</span>(de<span class="sc">$</span>log2fc)</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>de <span class="ot">&lt;-</span> de[<span class="fu">order</span>(de<span class="sc">$</span>gene_id, <span class="at">method =</span> <span class="st">"radix"</span>), ]</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>gsea <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="fu">c</span>(<span class="at">stat =</span> <span class="st">"stat"</span>, <span class="at">log2fc =</span> <span class="st">"log2fc"</span>), <span class="cf">function</span>(score) {</span>
@@ -688,7 +716,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>                       <span class="at">ranked_scope =</span> <span class="st">"all_tested"</span>)</span>
 <span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">compareGSEA</span>(ranks, <span class="at">geneset =</span> example<span class="sc">$</span>geneset, <span class="at">adjust_scope =</span> <span class="st">"per_group"</span>, <span class="at">seed =</span> <span class="dv">1</span>L)</span>
 <span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>})</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="fu">pathwayGenes</span>(gsea<span class="sc">$</span>stat, <span class="at">term_id =</span> <span class="st">"GO:0048709"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="fu">lapply</span>(gsea, <span class="cf">function</span>(run) run<span class="sc">$</span>results[<span class="fu">c</span>(<span class="st">"term_id"</span>, <span class="st">"NES"</span>, <span class="st">"p_adjust"</span>)])</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>core <span class="ot">&lt;-</span> <span class="fu">lapply</span>(gsea, <span class="cf">function</span>(run) {</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  genes <span class="ot">&lt;-</span> <span class="fu">pathwayGenes</span>(run, <span class="at">term_id =</span> <span class="st">"GO:0048709"</span>)</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  genes<span class="sc">$</span>gene_id[genes<span class="sc">$</span>contributes <span class="sc">%in%</span> <span class="cn">TRUE</span>]</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="fu">lengths</span>(core)</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(<span class="fu">intersect</span>(core<span class="sc">$</span>stat, core<span class="sc">$</span>log2fc))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 15%">
@@ -738,9 +772,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tbody>
 </table>
 <blockquote class="blockquote">
-<p><strong>Same genes, two leaderboards.</strong> A pathway can stay near the top in both rankings while the gene set driving the score gets shorter. For GO:0048709, the leading edge goes from 19 to 15 genes, with 15 shared.</p>
+<p><strong>What does the sign of NES tell you?</strong> A positive normalized enrichment score (NES) means the pathway’s members tend to gather near the top of this ranking. A negative score puts them near the bottom. Read the adjusted P value on the same line when deciding if the evidence clears your chosen threshold.</p>
 </blockquote>
-<p>Run the full script to get an Excel workbook, all terms and gene-level changes in TSV files, and four replay bundles. In the gene sheets, a blank contribution means that the corresponding pathway was unavailable for that setting.</p>
+<p>GO:0048709 has a positive NES and an adjusted P value below 0.05 with both rankings. GO:0007409 also has two positive scores, but its adjusted P value is 0.136 when ranked by log2FC. Report the direction and the threshold decision separately.</p>
+<blockquote class="blockquote">
+<p><strong>Which genes drive the score?</strong> GSEA walks down the ranking and adds to a running score each time it meets a pathway member. In this positive example, the leading edge is the set of pathway genes encountered by the time the score reaches its peak. GO:0048709 shares 15 such genes across the two rankings, with 4 extra in the model-statistic list.</p>
+</blockquote>
+<div class="example-figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="assets/guides/gsea-core.svg" class="img-fluid figure-img" alt="Model-statistic and log2FC rankings return 19 and 15 leading-edge genes, with 15 shared."></p>
+<figcaption>Each bar counts the leading-edge genes in one run. Both rankings found the same 15 genes in blue. The dashed section shows 4 extra genes from ranking by the model statistic.</figcaption>
+</figure>
+</div>
+</div>
+<p><a href="assets/guides/gsea-core.pdf">Figure PDF</a> · <a href="assets/guides/gsea-core.csv">Plot data (CSV)</a></p>
+<p>Run the first line in RStudio’s <strong>Terminal</strong> tab with both downloads in the current folder. Pick an output folder name that does not already exist. The second line reruns one GSEA analysis and verifies its statistics and leading-edge genes.</p>
+<p>Open <code>enrichment-sensitivity.xlsx</code> in the new folder. Compare backgrounds and hits in <code>ora_terms</code>, compare rankings in <code>gsea_terms</code>, and find individual genes in <code>ora_hits</code> and <code>gsea_edges</code>. A blank contribution means no test result was available. <code>FALSE</code> means the pathway was tested and the gene did not contribute. The same tables are available as TSV files, alongside four replay folders.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode sh code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">--vanilla</span> enrichment-sensitivity.R pathway-context-example.rds sensitivity-output</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">--vanilla</span> sensitivity-output/gsea-stat/replay.R</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
@@ -1037,6 +1085,7 @@ Use as.data.frame() for all original columns and hit lists.</code></pre>
 </section>
 <section id="go-analysis-without-a-species-orgdb" class="level2">
 <h2 class="anchored" data-anchor-id="go-analysis-without-a-species-orgdb">GO analysis without a species OrgDb</h2>
+<p>An OrgDb package connects an organism’s gene IDs with functional annotations. If your species lacks a ready-made package, work from an existing table connecting gene IDs to GO terms. Use the same IDs in your expression data and annotation table, then use the relationships between GO terms to organize the enrichment results.</p>
 <p>Use a gene-to-GO annotation file for your species to run enrichment. Then choose Wang to simplify the resulting GO terms using the ontology graph. The <a href="https://reedliu.github.io/geneset/enrichment.html#custom-go">geneset custom GO guide</a> includes a worked example for <em>Lingula anatina</em> and links to the frozen inputs.</p>
 <section id="if-you-already-have-enrichment-results" class="level3">
 <h3 class="anchored" data-anchor-id="if-you-already-have-enrichment-results">If you already have enrichment results</h3>

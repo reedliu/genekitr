@@ -493,6 +493,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   link.addEventListener('click', keepSection);
 })();
 </script>
+<p>想从结果图里找回基因或样本，可以顺着同一张图从上往下读。先看你要回答的问题，再沿着富集曲线、短线和热图找到相同的那一组数据。每个例子给一张成图和生成它的 R 调用。</p>
 <p><code>plotPanel()</code> 根据输入选择排版。GSEA 对比图对齐富集曲线、排序命中和核心富集基因的测量。ORA 可以把条目、共享基因和实际分子测量联系起来。表达矩阵、生存结果和蛋白结构也有对应图形。 <a href="./pathway-figures.html">反应图和方向性火山图</a></p>
 <p><code>attr(p, "plot_data")</code> 可找回绘图数值和 ID。用 <code>ggplot2::ggsave("panel.pdf", p, width = 183, height = 115, units = "mm")</code> 保存可编辑的矢量 PDF，蛋白图可用 125 mm 的高度。 <a href="./benchmarks.html#plot-reuse-timing">复用已有富集结果的绘图评测</a></p>
 <section id="is-enrichment-consistent-across-groups" class="level3">
@@ -527,6 +528,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <figcaption>对照与干扰素处理样本的 PCA 与相关矩阵。</figcaption>
 </figure>
 </div>
+<blockquote class="blockquote">
+<p><strong>PCA 图上的点是谁？</strong> 每个点是一份样本。算法把成千上万列测量压成两条坐标轴，好让相似的整体表达模式靠得近。右侧的相关图用另一种方式比较样本。两幅图都可以帮你挑出值得回查的样本。</p>
+</blockquote>
 </section>
 <section id="is-expression-associated-with-survival" class="level3">
 <h3 class="anchored" data-anchor-id="is-expression-associated-with-survival">表达与生存是否相关？</h3>
@@ -538,6 +542,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <figcaption>TCGA LUAD 中的 MKI67 表达、生存曲线和风险人数。</figcaption>
 </figure>
 </div>
+<blockquote class="blockquote">
+<p><strong>怎么读生存曲线的台阶？</strong> 从横轴选一个随访时间，看两组曲线到那一刻的估计值。再看最下面两组还有多少人处于随访且尚未发生事件。读到右端时人数可能很少，曲线的变化也更难判断。图展示的是这批人的分组关联。</p>
+</blockquote>
 </section>
 <section id="where-are-the-annotated-substitutions" class="level3">
 <h3 class="anchored" data-anchor-id="where-are-the-annotated-substitutions">替换位点落在哪里？</h3>

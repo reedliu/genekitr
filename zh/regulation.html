@@ -500,6 +500,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   link.addEventListener('click', keepSection);
 })();
 </script>
+<p>如果你怀疑一个基因受某个调控因子影响，可以找两类记录。第一类问「实验有没有在基因附近检测到这个因子的结合？」第二类问「改变这个因子之后，基因表达有没有跟着变？」</p>
 <p>查询候选基因前先确认物种，以及研究问题是附近的结合证据，还是扰动后的响应。</p>
 <section id="genbind" class="level2">
 <h2 class="anchored" data-anchor-id="genbind">查询结合实验</h2>
@@ -516,10 +517,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p><a href="assets/guides/chip-atlas-tp53.pdf">PDF</a> · <a href="assets/guides/chip-atlas-tp53.csv">绘图数据（CSV）</a></p>
+<p>图中的 39/48 是按实验数，14/15 是按研究项目数。一个项目可以做多次实验，两个比例的计数单位不同。想进一步判断，点开原实验，核对细胞类型、检测蛋白和搜索范围。</p>
 </section>
 <section id="evidence" class="level2">
 <h2 class="anchored" data-anchor-id="evidence">查询扰动响应</h2>
 <p>用 <a href="./reference.html#genreg"><code>genReg()</code></a> 查看与上游调控因子或下游靶基因关联的响应。解读时查看细胞类型、显著实验数和各来源的方向是否一致。 <a href="https://github.com/reedliu/genekitr/blob/v2/docs/genreg.Rmd">扰动查询示例</a></p>
+<p>想先试一下人类 GPSAdb 预览，可以在查询前运行 <code>options(genekitr.reg_reference = TRUE)</code>。首次下载 1.7 MB，包含五项已建模的实验，之后可离线使用。把这个选项设为 <code>NULL</code> 即可切回完整的在线查询。</p>
 <p>用 <a href="./reference.html#plotbind"><code>plotBind()</code></a> 和 <a href="./reference.html#plotreg"><code>plotReg()</code></a> 按来源或生物样本绘图。</p>
 
 

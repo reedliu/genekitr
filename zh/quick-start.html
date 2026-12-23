@@ -502,6 +502,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </script>
 <section id="install" class="level2">
 <h2 class="anchored" data-anchor-id="install">安装 Genekitr</h2>
+<p>第一次用 RStudio，可以在 <strong>Console／控制台</strong> 找到 <code>&gt;</code> 提示符。把灰底代码整段复制过去，按回车，等提示符再出现后继续下一段。看到红字时先读最后几行，通常会点出缺少哪个包或哪一步下载中断。</p>
 <p>打开一个新的 R 会话，把下面的代码贴到控制台。这份指南使用 GitHub 上的 Genekitr 2.0.0。用 <code>install.packages("genekitr")</code> 会安装 CRAN 当时提供的版本。</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">local</span>({</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  previous <span class="ot">&lt;-</span> <span class="fu">options</span>(<span class="at">repos =</span> <span class="fu">c</span>(<span class="at">CRAN =</span> <span class="st">"https://cloud.r-project.org"</span>))</span>
@@ -515,6 +516,34 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>})</span>
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">packageVersion</span>(<span class="st">"genekitr"</span>)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
 <p>最后一行显示 <code>2.0.0</code> 后，就可以做<a href="#quick-start">第一个例子</a>。第一次查真实基因时，R 可能需要下载公开注释。下面的练习自带一份小数据，装好包就能离线做。 如果下载中途断开，可以重新运行整段安装代码，已装好的依赖会继续使用。</p>
+<p>Genekitr 的基因注释和 BrainSpan 索引可以在阿里云全球加速与深圳直连之间自动切换。转换基因 ID 时先下载映射表，查基因详情或摘要时再补齐详细数据。每份文件都会通过校验，后续可以直接复用缓存。固定版本的 GEO 和调控示例也有 CDN 备用入口。首次查询 GTEx 等实时服务时，耗时还取决于原数据站点。</p>
+<p>用到这些进阶功能时，再检查对应的可选包是否已安装。</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>想做什么</th>
+<th>需要时安装</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>用 <code>cellDE()</code> 做伪批量差异分析</td>
+<td><code>BiocManager::install("edgeR")</code>。上面的 GitHub 标签安装代码已经包含这一步。</td>
+</tr>
+<tr class="even">
+<td>用 GSVA 或 ssGSEA 给每个样本打分</td>
+<td><code>BiocManager::install("GSVA")</code>。</td>
+</tr>
+<tr class="odd">
+<td>画富集通路网络图</td>
+<td><code>install.packages(c("ggraph", "ggnewscale"))</code>。</td>
+</tr>
+</tbody>
+</table>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">

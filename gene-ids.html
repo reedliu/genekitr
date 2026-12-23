@@ -502,6 +502,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 })();
 </script>
 <p><span id="geninfo"></span></p>
+<p>One gene can appear as a name, a short symbol or a database number. For example, <code>TP53</code> is the symbol and <code>7157</code> identifies its human NCBI Gene record. To join an expression table with a pathway table, use the same identifier system and species in both.</p>
 <p>Use <code>transId()</code> to convert IDs, <code>genInfo()</code> to inspect a gene record, and <code>auditId()</code> to review mapping decisions against a fixed reference.</p>
 <p>See the <a href="./benchmarks.html#gene-identifier-conversion">identifier conversion benchmark</a> for the mixed ID challenge, the human and mouse 10x feature results, and lookup timing.</p>
 <section id="look-up-an-entrez-gene-id" class="level2">
@@ -584,6 +585,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="audit-against-a-local-reference" class="level2">
 <h2 class="anchored" data-anchor-id="audit-against-a-local-reference">Audit against a local reference</h2>
+<p>Start by checking which inputs have a unique answer. If an alias points to two genes, keep both candidates and use the species, source or original ID to resolve it before joining tables. Keep the unresolved rows as a record of what could not be linked.</p>
 <p>Supply one canonical <code>gene_id</code> per reference row plus the relevant symbols and aliases. The example below uses a small synthetic reference and runs offline.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(genekitr)</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>reference <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>

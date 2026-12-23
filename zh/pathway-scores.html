@@ -501,9 +501,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   link.addEventListener('click', keepSection);
 })();
 </script>
+<p>假设有十管样本，你想知道哪几管的免疫相关基因整体更活跃。把每条通路的多个基因合成每管一个分数，就可以画成一张热图。这里的结果是「每个样本一个数」，适合做同一研究里的样本对照。</p>
 <p><code>pathwayScore()</code> 将特征 × 样本矩阵转换为通路 × 样本矩阵。它适用于比较样本间的通路表达模式。要检验通路评分与处理或疾病相关，需再按实验设计分析这些分数。</p>
 <section id="score-pathways-and-check-coverage" class="level2">
 <h2 class="anchored" data-anchor-id="score-pathways-and-check-coverage">计算评分并核对覆盖度</h2>
+<p>拿到矩阵后，先问「一行是谁、一列是谁？」一行应该是一个基因或蛋白，一列是一个样本。若分数表里少了一条通路，先打开覆盖表，查看该通路总共有多少成员、里面有几位真的被测到。</p>
 <p>整理使用同一方法标准化的表达量或丰度矩阵。行名是特征 ID，列名是样本 ID。基因集应来自对应物种，记录缺失值处理方式。对于标准化的 log-CPM 等连续数据，运行 GSVA 时可指定 <code>kcdf = "Gaussian"</code>。</p>
 <p>如果尚未安装 GSVA，先在 R 中运行：</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>BiocManager<span class="sc">::</span><span class="fu">install</span>(<span class="st">"GSVA"</span>)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
