@@ -1,24 +1,32 @@
 ---
-title: "一串基因名，能看出什么？"
+title: "从一个基因，看懂不同组学的证据"
 ---
 
-第一次来？先[用三个字母当基因跑一遍](quick-start.qmd#quick-start)。你会得到一张表和一张点图，先学会读自己的第一行结果。手头已经有数据的读者，可以[按手里有什么选教程](#start-with-your-data)。
+Genekitr 以基因为线索，把散在不同组学和研究里的证据串起来。你可以从一个基因、一条通路、一个变异或自己的检测结果开始。先认准基因，再去看它在哪里表达、蛋白丰度如何，以及附近有哪些变异或调控线索。
 
-差异分析做完，手里多了一列基因。它们分别是谁？有没有几个在做同一件事？用 R 包 Genekitr，从查一个基因开始。
+::: {.guide-actions}
+[跟着一个基因查证据](#follow-one-gene-across-datasets){.btn .btn-primary} [安装并试一个离线例子](quick-start.qmd){.btn .btn-outline-primary}
+:::
 
-**先查查 TP53。** 已经装好 Genekitr 的话，把这两行贴到 R 控制台。
+## 跟着一个基因查不同的数据 {#follow-one-gene-across-datasets}
+
+假设你在一张结果表里看到 `CD274`，想知道其他研究测到了什么。先查出它在人类基因库里的编号。已经装好 Genekitr 的话，把这两行贴到 R 控制台。
 
 <!-- block: 1 -->
 
 ::: {.result-panel}
 
-**查到了 `7157`。** 这是人类基因 `TP53` 的 Entrez Gene ID。知道这个编号，就能把写基因名和写编号的两张表接起来。
+**查到了 `29126`。** 这是人类基因 `CD274` 在 NCBI Gene 中的编号。有了它，便可以核对写基因名和写编号的两张表是否指向同一条记录。 [NCBI Gene](https://www.ncbi.nlm.nih.gov/gene/29126/)
 
 :::
 
-::: {.guide-actions}
-[安装跟着做](quick-start.qmd#install){.btn .btn-primary} [先看一个例子](#basic-and-pro-in-practice){.btn .btn-outline-primary}
+在**同一份肿瘤样本**里，CD274 的 RNA 多时，蛋白通常也多吗？CPTAC 的肺腺癌例子中，110 份样本有 96 份同时测到了两项。图上一个点就是这 96 份中的一份。 [CPTAC 研究](https://www.cbioportal.org/study/summary?id=luad_cptac_2020)
+
+::: {.example-figure}
+![同一份肺肿瘤样本的 CD274 RNA 和蛋白测量。](assets/guides/cptac-cd274.svg){fig-alt="96 份 CPTAC 肺肿瘤样本的 CD274 RNA 与蛋白配对散点图。"}
 :::
+
+接下来，还可以为同一个基因补上其他研究的证据。每项研究保留自己的样本数和测量单位，只有样本编号能对上时才逐样本比较。 [走完 CD274 的证据整理流程](workflows.qmd#follow-cd274-across-datasets)
 
 ## 从一个基因到一组基因 {#basic-and-pro-in-practice}
 

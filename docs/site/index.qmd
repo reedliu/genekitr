@@ -2,26 +2,34 @@
 title: "Genekitr 2.0 User Guide"
 ---
 
-New to pathway analysis? [Try it with three pretend genes](quick-start.qmd#quick-start). You will make a table and a dot plot and read one row of your own output. If you already have data, [choose a guide that starts where you are](#start-with-your-data).
+**Follow a gene across datasets.** Genekitr lets you start with a gene name, a variant, a pathway result, or your own measurements. Check the gene's identity, then see what RNA, protein, DNA alterations, and regulatory experiments can tell you about it in different samples and studies.
 
-Start with a gene list, a count matrix, a variant, or a public study. Genekitr connects gene annotation, bulk and single-cell RNA analysis, pathway testing, and public molecular evidence in R. Follow a result back to its genes, samples, assays, and sources, then carry the figures and tables into your report.
+::: {.guide-actions}
+[Follow a gene across datasets](#follow-one-gene-across-datasets){.btn .btn-primary} [Install and try an offline example](quick-start.qmd){.btn .btn-outline-primary}
+:::
 
-**Look up TP53.** If Genekitr is installed, paste these two lines into the R console.
+## Follow one gene across datasets
+
+Suppose `CD274` appears in a result. To look for it in other datasets, start by finding the human gene record. If Genekitr is installed, run these two lines.
 
 ```r
 library(genekitr)
-transId("TP53")
+transId("CD274", to = "entrez")
 ```
 
 ::: {.result-panel}
 
-**R returns `7157`.** This is the Entrez Gene ID for human `TP53`. You can use it to connect a table that uses gene names with one that uses NCBI Gene numbers.
+**R returns `29126`.** This is the NCBI Gene ID for human `CD274`. Check the species and identifier type when matching the gene across sources. [NCBI Gene](https://www.ncbi.nlm.nih.gov/gene/29126/)
 
 :::
 
-::: {.guide-actions}
-[Install and run an offline example](quick-start.qmd){.btn .btn-primary} [Browse data sources](workflows.qmd#data-sources){.btn .btn-outline-primary} [Benchmarks](benchmarks.qmd){.btn .btn-outline-primary}
+Now ask whether higher CD274 RNA tends to go with higher protein abundance in the **same tumor samples**. In the CPTAC lung adenocarcinoma example, 96 of 110 samples had both measurements. Each dot in the figure is one of those 96 samples. [CPTAC study](https://www.cbioportal.org/study/summary?id=luad_cptac_2020)
+
+::: {.example-figure}
+![CD274 RNA and protein measurements from the same primary lung tumor samples.](assets/guides/cptac-cd274.svg){fig-alt="Scatterplot of paired CD274 RNA and protein for 96 CPTAC lung tumor samples."}
 :::
+
+You can add evidence from another study as a separate entry. Keep each cohort's units and sample counts, and use sample IDs when you pair different measurements within a study. [Follow the full CD274 workflow](workflows.qmd#follow-cd274-across-datasets)
 
 ## Start with your data
 

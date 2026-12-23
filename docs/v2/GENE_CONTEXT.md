@@ -123,6 +123,15 @@ plotCor(association)
 
 Pick one point in the scatterplot. Its two coordinates are two measurements from the same tumor sample. Both were available for 96 of the 110 samples, and those 96 are the ones drawn. Keep the tumor type and both counts when deciding if this evidence applies to your question.
 
+To try the correlation offline, download [the plotted measurements](../site/examples/guides/cptac-cd274.csv) into your R working directory. The file contains the 96 complete pairs. Use the live query above when you also need sample IDs and study metadata.
+
+```r
+pairs <- read.csv("cptac-cd274.csv")
+paired <- genekitr::genCor(data = pairs, x = "rna", y = "protein", method = "spearman")
+paired$summary
+genekitr::plotCor(paired)
+```
+
 With `genContext("CD274", protein = cd274)`, the CPTAC sample rows and assay
 provenance can travel with the candidate's evidence record. Use
 `listStudies(source = "cptac")` to find the study codes before changing cohorts.
@@ -140,6 +149,7 @@ x <- genContext("CD274", variants = variants, protein = cd274)
 x$evidence
 
 genMutEffect(x$variants, "CD274")
+exportXlsx(x, filename = "cd274-evidence.xlsx")
 ~~~
 
 `n` counts samples with all assays named in a row. `total` counts input
@@ -147,6 +157,8 @@ samples of that type. In mutation rows, a sample must have a reported
 variant or a study record showing it was profiled. The CPTAC and TCGA
 analyses use their own cohorts. If a methylation probe ID appears in the
 summary, use its annotation to check the locus and interpret the beta value.
+
+In the workbook, start with `evidence` for the measurement, cohort and available sample counts. Use the detail sheets to return to measurements from each study and `mapping` to check the resolved gene.
 
 ## Review and export a candidate list
 

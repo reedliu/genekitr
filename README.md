@@ -7,7 +7,7 @@
 [![CRAN downloads](https://cranlogs.r-pkg.org/badges/grand-total/genekitr?color=orange)](https://cran.r-project.org/package=genekitr)
 [![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-blue.svg)](https://lifecycle.r-lib.org/articles/stages.html)
 
-Genekitr is an R package for following a molecular finding from the original input to a figure you can inspect. Start with gene IDs, bulk or single-cell results, a sample expression or abundance matrix, or a public cohort. Test pathways, follow up candidates across assays, and keep the mappings, coverage and source records alongside the result.
+Genekitr is a gene-centered R toolkit for connecting evidence across omics and public datasets. Start with a gene, a pathway result, a variant, a regulatory region, or a set of samples. Resolve the gene IDs, then trace the evidence you need across RNA expression, proteins, DNA alterations, regulation, and cohorts. Keep the source, measurement units, and sample coverage with each result.
 
 This repository is the home of Genekitr 2.0. The R package name is `genekitr` and the release version is **2.0.0**. [What's new in 2.0.0](NEWS.md)
 
@@ -15,10 +15,12 @@ This repository is the home of Genekitr 2.0. The R package name is `genekitr` an
 
 ## What you can do with Genekitr
 
-- **Explain a pathway result.** Audit gene ID mappings, run ORA or GSEA, compare contrasts, score pathways in individual samples with GSVA or ssGSEA, and trace GO groups back to the original terms and genes. [Enrichment](docs/v2/ENRICHMENT.md) · [Pathway scores](docs/v2/PATHWAY_SCORES.md)
 - **Follow up a candidate across assays.** Compare RNA with protein in matched CPTAC samples. Look at RNA, DNA methylation and copy number alongside mutation status in TCGA. Check a candidate's expression in GTEx, BrainSpan, or paired GEO studies. [Same-sample RNA–protein example](https://reedliu.github.io/genekitr/gene-evidence.html#compare-rna-and-protein-in-the-same-samples) · [Paired cohorts](docs/v2/PRIORITY.md)
+- **Explain a pathway result.** Audit gene ID mappings, run ORA or GSEA, compare contrasts, score pathways in individual samples with GSVA or ssGSEA, and trace GO groups back to the original terms and genes. [Enrichment](docs/v2/ENRICHMENT.md) · [Pathway scores](docs/v2/PATHWAY_SCORES.md)
 - **Trace a variant or regulatory hypothesis.** Connect public GWAS and QTL reports to variant annotations, inspect protein domains and structures, or look up binding data and perturbation responses. [Variants and protein structures](docs/v2/STRUCTURE.md) · [Regulatory evidence](https://reedliu.github.io/genekitr/regulation.html)
 - **Build figures that show the data behind a result.** Align enrichment curves with leading-edge genes, map expression changes onto biochemical reactions, or show directional enrichment alongside a volcano plot. Save figures, review tables in Excel, and archive grouped enrichment with its inputs and replay script. [Linked figures](docs/v2/PANELS.md) · [Pathway maps](docs/v2/COMPOSITE.md)
+
+[Follow CD274 from a gene ID to an evidence workbook](docs/v2/README.md#follow-cd274-across-datasets). The walkthrough compares RNA and protein within CPTAC lung tumors, then adds RNA, methylation and copy-number coverage from a separate TCGA melanoma cohort.
 
 ## Install
 

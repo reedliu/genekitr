@@ -1,8 +1,18 @@
 # Genekitr 2.0 guides
 
-Use this page to pick an example based on what you want to take away: gene IDs you can join to another table, a list of pathways, a sample heatmap, or evidence about a gene. The two-group example uses a small input so you can compare the outputs by eye.
+Start with what you have. A pathway can lead back to its contributing genes, a variant to its affected transcripts or protein sites, and a gene to measurements from several assays. Keep the gene ID, study, sample type, units, and available measurements with each result.
 
 Choose a route based on the data you have. Start with the [offline quick start](../../README.md#quick-start) or [install Genekitr 2.0.0](../../README.md#install). See the [benchmark results](BENCHMARKS.md) for comparisons and release checks.
+
+## Follow CD274 across datasets
+
+Say `CD274` comes up in your analysis. A useful follow-up is to see which assays have measured it and which comparisons those samples can support.
+
+1. **Check which gene record to follow.** Human `CD274` has NCBI Gene ID `29126`. Use `transId()` when a table uses a different supported identifier system. [Gene identifiers](GENE_IDS.md) · [NCBI Gene](https://www.ncbi.nlm.nih.gov/gene/29126/)
+2. **Compare two measurements in the same samples.** In the CPTAC lung adenocarcinoma example, `genProt(rna = TRUE)` retrieves CD274 RNA and protein. The two measurements can be compared in the 96 tumor samples with complete pairs. [Code, scatterplot and sample counts](GENE_CONTEXT.md#compare-rna-and-protein-in-the-same-samples)
+3. **Keep a second study with the same gene record.** In TCGA melanoma, use `genMut()` to check CD274 RNA, a DNA methylation probe and copy-number coverage in samples grouped by recorded JAK1 variants. Pass both study results to `genContext()` and save the evidence and source tables with `exportXlsx()`. [Build the workbook](GENE_CONTEXT.md#check-cross-assay-coverage-for-a-gene)
+
+> **What joins the records?** The gene ID lets you put studies about CD274 side by side. The sample ID pairs assays measured on the same specimen. In this walkthrough, the CPTAC lung tumors and the TCGA melanomas retain their own sample counts and units.
 
 ## Workflows
 

@@ -72,19 +72,25 @@ title: "从公开数据查找基因证据"
 
 在散点图上随便挑一个点，横、纵坐标就是同一份肿瘤样本的两项测量。110 份里有 96 份两项都有，图上每点对应这 96 份中的一份。判断能否回答自己的问题时，样本的疾病类型和这两个分母都值得记下来。
 
+想离线试一下，可以把[绘图用的测量表](assets/guides/cptac-cd274.csv)下载到 R 工作目录。表里有 96 对完整测量。如果还要看原始样本编号和研究信息，使用上面的在线查询。
+
+<!-- block: 6 -->
+
 通过 `genContext("CD274", protein = cd274)` 将 CPTAC 样本明细和测量来源纳入候选证据记录。切换队列前，用 `listStudies(source = "cptac")` 查看研究代码。
 
 ## 核对每种组学的样本覆盖 {#check-cross-assay-coverage-for-a-gene}
 
 按 JAK1 变异比较黑色素瘤样本前，先看 CD274 在哪些样本有 RNA、DNA 甲基化和拷贝数。传入上一节的 `cd274`，可在证据记录中同时保留独立的 CPTAC 结果。
 
-<!-- block: 6 -->
+<!-- block: 7 -->
 
 `n` 是一行所列各测量均可用的样本数，`total` 是该类输入样本总数。突变记录要求样本中有报告的变异，或研究提供过该样本参与检测的记录。CPTAC 和 TCGA 使用各自的队列。看到甲基化探针时先核对位点注释，再解读 beta 值。
 
+打开 `cd274-evidence.xlsx` 后，先看 `evidence` 里的测量、队列和覆盖数。需要回查某项研究时，打开对应的明细表。用 `mapping` 核对这份记录对应的基因。
+
 ## 审查并导出候选列表 {#review-and-export-a-candidate-list}
 
-<!-- block: 7 -->
+<!-- block: 8 -->
 
 Excel 包含映射决策、证据、明细和来源。单基因对象可直接访问明细，多基因从 `x$genes` 查看。存在歧义的 ID 及其候选列在映射表中。
 
@@ -92,7 +98,7 @@ Excel 包含映射决策、证据、明细和来源。单基因对象可直接�
 
 ## 在发育脑中复核候选靶基因 {#review-a-candidate-target-in-the-developing-brain}
 
-<!-- block: 8 -->
+<!-- block: 9 -->
 
 接触记录是胎儿 OPC 中的基因组坐标。RNA 记录是独立脑组织图谱中的表达。结合两类注释检查接触是否对应多个候选。共享接触表给出另一个基因及两个区间，模型表记录原标签与匹配规则。BrainSpan 枕叶新皮层在此包含两个年龄，每个年龄各一名供体，解读时参考该覆盖范围。
 
@@ -100,4 +106,4 @@ Excel 包含映射决策、证据、明细和来源。单基因对象可直接�
 
 在 `genContext()` 设置 `literature` 前先加载可选的 `genekitrAgent`。检索词、筛选和导出见 [PubMed 指南](https://github.com/reedliu/genekitrAgent/blob/main/docs/pubmed.md)。
 
-<!-- block: 9 -->
+<!-- block: 10 -->
