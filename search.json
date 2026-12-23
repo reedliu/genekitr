@@ -4,7 +4,18 @@
     "href": "workflows.html",
     "title": "Workflows and data sources",
     "section": "",
-    "text": "English\n简体中文\nUse the GitHub v2 branch for this page unless a section specifies another build. Choose an installation\nUse this page to pick an example based on what you want to take away: gene IDs you can join to another table, a list of pathways, a sample heatmap, or evidence about a gene. The two-group example uses a small input so you can compare the outputs by eye.\nChoose a route based on the data you have. Start with the offline quick start or install Genekitr 2.0.0. See the benchmark results for comparisons and release checks.",
+    "text": "English\n简体中文\nUse the GitHub v2 branch for this page unless a section specifies another build. Choose an installation\nStart with what you have. A pathway can lead back to its contributing genes, a variant to its affected transcripts or protein sites, and a gene to measurements from several assays. Keep the gene ID, study, sample type, units, and available measurements with each result.\nChoose a route based on the data you have. Start with the offline quick start or install Genekitr 2.0.0. See the benchmark results for comparisons and release checks.",
+    "crumbs": [
+      "Pro",
+      "Workflows & sources"
+    ]
+  },
+  {
+    "objectID": "workflows.html#follow-cd274-across-datasets",
+    "href": "workflows.html#follow-cd274-across-datasets",
+    "title": "Workflows and data sources",
+    "section": "Follow CD274 across datasets",
+    "text": "Follow CD274 across datasets\nSay CD274 comes up in your analysis. A useful follow-up is to see which assays have measured it and which comparisons those samples can support.\n\nCheck which gene record to follow. Human CD274 has NCBI Gene ID 29126. Use transId() when a table uses a different supported identifier system. Gene identifiers · NCBI Gene\nCompare two measurements in the same samples. In the CPTAC lung adenocarcinoma example, genProt(rna = TRUE) retrieves CD274 RNA and protein. The two measurements can be compared in the 96 tumor samples with complete pairs. Code, scatterplot and sample counts\nKeep a second study with the same gene record. In TCGA melanoma, use genMut() to check CD274 RNA, a DNA methylation probe and copy-number coverage in samples grouped by recorded JAK1 variants. Pass both study results to genContext() and save the evidence and source tables with exportXlsx(). Build the workbook\n\n\nWhat joins the records? The gene ID lets you put studies about CD274 side by side. The sample ID pairs assays measured on the same specimen. In this walkthrough, the CPTAC lung tumors and the TCGA melanomas retain their own sample counts and units.",
     "crumbs": [
       "Pro",
       "Workflows & sources"
@@ -547,7 +558,7 @@
     "href": "gene-evidence.html#compare-rna-and-protein-in-the-same-samples",
     "title": "Gene context in public datasets",
     "section": "Compare RNA and protein in the same samples",
-    "text": "Compare RNA and protein in the same samples\nAsk whether CD274 RNA and protein abundance move together within CPTAC lung adenocarcinoma. Select the primary tumor samples and use the RNA–protein pairs returned by genProt().\nlibrary(genekitr)\ncd274 &lt;- genProt(\n  \"CD274\", study = \"LUAD\",\n  rna = TRUE, condition = \"tumor\"\n)\nassociation &lt;- genCor(\n  data = cd274, x = \"rna\", y = \"protein\",\n  method = \"spearman\"\n)\nassociation$summary\nplotCor(association)\n\n\n\n\nEach point is one primary tumor sample with both assays measured. The 21 December 2026 query returned 110 samples. The 96 complete pairs gave a Spearman correlation of 0.79. CPTAC LUAD study\n\n\n\nPDF · Plot data (CSV)\n\nSpearman 0.79 is about who ranks where. Line up the same samples from low to high by RNA, then do it again by protein. Identical ranks would give +1. A value around 0.79 means samples near the top for RNA tend to rank high for protein too. The two measurements can use different units.\n\nPick one point in the scatterplot. Its two coordinates are two measurements from the same tumor sample. Both were available for 96 of the 110 samples, and those 96 are the ones drawn. Keep the tumor type and both counts when deciding if this evidence applies to your question.\nWith genContext(\"CD274\", protein = cd274), the CPTAC sample rows and assay provenance can travel with the candidate’s evidence record. Use listStudies(source = \"cptac\") to find the study codes before changing cohorts.",
+    "text": "Compare RNA and protein in the same samples\nAsk whether CD274 RNA and protein abundance move together within CPTAC lung adenocarcinoma. Select the primary tumor samples and use the RNA–protein pairs returned by genProt().\nlibrary(genekitr)\ncd274 &lt;- genProt(\n  \"CD274\", study = \"LUAD\",\n  rna = TRUE, condition = \"tumor\"\n)\nassociation &lt;- genCor(\n  data = cd274, x = \"rna\", y = \"protein\",\n  method = \"spearman\"\n)\nassociation$summary\nplotCor(association)\n\n\n\n\nEach point is one primary tumor sample with both assays measured. The 21 December 2026 query returned 110 samples. The 96 complete pairs gave a Spearman correlation of 0.79. CPTAC LUAD study\n\n\n\nPDF · Plot data (CSV)\n\nSpearman 0.79 is about who ranks where. Line up the same samples from low to high by RNA, then do it again by protein. Identical ranks would give +1. A value around 0.79 means samples near the top for RNA tend to rank high for protein too. The two measurements can use different units.\n\nPick one point in the scatterplot. Its two coordinates are two measurements from the same tumor sample. Both were available for 96 of the 110 samples, and those 96 are the ones drawn. Keep the tumor type and both counts when deciding if this evidence applies to your question.\nTo try the correlation offline, download the plotted measurements into your R working directory. The file contains the 96 complete pairs. Use the live query above when you also need sample IDs and study metadata.\npairs &lt;- read.csv(\"cptac-cd274.csv\")\npaired &lt;- genekitr::genCor(data = pairs, x = \"rna\", y = \"protein\", method = \"spearman\")\npaired$summary\ngenekitr::plotCor(paired)\nWith genContext(\"CD274\", protein = cd274), the CPTAC sample rows and assay provenance can travel with the candidate’s evidence record. Use listStudies(source = \"cptac\") to find the study codes before changing cohorts.",
     "crumbs": [
       "Pro",
       "Gene evidence"
@@ -558,7 +569,7 @@
     "href": "gene-evidence.html#check-cross-assay-coverage-for-a-gene",
     "title": "Gene context in public datasets",
     "section": "Check cross-assay coverage for a gene",
-    "text": "Check cross-assay coverage for a gene\nCheck where CD274 has RNA, DNA methylation and copy-number values before comparing melanoma samples by JAK1 variant status. Pass in cd274 from the previous example to keep the separate CPTAC results in the evidence record.\nvariants &lt;- genMut(\"JAK1\", study = \"SKCM\", expr = \"CD274\",\n                   meth = \"cg02823866\", cna = \"CD274\", classify = TRUE)\nx &lt;- genContext(\"CD274\", variants = variants, protein = cd274)\nx$evidence\n\ngenMutEffect(x$variants, \"CD274\")\nn counts samples with all assays named in a row. total counts input samples of that type. In mutation rows, a sample must have a reported variant or a study record showing it was profiled. The CPTAC and TCGA analyses use their own cohorts. If a methylation probe ID appears in the summary, use its annotation to check the locus and interpret the beta value.",
+    "text": "Check cross-assay coverage for a gene\nCheck where CD274 has RNA, DNA methylation and copy-number values before comparing melanoma samples by JAK1 variant status. Pass in cd274 from the previous example to keep the separate CPTAC results in the evidence record.\nvariants &lt;- genMut(\"JAK1\", study = \"SKCM\", expr = \"CD274\",\n                   meth = \"cg02823866\", cna = \"CD274\", classify = TRUE)\nx &lt;- genContext(\"CD274\", variants = variants, protein = cd274)\nx$evidence\n\ngenMutEffect(x$variants, \"CD274\")\nexportXlsx(x, filename = \"cd274-evidence.xlsx\")\nn counts samples with all assays named in a row. total counts input samples of that type. In mutation rows, a sample must have a reported variant or a study record showing it was profiled. The CPTAC and TCGA analyses use their own cohorts. If a methylation probe ID appears in the summary, use its annotation to check the locus and interpret the beta value.\nIn the workbook, start with evidence for the measurement, cohort and available sample counts. Use the detail sheets to return to measurements from each study and mapping to check the resolved gene.",
     "crumbs": [
       "Pro",
       "Gene evidence"
@@ -602,7 +613,17 @@
     "href": "index.html",
     "title": "Genekitr 2.0 User Guide",
     "section": "",
-    "text": "English\n简体中文\nNew to pathway analysis? Try it with three pretend genes. You will make a table and a dot plot and read one row of your own output. If you already have data, choose a guide that starts where you are.\nStart with a gene list, a count matrix, a variant, or a public study. Genekitr connects gene annotation, bulk and single-cell RNA analysis, pathway testing, and public molecular evidence in R. Follow a result back to its genes, samples, assays, and sources, then carry the figures and tables into your report.\nLook up TP53. If Genekitr is installed, paste these two lines into the R console.",
+    "text": "English\n简体中文\nFollow a gene across datasets. Genekitr lets you start with a gene name, a variant, a pathway result, or your own measurements. Check the gene’s identity, then see what RNA, protein, DNA alterations, and regulatory experiments can tell you about it in different samples and studies.",
+    "crumbs": [
+      "Genekitr 2.0 User Guide"
+    ]
+  },
+  {
+    "objectID": "index.html#follow-one-gene-across-datasets",
+    "href": "index.html#follow-one-gene-across-datasets",
+    "title": "Genekitr 2.0 User Guide",
+    "section": "Follow one gene across datasets",
+    "text": "Follow one gene across datasets\nSuppose CD274 appears in a result. To look for it in other datasets, start by finding the human gene record. If Genekitr is installed, run these two lines.\nlibrary(genekitr)\ntransId(\"CD274\", to = \"entrez\")\n\nR returns 29126. This is the NCBI Gene ID for human CD274. Check the species and identifier type when matching the gene across sources. NCBI Gene\n\nNow ask whether higher CD274 RNA tends to go with higher protein abundance in the same tumor samples. In the CPTAC lung adenocarcinoma example, 96 of 110 samples had both measurements. Each dot in the figure is one of those 96 samples. CPTAC study\n\n\n\n\nCD274 RNA and protein measurements from the same primary lung tumor samples.\n\n\n\nYou can add evidence from another study as a separate entry. Keep each cohort’s units and sample counts, and use sample IDs when you pair different measurements within a study. Follow the full CD274 workflow",
     "crumbs": [
       "Genekitr 2.0 User Guide"
     ]

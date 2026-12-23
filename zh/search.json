@@ -4,7 +4,18 @@
     "href": "workflows.html",
     "title": "分析流程与数据来源",
     "section": "",
-    "text": "简体中文\nEnglish\n本页示例默认使用 GitHub 的 v2 分支。各小节会注明其他适用版本。 查看安装方式\n这页可以当目录用。先想想你想带走什么：一张能合并的 ID 表、一份通路名单、一张样本热图，还是一个基因的证据表？从对应的例子开始。下面的两组练习用小数据演示换组之后如何对照结果。\n根据手头的数据选入口。安装后可先运行离线例子。 安装 Genekitr 2.0.0 · 离线入门 · 基准评测",
+    "text": "简体中文\nEnglish\n本页示例默认使用 GitHub 的 v2 分支。各小节会注明其他适用版本。 查看安装方式\n先从你手上的线索出发。富集通路可以追到支撑结果的基因，变异可以找到相关的转录本或蛋白位置，一个基因也可以查到多种检测的结果。整理时把基因编号、研究来源、样本类型、单位和测量覆盖一并保留。\n根据手头的数据选入口。安装后可先运行离线例子。 安装 Genekitr 2.0.0 · 离线入门 · 基准评测",
+    "crumbs": [
+      "进阶",
+      "分析流程与数据来源"
+    ]
+  },
+  {
+    "objectID": "workflows.html#follow-cd274-across-datasets",
+    "href": "workflows.html#follow-cd274-across-datasets",
+    "title": "分析流程与数据来源",
+    "section": "跟着 CD274 串起几种证据",
+    "text": "跟着 CD274 串起几种证据\n假设你的结果里出现了 CD274。下一步可以先看看，哪些实验测过它，各自的样本能帮你回答什么问题。\n\n把名字和编号对上。 人类 CD274 对应 NCBI Gene 的 29126。手头的表用了其他受支持的编号时，可以先用 transId() 对齐。 基因 ID 教程 · NCBI Gene\n在同一批样本里对照两种测量。 用 genProt(rna = TRUE) 查 CPTAC 肺腺癌的 CD274。96 份肿瘤样本同时有 RNA 和蛋白测量，可以逐份配对比较。 代码、散点图和样本数\n把另一项研究也留在这个基因的记录里。 在 TCGA 黑色素瘤中，用 genMut() 按已有的 JAK1 变异记录分组，看看哪些样本有 CD274 的 RNA、DNA 甲基化探针读数和拷贝数。将两项研究的结果交给 genContext()，再用 exportXlsx() 把测量明细和各自的来源保存下来。 生成证据工作簿\n\n\n基因编号和样本编号各管什么？ 基因编号让我们把关于 CD274 的研究摆在一起。样本编号让我们核对两种测量是不是来自同一份样本。这里的 CPTAC 肺肿瘤和 TCGA 黑色素瘤，各自保留自己的样本数和单位。",
     "crumbs": [
       "进阶",
       "分析流程与数据来源"
@@ -547,7 +558,7 @@
     "href": "gene-evidence.html#compare-rna-and-protein-in-the-same-samples",
     "title": "从公开数据查找基因证据",
     "section": "比较同一样本的 RNA 和蛋白",
-    "text": "比较同一样本的 RNA 和蛋白\n在 CPTAC 肺腺癌队列中选原发肿瘤，用 genProt() 返回同一样本的 CD274 RNA–蛋白测量，再计算两者的相关性。\nlibrary(genekitr)\ncd274 &lt;- genProt(\n  \"CD274\", study = \"LUAD\",\n  rna = TRUE, condition = \"tumor\"\n)\nassociation &lt;- genCor(\n  data = cd274, x = \"rna\", y = \"protein\",\n  method = \"spearman\"\n)\nassociation$summary\nplotCor(association)\n\n\n\n\n每个点代表一个 RNA 与蛋白都有记录的原发肿瘤样本。2026-12-21 查询得到 110 个样本，96 对完整测量的 Spearman 相关系数约 0.79。\n\n\n\nPDF · 绘图数据（CSV） · CPTAC LUAD\n\nSpearman 0.79 像看两份名单的名次。 给同一批样本按 RNA 从低到高排一次，再按蛋白排一次。两份名次完全同向时是 +1；这里约 0.79，说明 RNA 排得靠前的样本，蛋白通常也靠前。这里比较的是顺序，两种测量可以用不同单位。\n\n在散点图上随便挑一个点，横、纵坐标就是同一份肿瘤样本的两项测量。110 份里有 96 份两项都有，图上每点对应这 96 份中的一份。判断能否回答自己的问题时，样本的疾病类型和这两个分母都值得记下来。\n通过 genContext(\"CD274\", protein = cd274) 将 CPTAC 样本明细和测量来源纳入候选证据记录。切换队列前，用 listStudies(source = \"cptac\") 查看研究代码。",
+    "text": "比较同一样本的 RNA 和蛋白\n在 CPTAC 肺腺癌队列中选原发肿瘤，用 genProt() 返回同一样本的 CD274 RNA–蛋白测量，再计算两者的相关性。\nlibrary(genekitr)\ncd274 &lt;- genProt(\n  \"CD274\", study = \"LUAD\",\n  rna = TRUE, condition = \"tumor\"\n)\nassociation &lt;- genCor(\n  data = cd274, x = \"rna\", y = \"protein\",\n  method = \"spearman\"\n)\nassociation$summary\nplotCor(association)\n\n\n\n\n每个点代表一个 RNA 与蛋白都有记录的原发肿瘤样本。2026-12-21 查询得到 110 个样本，96 对完整测量的 Spearman 相关系数约 0.79。\n\n\n\nPDF · 绘图数据（CSV） · CPTAC LUAD\n\nSpearman 0.79 像看两份名单的名次。 给同一批样本按 RNA 从低到高排一次，再按蛋白排一次。两份名次完全同向时是 +1；这里约 0.79，说明 RNA 排得靠前的样本，蛋白通常也靠前。这里比较的是顺序，两种测量可以用不同单位。\n\n在散点图上随便挑一个点，横、纵坐标就是同一份肿瘤样本的两项测量。110 份里有 96 份两项都有，图上每点对应这 96 份中的一份。判断能否回答自己的问题时，样本的疾病类型和这两个分母都值得记下来。\n想离线试一下，可以把绘图用的测量表下载到 R 工作目录。表里有 96 对完整测量。如果还要看原始样本编号和研究信息，使用上面的在线查询。\npairs &lt;- read.csv(\"cptac-cd274.csv\")\npaired &lt;- genekitr::genCor(data = pairs, x = \"rna\", y = \"protein\", method = \"spearman\")\npaired$summary\ngenekitr::plotCor(paired)\n通过 genContext(\"CD274\", protein = cd274) 将 CPTAC 样本明细和测量来源纳入候选证据记录。切换队列前，用 listStudies(source = \"cptac\") 查看研究代码。",
     "crumbs": [
       "进阶",
       "基因证据"
@@ -558,7 +569,7 @@
     "href": "gene-evidence.html#check-cross-assay-coverage-for-a-gene",
     "title": "从公开数据查找基因证据",
     "section": "核对每种组学的样本覆盖",
-    "text": "核对每种组学的样本覆盖\n按 JAK1 变异比较黑色素瘤样本前，先看 CD274 在哪些样本有 RNA、DNA 甲基化和拷贝数。传入上一节的 cd274，可在证据记录中同时保留独立的 CPTAC 结果。\nvariants &lt;- genMut(\"JAK1\", study = \"SKCM\", expr = \"CD274\",\n                   meth = \"cg02823866\", cna = \"CD274\", classify = TRUE)\nx &lt;- genContext(\"CD274\", variants = variants, protein = cd274)\nx$evidence\n\ngenMutEffect(x$variants, \"CD274\")\nn 是一行所列各测量均可用的样本数，total 是该类输入样本总数。突变记录要求样本中有报告的变异，或研究提供过该样本参与检测的记录。CPTAC 和 TCGA 使用各自的队列。看到甲基化探针时先核对位点注释，再解读 beta 值。",
+    "text": "核对每种组学的样本覆盖\n按 JAK1 变异比较黑色素瘤样本前，先看 CD274 在哪些样本有 RNA、DNA 甲基化和拷贝数。传入上一节的 cd274，可在证据记录中同时保留独立的 CPTAC 结果。\nvariants &lt;- genMut(\"JAK1\", study = \"SKCM\", expr = \"CD274\",\n                   meth = \"cg02823866\", cna = \"CD274\", classify = TRUE)\nx &lt;- genContext(\"CD274\", variants = variants, protein = cd274)\nx$evidence\n\ngenMutEffect(x$variants, \"CD274\")\nexportXlsx(x, filename = \"cd274-evidence.xlsx\")\nn 是一行所列各测量均可用的样本数，total 是该类输入样本总数。突变记录要求样本中有报告的变异，或研究提供过该样本参与检测的记录。CPTAC 和 TCGA 使用各自的队列。看到甲基化探针时先核对位点注释，再解读 beta 值。\n打开 cd274-evidence.xlsx 后，先看 evidence 里的测量、队列和覆盖数。需要回查某项研究时，打开对应的明细表。用 mapping 核对这份记录对应的基因。",
     "crumbs": [
       "进阶",
       "基因证据"
@@ -600,9 +611,19 @@
   {
     "objectID": "index.html",
     "href": "index.html",
-    "title": "一串基因名，能看出什么？",
+    "title": "从一个基因，看懂不同组学的证据",
     "section": "",
-    "text": "简体中文\nEnglish\n第一次来？先用三个字母当基因跑一遍。你会得到一张表和一张点图，先学会读自己的第一行结果。手头已经有数据的读者，可以按手里有什么选教程。\n差异分析做完，手里多了一列基因。它们分别是谁？有没有几个在做同一件事？用 R 包 Genekitr，从查一个基因开始。\n先查查 TP53。 已经装好 Genekitr 的话，把这两行贴到 R 控制台。",
+    "text": "简体中文\nEnglish\nGenekitr 以基因为线索，把散在不同组学和研究里的证据串起来。你可以从一个基因、一条通路、一个变异或自己的检测结果开始。先认准基因，再去看它在哪里表达、蛋白丰度如何，以及附近有哪些变异或调控线索。",
+    "crumbs": [
+      "首页"
+    ]
+  },
+  {
+    "objectID": "index.html#follow-one-gene-across-datasets",
+    "href": "index.html#follow-one-gene-across-datasets",
+    "title": "从一个基因，看懂不同组学的证据",
+    "section": "跟着一个基因查不同的数据",
+    "text": "跟着一个基因查不同的数据\n假设你在一张结果表里看到 CD274，想知道其他研究测到了什么。先查出它在人类基因库里的编号。已经装好 Genekitr 的话，把这两行贴到 R 控制台。\nlibrary(genekitr)\ntransId(\"CD274\", to = \"entrez\")\n\n查到了 29126。 这是人类基因 CD274 在 NCBI Gene 中的编号。有了它，便可以核对写基因名和写编号的两张表是否指向同一条记录。 NCBI Gene\n\n在同一份肿瘤样本里，CD274 的 RNA 多时，蛋白通常也多吗？CPTAC 的肺腺癌例子中，110 份样本有 96 份同时测到了两项。图上一个点就是这 96 份中的一份。 CPTAC 研究\n\n\n\n\n同一份肺肿瘤样本的 CD274 RNA 和蛋白测量。\n\n\n\n接下来，还可以为同一个基因补上其他研究的证据。每项研究保留自己的样本数和测量单位，只有样本编号能对上时才逐样本比较。 走完 CD274 的证据整理流程",
     "crumbs": [
       "首页"
     ]
@@ -610,7 +631,7 @@
   {
     "objectID": "index.html#basic-and-pro-in-practice",
     "href": "index.html#basic-and-pro-in-practice",
-    "title": "一串基因名，能看出什么？",
+    "title": "从一个基因，看懂不同组学的证据",
     "section": "从一个基因到一组基因",
     "text": "从一个基因到一组基因\n\n\n基础 · 这组基因有什么共同点？\n拿一份基因名单，看看哪些生物过程在名单里出现得比背景预期更多。这就是富集分析要回答的一个问题。\n\n\n\n\n这份海豆芽的基因名单里，有 20 个基因落在 DNA 复制这一项。富集约为 5.6 倍。 数据\n\n\n\n用三个人工基因练一遍 · 看海豆芽的真实例子\n\n\n进阶 · 换一批样本，还看得到吗？\n把每位患者的胃肿瘤样本和非肿瘤组织配对，看看同一个基因的表达差值在不同研究里是不是同一个方向。\n\n\n\n\n四个队列里的 UAP1L1 表达差值方向相同，估计的精度各不相同。横线表示正负一个标准误。 数据\n\n\n\n看四个队列是怎么比较的 · 看看同一样本里的 RNA 和蛋白",
     "crumbs": [
@@ -620,7 +641,7 @@
   {
     "objectID": "index.html#start-with-your-data",
     "href": "index.html#start-with-your-data",
-    "title": "一串基因名，能看出什么？",
+    "title": "从一个基因，看懂不同组学的证据",
     "section": "找一个你现在想做的事",
     "text": "找一个你现在想做的事\n如果你刚开始，可以先从下面四个例子里挑一个。已经有具体问题的话，可以直接按任务找功能。\n\n\n把基因名单整理好\n统一基因名、别名和旧编号，再看哪些通路富集。结果条目太多时，也可以把相近的 GO 条目分组，随时查回具体基因。\n\n\n看哪些细胞或样本更活跃\n从单细胞差异结果找到通路，或给每个样本的通路打分，看看哪些样本高、哪些低。\n\n\n多了解一个候选基因\n它在哪些组织表达？RNA 和蛋白是不是一起变化？可以从公开数据查起，再对照不同研究。\n\n\n看一个变异可能影响哪里\n把变异标到蛋白序列和结构上，或看看候选基因附近有没有调控证据。\n\n\n除了富集和表达，还可以查 GWAS 与 QTL 的共定位结果，追踪基因与疾病或药物的公开证据，或者把 clusterProfiler、fgsea 等工具的结果带进来作图。\n\n看 Genekitr 的功能地图",
     "crumbs": [
@@ -630,7 +651,7 @@
   {
     "objectID": "index.html#read-the-evidence-in-a-figure",
     "href": "index.html#read-the-evidence-in-a-figure",
-    "title": "一串基因名，能看出什么？",
+    "title": "从一个基因，看懂不同组学的证据",
     "section": "一条富集通路里，命中了哪些基因？",
     "text": "一条富集通路里，命中了哪些基因？\n\n\n\n\n同一张图里，可以沿着富集曲线找命中的基因，再看它们在各组细胞里的表达。\n\n\n\n看这张图的读法和 R 代码 · 看通路图和火山图示例",
     "crumbs": [
@@ -640,7 +661,7 @@
   {
     "objectID": "index.html#review-and-share-your-results",
     "href": "index.html#review-and-share-your-results",
-    "title": "一串基因名，能看出什么？",
+    "title": "从一个基因，看懂不同组学的证据",
     "section": "想把结果带到自己的项目里",
     "text": "想把结果带到自己的项目里\n保存 Excel、输入数据和复跑脚本。需要核对细节时，可以查数据来源、方法评测和函数参考。",
     "crumbs": [

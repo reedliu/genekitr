@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>一串基因名，能看出什么？ – Genekitr 中文使用指南</title>
+<title>从一个基因，看懂不同组学的证据 – Genekitr 中文使用指南</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -444,7 +444,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">本页目录</h2>
 
   <ul class="collapse">
-  <li><a href="#basic-and-pro-in-practice" id="toc-basic-and-pro-in-practice" class="nav-link active" data-scroll-target="#basic-and-pro-in-practice">从一个基因到一组基因</a></li>
+  <li><a href="#follow-one-gene-across-datasets" id="toc-follow-one-gene-across-datasets" class="nav-link active" data-scroll-target="#follow-one-gene-across-datasets">跟着一个基因查不同的数据</a></li>
+  <li><a href="#basic-and-pro-in-practice" id="toc-basic-and-pro-in-practice" class="nav-link" data-scroll-target="#basic-and-pro-in-practice">从一个基因到一组基因</a></li>
   <li><a href="#start-with-your-data" id="toc-start-with-your-data" class="nav-link" data-scroll-target="#start-with-your-data">找一个你现在想做的事</a></li>
   <li><a href="#read-the-evidence-in-a-figure" id="toc-read-the-evidence-in-a-figure" class="nav-link" data-scroll-target="#read-the-evidence-in-a-figure">一条富集通路里，命中了哪些基因？</a></li>
   <li><a href="#review-and-share-your-results" id="toc-review-and-share-your-results" class="nav-link" data-scroll-target="#review-and-share-your-results">想把结果带到自己的项目里</a></li>
@@ -457,7 +458,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">一串基因名，能看出什么？</h1>
+<h1 class="title">从一个基因，看懂不同组学的证据</h1>
 </div>
 
 
@@ -502,17 +503,29 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   link.addEventListener('click', keepSection);
 })();
 </script>
-<p>第一次来？先<a href="./quick-start.html#quick-start">用三个字母当基因跑一遍</a>。你会得到一张表和一张点图，先学会读自己的第一行结果。手头已经有数据的读者，可以<a href="#start-with-your-data">按手里有什么选教程</a>。</p>
-<p>差异分析做完，手里多了一列基因。它们分别是谁？有没有几个在做同一件事？用 R 包 Genekitr，从查一个基因开始。</p>
-<p><strong>先查查 TP53。</strong> 已经装好 Genekitr 的话，把这两行贴到 R 控制台。</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(genekitr)</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">transId</span>(<span class="st">"TP53"</span>)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="result-panel">
-<p><strong>查到了 <code>7157</code>。</strong> 这是人类基因 <code>TP53</code> 的 Entrez Gene ID。知道这个编号，就能把写基因名和写编号的两张表接起来。</p>
-</div>
+<p>Genekitr 以基因为线索，把散在不同组学和研究里的证据串起来。你可以从一个基因、一条通路、一个变异或自己的检测结果开始。先认准基因，再去看它在哪里表达、蛋白丰度如何，以及附近有哪些变异或调控线索。</p>
 <div class="guide-actions">
-<p><a href="./quick-start.html#install" class="btn btn-primary">安装跟着做</a> <a href="#basic-and-pro-in-practice" class="btn btn-outline-primary">先看一个例子</a></p>
+<p><a href="#follow-one-gene-across-datasets" class="btn btn-primary">跟着一个基因查证据</a> <a href="./quick-start.html" class="btn btn-outline-primary">安装并试一个离线例子</a></p>
 </div>
+<section id="follow-one-gene-across-datasets" class="level2">
+<h2 class="anchored" data-anchor-id="follow-one-gene-across-datasets">跟着一个基因查不同的数据</h2>
+<p>假设你在一张结果表里看到 <code>CD274</code>，想知道其他研究测到了什么。先查出它在人类基因库里的编号。已经装好 Genekitr 的话，把这两行贴到 R 控制台。</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(genekitr)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">transId</span>(<span class="st">"CD274"</span>, <span class="at">to =</span> <span class="st">"entrez"</span>)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="result-panel">
+<p><strong>查到了 <code>29126</code>。</strong> 这是人类基因 <code>CD274</code> 在 NCBI Gene 中的编号。有了它，便可以核对写基因名和写编号的两张表是否指向同一条记录。 <a href="https://www.ncbi.nlm.nih.gov/gene/29126/">NCBI Gene</a></p>
+</div>
+<p>在<strong>同一份肿瘤样本</strong>里，CD274 的 RNA 多时，蛋白通常也多吗？CPTAC 的肺腺癌例子中，110 份样本有 96 份同时测到了两项。图上一个点就是这 96 份中的一份。 <a href="https://www.cbioportal.org/study/summary?id=luad_cptac_2020">CPTAC 研究</a></p>
+<div class="example-figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="assets/guides/cptac-cd274.svg" class="img-fluid figure-img" alt="96 份 CPTAC 肺肿瘤样本的 CD274 RNA 与蛋白配对散点图。"></p>
+<figcaption>同一份肺肿瘤样本的 CD274 RNA 和蛋白测量。</figcaption>
+</figure>
+</div>
+</div>
+<p>接下来，还可以为同一个基因补上其他研究的证据。每项研究保留自己的样本数和测量单位，只有样本编号能对上时才逐样本比较。 <a href="./workflows.html#follow-cd274-across-datasets">走完 CD274 的证据整理流程</a></p>
+</section>
 <section id="basic-and-pro-in-practice" class="level2">
 <h2 class="anchored" data-anchor-id="basic-and-pro-in-practice">从一个基因到一组基因</h2>
 <div class="workflow-grid">

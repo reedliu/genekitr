@@ -444,7 +444,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">本页目录</h2>
 
   <ul class="collapse">
-  <li><a href="#workflows" id="toc-workflows" class="nav-link active" data-scroll-target="#workflows">工作流入口</a></li>
+  <li><a href="#follow-cd274-across-datasets" id="toc-follow-cd274-across-datasets" class="nav-link active" data-scroll-target="#follow-cd274-across-datasets">跟着 CD274 串起几种证据</a></li>
+  <li><a href="#workflows" id="toc-workflows" class="nav-link" data-scroll-target="#workflows">工作流入口</a></li>
   <li><a href="#compare-two-groups-offline" id="toc-compare-two-groups-offline" class="nav-link" data-scroll-target="#compare-two-groups-offline">离线比较两组富集</a></li>
   <li><a href="#connect-a-result-to-its-evidence" id="toc-connect-a-result-to-its-evidence" class="nav-link" data-scroll-target="#connect-a-result-to-its-evidence">把结果追溯到来源</a></li>
   <li><a href="#data-sources" id="toc-data-sources" class="nav-link" data-scroll-target="#data-sources">数据来源</a></li>
@@ -505,8 +506,20 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 })();
 </script>
 <p>本页示例默认使用 GitHub 的 <code>v2</code> 分支。各小节会注明其他适用版本。 <a href="./quick-start.html#choose-a-build">查看安装方式</a></p>
-<p>这页可以当目录用。先想想你想带走什么：一张能合并的 ID 表、一份通路名单、一张样本热图，还是一个基因的证据表？从对应的例子开始。下面的两组练习用小数据演示换组之后如何对照结果。</p>
+<p>先从你手上的线索出发。富集通路可以追到支撑结果的基因，变异可以找到相关的转录本或蛋白位置，一个基因也可以查到多种检测的结果。整理时把基因编号、研究来源、样本类型、单位和测量覆盖一并保留。</p>
 <p>根据手头的数据选入口。安装后可先运行离线例子。 <a href="./quick-start.html#install">安装 Genekitr 2.0.0</a> · <a href="./quick-start.html#quick-start">离线入门</a> · <a href="./benchmarks.html">基准评测</a></p>
+<section id="follow-cd274-across-datasets" class="level2">
+<h2 class="anchored" data-anchor-id="follow-cd274-across-datasets">跟着 CD274 串起几种证据</h2>
+<p>假设你的结果里出现了 <code>CD274</code>。下一步可以先看看，哪些实验测过它，各自的样本能帮你回答什么问题。</p>
+<ol type="1">
+<li><strong>把名字和编号对上。</strong> 人类 <code>CD274</code> 对应 NCBI Gene 的 <code>29126</code>。手头的表用了其他受支持的编号时，可以先用 <code>transId()</code> 对齐。 <a href="./gene-ids.html">基因 ID 教程</a> · <a href="https://www.ncbi.nlm.nih.gov/gene/29126/">NCBI Gene</a></li>
+<li><strong>在同一批样本里对照两种测量。</strong> 用 <code>genProt(rna = TRUE)</code> 查 CPTAC 肺腺癌的 CD274。96 份肿瘤样本同时有 RNA 和蛋白测量，可以逐份配对比较。 <a href="./gene-evidence.html#compare-rna-and-protein-in-the-same-samples">代码、散点图和样本数</a></li>
+<li><strong>把另一项研究也留在这个基因的记录里。</strong> 在 TCGA 黑色素瘤中，用 <code>genMut()</code> 按已有的 JAK1 变异记录分组，看看哪些样本有 CD274 的 RNA、DNA 甲基化探针读数和拷贝数。将两项研究的结果交给 <code>genContext()</code>，再用 <code>exportXlsx()</code> 把测量明细和各自的来源保存下来。 <a href="./gene-evidence.html#check-cross-assay-coverage-for-a-gene">生成证据工作簿</a></li>
+</ol>
+<blockquote class="blockquote">
+<p><strong>基因编号和样本编号各管什么？</strong> 基因编号让我们把关于 CD274 的研究摆在一起。样本编号让我们核对两种测量是不是来自同一份样本。这里的 CPTAC 肺肿瘤和 TCGA 黑色素瘤，各自保留自己的样本数和单位。</p>
+</blockquote>
+</section>
 <section id="workflows" class="level2">
 <h2 class="anchored" data-anchor-id="workflows">工作流入口</h2>
 <table class="caption-top table">

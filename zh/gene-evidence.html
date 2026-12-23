@@ -666,49 +666,56 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><strong>Spearman 0.79 像看两份名单的名次。</strong> 给同一批样本按 RNA 从低到高排一次，再按蛋白排一次。两份名次完全同向时是 +1；这里约 0.79，说明 RNA 排得靠前的样本，蛋白通常也靠前。这里比较的是顺序，两种测量可以用不同单位。</p>
 </blockquote>
 <p>在散点图上随便挑一个点，横、纵坐标就是同一份肿瘤样本的两项测量。110 份里有 96 份两项都有，图上每点对应这 96 份中的一份。判断能否回答自己的问题时，样本的疾病类型和这两个分母都值得记下来。</p>
+<p>想离线试一下，可以把<a href="assets/guides/cptac-cd274.csv">绘图用的测量表</a>下载到 R 工作目录。表里有 96 对完整测量。如果还要看原始样本编号和研究信息，使用上面的在线查询。</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>pairs <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"cptac-cd274.csv"</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>paired <span class="ot">&lt;-</span> genekitr<span class="sc">::</span><span class="fu">genCor</span>(<span class="at">data =</span> pairs, <span class="at">x =</span> <span class="st">"rna"</span>, <span class="at">y =</span> <span class="st">"protein"</span>, <span class="at">method =</span> <span class="st">"spearman"</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>paired<span class="sc">$</span>summary</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>genekitr<span class="sc">::</span><span class="fu">plotCor</span>(paired)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
 <p>通过 <code>genContext("CD274", protein = cd274)</code> 将 CPTAC 样本明细和测量来源纳入候选证据记录。切换队列前，用 <code>listStudies(source = "cptac")</code> 查看研究代码。</p>
 </section>
 <section id="check-cross-assay-coverage-for-a-gene" class="level2">
 <h2 class="anchored" data-anchor-id="check-cross-assay-coverage-for-a-gene">核对每种组学的样本覆盖</h2>
 <p>按 JAK1 变异比较黑色素瘤样本前，先看 CD274 在哪些样本有 RNA、DNA 甲基化和拷贝数。传入上一节的 <code>cd274</code>，可在证据记录中同时保留独立的 CPTAC 结果。</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>variants <span class="ot">&lt;-</span> <span class="fu">genMut</span>(<span class="st">"JAK1"</span>, <span class="at">study =</span> <span class="st">"SKCM"</span>, <span class="at">expr =</span> <span class="st">"CD274"</span>,</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>                   <span class="at">meth =</span> <span class="st">"cg02823866"</span>, <span class="at">cna =</span> <span class="st">"CD274"</span>, <span class="at">classify =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">genContext</span>(<span class="st">"CD274"</span>, <span class="at">variants =</span> variants, <span class="at">protein =</span> cd274)</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>evidence</span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="fu">genMutEffect</span>(x<span class="sc">$</span>variants, <span class="st">"CD274"</span>)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>variants <span class="ot">&lt;-</span> <span class="fu">genMut</span>(<span class="st">"JAK1"</span>, <span class="at">study =</span> <span class="st">"SKCM"</span>, <span class="at">expr =</span> <span class="st">"CD274"</span>,</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>                   <span class="at">meth =</span> <span class="st">"cg02823866"</span>, <span class="at">cna =</span> <span class="st">"CD274"</span>, <span class="at">classify =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">genContext</span>(<span class="st">"CD274"</span>, <span class="at">variants =</span> variants, <span class="at">protein =</span> cd274)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>evidence</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="fu">genMutEffect</span>(x<span class="sc">$</span>variants, <span class="st">"CD274"</span>)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="fu">exportXlsx</span>(x, <span class="at">filename =</span> <span class="st">"cd274-evidence.xlsx"</span>)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>n</code> 是一行所列各测量均可用的样本数，<code>total</code> 是该类输入样本总数。突变记录要求样本中有报告的变异，或研究提供过该样本参与检测的记录。CPTAC 和 TCGA 使用各自的队列。看到甲基化探针时先核对位点注释，再解读 beta 值。</p>
+<p>打开 <code>cd274-evidence.xlsx</code> 后，先看 <code>evidence</code> 里的测量、队列和覆盖数。需要回查某项研究时，打开对应的明细表。用 <code>mapping</code> 核对这份记录对应的基因。</p>
 </section>
 <section id="review-and-export-a-candidate-list" class="level2">
 <h2 class="anchored" data-anchor-id="review-and-export-a-candidate-list">审查并导出候选列表</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>protein <span class="ot">&lt;-</span> <span class="fu">genProt</span>(<span class="fu">c</span>(<span class="st">"CD274"</span>, <span class="st">"B2M"</span>), <span class="at">study =</span> <span class="st">"LUSC"</span>)</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">genContext</span>(<span class="fu">c</span>(<span class="st">"cd274"</span>, <span class="st">"29126"</span>, <span class="st">"B2M"</span>), <span class="at">protein =</span> protein)</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>mapping</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>evidence</span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="fu">exportXlsx</span>(x, <span class="at">filename =</span> <span class="st">"candidates.xlsx"</span>)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>protein <span class="ot">&lt;-</span> <span class="fu">genProt</span>(<span class="fu">c</span>(<span class="st">"CD274"</span>, <span class="st">"B2M"</span>), <span class="at">study =</span> <span class="st">"LUSC"</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">genContext</span>(<span class="fu">c</span>(<span class="st">"cd274"</span>, <span class="st">"29126"</span>, <span class="st">"B2M"</span>), <span class="at">protein =</span> protein)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>mapping</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>evidence</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="fu">exportXlsx</span>(x, <span class="at">filename =</span> <span class="st">"candidates.xlsx"</span>)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Excel 包含映射决策、证据、明细和来源。单基因对象可直接访问明细，多基因从 <code>x$genes</code> 查看。存在歧义的 ID 及其候选列在映射表中。</p>
 <p>也可把自己的人类 <code>cellEnrich()</code> 结果作为 <code>fit</code> 传入，查询时沿用分析所用的 ID 类型。GTEx 和 Blood Atlas 可接受基因符号与 Ensembl ID。用 <code>listBiosamples("liver", id = "FADS1")</code> 查表达、eQTL 和蛋白目录，结果的 <code>call</code> 列给出调用示例。</p>
 </section>
 <section id="review-a-candidate-target-in-the-developing-brain" class="level2">
 <h2 class="anchored" data-anchor-id="review-a-candidate-target-in-the-developing-brain">在发育脑中复核候选靶基因</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>region <span class="ot">&lt;-</span> <span class="fu">genRegion</span>(<span class="st">"chr10:112945000-113031000"</span>, <span class="at">flank =</span> <span class="dv">0</span>, <span class="at">cell =</span> <span class="st">"OPC"</span>)</span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>links <span class="ot">&lt;-</span> <span class="fu">genLink</span>(region)</span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">genContext</span>(<span class="st">"TCF7L2"</span>, <span class="at">links =</span> links, <span class="at">atlas =</span> <span class="st">"dev"</span>,</span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>                <span class="at">tissue =</span> <span class="st">"occipital neocortex"</span>)</span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>evidence</span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>regulatory<span class="sc">$</span>candidates</span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>regulatory<span class="sc">$</span>gencode</span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>regulatory<span class="sc">$</span>shared</span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>regulatory<span class="sc">$</span>models</span>
-<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="fu">exportXlsx</span>(x, <span class="at">filename =</span> <span class="st">"TCF7L2-evidence.xlsx"</span>)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>region <span class="ot">&lt;-</span> <span class="fu">genRegion</span>(<span class="st">"chr10:112945000-113031000"</span>, <span class="at">flank =</span> <span class="dv">0</span>, <span class="at">cell =</span> <span class="st">"OPC"</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>links <span class="ot">&lt;-</span> <span class="fu">genLink</span>(region)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">genContext</span>(<span class="st">"TCF7L2"</span>, <span class="at">links =</span> links, <span class="at">atlas =</span> <span class="st">"dev"</span>,</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>                <span class="at">tissue =</span> <span class="st">"occipital neocortex"</span>)</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>evidence</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>regulatory<span class="sc">$</span>candidates</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>regulatory<span class="sc">$</span>gencode</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>regulatory<span class="sc">$</span>shared</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>regulatory<span class="sc">$</span>models</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="fu">exportXlsx</span>(x, <span class="at">filename =</span> <span class="st">"TCF7L2-evidence.xlsx"</span>)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
 <p>接触记录是胎儿 OPC 中的基因组坐标。RNA 记录是独立脑组织图谱中的表达。结合两类注释检查接触是否对应多个候选。共享接触表给出另一个基因及两个区间，模型表记录原标签与匹配规则。BrainSpan 枕叶新皮层在此包含两个年龄，每个年龄各一名供体，解读时参考该覆盖范围。</p>
 </section>
 <section id="add-literature-to-a-gene-context" class="level2">
 <h2 class="anchored" data-anchor-id="add-literature-to-a-gene-context">补充基因相关文献</h2>
 <p>在 <code>genContext()</code> 设置 <code>literature</code> 前先加载可选的 <code>genekitrAgent</code>。检索词、筛选和导出见 <a href="https://github.com/reedliu/genekitrAgent/blob/main/docs/pubmed.md">PubMed 指南</a>。</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(genekitrAgent)</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> genekitr<span class="sc">::</span><span class="fu">genContext</span>(<span class="st">"TP53"</span>, <span class="at">literature =</span> <span class="st">"breast cancer"</span>)</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>literature<span class="sc">$</span>summary</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(genekitrAgent)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> genekitr<span class="sc">::</span><span class="fu">genContext</span>(<span class="st">"TP53"</span>, <span class="at">literature =</span> <span class="st">"breast cancer"</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>x<span class="sc">$</span>literature<span class="sc">$</span>summary</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
 
 
 </section>

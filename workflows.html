@@ -444,7 +444,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
 
   <ul class="collapse">
-  <li><a href="#workflows" id="toc-workflows" class="nav-link active" data-scroll-target="#workflows">Workflows</a></li>
+  <li><a href="#follow-cd274-across-datasets" id="toc-follow-cd274-across-datasets" class="nav-link active" data-scroll-target="#follow-cd274-across-datasets">Follow CD274 across datasets</a></li>
+  <li><a href="#workflows" id="toc-workflows" class="nav-link" data-scroll-target="#workflows">Workflows</a></li>
   <li><a href="#compare-two-groups-offline" id="toc-compare-two-groups-offline" class="nav-link" data-scroll-target="#compare-two-groups-offline">Compare two groups offline</a></li>
   <li><a href="#connect-a-result-to-its-evidence" id="toc-connect-a-result-to-its-evidence" class="nav-link" data-scroll-target="#connect-a-result-to-its-evidence">Connect a result to its evidence</a></li>
   <li><a href="#data-sources" id="toc-data-sources" class="nav-link" data-scroll-target="#data-sources">Data sources</a></li>
@@ -505,8 +506,20 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 })();
 </script>
 <p>Use the GitHub <code>v2</code> branch for this page unless a section specifies another build. <a href="./quick-start.html#choose-a-build">Choose an installation</a></p>
-<p>Use this page to pick an example based on what you want to take away: gene IDs you can join to another table, a list of pathways, a sample heatmap, or evidence about a gene. The two-group example uses a small input so you can compare the outputs by eye.</p>
+<p>Start with what you have. A pathway can lead back to its contributing genes, a variant to its affected transcripts or protein sites, and a gene to measurements from several assays. Keep the gene ID, study, sample type, units, and available measurements with each result.</p>
 <p>Choose a route based on the data you have. Start with the <a href="./quick-start.html#quick-start">offline quick start</a> or <a href="./quick-start.html#install">install Genekitr 2.0.0</a>. See the <a href="./benchmarks.html">benchmark results</a> for comparisons and release checks.</p>
+<section id="follow-cd274-across-datasets" class="level2">
+<h2 class="anchored" data-anchor-id="follow-cd274-across-datasets">Follow CD274 across datasets</h2>
+<p>Say <code>CD274</code> comes up in your analysis. A useful follow-up is to see which assays have measured it and which comparisons those samples can support.</p>
+<ol type="1">
+<li><strong>Check which gene record to follow.</strong> Human <code>CD274</code> has NCBI Gene ID <code>29126</code>. Use <code>transId()</code> when a table uses a different supported identifier system. <a href="./gene-ids.html">Gene identifiers</a> · <a href="https://www.ncbi.nlm.nih.gov/gene/29126/">NCBI Gene</a></li>
+<li><strong>Compare two measurements in the same samples.</strong> In the CPTAC lung adenocarcinoma example, <code>genProt(rna = TRUE)</code> retrieves CD274 RNA and protein. The two measurements can be compared in the 96 tumor samples with complete pairs. <a href="./gene-evidence.html#compare-rna-and-protein-in-the-same-samples">Code, scatterplot and sample counts</a></li>
+<li><strong>Keep a second study with the same gene record.</strong> In TCGA melanoma, use <code>genMut()</code> to check CD274 RNA, a DNA methylation probe and copy-number coverage in samples grouped by recorded JAK1 variants. Pass both study results to <code>genContext()</code> and save the evidence and source tables with <code>exportXlsx()</code>. <a href="./gene-evidence.html#check-cross-assay-coverage-for-a-gene">Build the workbook</a></li>
+</ol>
+<blockquote class="blockquote">
+<p><strong>What joins the records?</strong> The gene ID lets you put studies about CD274 side by side. The sample ID pairs assays measured on the same specimen. In this walkthrough, the CPTAC lung tumors and the TCGA melanomas retain their own sample counts and units.</p>
+</blockquote>
+</section>
 <section id="workflows" class="level2">
 <h2 class="anchored" data-anchor-id="workflows">Workflows</h2>
 <p>Start with Basic for a lookup, one enrichment analysis or a standard figure. Use Pro to check which inputs were used, compare analyses, or review evidence from several sources.</p>
