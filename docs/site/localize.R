@@ -99,11 +99,25 @@ switcher <- function(page, chinese) {
   list(header = header, nav = nav)
 }
 
+build_note <- function(page, chinese) {
+  if (page %in% c("index.qmd", "quick-start.qmd", "benchmarks.qmd")) return(character())
+  if (page == "reference.qmd") {
+    note <- if (chinese) "此页函数签名对应 GitHub 上的 `v2` 分支。" else
+      "These function signatures describe the GitHub `v2` branch."
+  } else {
+    note <- if (chinese) "本页示例默认使用 GitHub 的 `v2` 分支。各小节会注明其他适用版本。" else
+      "Use the GitHub `v2` branch for this page unless a section specifies another build."
+  }
+  link <- if (chinese) "[查看安装方式](quick-start.qmd#choose-a-build)" else
+    "[Choose an installation](quick-start.qmd#choose-a-build)"
+  c("", paste(note, link), "")
+}
+
 add_switcher <- function(lines, page, chinese) {
   end <- which(lines == "---")[2L]
   stopifnot(!is.na(end))
   switch <- switcher(page, chinese)
-  c(lines[seq_len(end - 1L)], switch$header, "---", switch$nav,
+  c(lines[seq_len(end - 1L)], switch$header, "---", switch$nav, build_note(page, chinese),
     lines[seq.int(end + 1L, length(lines))])
 }
 

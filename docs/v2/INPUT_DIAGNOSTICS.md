@@ -2,7 +2,7 @@
 
 An empty table or a shorter gene list than expected is a reason to check the input. Count how many genes you handed over, how many matched the pathway collection, and how many pathways still have enough measured members to test.
 
-These examples use Genekitr 2.0.
+Have a CSV from differential expression? [Run ORA and GSEA on one DESeq2 or limma comparison](#from-a-deseq2-or-limma-csv-to-a-pathway-plot).
 
 checkEnrich() is an opt-in diagnostic API. It does not run ORA/GSEA, perform
 ID conversion, sort ranks, discard input rows, or change the existing analysis
@@ -202,3 +202,74 @@ ggplot2::ggsave("gsea-comparison.pdf", p, width = 180, height = 90, units = "mm"
 
 Use `p$data` to recover the NES, adjusted P value and test status for each
 cell. Choose gene IDs with `genes` to show the same set across comparisons.
+
+## From a DESeq2 or limma CSV to a pathway plot
+
+Start with the complete result for **one comparison**, including genes that did not pass your reporting cutoff. You need a gene ID column, a measure of how much expression changed, an adjusted P value, and a signed ranking statistic. The example works offline on the GitHub `v2.0.0` tag and the `v2` branch.
+
+### Download the files
+
+Save the [R template](../site/examples/guides/de-table-enrichment.R), the [demo gene sets](../site/examples/guides/de-example-sets.tsv), and either the [DESeq2-style CSV](../site/examples/guides/deseq2-example.csv) or the [limma-style CSV](../site/examples/guides/limma-example.csv) in the same folder. The files contain synthetic data with the same values under two layouts. In the R console, check that `file.exists("de-table-enrichment.R")` returns `TRUE`.
+
+| Export | Gene IDs | Expression change | Gene adjusted P | Ranking score |
+| --- | --- | --- | --- | --- |
+| DESeq2 | First column, often an unnamed column saved from row names | `log2FoldChange` | `padj` | `stat` from the signed Wald test |
+| limma | First column, or a named gene ID column | `logFC` | `adj.P.Val` | Moderated `t` from one comparison |
+
+### Run your format
+
+Pick one of the two calls below. Run the `source()` line first. The last two settings describe this teaching input and let the small pathway sets enter testing.
+
+```r
+source("de-table-enrichment.R")
+
+# DESeq2 CSV with gene IDs in the first column
+run_de_enrichment("deseq2-example.csv", "de-example-sets.tsv", "deseq2-run",
+                  format = "deseq2", scope = "all_tested", id_col = 1L,
+                  contrast = "treated_vs_control", organism = "synthetic",
+                  id_type = "example labels", min_size = 5L)
+
+# limma CSV with a gene_id column
+run_de_enrichment("limma-example.csv", "de-example-sets.tsv", "limma-run",
+                  format = "limma", scope = "all_tested", id_col = "gene_id",
+                  contrast = "treated_vs_control", organism = "synthetic",
+                  id_type = "example labels", min_size = 5L)
+```
+
+### Read the results and save your work
+
+| Input rows | ORA background | Selected genes | GSEA ranking | Tested pathways in each run |
+| ---: | ---: | ---: | ---: | ---: |
+| 40 | 38 | 8 | 39 | 3 |
+
+> **Why did ORA keep 38 genes and GSEA keep 39?** Imagine two forms with different required fields. ORA uses the adjusted P value and the expression change to decide whether a gene could join the shortlist. GSEA needs a signed score. One gene in the example has a score but no adjusted P value, so it can take a place in the ranking. The workbook records which rows were kept and why.
+
+Open `enrichment.xlsx` in the new folder. Start with `inputs`, then use `ora_selection` and `gsea_ranking` to trace individual genes. In `ora_terms`, **Response A** has all eight hits. Open `ora.pdf` to compare its fold enrichment with other hit pathways. In `gsea.pdf`, Response A has positive NES and **Response B** has negative NES. To identify the genes that contributed, open `ora_hits` or `gsea_leading_edge`. Both plots show tested results without applying a significance filter to the displayed rows. Use the result tables to read adjusted P values and significance flags.
+
+The `ora/` and `gsea/` folders contain the input used by each test, result tables and a replay script. To verify the limma GSEA example, run this command in the Terminal tab.
+
+```sh
+Rscript --vanilla limma-run/gsea/replay.R
+```
+
+### Replace the example with your own table
+
+1. Use the complete export from one contrast and set `id_col` to the gene column. Keep gene IDs as text. Learn how to [resolve duplicate or ambiguous IDs](GENE_IDS.md#audit-against-a-local-reference) before testing.
+2. Replace the TSV with two columns, `term_id` and `gene_id`, of matching species and ID type. Set `organism`, `id_type` and `annotation` to describe those inputs. Rename the output folder and use a pathway size range appropriate for your collection.
+3. The example selects upregulated genes with gene adjusted P ≤ 0.05 for ORA. Change `direction` to `"down"` or `"both"` if appropriate. GSEA ranks the eligible genes with a signed score from one contrast. For limma, use that contrast's `t` column. For DESeq2, use the signed Wald `stat`. An F or likelihood-ratio statistic alone gives strength without direction.
+4. Compare the printed input counts with what you expected. If you exported only significant rows or cannot confirm the table's scope, go back to the original results. If a plot is absent, check `status` in the terms sheet and the coverage and input files in the replay folder.
+
+### Export the complete table
+
+These examples start with fitted models. Here `dds` was fitted with DESeq2's Wald test, and `fit` is a limma model processed by `eBayes()`. Replace the example contrast names with yours. In limma, `number = Inf` requests all rows instead of the default top ten. [DESeq2 guide](https://bioconductor.org/packages/release/bioc/vignettes/DESeq2/inst/doc/DESeq2.html) · [limma manual](https://bioconductor.org/packages/release/bioc/manuals/limma/man/limma.pdf)
+
+```r
+# DESeq2, using fitted dds
+de <- as.data.frame(DESeq2::results(dds, contrast = c("condition", "treated", "control")))
+write.csv(de, "deseq2-results.csv")
+
+# limma, using fitted fit
+de <- limma::topTable(fit, coef = "treated_vs_control", number = Inf,
+                      sort.by = "none", p.value = 1, lfc = 0)
+write.csv(de, "limma-results.csv")
+```

@@ -28,6 +28,19 @@ Genekitr 的基因注释和 BrainSpan 索引可以在阿里云全球加速与深
 如果还要复跑 1.x 项目，可以给两版各用一个 R 项目库。比较两版结果前，核对富集引擎、参数和注释版本。Linux 源码安装的依赖见[发行说明](https://github.com/reedliu/genekitr/releases/tag/v2.0.0#linux-source-installation)。额外依赖会在相应教程里标出。PubMed 文献查询使用 `genekitrAgent::getPubmed()`。
 :::
 
+## 选哪个版本？ {#choose-a-build}
+
+| 想做什么 | 安装来源 |
+| --- | --- |
+| 跑第一个离线例子，或[从 DESeq2／limma 的 CSV 开始](input-diagnostics.qmd#from-a-deseq2-or-limma-csv-to-a-pathway-plot) | 上面安装的 GitHub 正式标签 `v2.0.0` |
+| 使用 `genORA(on_empty = "return")`、`genContext(term_id = ...)` 等后续更新 | GitHub 的 `v2` 分支 |
+
+需要使用分支时，先按上面的步骤装好依赖，再开一个新的 R 会话运行下面这段。
+
+<!-- block: 2 -->
+
+两种安装都可能显示 `2.0.0`。最后一行如果返回 `TRUE`，说明目前安装的包支持保留空结果。GitHub 安装如记录了 `RemoteRef` 和 `RemoteSha`，还能用它们确认分支或提交。
+
 ## 用三个基因跑一次富集 {#quick-start}
 
 如果你只想试试看，先到画图这一步就够了。我们用三个字母当基因名，看看它们有没有特别集中在某一条通路里。这种分析叫 ORA。
@@ -36,11 +49,11 @@ Genekitr 的基因注释和 BrainSpan 索引可以在阿里云全球加速与深
 
 假设你从十个基因里选出了 a、b、c。选出来的三个是**前景**，原来的十个是**背景**。代码里还准备了三条虚拟通路，可以自己数一数哪些基因重合。
 
-<!-- block: 2 -->
+<!-- block: 3 -->
 
 ### 2. 看看它们落在哪些通路里 {#run-ora-and-check-the-table}
 
-<!-- block: 3 -->
+<!-- block: 4 -->
 
 | 通路 | 命中基因 | 命中数 | 富集倍数 | 校正 P |
 | --- | --- | ---: | ---: | ---: |
@@ -55,14 +68,14 @@ Genekitr 的基因注释和 BrainSpan 索引可以在阿里云全球加速与深
 
 ### 3. 把结果画出来 {#draw-the-dot-plot}
 
-<!-- block: 4 -->
+<!-- block: 5 -->
 
 图上的每个点就是表里的一条通路。先找第一条通路的大点，再看看它在横轴的什么位置。
 
 ::: {.callout-note collapse="true"}
 ## 复画这张点图
 
-<!-- block: 5 -->
+<!-- block: 6 -->
 :::
 
 ::: {.example-figure}
@@ -73,7 +86,7 @@ Genekitr 的基因注释和 BrainSpan 索引可以在阿里云全球加速与深
 
 ### 4. 想留一份表？导出到 Excel {#export-the-result-to-excel}
 
-<!-- block: 6 -->
+<!-- block: 7 -->
 
 打开 R 打印的文件路径。若要退出后保留文件，把 `output` 改为项目中的固定路径。
 

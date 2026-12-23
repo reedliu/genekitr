@@ -6,7 +6,7 @@ Think of a **pathway or gene set** as a membership list, such as the genes invol
 
 The [Quick start](../../README.md#quick-start) runs a small offline ORA. For your own data, choose the workflow that matches the input.
 
-The examples on this page use the current GitHub `v2` branch. After installing the dependencies in Quick start, run `remotes::install_github("reedliu/genekitr", ref = "v2", upgrade = "never")` in a fresh R session.
+Already have DESeq2 or limma results? [Make your first pathway plot from a differential expression CSV](INPUT_DIAGNOSTICS.md#from-a-deseq2-or-limma-csv-to-a-pathway-plot).
 
 See [the ORA and GSEA tool comparison](BENCHMARKS.md#compare-ora-and-gsea-tools) for statistical agreement, signal recovery, elapsed time and peak memory. The [candidate follow-up](BENCHMARKS.md#updated-enrichment-performance) compares warm and first-result ORA, shared-reference batches and multilevel GSEA with matched worker counts.
 

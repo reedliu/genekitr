@@ -25,7 +25,8 @@ dir.create(guide_assets)
 guide_files <- list.files(file.path(example_dir, "guides"),
                           pattern = "\\.(svg|pdf|csv)$", full.names = TRUE)
 guide_files <- c(guide_files, file.path(example_dir, "guides",
-                                      c("pathway-context-example.rds", "enrichment-sensitivity.R")))
+                                      c("pathway-context-example.rds", "enrichment-sensitivity.R",
+                                        "de-table-enrichment.R", "de-example-sets.tsv")))
 stopifnot(length(guide_files) > 0L, all(file.copy(guide_files, guide_assets)))
 benchmark_assets <- file.path(assets, "benchmarks")
 dir.create(benchmark_assets)
@@ -279,6 +280,19 @@ quickstart <- c(
   "In RStudio, open the **Console** tab and look for the `>` prompt. Paste a code block, press Enter and wait for the prompt to return before trying the next block. If installation stops, read the last few lines for the package or download that failed.",
   "",
   "For help with a Linux source build, see the [2.0.0 release notes](https://github.com/reedliu/genekitr/releases/tag/v2.0.0#linux-source-installation).",
+  "", "## Choose a build", "",
+  "| I want to | Install from |",
+  "| --- | --- |",
+  "| Run the first offline example or [start from a DESeq2 or limma CSV](input-diagnostics.qmd#from-a-deseq2-or-limma-csv-to-a-pathway-plot) | The released GitHub tag `v2.0.0` above |",
+  '| Use newer examples, such as `genORA(on_empty = "return")` or `genContext(term_id = ...)` | The GitHub `v2` branch |',
+  "",
+  "To use the branch, finish the installation above to get the dependencies, then run this in a fresh R session.",
+  "",
+  code_block(c('remotes::install_github("reedliu/genekitr", ref = "v2", upgrade = "never")',
+               'packageDescription("genekitr")[c("Version", "RemoteRef", "RemoteSha")]',
+               '"on_empty" %in% names(formals(genekitr::genORA))')),
+  "",
+  "Both builds can print `2.0.0`. The last line returns `TRUE` when your installation supports the new empty-result option. `RemoteRef` and `RemoteSha` identify GitHub installations that record them.",
   "", "## Quick start", "",
   "Run a small over-representation analysis (ORA) offline. You will get a result table, a dot plot and an Excel file.",
   "", "### 1. Prepare the inputs", "",

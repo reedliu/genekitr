@@ -6,6 +6,8 @@ title: "富集输入诊断与单细胞分析"
 
 `checkEnrich()` 是可离线运行的输入检查。它报告准备问题与覆盖度。排序、转换 ID 和运行检验由后续分析显式完成，原始输入行保存在审计结果中。
 
+已经有差异表达 CSV？可以[从 DESeq2 或 limma 的表直接做到通路图](#from-a-deseq2-or-limma-csv-to-a-pathway-plot)。
+
 ## GSEA 输入 {#gsea}
 
 如果你拿到的是一张差异表达表，先找基因 ID 和一列有正有负的分数。排序结果的名字要是基因 ID，数值才是分数。这样的对象在 R 里叫做「有名字的向量」。
@@ -77,3 +79,51 @@ NK 中两条输入映射到 `a`，都标为 `duplicate_gene`。同一基因在 T
 <!-- block: 6 -->
 
 `p$data` 可以查看每格对应的 NES、校正 P 值和检验状态。需要跨组显示同一批基因时，用 `genes` 指定 ID。
+
+## 从 DESeq2 或 limma 的 CSV 画出第一张通路图 {#from-a-deseq2-or-limma-csv-to-a-pathway-plot}
+
+准备**一次比较**的完整差异表达表，保留没达到显著阈值的基因。我们会用到基因编号、表达变化、校正 P 值和一列带正负方向的排序分数。下面的例子在 GitHub 的 `v2.0.0` 标签和 `v2` 分支上都可以离线运行。
+
+### 下载所需文件 {#download-the-files}
+
+把 [R 模板](assets/guides/de-table-enrichment.R)、[示例基因集](assets/guides/de-example-sets.tsv) 和 [DESeq2 格式 CSV](assets/guides/deseq2-example.csv) 或 [limma 格式 CSV](assets/guides/limma-example.csv) 下载到同一个文件夹。两份 CSV 用同一组模拟数字，只换了列名。先在 R 控制台输入 `file.exists("de-table-enrichment.R")`，返回 `TRUE` 就能找到脚本。
+
+| 表来自哪里 | 基因编号 | 表达变化 | 基因校正 P 值 | 排序分数 |
+| --- | --- | --- | --- | --- |
+| DESeq2 | 第一列，可能是保存 R 行名时写出的空表头 | `log2FoldChange` | `padj` | 带方向的 Wald `stat` |
+| limma | 第一列或你指定的基因列 | `logFC` | `adj.P.Val` | 单次对比的 moderated `t` |
+
+### 按表的格式运行 {#run-your-format}
+
+先运行 `source()` 那一行，再按表格格式选一段运行。示例把通路的最小成员数设为 5，让小基因集也可以进来比较。
+
+<!-- block: 7 -->
+
+### 看表、看图并保存 {#read-the-results-and-save-your-work}
+
+| 输入行数 | ORA 背景基因 | 入选基因 | GSEA 排名基因 | 每次检验的通路 |
+| ---: | ---: | ---: | ---: | ---: |
+| 40 | 38 | 8 | 39 | 3 |
+
+> **怎么 ORA 留了 38 个基因，GSEA 留了 39 个？** 可以想成两张报名表。ORA 需要表达变化和校正 P 值，才能判断这位基因原本有没有机会入选。GSEA 需要的是带方向的分数。示例里有一个基因没有校正 P 值，但有分数，所以它能排进榜单。想查具体是哪一行，可以在工作簿查看排除理由。
+
+打开新文件夹里的 `enrichment.xlsx`，先看 `inputs`，再用 `ora_selection` 和 `gsea_ranking` 回查单个基因。在 `ora_terms` 中，**Response A** 命中全部 8 个入选基因。打开 `ora.pdf`，可以比较它与其他有命中通路的富集倍数。再看 `gsea.pdf`，Response A 的 NES 为正，**Response B** 为负。想知道具体是哪些基因，就打开 `ora_hits` 或 `gsea_leading_edge`。图会展示选出的已检验条目，显著性标记和校正 P 值以表中记录为准。
+
+`ora/` 和 `gsea/` 文件夹分别保存各自实际使用的输入、统计表和复跑脚本。要复跑 limma 的 GSEA 示例，可以在 RStudio 的 Terminal／终端里执行下面这行。
+
+```sh
+Rscript --vanilla limma-run/gsea/replay.R
+```
+
+### 换成自己的差异表达表 {#replace-the-example-with-your-own-table}
+
+1. 导出一次对比的完整结果，把 `id_col` 改成基因列。保留基因编号的文本形式，有重复或歧义时先[核对 ID](gene-ids.qmd#audit-against-a-local-reference)。
+2. 将 TSV 换成你用的基因集，列名为 `term_id` 和 `gene_id`。先核对基因编号的类型和物种是否相同。用 `organism`、`id_type` 和 `annotation` 记下这次用的来源。每次运行用一个新文件夹名，并按基因集调整大小范围。
+3. ORA 默认选表达升高且基因校正 P ≤ 0.05 的基因。需要下调或两种方向时，设置 `direction = "down"` 或 `"both"`。GSEA 的分数要能区分上调和下调，用这次对比的 limma `t` 或 DESeq2 Wald `stat`。F 和似然比统计量只表示强弱。
+4. 看控制台打印的背景人数和排名人数。如果手上只有显著基因，或说不清这张表经过哪些筛选，先回到原分析重新导出。如果没有生成图，去条目表看 `status`，再打开归档里的覆盖和输入明细。
+
+### 怎样从上游导出完整表？ {#export-the-complete-table}
+
+下面用的是已经拟合好的对象。`dds` 是用 Wald 检验拟合的 DESeq2 数据，`fit` 是已运行 `eBayes()` 的 limma 模型。把处理和对照名替换成你自己的比较。limma 的 `number = Inf` 保留所有行，不会只给你排在前面的十个基因。 [DESeq2 指南](https://bioconductor.org/packages/release/bioc/vignettes/DESeq2/inst/doc/DESeq2.html) · [limma 参考手册](https://bioconductor.org/packages/release/bioc/manuals/limma/man/limma.pdf)
+
+<!-- block: 8 -->
