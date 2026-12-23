@@ -1,4 +1,5 @@
 test_that("context cards retain healthy tissue and distinguish an unavailable atlas", {
+  withr::local_options(genekitr.gtex_cache = FALSE)
   lookup <- function(url, query, ...) {
     if (endsWith(url, "/reference/gene")) {
       expect_identical(unname(query["gencodeVersion"]), "v26")

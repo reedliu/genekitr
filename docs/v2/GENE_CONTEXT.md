@@ -59,6 +59,8 @@ exportXlsx(evidence, filename = "olig2-evidence.xlsx")
 
 The workbook links the enrichment statistics and the original analysis ID to the source lookup. The GTEx rows describe tissue median TPM. Find any source issues in `evidence$problems` and retry an unavailable atlas with `retryContext(evidence, source = "gtex")`.
 
+Successful GTEx v8 queries without a tissue filter are reused for 24 hours, including when you reopen R. The original retrieval time stays in the result and export. To fetch a fresh response for a run, set `options(genekitr.gtex_cache = FALSE)` and restore it to `TRUE` afterward.
+
 ## Compare expression within one atlas
 
 Use the median TPM values in the GTEx result to compare the same expression

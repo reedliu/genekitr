@@ -40,7 +40,15 @@ packageVersion("genekitr")
 
 When the last line prints `2.0.0`, continue to the [offline example](#quick-start). To rerun an analysis made with 1.x, keep a separate R project library for that version. If a dependency download is interrupted, rerun the installation block. It reuses packages that are already installed.
 
-Individual workflows list their optional dependencies. Gene annotation and other public data may be downloaded and cached on first use.
+Start with the required packages for the release you install. Optional packages can be added when you need a workflow.
+
+| Workflow | Package to add when needed |
+| --- | --- |
+| Pseudobulk differential expression with `cellDE()` | Install `edgeR` with `BiocManager::install("edgeR")`. The GitHub tag in the installation block already includes this step. |
+| GSVA or ssGSEA per-sample pathway scores | Install `GSVA` with `BiocManager::install("GSVA")`. |
+| Enrichment network plots | Install `ggraph` and `ggnewscale` with `install.packages(c("ggraph", "ggnewscale"))`. |
+
+The offline quick start can run as soon as the package installation finishes. Gene annotation and other public data may be downloaded and cached on first use.
 
 When upgrading from 1.x, review the enrichment engines, settings and annotation versions before comparing results. The PubMed function is available as `genekitrAgent::getPubmed()`. [Upgrade notes](NEWS.md#upgrading-from-1x)
 

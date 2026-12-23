@@ -27,6 +27,8 @@ title: "从公开数据查找基因证据"
 
 打开 Excel 可以顺着原始分析 ID，找到这个基因对应的通路统计和 GTEx 组织表达中位数（TPM）。如果某个来源暂时不可用，到 `evidence$problems` 查看原因，再用 `retryContext(evidence, source = "gtex")` 单独重试。
 
+查询完整的 GTEx v8 组织结果时，成功返回的数据会缓存 24 小时，重开 R 后也能复用。结果和导出表保留原始查询时间。要临时直接查询 GTEx，可设置 `options(genekitr.gtex_cache = FALSE)`，用完再设回 `TRUE`。
+
 ## 在同一图谱中比较表达 {#compare-expression-within-one-atlas}
 
 使用 GTEx 的 TPM 中位数在各类别间比较同一指标。本例查看最高的六个类别，其中包含培养细胞。

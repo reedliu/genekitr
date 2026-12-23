@@ -63,6 +63,9 @@
 #'   gives no information about whether the gene is expressed in that group.
 #'   Public sources describe different specimens and measurement scales. The
 #'   Unfiltered human GTEx and immune calls retain their original tables.
+#'   Successful unfiltered GTEx v8 results are reused from the local cache for
+#'   up to 24 hours. The result retains the original retrieval time.
+#'   Set \code{options(genekitr.gtex_cache = FALSE)} to query GTEx directly.
 #'   For the Blood Atlas, those include specificity and reported enriched cells.
 #'   With \code{atlas = "tcga"} and omitted \code{study}, the legacy default
 #'   is the cBioPortal BRCA profile unless Toil is also requested. Set

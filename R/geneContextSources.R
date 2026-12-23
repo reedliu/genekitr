@@ -76,6 +76,9 @@ contextAtlas <- function(gene_id, atlas, study) {
   tryCatch({
     switch(atlas,
       gtex = {
+        path <- contextGtexCachePath(gene_id)
+        cached <- readContextGtexCache(path)
+        if (!is.null(cached)) return(cached)
         result$dataset <- "GTEx v8"
         result$url <- "https://gtexportal.org/home/"
         gene <- contextGtexGene(gene_id)
@@ -91,6 +94,8 @@ contextAtlas <- function(gene_id, atlas, study) {
         if (is.data.frame(data) && nrow(data)) {
           result$data <- data.frame(tissue = data$tissueSiteDetailId, median_tpm = data$median,
                                     ontology_id = data$ontologyId)
+          result$status <- "available"
+          writeContextGtexCache(path, result)
         }
       },
       tcga = {
