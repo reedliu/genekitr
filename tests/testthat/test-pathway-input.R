@@ -32,3 +32,7 @@ test_that("long tables preserve comparison order and unmatched cells", {
   expect_error(plotPathway(d, "bad", offline = TRUE), "organism-specific")
   expect_error(plotPathway(d, "hsa99999", cache = tempdir(), offline = TRUE), "Offline")
 })
+
+test_that("a selected gene list gets guidance to the ORA input check", {
+  expect_error(checkEnrich(c("a", "b")), "use method = 'ORA'", fixed = TRUE)
+})

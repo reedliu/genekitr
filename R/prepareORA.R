@@ -101,8 +101,12 @@ readEnrichmentColumns <- function(de, columns, eligible_col) {
     !is.na(x) && nzchar(x)
   if (!is.data.frame(de) || !nrow(de) || anyDuplicated(names(de)) ||
       !all(vapply(columns, column_name, logical(1L))) ||
-      anyDuplicated(unlist(columns)) || !all(unlist(columns) %in% names(de))) {
-    stop("Supply a nonempty DE table and distinct, existing column names.", call. = FALSE)
+      anyDuplicated(unlist(columns))) {
+    stop("Supply a nonempty DE table and distinct column names.", call. = FALSE)
+  }
+  absent <- setdiff(unlist(columns), names(de))
+  if (length(absent)) {
+    stop("Missing DE columns: ", paste(sQuote(absent), collapse = ", "), ".", call. = FALSE)
   }
   id_column <- function(x) (is.character(x) || is.factor(x) ||
     (is.numeric(x) && !is.complex(x))) && is.null(dim(x))

@@ -10,7 +10,7 @@ For a quick lookup, give `transId()` a gene symbol. The first lookup may downloa
 
 ```r
 library(genekitr)
-transId("TP53")
+transId("TP53", to = "entrez", keepNA = TRUE)
 ```
 
 <!-- lookup-result -->

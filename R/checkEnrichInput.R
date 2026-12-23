@@ -74,7 +74,8 @@ checkEnrich <- function(gene, method = c("GSEA", "ORA"),
     (is.character(x) || is.numeric(x)) && is.null(dim(x))
   }
   if (method == "GSEA" && (!is.numeric(gene) || is.complex(gene) || !is.null(dim(gene)))) {
-    stop("GSEA requires a named numeric ranking vector.", call. = FALSE)
+    stop("GSEA requires a named numeric ranking vector. For a selected gene list, use method = 'ORA'.",
+         call. = FALSE)
   }
   if (method == "ORA" && !id_vector(gene)) {
     stop("ORA requires a character or numeric identifier vector.", call. = FALSE)

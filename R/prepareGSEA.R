@@ -29,6 +29,10 @@ prepareGSEA <- function(de, score_col = "stat", gene_col = "gene_id", group_col 
   if (missing(score_col) && is.data.frame(de) && !"stat" %in% names(de)) {
     stop("Set 'score_col' to the name of your signed ranking statistic column.", call. = FALSE)
   }
+  if (missing(group_col) && is.data.frame(de) && nrow(de) && !"group" %in% names(de)) {
+    stop("No 'group' column found. Set 'group_col' or add one group label for a single contrast.",
+         call. = FALSE)
+  }
   columns <- list(gene_col, group_col, score_col)
   de_input <- readEnrichmentColumns(de, columns, eligible_col)
   gene <- de_input$gene

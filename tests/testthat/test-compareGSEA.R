@@ -104,3 +104,9 @@ test_that("independent GSEA groups produce the same results with two workers", {
   tables <- c("results", "leading_edge", "comparison", "edge_comparison")
   expect_identical(concurrent[tables], serial[tables])
 })
+
+test_that("GSEA preparation points single-contrast users to the group column", {
+  de <- data.frame(gene_id = c("a", "b"), stat = c(1, -1))
+  expect_error(prepareGSEA(de), "add one group label for a single contrast")
+  expect_error(prepareGSEA(de, group_col = "contrast"), "Missing DE columns:.*contrast")
+})

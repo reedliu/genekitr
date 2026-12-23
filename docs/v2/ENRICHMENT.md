@@ -2,6 +2,8 @@
 
 The [Quick start](../../README.md#quick-start) runs a small offline ORA. For your own data, choose the workflow that matches the input.
 
+The examples on this page use the current GitHub `v2` branch. After installing the dependencies in Quick start, run `remotes::install_github("reedliu/genekitr", ref = "v2", upgrade = "never")` in a fresh R session.
+
 See [the ORA and GSEA tool comparison](BENCHMARKS.md#compare-ora-and-gsea-tools) for statistical agreement, signal recovery, elapsed time and peak memory. The [candidate follow-up](BENCHMARKS.md#updated-enrichment-performance) compares warm and first-result ORA, shared-reference batches and multilevel GSEA with matched worker counts.
 
 | Input | Analysis | Inspect and export |
@@ -17,6 +19,18 @@ For single ORA in a new R session, Genekitr 2.0.0 took about one fifth to one qu
 Use gene-set members from the same organism and the correct ID namespace. Record the annotation release supplied by the [geneset package](https://github.com/reedliu/geneset). For ORA, pass all tested genes and inspect the effective annotated background in `attr(ora, "enrichment_provenance")`. For GSEA, inspect duplicate and unmatched IDs before ranking. See [input diagnostics](INPUT_DIAGNOSTICS.md) for audited mappings, group comparisons and single-cell examples.
 
 Once you have a pathway of interest, [trace it to hit genes and independent expression evidence](GENE_CONTEXT.md#from-a-pathway-to-gene-evidence).
+
+## What do the reporting cutoffs do?
+
+| Function | Setting | What it does |
+| --- | --- | --- |
+| `genORA()` | `p_cutoff = 0.05`, `q_cutoff = 0.15` | Keeps pathways whose nominal and adjusted P values both meet `p_cutoff`. It applies the Storey q cutoff when q values are available for all P-passing rows. |
+| `genGSEA()` | `p_cutoff = 0.05`, `q_cutoff = 0.05` | Uses `p_cutoff` for nominal P and `q_cutoff` for the Storey q value. Use `q_cutoff = NULL` to skip the q filter, and inspect `p.adjust` for adjusted P values. |
+| `compareORA()` and `compareGSEA()` | `fdr_cutoff = 0.05` | Fills `significant` from the BH-adjusted P values. The table retains all pathways and their test status. |
+
+> **A row in the table and a significance flag answer different questions.** Start with `status` to see if the pathway was tested. Then read its adjusted P value and compare it with the threshold you chose.
+
+When checking inputs, put the method in the call, for example `checkEnrich(hits, method = "ORA", geneset = gs, universe = tested)`.
 
 ## Find out why the results are empty
 
@@ -43,6 +57,63 @@ exportEnrich(ora, "ora-run")
 
 ```sh
 Rscript --vanilla ora-run/replay.R
+```
+
+## Check sensitivity to analysis settings
+
+Download the [prepared data](../site/examples/guides/pathway-context-example.rds) and the [complete R script](../site/examples/guides/enrichment-sensitivity.R). The example compares mGPC/OPC with radial glia using four predefined GO terms from the human cortical workflow. The data file contains the differential expression statistics and gene-set membership in the same Ensembl ID namespace. [GSE162170](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162170) · [Gene evidence walkthrough](GENE_CONTEXT.md#from-a-pathway-to-gene-evidence)
+
+### ORA with two experimental backgrounds
+
+Use one foreground and the same collection twice. The settings compare the tested genes represented in the annotation with the full set of genes eligible for selection.
+
+```r
+library(genekitr)
+example <- readRDS("pathway-context-example.rds")
+de <- subset(example$de, group == "mGPC/OPC")
+hits <- de$gene_id[which(de$log2fc > 0 & de$p_adjust <= 0.05)]
+ora <- lapply(c("annotated", "supplied"), function(background) {
+  compareORA(gene_lists = list(OPC = hits), universe = de$gene_id,
+             geneset = example$geneset, ora_background = background)
+})
+```
+
+| Background for GO:0048709 | Background genes | Foreground genes used | Hits | Fold enrichment | BH-adjusted P |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Tested genes with an annotation | 464 | 117 | 19 | 1.30 | 0.142 |
+| All eligible tested genes | 13,171 | 1,545 | 19 | 2.79 | 0.0000192 |
+
+> **The same 19 hits can tell different stories.** Each background gives a different expected hit count. Look at the actual foreground, background and overlap before deciding how much your ORA result depends on background choice.
+
+### GSEA with two ways to rank the same genes
+
+Use the same genes with finite scores in both columns. Give a single contrast a group label, then prepare either ranking with `score_col`. Here `ranked_scope` describes the eligible tested genes supplied to both runs. Ties preserve the gene ID order used for the input. Each run adjusts P values within the contrast.
+
+```r
+de$eligible <- is.finite(de$stat) & is.finite(de$log2fc)
+de <- de[order(de$gene_id, method = "radix"), ]
+gsea <- lapply(c(stat = "stat", log2fc = "log2fc"), function(score) {
+  ranks <- prepareGSEA(de, score_col = score, eligible_col = "eligible",
+                       ranked_scope = "all_tested")
+  compareGSEA(ranks, geneset = example$geneset, adjust_scope = "per_group", seed = 1L)
+})
+pathwayGenes(gsea$stat, term_id = "GO:0048709")
+```
+
+| GO term | NES by model statistic | NES by log2FC | BH-adjusted P by model statistic | BH-adjusted P by log2FC |
+| --- | ---: | ---: | ---: | ---: |
+| GO:0007409 | 1.28 | 1.18 | 0.0379 | 0.136 |
+| GO:0042063 | 1.75 | 1.79 | 0.0000296 | 0.00000154 |
+| GO:0042552 | 1.66 | 1.87 | 0.00225 | 0.00000410 |
+| GO:0048709 | 1.44 | 1.68 | 0.0379 | 0.00297 |
+
+> **Same genes, two leaderboards.** A pathway can stay near the top in both rankings while the gene set driving the score gets shorter. For GO:0048709, the leading edge goes from 19 to 15 genes, with 15 shared.
+
+Run the full script to get an Excel workbook, all terms and gene-level changes in TSV files, and four replay bundles. In the gene sheets, a blank contribution means that the corresponding pathway was unavailable for that setting.
+
+```sh
+Rscript --vanilla enrichment-sensitivity.R pathway-context-example.rds sensitivity-output
+Rscript --vanilla sensitivity-output/gsea-stat/replay.R
 ```
 
 ## Simplify ORA and GSEA results
