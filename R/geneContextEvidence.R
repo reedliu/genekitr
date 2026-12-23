@@ -21,6 +21,11 @@ print.genekitr_context <- function(x, ..., n = 6L) {
   } else {
     cat("Gene context |", length(ids), "inputs\n")
   }
+  if (NROW(x$pathway_genes)) {
+    cat("Pathway", unique(x$pathway_genes$term_id), "|",
+        length(unique(x$pathway_genes$group)), "group(s)\n")
+    cat("See $pathway_genes and $pathway_results for analysis details.\n")
+  }
   evidence <- x$evidence
   if (NROW(evidence)) {
     matched <- evidence$basis == "Same sample"

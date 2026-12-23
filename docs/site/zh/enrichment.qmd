@@ -16,6 +16,8 @@ title: "运行、检查和导出通路富集"
 
 核对物种与 ID 体系，并记录 [geneset](https://github.com/reedliu/geneset) 提供的注释版本。ORA 应传入所有参与检验的基因，从 `attr(ora, "enrichment_provenance")` 查看实际有注释的背景。GSEA 排序前检查重复与无法匹配的 ID。 [输入诊断与单细胞示例](input-diagnostics.qmd)
 
+挑到一条想细看的通路后，可以[查看哪些基因推动了结果，再查独立图谱中的表达证据](gene-evidence.qmd#from-a-pathway-to-gene-evidence)。
+
 ## 为什么结果表是空的？ {#find-out-why-the-results-are-empty}
 
 先读函数的提示，看看该核对 ID 和背景、基因集大小范围，还是报告阈值。如果想把空结果连同诊断一起留下来，给 `genORA()` 或 `genGSEA()` 加上 `on_empty = "return"`。

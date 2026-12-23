@@ -6,11 +6,32 @@ title: "从公开数据查找基因证据"
 
 <!-- block: 1 -->
 
+## 从一条通路查到基因证据 {#from-a-pathway-to-gene-evidence}
+
+下载[可复跑示例](assets/guides/pathway-context-example.rds)，放到当前 R 工作目录。示例来自人类皮层数据 [GSE162170](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162170)，保留两种细胞状态与放射状胶质细胞的比较，以及四个 GO 基因集。我们来查一件事：OLIG2 在哪些比较里进入了排名，又有没有推动少突胶质细胞分化这条通路的结果？
+
+<!-- block: 2 -->
+
+| 与放射状胶质细胞相比 | 排名基因数 | OLIG2 排名 | OLIG2 在 leading edge 中 |
+| --- | ---: | ---: | --- |
+| mGPC/OPC | 13,171 | 68 | 是 |
+| GluN2 | 14,569 | 未进入排名 | 否 |
+
+> **把 GSEA 想成看排行榜。** 同一条通路的基因分散在榜上，leading edge 是把富集分数推到峰值的那一部分。某个基因连榜单都没进，结果表也会标出来。
+
+单次 ORA、单次 GSEA 和分组结果都能用 `term_id` 指定通路。省略 `gene_id` 时，函数会找出所选组的 ORA 命中基因或 GSEA leading-edge 基因。可以加上 `group` 只看一组，再到 `analysis_ids` 回查原始 ID 和输入行。
+
+前一段代码直接读取手头的分析结果。想看独立图谱上的表达，再加上图谱名称，最后把通路和图谱的结果导出到同一份工作簿。
+
+<!-- block: 3 -->
+
+打开 Excel 可以顺着原始分析 ID，找到这个基因对应的通路统计和 GTEx 组织表达中位数（TPM）。如果某个来源暂时不可用，到 `evidence$problems` 查看原因，再用 `retryContext(evidence, source = "gtex")` 单独重试。
+
 ## 在同一图谱中比较表达 {#compare-expression-within-one-atlas}
 
 使用 GTEx 的 TPM 中位数在各类别间比较同一指标。本例查看最高的六个类别，其中包含培养细胞。
 
-<!-- block: 2 -->
+<!-- block: 4 -->
 
 ::: {.example-figure}
 ![2026-12-21 查询的 GTEx v8 中 TP53 的六个最高表达中位数，单位为 TPM。EBV 转化淋巴细胞和成纤维细胞是培养细胞类别。](assets/guides/tp53-gtex.svg){fig-alt="TP53 在 GTEx v8 的六个最高表达中位数，最高是 EBV 转化淋巴细胞的 72.9 TPM。"}
@@ -35,7 +56,7 @@ title: "从公开数据查找基因证据"
 
 在 CPTAC 肺腺癌队列中选原发肿瘤，用 `genProt()` 返回同一样本的 CD274 RNA–蛋白测量，再计算两者的相关性。
 
-<!-- block: 3 -->
+<!-- block: 5 -->
 
 ::: {.example-figure}
 ![每个点代表一个 RNA 与蛋白都有记录的原发肿瘤样本。2026-12-21 查询得到 110 个样本，96 对完整测量的 Spearman 相关系数约 0.79。](assets/guides/cptac-cd274.svg){fig-alt="CPTAC 肺腺癌中 96 个样本的 CD274 RNA 和蛋白散点图。"}
@@ -51,13 +72,13 @@ title: "从公开数据查找基因证据"
 
 按 JAK1 变异比较黑色素瘤样本前，先看 CD274 在哪些样本有 RNA、DNA 甲基化和拷贝数。传入上一节的 `cd274`，可在证据记录中同时保留独立的 CPTAC 结果。
 
-<!-- block: 4 -->
+<!-- block: 6 -->
 
 `n` 是一行所列各测量均可用的样本数，`total` 是该类输入样本总数。突变记录要求样本中有报告的变异，或研究提供过该样本参与检测的记录。CPTAC 和 TCGA 使用各自的队列。看到甲基化探针时先核对位点注释，再解读 beta 值。
 
 ## 审查并导出候选列表 {#review-and-export-a-candidate-list}
 
-<!-- block: 5 -->
+<!-- block: 7 -->
 
 Excel 包含映射决策、证据、明细和来源。单基因对象可直接访问明细，多基因从 `x$genes` 查看。存在歧义的 ID 及其候选列在映射表中。
 
@@ -65,7 +86,7 @@ Excel 包含映射决策、证据、明细和来源。单基因对象可直接�
 
 ## 在发育脑中复核候选靶基因 {#review-a-candidate-target-in-the-developing-brain}
 
-<!-- block: 6 -->
+<!-- block: 8 -->
 
 接触记录是胎儿 OPC 中的基因组坐标。RNA 记录是独立脑组织图谱中的表达。结合两类注释检查接触是否对应多个候选。共享接触表给出另一个基因及两个区间，模型表记录原标签与匹配规则。BrainSpan 枕叶新皮层在此包含两个年龄，每个年龄各一名供体，解读时参考该覆盖范围。
 
@@ -73,4 +94,4 @@ Excel 包含映射决策、证据、明细和来源。单基因对象可直接�
 
 在 `genContext()` 设置 `literature` 前先加载可选的 `genekitrAgent`。检索词、筛选和导出见 [PubMed 指南](https://github.com/reedliu/genekitrAgent/blob/main/docs/pubmed.md)。
 
-<!-- block: 7 -->
+<!-- block: 9 -->

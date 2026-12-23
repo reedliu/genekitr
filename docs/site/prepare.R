@@ -24,6 +24,7 @@ guide_assets <- file.path(assets, "guides")
 dir.create(guide_assets)
 guide_files <- list.files(file.path(example_dir, "guides"),
                           pattern = "\\.(svg|pdf|csv)$", full.names = TRUE)
+guide_files <- c(guide_files, file.path(example_dir, "guides", "pathway-context-example.rds"))
 stopifnot(length(guide_files) > 0L, all(file.copy(guide_files, guide_assets)))
 benchmark_assets <- file.path(assets, "benchmarks")
 dir.create(benchmark_assets)
@@ -80,6 +81,7 @@ replacements <- c(
   "../genbind.Rmd" = "regulation.qmd#genbind",
   "../genreg.Rmd" = "regulation.qmd#evidence",
   "../site/examples/benchmarks/" = "assets/benchmarks/",
+  "../site/examples/guides/pathway-context-example.rds" = "assets/guides/pathway-context-example.rds",
   "cell-enrichment-pbmc.R" = paste0(github, "/blob/v2/docs/v2/cell-enrichment-pbmc.R"),
   "docs/v2/ENRICHMENT.md" = "enrichment.qmd",
   guides,

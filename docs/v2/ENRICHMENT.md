@@ -16,6 +16,8 @@ For single ORA in a new R session, Genekitr 2.0.0 took about one fifth to one qu
 
 Use gene-set members from the same organism and the correct ID namespace. Record the annotation release supplied by the [geneset package](https://github.com/reedliu/geneset). For ORA, pass all tested genes and inspect the effective annotated background in `attr(ora, "enrichment_provenance")`. For GSEA, inspect duplicate and unmatched IDs before ranking. See [input diagnostics](INPUT_DIAGNOSTICS.md) for audited mappings, group comparisons and single-cell examples.
 
+Once you have a pathway of interest, [trace it to hit genes and independent expression evidence](GENE_CONTEXT.md#from-a-pathway-to-gene-evidence).
+
 ## Find out why the results are empty
 
 When a run reports no terms, read its message to see whether to check IDs and background, size limits, or reporting cutoffs. Use `on_empty = "return"` to keep the empty result and its diagnostics. You can use the same argument with `genGSEA()`.

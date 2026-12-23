@@ -1,5 +1,9 @@
 contextWorkbook <- function(x) {
   sheets <- list(evidence = x$evidence, mapping = x$mapping, problems = x$problems)
+  for (name in c("pathway_genes", "pathway_results", "analysis_ids")) {
+    table <- x[[name]]
+    if (is.data.frame(table) && ncol(table)) sheets[[name]] <- table
+  }
   tables <- list()
   sources <- list()
   genes <- x$genes %||% stats::setNames(list(x), x$gene_id)
@@ -34,6 +38,11 @@ contextWorkbook <- function(x) {
   }
   add_source(NA_character_, "Gene annotation", provenance$annotation)
   add_source(NA_character_, "Gene annotation", list(message = attr(x$mapping, "annotation_error")))
+  enrichment <- provenance$enrichment
+  add_source(NA_character_, "Enrichment", enrichment)
+  add_source(NA_character_, "Enrichment annotation", enrichment$annotation)
+  add_source(NA_character_, "Enrichment parameters", enrichment$parameters)
+  add_source(NA_character_, "Enrichment software", as.list(enrichment$software))
   for (gene in names(genes)) {
     result <- genes[[gene]]
     for (name in c("coverage", "rows", "candidates", "pathways", "variants", "protein", "sources")) {

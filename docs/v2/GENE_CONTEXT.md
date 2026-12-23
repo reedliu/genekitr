@@ -25,6 +25,40 @@ melanoma <- genContext("CD274", atlas = "tcga", study = "SKCM")
 melanoma$atlas$tcga$data
 ```
 
+## From a pathway to gene evidence
+
+Use the [prepared R example](../site/examples/guides/pathway-context-example.rds) from the human cortical [GSE162170](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162170) dataset. It includes two cell-state comparisons against radial glia and four GO sets for the walkthrough. Ask whether OLIG2 contributed to the oligodendrocyte differentiation pathway, and check which ranking contained the gene.
+
+```r
+library(genekitr)
+example <- readRDS("pathway-context-example.rds")
+rankings <- prepareGSEA(example$de, ranked_scope = "all_tested")
+fit <- compareGSEA(rankings, example$geneset)
+focus <- genContext(fit, gene_id = "ENSG00000205927", term_id = "GO:0048709")
+focus$pathway_genes[c("group", "in_analysis", "rank", "contributes")]
+focus$pathway_results[c("group", "ranking_size", "NES", "p_adjust")]
+```
+
+| Comparison with radial glia | Ranking size | OLIG2 rank | OLIG2 in leading edge |
+| --- | ---: | ---: | --- |
+| mGPC/OPC | 13,171 | 68 | Yes |
+| GluN2 | 14,569 | Outside the ranking | No |
+
+> **Think of GSEA as reading a leaderboard.** A pathway can have many members. The leading edge is the portion of those members that drives the running score to its strongest point. If a gene never entered the ranking, the table shows that explicitly.
+
+Passing `term_id` with an existing fit works for single ORA and GSEA as well as grouped results. Omit `gene_id` to collect the ORA hits or GSEA leading-edge genes from the selected groups. Use `group` to see just one comparison. Look at `analysis_ids` for the original input rows and identifiers.
+
+The first call reads the analysis already in memory. Add an atlas to check independent expression evidence, then export the pathway and source tables together.
+
+```r
+evidence <- genContext(fit, gene_id = "ENSG00000205927", term_id = "GO:0048709",
+                       atlas = "gtex")
+evidence$evidence
+exportXlsx(evidence, filename = "olig2-evidence.xlsx")
+```
+
+The workbook links the enrichment statistics and the original analysis ID to the source lookup. The GTEx rows describe tissue median TPM. Find any source issues in `evidence$problems` and retry an unavailable atlas with `retryContext(evidence, source = "gtex")`.
+
 ## Compare expression within one atlas
 
 Use the median TPM values in the GTEx result to compare the same expression

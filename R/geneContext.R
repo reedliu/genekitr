@@ -1,11 +1,14 @@
 #' Inspect evidence for candidate genes
 #'
-#' Trace a gene through a \code{cellEnrich()} result and look up expression in
-#' public atlases.
-#' @param fit Optional result from \code{cellEnrich()}, or a gene ID for a
-#'   public-source query.
+#' Trace genes from an enrichment result and look up expression in public atlases.
+#' @param fit Optional enrichment result supported by \code{pathwayGenes()}.
+#'   Use \code{term_id} to select a pathway. For \code{cellEnrich()}, a gene
+#'   can also be traced across pathways. A gene ID can be supplied in place
+#'   of \code{fit} for a public-source query.
 #' @param gene_id One or more gene symbols, aliases, Entrez IDs, Ensembl gene
 #'   IDs or UniProt accessions. With \code{fit}, use its canonical gene IDs.
+#'   With \code{term_id}, omitting this argument selects the ORA hits or GSEA
+#'   leading-edge genes from the selected groups.
 #' @param atlas One or more atlas names from \code{genExpr()}, such as
 #'   \code{"dev"}, \code{"immune"}, \code{"tcga"} or \code{"toil"}.
 #'   A gene-only query uses GTEx for human or the immune atlas for mouse.
@@ -19,13 +22,18 @@
 #'   \code{genekitrAgent::getPubmed(evidence = TRUE)} after loading \pkg{genekitrAgent}. Use a symbol or a gene resolved by an atlas.
 #' @param tissue GTEx tissue, developmental region or fetal organ, as in
 #'   \code{genExpr()}.
-#' @param org Species, \code{"human"} or \code{"mouse"}.
+#' @param org Species for public queries, \code{"human"} or \code{"mouse"}.
+#'   A recorded human or mouse annotation in the pathway fit supplies the
+#'   default when available.
 #' @param cell Immune or single-cell population, as in \code{genExpr()}.
 #' @param links Optional table from \code{genLink()}. Use a gene symbol
 #'   from the table to include candidate ranks, contact bins and source.
 #' @param variants Optional sample table from \code{genMut()}. Use the symbol
 #'   of the gene queried for variants or measured for RNA or copy number.
 #' @param protein Optional sample table from \code{genProt()} for a CPTAC study.
+#' @param term_id Optional exact pathway ID from the enrichment result.
+#' @param group Optional group names for pathway tracing. By default, include
+#'   all groups for the selected pathway.
 #'
 #' @return A list. For an analysis, \code{coverage} shows which groups have input
 #'   evidence, \code{rows} gives the original statistics and \code{pathways} lists the
@@ -43,6 +51,11 @@
 #'   \code{problems} lists the affected inputs, source, message and next step.
 #'   Run \code{retryContext(x)} to retry unavailable atlases and PubMed queries
 #'   and update the original result.
+#'   For a selected term, \code{pathway_genes} records contribution, membership
+#'   and ranking where available. \code{pathway_results} reports the pathway
+#'   statistics and effective background or ranking size by group. \code{analysis_ids}
+#'   records the original inputs when the fit preserves that audit. Use
+#'   \code{exportXlsx()} to share these tables with the source evidence.
 #' @details Coverage distinguishes observed rows, unresolved mapping candidates
 #'   and genes absent from the input. Cell types skipped by \code{cellDE()}
 #'   retain their skip status. Check \code{rows} for statistics,
@@ -59,7 +72,7 @@
 #'   Atlas rows and contact anchors have separate evidence and no sample count.
 #'   Ambiguous IDs are listed in \code{mapping} and skipped. Sources can report
 #'   no matching record, unavailable data, or zero complete assay pairs.
-#' @seealso \code{\link{genExpr}()}, \code{\link{cellEnrich}()}
+#' @seealso \code{\link{genExpr}()}, \code{\link{pathwayGenes}()}, \code{\link{cellEnrich}()}
 #'   \cr
 #'   \href{https://github.com/reedliu/genekitr/blob/v2.0.0/docs/v2/GENE_CONTEXT.md}{V2 workflow guide}
 #' @export
@@ -76,13 +89,30 @@
 #' }
 genContext <- function(fit = NULL, gene_id, atlas = NULL,
                        study = NULL, literature = NULL, tissue = NULL, org = "human", cell = NULL,
-                       links = NULL, variants = NULL, protein = NULL) {
-  if (missing(gene_id) && !is.null(fit) && !is.list(fit)) {
+                       links = NULL, variants = NULL, protein = NULL,
+                       term_id = NULL, group = NULL) {
+  if (is.null(term_id) && missing(gene_id) && !is.null(fit) && !is.list(fit)) {
     gene_id <- fit
     fit <- NULL
   }
-  if (missing(gene_id) || is.complex(gene_id)) stop("Supply one or more gene IDs.", call. = FALSE)
-  ids <- exprIds(gene_id)
+  if (!is.null(group) && is.null(term_id)) stop("Supply 'term_id' to select pathway groups.", call. = FALSE)
+  if (is.null(term_id) && !is.null(fit) && (!is.list(fit) || !is.data.frame(fit$row_audit))) {
+    stop("Supply 'term_id' to trace genes in this enrichment result.", call. = FALSE)
+  }
+  if ((missing(gene_id) && is.null(term_id)) ||
+      (!missing(gene_id) && is.complex(gene_id))) {
+    stop("Supply one or more gene IDs.", call. = FALSE)
+  }
+  ids <- if (!missing(gene_id)) exprIds(gene_id)
+  pathway <- NULL
+  species <- NULL
+  if (!is.null(term_id)) {
+    pathway <- contextPathway(fit, term_id, ids, group)
+    ids <- unique(pathway$pathway_genes$gene_id)
+    species <- contextPathwaySpecies(pathway$provenance$organism)
+    if (missing(org) && isTRUE(species %in% c("human", "mouse"))) org <- species
+  }
+  query_fit <- if (is.null(pathway)) fit
   provenance <- attr(links, "provenance")
   if (!is.null(links)) {
     if (!is.data.frame(links) ||
@@ -113,6 +143,12 @@ genContext <- function(fit = NULL, gene_id, atlas = NULL,
   if (!length(atlas) && (!is.null(tissue) || !is.null(cell))) {
     stop("Choose an 'atlas' when filtering by 'tissue' or 'cell'.", call. = FALSE)
   }
+  has_sources <- length(atlas) || length(literature) || !is.null(links) ||
+    !is.null(variants) || !is.null(protein)
+  if (has_sources && !is.null(species) && species != org) {
+    stop("Public evidence sources must match the human or mouse organism of the enrichment fit.",
+         call. = FALSE)
+  }
   contextSampleInput(variants, org, "variants")
   contextSampleInput(protein, org, "protein")
   if (org == "human" && !is.null(study) && any(atlas %in% c("tcga", "toil", "tumor"))) {
@@ -122,7 +158,8 @@ genContext <- function(fit = NULL, gene_id, atlas = NULL,
   if (missing(study) && org == "human" && "tcga" %in% plan$atlas && !"toil" %in% plan$atlas) {
     study <- "brca_tcga_pan_can_atlas_2018"
   }
-  mapping <- contextMapGenes(ids, fit, links, variants, protein, org)
+  mapping_fit <- if (is.null(pathway) || !has_sources) fit
+  mapping <- contextMapGenes(ids, mapping_fit, links, variants, protein, org)
   query_genes <- mapping$gene
   # Atlas-specific identifiers can still be checked directly against that source.
   fallback <- is.na(query_genes) & mapping$status %in% c("unmatched", "reference_unavailable") &
@@ -131,7 +168,7 @@ genContext <- function(fit = NULL, gene_id, atlas = NULL,
   targets <- unique(query_genes[!is.na(query_genes)])
   atlases <- contextAtlases(targets, plan, org, study, tissue, cell)
   results <- stats::setNames(lapply(seq_along(targets), function(i) {
-    contextOne(targets[i], fit, atlases[[i]], literature, study, tissue, cell, links, variants,
+    contextOne(targets[i], query_fit, atlases[[i]], literature, study, tissue, cell, links, variants,
                protein, plan)
   }), targets)
   for (i in which(fallback)) {
@@ -168,6 +205,11 @@ genContext <- function(fit = NULL, gene_id, atlas = NULL,
   if (nrow(problems)) result$problems <- problems
   attr(result, "provenance") <- list(organism = org, annotation = attr(mapping, "annotation_version"),
     software = list(genekitr = as.character(utils::packageVersion("genekitr")), R = as.character(getRversion())))
+  if (!is.null(pathway)) {
+    fields <- c("pathway_genes", "pathway_results", "analysis_ids")
+    result[fields] <- pathway[fields]
+    attr(result, "provenance")$enrichment <- pathway$provenance
+  }
   attr(result, "request") <- list(plan = plan, study = study, tissue = tissue,
                                   cell = cell, literature = literature)
   structure(result, class = c("genekitr_context", "list"))
@@ -177,6 +219,7 @@ contextIdEvidence <- function(status) {
   label <- switch(status, ambiguous = "Ambiguous gene ID", unmatched = "Unmatched gene ID",
     reference_unavailable = "Annotation unavailable", missing_input = "Missing gene ID",
     non_gene_id = "Expected a gene ID",
+    input_namespace = "Analysis ID retained",
     "See gene details")
   contextEvidenceRow("Gene ID", NA_character_, "Identifier mapping", status = label)
 }
