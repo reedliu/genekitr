@@ -231,116 +231,6 @@
     ]
   },
   {
-    "objectID": "gene-ids.html",
-    "href": "gene-ids.html",
-    "title": "转换并核对基因标识符",
-    "section": "",
-    "text": "简体中文\nEnglish\n用 transId() 转换 ID，用 genInfo() 查看基因记录，用 auditId() 对照固定版本的本地参考检查每条映射。混合类型挑战、10x 表达矩阵和查询耗时见 ID 转换评测。",
-    "crumbs": [
-      "基础",
-      "查基因与转换 ID"
-    ]
-  },
-  {
-    "objectID": "gene-ids.html#look-up-an-entrez-gene-id",
-    "href": "gene-ids.html#look-up-an-entrez-gene-id",
-    "title": "转换并核对基因标识符",
-    "section": "查询 Entrez Gene ID",
-    "text": "查询 Entrez Gene ID\n把基因符号交给 transId() 即可查询。首次运行可能下载并缓存共享注释。\nlibrary(genekitr)\ntransId(\"TP53\")\n\n\n\n\n输入基因符号\nEntrez Gene ID\n\n\n\n\nTP53\n7157",
-    "crumbs": [
-      "基础",
-      "查基因与转换 ID"
-    ]
-  },
-  {
-    "objectID": "gene-ids.html#trace-a-retired-gene-id",
-    "href": "gene-ids.html#trace-a-retired-gene-id",
-    "title": "转换并核对基因标识符",
-    "section": "追踪已停用的 Gene ID",
-    "text": "追踪已停用的 Gene ID\n先转换旧 ID 或别名，然后用 genInfo(history = TRUE) 查看基因记录的变更历史。\nlibrary(genekitr)\ntransId(c(\"6248\", \"RSC1A1\"), to = \"symbol\", keepNA = TRUE)\ngenInfo(\"DDI2\", history = TRUE, unique = TRUE)$history\n\n\n\n\n输入\n返回符号\n\n\n\n\n6248\nDDI2\n\n\nRSC1A1\nDDI2\n\n\n\n\n\n\n旧 Gene ID\n现 Gene ID\n最近变更日期\n\n\n\n\n6248\n84301\n2026-10-22\n\n\n\n\n\n\n\n\n两个输入都指向 DDI2。日期为旧 Gene ID 被替换的记录。\n\n\n\n已用 2026-12-02 人类注释版本 f43b8892cc3a-770abdff4ced 核对。设置 keepNA = TRUE 可保留查询无结果的行。合并表格时，把原输入和转换后 ID 一起保存。 NCBI Gene 记录",
-    "crumbs": [
-      "基础",
-      "查基因与转换 ID"
-    ]
-  },
-  {
-    "objectID": "gene-ids.html#audit-against-a-local-reference",
-    "href": "gene-ids.html#audit-against-a-local-reference",
-    "title": "转换并核对基因标识符",
-    "section": "对照本地参考审查映射",
-    "text": "对照本地参考审查映射\n参考表的每行提供一个规范 gene_id 及对应的符号与别名。此处使用可离线运行的示例，明确记录参考的来源、版本和物种字段。\nlibrary(genekitr)\nreference &lt;- data.frame(\n  gene_id = c(\"gene-A\", \"gene-B\"),\n  symbol = c(\"GENEA\", \"GENEB\"),\n  alias = c(\"OLD_A; SHARED\", \"GENEA; SHARED\")\n)\nresult &lt;- auditId(\n  c(\"GENEA\", \"OLD_A\", \"SHARED\", \"UNKNOWN\", \"GENEA\"),\n  reference,\n  source = \"synthetic example\",\n  release = \"example-1\",\n  organism = \"synthetic\"\n)\nresult$summary\nresult$mapping\nresult$candidates\n\n映射汇总\n\n\n3已匹配\n\n\n1存在歧义\n\n\n1无匹配\n\n\n0缺失输入\n\n\n计数以输入行为单位，重复输入的 GENEA 计两次。\n\n\n\n\n\n\n\n\n\n\n行号\n输入\n映射 ID\n状态\n\n\n\n\n1\nGENEA\ngene-A\n已匹配\n\n\n2\nOLD_A\ngene-A\n已匹配\n\n\n3\nSHARED\n—\n存在歧义\n\n\n4\nUNKNOWN\n—\n无匹配\n\n\n5\nGENEA\ngene-A\n已匹配\n\n\n\n\nGENEA 使用完全匹配的符号，OLD_A 通过别名匹配。SHARED 同时指向两个基因，因此没有选定 ID。UNKNOWN 在参考表中没有候选。\n\n\n展开七条候选映射\n\n\n\n\n\n输入行\n候选基因\n匹配依据\n已选\n\n\n\n\n1 · GENEA\ngene-A\n符号完全匹配\n是\n\n\n1 · GENEA\ngene-B\n别名\n—\n\n\n2 · OLD_A\ngene-A\n别名\n是\n\n\n3 · SHARED\ngene-A\n别名\n—\n\n\n3 · SHARED\ngene-B\n别名\n—\n\n\n5 · GENEA\ngene-A\n符号完全匹配\n是\n\n\n5 · GENEA\ngene-B\n别名\n—\n\n\n\n\n\n输出表保留输入顺序。把实际分析使用的映射与候选表一起保存，便于复跑和排查。",
-    "crumbs": [
-      "基础",
-      "查基因与转换 ID"
-    ]
-  },
-  {
-    "objectID": "enrichment.html",
-    "href": "enrichment.html",
-    "title": "运行、检查和导出通路富集",
-    "section": "",
-    "text": "简体中文\nEnglish\n快速入门 提供一个离线 ORA 示例。用自己的数据时，根据输入选择分析。另见 ORA 与 GSEA 多工具比较，包括统计一致性、已知信号检出、耗时和峰值内存。优化候选复测还比较了暖机及冷会话 ORA、共用参考的批量 ORA、以及同工作单元数的多层 GSEA。\n新开 R 会话做一次 ORA 时，四组 Reactome 输入上，Genekitr 2.0.0 从加载包到第一张结果表的速度是 clusterProfiler 的 4.6–4.7 倍。包已加载时，enricher() 的首次调用更快。另一次共享背景的测试中，Genekitr 2.0.0 完成 12 组用时 119.0 毫秒，compareCluster() 为 354.5 毫秒。两种工具在 3,177 条 ORA 上的原始 P 值、BH 校正 P 值和命中基因一致。 跨队列用时与结果核对 · 共享背景评测\n核对物种与 ID 体系，并记录 geneset 提供的注释版本。ORA 应传入所有参与检验的基因，从 attr(ora, \"enrichment_provenance\") 查看实际有注释的背景。GSEA 排序前检查重复与无法匹配的 ID。 输入诊断与单细胞示例",
-    "crumbs": [
-      "基础",
-      "通路富集"
-    ]
-  },
-  {
-    "objectID": "enrichment.html#simplify-ora-and-gsea-results",
-    "href": "enrichment.html#simplify-ora-and-gsea-results",
-    "title": "运行、检查和导出通路富集",
-    "section": "精简 ORA 和 GSEA 结果",
-    "text": "精简 ORA 和 GSEA 结果\n把一套基因集的完整 ORA 或 GSEA 结果交给 simplifyEnrich()。\n\n\n\n\n\n\n\n想检查什么\nR 代码\n\n\n\n\n每组有哪些代表条目\nshort &lt;- simplifyEnrich(ora)\n\n\nGSEA 每个方向保留了哪些代表通路\nshort_gsea &lt;- simplifyEnrich(fit)，查看 short_gsea$gsea_df\n\n\n只读代表条目会漏掉哪些命中基因\nattr(short, \"enrich_map\")$extra_hits\n\n\n能否保护具体的 GO 过程\nsafe &lt;- simplifyEnrich(ora, protect = TRUE)\n\n\n某个 GO 条目被归到哪里\nviewGO(short, \"GO:0034341\")\n\n\n\n代表条目保留自身的统计量，归组保留各条目的原始富集 P 值。不同 Cluster 分开处理，正、负和零 NES 分别归组。比较阈值时从原始结果重新开始。\n\n去冗余像整理书架。 把主题相近的书放在一格，挑一本写在标签上。想看某一本，还是可以取出来翻。这里的标签就是代表 GO 条目，用 viewGO() 可以查回成员原来的 P 值和命中基因。\n\nGO 在同一本体内用 Resnik 相似度（默认阈值 0.3），需要物种注释包提供注释计数。物种缺少对应包时，可使用下文的 Wang 流程。\nKEGG、Reactome 与自定义集合的完整成员及观测命中都要达到 Jaccard 阈值（默认 0.5），并至少有三个共同命中。结果表缺少完整成员时，用 simplifyEnrich(tab, geneset = \"original.gmt\") 提供相同版本、相同 ID 类型的基因集。",
-    "crumbs": [
-      "基础",
-      "通路富集"
-    ]
-  },
-  {
-    "objectID": "enrichment.html#find-a-go-term-after-simplification",
-    "href": "enrichment.html#find-a-go-term-after-simplification",
-    "title": "运行、检查和导出通路富集",
-    "section": "去冗余后如何找回原 GO 条目",
-    "text": "去冗余后如何找回原 GO 条目\n例子采用真实 GO ID，校正 P 值和基因标签用于演示。安装 人类 GO 依赖 后可离线运行。 原条目回查评测\n\n查看相似度分组\nlibrary(genekitr)\ngo &lt;- data.frame(\n  ID = c(\"GO:0034340\", \"GO:0034341\"),\n  p.adjust = c(0.001, 0.003),\n  geneID = c(\"A/B/C\", \"A/B/D\")\n)\nshort &lt;- simplifyEnrich(go, org = \"human\")\nv &lt;- viewGO(short)\nv\n\n\n\n\n组\n代表条目\n校正 P\n成员数\nSeparate\n\n\n\n\n1\nI 型干扰素响应（GO:0034340）\n0.001\n2\n1\n\n\n\n\n两条 GO 记录归为一组，概览中的校正 P 对应代表条目。Separate 统计与代表项之间两个方向均不存在纯 is-a 路径的组内成员。两者仍可能存在其他 GO 关系。\n\n\n查看 R 原始输出\n\n2 GO terms in 1 similarity groups. Showing 1 groups.\n Group         ID                       GO_name p.adjust Members Separate\n     1 GO:0034340 response to type I interferon    0.001       2        1\nStatistics apply only to the representative. Members may be broader or narrower.\nMembers include the representative. Separate counts terms with no is-a path to it.\nOther GO relationships may still exist.\nUse viewGO(v, 1) for a group or viewGO(v, \"interferon\") to search all terms.\n\n\n\n按 GO ID 回查原条目\nterm &lt;- viewGO(v, \"GO:0034341\")\nterm\n\n\n\n\n字段\n查询结果\n\n\n\n\n原条目\nII 型干扰素响应（GO:0034341）\n\n\n组\n1\n\n\n代表条目\nI 型干扰素响应（GO:0034340）\n\n\n与代表条目的关系\nno_is_a_path\n\n\n校正 P\n0.003\n\n\n命中\nA、B、D\n\n\n代表条目以外的命中\nD\n\n\n\n\nII 型条目可以按原 GO ID 查回，仍有自己的校正 P 值和命中列表。D 是 II 型条目的命中基因，代表条目并未命中 D。\n\n\n查看 R 原始输出\n\nresponse to type II interferon (GO:0034341)\nGroup 1 | No is-a path to or from the representative. Other GO links may exist.\nRepresentative  response to type I interferon GO:0034340\nThis term  p.adjust = 0.003\nHits (3)  A, B, D\n\n\n\n按条目名称搜索\nmatches &lt;- viewGO(v, \"interferon\")\nmatches\n\n\n\n\n原条目\n与代表条目的关系\n校正 P\n\n\n\n\nI 型干扰素响应（GO:0034340）\nrepresentative\n0.001\n\n\nII 型干扰素响应（GO:0034341）\nno_is_a_path\n0.003\n\n\n\n\n\n\n查看 R 原始输出\n\n2 terms. Relation is to the group representative.\n Group         ID                        GO_name       relation representative\n     1 GO:0034340  response to type I interferon representative     GO:0034340\n     1 GO:0034341 response to type II interferon   no_is_a_path     GO:0034340\n p.adjust\n    0.001\n    0.003\nUse as.data.frame() for all original columns and hit lists.\n\nas.data.frame(matches) 可提取完整列及命中列表。用 viewGO(v, 1) 查询指定分组，或一次传入多个完整 GO ID。概览最多预览 10 组，单条预览最多显示 12 个不同的命中基因。\n\n\n\n\n两条原始 GO 记录各自的校正 P 值。实心点为默认代表。\n\n\n\nPDF · 绘图数据（CSV）\n\n\n对照保护模式\nsafe &lt;- simplifyEnrich(go, org = \"human\", protect = TRUE)\nm &lt;- attr(safe, \"enrich_map\")\nm[, c(\"ID\", \"proposed_representative\", \"representative\", \"decision\")]\n\n\n\n\n原 GO ID\n拟归入\n最终代表\n决策\n\n\n\n\nGO:0034340\nGO:0034340\nGO:0034340\nkept\n\n\nGO:0034341\nGO:0034340\nGO:0034341\nkeep_direction\n\n\n\n\nkeep_direction 表示拟合并的方向不符合纯 is-a 要求，因此 II 型条目保留为独立代表。启用 protect = TRUE 后，GO 条目只允许合并到沿纯 is-a 路径可达的、更具体的后代。双方还须有完全相同且非空的 ORA 命中基因集或 GSEA 核心富集基因集。注释版本变化可能改变归组结果。\n完整的精简 ORA 与 GSEA 对象可分别传给 plotEnrich(short, plot_type = \"dot\") 和 plotGSEA(short_gsea, plot_type = \"bar\")。用 saveRDS(short, \"short.rds\") 保存对象及分组设置，或通过 write.csv(attr(short, \"enrich_map\"), \"terms.csv\", row.names = FALSE) 导出映射表。",
-    "crumbs": [
-      "基础",
-      "通路富集"
-    ]
-  },
-  {
-    "objectID": "enrichment.html#reduce-go-redundancy",
-    "href": "enrichment.html#reduce-go-redundancy",
-    "title": "运行、检查和导出通路富集",
-    "section": "GO 去冗余",
-    "text": "GO 去冗余\nsimplifyGO() 在每个 Cluster 与 GO 本体内分别归组。 与 GOSemSim、rrvgo 等工具的评测 · 十条展示的召回和基因覆盖\n\n\n\n\n\n\n\n\n可用注释\n相似度方法\nR 调用\n\n\n\n\n有匹配的 Bioconductor 物种注释包\nResnik 使用该物种的注释计数\nsimplifyGO(ego, org = \"human\")\n\n\n有 GO ID，物种没有对应注释包\nWang 使用 GO 本体图\nsimplifyGO(ego, sim_method = \"Wang\")\n\n\n\n两种方法均需安装 GO.db、DBI、RSQLite。人类 Resnik 另需 org.Hs.eg.db，例如 BiocManager::install(c(\"GO.db\", \"DBI\", \"RSQLite\", \"org.Hs.eg.db\"))。\nshort &lt;- simplifyGO(ego, org = \"human\")\nattr(short, \"go_map\")\nattr(short, \"go_settings\")\n如结果已记录物种，可直接用 simplifyGO(ego)。将最低相似度由 0.3 提高至 0.5，通常可保留更多细节。代表条目优先选择 q 值最小的记录，缺少 q 值时用校正 P。未知 ID 与没有可用计数的条目会保留并给出提示。跨注释版本比较前查看映射。富集 P 值沿用原始计算。\n当 Resnik 分组较大时，程序先按相似度阈值找共享祖先形成的连通分量，再在各分量中用完全连接聚类。一个分量可以包含多个最终分组，密集分组仍可能需要二次方级别的内存。查询索引可在同一进程复用，富集分析分批过滤基因集成员。",
-    "crumbs": [
-      "基础",
-      "通路富集"
-    ]
-  },
-  {
-    "objectID": "enrichment.html#go-analysis-without-a-species-orgdb",
-    "href": "enrichment.html#go-analysis-without-a-species-orgdb",
-    "title": "运行、检查和导出通路富集",
-    "section": "物种没有 OrgDb 时做 GO 分析",
-    "text": "物种没有 OrgDb 时做 GO 分析\n先使用物种的基因到 GO 注释做富集，再用 Wang 按 GO 本体图精简条目。 geneset 自建 GO 注释与海豆芽示例\n\n已有 GO 富集表\n表中有有效的 GO ID 和校正 P 值时，可直接归组：\nshort &lt;- genekitr::simplifyGO(ego, sim_method = \"Wang\")\nhead(attr(short, \"go_map\"))\n\n\n已有自建注释\n准备有 gene_id 和 go_id 两列的 gene-to-go.tsv，也可以用 buildGOSets() 读取 eggNOG-mapper 或 InterProScan 注释。注释和差异表达表必须用同一套特征 ID。可以先选生物过程（BP）本体。\nif (!requireNamespace(\"BiocManager\", quietly = TRUE)) install.packages(\"BiocManager\")\nBiocManager::install(c(\"GO.db\", \"AnnotationDbi\", \"DBI\", \"RSQLite\"),\n                     ask = FALSE, update = FALSE)\n\ngo &lt;- geneset::buildGOSets(\"gene-to-go.tsv\", ont = \"bp\", org = \"My species\")\ngo$type &lt;- \"custom\"  # Keep the supplied feature IDs for enrichment.\n\n# de.csv contains gene_id, padj and log2FoldChange for all tested features.\nde &lt;- read.csv(\"de.csv\", colClasses = c(gene_id = \"character\"))\ndown &lt;- subset(de, padj &lt; 0.05 & log2FoldChange &lt; 0)$gene_id\nora &lt;- genekitr::genORA(down, go, universe = de$gene_id)\n\nshort &lt;- genekitr::simplifyGO(ora, sim_method = \"Wang\")\nhead(attr(short, \"go_map\"))\n用海豆芽冻结基因集验证时，267 个下调特征和 2,486 个参与检验的特征得到 168 行 ORA。GO.db 3.23.1 下用默认 Wang 阈值 0.3 得到 26 个代表条目。映射表保留原条目的归组记录，代表项沿用自身的校正 P。\n若输入为 GSEA 结果，按 NES 方向分别把 fit$gsea_df 交给 Wang。2.0.0 的 simplifyEnrich() 对 GO 使用 Resnik，Wang 从 simplifyGO(..., sim_method = \"Wang\") 进入。",
-    "crumbs": [
-      "基础",
-      "通路富集"
-    ]
-  },
-  {
-    "objectID": "enrichment.html#related-functions",
-    "href": "enrichment.html#related-functions",
-    "title": "运行、检查和导出通路富集",
-    "section": "相关函数",
-    "text": "相关函数\n\n pathwayGenes()\n pathwayReg()",
-    "crumbs": [
-      "基础",
-      "通路富集"
-    ]
-  },
-  {
     "objectID": "benchmarks.html",
     "href": "benchmarks.html",
     "title": "Genekitr 基准评测",
@@ -441,94 +331,6 @@
     "crumbs": [
       "进阶",
       "配对队列"
-    ]
-  },
-  {
-    "objectID": "gene-evidence.html",
-    "href": "gene-evidence.html",
-    "title": "从公开数据查找基因证据",
-    "section": "",
-    "text": "简体中文\nEnglish\n从基因出发，可查不同图谱中的表达，检查同一样本的多组学测量，或跨队列复核结果。genContext() 可以直接查询指定图谱，也可接收 genMut()、genProt()、genLink() 或 cellEnrich() 的结果。证据表记录基因、来源、范围和查询状态，明细表保留各测量的原始单位。",
-    "crumbs": [
-      "进阶",
-      "基因证据"
-    ]
-  },
-  {
-    "objectID": "gene-evidence.html#compare-expression-within-one-atlas",
-    "href": "gene-evidence.html#compare-expression-within-one-atlas",
-    "title": "从公开数据查找基因证据",
-    "section": "在同一图谱中比较表达",
-    "text": "在同一图谱中比较表达\n使用 GTEx 的 TPM 中位数在各类别间比较同一指标。本例查看最高的六个类别，其中包含培养细胞。\nlibrary(genekitr)\ntp53 &lt;- genContext(\"TP53\", atlas = \"gtex\")\ntissues &lt;- tp53$atlas$gtex$data\ntop &lt;- head(tissues[order(-tissues$median_tpm, tissues$tissue), ], 6)\ntop[c(\"tissue\", \"median_tpm\")]\n\n\n\n\n2026-12-21 查询的 GTEx v8 中 TP53 的六个最高表达中位数，单位为 TPM。EBV 转化淋巴细胞和成纤维细胞是培养细胞类别。\n\n\n\nPDF · 绘图数据（CSV） · GTEx Portal",
-    "crumbs": [
-      "进阶",
-      "基因证据"
-    ]
-  },
-  {
-    "objectID": "gene-evidence.html#compare-evidence-sources",
-    "href": "gene-evidence.html#compare-evidence-sources",
-    "title": "从公开数据查找基因证据",
-    "section": "比较证据来源",
-    "text": "比较证据来源\n\n\n\n来源\n证据\n范围\n\n\n\n\nGTEx Portal\n组织 TPM 中位数与组织本体 ID\nGTEx v8、GENCODE v26\n\n\ncBioPortal\n样本和患者标识、批次标准化的 RNASeqV2 RSEM 值与队列中位数\n指定的 TCGA PanCancer Atlas 研究和表达谱\n\n\nHuman Protein Atlas\n血细胞特异性、检测分布、富集细胞类型的 nTPM\nHuman Blood Atlas\n\n\nUCSC Xena\n指定癌种的分组表达汇总\nTCGA Pan-Cancer Atlas 或 Toil\n\n\nBrainSpan\n脑区表达与发育年龄\n人类发育期脑\n\n\nAllen Brain Atlas\n各脑区原位杂交表达量（expression energy）\n小鼠发育期脑\n\n\n\n按各数据库提供的单位和样本定义解读。GTEx 的组织中位数描述组织类别，TCGA PanCancer Atlas 可返回样本级测量。Human Protein Atlas 可能有免疫分类，但没有可返回的细胞类型数值。比较肿瘤与非肿瘤时，核对表达预处理和研究内的配对关系。",
-    "crumbs": [
-      "进阶",
-      "基因证据"
-    ]
-  },
-  {
-    "objectID": "gene-evidence.html#compare-rna-and-protein-in-the-same-samples",
-    "href": "gene-evidence.html#compare-rna-and-protein-in-the-same-samples",
-    "title": "从公开数据查找基因证据",
-    "section": "比较同一样本的 RNA 和蛋白",
-    "text": "比较同一样本的 RNA 和蛋白\n在 CPTAC 肺腺癌队列中选原发肿瘤，用 genProt() 返回同一样本的 CD274 RNA–蛋白测量，再计算两者的相关性。\nlibrary(genekitr)\ncd274 &lt;- genProt(\n  \"CD274\", study = \"LUAD\",\n  rna = TRUE, condition = \"tumor\"\n)\nassociation &lt;- genCor(\n  data = cd274, x = \"rna\", y = \"protein\",\n  method = \"spearman\"\n)\nassociation$summary\nplotCor(association)\n\n\n\n\n每个点代表一个 RNA 与蛋白都有记录的原发肿瘤样本。2026-12-21 查询得到 110 个样本，96 对完整测量的 Spearman 相关系数约 0.79。\n\n\n\nPDF · 绘图数据（CSV） · CPTAC LUAD\n\nSpearman 0.79 像看两份名单的名次。 给同一批样本按 RNA 从低到高排一次，再按蛋白排一次。两份名次完全同向时是 +1；这里约 0.79，说明 RNA 排得靠前的样本，蛋白通常也靠前。这里比较的是顺序，两种测量可以用不同单位。\n\n通过 genContext(\"CD274\", protein = cd274) 将 CPTAC 样本明细和测量来源纳入候选证据记录。切换队列前，用 listStudies(source = \"cptac\") 查看研究代码。",
-    "crumbs": [
-      "进阶",
-      "基因证据"
-    ]
-  },
-  {
-    "objectID": "gene-evidence.html#check-cross-assay-coverage-for-a-gene",
-    "href": "gene-evidence.html#check-cross-assay-coverage-for-a-gene",
-    "title": "从公开数据查找基因证据",
-    "section": "核对每种组学的样本覆盖",
-    "text": "核对每种组学的样本覆盖\n按 JAK1 变异比较黑色素瘤样本前，先看 CD274 在哪些样本有 RNA、DNA 甲基化和拷贝数。传入上一节的 cd274，可在证据记录中同时保留独立的 CPTAC 结果。\nvariants &lt;- genMut(\"JAK1\", study = \"SKCM\", expr = \"CD274\",\n                   meth = \"cg02823866\", cna = \"CD274\", classify = TRUE)\nx &lt;- genContext(\"CD274\", variants = variants, protein = cd274)\nx$evidence\n\ngenMutEffect(x$variants, \"CD274\")\nn 是一行所列各测量均可用的样本数，total 是该类输入样本总数。突变记录要求样本中有报告的变异，或研究提供过该样本参与检测的记录。CPTAC 和 TCGA 使用各自的队列。看到甲基化探针时先核对位点注释，再解读 beta 值。",
-    "crumbs": [
-      "进阶",
-      "基因证据"
-    ]
-  },
-  {
-    "objectID": "gene-evidence.html#review-and-export-a-candidate-list",
-    "href": "gene-evidence.html#review-and-export-a-candidate-list",
-    "title": "从公开数据查找基因证据",
-    "section": "审查并导出候选列表",
-    "text": "审查并导出候选列表\nprotein &lt;- genProt(c(\"CD274\", \"B2M\"), study = \"LUSC\")\nx &lt;- genContext(c(\"cd274\", \"29126\", \"B2M\"), protein = protein)\nx$mapping\nx$evidence\nexportXlsx(x, filename = \"candidates.xlsx\")\nExcel 包含映射决策、证据、明细和来源。单基因对象可直接访问明细，多基因从 x$genes 查看。存在歧义的 ID 及其候选列在映射表中。\n也可把自己的人类 cellEnrich() 结果作为 fit 传入，查询时沿用分析所用的 ID 类型。GTEx 和 Blood Atlas 可接受基因符号与 Ensembl ID。用 listBiosamples(\"liver\", id = \"FADS1\") 查表达、eQTL 和蛋白目录，结果的 call 列给出调用示例。",
-    "crumbs": [
-      "进阶",
-      "基因证据"
-    ]
-  },
-  {
-    "objectID": "gene-evidence.html#review-a-candidate-target-in-the-developing-brain",
-    "href": "gene-evidence.html#review-a-candidate-target-in-the-developing-brain",
-    "title": "从公开数据查找基因证据",
-    "section": "在发育脑中复核候选靶基因",
-    "text": "在发育脑中复核候选靶基因\nregion &lt;- genRegion(\"chr10:112945000-113031000\", flank = 0, cell = \"OPC\")\nlinks &lt;- genLink(region)\nx &lt;- genContext(\"TCF7L2\", links = links, atlas = \"dev\",\n                tissue = \"occipital neocortex\")\nx$evidence\nx$regulatory$candidates\nx$regulatory$gencode\nx$regulatory$shared\nx$regulatory$models\nexportXlsx(x, filename = \"TCF7L2-evidence.xlsx\")\n接触记录是胎儿 OPC 中的基因组坐标。RNA 记录是独立脑组织图谱中的表达。结合两类注释检查接触是否对应多个候选。共享接触表给出另一个基因及两个区间，模型表记录原标签与匹配规则。BrainSpan 枕叶新皮层在此包含两个年龄，每个年龄各一名供体，解读时参考该覆盖范围。",
-    "crumbs": [
-      "进阶",
-      "基因证据"
-    ]
-  },
-  {
-    "objectID": "gene-evidence.html#add-literature-to-a-gene-context",
-    "href": "gene-evidence.html#add-literature-to-a-gene-context",
-    "title": "从公开数据查找基因证据",
-    "section": "补充基因相关文献",
-    "text": "补充基因相关文献\n在 genContext() 设置 literature 前先加载可选的 genekitrAgent。检索词、筛选和导出见 PubMed 指南。\nlibrary(genekitrAgent)\nx &lt;- genekitr::genContext(\"TP53\", literature = \"breast cancer\")\nx$literature$summary",
-    "crumbs": [
-      "进阶",
-      "基因证据"
     ]
   },
   {
@@ -1691,6 +1493,248 @@
     "crumbs": [
       "进阶",
       "变异与蛋白结构"
+    ]
+  },
+  {
+    "objectID": "gene-ids.html",
+    "href": "gene-ids.html",
+    "title": "转换并核对基因标识符",
+    "section": "",
+    "text": "简体中文\nEnglish\n用 transId() 转换 ID，用 genInfo() 查看基因记录，用 auditId() 对照固定版本的本地参考检查每条映射。混合类型挑战、10x 表达矩阵和查询耗时见 ID 转换评测。",
+    "crumbs": [
+      "基础",
+      "查基因与转换 ID"
+    ]
+  },
+  {
+    "objectID": "gene-ids.html#look-up-an-entrez-gene-id",
+    "href": "gene-ids.html#look-up-an-entrez-gene-id",
+    "title": "转换并核对基因标识符",
+    "section": "查询 Entrez Gene ID",
+    "text": "查询 Entrez Gene ID\n把基因符号交给 transId() 即可查询。首次运行可能下载并缓存共享注释。\nlibrary(genekitr)\ntransId(\"TP53\", to = \"entrez\", keepNA = TRUE)\n\n\n\n\n输入基因符号\nEntrez Gene ID\n\n\n\n\nTP53\n7157",
+    "crumbs": [
+      "基础",
+      "查基因与转换 ID"
+    ]
+  },
+  {
+    "objectID": "gene-ids.html#trace-a-retired-gene-id",
+    "href": "gene-ids.html#trace-a-retired-gene-id",
+    "title": "转换并核对基因标识符",
+    "section": "追踪已停用的 Gene ID",
+    "text": "追踪已停用的 Gene ID\n先转换旧 ID 或别名，然后用 genInfo(history = TRUE) 查看基因记录的变更历史。\nlibrary(genekitr)\ntransId(c(\"6248\", \"RSC1A1\"), to = \"symbol\", keepNA = TRUE)\ngenInfo(\"DDI2\", history = TRUE, unique = TRUE)$history\n\n\n\n\n输入\n返回符号\n\n\n\n\n6248\nDDI2\n\n\nRSC1A1\nDDI2\n\n\n\n\n\n\n旧 Gene ID\n现 Gene ID\n最近变更日期\n\n\n\n\n6248\n84301\n2026-10-22\n\n\n\n\n\n\n\n\n两个输入都指向 DDI2。日期为旧 Gene ID 被替换的记录。\n\n\n\n已用 2026-12-02 人类注释版本 f43b8892cc3a-770abdff4ced 核对。设置 keepNA = TRUE 可保留查询无结果的行。合并表格时，把原输入和转换后 ID 一起保存。 NCBI Gene 记录",
+    "crumbs": [
+      "基础",
+      "查基因与转换 ID"
+    ]
+  },
+  {
+    "objectID": "gene-ids.html#audit-against-a-local-reference",
+    "href": "gene-ids.html#audit-against-a-local-reference",
+    "title": "转换并核对基因标识符",
+    "section": "对照本地参考审查映射",
+    "text": "对照本地参考审查映射\n参考表的每行提供一个规范 gene_id 及对应的符号与别名。此处使用可离线运行的示例，明确记录参考的来源、版本和物种字段。\nlibrary(genekitr)\nreference &lt;- data.frame(\n  gene_id = c(\"gene-A\", \"gene-B\"),\n  symbol = c(\"GENEA\", \"GENEB\"),\n  alias = c(\"OLD_A; SHARED\", \"GENEA; SHARED\")\n)\nresult &lt;- auditId(\n  c(\"GENEA\", \"OLD_A\", \"SHARED\", \"UNKNOWN\", \"GENEA\"),\n  reference,\n  source = \"synthetic example\",\n  release = \"example-1\",\n  organism = \"synthetic\"\n)\nresult$summary\nresult$mapping\nresult$candidates\n\n映射汇总\n\n\n3已匹配\n\n\n1存在歧义\n\n\n1无匹配\n\n\n0缺失输入\n\n\n计数以输入行为单位，重复输入的 GENEA 计两次。\n\n\n\n\n\n\n\n\n\n\n行号\n输入\n映射 ID\n状态\n\n\n\n\n1\nGENEA\ngene-A\n已匹配\n\n\n2\nOLD_A\ngene-A\n已匹配\n\n\n3\nSHARED\n—\n存在歧义\n\n\n4\nUNKNOWN\n—\n无匹配\n\n\n5\nGENEA\ngene-A\n已匹配\n\n\n\n\nGENEA 使用完全匹配的符号，OLD_A 通过别名匹配。SHARED 同时指向两个基因，因此没有选定 ID。UNKNOWN 在参考表中没有候选。\n\n\n展开七条候选映射\n\n\n\n\n\n输入行\n候选基因\n匹配依据\n已选\n\n\n\n\n1 · GENEA\ngene-A\n符号完全匹配\n是\n\n\n1 · GENEA\ngene-B\n别名\n—\n\n\n2 · OLD_A\ngene-A\n别名\n是\n\n\n3 · SHARED\ngene-A\n别名\n—\n\n\n3 · SHARED\ngene-B\n别名\n—\n\n\n5 · GENEA\ngene-A\n符号完全匹配\n是\n\n\n5 · GENEA\ngene-B\n别名\n—\n\n\n\n\n\n输出表保留输入顺序。把实际分析使用的映射与候选表一起保存，便于复跑和排查。",
+    "crumbs": [
+      "基础",
+      "查基因与转换 ID"
+    ]
+  },
+  {
+    "objectID": "enrichment.html",
+    "href": "enrichment.html",
+    "title": "运行、检查和导出通路富集",
+    "section": "",
+    "text": "简体中文\nEnglish\n本页示例使用 GitHub 上的 v2 分支。按快速入门装好依赖后，在新的 R 会话中运行 remotes::install_github(\"reedliu/genekitr\", ref = \"v2\", upgrade = \"never\")。\n快速入门 提供一个离线 ORA 示例。用自己的数据时，根据输入选择分析。另见 ORA 与 GSEA 多工具比较，包括统计一致性、已知信号检出、耗时和峰值内存。优化候选复测还比较了暖机及冷会话 ORA、共用参考的批量 ORA、以及同工作单元数的多层 GSEA。\n新开 R 会话做一次 ORA 时，四组 Reactome 输入上，Genekitr 2.0.0 从加载包到第一张结果表的速度是 clusterProfiler 的 4.6–4.7 倍。包已加载时，enricher() 的首次调用更快。另一次共享背景的测试中，Genekitr 2.0.0 完成 12 组用时 119.0 毫秒，compareCluster() 为 354.5 毫秒。两种工具在 3,177 条 ORA 上的原始 P 值、BH 校正 P 值和命中基因一致。 跨队列用时与结果核对 · 共享背景评测\n核对物种与 ID 体系，并记录 geneset 提供的注释版本。ORA 应传入所有参与检验的基因，从 attr(ora, \"enrichment_provenance\") 查看实际有注释的背景。GSEA 排序前检查重复与无法匹配的 ID。 输入诊断与单细胞示例\n挑到一条想细看的通路后，可以查看哪些基因推动了结果，再查独立图谱中的表达证据。",
+    "crumbs": [
+      "基础",
+      "通路富集"
+    ]
+  },
+  {
+    "objectID": "enrichment.html#what-do-the-reporting-cutoffs-do",
+    "href": "enrichment.html#what-do-the-reporting-cutoffs-do",
+    "title": "运行、检查和导出通路富集",
+    "section": "报告阈值分别管哪一列？",
+    "text": "报告阈值分别管哪一列？\n\n\n\n\n\n\n\n\n函数\n参数\n作用\n\n\n\n\ngenORA()\np_cutoff = 0.05、q_cutoff = 0.15\n原始 P 和校正 P 都要通过 p_cutoff。通过 P 值筛选的条目都有 Storey q 值时，再应用 q 值阈值。\n\n\ngenGSEA()\np_cutoff = 0.05、q_cutoff = 0.05\np_cutoff 筛原始 P，q_cutoff 筛 Storey q。设置 q_cutoff = NULL 会跳过 q 值筛选，校正 P 可以在 p.adjust 一列查看。\n\n\ncompareORA() 和 compareGSEA()\nfdr_cutoff = 0.05\n用 BH 校正 P 填写 significant，结果表保留所有通路及检验状态。\n\n\n\n\n出现在表里和达到阈值是两回事。 先看 status 确认通路是否接受了检验，再把校正 P 值和自己选的阈值比较。\n\n检查输入时把方法写出来。例如用 checkEnrich(hits, method = \"ORA\", geneset = gs, universe = tested) 核对 ORA 的名单和背景。",
+    "crumbs": [
+      "基础",
+      "通路富集"
+    ]
+  },
+  {
+    "objectID": "enrichment.html#find-out-why-the-results-are-empty",
+    "href": "enrichment.html#find-out-why-the-results-are-empty",
+    "title": "运行、检查和导出通路富集",
+    "section": "为什么结果表是空的？",
+    "text": "为什么结果表是空的？\n先读函数的提示，看看该核对 ID 和背景、基因集大小范围，还是报告阈值。如果想把空结果连同诊断一起留下来，给 genORA() 或 genGSEA() 加上 on_empty = \"return\"。\nora &lt;- genORA(hits, gs, universe = tested, on_empty = \"return\")\nattr(ora, \"enrichment_diagnostics\")[c(\"status\", \"used_genes\", \"tested_sets\", \"reported_sets\")]\n\n\n\n\n\n\n\n状态栏可能显示\n可以先查哪里\n\n\n\n\nno_ids_in_background\n看看选中基因和背景是否来自同一物种、用了同一套 ID。\n\n\nno_size_eligible_sets\n看基因集限制到背景或排名后，还剩多少成员。\n\n\np_filtered\n看实际检验了多少通路，以及当时用的 P 值阈值。\n\n\n\n\n先数检验了几条，再数筛出了几条。 比如检验了 40 条通路，报告了 0 条，说明这 40 条都没通过报告筛选。如果检验数就是 0，先看状态栏里分析停在哪一步。\n\n把原始结果交给 exportEnrich()，就能把这次分析整个分享出去。打开 diagnostics.tsv 可以看通路在哪一步被筛掉，mapping.tsv 记录 ID，background.tsv 或 ranking.tsv 保存实际使用的背景或排名。先在 R 中生成归档，再用 manifest.R 记录的软件版本从终端复跑。\nexportEnrich(ora, \"ora-run\")\nRscript --vanilla ora-run/replay.R",
+    "crumbs": [
+      "基础",
+      "通路富集"
+    ]
+  },
+  {
+    "objectID": "enrichment.html#check-sensitivity-to-analysis-settings",
+    "href": "enrichment.html#check-sensitivity-to-analysis-settings",
+    "title": "运行、检查和导出通路富集",
+    "section": "换个设置，通路结果还站得住吗？",
+    "text": "换个设置，通路结果还站得住吗？\n先下载配套数据和完整 R 脚本。示例用人类皮层 mGPC/OPC 对放射状胶质细胞的差异结果，分析四条预先选定的 GO 通路。差异表和基因集使用同一套 Ensembl ID。 GSE162170 · 从通路查基因证据\n\n用两种实验背景跑 ORA\n从同一份入选名单和同一套基因集开始。第一遍把有注释的实测基因当背景，第二遍把所有有机会被选中的实测基因当背景。\nlibrary(genekitr)\nexample &lt;- readRDS(\"pathway-context-example.rds\")\nde &lt;- subset(example$de, group == \"mGPC/OPC\")\nhits &lt;- de$gene_id[which(de$log2fc &gt; 0 & de$p_adjust &lt;= 0.05)]\nora &lt;- lapply(c(\"annotated\", \"supplied\"), function(background) {\n  compareORA(gene_lists = list(OPC = hits), universe = de$gene_id,\n             geneset = example$geneset, ora_background = background)\n})\n\n\n\n\n\n\n\n\n\n\n\nGO:0048709 的背景设置\n背景基因数\n实际前景基因数\n命中\n富集倍数\nBH 校正 P\n\n\n\n\n有注释的实测基因\n464\n117\n19\n1.30\n0.142\n\n\n全部合格实测基因\n13,171\n1,545\n19\n2.79\n0.0000192\n\n\n\n\n同样命中 19 个基因，为何结果不同？ 换了背景，随机选中这条通路成员的预期次数也会变。判断结果对背景有多敏感时，把实际前景数、背景数和命中数一起看。\n\n\n\n同一批基因，用两种方式排名\n只用两种分数都有效的基因。单一对比也给一列分组名，再用 score_col 指定按哪一列排。这里的 ranked_scope 记录输入范围。分数并列时沿用事先排好的基因 ID 顺序，每次只在这一组内校正 P 值。\nde$eligible &lt;- is.finite(de$stat) & is.finite(de$log2fc)\nde &lt;- de[order(de$gene_id, method = \"radix\"), ]\ngsea &lt;- lapply(c(stat = \"stat\", log2fc = \"log2fc\"), function(score) {\n  ranks &lt;- prepareGSEA(de, score_col = score, eligible_col = \"eligible\",\n                       ranked_scope = \"all_tested\")\n  compareGSEA(ranks, geneset = example$geneset, adjust_scope = \"per_group\", seed = 1L)\n})\npathwayGenes(gsea$stat, term_id = \"GO:0048709\")\n\n\n\n\n\n\n\n\n\n\nGO 条目\n按模型统计量的 NES\n按 log2FC 的 NES\n按模型统计量的 BH 校正 P\n按 log2FC 的 BH 校正 P\n\n\n\n\nGO:0007409\n1.28\n1.18\n0.0379\n0.136\n\n\nGO:0042063\n1.75\n1.79\n0.0000296\n0.00000154\n\n\nGO:0042552\n1.66\n1.87\n0.00225\n0.00000410\n\n\nGO:0048709\n1.44\n1.68\n0.0379\n0.00297\n\n\n\n\n同一批基因，两份排行榜。 一条通路在两份榜单上都可能集中在前排，推动分数的基因名单也可能变短。GO:0048709 的 leading edge 从 19 个变成 15 个，其中 15 个共有。\n\n运行完整脚本会保存 Excel、全通路和基因变化的 TSV 表，以及四份可复跑归档。基因表里的贡献状态留空时，表示该设置下对应通路的检验结果不可用。\nRscript --vanilla enrichment-sensitivity.R pathway-context-example.rds sensitivity-output\nRscript --vanilla sensitivity-output/gsea-stat/replay.R",
+    "crumbs": [
+      "基础",
+      "通路富集"
+    ]
+  },
+  {
+    "objectID": "enrichment.html#simplify-ora-and-gsea-results",
+    "href": "enrichment.html#simplify-ora-and-gsea-results",
+    "title": "运行、检查和导出通路富集",
+    "section": "精简 ORA 和 GSEA 结果",
+    "text": "精简 ORA 和 GSEA 结果\n把一套基因集的完整 ORA 或 GSEA 结果交给 simplifyEnrich()。\n\n\n\n\n\n\n\n想检查什么\nR 代码\n\n\n\n\n每组有哪些代表条目\nshort &lt;- simplifyEnrich(ora)\n\n\nGSEA 每个方向保留了哪些代表通路\nshort_gsea &lt;- simplifyEnrich(fit)，查看 short_gsea$gsea_df\n\n\n只读代表条目会漏掉哪些命中基因\nattr(short, \"enrich_map\")$extra_hits\n\n\n能否保护具体的 GO 过程\nsafe &lt;- simplifyEnrich(ora, protect = TRUE)\n\n\n某个 GO 条目被归到哪里\nviewGO(short, \"GO:0034341\")\n\n\n\n代表条目保留自身的统计量，归组保留各条目的原始富集 P 值。不同 Cluster 分开处理，正、负和零 NES 分别归组。比较阈值时从原始结果重新开始。\n\n去冗余像整理书架。 把主题相近的书放在一格，挑一本写在标签上。想看某一本，还是可以取出来翻。这里的标签就是代表 GO 条目，用 viewGO() 可以查回成员原来的 P 值和命中基因。\n\nGO 在同一本体内用 Resnik 相似度（默认阈值 0.3），需要物种注释包提供注释计数。物种缺少对应包时，可使用下文的 Wang 流程。\nKEGG、Reactome 与自定义集合的完整成员及观测命中都要达到 Jaccard 阈值（默认 0.5），并至少有三个共同命中。结果表缺少完整成员时，用 simplifyEnrich(tab, geneset = \"original.gmt\") 提供相同版本、相同 ID 类型的基因集。",
+    "crumbs": [
+      "基础",
+      "通路富集"
+    ]
+  },
+  {
+    "objectID": "enrichment.html#find-a-go-term-after-simplification",
+    "href": "enrichment.html#find-a-go-term-after-simplification",
+    "title": "运行、检查和导出通路富集",
+    "section": "去冗余后如何找回原 GO 条目",
+    "text": "去冗余后如何找回原 GO 条目\n例子采用真实 GO ID，校正 P 值和基因标签用于演示。安装 人类 GO 依赖 后可离线运行。 原条目回查评测\n\n查看相似度分组\nlibrary(genekitr)\ngo &lt;- data.frame(\n  ID = c(\"GO:0034340\", \"GO:0034341\"),\n  p.adjust = c(0.001, 0.003),\n  geneID = c(\"A/B/C\", \"A/B/D\")\n)\nshort &lt;- simplifyEnrich(go, org = \"human\")\nv &lt;- viewGO(short)\nv\n\n\n\n\n组\n代表条目\n校正 P\n成员数\nSeparate\n\n\n\n\n1\nI 型干扰素响应（GO:0034340）\n0.001\n2\n1\n\n\n\n\n两条 GO 记录归为一组，概览中的校正 P 对应代表条目。Separate 统计与代表项之间两个方向均不存在纯 is-a 路径的组内成员。两者仍可能存在其他 GO 关系。\n\n\n查看 R 原始输出\n\n2 GO terms in 1 similarity groups. Showing 1 groups.\n Group         ID                       GO_name p.adjust Members Separate\n     1 GO:0034340 response to type I interferon    0.001       2        1\nStatistics apply only to the representative. Members may be broader or narrower.\nMembers include the representative. Separate counts terms with no is-a path to it.\nOther GO relationships may still exist.\nUse viewGO(v, 1) for a group or viewGO(v, \"interferon\") to search all terms.\n\n\n\n按 GO ID 回查原条目\nterm &lt;- viewGO(v, \"GO:0034341\")\nterm\n\n\n\n\n字段\n查询结果\n\n\n\n\n原条目\nII 型干扰素响应（GO:0034341）\n\n\n组\n1\n\n\n代表条目\nI 型干扰素响应（GO:0034340）\n\n\n与代表条目的关系\nno_is_a_path\n\n\n校正 P\n0.003\n\n\n命中\nA、B、D\n\n\n代表条目以外的命中\nD\n\n\n\n\nII 型条目可以按原 GO ID 查回，仍有自己的校正 P 值和命中列表。D 是 II 型条目的命中基因，代表条目并未命中 D。\n\n\n查看 R 原始输出\n\nresponse to type II interferon (GO:0034341)\nGroup 1 | No is-a path to or from the representative. Other GO links may exist.\nRepresentative  response to type I interferon GO:0034340\nThis term  p.adjust = 0.003\nHits (3)  A, B, D\n\n\n\n按条目名称搜索\nmatches &lt;- viewGO(v, \"interferon\")\nmatches\n\n\n\n\n原条目\n与代表条目的关系\n校正 P\n\n\n\n\nI 型干扰素响应（GO:0034340）\nrepresentative\n0.001\n\n\nII 型干扰素响应（GO:0034341）\nno_is_a_path\n0.003\n\n\n\n\n\n\n查看 R 原始输出\n\n2 terms. Relation is to the group representative.\n Group         ID                        GO_name       relation representative\n     1 GO:0034340  response to type I interferon representative     GO:0034340\n     1 GO:0034341 response to type II interferon   no_is_a_path     GO:0034340\n p.adjust\n    0.001\n    0.003\nUse as.data.frame() for all original columns and hit lists.\n\nas.data.frame(matches) 可提取完整列及命中列表。用 viewGO(v, 1) 查询指定分组，或一次传入多个完整 GO ID。概览最多预览 10 组，单条预览最多显示 12 个不同的命中基因。\n\n\n\n\n两条原始 GO 记录各自的校正 P 值。实心点为默认代表。\n\n\n\nPDF · 绘图数据（CSV）\n\n\n对照保护模式\nsafe &lt;- simplifyEnrich(go, org = \"human\", protect = TRUE)\nm &lt;- attr(safe, \"enrich_map\")\nm[, c(\"ID\", \"proposed_representative\", \"representative\", \"decision\")]\n\n\n\n\n原 GO ID\n拟归入\n最终代表\n决策\n\n\n\n\nGO:0034340\nGO:0034340\nGO:0034340\nkept\n\n\nGO:0034341\nGO:0034340\nGO:0034341\nkeep_direction\n\n\n\n\nkeep_direction 表示拟合并的方向不符合纯 is-a 要求，因此 II 型条目保留为独立代表。启用 protect = TRUE 后，GO 条目只允许合并到沿纯 is-a 路径可达的、更具体的后代。双方还须有完全相同且非空的 ORA 命中基因集或 GSEA 核心富集基因集。注释版本变化可能改变归组结果。\n完整的精简 ORA 与 GSEA 对象可分别传给 plotEnrich(short, plot_type = \"dot\") 和 plotGSEA(short_gsea, plot_type = \"bar\")。用 saveRDS(short, \"short.rds\") 保存对象及分组设置，或通过 write.csv(attr(short, \"enrich_map\"), \"terms.csv\", row.names = FALSE) 导出映射表。",
+    "crumbs": [
+      "基础",
+      "通路富集"
+    ]
+  },
+  {
+    "objectID": "enrichment.html#reduce-go-redundancy",
+    "href": "enrichment.html#reduce-go-redundancy",
+    "title": "运行、检查和导出通路富集",
+    "section": "GO 去冗余",
+    "text": "GO 去冗余\nsimplifyGO() 在每个 Cluster 与 GO 本体内分别归组。 与 GOSemSim、rrvgo 等工具的评测 · 十条展示的召回和基因覆盖\n\n\n\n\n\n\n\n\n可用注释\n相似度方法\nR 调用\n\n\n\n\n有匹配的 Bioconductor 物种注释包\nResnik 使用该物种的注释计数\nsimplifyGO(ego, org = \"human\")\n\n\n有 GO ID，物种没有对应注释包\nWang 使用 GO 本体图\nsimplifyGO(ego, sim_method = \"Wang\")\n\n\n\n两种方法均需安装 GO.db、DBI、RSQLite。人类 Resnik 另需 org.Hs.eg.db，例如 BiocManager::install(c(\"GO.db\", \"DBI\", \"RSQLite\", \"org.Hs.eg.db\"))。\nshort &lt;- simplifyGO(ego, org = \"human\")\nattr(short, \"go_map\")\nattr(short, \"go_settings\")\n如结果已记录物种，可直接用 simplifyGO(ego)。将最低相似度由 0.3 提高至 0.5，通常可保留更多细节。代表条目优先选择 q 值最小的记录，缺少 q 值时用校正 P。未知 ID 与没有可用计数的条目会保留并给出提示。跨注释版本比较前查看映射。富集 P 值沿用原始计算。\n当 Resnik 分组较大时，程序先按相似度阈值找共享祖先形成的连通分量，再在各分量中用完全连接聚类。一个分量可以包含多个最终分组，密集分组仍可能需要二次方级别的内存。查询索引可在同一进程复用，富集分析分批过滤基因集成员。",
+    "crumbs": [
+      "基础",
+      "通路富集"
+    ]
+  },
+  {
+    "objectID": "enrichment.html#go-analysis-without-a-species-orgdb",
+    "href": "enrichment.html#go-analysis-without-a-species-orgdb",
+    "title": "运行、检查和导出通路富集",
+    "section": "物种没有 OrgDb 时做 GO 分析",
+    "text": "物种没有 OrgDb 时做 GO 分析\n先使用物种的基因到 GO 注释做富集，再用 Wang 按 GO 本体图精简条目。 geneset 自建 GO 注释与海豆芽示例\n\n已有 GO 富集表\n表中有有效的 GO ID 和校正 P 值时，可直接归组：\nshort &lt;- genekitr::simplifyGO(ego, sim_method = \"Wang\")\nhead(attr(short, \"go_map\"))\n\n\n已有自建注释\n准备有 gene_id 和 go_id 两列的 gene-to-go.tsv，也可以用 buildGOSets() 读取 eggNOG-mapper 或 InterProScan 注释。注释和差异表达表必须用同一套特征 ID。可以先选生物过程（BP）本体。\nif (!requireNamespace(\"BiocManager\", quietly = TRUE)) install.packages(\"BiocManager\")\nBiocManager::install(c(\"GO.db\", \"AnnotationDbi\", \"DBI\", \"RSQLite\"),\n                     ask = FALSE, update = FALSE)\n\ngo &lt;- geneset::buildGOSets(\"gene-to-go.tsv\", ont = \"bp\", org = \"My species\")\ngo$type &lt;- \"custom\"  # Keep the supplied feature IDs for enrichment.\n\n# de.csv contains gene_id, padj and log2FoldChange for all tested features.\nde &lt;- read.csv(\"de.csv\", colClasses = c(gene_id = \"character\"))\ndown &lt;- subset(de, padj &lt; 0.05 & log2FoldChange &lt; 0)$gene_id\nora &lt;- genekitr::genORA(down, go, universe = de$gene_id)\n\nshort &lt;- genekitr::simplifyGO(ora, sim_method = \"Wang\")\nhead(attr(short, \"go_map\"))\n用海豆芽冻结基因集验证时，267 个下调特征和 2,486 个参与检验的特征得到 168 行 ORA。GO.db 3.23.1 下用默认 Wang 阈值 0.3 得到 26 个代表条目。映射表保留原条目的归组记录，代表项沿用自身的校正 P。\n若输入为 GSEA 结果，按 NES 方向分别把 fit$gsea_df 交给 Wang。2.0.0 的 simplifyEnrich() 对 GO 使用 Resnik，Wang 从 simplifyGO(..., sim_method = \"Wang\") 进入。",
+    "crumbs": [
+      "基础",
+      "通路富集"
+    ]
+  },
+  {
+    "objectID": "enrichment.html#related-functions",
+    "href": "enrichment.html#related-functions",
+    "title": "运行、检查和导出通路富集",
+    "section": "相关函数",
+    "text": "相关函数\n\n pathwayGenes()\n pathwayReg()",
+    "crumbs": [
+      "基础",
+      "通路富集"
+    ]
+  },
+  {
+    "objectID": "gene-evidence.html",
+    "href": "gene-evidence.html",
+    "title": "从公开数据查找基因证据",
+    "section": "",
+    "text": "简体中文\nEnglish\n从基因出发，可查不同图谱中的表达，检查同一样本的多组学测量，或跨队列复核结果。genContext() 可以直接查询指定图谱，也可接收 genMut()、genProt()、genLink() 或 cellEnrich() 的结果。证据表记录基因、来源、范围和查询状态，明细表保留各测量的原始单位。",
+    "crumbs": [
+      "进阶",
+      "基因证据"
+    ]
+  },
+  {
+    "objectID": "gene-evidence.html#from-a-pathway-to-gene-evidence",
+    "href": "gene-evidence.html#from-a-pathway-to-gene-evidence",
+    "title": "从公开数据查找基因证据",
+    "section": "从一条通路查到基因证据",
+    "text": "从一条通路查到基因证据\n下载可复跑示例，放到当前 R 工作目录。示例来自人类皮层数据 GSE162170，保留两种细胞状态与放射状胶质细胞的比较，以及四个 GO 基因集。我们来查一件事：OLIG2 在哪些比较里进入了排名，又有没有推动少突胶质细胞分化这条通路的结果？\nlibrary(genekitr)\nexample &lt;- readRDS(\"pathway-context-example.rds\")\nrankings &lt;- prepareGSEA(example$de, ranked_scope = \"all_tested\")\nfit &lt;- compareGSEA(rankings, example$geneset)\nfocus &lt;- genContext(fit, gene_id = \"ENSG00000205927\", term_id = \"GO:0048709\")\nfocus$pathway_genes[c(\"group\", \"in_analysis\", \"rank\", \"contributes\")]\nfocus$pathway_results[c(\"group\", \"ranking_size\", \"NES\", \"p_adjust\")]\n\n\n\n\n\n\n\n\n\n与放射状胶质细胞相比\n排名基因数\nOLIG2 排名\nOLIG2 在 leading edge 中\n\n\n\n\nmGPC/OPC\n13,171\n68\n是\n\n\nGluN2\n14,569\n未进入排名\n否\n\n\n\n\n把 GSEA 想成看排行榜。 同一条通路的基因分散在榜上，leading edge 是把富集分数推到峰值的那一部分。某个基因连榜单都没进，结果表也会标出来。\n\n单次 ORA、单次 GSEA 和分组结果都能用 term_id 指定通路。省略 gene_id 时，函数会找出所选组的 ORA 命中基因或 GSEA leading-edge 基因。可以加上 group 只看一组，再到 analysis_ids 回查原始 ID 和输入行。\n前一段代码直接读取手头的分析结果。想看独立图谱上的表达，再加上图谱名称，最后把通路和图谱的结果导出到同一份工作簿。\nevidence &lt;- genContext(fit, gene_id = \"ENSG00000205927\", term_id = \"GO:0048709\",\n                       atlas = \"gtex\")\nevidence$evidence\nexportXlsx(evidence, filename = \"olig2-evidence.xlsx\")\n打开 Excel 可以顺着原始分析 ID，找到这个基因对应的通路统计和 GTEx 组织表达中位数（TPM）。如果某个来源暂时不可用，到 evidence$problems 查看原因，再用 retryContext(evidence, source = \"gtex\") 单独重试。\n查询完整的 GTEx v8 组织结果时，成功返回的数据会缓存 24 小时，重开 R 后也能复用。结果和导出表保留原始查询时间。要临时直接查询 GTEx，可设置 options(genekitr.gtex_cache = FALSE)，用完再设回 TRUE。",
+    "crumbs": [
+      "进阶",
+      "基因证据"
+    ]
+  },
+  {
+    "objectID": "gene-evidence.html#compare-expression-within-one-atlas",
+    "href": "gene-evidence.html#compare-expression-within-one-atlas",
+    "title": "从公开数据查找基因证据",
+    "section": "在同一图谱中比较表达",
+    "text": "在同一图谱中比较表达\n使用 GTEx 的 TPM 中位数在各类别间比较同一指标。本例查看最高的六个类别，其中包含培养细胞。\nlibrary(genekitr)\ntp53 &lt;- genContext(\"TP53\", atlas = \"gtex\")\ntissues &lt;- tp53$atlas$gtex$data\ntop &lt;- head(tissues[order(-tissues$median_tpm, tissues$tissue), ], 6)\ntop[c(\"tissue\", \"median_tpm\")]\n\n\n\n\n2026-12-21 查询的 GTEx v8 中 TP53 的六个最高表达中位数，单位为 TPM。EBV 转化淋巴细胞和成纤维细胞是培养细胞类别。\n\n\n\nPDF · 绘图数据（CSV） · GTEx Portal",
+    "crumbs": [
+      "进阶",
+      "基因证据"
+    ]
+  },
+  {
+    "objectID": "gene-evidence.html#compare-evidence-sources",
+    "href": "gene-evidence.html#compare-evidence-sources",
+    "title": "从公开数据查找基因证据",
+    "section": "比较证据来源",
+    "text": "比较证据来源\n\n\n\n来源\n证据\n范围\n\n\n\n\nGTEx Portal\n组织 TPM 中位数与组织本体 ID\nGTEx v8、GENCODE v26\n\n\ncBioPortal\n样本和患者标识、批次标准化的 RNASeqV2 RSEM 值与队列中位数\n指定的 TCGA PanCancer Atlas 研究和表达谱\n\n\nHuman Protein Atlas\n血细胞特异性、检测分布、富集细胞类型的 nTPM\nHuman Blood Atlas\n\n\nUCSC Xena\n指定癌种的分组表达汇总\nTCGA Pan-Cancer Atlas 或 Toil\n\n\nBrainSpan\n脑区表达与发育年龄\n人类发育期脑\n\n\nAllen Brain Atlas\n各脑区原位杂交表达量（expression energy）\n小鼠发育期脑\n\n\n\n按各数据库提供的单位和样本定义解读。GTEx 的组织中位数描述组织类别，TCGA PanCancer Atlas 可返回样本级测量。Human Protein Atlas 可能有免疫分类，但没有可返回的细胞类型数值。比较肿瘤与非肿瘤时，核对表达预处理和研究内的配对关系。",
+    "crumbs": [
+      "进阶",
+      "基因证据"
+    ]
+  },
+  {
+    "objectID": "gene-evidence.html#compare-rna-and-protein-in-the-same-samples",
+    "href": "gene-evidence.html#compare-rna-and-protein-in-the-same-samples",
+    "title": "从公开数据查找基因证据",
+    "section": "比较同一样本的 RNA 和蛋白",
+    "text": "比较同一样本的 RNA 和蛋白\n在 CPTAC 肺腺癌队列中选原发肿瘤，用 genProt() 返回同一样本的 CD274 RNA–蛋白测量，再计算两者的相关性。\nlibrary(genekitr)\ncd274 &lt;- genProt(\n  \"CD274\", study = \"LUAD\",\n  rna = TRUE, condition = \"tumor\"\n)\nassociation &lt;- genCor(\n  data = cd274, x = \"rna\", y = \"protein\",\n  method = \"spearman\"\n)\nassociation$summary\nplotCor(association)\n\n\n\n\n每个点代表一个 RNA 与蛋白都有记录的原发肿瘤样本。2026-12-21 查询得到 110 个样本，96 对完整测量的 Spearman 相关系数约 0.79。\n\n\n\nPDF · 绘图数据（CSV） · CPTAC LUAD\n\nSpearman 0.79 像看两份名单的名次。 给同一批样本按 RNA 从低到高排一次，再按蛋白排一次。两份名次完全同向时是 +1；这里约 0.79，说明 RNA 排得靠前的样本，蛋白通常也靠前。这里比较的是顺序，两种测量可以用不同单位。\n\n通过 genContext(\"CD274\", protein = cd274) 将 CPTAC 样本明细和测量来源纳入候选证据记录。切换队列前，用 listStudies(source = \"cptac\") 查看研究代码。",
+    "crumbs": [
+      "进阶",
+      "基因证据"
+    ]
+  },
+  {
+    "objectID": "gene-evidence.html#check-cross-assay-coverage-for-a-gene",
+    "href": "gene-evidence.html#check-cross-assay-coverage-for-a-gene",
+    "title": "从公开数据查找基因证据",
+    "section": "核对每种组学的样本覆盖",
+    "text": "核对每种组学的样本覆盖\n按 JAK1 变异比较黑色素瘤样本前，先看 CD274 在哪些样本有 RNA、DNA 甲基化和拷贝数。传入上一节的 cd274，可在证据记录中同时保留独立的 CPTAC 结果。\nvariants &lt;- genMut(\"JAK1\", study = \"SKCM\", expr = \"CD274\",\n                   meth = \"cg02823866\", cna = \"CD274\", classify = TRUE)\nx &lt;- genContext(\"CD274\", variants = variants, protein = cd274)\nx$evidence\n\ngenMutEffect(x$variants, \"CD274\")\nn 是一行所列各测量均可用的样本数，total 是该类输入样本总数。突变记录要求样本中有报告的变异，或研究提供过该样本参与检测的记录。CPTAC 和 TCGA 使用各自的队列。看到甲基化探针时先核对位点注释，再解读 beta 值。",
+    "crumbs": [
+      "进阶",
+      "基因证据"
+    ]
+  },
+  {
+    "objectID": "gene-evidence.html#review-and-export-a-candidate-list",
+    "href": "gene-evidence.html#review-and-export-a-candidate-list",
+    "title": "从公开数据查找基因证据",
+    "section": "审查并导出候选列表",
+    "text": "审查并导出候选列表\nprotein &lt;- genProt(c(\"CD274\", \"B2M\"), study = \"LUSC\")\nx &lt;- genContext(c(\"cd274\", \"29126\", \"B2M\"), protein = protein)\nx$mapping\nx$evidence\nexportXlsx(x, filename = \"candidates.xlsx\")\nExcel 包含映射决策、证据、明细和来源。单基因对象可直接访问明细，多基因从 x$genes 查看。存在歧义的 ID 及其候选列在映射表中。\n也可把自己的人类 cellEnrich() 结果作为 fit 传入，查询时沿用分析所用的 ID 类型。GTEx 和 Blood Atlas 可接受基因符号与 Ensembl ID。用 listBiosamples(\"liver\", id = \"FADS1\") 查表达、eQTL 和蛋白目录，结果的 call 列给出调用示例。",
+    "crumbs": [
+      "进阶",
+      "基因证据"
+    ]
+  },
+  {
+    "objectID": "gene-evidence.html#review-a-candidate-target-in-the-developing-brain",
+    "href": "gene-evidence.html#review-a-candidate-target-in-the-developing-brain",
+    "title": "从公开数据查找基因证据",
+    "section": "在发育脑中复核候选靶基因",
+    "text": "在发育脑中复核候选靶基因\nregion &lt;- genRegion(\"chr10:112945000-113031000\", flank = 0, cell = \"OPC\")\nlinks &lt;- genLink(region)\nx &lt;- genContext(\"TCF7L2\", links = links, atlas = \"dev\",\n                tissue = \"occipital neocortex\")\nx$evidence\nx$regulatory$candidates\nx$regulatory$gencode\nx$regulatory$shared\nx$regulatory$models\nexportXlsx(x, filename = \"TCF7L2-evidence.xlsx\")\n接触记录是胎儿 OPC 中的基因组坐标。RNA 记录是独立脑组织图谱中的表达。结合两类注释检查接触是否对应多个候选。共享接触表给出另一个基因及两个区间，模型表记录原标签与匹配规则。BrainSpan 枕叶新皮层在此包含两个年龄，每个年龄各一名供体，解读时参考该覆盖范围。",
+    "crumbs": [
+      "进阶",
+      "基因证据"
+    ]
+  },
+  {
+    "objectID": "gene-evidence.html#add-literature-to-a-gene-context",
+    "href": "gene-evidence.html#add-literature-to-a-gene-context",
+    "title": "从公开数据查找基因证据",
+    "section": "补充基因相关文献",
+    "text": "补充基因相关文献\n在 genContext() 设置 literature 前先加载可选的 genekitrAgent。检索词、筛选和导出见 PubMed 指南。\nlibrary(genekitrAgent)\nx &lt;- genekitr::genContext(\"TP53\", literature = \"breast cancer\")\nx$literature$summary",
+    "crumbs": [
+      "进阶",
+      "基因证据"
     ]
   }
 ]

@@ -444,7 +444,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">本页目录</h2>
 
   <ul class="collapse">
-  <li><a href="#simplify-ora-and-gsea-results" id="toc-simplify-ora-and-gsea-results" class="nav-link active" data-scroll-target="#simplify-ora-and-gsea-results">精简 ORA 和 GSEA 结果</a></li>
+  <li><a href="#what-do-the-reporting-cutoffs-do" id="toc-what-do-the-reporting-cutoffs-do" class="nav-link active" data-scroll-target="#what-do-the-reporting-cutoffs-do">报告阈值分别管哪一列？</a></li>
+  <li><a href="#find-out-why-the-results-are-empty" id="toc-find-out-why-the-results-are-empty" class="nav-link" data-scroll-target="#find-out-why-the-results-are-empty">为什么结果表是空的？</a></li>
+  <li><a href="#check-sensitivity-to-analysis-settings" id="toc-check-sensitivity-to-analysis-settings" class="nav-link" data-scroll-target="#check-sensitivity-to-analysis-settings">换个设置，通路结果还站得住吗？</a></li>
+  <li><a href="#simplify-ora-and-gsea-results" id="toc-simplify-ora-and-gsea-results" class="nav-link" data-scroll-target="#simplify-ora-and-gsea-results">精简 ORA 和 GSEA 结果</a></li>
   <li><a href="#find-a-go-term-after-simplification" id="toc-find-a-go-term-after-simplification" class="nav-link" data-scroll-target="#find-a-go-term-after-simplification">去冗余后如何找回原 GO 条目</a></li>
   <li><a href="#reduce-go-redundancy" id="toc-reduce-go-redundancy" class="nav-link" data-scroll-target="#reduce-go-redundancy">GO 去冗余</a></li>
   <li><a href="#go-analysis-without-a-species-orgdb" id="toc-go-analysis-without-a-species-orgdb" class="nav-link" data-scroll-target="#go-analysis-without-a-species-orgdb">物种没有 OrgDb 时做 GO 分析</a></li>
@@ -503,6 +506,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   link.addEventListener('click', keepSection);
 })();
 </script>
+<p>本页示例使用 GitHub 上的 <code>v2</code> 分支。按<a href="./quick-start.html#quick-start">快速入门</a>装好依赖后，在新的 R 会话中运行 <code>remotes::install_github("reedliu/genekitr", ref = "v2", upgrade = "never")</code>。</p>
 <p><a href="./quick-start.html#quick-start">快速入门</a> 提供一个离线 ORA 示例。用自己的数据时，根据输入选择分析。另见 <a href="./benchmarks.html#compare-ora-and-gsea-tools">ORA 与 GSEA 多工具比较</a>，包括统计一致性、已知信号检出、耗时和峰值内存。<a href="./benchmarks.html#updated-enrichment-performance">优化候选复测</a>还比较了暖机及冷会话 ORA、共用参考的批量 ORA、以及同工作单元数的多层 GSEA。</p>
 <table class="caption-top table">
 <colgroup>
@@ -521,12 +525,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td>选出的基因及所有有机会被选中的基因</td>
 <td><code>genORA(hits, gs, universe = tested)</code></td>
-<td><code>plotEnrich(ora, plot_type = "dot")</code>、<code>exportXlsx(ora)</code></td>
+<td><code>plotEnrich(ora, plot_type = "dot")</code>、<code>exportEnrich(ora, dir)</code></td>
 </tr>
 <tr class="even">
 <td>带基因 ID 的数值向量，每个基因一个统计量</td>
 <td><code>genGSEA(ranks, gs)</code></td>
-<td><code>fit$gsea_df</code>、<code>plotGSEA(fit)</code>、<code>exportXlsx(fit)</code></td>
+<td><code>fit$gsea_df</code>、<code>plotGSEA(fit)</code>、<code>exportEnrich(fit, dir)</code></td>
 </tr>
 <tr class="odd">
 <td>多个分组或对比</td>
@@ -540,6 +544,206 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </blockquote>
 <p>新开 R 会话做一次 ORA 时，四组 Reactome 输入上，Genekitr 2.0.0 从加载包到第一张结果表的速度是 clusterProfiler 的 4.6–4.7 倍。包已加载时，<code>enricher()</code> 的首次调用更快。另一次共享背景的测试中，Genekitr 2.0.0 完成 12 组用时 119.0 毫秒，<code>compareCluster()</code> 为 354.5 毫秒。两种工具在 3,177 条 ORA 上的原始 P 值、BH 校正 P 值和命中基因一致。 <a href="./benchmarks.html#single-call-ora-across-studies">跨队列用时与结果核对</a> · <a href="./benchmarks.html#repeated-ora">共享背景评测</a></p>
 <p>核对物种与 ID 体系，并记录 <a href="https://github.com/reedliu/geneset">geneset</a> 提供的注释版本。ORA 应传入所有参与检验的基因，从 <code>attr(ora, "enrichment_provenance")</code> 查看实际有注释的背景。GSEA 排序前检查重复与无法匹配的 ID。 <a href="./input-diagnostics.html">输入诊断与单细胞示例</a></p>
+<p>挑到一条想细看的通路后，可以<a href="./gene-evidence.html#from-a-pathway-to-gene-evidence">查看哪些基因推动了结果，再查独立图谱中的表达证据</a>。</p>
+<section id="what-do-the-reporting-cutoffs-do" class="level2">
+<h2 class="anchored" data-anchor-id="what-do-the-reporting-cutoffs-do">报告阈值分别管哪一列？</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>函数</th>
+<th>参数</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>genORA()</code></td>
+<td><code>p_cutoff = 0.05</code>、<code>q_cutoff = 0.15</code></td>
+<td>原始 P 和校正 P 都要通过 <code>p_cutoff</code>。通过 P 值筛选的条目都有 Storey q 值时，再应用 q 值阈值。</td>
+</tr>
+<tr class="even">
+<td><code>genGSEA()</code></td>
+<td><code>p_cutoff = 0.05</code>、<code>q_cutoff = 0.05</code></td>
+<td><code>p_cutoff</code> 筛原始 P，<code>q_cutoff</code> 筛 Storey q。设置 <code>q_cutoff = NULL</code> 会跳过 q 值筛选，校正 P 可以在 <code>p.adjust</code> 一列查看。</td>
+</tr>
+<tr class="odd">
+<td><code>compareORA()</code> 和 <code>compareGSEA()</code></td>
+<td><code>fdr_cutoff = 0.05</code></td>
+<td>用 BH 校正 P 填写 <code>significant</code>，结果表保留所有通路及检验状态。</td>
+</tr>
+</tbody>
+</table>
+<blockquote class="blockquote">
+<p><strong>出现在表里和达到阈值是两回事。</strong> 先看 <code>status</code> 确认通路是否接受了检验，再把校正 P 值和自己选的阈值比较。</p>
+</blockquote>
+<p>检查输入时把方法写出来。例如用 <code>checkEnrich(hits, method = "ORA", geneset = gs, universe = tested)</code> 核对 ORA 的名单和背景。</p>
+</section>
+<section id="find-out-why-the-results-are-empty" class="level2">
+<h2 class="anchored" data-anchor-id="find-out-why-the-results-are-empty">为什么结果表是空的？</h2>
+<p>先读函数的提示，看看该核对 ID 和背景、基因集大小范围，还是报告阈值。如果想把空结果连同诊断一起留下来，给 <code>genORA()</code> 或 <code>genGSEA()</code> 加上 <code>on_empty = "return"</code>。</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>ora <span class="ot">&lt;-</span> <span class="fu">genORA</span>(hits, gs, <span class="at">universe =</span> tested, <span class="at">on_empty =</span> <span class="st">"return"</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">attr</span>(ora, <span class="st">"enrichment_diagnostics"</span>)[<span class="fu">c</span>(<span class="st">"status"</span>, <span class="st">"used_genes"</span>, <span class="st">"tested_sets"</span>, <span class="st">"reported_sets"</span>)]</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>状态栏可能显示</th>
+<th>可以先查哪里</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>no_ids_in_background</code></td>
+<td>看看选中基因和背景是否来自同一物种、用了同一套 ID。</td>
+</tr>
+<tr class="even">
+<td><code>no_size_eligible_sets</code></td>
+<td>看基因集限制到背景或排名后，还剩多少成员。</td>
+</tr>
+<tr class="odd">
+<td><code>p_filtered</code></td>
+<td>看实际检验了多少通路，以及当时用的 P 值阈值。</td>
+</tr>
+</tbody>
+</table>
+<blockquote class="blockquote">
+<p><strong>先数检验了几条，再数筛出了几条。</strong> 比如检验了 40 条通路，报告了 0 条，说明这 40 条都没通过报告筛选。如果检验数就是 0，先看状态栏里分析停在哪一步。</p>
+</blockquote>
+<p>把原始结果交给 <code>exportEnrich()</code>，就能把这次分析整个分享出去。打开 <code>diagnostics.tsv</code> 可以看通路在哪一步被筛掉，<code>mapping.tsv</code> 记录 ID，<code>background.tsv</code> 或 <code>ranking.tsv</code> 保存实际使用的背景或排名。先在 R 中生成归档，再用 <code>manifest.R</code> 记录的软件版本从终端复跑。</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">exportEnrich</span>(ora, <span class="st">"ora-run"</span>)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode sh code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">--vanilla</span> ora-run/replay.R</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="check-sensitivity-to-analysis-settings" class="level2">
+<h2 class="anchored" data-anchor-id="check-sensitivity-to-analysis-settings">换个设置，通路结果还站得住吗？</h2>
+<p>先下载<a href="assets/guides/pathway-context-example.rds">配套数据</a>和<a href="assets/guides/enrichment-sensitivity.R">完整 R 脚本</a>。示例用人类皮层 mGPC/OPC 对放射状胶质细胞的差异结果，分析四条预先选定的 GO 通路。差异表和基因集使用同一套 Ensembl ID。 <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162170">GSE162170</a> · <a href="./gene-evidence.html#from-a-pathway-to-gene-evidence">从通路查基因证据</a></p>
+<section id="ora-with-two-experimental-backgrounds" class="level3">
+<h3 class="anchored" data-anchor-id="ora-with-two-experimental-backgrounds">用两种实验背景跑 ORA</h3>
+<p>从同一份入选名单和同一套基因集开始。第一遍把有注释的实测基因当背景，第二遍把所有有机会被选中的实测基因当背景。</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(genekitr)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>example <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"pathway-context-example.rds"</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>de <span class="ot">&lt;-</span> <span class="fu">subset</span>(example<span class="sc">$</span>de, group <span class="sc">==</span> <span class="st">"mGPC/OPC"</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>hits <span class="ot">&lt;-</span> de<span class="sc">$</span>gene_id[<span class="fu">which</span>(de<span class="sc">$</span>log2fc <span class="sc">&gt;</span> <span class="dv">0</span> <span class="sc">&amp;</span> de<span class="sc">$</span>p_adjust <span class="sc">&lt;=</span> <span class="fl">0.05</span>)]</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>ora <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="fu">c</span>(<span class="st">"annotated"</span>, <span class="st">"supplied"</span>), <span class="cf">function</span>(background) {</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">compareORA</span>(<span class="at">gene_lists =</span> <span class="fu">list</span>(<span class="at">OPC =</span> hits), <span class="at">universe =</span> de<span class="sc">$</span>gene_id,</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>             <span class="at">geneset =</span> example<span class="sc">$</span>geneset, <span class="at">ora_background =</span> background)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 13%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>GO:0048709 的背景设置</th>
+<th style="text-align: right;">背景基因数</th>
+<th style="text-align: right;">实际前景基因数</th>
+<th style="text-align: right;">命中</th>
+<th style="text-align: right;">富集倍数</th>
+<th style="text-align: right;">BH 校正 P</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>有注释的实测基因</td>
+<td style="text-align: right;">464</td>
+<td style="text-align: right;">117</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">1.30</td>
+<td style="text-align: right;">0.142</td>
+</tr>
+<tr class="even">
+<td>全部合格实测基因</td>
+<td style="text-align: right;">13,171</td>
+<td style="text-align: right;">1,545</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">2.79</td>
+<td style="text-align: right;">0.0000192</td>
+</tr>
+</tbody>
+</table>
+<blockquote class="blockquote">
+<p><strong>同样命中 19 个基因，为何结果不同？</strong> 换了背景，随机选中这条通路成员的预期次数也会变。判断结果对背景有多敏感时，把实际前景数、背景数和命中数一起看。</p>
+</blockquote>
+</section>
+<section id="gsea-with-two-ways-to-rank-the-same-genes" class="level3">
+<h3 class="anchored" data-anchor-id="gsea-with-two-ways-to-rank-the-same-genes">同一批基因，用两种方式排名</h3>
+<p>只用两种分数都有效的基因。单一对比也给一列分组名，再用 <code>score_col</code> 指定按哪一列排。这里的 <code>ranked_scope</code> 记录输入范围。分数并列时沿用事先排好的基因 ID 顺序，每次只在这一组内校正 P 值。</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>de<span class="sc">$</span>eligible <span class="ot">&lt;-</span> <span class="fu">is.finite</span>(de<span class="sc">$</span>stat) <span class="sc">&amp;</span> <span class="fu">is.finite</span>(de<span class="sc">$</span>log2fc)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>de <span class="ot">&lt;-</span> de[<span class="fu">order</span>(de<span class="sc">$</span>gene_id, <span class="at">method =</span> <span class="st">"radix"</span>), ]</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>gsea <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="fu">c</span>(<span class="at">stat =</span> <span class="st">"stat"</span>, <span class="at">log2fc =</span> <span class="st">"log2fc"</span>), <span class="cf">function</span>(score) {</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  ranks <span class="ot">&lt;-</span> <span class="fu">prepareGSEA</span>(de, <span class="at">score_col =</span> score, <span class="at">eligible_col =</span> <span class="st">"eligible"</span>,</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>                       <span class="at">ranked_scope =</span> <span class="st">"all_tested"</span>)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">compareGSEA</span>(ranks, <span class="at">geneset =</span> example<span class="sc">$</span>geneset, <span class="at">adjust_scope =</span> <span class="st">"per_group"</span>, <span class="at">seed =</span> <span class="dv">1</span>L)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="fu">pathwayGenes</span>(gsea<span class="sc">$</span>stat, <span class="at">term_id =</span> <span class="st">"GO:0048709"</span>)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 15%">
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 21%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>GO 条目</th>
+<th style="text-align: right;">按模型统计量的 NES</th>
+<th style="text-align: right;">按 log2FC 的 NES</th>
+<th style="text-align: right;">按模型统计量的 BH 校正 P</th>
+<th style="text-align: right;">按 log2FC 的 BH 校正 P</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GO:0007409</td>
+<td style="text-align: right;">1.28</td>
+<td style="text-align: right;">1.18</td>
+<td style="text-align: right;">0.0379</td>
+<td style="text-align: right;">0.136</td>
+</tr>
+<tr class="even">
+<td>GO:0042063</td>
+<td style="text-align: right;">1.75</td>
+<td style="text-align: right;">1.79</td>
+<td style="text-align: right;">0.0000296</td>
+<td style="text-align: right;">0.00000154</td>
+</tr>
+<tr class="odd">
+<td>GO:0042552</td>
+<td style="text-align: right;">1.66</td>
+<td style="text-align: right;">1.87</td>
+<td style="text-align: right;">0.00225</td>
+<td style="text-align: right;">0.00000410</td>
+</tr>
+<tr class="even">
+<td>GO:0048709</td>
+<td style="text-align: right;">1.44</td>
+<td style="text-align: right;">1.68</td>
+<td style="text-align: right;">0.0379</td>
+<td style="text-align: right;">0.00297</td>
+</tr>
+</tbody>
+</table>
+<blockquote class="blockquote">
+<p><strong>同一批基因，两份排行榜。</strong> 一条通路在两份榜单上都可能集中在前排，推动分数的基因名单也可能变短。GO:0048709 的 leading edge 从 19 个变成 15 个，其中 15 个共有。</p>
+</blockquote>
+<p>运行完整脚本会保存 Excel、全通路和基因变化的 TSV 表，以及四份可复跑归档。基因表里的贡献状态留空时，表示该设置下对应通路的检验结果不可用。</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode sh code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">--vanilla</span> enrichment-sensitivity.R pathway-context-example.rds sensitivity-output</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">--vanilla</span> sensitivity-output/gsea-stat/replay.R</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+</section>
 <section id="simplify-ora-and-gsea-results" class="level2">
 <h2 class="anchored" data-anchor-id="simplify-ora-and-gsea-results">精简 ORA 和 GSEA 结果</h2>
 <p>把一套基因集的完整 ORA 或 GSEA 结果交给 <code>simplifyEnrich()</code>。</p>
@@ -589,15 +793,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>例子采用真实 GO ID，校正 P 值和基因标签用于演示。安装 <a href="#reduce-go-redundancy">人类 GO 依赖</a> 后可离线运行。 <a href="./benchmarks.html#recover-the-original-term-after-simplification">原条目回查评测</a></p>
 <section id="see-the-similarity-group" class="level3">
 <h3 class="anchored" data-anchor-id="see-the-similarity-group">查看相似度分组</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(genekitr)</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>go <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">ID =</span> <span class="fu">c</span>(<span class="st">"GO:0034340"</span>, <span class="st">"GO:0034341"</span>),</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">p.adjust =</span> <span class="fu">c</span>(<span class="fl">0.001</span>, <span class="fl">0.003</span>),</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">geneID =</span> <span class="fu">c</span>(<span class="st">"A/B/C"</span>, <span class="st">"A/B/D"</span>)</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>short <span class="ot">&lt;-</span> <span class="fu">simplifyEnrich</span>(go, <span class="at">org =</span> <span class="st">"human"</span>)</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>v <span class="ot">&lt;-</span> <span class="fu">viewGO</span>(short)</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>v</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(genekitr)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>go <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">ID =</span> <span class="fu">c</span>(<span class="st">"GO:0034340"</span>, <span class="st">"GO:0034341"</span>),</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">p.adjust =</span> <span class="fu">c</span>(<span class="fl">0.001</span>, <span class="fl">0.003</span>),</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">geneID =</span> <span class="fu">c</span>(<span class="st">"A/B/C"</span>, <span class="st">"A/B/D"</span>)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>short <span class="ot">&lt;-</span> <span class="fu">simplifyEnrich</span>(go, <span class="at">org =</span> <span class="st">"human"</span>)</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>v <span class="ot">&lt;-</span> <span class="fu">viewGO</span>(short)</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>v</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="result-panel">
 <table class="caption-top table">
 <thead>
@@ -636,8 +840,8 @@ Use viewGO(v, 1) for a group or viewGO(v, "interferon") to search all terms.</co
 </section>
 <section id="look-up-an-original-term-by-go-id" class="level3">
 <h3 class="anchored" data-anchor-id="look-up-an-original-term-by-go-id">按 GO ID 回查原条目</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>term <span class="ot">&lt;-</span> <span class="fu">viewGO</span>(v, <span class="st">"GO:0034341"</span>)</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>term</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>term <span class="ot">&lt;-</span> <span class="fu">viewGO</span>(v, <span class="st">"GO:0034341"</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>term</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="result-panel">
 <table class="caption-top table">
 <thead>
@@ -692,8 +896,8 @@ Hits (3)  A, B, D</code></pre>
 </section>
 <section id="search-original-terms-by-name" class="level3">
 <h3 class="anchored" data-anchor-id="search-original-terms-by-name">按条目名称搜索</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>matches <span class="ot">&lt;-</span> <span class="fu">viewGO</span>(v, <span class="st">"interferon"</span>)</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>matches</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>matches <span class="ot">&lt;-</span> <span class="fu">viewGO</span>(v, <span class="st">"interferon"</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>matches</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="result-panel">
 <table class="caption-top table">
 <thead>
@@ -743,9 +947,9 @@ Use as.data.frame() for all original columns and hit lists.</code></pre>
 </section>
 <section id="compare-with-protected-grouping" class="level3">
 <h3 class="anchored" data-anchor-id="compare-with-protected-grouping">对照保护模式</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>safe <span class="ot">&lt;-</span> <span class="fu">simplifyEnrich</span>(go, <span class="at">org =</span> <span class="st">"human"</span>, <span class="at">protect =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">attr</span>(safe, <span class="st">"enrich_map"</span>)</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>m[, <span class="fu">c</span>(<span class="st">"ID"</span>, <span class="st">"proposed_representative"</span>, <span class="st">"representative"</span>, <span class="st">"decision"</span>)]</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>safe <span class="ot">&lt;-</span> <span class="fu">simplifyEnrich</span>(go, <span class="at">org =</span> <span class="st">"human"</span>, <span class="at">protect =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">attr</span>(safe, <span class="st">"enrich_map"</span>)</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>m[, <span class="fu">c</span>(<span class="st">"ID"</span>, <span class="st">"proposed_representative"</span>, <span class="st">"representative"</span>, <span class="st">"decision"</span>)]</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="result-panel">
 <table class="caption-top table">
 <thead>
@@ -806,9 +1010,9 @@ Use as.data.frame() for all original columns and hit lists.</code></pre>
 </tbody>
 </table>
 <p>两种方法均需安装 <code>GO.db</code>、<code>DBI</code>、<code>RSQLite</code>。人类 Resnik 另需 <code>org.Hs.eg.db</code>，例如 <code>BiocManager::install(c("GO.db", "DBI", "RSQLite", "org.Hs.eg.db"))</code>。</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>short <span class="ot">&lt;-</span> <span class="fu">simplifyGO</span>(ego, <span class="at">org =</span> <span class="st">"human"</span>)</span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">attr</span>(short, <span class="st">"go_map"</span>)</span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="fu">attr</span>(short, <span class="st">"go_settings"</span>)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>short <span class="ot">&lt;-</span> <span class="fu">simplifyGO</span>(ego, <span class="at">org =</span> <span class="st">"human"</span>)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fu">attr</span>(short, <span class="st">"go_map"</span>)</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="fu">attr</span>(short, <span class="st">"go_settings"</span>)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
 <p>如结果已记录物种，可直接用 <code>simplifyGO(ego)</code>。将最低相似度由 0.3 提高至 0.5，通常可保留更多细节。代表条目优先选择 q 值最小的记录，缺少 q 值时用校正 P。未知 ID 与没有可用计数的条目会保留并给出提示。跨注释版本比较前查看映射。富集 P 值沿用原始计算。</p>
 <p>当 Resnik 分组较大时，程序先按相似度阈值找共享祖先形成的连通分量，再在各分量中用完全连接聚类。一个分量可以包含多个最终分组，密集分组仍可能需要二次方级别的内存。查询索引可在同一进程复用，富集分析分批过滤基因集成员。</p>
 </section>
@@ -818,26 +1022,26 @@ Use as.data.frame() for all original columns and hit lists.</code></pre>
 <section id="if-you-already-have-enrichment-results" class="level3">
 <h3 class="anchored" data-anchor-id="if-you-already-have-enrichment-results">已有 GO 富集表</h3>
 <p>表中有有效的 GO ID 和校正 P 值时，可直接归组：</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>short <span class="ot">&lt;-</span> genekitr<span class="sc">::</span><span class="fu">simplifyGO</span>(ego, <span class="at">sim_method =</span> <span class="st">"Wang"</span>)</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">attr</span>(short, <span class="st">"go_map"</span>))</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>short <span class="ot">&lt;-</span> genekitr<span class="sc">::</span><span class="fu">simplifyGO</span>(ego, <span class="at">sim_method =</span> <span class="st">"Wang"</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">attr</span>(short, <span class="st">"go_map"</span>))</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="if-you-have-your-own-annotations" class="level3">
 <h3 class="anchored" data-anchor-id="if-you-have-your-own-annotations">已有自建注释</h3>
 <p>准备有 <code>gene_id</code> 和 <code>go_id</code> 两列的 <code>gene-to-go.tsv</code>，也可以用 <code>buildGOSets()</code> 读取 eggNOG-mapper 或 InterProScan 注释。注释和差异表达表必须用同一套特征 ID。可以先选生物过程（BP）本体。</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">requireNamespace</span>(<span class="st">"BiocManager"</span>, <span class="at">quietly =</span> <span class="cn">TRUE</span>)) <span class="fu">install.packages</span>(<span class="st">"BiocManager"</span>)</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>BiocManager<span class="sc">::</span><span class="fu">install</span>(<span class="fu">c</span>(<span class="st">"GO.db"</span>, <span class="st">"AnnotationDbi"</span>, <span class="st">"DBI"</span>, <span class="st">"RSQLite"</span>),</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>                     <span class="at">ask =</span> <span class="cn">FALSE</span>, <span class="at">update =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>go <span class="ot">&lt;-</span> geneset<span class="sc">::</span><span class="fu">buildGOSets</span>(<span class="st">"gene-to-go.tsv"</span>, <span class="at">ont =</span> <span class="st">"bp"</span>, <span class="at">org =</span> <span class="st">"My species"</span>)</span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>go<span class="sc">$</span>type <span class="ot">&lt;-</span> <span class="st">"custom"</span>  <span class="co"># Keep the supplied feature IDs for enrichment.</span></span>
-<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="co"># de.csv contains gene_id, padj and log2FoldChange for all tested features.</span></span>
-<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>de <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"de.csv"</span>, <span class="at">colClasses =</span> <span class="fu">c</span>(<span class="at">gene_id =</span> <span class="st">"character"</span>))</span>
-<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>down <span class="ot">&lt;-</span> <span class="fu">subset</span>(de, padj <span class="sc">&lt;</span> <span class="fl">0.05</span> <span class="sc">&amp;</span> log2FoldChange <span class="sc">&lt;</span> <span class="dv">0</span>)<span class="sc">$</span>gene_id</span>
-<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>ora <span class="ot">&lt;-</span> genekitr<span class="sc">::</span><span class="fu">genORA</span>(down, go, <span class="at">universe =</span> de<span class="sc">$</span>gene_id)</span>
-<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>short <span class="ot">&lt;-</span> genekitr<span class="sc">::</span><span class="fu">simplifyGO</span>(ora, <span class="at">sim_method =</span> <span class="st">"Wang"</span>)</span>
-<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">attr</span>(short, <span class="st">"go_map"</span>))</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">requireNamespace</span>(<span class="st">"BiocManager"</span>, <span class="at">quietly =</span> <span class="cn">TRUE</span>)) <span class="fu">install.packages</span>(<span class="st">"BiocManager"</span>)</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>BiocManager<span class="sc">::</span><span class="fu">install</span>(<span class="fu">c</span>(<span class="st">"GO.db"</span>, <span class="st">"AnnotationDbi"</span>, <span class="st">"DBI"</span>, <span class="st">"RSQLite"</span>),</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>                     <span class="at">ask =</span> <span class="cn">FALSE</span>, <span class="at">update =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>go <span class="ot">&lt;-</span> geneset<span class="sc">::</span><span class="fu">buildGOSets</span>(<span class="st">"gene-to-go.tsv"</span>, <span class="at">ont =</span> <span class="st">"bp"</span>, <span class="at">org =</span> <span class="st">"My species"</span>)</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>go<span class="sc">$</span>type <span class="ot">&lt;-</span> <span class="st">"custom"</span>  <span class="co"># Keep the supplied feature IDs for enrichment.</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="co"># de.csv contains gene_id, padj and log2FoldChange for all tested features.</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>de <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"de.csv"</span>, <span class="at">colClasses =</span> <span class="fu">c</span>(<span class="at">gene_id =</span> <span class="st">"character"</span>))</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>down <span class="ot">&lt;-</span> <span class="fu">subset</span>(de, padj <span class="sc">&lt;</span> <span class="fl">0.05</span> <span class="sc">&amp;</span> log2FoldChange <span class="sc">&lt;</span> <span class="dv">0</span>)<span class="sc">$</span>gene_id</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>ora <span class="ot">&lt;-</span> genekitr<span class="sc">::</span><span class="fu">genORA</span>(down, go, <span class="at">universe =</span> de<span class="sc">$</span>gene_id)</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>short <span class="ot">&lt;-</span> genekitr<span class="sc">::</span><span class="fu">simplifyGO</span>(ora, <span class="at">sim_method =</span> <span class="st">"Wang"</span>)</span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">attr</span>(short, <span class="st">"go_map"</span>))</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
 <p>用海豆芽冻结基因集验证时，267 个下调特征和 2,486 个参与检验的特征得到 168 行 ORA。GO.db 3.23.1 下用默认 Wang 阈值 0.3 得到 26 个代表条目。映射表保留原条目的归组记录，代表项沿用自身的校正 P。</p>
 <p>若输入为 GSEA 结果，按 NES 方向分别把 <code>fit$gsea_df</code> 交给 Wang。2.0.0 的 <code>simplifyEnrich()</code> 对 GO 使用 Resnik，Wang 从 <code>simplifyGO(..., sim_method = "Wang")</code> 进入。</p>
 </section>

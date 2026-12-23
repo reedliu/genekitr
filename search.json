@@ -231,116 +231,6 @@
     ]
   },
   {
-    "objectID": "gene-ids.html",
-    "href": "gene-ids.html",
-    "title": "Convert and verify gene identifiers",
-    "section": "",
-    "text": "English\n简体中文\nUse transId() to convert IDs, genInfo() to inspect a gene record, and auditId() to review mapping decisions against a fixed reference.\nSee the identifier conversion benchmark for the mixed ID challenge, the human and mouse 10x feature results, and lookup timing.",
-    "crumbs": [
-      "Basic",
-      "Gene identifiers"
-    ]
-  },
-  {
-    "objectID": "gene-ids.html#look-up-an-entrez-gene-id",
-    "href": "gene-ids.html#look-up-an-entrez-gene-id",
-    "title": "Convert and verify gene identifiers",
-    "section": "Look up an Entrez Gene ID",
-    "text": "Look up an Entrez Gene ID\nFor a quick lookup, give transId() a gene symbol. The first lookup may download and cache the shared annotation.\nlibrary(genekitr)\ntransId(\"TP53\")\n\nWhat you get\n\n\n\nInput symbol\nEntrez Gene ID\n\n\n\n\nTP53\n7157",
-    "crumbs": [
-      "Basic",
-      "Gene identifiers"
-    ]
-  },
-  {
-    "objectID": "gene-ids.html#trace-a-retired-gene-id",
-    "href": "gene-ids.html#trace-a-retired-gene-id",
-    "title": "Convert and verify gene identifiers",
-    "section": "Trace a retired Gene ID",
-    "text": "Trace a retired Gene ID\nUse transId() to see where an old ID or alias maps. Then use genInfo(history = TRUE) to inspect the change in the gene record.\nlibrary(genekitr)\ntransId(c(\"6248\", \"RSC1A1\"), to = \"symbol\", keepNA = TRUE)\ngenInfo(\"DDI2\", history = TRUE, unique = TRUE)$history\n\nLookup output\n\n\n\nInput\nReturned symbol\n\n\n\n\n6248\nDDI2\n\n\nRSC1A1\nDDI2\n\n\n\nHistory record\n\n\n\nPrevious Gene ID\nCurrent Gene ID\nLast change\n\n\n\n\n6248\n84301\n2026-10-22\n\n\n\n\n\n\n\n\nBoth inputs resolve to DDI2. The date applies to the retired ID replacement.\n\n\n\nVerified with the human annotation release dated 2026-12-02 (f43b8892cc3a-770abdff4ced). NCBI Gene record\nkeepNA = TRUE keeps a row for any input that could not be resolved. Keep the original input IDs alongside converted IDs when joining tables.",
-    "crumbs": [
-      "Basic",
-      "Gene identifiers"
-    ]
-  },
-  {
-    "objectID": "gene-ids.html#audit-against-a-local-reference",
-    "href": "gene-ids.html#audit-against-a-local-reference",
-    "title": "Convert and verify gene identifiers",
-    "section": "Audit against a local reference",
-    "text": "Audit against a local reference\nSupply one canonical gene_id per reference row plus the relevant symbols and aliases. The example below uses a small synthetic reference and runs offline.\nlibrary(genekitr)\nreference &lt;- data.frame(\n  gene_id = c(\"gene-A\", \"gene-B\"),\n  symbol = c(\"GENEA\", \"GENEB\"),\n  alias = c(\"OLD_A; SHARED\", \"GENEA; SHARED\")\n)\nresult &lt;- auditId(\n  c(\"GENEA\", \"OLD_A\", \"SHARED\", \"UNKNOWN\", \"GENEA\"),\n  reference,\n  source = \"synthetic example\",\n  release = \"example-1\",\n  organism = \"synthetic\"\n)\nresult$summary\nresult$mapping\nresult$candidates\n\nMapping summary\n\n\n3Matched\n\n\n1Ambiguous\n\n\n1Unmatched\n\n\n0Missing input\n\n\nCounts refer to input rows. The repeated GENEA input is included twice.\n\nReturned IDs\n\n\n\n\n\n\n\n\n\nRow\nInput ID\nReturned gene ID\nStatus\n\n\n\n\n1\nGENEA\ngene-A\nMatched\n\n\n2\nOLD_A\ngene-A\nMatched\n\n\n3\nSHARED\n—\nAmbiguous\n\n\n4\nUNKNOWN\n—\nUnmatched\n\n\n5\nGENEA\ngene-A\nMatched\n\n\n\n\nGENEA resolves by an exact symbol match and OLD_A resolves by an alias. SHARED matches both gene-A and gene-B, so it has no selected ID. UNKNOWN has no reference match.\n\n\nSee all seven candidate rows\n\n\n\n\n\nInput row\nCandidate gene\nMatch\nSelected\n\n\n\n\n1 · GENEA\ngene-A\nExact symbol\nYes\n\n\n1 · GENEA\ngene-B\nAlias\n—\n\n\n2 · OLD_A\ngene-A\nAlias\nYes\n\n\n3 · SHARED\ngene-A\nAlias\n—\n\n\n3 · SHARED\ngene-B\nAlias\n—\n\n\n5 · GENEA\ngene-A\nExact symbol\nYes\n\n\n5 · GENEA\ngene-B\nAlias\n—",
-    "crumbs": [
-      "Basic",
-      "Gene identifiers"
-    ]
-  },
-  {
-    "objectID": "enrichment.html",
-    "href": "enrichment.html",
-    "title": "Run, review and export pathway enrichment",
-    "section": "",
-    "text": "English\n简体中文\nThe Quick start runs a small offline ORA. For your own data, choose the workflow that matches the input.\nSee the ORA and GSEA tool comparison for statistical agreement, signal recovery, elapsed time and peak memory. The candidate follow-up compares warm and first-result ORA, shared-reference batches and multilevel GSEA with matched worker counts.\nFor single ORA in a new R session, Genekitr 2.0.0 took about one fifth to one quarter of clusterProfiler’s time from package loading to the first result on four Reactome inputs. After package loading, enricher() had the shorter first call. In a separate shared-background test, Genekitr 2.0.0 processed 12 groups in 119.0 ms and compareCluster() took 354.5 ms. The ORA comparison matched raw P values, BH-adjusted P values and hit membership across 3,177 terms. Cross-study timing and agreement · Shared-background benchmark\nUse gene-set members from the same organism and the correct ID namespace. Record the annotation release supplied by the geneset package. For ORA, pass all tested genes and inspect the effective annotated background in attr(ora, \"enrichment_provenance\"). For GSEA, inspect duplicate and unmatched IDs before ranking. See input diagnostics for audited mappings, group comparisons and single-cell examples.",
-    "crumbs": [
-      "Basic",
-      "Pathway enrichment"
-    ]
-  },
-  {
-    "objectID": "enrichment.html#simplify-ora-and-gsea-results",
-    "href": "enrichment.html#simplify-ora-and-gsea-results",
-    "title": "Run, review and export pathway enrichment",
-    "section": "Simplify ORA and GSEA results",
-    "text": "Simplify ORA and GSEA results\nPass one complete result from genORA() or genGSEA() to simplifyEnrich(). Use one collection at a time.\n\n\n\n\n\n\n\nQuestion\nR code\n\n\n\n\nWhich terms represent the groups?\nshort &lt;- simplifyEnrich(ora)\n\n\nWhich GSEA pathways represent each direction?\nshort_gsea &lt;- simplifyEnrich(fit) then inspect short_gsea$gsea_df\n\n\nWhich hits would I miss by reading only the representative?\nattr(short, \"enrich_map\")$extra_hits\n\n\nHow do I preserve specific GO processes?\nsafe &lt;- simplifyEnrich(ora, protect = TRUE)\n\n\nWhere did a GO term go?\nviewGO(short, \"GO:0034341\")\n\n\n\nEach representative keeps its own statistics. Grouping leaves enrichment P values unchanged. Separate clusters and positive, negative and zero NES stay apart. To compare thresholds, start again from the original result.\n\nGrouping GO terms is like sorting a bookshelf. Put books on similar topics together and use one title to label the shelf. You can still pull out any book. In Genekitr, viewGO() lets you pull out an original term and see its own P value and gene hits.\n\nGO uses Resnik similarity within each ontology (default 0.3). Resnik uses annotation counts from the matching Bioconductor organism database. For a species without that database, group GO terms with the Wang workflow.\nKEGG, Reactome and custom collections require both full membership and observed hits to meet the Jaccard cutoff (default 0.5), with at least three shared hits. If a table lacks membership, use simplifyEnrich(tab, geneset = \"original.gmt\"). Match the original collection version and gene ID type.",
-    "crumbs": [
-      "Basic",
-      "Pathway enrichment"
-    ]
-  },
-  {
-    "objectID": "enrichment.html#find-a-go-term-after-simplification",
-    "href": "enrichment.html#find-a-go-term-after-simplification",
-    "title": "Run, review and export pathway enrichment",
-    "section": "Find a GO term after simplification",
-    "text": "Find a GO term after simplification\nThis example uses real GO IDs with illustrative adjusted P values and gene IDs. Install the human GO annotation packages listed under Reduce GO redundancy to run it offline. The original-term lookup benchmark checks viewGO() against predefined GO terms in stimulation signatures.\n\nSee the similarity group\nlibrary(genekitr)\ngo &lt;- data.frame(\n  ID = c(\"GO:0034340\", \"GO:0034341\"),\n  p.adjust = c(0.001, 0.003),\n  geneID = c(\"A/B/C\", \"A/B/D\")\n)\nshort &lt;- simplifyEnrich(go, org = \"human\")\nv &lt;- viewGO(short)\nv\n\nGroup overview from viewGO()\n\n\n\nGroup\nRepresentative\nAdjusted P\nMembers\nSeparate\n\n\n\n\n1\nresponse to type I interferon (GO:0034340)\n0.001\n2\n1\n\n\n\n\nThe two original terms form one similarity group. The adjusted P value belongs to the representative. Separate counts members that have no pure is-a path to or from that representative.\n\n\nSee the R printout\n\n2 GO terms in 1 similarity groups. Showing 1 groups.\n Group         ID                       GO_name p.adjust Members Separate\n     1 GO:0034340 response to type I interferon    0.001       2        1\nStatistics apply only to the representative. Members may be broader or narrower.\nMembers include the representative. Separate counts terms with no is-a path to it.\nOther GO relationships may still exist.\nUse viewGO(v, 1) for a group or viewGO(v, \"interferon\") to search all terms.\n\n\n\nLook up an original term by GO ID\nterm &lt;- viewGO(v, \"GO:0034341\")\nterm\n\nResult for GO:0034341\n\n\n\nField\nReturned value\n\n\n\n\nOriginal term\nresponse to type II interferon (GO:0034341)\n\n\nGroup\n1\n\n\nRepresentative\nresponse to type I interferon (GO:0034340)\n\n\nRelation to representative\nno_is_a_path\n\n\nAdjusted P\n0.003\n\n\nHits\nA, B, D\n\n\nExtra hit\nD\n\n\n\n\nThe grouped Type II term can still be queried by its original ID. It retains its own adjusted P value and hits. D is present in this term’s hits and absent from the representative’s hits.\n\n\nSee the R printout\n\nresponse to type II interferon (GO:0034341)\nGroup 1 | No is-a path to or from the representative. Other GO links may exist.\nRepresentative  response to type I interferon GO:0034340\nThis term  p.adjust = 0.003\nHits (3)  A, B, D\n\n\n\nSearch original terms by name\nmatches &lt;- viewGO(v, \"interferon\")\nmatches\n\nMatches for “interferon”\n\n\n\n\n\n\n\n\nOriginal term\nRelation\nAdjusted P\n\n\n\n\nresponse to type I interferon (GO:0034340)\nrepresentative\n0.001\n\n\nresponse to type II interferon (GO:0034341)\nno_is_a_path\n0.003\n\n\n\n\nThe search returns both original terms, each with its own adjusted P value and relationship to the representative.\n\n\nSee the R printout\n\n2 terms. Relation is to the group representative.\n Group         ID                        GO_name       relation representative\n     1 GO:0034340  response to type I interferon representative     GO:0034340\n     1 GO:0034341 response to type II interferon   no_is_a_path     GO:0034340\n p.adjust\n    0.001\n    0.003\nUse as.data.frame() for all original columns and hit lists.\n\nUse as.data.frame(matches) to get all columns, including the complete hit lists. Query by group number with viewGO(v, 1), or supply several complete GO IDs. The overview previews up to ten groups. A single-term printout previews up to 12 distinct hits.\n\n\n\n\nAdjusted P values for the two original terms. The filled marker identifies the default representative.\n\n\n\nPDF · Plot data (CSV)\n\n\nCompare with protected grouping\nsafe &lt;- simplifyEnrich(go, org = \"human\", protect = TRUE)\nm &lt;- attr(safe, \"enrich_map\")\nm[, c(\"ID\", \"proposed_representative\", \"representative\", \"decision\")]\n\nMapping with protect = TRUE\n\n\n\n\n\n\n\n\n\nOriginal GO ID\nProposed representative\nFinal representative\nDecision\n\n\n\n\nGO:0034340\nGO:0034340\nGO:0034340\nkept\n\n\nGO:0034341\nGO:0034340\nGO:0034341\nkeep_direction\n\n\n\n\nkeep_direction keeps the Type II term as its own representative because the proposed merge does not follow the required is-a direction.\nprotect = TRUE allows a GO term to merge only into a more specific descendant along pure is-a links with the same nonempty set of observed hits (ORA) or leading-edge genes (GSEA). Grouping can change with annotation versions.\nFor plotting, use plotEnrich(short, plot_type = \"dot\") with a complete ORA result after simplification or plotGSEA(short_gsea, plot_type = \"bar\") for GSEA. Save the intact object with saveRDS(short, \"short.rds\") to keep group assignments and settings. For a spreadsheet, export the mapping with write.csv(attr(short, \"enrich_map\"), \"terms.csv\", row.names = FALSE).",
-    "crumbs": [
-      "Basic",
-      "Pathway enrichment"
-    ]
-  },
-  {
-    "objectID": "enrichment.html#reduce-go-redundancy",
-    "href": "enrichment.html#reduce-go-redundancy",
-    "title": "Run, review and export pathway enrichment",
-    "section": "Reduce GO redundancy",
-    "text": "Reduce GO redundancy\nsimplifyGO() groups terms separately within each Cluster and ontology. Choose the method that matches the annotation you have.\nSee the GO reduction benchmark for comparisons with GOSemSim, rrvgo and other selection strategies. The ten-term display benchmark compares held-out recall and how many distinct genes the displayed terms cover.\n\n\n\n\n\n\n\n\nAvailable annotation\nSimilarity method\nR call\n\n\n\n\nA matching Bioconductor organism database\nResnik uses that species’ annotation counts.\nsimplifyGO(ego, org = \"human\")\n\n\nGO term IDs and no organism database\nWang uses the GO ontology graph.\nsimplifyGO(ego, sim_method = \"Wang\")\n\n\n\nInstall GO.db, DBI and RSQLite for either method. For human Resnik, also install the human annotation package with BiocManager::install(c(\"GO.db\", \"DBI\", \"RSQLite\", \"org.Hs.eg.db\")).\nshort &lt;- simplifyGO(ego, org = \"human\")\nattr(short, \"go_map\")\nattr(short, \"go_settings\")\nUse simplifyGO(ego) when Genekitr recorded the organism. To keep more detail, increase the minimum similarity from 0.3, for example simplifyGO(ego, org = \"human\", threshold = 0.5). The representative has the lowest q value, with adjusted P as a fallback. Unknown IDs and terms without usable counts stay in the output with a warning. Review the mapping before comparing results across annotation releases. Simplifying the display does not recompute enrichment P values.\nFor large Resnik groups the engine finds sets of terms connected by shared ancestors at the chosen similarity threshold. Complete linkage runs within each connected component. A connected component may contain multiple final clusters. Dense groups can still need quadratic memory. GO similarity uses local GO.db and organism annotations without GOSemSim or rrvgo. In the same process, ID conversion reuses per-species lookup indices for the current reference. ORA and GSEA filter gene-set memberships in batches. The original inputs and candidate evidence remain available for inspection.",
-    "crumbs": [
-      "Basic",
-      "Pathway enrichment"
-    ]
-  },
-  {
-    "objectID": "enrichment.html#go-analysis-without-a-species-orgdb",
-    "href": "enrichment.html#go-analysis-without-a-species-orgdb",
-    "title": "Run, review and export pathway enrichment",
-    "section": "GO analysis without a species OrgDb",
-    "text": "GO analysis without a species OrgDb\nUse a gene-to-GO annotation file for your species to run enrichment. Then choose Wang to simplify the resulting GO terms using the ontology graph. The geneset custom GO guide includes a worked example for Lingula anatina and links to the frozen inputs.\n\nIf you already have enrichment results\nWith valid GO IDs and adjusted P values in your table, go directly to simplification.\nshort &lt;- genekitr::simplifyGO(ego, sim_method = \"Wang\")\nhead(attr(short, \"go_map\"))\n\n\nIf you have your own annotations\nUse a TSV named gene-to-go.tsv with gene_id and go_id columns, or open an eggNOG-mapper or InterProScan annotation file with buildGOSets(). Use the same feature IDs in the annotation and the differential expression table. Start with one GO ontology, such as biological process (BP).\nif (!requireNamespace(\"BiocManager\", quietly = TRUE)) install.packages(\"BiocManager\")\nBiocManager::install(c(\"GO.db\", \"AnnotationDbi\", \"DBI\", \"RSQLite\"),\n                     ask = FALSE, update = FALSE)\n\ngo &lt;- geneset::buildGOSets(\"gene-to-go.tsv\", ont = \"bp\", org = \"My species\")\ngo$type &lt;- \"custom\"  # Keep the supplied feature IDs for enrichment.\n\n# de.csv contains gene_id, padj and log2FoldChange for all tested features.\nde &lt;- read.csv(\"de.csv\", colClasses = c(gene_id = \"character\"))\ndown &lt;- subset(de, padj &lt; 0.05 & log2FoldChange &lt; 0)$gene_id\nora &lt;- genekitr::genORA(down, go, universe = de$gene_id)\n\nshort &lt;- genekitr::simplifyGO(ora, sim_method = \"Wang\")\nhead(attr(short, \"go_map\"))\nThe same route works with the prebuilt Lingula GO bundle from the geneset guide. In the checked example, 267 downregulated features and 2,486 tested features gave 168 ORA rows. With GO.db 3.23.1 and the default Wang threshold of 0.3, the grouped display retained 26 representatives. The mapping records how the original terms were assigned. Each representative keeps its original adjusted P value.\nFor a GSEA result, apply Wang to fit$gsea_df separately by NES direction. In 2.0.0, simplifyEnrich() uses Resnik for GO and has no Wang option, so use simplifyGO(..., sim_method = \"Wang\") for the workflows on this page.",
-    "crumbs": [
-      "Basic",
-      "Pathway enrichment"
-    ]
-  },
-  {
-    "objectID": "enrichment.html#related-functions",
-    "href": "enrichment.html#related-functions",
-    "title": "Run, review and export pathway enrichment",
-    "section": "Related functions",
-    "text": "Related functions\n\n pathwayGenes()\n pathwayReg()",
-    "crumbs": [
-      "Basic",
-      "Pathway enrichment"
-    ]
-  },
-  {
     "objectID": "benchmarks.html",
     "href": "benchmarks.html",
     "title": "Genekitr benchmarks",
@@ -441,94 +331,6 @@
     "crumbs": [
       "Pro",
       "Paired cohorts"
-    ]
-  },
-  {
-    "objectID": "gene-evidence.html",
-    "href": "gene-evidence.html",
-    "title": "Gene context in public datasets",
-    "section": "",
-    "text": "English\n简体中文\nStart with a gene and decide whether to compare expression across atlases, measure several assays on the same samples, or check a result across cohorts. With genContext(), query the atlases you select or supply results from genMut(), genProt(), genLink() or cellEnrich(). The evidence table records the gene, source, scope and lookup status, and the detail tables keep the measured units.",
-    "crumbs": [
-      "Pro",
-      "Gene evidence"
-    ]
-  },
-  {
-    "objectID": "gene-evidence.html#compare-expression-within-one-atlas",
-    "href": "gene-evidence.html#compare-expression-within-one-atlas",
-    "title": "Gene context in public datasets",
-    "section": "Compare expression within one atlas",
-    "text": "Compare expression within one atlas\nUse the median TPM values in the GTEx result to compare the same expression summary across categories. This example shows the six highest reported medians, including cultured cell categories.\nlibrary(genekitr)\ntp53 &lt;- genContext(\"TP53\", atlas = \"gtex\")\ntissues &lt;- tp53$atlas$gtex$data\ntop &lt;- head(tissues[order(-tissues$median_tpm, tissues$tissue), ], 6)\ntop[c(\"tissue\", \"median_tpm\")]\n\n\n\n\nSix highest medians for TP53 in GTEx v8 as retrieved on 21 December 2026. The unit is transcripts per million (TPM). EBV-transformed lymphocytes and cultured fibroblasts are cell culture categories. GTEx Portal\n\n\n\nPDF · Plot data (CSV)",
-    "crumbs": [
-      "Pro",
-      "Gene evidence"
-    ]
-  },
-  {
-    "objectID": "gene-evidence.html#compare-evidence-sources",
-    "href": "gene-evidence.html#compare-evidence-sources",
-    "title": "Gene context in public datasets",
-    "section": "Compare evidence sources",
-    "text": "Compare evidence sources\n\n\n\nSource\nEvidence\nScope\n\n\n\n\nGTEx Portal\nTissue median TPM and tissue ontology ID\nGTEx v8, GENCODE v26\n\n\ncBioPortal\nSample and patient identifiers, batch-normalized RNASeqV2 RSEM values and a cohort median\nSelected TCGA PanCancer Atlas study and expression profile\n\n\nHuman Protein Atlas\nBlood-cell specificity, detection distribution and nTPM for reported enriched cell types\nHuman Blood Atlas\n\n\nUCSC Xena\nGroup expression summaries for the selected cancer code\nTCGA Pan-Cancer Atlas or Toil\n\n\nBrainSpan\nRegional expression and developmental age\nHuman developmental brain\n\n\nAllen Brain Atlas\nRegional in situ hybridization expression energy\nMouse developmental brain\n\n\n\nRead each source in its reported measurement units and specimen definitions. GTEx tissue medians describe tissue categories, while TCGA PanCancer Atlas profiles can return sample-level measurements. A Human Protein Atlas immune classification can be available when the source has no cell-specific values to report. For tumor versus non-tumor comparisons, use compatible expression processing and check the matching within the study.",
-    "crumbs": [
-      "Pro",
-      "Gene evidence"
-    ]
-  },
-  {
-    "objectID": "gene-evidence.html#compare-rna-and-protein-in-the-same-samples",
-    "href": "gene-evidence.html#compare-rna-and-protein-in-the-same-samples",
-    "title": "Gene context in public datasets",
-    "section": "Compare RNA and protein in the same samples",
-    "text": "Compare RNA and protein in the same samples\nAsk whether CD274 RNA and protein abundance move together within CPTAC lung adenocarcinoma. Select the primary tumor samples and use the RNA–protein pairs returned by genProt().\nlibrary(genekitr)\ncd274 &lt;- genProt(\n  \"CD274\", study = \"LUAD\",\n  rna = TRUE, condition = \"tumor\"\n)\nassociation &lt;- genCor(\n  data = cd274, x = \"rna\", y = \"protein\",\n  method = \"spearman\"\n)\nassociation$summary\nplotCor(association)\n\n\n\n\nEach point is one primary tumor sample with both assays measured. The 21 December 2026 query returned 110 samples. The 96 complete pairs gave a Spearman correlation of 0.79. CPTAC LUAD study\n\n\n\nPDF · Plot data (CSV)\n\nSpearman 0.79 is about who ranks where. Line up the same samples from low to high by RNA, then do it again by protein. Identical ranks would give +1. A value around 0.79 means samples near the top for RNA tend to rank high for protein too. The two measurements can use different units.\n\nWith genContext(\"CD274\", protein = cd274), the CPTAC sample rows and assay provenance can travel with the candidate’s evidence record. Use listStudies(source = \"cptac\") to find the study codes before changing cohorts.",
-    "crumbs": [
-      "Pro",
-      "Gene evidence"
-    ]
-  },
-  {
-    "objectID": "gene-evidence.html#check-cross-assay-coverage-for-a-gene",
-    "href": "gene-evidence.html#check-cross-assay-coverage-for-a-gene",
-    "title": "Gene context in public datasets",
-    "section": "Check cross-assay coverage for a gene",
-    "text": "Check cross-assay coverage for a gene\nCheck where CD274 has RNA, DNA methylation and copy-number values before comparing melanoma samples by JAK1 variant status. Pass in cd274 from the previous example to keep the separate CPTAC results in the evidence record.\nvariants &lt;- genMut(\"JAK1\", study = \"SKCM\", expr = \"CD274\",\n                   meth = \"cg02823866\", cna = \"CD274\", classify = TRUE)\nx &lt;- genContext(\"CD274\", variants = variants, protein = cd274)\nx$evidence\n\ngenMutEffect(x$variants, \"CD274\")\nn counts samples with all assays named in a row. total counts input samples of that type. In mutation rows, a sample must have a reported variant or a study record showing it was profiled. The CPTAC and TCGA analyses use their own cohorts. If a methylation probe ID appears in the summary, use its annotation to check the locus and interpret the beta value.",
-    "crumbs": [
-      "Pro",
-      "Gene evidence"
-    ]
-  },
-  {
-    "objectID": "gene-evidence.html#review-and-export-a-candidate-list",
-    "href": "gene-evidence.html#review-and-export-a-candidate-list",
-    "title": "Gene context in public datasets",
-    "section": "Review and export a candidate list",
-    "text": "Review and export a candidate list\nprotein &lt;- genProt(c(\"CD274\", \"B2M\"), study = \"LUSC\")\nx &lt;- genContext(c(\"cd274\", \"29126\", \"B2M\"), protein = protein)\nx$mapping\nx$evidence\nexportXlsx(x, filename = \"candidates.xlsx\")\nThe spreadsheet includes the mapping decisions, evidence, available detail tables and source information. The single-gene result still exposes its detail tables directly. With multiple inputs, use x$genes for gene details. An ambiguous identifier appears in the mapping table with its candidates.\nTo add your own single-cell results, pass a human cellEnrich() result as fit and query the gene using the ID type used in that analysis. GTEx and the Blood Atlas accept gene symbols and Ensembl IDs.\nUse listBiosamples(\"liver\", id = \"FADS1\") to find expression, eQTL and protein catalogs. The call column gives an example for each match.",
-    "crumbs": [
-      "Pro",
-      "Gene evidence"
-    ]
-  },
-  {
-    "objectID": "gene-evidence.html#review-a-candidate-target-in-the-developing-brain",
-    "href": "gene-evidence.html#review-a-candidate-target-in-the-developing-brain",
-    "title": "Gene context in public datasets",
-    "section": "Review a candidate target in the developing brain",
-    "text": "Review a candidate target in the developing brain\nregion &lt;- genRegion(\"chr10:112945000-113031000\", flank = 0, cell = \"OPC\")\nlinks &lt;- genLink(region)\nx &lt;- genContext(\"TCF7L2\", links = links, atlas = \"dev\",\n                tissue = \"occipital neocortex\")\nx$evidence\nx$regulatory$candidates\nx$regulatory$gencode\nx$regulatory$shared\nx$regulatory$models\nexportXlsx(x, filename = \"TCF7L2-evidence.xlsx\")\nThe contact row describes genomic coordinates in fetal OPCs. The RNA row describes an independent brain tissue atlas. Read the two annotation tables to see whether the contact can support more than one candidate. The shared contact sheet gives the other gene and both contact intervals. The model sheet records the original annotation labels and matching rule. BrainSpan occipital neocortex contributes two ages with one donor each. Use the donor counts to assess the coverage of the selected regions.",
-    "crumbs": [
-      "Pro",
-      "Gene evidence"
-    ]
-  },
-  {
-    "objectID": "gene-evidence.html#add-literature-to-a-gene-context",
-    "href": "gene-evidence.html#add-literature-to-a-gene-context",
-    "title": "Gene context in public datasets",
-    "section": "Add literature to a gene context",
-    "text": "Add literature to a gene context\nLoad the optional companion package genekitrAgent before setting literature in genContext(). See its PubMed guide for search terms, filters and exports.\nlibrary(genekitrAgent)\nx &lt;- genekitr::genContext(\"TP53\", literature = \"breast cancer\")\nx$literature$summary",
-    "crumbs": [
-      "Pro",
-      "Gene evidence"
     ]
   },
   {
@@ -1671,6 +1473,248 @@
     "crumbs": [
       "Pro",
       "Variants and structure"
+    ]
+  },
+  {
+    "objectID": "gene-ids.html",
+    "href": "gene-ids.html",
+    "title": "Convert and verify gene identifiers",
+    "section": "",
+    "text": "English\n简体中文\nUse transId() to convert IDs, genInfo() to inspect a gene record, and auditId() to review mapping decisions against a fixed reference.\nSee the identifier conversion benchmark for the mixed ID challenge, the human and mouse 10x feature results, and lookup timing.",
+    "crumbs": [
+      "Basic",
+      "Gene identifiers"
+    ]
+  },
+  {
+    "objectID": "gene-ids.html#look-up-an-entrez-gene-id",
+    "href": "gene-ids.html#look-up-an-entrez-gene-id",
+    "title": "Convert and verify gene identifiers",
+    "section": "Look up an Entrez Gene ID",
+    "text": "Look up an Entrez Gene ID\nFor a quick lookup, give transId() a gene symbol. The first lookup may download and cache the shared annotation.\nlibrary(genekitr)\ntransId(\"TP53\", to = \"entrez\", keepNA = TRUE)\n\nWhat you get\n\n\n\nInput symbol\nEntrez Gene ID\n\n\n\n\nTP53\n7157",
+    "crumbs": [
+      "Basic",
+      "Gene identifiers"
+    ]
+  },
+  {
+    "objectID": "gene-ids.html#trace-a-retired-gene-id",
+    "href": "gene-ids.html#trace-a-retired-gene-id",
+    "title": "Convert and verify gene identifiers",
+    "section": "Trace a retired Gene ID",
+    "text": "Trace a retired Gene ID\nUse transId() to see where an old ID or alias maps. Then use genInfo(history = TRUE) to inspect the change in the gene record.\nlibrary(genekitr)\ntransId(c(\"6248\", \"RSC1A1\"), to = \"symbol\", keepNA = TRUE)\ngenInfo(\"DDI2\", history = TRUE, unique = TRUE)$history\n\nLookup output\n\n\n\nInput\nReturned symbol\n\n\n\n\n6248\nDDI2\n\n\nRSC1A1\nDDI2\n\n\n\nHistory record\n\n\n\nPrevious Gene ID\nCurrent Gene ID\nLast change\n\n\n\n\n6248\n84301\n2026-10-22\n\n\n\n\n\n\n\n\nBoth inputs resolve to DDI2. The date applies to the retired ID replacement.\n\n\n\nVerified with the human annotation release dated 2026-12-02 (f43b8892cc3a-770abdff4ced). NCBI Gene record\nkeepNA = TRUE keeps a row for any input that could not be resolved. Keep the original input IDs alongside converted IDs when joining tables.",
+    "crumbs": [
+      "Basic",
+      "Gene identifiers"
+    ]
+  },
+  {
+    "objectID": "gene-ids.html#audit-against-a-local-reference",
+    "href": "gene-ids.html#audit-against-a-local-reference",
+    "title": "Convert and verify gene identifiers",
+    "section": "Audit against a local reference",
+    "text": "Audit against a local reference\nSupply one canonical gene_id per reference row plus the relevant symbols and aliases. The example below uses a small synthetic reference and runs offline.\nlibrary(genekitr)\nreference &lt;- data.frame(\n  gene_id = c(\"gene-A\", \"gene-B\"),\n  symbol = c(\"GENEA\", \"GENEB\"),\n  alias = c(\"OLD_A; SHARED\", \"GENEA; SHARED\")\n)\nresult &lt;- auditId(\n  c(\"GENEA\", \"OLD_A\", \"SHARED\", \"UNKNOWN\", \"GENEA\"),\n  reference,\n  source = \"synthetic example\",\n  release = \"example-1\",\n  organism = \"synthetic\"\n)\nresult$summary\nresult$mapping\nresult$candidates\n\nMapping summary\n\n\n3Matched\n\n\n1Ambiguous\n\n\n1Unmatched\n\n\n0Missing input\n\n\nCounts refer to input rows. The repeated GENEA input is included twice.\n\nReturned IDs\n\n\n\n\n\n\n\n\n\nRow\nInput ID\nReturned gene ID\nStatus\n\n\n\n\n1\nGENEA\ngene-A\nMatched\n\n\n2\nOLD_A\ngene-A\nMatched\n\n\n3\nSHARED\n—\nAmbiguous\n\n\n4\nUNKNOWN\n—\nUnmatched\n\n\n5\nGENEA\ngene-A\nMatched\n\n\n\n\nGENEA resolves by an exact symbol match and OLD_A resolves by an alias. SHARED matches both gene-A and gene-B, so it has no selected ID. UNKNOWN has no reference match.\n\n\nSee all seven candidate rows\n\n\n\n\n\nInput row\nCandidate gene\nMatch\nSelected\n\n\n\n\n1 · GENEA\ngene-A\nExact symbol\nYes\n\n\n1 · GENEA\ngene-B\nAlias\n—\n\n\n2 · OLD_A\ngene-A\nAlias\nYes\n\n\n3 · SHARED\ngene-A\nAlias\n—\n\n\n3 · SHARED\ngene-B\nAlias\n—\n\n\n5 · GENEA\ngene-A\nExact symbol\nYes\n\n\n5 · GENEA\ngene-B\nAlias\n—",
+    "crumbs": [
+      "Basic",
+      "Gene identifiers"
+    ]
+  },
+  {
+    "objectID": "enrichment.html",
+    "href": "enrichment.html",
+    "title": "Run, review and export pathway enrichment",
+    "section": "",
+    "text": "English\n简体中文\nThe Quick start runs a small offline ORA. For your own data, choose the workflow that matches the input.\nThe examples on this page use the current GitHub v2 branch. After installing the dependencies in Quick start, run remotes::install_github(\"reedliu/genekitr\", ref = \"v2\", upgrade = \"never\") in a fresh R session.\nSee the ORA and GSEA tool comparison for statistical agreement, signal recovery, elapsed time and peak memory. The candidate follow-up compares warm and first-result ORA, shared-reference batches and multilevel GSEA with matched worker counts.\nFor single ORA in a new R session, Genekitr 2.0.0 took about one fifth to one quarter of clusterProfiler’s time from package loading to the first result on four Reactome inputs. After package loading, enricher() had the shorter first call. In a separate shared-background test, Genekitr 2.0.0 processed 12 groups in 119.0 ms and compareCluster() took 354.5 ms. The ORA comparison matched raw P values, BH-adjusted P values and hit membership across 3,177 terms. Cross-study timing and agreement · Shared-background benchmark\nUse gene-set members from the same organism and the correct ID namespace. Record the annotation release supplied by the geneset package. For ORA, pass all tested genes and inspect the effective annotated background in attr(ora, \"enrichment_provenance\"). For GSEA, inspect duplicate and unmatched IDs before ranking. See input diagnostics for audited mappings, group comparisons and single-cell examples.\nOnce you have a pathway of interest, trace it to hit genes and independent expression evidence.",
+    "crumbs": [
+      "Basic",
+      "Pathway enrichment"
+    ]
+  },
+  {
+    "objectID": "enrichment.html#what-do-the-reporting-cutoffs-do",
+    "href": "enrichment.html#what-do-the-reporting-cutoffs-do",
+    "title": "Run, review and export pathway enrichment",
+    "section": "What do the reporting cutoffs do?",
+    "text": "What do the reporting cutoffs do?\n\n\n\n\n\n\n\n\nFunction\nSetting\nWhat it does\n\n\n\n\ngenORA()\np_cutoff = 0.05, q_cutoff = 0.15\nKeeps pathways whose nominal and adjusted P values both meet p_cutoff. It applies the Storey q cutoff when q values are available for all P-passing rows.\n\n\ngenGSEA()\np_cutoff = 0.05, q_cutoff = 0.05\nUses p_cutoff for nominal P and q_cutoff for the Storey q value. Use q_cutoff = NULL to skip the q filter, and inspect p.adjust for adjusted P values.\n\n\ncompareORA() and compareGSEA()\nfdr_cutoff = 0.05\nFills significant from the BH-adjusted P values. The table retains all pathways and their test status.\n\n\n\n\nA row in the table and a significance flag answer different questions. Start with status to see if the pathway was tested. Then read its adjusted P value and compare it with the threshold you chose.\n\nWhen checking inputs, put the method in the call, for example checkEnrich(hits, method = \"ORA\", geneset = gs, universe = tested).",
+    "crumbs": [
+      "Basic",
+      "Pathway enrichment"
+    ]
+  },
+  {
+    "objectID": "enrichment.html#find-out-why-the-results-are-empty",
+    "href": "enrichment.html#find-out-why-the-results-are-empty",
+    "title": "Run, review and export pathway enrichment",
+    "section": "Find out why the results are empty",
+    "text": "Find out why the results are empty\nWhen a run reports no terms, read its message to see whether to check IDs and background, size limits, or reporting cutoffs. Use on_empty = \"return\" to keep the empty result and its diagnostics. You can use the same argument with genGSEA().\nora &lt;- genORA(hits, gs, universe = tested, on_empty = \"return\")\nattr(ora, \"enrichment_diagnostics\")[c(\"status\", \"used_genes\", \"tested_sets\", \"reported_sets\")]\n\n\n\n\n\n\n\nStatus you may see\nWhat to check\n\n\n\n\nno_ids_in_background\nCheck whether the selected genes and background use the same species and ID type.\n\n\nno_size_eligible_sets\nCheck gene-set sizes after restricting membership to the background or ranking.\n\n\np_filtered\nCheck how many pathways were tested and which P-value threshold was used.\n\n\n\n\nRead the counts from left to right. Say 40 pathways were tested and zero were reported. The analysis ran, and none of the 40 passed the reporting filters. If the test count is zero, the status tells you where the run stopped.\n\nTo share the complete analysis, pass the original result to exportEnrich(). Open diagnostics.tsv to see where the terms dropped out, mapping.tsv for the ID audit, and background.tsv or ranking.tsv for the actual analysis inputs. The following commands create the bundle and then verify the replay in a new R session with the software versions in manifest.R.\nexportEnrich(ora, \"ora-run\")\nRscript --vanilla ora-run/replay.R",
+    "crumbs": [
+      "Basic",
+      "Pathway enrichment"
+    ]
+  },
+  {
+    "objectID": "enrichment.html#check-sensitivity-to-analysis-settings",
+    "href": "enrichment.html#check-sensitivity-to-analysis-settings",
+    "title": "Run, review and export pathway enrichment",
+    "section": "Check sensitivity to analysis settings",
+    "text": "Check sensitivity to analysis settings\nDownload the prepared data and the complete R script. The example compares mGPC/OPC with radial glia using four predefined GO terms from the human cortical workflow. The data file contains the differential expression statistics and gene-set membership in the same Ensembl ID namespace. GSE162170 · Gene evidence walkthrough\n\nORA with two experimental backgrounds\nUse one foreground and the same collection twice. The settings compare the tested genes represented in the annotation with the full set of genes eligible for selection.\nlibrary(genekitr)\nexample &lt;- readRDS(\"pathway-context-example.rds\")\nde &lt;- subset(example$de, group == \"mGPC/OPC\")\nhits &lt;- de$gene_id[which(de$log2fc &gt; 0 & de$p_adjust &lt;= 0.05)]\nora &lt;- lapply(c(\"annotated\", \"supplied\"), function(background) {\n  compareORA(gene_lists = list(OPC = hits), universe = de$gene_id,\n             geneset = example$geneset, ora_background = background)\n})\n\n\n\n\n\n\n\n\n\n\n\nBackground for GO:0048709\nBackground genes\nForeground genes used\nHits\nFold enrichment\nBH-adjusted P\n\n\n\n\nTested genes with an annotation\n464\n117\n19\n1.30\n0.142\n\n\nAll eligible tested genes\n13,171\n1,545\n19\n2.79\n0.0000192\n\n\n\n\nThe same 19 hits can tell different stories. Each background gives a different expected hit count. Look at the actual foreground, background and overlap before deciding how much your ORA result depends on background choice.\n\n\n\nGSEA with two ways to rank the same genes\nUse the same genes with finite scores in both columns. Give a single contrast a group label, then prepare either ranking with score_col. Here ranked_scope describes the eligible tested genes supplied to both runs. Ties preserve the gene ID order used for the input. Each run adjusts P values within the contrast.\nde$eligible &lt;- is.finite(de$stat) & is.finite(de$log2fc)\nde &lt;- de[order(de$gene_id, method = \"radix\"), ]\ngsea &lt;- lapply(c(stat = \"stat\", log2fc = \"log2fc\"), function(score) {\n  ranks &lt;- prepareGSEA(de, score_col = score, eligible_col = \"eligible\",\n                       ranked_scope = \"all_tested\")\n  compareGSEA(ranks, geneset = example$geneset, adjust_scope = \"per_group\", seed = 1L)\n})\npathwayGenes(gsea$stat, term_id = \"GO:0048709\")\n\n\n\n\n\n\n\n\n\n\nGO term\nNES by model statistic\nNES by log2FC\nBH-adjusted P by model statistic\nBH-adjusted P by log2FC\n\n\n\n\nGO:0007409\n1.28\n1.18\n0.0379\n0.136\n\n\nGO:0042063\n1.75\n1.79\n0.0000296\n0.00000154\n\n\nGO:0042552\n1.66\n1.87\n0.00225\n0.00000410\n\n\nGO:0048709\n1.44\n1.68\n0.0379\n0.00297\n\n\n\n\nSame genes, two leaderboards. A pathway can stay near the top in both rankings while the gene set driving the score gets shorter. For GO:0048709, the leading edge goes from 19 to 15 genes, with 15 shared.\n\nRun the full script to get an Excel workbook, all terms and gene-level changes in TSV files, and four replay bundles. In the gene sheets, a blank contribution means that the corresponding pathway was unavailable for that setting.\nRscript --vanilla enrichment-sensitivity.R pathway-context-example.rds sensitivity-output\nRscript --vanilla sensitivity-output/gsea-stat/replay.R",
+    "crumbs": [
+      "Basic",
+      "Pathway enrichment"
+    ]
+  },
+  {
+    "objectID": "enrichment.html#simplify-ora-and-gsea-results",
+    "href": "enrichment.html#simplify-ora-and-gsea-results",
+    "title": "Run, review and export pathway enrichment",
+    "section": "Simplify ORA and GSEA results",
+    "text": "Simplify ORA and GSEA results\nPass one complete result from genORA() or genGSEA() to simplifyEnrich(). Use one collection at a time.\n\n\n\n\n\n\n\nQuestion\nR code\n\n\n\n\nWhich terms represent the groups?\nshort &lt;- simplifyEnrich(ora)\n\n\nWhich GSEA pathways represent each direction?\nshort_gsea &lt;- simplifyEnrich(fit) then inspect short_gsea$gsea_df\n\n\nWhich hits would I miss by reading only the representative?\nattr(short, \"enrich_map\")$extra_hits\n\n\nHow do I preserve specific GO processes?\nsafe &lt;- simplifyEnrich(ora, protect = TRUE)\n\n\nWhere did a GO term go?\nviewGO(short, \"GO:0034341\")\n\n\n\nEach representative keeps its own statistics. Grouping leaves enrichment P values unchanged. Separate clusters and positive, negative and zero NES stay apart. To compare thresholds, start again from the original result.\n\nGrouping GO terms is like sorting a bookshelf. Put books on similar topics together and use one title to label the shelf. You can still pull out any book. In Genekitr, viewGO() lets you pull out an original term and see its own P value and gene hits.\n\nGO uses Resnik similarity within each ontology (default 0.3). Resnik uses annotation counts from the matching Bioconductor organism database. For a species without that database, group GO terms with the Wang workflow.\nKEGG, Reactome and custom collections require both full membership and observed hits to meet the Jaccard cutoff (default 0.5), with at least three shared hits. If a table lacks membership, use simplifyEnrich(tab, geneset = \"original.gmt\"). Match the original collection version and gene ID type.",
+    "crumbs": [
+      "Basic",
+      "Pathway enrichment"
+    ]
+  },
+  {
+    "objectID": "enrichment.html#find-a-go-term-after-simplification",
+    "href": "enrichment.html#find-a-go-term-after-simplification",
+    "title": "Run, review and export pathway enrichment",
+    "section": "Find a GO term after simplification",
+    "text": "Find a GO term after simplification\nThis example uses real GO IDs with illustrative adjusted P values and gene IDs. Install the human GO annotation packages listed under Reduce GO redundancy to run it offline. The original-term lookup benchmark checks viewGO() against predefined GO terms in stimulation signatures.\n\nSee the similarity group\nlibrary(genekitr)\ngo &lt;- data.frame(\n  ID = c(\"GO:0034340\", \"GO:0034341\"),\n  p.adjust = c(0.001, 0.003),\n  geneID = c(\"A/B/C\", \"A/B/D\")\n)\nshort &lt;- simplifyEnrich(go, org = \"human\")\nv &lt;- viewGO(short)\nv\n\nGroup overview from viewGO()\n\n\n\nGroup\nRepresentative\nAdjusted P\nMembers\nSeparate\n\n\n\n\n1\nresponse to type I interferon (GO:0034340)\n0.001\n2\n1\n\n\n\n\nThe two original terms form one similarity group. The adjusted P value belongs to the representative. Separate counts members that have no pure is-a path to or from that representative.\n\n\nSee the R printout\n\n2 GO terms in 1 similarity groups. Showing 1 groups.\n Group         ID                       GO_name p.adjust Members Separate\n     1 GO:0034340 response to type I interferon    0.001       2        1\nStatistics apply only to the representative. Members may be broader or narrower.\nMembers include the representative. Separate counts terms with no is-a path to it.\nOther GO relationships may still exist.\nUse viewGO(v, 1) for a group or viewGO(v, \"interferon\") to search all terms.\n\n\n\nLook up an original term by GO ID\nterm &lt;- viewGO(v, \"GO:0034341\")\nterm\n\nResult for GO:0034341\n\n\n\nField\nReturned value\n\n\n\n\nOriginal term\nresponse to type II interferon (GO:0034341)\n\n\nGroup\n1\n\n\nRepresentative\nresponse to type I interferon (GO:0034340)\n\n\nRelation to representative\nno_is_a_path\n\n\nAdjusted P\n0.003\n\n\nHits\nA, B, D\n\n\nExtra hit\nD\n\n\n\n\nThe grouped Type II term can still be queried by its original ID. It retains its own adjusted P value and hits. D is present in this term’s hits and absent from the representative’s hits.\n\n\nSee the R printout\n\nresponse to type II interferon (GO:0034341)\nGroup 1 | No is-a path to or from the representative. Other GO links may exist.\nRepresentative  response to type I interferon GO:0034340\nThis term  p.adjust = 0.003\nHits (3)  A, B, D\n\n\n\nSearch original terms by name\nmatches &lt;- viewGO(v, \"interferon\")\nmatches\n\nMatches for “interferon”\n\n\n\n\n\n\n\n\nOriginal term\nRelation\nAdjusted P\n\n\n\n\nresponse to type I interferon (GO:0034340)\nrepresentative\n0.001\n\n\nresponse to type II interferon (GO:0034341)\nno_is_a_path\n0.003\n\n\n\n\nThe search returns both original terms, each with its own adjusted P value and relationship to the representative.\n\n\nSee the R printout\n\n2 terms. Relation is to the group representative.\n Group         ID                        GO_name       relation representative\n     1 GO:0034340  response to type I interferon representative     GO:0034340\n     1 GO:0034341 response to type II interferon   no_is_a_path     GO:0034340\n p.adjust\n    0.001\n    0.003\nUse as.data.frame() for all original columns and hit lists.\n\nUse as.data.frame(matches) to get all columns, including the complete hit lists. Query by group number with viewGO(v, 1), or supply several complete GO IDs. The overview previews up to ten groups. A single-term printout previews up to 12 distinct hits.\n\n\n\n\nAdjusted P values for the two original terms. The filled marker identifies the default representative.\n\n\n\nPDF · Plot data (CSV)\n\n\nCompare with protected grouping\nsafe &lt;- simplifyEnrich(go, org = \"human\", protect = TRUE)\nm &lt;- attr(safe, \"enrich_map\")\nm[, c(\"ID\", \"proposed_representative\", \"representative\", \"decision\")]\n\nMapping with protect = TRUE\n\n\n\n\n\n\n\n\n\nOriginal GO ID\nProposed representative\nFinal representative\nDecision\n\n\n\n\nGO:0034340\nGO:0034340\nGO:0034340\nkept\n\n\nGO:0034341\nGO:0034340\nGO:0034341\nkeep_direction\n\n\n\n\nkeep_direction keeps the Type II term as its own representative because the proposed merge does not follow the required is-a direction.\nprotect = TRUE allows a GO term to merge only into a more specific descendant along pure is-a links with the same nonempty set of observed hits (ORA) or leading-edge genes (GSEA). Grouping can change with annotation versions.\nFor plotting, use plotEnrich(short, plot_type = \"dot\") with a complete ORA result after simplification or plotGSEA(short_gsea, plot_type = \"bar\") for GSEA. Save the intact object with saveRDS(short, \"short.rds\") to keep group assignments and settings. For a spreadsheet, export the mapping with write.csv(attr(short, \"enrich_map\"), \"terms.csv\", row.names = FALSE).",
+    "crumbs": [
+      "Basic",
+      "Pathway enrichment"
+    ]
+  },
+  {
+    "objectID": "enrichment.html#reduce-go-redundancy",
+    "href": "enrichment.html#reduce-go-redundancy",
+    "title": "Run, review and export pathway enrichment",
+    "section": "Reduce GO redundancy",
+    "text": "Reduce GO redundancy\nsimplifyGO() groups terms separately within each Cluster and ontology. Choose the method that matches the annotation you have.\nSee the GO reduction benchmark for comparisons with GOSemSim, rrvgo and other selection strategies. The ten-term display benchmark compares held-out recall and how many distinct genes the displayed terms cover.\n\n\n\n\n\n\n\n\nAvailable annotation\nSimilarity method\nR call\n\n\n\n\nA matching Bioconductor organism database\nResnik uses that species’ annotation counts.\nsimplifyGO(ego, org = \"human\")\n\n\nGO term IDs and no organism database\nWang uses the GO ontology graph.\nsimplifyGO(ego, sim_method = \"Wang\")\n\n\n\nInstall GO.db, DBI and RSQLite for either method. For human Resnik, also install the human annotation package with BiocManager::install(c(\"GO.db\", \"DBI\", \"RSQLite\", \"org.Hs.eg.db\")).\nshort &lt;- simplifyGO(ego, org = \"human\")\nattr(short, \"go_map\")\nattr(short, \"go_settings\")\nUse simplifyGO(ego) when Genekitr recorded the organism. To keep more detail, increase the minimum similarity from 0.3, for example simplifyGO(ego, org = \"human\", threshold = 0.5). The representative has the lowest q value, with adjusted P as a fallback. Unknown IDs and terms without usable counts stay in the output with a warning. Review the mapping before comparing results across annotation releases. Simplifying the display does not recompute enrichment P values.\nFor large Resnik groups the engine finds sets of terms connected by shared ancestors at the chosen similarity threshold. Complete linkage runs within each connected component. A connected component may contain multiple final clusters. Dense groups can still need quadratic memory. GO similarity uses local GO.db and organism annotations without GOSemSim or rrvgo. In the same process, ID conversion reuses per-species lookup indices for the current reference. ORA and GSEA filter gene-set memberships in batches. The original inputs and candidate evidence remain available for inspection.",
+    "crumbs": [
+      "Basic",
+      "Pathway enrichment"
+    ]
+  },
+  {
+    "objectID": "enrichment.html#go-analysis-without-a-species-orgdb",
+    "href": "enrichment.html#go-analysis-without-a-species-orgdb",
+    "title": "Run, review and export pathway enrichment",
+    "section": "GO analysis without a species OrgDb",
+    "text": "GO analysis without a species OrgDb\nUse a gene-to-GO annotation file for your species to run enrichment. Then choose Wang to simplify the resulting GO terms using the ontology graph. The geneset custom GO guide includes a worked example for Lingula anatina and links to the frozen inputs.\n\nIf you already have enrichment results\nWith valid GO IDs and adjusted P values in your table, go directly to simplification.\nshort &lt;- genekitr::simplifyGO(ego, sim_method = \"Wang\")\nhead(attr(short, \"go_map\"))\n\n\nIf you have your own annotations\nUse a TSV named gene-to-go.tsv with gene_id and go_id columns, or open an eggNOG-mapper or InterProScan annotation file with buildGOSets(). Use the same feature IDs in the annotation and the differential expression table. Start with one GO ontology, such as biological process (BP).\nif (!requireNamespace(\"BiocManager\", quietly = TRUE)) install.packages(\"BiocManager\")\nBiocManager::install(c(\"GO.db\", \"AnnotationDbi\", \"DBI\", \"RSQLite\"),\n                     ask = FALSE, update = FALSE)\n\ngo &lt;- geneset::buildGOSets(\"gene-to-go.tsv\", ont = \"bp\", org = \"My species\")\ngo$type &lt;- \"custom\"  # Keep the supplied feature IDs for enrichment.\n\n# de.csv contains gene_id, padj and log2FoldChange for all tested features.\nde &lt;- read.csv(\"de.csv\", colClasses = c(gene_id = \"character\"))\ndown &lt;- subset(de, padj &lt; 0.05 & log2FoldChange &lt; 0)$gene_id\nora &lt;- genekitr::genORA(down, go, universe = de$gene_id)\n\nshort &lt;- genekitr::simplifyGO(ora, sim_method = \"Wang\")\nhead(attr(short, \"go_map\"))\nThe same route works with the prebuilt Lingula GO bundle from the geneset guide. In the checked example, 267 downregulated features and 2,486 tested features gave 168 ORA rows. With GO.db 3.23.1 and the default Wang threshold of 0.3, the grouped display retained 26 representatives. The mapping records how the original terms were assigned. Each representative keeps its original adjusted P value.\nFor a GSEA result, apply Wang to fit$gsea_df separately by NES direction. In 2.0.0, simplifyEnrich() uses Resnik for GO and has no Wang option, so use simplifyGO(..., sim_method = \"Wang\") for the workflows on this page.",
+    "crumbs": [
+      "Basic",
+      "Pathway enrichment"
+    ]
+  },
+  {
+    "objectID": "enrichment.html#related-functions",
+    "href": "enrichment.html#related-functions",
+    "title": "Run, review and export pathway enrichment",
+    "section": "Related functions",
+    "text": "Related functions\n\n pathwayGenes()\n pathwayReg()",
+    "crumbs": [
+      "Basic",
+      "Pathway enrichment"
+    ]
+  },
+  {
+    "objectID": "gene-evidence.html",
+    "href": "gene-evidence.html",
+    "title": "Gene context in public datasets",
+    "section": "",
+    "text": "English\n简体中文\nStart with a gene and decide whether to compare expression across atlases, measure several assays on the same samples, or check a result across cohorts. With genContext(), query the atlases you select or supply results from genMut(), genProt(), genLink() or cellEnrich(). The evidence table records the gene, source, scope and lookup status, and the detail tables keep the measured units.",
+    "crumbs": [
+      "Pro",
+      "Gene evidence"
+    ]
+  },
+  {
+    "objectID": "gene-evidence.html#from-a-pathway-to-gene-evidence",
+    "href": "gene-evidence.html#from-a-pathway-to-gene-evidence",
+    "title": "Gene context in public datasets",
+    "section": "From a pathway to gene evidence",
+    "text": "From a pathway to gene evidence\nUse the prepared R example from the human cortical GSE162170 dataset. It includes two cell-state comparisons against radial glia and four GO sets for the walkthrough. Ask whether OLIG2 contributed to the oligodendrocyte differentiation pathway, and check which ranking contained the gene.\nlibrary(genekitr)\nexample &lt;- readRDS(\"pathway-context-example.rds\")\nrankings &lt;- prepareGSEA(example$de, ranked_scope = \"all_tested\")\nfit &lt;- compareGSEA(rankings, example$geneset)\nfocus &lt;- genContext(fit, gene_id = \"ENSG00000205927\", term_id = \"GO:0048709\")\nfocus$pathway_genes[c(\"group\", \"in_analysis\", \"rank\", \"contributes\")]\nfocus$pathway_results[c(\"group\", \"ranking_size\", \"NES\", \"p_adjust\")]\n\n\n\n\n\n\n\n\n\nComparison with radial glia\nRanking size\nOLIG2 rank\nOLIG2 in leading edge\n\n\n\n\nmGPC/OPC\n13,171\n68\nYes\n\n\nGluN2\n14,569\nOutside the ranking\nNo\n\n\n\n\nThink of GSEA as reading a leaderboard. A pathway can have many members. The leading edge is the portion of those members that drives the running score to its strongest point. If a gene never entered the ranking, the table shows that explicitly.\n\nPassing term_id with an existing fit works for single ORA and GSEA as well as grouped results. Omit gene_id to collect the ORA hits or GSEA leading-edge genes from the selected groups. Use group to see just one comparison. Look at analysis_ids for the original input rows and identifiers.\nThe first call reads the analysis already in memory. Add an atlas to check independent expression evidence, then export the pathway and source tables together.\nevidence &lt;- genContext(fit, gene_id = \"ENSG00000205927\", term_id = \"GO:0048709\",\n                       atlas = \"gtex\")\nevidence$evidence\nexportXlsx(evidence, filename = \"olig2-evidence.xlsx\")\nThe workbook links the enrichment statistics and the original analysis ID to the source lookup. The GTEx rows describe tissue median TPM. Find any source issues in evidence$problems and retry an unavailable atlas with retryContext(evidence, source = \"gtex\").\nSuccessful GTEx v8 queries without a tissue filter are reused for 24 hours, including when you reopen R. The original retrieval time stays in the result and export. To fetch a fresh response for a run, set options(genekitr.gtex_cache = FALSE) and restore it to TRUE afterward.",
+    "crumbs": [
+      "Pro",
+      "Gene evidence"
+    ]
+  },
+  {
+    "objectID": "gene-evidence.html#compare-expression-within-one-atlas",
+    "href": "gene-evidence.html#compare-expression-within-one-atlas",
+    "title": "Gene context in public datasets",
+    "section": "Compare expression within one atlas",
+    "text": "Compare expression within one atlas\nUse the median TPM values in the GTEx result to compare the same expression summary across categories. This example shows the six highest reported medians, including cultured cell categories.\nlibrary(genekitr)\ntp53 &lt;- genContext(\"TP53\", atlas = \"gtex\")\ntissues &lt;- tp53$atlas$gtex$data\ntop &lt;- head(tissues[order(-tissues$median_tpm, tissues$tissue), ], 6)\ntop[c(\"tissue\", \"median_tpm\")]\n\n\n\n\nSix highest medians for TP53 in GTEx v8 as retrieved on 21 December 2026. The unit is transcripts per million (TPM). EBV-transformed lymphocytes and cultured fibroblasts are cell culture categories. GTEx Portal\n\n\n\nPDF · Plot data (CSV)",
+    "crumbs": [
+      "Pro",
+      "Gene evidence"
+    ]
+  },
+  {
+    "objectID": "gene-evidence.html#compare-evidence-sources",
+    "href": "gene-evidence.html#compare-evidence-sources",
+    "title": "Gene context in public datasets",
+    "section": "Compare evidence sources",
+    "text": "Compare evidence sources\n\n\n\nSource\nEvidence\nScope\n\n\n\n\nGTEx Portal\nTissue median TPM and tissue ontology ID\nGTEx v8, GENCODE v26\n\n\ncBioPortal\nSample and patient identifiers, batch-normalized RNASeqV2 RSEM values and a cohort median\nSelected TCGA PanCancer Atlas study and expression profile\n\n\nHuman Protein Atlas\nBlood-cell specificity, detection distribution and nTPM for reported enriched cell types\nHuman Blood Atlas\n\n\nUCSC Xena\nGroup expression summaries for the selected cancer code\nTCGA Pan-Cancer Atlas or Toil\n\n\nBrainSpan\nRegional expression and developmental age\nHuman developmental brain\n\n\nAllen Brain Atlas\nRegional in situ hybridization expression energy\nMouse developmental brain\n\n\n\nRead each source in its reported measurement units and specimen definitions. GTEx tissue medians describe tissue categories, while TCGA PanCancer Atlas profiles can return sample-level measurements. A Human Protein Atlas immune classification can be available when the source has no cell-specific values to report. For tumor versus non-tumor comparisons, use compatible expression processing and check the matching within the study.",
+    "crumbs": [
+      "Pro",
+      "Gene evidence"
+    ]
+  },
+  {
+    "objectID": "gene-evidence.html#compare-rna-and-protein-in-the-same-samples",
+    "href": "gene-evidence.html#compare-rna-and-protein-in-the-same-samples",
+    "title": "Gene context in public datasets",
+    "section": "Compare RNA and protein in the same samples",
+    "text": "Compare RNA and protein in the same samples\nAsk whether CD274 RNA and protein abundance move together within CPTAC lung adenocarcinoma. Select the primary tumor samples and use the RNA–protein pairs returned by genProt().\nlibrary(genekitr)\ncd274 &lt;- genProt(\n  \"CD274\", study = \"LUAD\",\n  rna = TRUE, condition = \"tumor\"\n)\nassociation &lt;- genCor(\n  data = cd274, x = \"rna\", y = \"protein\",\n  method = \"spearman\"\n)\nassociation$summary\nplotCor(association)\n\n\n\n\nEach point is one primary tumor sample with both assays measured. The 21 December 2026 query returned 110 samples. The 96 complete pairs gave a Spearman correlation of 0.79. CPTAC LUAD study\n\n\n\nPDF · Plot data (CSV)\n\nSpearman 0.79 is about who ranks where. Line up the same samples from low to high by RNA, then do it again by protein. Identical ranks would give +1. A value around 0.79 means samples near the top for RNA tend to rank high for protein too. The two measurements can use different units.\n\nWith genContext(\"CD274\", protein = cd274), the CPTAC sample rows and assay provenance can travel with the candidate’s evidence record. Use listStudies(source = \"cptac\") to find the study codes before changing cohorts.",
+    "crumbs": [
+      "Pro",
+      "Gene evidence"
+    ]
+  },
+  {
+    "objectID": "gene-evidence.html#check-cross-assay-coverage-for-a-gene",
+    "href": "gene-evidence.html#check-cross-assay-coverage-for-a-gene",
+    "title": "Gene context in public datasets",
+    "section": "Check cross-assay coverage for a gene",
+    "text": "Check cross-assay coverage for a gene\nCheck where CD274 has RNA, DNA methylation and copy-number values before comparing melanoma samples by JAK1 variant status. Pass in cd274 from the previous example to keep the separate CPTAC results in the evidence record.\nvariants &lt;- genMut(\"JAK1\", study = \"SKCM\", expr = \"CD274\",\n                   meth = \"cg02823866\", cna = \"CD274\", classify = TRUE)\nx &lt;- genContext(\"CD274\", variants = variants, protein = cd274)\nx$evidence\n\ngenMutEffect(x$variants, \"CD274\")\nn counts samples with all assays named in a row. total counts input samples of that type. In mutation rows, a sample must have a reported variant or a study record showing it was profiled. The CPTAC and TCGA analyses use their own cohorts. If a methylation probe ID appears in the summary, use its annotation to check the locus and interpret the beta value.",
+    "crumbs": [
+      "Pro",
+      "Gene evidence"
+    ]
+  },
+  {
+    "objectID": "gene-evidence.html#review-and-export-a-candidate-list",
+    "href": "gene-evidence.html#review-and-export-a-candidate-list",
+    "title": "Gene context in public datasets",
+    "section": "Review and export a candidate list",
+    "text": "Review and export a candidate list\nprotein &lt;- genProt(c(\"CD274\", \"B2M\"), study = \"LUSC\")\nx &lt;- genContext(c(\"cd274\", \"29126\", \"B2M\"), protein = protein)\nx$mapping\nx$evidence\nexportXlsx(x, filename = \"candidates.xlsx\")\nThe spreadsheet includes the mapping decisions, evidence, available detail tables and source information. The single-gene result still exposes its detail tables directly. With multiple inputs, use x$genes for gene details. An ambiguous identifier appears in the mapping table with its candidates.\nTo add your own single-cell results, pass a human cellEnrich() result as fit and query the gene using the ID type used in that analysis. GTEx and the Blood Atlas accept gene symbols and Ensembl IDs.\nUse listBiosamples(\"liver\", id = \"FADS1\") to find expression, eQTL and protein catalogs. The call column gives an example for each match.",
+    "crumbs": [
+      "Pro",
+      "Gene evidence"
+    ]
+  },
+  {
+    "objectID": "gene-evidence.html#review-a-candidate-target-in-the-developing-brain",
+    "href": "gene-evidence.html#review-a-candidate-target-in-the-developing-brain",
+    "title": "Gene context in public datasets",
+    "section": "Review a candidate target in the developing brain",
+    "text": "Review a candidate target in the developing brain\nregion &lt;- genRegion(\"chr10:112945000-113031000\", flank = 0, cell = \"OPC\")\nlinks &lt;- genLink(region)\nx &lt;- genContext(\"TCF7L2\", links = links, atlas = \"dev\",\n                tissue = \"occipital neocortex\")\nx$evidence\nx$regulatory$candidates\nx$regulatory$gencode\nx$regulatory$shared\nx$regulatory$models\nexportXlsx(x, filename = \"TCF7L2-evidence.xlsx\")\nThe contact row describes genomic coordinates in fetal OPCs. The RNA row describes an independent brain tissue atlas. Read the two annotation tables to see whether the contact can support more than one candidate. The shared contact sheet gives the other gene and both contact intervals. The model sheet records the original annotation labels and matching rule. BrainSpan occipital neocortex contributes two ages with one donor each. Use the donor counts to assess the coverage of the selected regions.",
+    "crumbs": [
+      "Pro",
+      "Gene evidence"
+    ]
+  },
+  {
+    "objectID": "gene-evidence.html#add-literature-to-a-gene-context",
+    "href": "gene-evidence.html#add-literature-to-a-gene-context",
+    "title": "Gene context in public datasets",
+    "section": "Add literature to a gene context",
+    "text": "Add literature to a gene context\nLoad the optional companion package genekitrAgent before setting literature in genContext(). See its PubMed guide for search terms, filters and exports.\nlibrary(genekitrAgent)\nx &lt;- genekitr::genContext(\"TP53\", literature = \"breast cancer\")\nx$literature$summary",
+    "crumbs": [
+      "Pro",
+      "Gene evidence"
     ]
   }
 ]

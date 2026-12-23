@@ -444,7 +444,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
 
   <ul class="collapse">
-  <li><a href="#simplify-ora-and-gsea-results" id="toc-simplify-ora-and-gsea-results" class="nav-link active" data-scroll-target="#simplify-ora-and-gsea-results">Simplify ORA and GSEA results</a></li>
+  <li><a href="#what-do-the-reporting-cutoffs-do" id="toc-what-do-the-reporting-cutoffs-do" class="nav-link active" data-scroll-target="#what-do-the-reporting-cutoffs-do">What do the reporting cutoffs do?</a></li>
+  <li><a href="#find-out-why-the-results-are-empty" id="toc-find-out-why-the-results-are-empty" class="nav-link" data-scroll-target="#find-out-why-the-results-are-empty">Find out why the results are empty</a></li>
+  <li><a href="#check-sensitivity-to-analysis-settings" id="toc-check-sensitivity-to-analysis-settings" class="nav-link" data-scroll-target="#check-sensitivity-to-analysis-settings">Check sensitivity to analysis settings</a></li>
+  <li><a href="#simplify-ora-and-gsea-results" id="toc-simplify-ora-and-gsea-results" class="nav-link" data-scroll-target="#simplify-ora-and-gsea-results">Simplify ORA and GSEA results</a></li>
   <li><a href="#find-a-go-term-after-simplification" id="toc-find-a-go-term-after-simplification" class="nav-link" data-scroll-target="#find-a-go-term-after-simplification">Find a GO term after simplification</a></li>
   <li><a href="#reduce-go-redundancy" id="toc-reduce-go-redundancy" class="nav-link" data-scroll-target="#reduce-go-redundancy">Reduce GO redundancy</a></li>
   <li><a href="#go-analysis-without-a-species-orgdb" id="toc-go-analysis-without-a-species-orgdb" class="nav-link" data-scroll-target="#go-analysis-without-a-species-orgdb">GO analysis without a species OrgDb</a></li>
@@ -504,6 +507,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 })();
 </script>
 <p>The <a href="./quick-start.html#quick-start">Quick start</a> runs a small offline ORA. For your own data, choose the workflow that matches the input.</p>
+<p>The examples on this page use the current GitHub <code>v2</code> branch. After installing the dependencies in Quick start, run <code>remotes::install_github("reedliu/genekitr", ref = "v2", upgrade = "never")</code> in a fresh R session.</p>
 <p>See <a href="./benchmarks.html#compare-ora-and-gsea-tools">the ORA and GSEA tool comparison</a> for statistical agreement, signal recovery, elapsed time and peak memory. The <a href="./benchmarks.html#updated-enrichment-performance">candidate follow-up</a> compares warm and first-result ORA, shared-reference batches and multilevel GSEA with matched worker counts.</p>
 <table class="caption-top table">
 <colgroup>
@@ -522,12 +526,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td>Selected genes and all genes eligible for selection</td>
 <td><code>genORA(hits, gs, universe = tested)</code></td>
-<td><code>plotEnrich(ora, plot_type = "dot")</code>, <code>exportXlsx(ora)</code></td>
+<td><code>plotEnrich(ora, plot_type = "dot")</code>, <code>exportEnrich(ora, dir)</code></td>
 </tr>
 <tr class="even">
 <td>A named numeric statistic with one value per gene</td>
 <td><code>genGSEA(ranks, gs)</code></td>
-<td><code>fit$gsea_df</code>, <code>plotGSEA(fit)</code>, <code>exportXlsx(fit)</code></td>
+<td><code>fit$gsea_df</code>, <code>plotGSEA(fit)</code>, <code>exportEnrich(fit, dir)</code></td>
 </tr>
 <tr class="odd">
 <td>Several groups or contrasts</td>
@@ -541,6 +545,206 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </blockquote>
 <p>For single ORA in a new R session, Genekitr 2.0.0 took about one fifth to one quarter of clusterProfiler’s time from package loading to the first result on four Reactome inputs. After package loading, <code>enricher()</code> had the shorter first call. In a separate shared-background test, Genekitr 2.0.0 processed 12 groups in 119.0 ms and <code>compareCluster()</code> took 354.5 ms. The ORA comparison matched raw P values, BH-adjusted P values and hit membership across 3,177 terms. <a href="./benchmarks.html#single-call-ora-across-studies">Cross-study timing and agreement</a> · <a href="./benchmarks.html#repeated-ora">Shared-background benchmark</a></p>
 <p>Use gene-set members from the same organism and the correct ID namespace. Record the annotation release supplied by the <a href="https://github.com/reedliu/geneset">geneset package</a>. For ORA, pass all tested genes and inspect the effective annotated background in <code>attr(ora, "enrichment_provenance")</code>. For GSEA, inspect duplicate and unmatched IDs before ranking. See <a href="./input-diagnostics.html">input diagnostics</a> for audited mappings, group comparisons and single-cell examples.</p>
+<p>Once you have a pathway of interest, <a href="./gene-evidence.html#from-a-pathway-to-gene-evidence">trace it to hit genes and independent expression evidence</a>.</p>
+<section id="what-do-the-reporting-cutoffs-do" class="level2">
+<h2 class="anchored" data-anchor-id="what-do-the-reporting-cutoffs-do">What do the reporting cutoffs do?</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Function</th>
+<th>Setting</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>genORA()</code></td>
+<td><code>p_cutoff = 0.05</code>, <code>q_cutoff = 0.15</code></td>
+<td>Keeps pathways whose nominal and adjusted P values both meet <code>p_cutoff</code>. It applies the Storey q cutoff when q values are available for all P-passing rows.</td>
+</tr>
+<tr class="even">
+<td><code>genGSEA()</code></td>
+<td><code>p_cutoff = 0.05</code>, <code>q_cutoff = 0.05</code></td>
+<td>Uses <code>p_cutoff</code> for nominal P and <code>q_cutoff</code> for the Storey q value. Use <code>q_cutoff = NULL</code> to skip the q filter, and inspect <code>p.adjust</code> for adjusted P values.</td>
+</tr>
+<tr class="odd">
+<td><code>compareORA()</code> and <code>compareGSEA()</code></td>
+<td><code>fdr_cutoff = 0.05</code></td>
+<td>Fills <code>significant</code> from the BH-adjusted P values. The table retains all pathways and their test status.</td>
+</tr>
+</tbody>
+</table>
+<blockquote class="blockquote">
+<p><strong>A row in the table and a significance flag answer different questions.</strong> Start with <code>status</code> to see if the pathway was tested. Then read its adjusted P value and compare it with the threshold you chose.</p>
+</blockquote>
+<p>When checking inputs, put the method in the call, for example <code>checkEnrich(hits, method = "ORA", geneset = gs, universe = tested)</code>.</p>
+</section>
+<section id="find-out-why-the-results-are-empty" class="level2">
+<h2 class="anchored" data-anchor-id="find-out-why-the-results-are-empty">Find out why the results are empty</h2>
+<p>When a run reports no terms, read its message to see whether to check IDs and background, size limits, or reporting cutoffs. Use <code>on_empty = "return"</code> to keep the empty result and its diagnostics. You can use the same argument with <code>genGSEA()</code>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>ora <span class="ot">&lt;-</span> <span class="fu">genORA</span>(hits, gs, <span class="at">universe =</span> tested, <span class="at">on_empty =</span> <span class="st">"return"</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">attr</span>(ora, <span class="st">"enrichment_diagnostics"</span>)[<span class="fu">c</span>(<span class="st">"status"</span>, <span class="st">"used_genes"</span>, <span class="st">"tested_sets"</span>, <span class="st">"reported_sets"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Status you may see</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>no_ids_in_background</code></td>
+<td>Check whether the selected genes and background use the same species and ID type.</td>
+</tr>
+<tr class="even">
+<td><code>no_size_eligible_sets</code></td>
+<td>Check gene-set sizes after restricting membership to the background or ranking.</td>
+</tr>
+<tr class="odd">
+<td><code>p_filtered</code></td>
+<td>Check how many pathways were tested and which P-value threshold was used.</td>
+</tr>
+</tbody>
+</table>
+<blockquote class="blockquote">
+<p><strong>Read the counts from left to right.</strong> Say 40 pathways were tested and zero were reported. The analysis ran, and none of the 40 passed the reporting filters. If the test count is zero, the status tells you where the run stopped.</p>
+</blockquote>
+<p>To share the complete analysis, pass the original result to <code>exportEnrich()</code>. Open <code>diagnostics.tsv</code> to see where the terms dropped out, <code>mapping.tsv</code> for the ID audit, and <code>background.tsv</code> or <code>ranking.tsv</code> for the actual analysis inputs. The following commands create the bundle and then verify the replay in a new R session with the software versions in <code>manifest.R</code>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">exportEnrich</span>(ora, <span class="st">"ora-run"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode sh code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">--vanilla</span> ora-run/replay.R</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="check-sensitivity-to-analysis-settings" class="level2">
+<h2 class="anchored" data-anchor-id="check-sensitivity-to-analysis-settings">Check sensitivity to analysis settings</h2>
+<p>Download the <a href="assets/guides/pathway-context-example.rds">prepared data</a> and the <a href="assets/guides/enrichment-sensitivity.R">complete R script</a>. The example compares mGPC/OPC with radial glia using four predefined GO terms from the human cortical workflow. The data file contains the differential expression statistics and gene-set membership in the same Ensembl ID namespace. <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162170">GSE162170</a> · <a href="./gene-evidence.html#from-a-pathway-to-gene-evidence">Gene evidence walkthrough</a></p>
+<section id="ora-with-two-experimental-backgrounds" class="level3">
+<h3 class="anchored" data-anchor-id="ora-with-two-experimental-backgrounds">ORA with two experimental backgrounds</h3>
+<p>Use one foreground and the same collection twice. The settings compare the tested genes represented in the annotation with the full set of genes eligible for selection.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(genekitr)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>example <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"pathway-context-example.rds"</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>de <span class="ot">&lt;-</span> <span class="fu">subset</span>(example<span class="sc">$</span>de, group <span class="sc">==</span> <span class="st">"mGPC/OPC"</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>hits <span class="ot">&lt;-</span> de<span class="sc">$</span>gene_id[<span class="fu">which</span>(de<span class="sc">$</span>log2fc <span class="sc">&gt;</span> <span class="dv">0</span> <span class="sc">&amp;</span> de<span class="sc">$</span>p_adjust <span class="sc">&lt;=</span> <span class="fl">0.05</span>)]</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>ora <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="fu">c</span>(<span class="st">"annotated"</span>, <span class="st">"supplied"</span>), <span class="cf">function</span>(background) {</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">compareORA</span>(<span class="at">gene_lists =</span> <span class="fu">list</span>(<span class="at">OPC =</span> hits), <span class="at">universe =</span> de<span class="sc">$</span>gene_id,</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>             <span class="at">geneset =</span> example<span class="sc">$</span>geneset, <span class="at">ora_background =</span> background)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 13%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Background for GO:0048709</th>
+<th style="text-align: right;">Background genes</th>
+<th style="text-align: right;">Foreground genes used</th>
+<th style="text-align: right;">Hits</th>
+<th style="text-align: right;">Fold enrichment</th>
+<th style="text-align: right;">BH-adjusted P</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Tested genes with an annotation</td>
+<td style="text-align: right;">464</td>
+<td style="text-align: right;">117</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">1.30</td>
+<td style="text-align: right;">0.142</td>
+</tr>
+<tr class="even">
+<td>All eligible tested genes</td>
+<td style="text-align: right;">13,171</td>
+<td style="text-align: right;">1,545</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">2.79</td>
+<td style="text-align: right;">0.0000192</td>
+</tr>
+</tbody>
+</table>
+<blockquote class="blockquote">
+<p><strong>The same 19 hits can tell different stories.</strong> Each background gives a different expected hit count. Look at the actual foreground, background and overlap before deciding how much your ORA result depends on background choice.</p>
+</blockquote>
+</section>
+<section id="gsea-with-two-ways-to-rank-the-same-genes" class="level3">
+<h3 class="anchored" data-anchor-id="gsea-with-two-ways-to-rank-the-same-genes">GSEA with two ways to rank the same genes</h3>
+<p>Use the same genes with finite scores in both columns. Give a single contrast a group label, then prepare either ranking with <code>score_col</code>. Here <code>ranked_scope</code> describes the eligible tested genes supplied to both runs. Ties preserve the gene ID order used for the input. Each run adjusts P values within the contrast.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>de<span class="sc">$</span>eligible <span class="ot">&lt;-</span> <span class="fu">is.finite</span>(de<span class="sc">$</span>stat) <span class="sc">&amp;</span> <span class="fu">is.finite</span>(de<span class="sc">$</span>log2fc)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>de <span class="ot">&lt;-</span> de[<span class="fu">order</span>(de<span class="sc">$</span>gene_id, <span class="at">method =</span> <span class="st">"radix"</span>), ]</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>gsea <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="fu">c</span>(<span class="at">stat =</span> <span class="st">"stat"</span>, <span class="at">log2fc =</span> <span class="st">"log2fc"</span>), <span class="cf">function</span>(score) {</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  ranks <span class="ot">&lt;-</span> <span class="fu">prepareGSEA</span>(de, <span class="at">score_col =</span> score, <span class="at">eligible_col =</span> <span class="st">"eligible"</span>,</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>                       <span class="at">ranked_scope =</span> <span class="st">"all_tested"</span>)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">compareGSEA</span>(ranks, <span class="at">geneset =</span> example<span class="sc">$</span>geneset, <span class="at">adjust_scope =</span> <span class="st">"per_group"</span>, <span class="at">seed =</span> <span class="dv">1</span>L)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="fu">pathwayGenes</span>(gsea<span class="sc">$</span>stat, <span class="at">term_id =</span> <span class="st">"GO:0048709"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 15%">
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 21%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>GO term</th>
+<th style="text-align: right;">NES by model statistic</th>
+<th style="text-align: right;">NES by log2FC</th>
+<th style="text-align: right;">BH-adjusted P by model statistic</th>
+<th style="text-align: right;">BH-adjusted P by log2FC</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GO:0007409</td>
+<td style="text-align: right;">1.28</td>
+<td style="text-align: right;">1.18</td>
+<td style="text-align: right;">0.0379</td>
+<td style="text-align: right;">0.136</td>
+</tr>
+<tr class="even">
+<td>GO:0042063</td>
+<td style="text-align: right;">1.75</td>
+<td style="text-align: right;">1.79</td>
+<td style="text-align: right;">0.0000296</td>
+<td style="text-align: right;">0.00000154</td>
+</tr>
+<tr class="odd">
+<td>GO:0042552</td>
+<td style="text-align: right;">1.66</td>
+<td style="text-align: right;">1.87</td>
+<td style="text-align: right;">0.00225</td>
+<td style="text-align: right;">0.00000410</td>
+</tr>
+<tr class="even">
+<td>GO:0048709</td>
+<td style="text-align: right;">1.44</td>
+<td style="text-align: right;">1.68</td>
+<td style="text-align: right;">0.0379</td>
+<td style="text-align: right;">0.00297</td>
+</tr>
+</tbody>
+</table>
+<blockquote class="blockquote">
+<p><strong>Same genes, two leaderboards.</strong> A pathway can stay near the top in both rankings while the gene set driving the score gets shorter. For GO:0048709, the leading edge goes from 19 to 15 genes, with 15 shared.</p>
+</blockquote>
+<p>Run the full script to get an Excel workbook, all terms and gene-level changes in TSV files, and four replay bundles. In the gene sheets, a blank contribution means that the corresponding pathway was unavailable for that setting.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode sh code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">--vanilla</span> enrichment-sensitivity.R pathway-context-example.rds sensitivity-output</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">--vanilla</span> sensitivity-output/gsea-stat/replay.R</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+</section>
 <section id="simplify-ora-and-gsea-results" class="level2">
 <h2 class="anchored" data-anchor-id="simplify-ora-and-gsea-results">Simplify ORA and GSEA results</h2>
 <p>Pass one complete result from <code>genORA()</code> or <code>genGSEA()</code> to <code>simplifyEnrich()</code>. Use one collection at a time.</p>
@@ -590,15 +794,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>This example uses real GO IDs with illustrative adjusted P values and gene IDs. Install the human GO annotation packages listed under <a href="#reduce-go-redundancy">Reduce GO redundancy</a> to run it offline. The <a href="./benchmarks.html#recover-the-original-term-after-simplification">original-term lookup benchmark</a> checks <code>viewGO()</code> against predefined GO terms in stimulation signatures.</p>
 <section id="see-the-similarity-group" class="level3">
 <h3 class="anchored" data-anchor-id="see-the-similarity-group">See the similarity group</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(genekitr)</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>go <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">ID =</span> <span class="fu">c</span>(<span class="st">"GO:0034340"</span>, <span class="st">"GO:0034341"</span>),</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">p.adjust =</span> <span class="fu">c</span>(<span class="fl">0.001</span>, <span class="fl">0.003</span>),</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">geneID =</span> <span class="fu">c</span>(<span class="st">"A/B/C"</span>, <span class="st">"A/B/D"</span>)</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>short <span class="ot">&lt;-</span> <span class="fu">simplifyEnrich</span>(go, <span class="at">org =</span> <span class="st">"human"</span>)</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>v <span class="ot">&lt;-</span> <span class="fu">viewGO</span>(short)</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>v</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(genekitr)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>go <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">ID =</span> <span class="fu">c</span>(<span class="st">"GO:0034340"</span>, <span class="st">"GO:0034341"</span>),</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">p.adjust =</span> <span class="fu">c</span>(<span class="fl">0.001</span>, <span class="fl">0.003</span>),</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">geneID =</span> <span class="fu">c</span>(<span class="st">"A/B/C"</span>, <span class="st">"A/B/D"</span>)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>short <span class="ot">&lt;-</span> <span class="fu">simplifyEnrich</span>(go, <span class="at">org =</span> <span class="st">"human"</span>)</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>v <span class="ot">&lt;-</span> <span class="fu">viewGO</span>(short)</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>v</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="result-panel">
 <p><strong>Group overview from viewGO()</strong></p>
 <table class="caption-top table">
@@ -638,8 +842,8 @@ Use viewGO(v, 1) for a group or viewGO(v, "interferon") to search all terms.</co
 </section>
 <section id="look-up-an-original-term-by-go-id" class="level3">
 <h3 class="anchored" data-anchor-id="look-up-an-original-term-by-go-id">Look up an original term by GO ID</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>term <span class="ot">&lt;-</span> <span class="fu">viewGO</span>(v, <span class="st">"GO:0034341"</span>)</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>term</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>term <span class="ot">&lt;-</span> <span class="fu">viewGO</span>(v, <span class="st">"GO:0034341"</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>term</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="result-panel">
 <p><strong>Result for GO:0034341</strong></p>
 <table class="caption-top table">
@@ -695,8 +899,8 @@ Hits (3)  A, B, D</code></pre>
 </section>
 <section id="search-original-terms-by-name" class="level3">
 <h3 class="anchored" data-anchor-id="search-original-terms-by-name">Search original terms by name</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>matches <span class="ot">&lt;-</span> <span class="fu">viewGO</span>(v, <span class="st">"interferon"</span>)</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>matches</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>matches <span class="ot">&lt;-</span> <span class="fu">viewGO</span>(v, <span class="st">"interferon"</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>matches</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="result-panel">
 <p><strong>Matches for “interferon”</strong></p>
 <table class="caption-top table">
@@ -753,9 +957,9 @@ Use as.data.frame() for all original columns and hit lists.</code></pre>
 </section>
 <section id="compare-with-protected-grouping" class="level3">
 <h3 class="anchored" data-anchor-id="compare-with-protected-grouping">Compare with protected grouping</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>safe <span class="ot">&lt;-</span> <span class="fu">simplifyEnrich</span>(go, <span class="at">org =</span> <span class="st">"human"</span>, <span class="at">protect =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">attr</span>(safe, <span class="st">"enrich_map"</span>)</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>m[, <span class="fu">c</span>(<span class="st">"ID"</span>, <span class="st">"proposed_representative"</span>, <span class="st">"representative"</span>, <span class="st">"decision"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>safe <span class="ot">&lt;-</span> <span class="fu">simplifyEnrich</span>(go, <span class="at">org =</span> <span class="st">"human"</span>, <span class="at">protect =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">attr</span>(safe, <span class="st">"enrich_map"</span>)</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>m[, <span class="fu">c</span>(<span class="st">"ID"</span>, <span class="st">"proposed_representative"</span>, <span class="st">"representative"</span>, <span class="st">"decision"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="result-panel">
 <p><strong>Mapping with protect = TRUE</strong></p>
 <table class="caption-top table">
@@ -825,9 +1029,9 @@ Use as.data.frame() for all original columns and hit lists.</code></pre>
 </tbody>
 </table>
 <p>Install <code>GO.db</code>, <code>DBI</code> and <code>RSQLite</code> for either method. For human Resnik, also install the human annotation package with <code>BiocManager::install(c("GO.db", "DBI", "RSQLite", "org.Hs.eg.db"))</code>.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>short <span class="ot">&lt;-</span> <span class="fu">simplifyGO</span>(ego, <span class="at">org =</span> <span class="st">"human"</span>)</span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">attr</span>(short, <span class="st">"go_map"</span>)</span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="fu">attr</span>(short, <span class="st">"go_settings"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>short <span class="ot">&lt;-</span> <span class="fu">simplifyGO</span>(ego, <span class="at">org =</span> <span class="st">"human"</span>)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fu">attr</span>(short, <span class="st">"go_map"</span>)</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="fu">attr</span>(short, <span class="st">"go_settings"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Use <code>simplifyGO(ego)</code> when Genekitr recorded the organism. To keep more detail, increase the minimum similarity from 0.3, for example <code>simplifyGO(ego, org = "human", threshold = 0.5)</code>. The representative has the lowest q value, with adjusted P as a fallback. Unknown IDs and terms without usable counts stay in the output with a warning. Review the mapping before comparing results across annotation releases. Simplifying the display does not recompute enrichment P values.</p>
 <p>For large Resnik groups the engine finds sets of terms connected by shared ancestors at the chosen similarity threshold. Complete linkage runs within each connected component. A connected component may contain multiple final clusters. Dense groups can still need quadratic memory. GO similarity uses local GO.db and organism annotations without GOSemSim or rrvgo. In the same process, ID conversion reuses per-species lookup indices for the current reference. ORA and GSEA filter gene-set memberships in batches. The original inputs and candidate evidence remain available for inspection.</p>
 </section>
@@ -837,26 +1041,26 @@ Use as.data.frame() for all original columns and hit lists.</code></pre>
 <section id="if-you-already-have-enrichment-results" class="level3">
 <h3 class="anchored" data-anchor-id="if-you-already-have-enrichment-results">If you already have enrichment results</h3>
 <p>With valid GO IDs and adjusted P values in your table, go directly to simplification.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>short <span class="ot">&lt;-</span> genekitr<span class="sc">::</span><span class="fu">simplifyGO</span>(ego, <span class="at">sim_method =</span> <span class="st">"Wang"</span>)</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">attr</span>(short, <span class="st">"go_map"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>short <span class="ot">&lt;-</span> genekitr<span class="sc">::</span><span class="fu">simplifyGO</span>(ego, <span class="at">sim_method =</span> <span class="st">"Wang"</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">attr</span>(short, <span class="st">"go_map"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="if-you-have-your-own-annotations" class="level3">
 <h3 class="anchored" data-anchor-id="if-you-have-your-own-annotations">If you have your own annotations</h3>
 <p>Use a TSV named <code>gene-to-go.tsv</code> with <code>gene_id</code> and <code>go_id</code> columns, or open an eggNOG-mapper or InterProScan annotation file with <code>buildGOSets()</code>. Use the same feature IDs in the annotation and the differential expression table. Start with one GO ontology, such as biological process (BP).</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">requireNamespace</span>(<span class="st">"BiocManager"</span>, <span class="at">quietly =</span> <span class="cn">TRUE</span>)) <span class="fu">install.packages</span>(<span class="st">"BiocManager"</span>)</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>BiocManager<span class="sc">::</span><span class="fu">install</span>(<span class="fu">c</span>(<span class="st">"GO.db"</span>, <span class="st">"AnnotationDbi"</span>, <span class="st">"DBI"</span>, <span class="st">"RSQLite"</span>),</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>                     <span class="at">ask =</span> <span class="cn">FALSE</span>, <span class="at">update =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>go <span class="ot">&lt;-</span> geneset<span class="sc">::</span><span class="fu">buildGOSets</span>(<span class="st">"gene-to-go.tsv"</span>, <span class="at">ont =</span> <span class="st">"bp"</span>, <span class="at">org =</span> <span class="st">"My species"</span>)</span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>go<span class="sc">$</span>type <span class="ot">&lt;-</span> <span class="st">"custom"</span>  <span class="co"># Keep the supplied feature IDs for enrichment.</span></span>
-<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="co"># de.csv contains gene_id, padj and log2FoldChange for all tested features.</span></span>
-<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>de <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"de.csv"</span>, <span class="at">colClasses =</span> <span class="fu">c</span>(<span class="at">gene_id =</span> <span class="st">"character"</span>))</span>
-<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>down <span class="ot">&lt;-</span> <span class="fu">subset</span>(de, padj <span class="sc">&lt;</span> <span class="fl">0.05</span> <span class="sc">&amp;</span> log2FoldChange <span class="sc">&lt;</span> <span class="dv">0</span>)<span class="sc">$</span>gene_id</span>
-<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>ora <span class="ot">&lt;-</span> genekitr<span class="sc">::</span><span class="fu">genORA</span>(down, go, <span class="at">universe =</span> de<span class="sc">$</span>gene_id)</span>
-<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>short <span class="ot">&lt;-</span> genekitr<span class="sc">::</span><span class="fu">simplifyGO</span>(ora, <span class="at">sim_method =</span> <span class="st">"Wang"</span>)</span>
-<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">attr</span>(short, <span class="st">"go_map"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">requireNamespace</span>(<span class="st">"BiocManager"</span>, <span class="at">quietly =</span> <span class="cn">TRUE</span>)) <span class="fu">install.packages</span>(<span class="st">"BiocManager"</span>)</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>BiocManager<span class="sc">::</span><span class="fu">install</span>(<span class="fu">c</span>(<span class="st">"GO.db"</span>, <span class="st">"AnnotationDbi"</span>, <span class="st">"DBI"</span>, <span class="st">"RSQLite"</span>),</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>                     <span class="at">ask =</span> <span class="cn">FALSE</span>, <span class="at">update =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>go <span class="ot">&lt;-</span> geneset<span class="sc">::</span><span class="fu">buildGOSets</span>(<span class="st">"gene-to-go.tsv"</span>, <span class="at">ont =</span> <span class="st">"bp"</span>, <span class="at">org =</span> <span class="st">"My species"</span>)</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>go<span class="sc">$</span>type <span class="ot">&lt;-</span> <span class="st">"custom"</span>  <span class="co"># Keep the supplied feature IDs for enrichment.</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="co"># de.csv contains gene_id, padj and log2FoldChange for all tested features.</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>de <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"de.csv"</span>, <span class="at">colClasses =</span> <span class="fu">c</span>(<span class="at">gene_id =</span> <span class="st">"character"</span>))</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>down <span class="ot">&lt;-</span> <span class="fu">subset</span>(de, padj <span class="sc">&lt;</span> <span class="fl">0.05</span> <span class="sc">&amp;</span> log2FoldChange <span class="sc">&lt;</span> <span class="dv">0</span>)<span class="sc">$</span>gene_id</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>ora <span class="ot">&lt;-</span> genekitr<span class="sc">::</span><span class="fu">genORA</span>(down, go, <span class="at">universe =</span> de<span class="sc">$</span>gene_id)</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>short <span class="ot">&lt;-</span> genekitr<span class="sc">::</span><span class="fu">simplifyGO</span>(ora, <span class="at">sim_method =</span> <span class="st">"Wang"</span>)</span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">attr</span>(short, <span class="st">"go_map"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The same route works with the prebuilt <em>Lingula</em> GO bundle from the geneset guide. In the checked example, 267 downregulated features and 2,486 tested features gave 168 ORA rows. With GO.db 3.23.1 and the default Wang threshold of 0.3, the grouped display retained 26 representatives. The mapping records how the original terms were assigned. Each representative keeps its original adjusted P value.</p>
 <p>For a GSEA result, apply Wang to <code>fit$gsea_df</code> separately by NES direction. In 2.0.0, <code>simplifyEnrich()</code> uses Resnik for GO and has no Wang option, so use <code>simplifyGO(..., sim_method = "Wang")</code> for the workflows on this page.</p>
 </section>
