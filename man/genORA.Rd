@@ -13,7 +13,8 @@ genORA(
   q_cutoff = 0.15,
   min_gset_size = 10,
   max_gset_size = 500,
-  universe = NULL
+  universe = NULL,
+  on_empty = c("error", "return")
 )
 }
 \arguments{
@@ -47,6 +48,11 @@ default is 500.}
 \item{universe}{Vector of background gene IDs. With \code{NULL}, all genes in
 the gene sets will be used. A supplied universe is restricted to annotated genes.
 Background IDs are mapped using the same rules as the selected IDs.}
+
+\item{on_empty}{Use \code{"error"} (the default) to stop when no results are
+reported, or \code{"return"} to get an empty table with its diagnostics and
+export data. The error has class \code{genekitr_empty_enrichment} and a
+\code{diagnostics} field.}
 }
 \value{
 A data frame with one row per reported pathway and group. \code{Count} counts
@@ -54,8 +60,10 @@ A data frame with one row per reported pathway and group. \code{Count} counts
   multiple testing. \code{geneID_input} lists their original input IDs.
   The \code{id_mapping} attribute records each selected and background input row.
   The background and analysis settings are stored in the
-  \code{enrichment_provenance} attribute. Use \code{plotEnrich()} to display selected
-  rows.
+  \code{enrichment_provenance} attribute. The \code{enrichment_diagnostics}
+  attribute explains coverage and filtering for each group. Use
+  \code{exportEnrich()} to save and replay the analysis, or \code{plotEnrich()}
+  to display selected rows.
 }
 \description{
 Find pathways with more selected genes than expected from the eligible background.

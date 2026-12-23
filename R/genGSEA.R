@@ -25,6 +25,10 @@
 #'   default is 500.
 #' @param set_seed Use a fixed seed of 1 without changing the caller's random-number state.
 #'   With \code{FALSE}, use the current random-number state.
+#' @param on_empty Use \code{"error"} (the default) to stop when no results are
+#'   reported, or \code{"return"} to get an empty result with diagnostics and
+#'   export data. The error has class \code{genekitr_empty_enrichment} and a
+#'   \code{diagnostics} field.
 #' @importFrom dplyr pull filter arrange mutate relocate
 #' @importFrom stringr str_split
 #' @importFrom rlang .data
@@ -37,6 +41,8 @@
 #'   \code{id_mapping} records the original input ID, score, mapped gene ID
 #'   and final rank for each input row. \code{core_enriched_input_id} in the
 #'   pathway table gives the original IDs for the retained leading-edge rows.
+#'   The \code{enrichment_diagnostics} attribute explains coverage and filtering.
+#'   Use \code{exportEnrich()} to save and replay the analysis.
 #' @details Calculates weighted, preranked GSEA with \code{fgseaMultilevel()}.
 #'   P values are estimated down to \code{1e-10}. The adjusted P values and Storey
 #'   q values use all pathways with an estimated P value before report filtering.
@@ -60,13 +66,15 @@ genGSEA <- function(genelist,
                     q_cutoff = 0.05,
                     min_gset_size = 10,
                     max_gset_size = 500,
-                    set_seed = FALSE){
+                    set_seed = FALSE,
+                    on_empty = c("error", "return")){
 
   #--- args ---#
   if (!is.numeric(genelist) || is.complex(genelist) || !is.null(dim(genelist)) ||
       is.null(names(genelist)) || any(!is.finite(genelist))) {
     stop("Supply a named numeric ranking with finite scores.", call. = FALSE)
   }
+  on_empty <- match.arg(on_empty)
   if(missing(geneset)) stop('Please provide gene set...\nWe recommend to use package `geneset` to select available gene set or make new one.')
   genesetType <- geneset$type
   org <- geneset$organism
@@ -85,50 +93,43 @@ genGSEA <- function(genelist,
   mapping$rank <- match(mapping$input_row_id, ranked)
   mapping$used <- !is.na(mapping$rank)
   genelist <- stats::setNames(mapping$score[ranked], mapping$gene_id[ranked])
-  if (!any(mapping$in_gene_set)) {
-    stop("No ranking IDs match the gene sets. Check the species and gene ID type.", call. = FALSE)
-  }
-
   pathways <- restrictPathways(collection$pathways, names(genelist))
-  pathways <- pathways[lengths(pathways) > 0L]
+  sizes <- lengths(pathways)
+  pathways <- pathways[sizes > 0L]
   # A set that covers the entire ranking has no background for a running-score test.
   max_size <- min(max_gset_size, length(genelist) - 1L)
-  if (max_size < min_gset_size || length(unique(genelist)) < 2L) {
-    stop("No terms enriched ...", call. = FALSE)
-  }
-  if (isTRUE(set_seed)) {
-    seed <- get0(".Random.seed", envir = .GlobalEnv, inherits = FALSE)
-    kind <- RNGkind()
-    on.exit({
-      do.call(RNGkind, as.list(kind))
-      if (!is.null(seed)) {
-        assign(".Random.seed", seed, envir = .GlobalEnv)
-      } else if (exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE)) {
-        rm(".Random.seed", envir = .GlobalEnv)
-      }
-    }, add = TRUE)
-    set.seed(1L, kind = "Mersenne-Twister", normal.kind = "Inversion", sample.kind = "Rejection")
+  eligible <- sum(sizes > 0L & sizes >= min_gset_size & sizes <= max_size)
+  input_status <- if (!any(mapping$in_gene_set)) "no_ids_in_gene_sets" else
+    if (length(unique(genelist)) < 2L) "constant_ranking" else
+    if (!eligible) "no_size_eligible_sets"
+  random_state <- NULL
+  if (is.null(input_status)) {
+    if (isTRUE(set_seed)) {
+      caller_state <- enrichmentRandomState()
+      on.exit(restoreEnrichmentRandomState(caller_state), add = TRUE)
+      set.seed(1L, kind = "Mersenne-Twister", normal.kind = "Inversion", sample.kind = "Rejection")
+    } else if (!exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE)) {
+      set.seed(NULL)
+    }
+    random_state <- enrichmentRandomState()
   }
   exponent <- 1
   eps <- 1e-10
-  fit <- as.data.frame(fgsea::fgseaMultilevel(pathways, genelist,
-                                            minSize = min_gset_size, maxSize = max_size,
-                                            eps = eps, gseaParam = exponent,
-                                            BPPARAM = BiocParallel::SerialParam()))
-  fit <- fit[is.finite(fit$pval) & is.finite(fit$NES), , drop = FALSE]
-  padj <- if (padj_method == "BH") fit$padj else stats::p.adjust(fit$pval, padj_method)
-  keep <- fit$pval <= p_cutoff
-  if (!any(keep)) stop("No terms enriched ...", call. = FALSE)
-  q <- enrichmentQvalues(fit$pval)
-  keep <- if (is.null(q_cutoff)) which(keep) else which(keep & !is.na(q) & q < q_cutoff)
-  if (!length(keep)) stop("No terms enriched after qvalue filtering ...", call. = FALSE)
-  keep <- keep[order(-abs(fit$NES[keep]))]
-  fcs <- gseaResultTable(fit[keep, , drop = FALSE], genelist, geneset$geneset_name,
-                         q[keep], padj[keep])
+  inputs <- list(pathways = pathways, ranks = genelist, term_names = geneset$geneset_name,
+                 padj_method = padj_method, p_cutoff = p_cutoff, q_cutoff = q_cutoff,
+                 min_size = min_gset_size, max_size = max_size, eps = eps, exponent = exponent,
+                 random_state = random_state)
+  run <- do.call(runSingleGSEA, inputs)
+  fcs <- run$table
+  status <- if (is.null(input_status)) run$status else input_status
+  diagnostics <- enrichmentDiagnosticsRow("all", status, mapping$gene_id, sum(mapping$in_gene_set),
+                                          eligible, length(genelist), length(genelist),
+                                          nrow(run$statistics), run$n_pass_p, nrow(fcs))
+  if (!nrow(fcs) && on_empty == "error") stopEmptyEnrichment(diagnostics)
 
   ## gene ids are kept in the same type as the gene set (e.g. entrez for KEGG/MSigDB, symbol for GO);
   ## for entrez-based gene sets, add "geneID_symbol" for easier interpretation and gene plots in plotEnrich()
-  if(identical(context$target, "entrezid") && length(context$organism)){
+  if(nrow(fcs) && identical(context$target, "entrezid") && length(context$organism)){
     new_fcs <- tryCatch(
       fcs %>%
         dplyr::mutate(geneID_symbol = enrichmentSymbols(core_enriched_geneID, context)) %>%
@@ -144,7 +145,7 @@ genGSEA <- function(genelist,
     attr(new_fcs, "go_ontology") <- genesetType
     attr(new_fcs, "go_organism") <- context$organism
   }
-  members <- pathways[fit$pathway[keep]]
+  members <- pathways[new_fcs$ID]
   new_fcs$all_enriched_geneID <- vapply(members, paste, collapse = "/", FUN.VALUE = "")
   new_fcs$all_enriched_count <- lengths(members)
   used <- mapping[ranked, ]
@@ -160,9 +161,9 @@ genGSEA <- function(genelist,
   res <- list(gsea_df = new_fcs, genelist = genelist_df, geneset = new_geneset, exponent = exponent, org = org, id_mapping = mapping)
 
 
-  statistics <- fit[c("pathway", "ES", "NES", "pval")]
-  statistics$padj <- padj
-  attr(res, "gsea_statistics") <- statistics
+  attr(res, "gsea_statistics") <- run$statistics
+  attr(res, "enrichment_diagnostics") <- diagnostics
+  attr(res, "enrichment_replay") <- list(method = "genGSEA", inputs = inputs, expected = run)
 
   attr(res, "member_history") <- attr(geneset, "member_history", exact = TRUE)
   enrichmentProvenance(

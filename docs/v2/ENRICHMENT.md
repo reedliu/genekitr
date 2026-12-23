@@ -6,8 +6,8 @@ See [the ORA and GSEA tool comparison](BENCHMARKS.md#compare-ora-and-gsea-tools)
 
 | Input | Analysis | Inspect and export |
 | --- | --- | --- |
-| Selected genes and all genes eligible for selection | `genORA(hits, gs, universe = tested)` | `plotEnrich(ora, plot_type = "dot")`, `exportXlsx(ora)` |
-| A named numeric statistic with one value per gene | `genGSEA(ranks, gs)` | `fit$gsea_df`, `plotGSEA(fit)`, `exportXlsx(fit)` |
+| Selected genes and all genes eligible for selection | `genORA(hits, gs, universe = tested)` | `plotEnrich(ora, plot_type = "dot")`, `exportEnrich(ora, dir)` |
+| A named numeric statistic with one value per gene | `genGSEA(ranks, gs)` | `fit$gsea_df`, `plotGSEA(fit)`, `exportEnrich(fit, dir)` |
 | Several groups or contrasts | `compareORA()` or `compareGSEA()` | `exportEnrich()` for a replayable analysis bundle |
 
 > **When should I use ORA or GSEA?** ORA starts with a shortlist and asks which teams have more people on it than you would expect. GSEA looks at the whole leaderboard and asks which teams cluster near the top or bottom. In your analysis, the teams are pathways. Use ORA with a selected gene list and GSEA with a complete, signed gene ranking.
@@ -15,6 +15,33 @@ See [the ORA and GSEA tool comparison](BENCHMARKS.md#compare-ora-and-gsea-tools)
 For single ORA in a new R session, Genekitr 2.0.0 took about one fifth to one quarter of clusterProfiler's time from package loading to the first result on four Reactome inputs. After package loading, `enricher()` had the shorter first call. In a separate shared-background test, Genekitr 2.0.0 processed 12 groups in 119.0 ms and `compareCluster()` took 354.5 ms. The ORA comparison matched raw P values, BH-adjusted P values and hit membership across 3,177 terms. [Cross-study timing and agreement](BENCHMARKS.md#single-call-ora-across-studies) · [Shared-background benchmark](BENCHMARKS.md#repeated-ora)
 
 Use gene-set members from the same organism and the correct ID namespace. Record the annotation release supplied by the [geneset package](https://github.com/reedliu/geneset). For ORA, pass all tested genes and inspect the effective annotated background in `attr(ora, "enrichment_provenance")`. For GSEA, inspect duplicate and unmatched IDs before ranking. See [input diagnostics](INPUT_DIAGNOSTICS.md) for audited mappings, group comparisons and single-cell examples.
+
+## Find out why the results are empty
+
+When a run reports no terms, read its message to see whether to check IDs and background, size limits, or reporting cutoffs. Use `on_empty = "return"` to keep the empty result and its diagnostics. You can use the same argument with `genGSEA()`.
+
+```r
+ora <- genORA(hits, gs, universe = tested, on_empty = "return")
+attr(ora, "enrichment_diagnostics")[c("status", "used_genes", "tested_sets", "reported_sets")]
+```
+
+| Status you may see | What to check |
+| --- | --- |
+| `no_ids_in_background` | Check whether the selected genes and background use the same species and ID type. |
+| `no_size_eligible_sets` | Check gene-set sizes after restricting membership to the background or ranking. |
+| `p_filtered` | Check how many pathways were tested and which P-value threshold was used. |
+
+> **Read the counts from left to right.** Say 40 pathways were tested and zero were reported. The analysis ran, and none of the 40 passed the reporting filters. If the test count is zero, the status tells you where the run stopped.
+
+To share the complete analysis, pass the original result to `exportEnrich()`. Open `diagnostics.tsv` to see where the terms dropped out, `mapping.tsv` for the ID audit, and `background.tsv` or `ranking.tsv` for the actual analysis inputs. The following commands create the bundle and then verify the replay in a new R session with the software versions in `manifest.R`.
+
+```r
+exportEnrich(ora, "ora-run")
+```
+
+```sh
+Rscript --vanilla ora-run/replay.R
+```
 
 ## Simplify ORA and GSEA results
 

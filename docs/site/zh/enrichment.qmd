@@ -6,8 +6,8 @@ title: "运行、检查和导出通路富集"
 
 | 输入 | 分析 | 查看与导出 |
 | --- | --- | --- |
-| 选出的基因及所有有机会被选中的基因 | `genORA(hits, gs, universe = tested)` | `plotEnrich(ora, plot_type = "dot")`、`exportXlsx(ora)` |
-| 带基因 ID 的数值向量，每个基因一个统计量 | `genGSEA(ranks, gs)` | `fit$gsea_df`、`plotGSEA(fit)`、`exportXlsx(fit)` |
+| 选出的基因及所有有机会被选中的基因 | `genORA(hits, gs, universe = tested)` | `plotEnrich(ora, plot_type = "dot")`、`exportEnrich(ora, dir)` |
+| 带基因 ID 的数值向量，每个基因一个统计量 | `genGSEA(ranks, gs)` | `fit$gsea_df`、`plotGSEA(fit)`、`exportEnrich(fit, dir)` |
 | 多个分组或对比 | `compareORA()` 或 `compareGSEA()` | `exportEnrich()` 保存可复跑的分析 |
 
 > **该选 ORA 还是 GSEA？** ORA 像拿着入选名单数同队的人，问某条通路的基因入选得多不多。GSEA 像看整张排行榜，问同一条通路的基因是否扎堆在榜首或榜尾。手头是一份筛选后的名单，先看 ORA；有全部基因的带方向排名，就可以试 GSEA。
@@ -15,6 +15,28 @@ title: "运行、检查和导出通路富集"
 新开 R 会话做一次 ORA 时，四组 Reactome 输入上，Genekitr 2.0.0 从加载包到第一张结果表的速度是 clusterProfiler 的 4.6–4.7 倍。包已加载时，`enricher()` 的首次调用更快。另一次共享背景的测试中，Genekitr 2.0.0 完成 12 组用时 119.0 毫秒，`compareCluster()` 为 354.5 毫秒。两种工具在 3,177 条 ORA 上的原始 P 值、BH 校正 P 值和命中基因一致。 [跨队列用时与结果核对](benchmarks.qmd#single-call-ora-across-studies) · [共享背景评测](benchmarks.qmd#repeated-ora)
 
 核对物种与 ID 体系，并记录 [geneset](https://github.com/reedliu/geneset) 提供的注释版本。ORA 应传入所有参与检验的基因，从 `attr(ora, "enrichment_provenance")` 查看实际有注释的背景。GSEA 排序前检查重复与无法匹配的 ID。 [输入诊断与单细胞示例](input-diagnostics.qmd)
+
+## 为什么结果表是空的？ {#find-out-why-the-results-are-empty}
+
+先读函数的提示，看看该核对 ID 和背景、基因集大小范围，还是报告阈值。如果想把空结果连同诊断一起留下来，给 `genORA()` 或 `genGSEA()` 加上 `on_empty = "return"`。
+
+<!-- block: 1 -->
+
+| 状态栏可能显示 | 可以先查哪里 |
+| --- | --- |
+| `no_ids_in_background` | 看看选中基因和背景是否来自同一物种、用了同一套 ID。 |
+| `no_size_eligible_sets` | 看基因集限制到背景或排名后，还剩多少成员。 |
+| `p_filtered` | 看实际检验了多少通路，以及当时用的 P 值阈值。 |
+
+> **先数检验了几条，再数筛出了几条。** 比如检验了 40 条通路，报告了 0 条，说明这 40 条都没通过报告筛选。如果检验数就是 0，先看状态栏里分析停在哪一步。
+
+把原始结果交给 `exportEnrich()`，就能把这次分析整个分享出去。打开 `diagnostics.tsv` 可以看通路在哪一步被筛掉，`mapping.tsv` 记录 ID，`background.tsv` 或 `ranking.tsv` 保存实际使用的背景或排名。先在 R 中生成归档，再用 `manifest.R` 记录的软件版本从终端复跑。
+
+<!-- block: 2 -->
+
+```sh
+Rscript --vanilla ora-run/replay.R
+```
 
 ## 精简 ORA 和 GSEA 结果 {#simplify-ora-and-gsea-results}
 
@@ -42,7 +64,7 @@ title: "运行、检查和导出通路富集"
 
 ### 查看相似度分组 {#see-the-similarity-group}
 
-<!-- block: 1 -->
+<!-- block: 3 -->
 
 ::: {.result-panel}
 
@@ -57,13 +79,13 @@ title: "运行、检查和导出通路富集"
 <details class="result-details">
 <summary>查看 R 原始输出</summary>
 
-<!-- block: 2 -->
+<!-- block: 4 -->
 
 </details>
 
 ### 按 GO ID 回查原条目 {#look-up-an-original-term-by-go-id}
 
-<!-- block: 3 -->
+<!-- block: 5 -->
 
 ::: {.result-panel}
 
@@ -84,13 +106,13 @@ II 型条目可以按原 GO ID 查回，仍有自己的校正 P 值和命中列�
 <details class="result-details">
 <summary>查看 R 原始输出</summary>
 
-<!-- block: 4 -->
+<!-- block: 6 -->
 
 </details>
 
 ### 按条目名称搜索 {#search-original-terms-by-name}
 
-<!-- block: 5 -->
+<!-- block: 7 -->
 
 ::: {.result-panel}
 
@@ -104,7 +126,7 @@ II 型条目可以按原 GO ID 查回，仍有自己的校正 P 值和命中列�
 <details class="result-details">
 <summary>查看 R 原始输出</summary>
 
-<!-- block: 6 -->
+<!-- block: 8 -->
 
 </details>
 
@@ -118,7 +140,7 @@ II 型条目可以按原 GO ID 查回，仍有自己的校正 P 值和命中列�
 
 ### 对照保护模式 {#compare-with-protected-grouping}
 
-<!-- block: 7 -->
+<!-- block: 9 -->
 
 ::: {.result-panel}
 
@@ -144,7 +166,7 @@ II 型条目可以按原 GO ID 查回，仍有自己的校正 P 值和命中列�
 
 两种方法均需安装 `GO.db`、`DBI`、`RSQLite`。人类 Resnik 另需 `org.Hs.eg.db`，例如 `BiocManager::install(c("GO.db", "DBI", "RSQLite", "org.Hs.eg.db"))`。
 
-<!-- block: 8 -->
+<!-- block: 10 -->
 
 如结果已记录物种，可直接用 `simplifyGO(ego)`。将最低相似度由 0.3 提高至 0.5，通常可保留更多细节。代表条目优先选择 q 值最小的记录，缺少 q 值时用校正 P。未知 ID 与没有可用计数的条目会保留并给出提示。跨注释版本比较前查看映射。富集 P 值沿用原始计算。
 
@@ -158,13 +180,13 @@ II 型条目可以按原 GO ID 查回，仍有自己的校正 P 值和命中列�
 
 表中有有效的 GO ID 和校正 P 值时，可直接归组：
 
-<!-- block: 9 -->
+<!-- block: 11 -->
 
 ### 已有自建注释 {#if-you-have-your-own-annotations}
 
 准备有 `gene_id` 和 `go_id` 两列的 `gene-to-go.tsv`，也可以用 `buildGOSets()` 读取 eggNOG-mapper 或 InterProScan 注释。注释和差异表达表必须用同一套特征 ID。可以先选生物过程（BP）本体。
 
-<!-- block: 10 -->
+<!-- block: 12 -->
 
 用海豆芽冻结基因集验证时，267 个下调特征和 2,486 个参与检验的特征得到 168 行 ORA。GO.db 3.23.1 下用默认 Wang 阈值 0.3 得到 26 个代表条目。映射表保留原条目的归组记录，代表项沿用自身的校正 P。
 

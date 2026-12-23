@@ -1,3 +1,7 @@
+# genekitr development version
+
+- `genORA()` and `genGSEA()` explain empty results and can retain them with `on_empty = "return"`. Both can be saved with `exportEnrich()` for offline inference replay.
+
 # genekitr 2.0.0
 
 ## Upgrading from 1.x

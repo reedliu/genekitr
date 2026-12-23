@@ -53,13 +53,10 @@ runORA <- function(genes, pathways, background, term_names, padj_method, p_cutof
   foreground <- intersect(genes, background)
   n <- length(foreground)
   N <- length(background)
-  if (!n || !length(pathways)) return(NULL)
-
-  overlap <- restrictPathways(pathways, foreground)
+  overlap <- if (n) restrictPathways(pathways, foreground) else list()
   hits <- lengths(overlap)
   tested <- which(hits > 0L)
-  if (!length(tested)) return(NULL)
-  ids <- names(pathways)[tested]
+  ids <- as.character(names(pathways)[tested])
   M <- unname(lengths(pathways)[tested])
   k <- unname(hits[tested])
   p <- stats::phyper(k - 1L, M, N - M, n, lower.tail = FALSE)
@@ -68,16 +65,21 @@ runORA <- function(genes, pathways, background, term_names, padj_method, p_cutof
   expected <- M * n / N
   variance <- expected * (N - n) * (N - M) / N / (N - 1)
   result <- data.frame(ID = ids, Description = enrichmentDescriptions(ids, term_names),
-                       GeneRatio = k / n, BgRatio = paste(M, N, sep = "/"),
+                       GeneRatio = k / n, BgRatio = paste(M, N, sep = "/", recycle0 = TRUE),
                        RichFactor = k / M, FoldEnrich = (k / n) / (M / N),
                        zScore = (k - expected) / sqrt(variance),
                        pvalue = p, p.adjust = padj, qvalue = q,
                        geneID = vapply(overlap[tested], paste, collapse = "/", FUN.VALUE = ""),
                        Count = k, row.names = ids, stringsAsFactors = FALSE)
   keep <- result$pvalue <= p_cutoff & result$p.adjust <= p_cutoff
+  n_pass_p <- sum(keep, na.rm = TRUE)
   if (any(keep) && !anyNA(result$qvalue[keep])) keep <- keep & result$qvalue <= q_cutoff
   rows <- which(keep)
-  result[rows[order(result$pvalue[rows])], , drop = FALSE]
+  status <- if (length(rows)) "reported" else if (!n) "no_ids_in_background" else
+    if (!length(pathways)) "no_size_eligible_sets" else if (!length(tested)) "no_eligible_term_overlap" else
+    if (!n_pass_p) "p_filtered" else "q_filtered"
+  list(table = result[rows[order(result$pvalue[rows])], , drop = FALSE],
+       n_used = n, n_tested = length(tested), n_pass_p = n_pass_p, status = status)
 }
 
 gseaResultTable <- function(fit, ranks, term_names, q, padj) {
@@ -102,7 +104,8 @@ gseaResultTable <- function(fit, ranks, term_names, q, padj) {
              setSize = fit$size, enrichmentScore = fit$ES, NES = fit$NES, pvalue = fit$pval,
              p.adjust = padj, qvalue = q, rank = rank,
              leading_edge = paste0("tags=", round(100 * tags), "%, list=",
-                                   round(100 * fraction), "%, signal=", round(100 * signal), "%"),
+                                   round(100 * fraction), "%, signal=", round(100 * signal), "%",
+                                   recycle0 = TRUE),
              core_enriched_geneID = core, core_enriched_count = counts,
              row.names = fit$pathway, stringsAsFactors = FALSE)
 }

@@ -12,7 +12,8 @@ genGSEA(
   q_cutoff = 0.05,
   min_gset_size = 10,
   max_gset_size = 500,
-  set_seed = FALSE
+  set_seed = FALSE,
+  on_empty = c("error", "return")
 )
 }
 \arguments{
@@ -46,6 +47,11 @@ default is 500.}
 
 \item{set_seed}{Use a fixed seed of 1 without changing the caller's random-number state.
 With \code{FALSE}, use the current random-number state.}
+
+\item{on_empty}{Use \code{"error"} (the default) to stop when no results are
+reported, or \code{"return"} to get an empty result with diagnostics and
+export data. The error has class \code{genekitr_empty_enrichment} and a
+\code{diagnostics} field.}
 }
 \value{
 A list. Start with \code{gsea_df}, the pathway table. Positive \code{NES}
@@ -56,6 +62,8 @@ A list. Start with \code{gsea_df}, the pathway table. Positive \code{NES}
   \code{id_mapping} records the original input ID, score, mapped gene ID
   and final rank for each input row. \code{core_enriched_input_id} in the
   pathway table gives the original IDs for the retained leading-edge rows.
+  The \code{enrichment_diagnostics} attribute explains coverage and filtering.
+  Use \code{exportEnrich()} to save and replay the analysis.
 }
 \description{
 Use the complete signed ranking to find pathways with genes concentrated at either

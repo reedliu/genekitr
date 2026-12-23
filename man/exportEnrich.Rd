@@ -3,15 +3,16 @@
 \name{exportEnrich}
 \alias{exportEnrich}
 \alias{exportEnrichment}
-\title{Export a grouped enrichment run}
+\title{Export an enrichment run}
 \usage{
 exportEnrich(fit, dir, provenance = NULL, mapping = NULL)
 
 exportEnrichment(fit, dir, provenance = NULL, mapping = NULL)
 }
 \arguments{
-\item{fit}{Result from \code{compareORA()}, \code{compareGSEA()}, or
-\code{cellEnrich()}.}
+\item{fit}{Result from \code{genORA()}, \code{genGSEA()}, \code{compareORA()},
+\code{compareGSEA()}, or \code{cellEnrich()}. Pass the original single-run
+result with its replay data.}
 
 \item{dir}{Path to a new directory for the export.}
 
@@ -28,17 +29,22 @@ Invisibly returns the absolute output directory. The directory contains
   to review pathway statistics.
 }
 \description{
-Save results, inputs and settings together for review or to rerun a grouped analysis.
+Save results, inputs and settings together for review or to rerun an analysis.
 }
 \details{
 The archive contains tabular results and diagnostics, a saved
   R object with analysis arguments and annotation, a software manifest,
   file checksums and a replay script. The script verifies the archived
   files and reruns inference with the installed Genekitr package.
+  Single-run exports include the effective background or ranking, pathway
+  membership, ID audit and coverage diagnostics. Replay uses the archived
+  analysis IDs and GSEA random state, so it does not need to look up IDs or
+  download gene sets. Use the software versions listed in the manifest
+  for an exact comparison.
 }
 \examples{
 \dontrun{
-# fit is returned by compareORA(), compareGSEA() or cellEnrich().
+# fit is returned by genORA(), genGSEA(), compareORA(), compareGSEA() or cellEnrich().
 exportEnrich(fit, tempfile("enrichment-"))
 }
 }

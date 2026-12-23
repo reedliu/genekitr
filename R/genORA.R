@@ -23,6 +23,10 @@
 #' @param universe Vector of background gene IDs. With \code{NULL}, all genes in
 #'   the gene sets will be used. A supplied universe is restricted to annotated genes.
 #'   Background IDs are mapped using the same rules as the selected IDs.
+#' @param on_empty Use \code{"error"} (the default) to stop when no results are
+#'   reported, or \code{"return"} to get an empty table with its diagnostics and
+#'   export data. The error has class \code{genekitr_empty_enrichment} and a
+#'   \code{diagnostics} field.
 #' @importFrom dplyr pull filter arrange mutate relocate
 #' @importFrom stringr str_split str_to_sentence
 #' @importFrom rlang .data
@@ -32,8 +36,10 @@
 #'   multiple testing. \code{geneID_input} lists their original input IDs.
 #'   The \code{id_mapping} attribute records each selected and background input row.
 #'   The background and analysis settings are stored in the
-#'   \code{enrichment_provenance} attribute. Use \code{plotEnrich()} to display selected
-#'   rows.
+#'   \code{enrichment_provenance} attribute. The \code{enrichment_diagnostics}
+#'   attribute explains coverage and filtering for each group. Use
+#'   \code{exportEnrich()} to save and replay the analysis, or \code{plotEnrich()}
+#'   to display selected rows.
 #' @details Uses a one-sided hypergeometric test. The adjustment includes
 #'   pathways within the size limits that contain at least one selected gene.
 #' @seealso \code{\link{simplifyEnrich}} for ORA and GSEA grouping,
@@ -58,10 +64,12 @@ genORA <- function(id,
                    q_cutoff = 0.15,
                    min_gset_size = 10,
                    max_gset_size = 500,
-                   universe = NULL){
+                   universe = NULL,
+                   on_empty = c("error", "return")){
 
   #--- args ---#
   id <- as.character(id)
+  on_empty <- match.arg(on_empty)
   if(missing(geneset)) stop('Please provide gene set...\nWe recommend to use package `geneset` to select available gene set or make new one.')
   if (!is.null(dim(universe)) ||
       (!is.null(universe) && !is.factor(universe) && !is.numeric(universe) && !is.character(universe))) {
@@ -94,10 +102,6 @@ genORA <- function(id,
     restrictPathways(collection$pathways, effective_background)
   sizes <- lengths(pathways)
   pathways <- pathways[sizes >= min_gset_size & sizes <= max_gset_size]
-  run_ora <- function(genes) {
-    runORA(genes, pathways, effective_background, geneset$geneset_name,
-           padj_method, p_cutoff, q_cutoff)
-  }
   foreground$group <- rep("all", nrow(foreground))
   if (!is.null(group_list)) {
     df <- as.data.frame(group_list)
@@ -108,21 +112,27 @@ genORA <- function(id,
       apply(df, 1L, paste, collapse = ".")
     } else as.character(df[[1L]])
   }
-  groups <- split(id, foreground$group)
-  if (is.null(group_list)) {
-    ora <- run_ora(id)
-  } else {
-    results <- Map(function(ids, label) {
-      result <- run_ora(ids)
-      if (is.null(result) || !nrow(result)) return(NULL)
-      result$Cluster <- label
-      dplyr::relocate(result, Cluster, .after = ID)
-    }, groups, names(groups))
-    ora <- dplyr::bind_rows(results)
-  }
-  if (!NROW(ora)) stop("No terms enriched ...", call. = FALSE)
+  groups <- if (is.null(group_list)) list(all = id) else split(id, foreground$group)
+  replay_groups <- if (length(groups)) groups else list(all = character())
+  inputs <- list(groups = replay_groups, pathways = pathways, background = effective_background,
+                 term_names = geneset$geneset_name, padj_method = padj_method,
+                 p_cutoff = p_cutoff, q_cutoff = q_cutoff)
+  runs <- do.call(runORAGroups, inputs)
+  annotated_groups <- match(foreground$group[foreground$in_gene_set], names(replay_groups))
+  annotated <- if (length(groups)) tabulate(annotated_groups, nbins = length(groups)) else
+    sum(foreground$in_gene_set)
+  diagnostics <- do.call(rbind, Map(function(run, ids, label, annotated_rows) {
+    status <- if (length(groups)) run$status else "no_groups"
+    diagnostic_ids <- if (length(groups)) ids else id
+    enrichmentDiagnosticsRow(label, status, diagnostic_ids, annotated_rows, length(pathways),
+                             run$n_used, length(effective_background), run$n_tested,
+                             run$n_pass_p, nrow(run$table))
+  }, runs, replay_groups, names(replay_groups), annotated))
+  if (!any(diagnostics$reported_sets) && on_empty == "error") stopEmptyEnrichment(diagnostics)
+  grouped <- !is.null(group_list)
+  ora <- oraSingleTable(runs, grouped)
   new_ora <- as.data.frame(ora)
-  if (identical(context$target, "entrezid") && length(context$organism)) {
+  if (nrow(new_ora) && identical(context$target, "entrezid") && length(context$organism)) {
     symbols <- tryCatch(enrichmentSymbols(new_ora$geneID, context), error = function(e) NULL)
     if (!is.null(symbols)) new_ora$geneID_symbol <- symbols
   } else if (identical(context$target, "symbol")) {
@@ -156,6 +166,9 @@ genORA <- function(id,
   audit <- rbind(foreground, background)
   attr(audit, "annotation_version") <- attr(mapping, "annotation_version", exact = TRUE)
   attr(new_ora, "id_mapping") <- audit
+  attr(new_ora, "enrichment_diagnostics") <- diagnostics
+  attr(new_ora, "enrichment_replay") <- list(method = "genORA", grouped = grouped,
+                                            inputs = inputs, expected = runs)
   attr(new_ora, "ora_membership") <- list(
     pathways = collection$pathways[unique(as.character(new_ora[[1L]]))],
     foregrounds = if (is.null(group_list)) list(all = id) else groups
